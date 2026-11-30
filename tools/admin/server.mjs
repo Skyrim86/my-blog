@@ -163,17 +163,24 @@ try {
 
 // ---------------- listContent 的短缓存（state 会频繁轮询） ----------------
 
-let listCache = { at: 0, value: null };
+let listCache = {};
 async function listContentCached(force = false) {
-  if (!force && listCache.value && Date.now() - listCache.at < 1500) return listCache.value;
-  const value = await listContent(REPO_ROOT);
-  listCache = { at: Date.now(), value };
-  return value;
+  const cache = listCache;
+  if (!force && cache.value && Date.now() - cache.at < 1500) return cache.value;
+  // 并发读取共用扫描。写入后会换掉缓存，旧扫描只能更新它开始时的缓存对象。
+  cache.pending ??= listContent(REPO_ROOT).then((value) => {
+    cache.at = Date.now();
+    cache.value = value;
+    return value;
+  }).finally(() => {
+    cache.pending = null;
+  });
+  return cache.pending;
 }
 // 内容变化后要失效的缓存：文件清单，以及由 `hugo list all` 得来的 permalink 表
 // （新建/保存会改变页面 URL，尤其是改 date / title / slug 时）。
 function invalidateList() {
-  listCache = { at: 0, value: null };
+  listCache = {};
   invalidatePermalinks();
   // 正文变了，命令面板的全文搜索缓存也要跟着失效，否则刚保存的内容搜不到
   invalidateSearchCache();
@@ -426,13 +433,11 @@ async function handleDeckRegenerate() {
 }
 
 async function handleState() {
-  const st = await gitlib.status(REPO_ROOT);
-  let items = [];
-  try {
-    items = await listContentCached();
-  } catch {
-    items = [];
-  }
+  const [st, items, recentCommits] = await Promise.all([
+    gitlib.status(REPO_ROOT),
+    listContentCached().catch(() => []),
+    gitlib.recentCommits(REPO_ROOT),
+  ]);
   const siteToday = todayInTz(SITE_TZ);
   return {
     repoRoot: REPO_ROOT,
@@ -446,7 +451,7 @@ async function handleState() {
       .map((i) => ({ path: i.path, title: i.title, date: i.date })),
     siteTimeZone: SITE_TZ,
     siteToday,
-    recentCommits: await gitlib.recentCommits(REPO_ROOT),
+    recentCommits,
     preview: preview.status(),
     adminPort: args.port,
     previewPort: args.previewPort,

@@ -84,8 +84,20 @@ function chips() {
   return out.join('');
 }
 
-function renderChips() {
-  $('chips').innerHTML = chips();
+let lastChips = '';
+let publishStateKey = '';
+let stateSequence = 0;
+let stateLoading = false;
+
+function renderPublishState() {
+  const s = store.state;
+  if (!s) return;
+  const key = JSON.stringify([s.entries, s.ahead, s.drafts, s.futureDated, s.recentCommits]);
+  if (key === publishStateKey) return;
+  publishStateKey = key;
+  renderChanges();
+  renderDrafts();
+  renderCommits();
 }
 
 function esc(s) {
@@ -94,24 +106,35 @@ function esc(s) {
 
 async function refreshState() {
   if (store.publishing) return;
+  const request = ++stateSequence;
+  stateLoading = true;
   try {
-    store.state = await api.get('/api/state');
-    renderChips();
-    renderChanges();
-    renderDrafts();
-    renderCommits();
+    const next = await api.get('/api/state');
+    if (request !== stateSequence || store.publishing) return;
+    const previous = store.state;
+    store.state = next;
+    const html = chips();
+    if (html !== lastChips) $('chips').innerHTML = lastChips = html;
+    if (store.tab === 'publish') renderPublishState();
     renderPreviewStatus();
+    if (!next.bash.ok && previous?.bash.error !== next.bash.error) {
+      toast(`bash 不可用：${next.bash.error ?? ''}`, 'error');
+    }
   } catch (err) {
-    toast(`读取仓库状态失败：${err.message}`, 'error');
+    if (request === stateSequence) toast(`读取仓库状态失败：${err.message}`, 'error');
+  } finally {
+    if (request === stateSequence) stateLoading = false;
   }
-  if (!store.state?.bash.ok) {
-    toast(`bash 不可用：${store.state?.bash.error ?? ''}`, 'error');
-  }
+}
+
+function pollState() {
+  if (!document.hidden && !stateLoading) refreshState();
 }
 
 // ---------------- 预览 ----------------
 
 let previewPath = null;
+let previewSequence = 0;
 
 function renderPreviewStatus() {
   const p = store.state?.preview;
@@ -128,8 +151,10 @@ function renderPreviewStatus() {
 }
 
 async function setPreviewFor(relPath) {
+  const request = ++previewSequence;
   try {
     const info = await api.get(`/api/preview/url?path=${encodeURIComponent(relPath)}`);
+    if (request !== previewSequence) return;
     previewPath = relPath;
     $('preview-open').href = info.href ?? '#';
     if (info.href) {
@@ -139,7 +164,7 @@ async function setPreviewFor(relPath) {
       toast('预览未运行：点「重启」启动 hugo server');
     }
   } catch (err) {
-    toast(`计算预览地址失败：${err.message}`, 'error');
+    if (request === previewSequence) toast(`计算预览地址失败：${err.message}`, 'error');
   }
 }
 
@@ -189,14 +214,15 @@ $('tabs').addEventListener('click', (ev) => {
 
 // 切面板的唯一入口：tab 点击、URL hash（刷新/收藏）、命令面板都走这里，
 // 免得三处各写一遍「切 class + 拉数据」而漂移。silent 用于从 hash 恢复时不回写 hash。
-function activateTab(name, { silent = false } = {}) {
+function activateTab(name, { silent = false, reuseList = false } = {}) {
   if (!TABS.includes(name)) name = 'create';
   store.tab = name;
   for (const b of $('tabs').querySelectorAll('button')) b.classList.toggle('active', b.dataset.tab === name);
   for (const p of document.querySelectorAll('.panel')) p.classList.toggle('active', p.id === `panel-${name}`);
   if (!silent) setHash(name);
-  if (name === 'edit') loadTree();
+  if (name === 'edit') return loadTree(reuseList);
   if (name === 'publish') {
+    renderPublishState();
     refreshState();
     loadCi();
   }
@@ -682,7 +708,9 @@ $('create-form').addEventListener('submit', async (ev) => {
       renderCreateFields();
       $('create-publish').checked = DEFAULT_PUBLISH;
       // 新建的多半是要接着写正文：直接开在编辑器里。批量建材料页时取消勾选，留在原地看日志。
-      if ($('create-open').checked && res.files?.length) await openInEditor(res.files[0]);
+      if ($('create-open').checked && res.files?.length) {
+        await openInEditor(res.files[0], 0, { reuseList: true });
+      }
     } else {
       toast('创建失败，看下方日志', 'error');
     }
@@ -724,11 +752,10 @@ function printScriptResult(res) {
 }
 
 // 打开某个文件；line > 0 时把正文滚到那一行（体检问题、搜索结果都靠它跳转）
-async function openInEditor(relPath, line = 0) {
-  activateTab('edit');
-  await loadTree();
-  await selectFile(relPath);
-  if (line > 0) revealBodyLine(line);
+async function openInEditor(relPath, line = 0, { reuseList = false } = {}) {
+  const tree = activateTab('edit', { reuseList });
+  const [selected] = await Promise.all([selectFile(relPath), tree]);
+  if (selected && line > 0 && pending?.path === relPath) revealBodyLine(line);
 }
 
 // ---------------- 词表 ----------------
@@ -748,16 +775,18 @@ function renderVocab() {
 
 // ---------------- 编辑 ----------------
 
+let itemsLoaded = false;
 async function loadItems(force = false) {
-  if (!force && store.items.length) return;
+  if (!force && itemsLoaded) return;
   const res = await api.get('/api/content/list');
   store.items = res.items;
   store.options = res.options ?? store.options;
+  itemsLoaded = true;
 }
 
-async function loadTree() {
+async function loadTree(reuseList = false) {
   try {
-    await loadItems(true);
+    await loadItems(!reuseList);
   } catch (err) {
     $('tree-body').innerHTML = `<p class="muted">载入失败：${esc(err.message)}</p>`;
     return;
@@ -905,6 +934,7 @@ $('tree-body').addEventListener('click', (ev) => {
 });
 
 let pending = null; // { path, schema, values, indents, cover, changed:Map, coverChanged:Map, body }
+let fileSequence = 0;
 
 // 编辑器里折进「更多选项」的低频字段：改一次基本不再动。
 //   weight —— 只有同级材料/章节要调顺序时才用
@@ -915,10 +945,12 @@ let pending = null; // { path, schema, values, indents, cover, changed:Map, cove
 const EDITOR_LOW_FREQ = new Set(['weight', 'math', 'icon']);
 
 async function selectFile(relPath) {
+  const request = ++fileSequence;
   try {
-    // 切走之前先把还在防抖里的本地暂存补上，否则刚敲的那段会丢
-    flushDraftNow();
     const data = await api.get(`/api/content/file?path=${encodeURIComponent(relPath)}`);
+    if (request !== fileSequence) return false;
+    // 即将换掉旧编辑器时暂存，包含等待读文件时继续输入的内容。
+    flushDraftNow();
     pending = {
       path: data.path,
       type: data.type,
@@ -948,8 +980,10 @@ async function selectFile(relPath) {
     renderTree();
     syncEditHash();
     setPreviewFor(relPath);
+    return true;
   } catch (err) {
-    toast(`打开失败：${err.message}`, 'error');
+    if (request === fileSequence) toast(`打开失败：${err.message}`, 'error');
+    return false;
   }
 }
 
@@ -2059,21 +2093,14 @@ $('publish-btn').addEventListener('click', async () => {
   bindEditorDropZone();
   loadKindPref();
   renderKindPicker();
-  try {
-    await loadTaxonomy();
-    renderVocab();
-  } catch (err) {
-    toast(`读取词表失败：${err.message}`, 'error');
-  }
-  try {
-    await loadItems(true);
-  } catch (err) {
-    toast(`读取内容列表失败：${err.message}`, 'error');
-  }
+  await Promise.all([
+    loadTaxonomy().then(renderVocab).catch((err) => toast(`读取词表失败：${err.message}`, 'error')),
+    loadItems(true).catch((err) => toast(`读取内容列表失败：${err.message}`, 'error')),
+    refreshState(),
+  ]);
   renderCreateFields();
-  await refreshState();
-  renderPreviewStatus();
-  setInterval(refreshState, 6000);
+  setInterval(pollState, 6000);
+  document.addEventListener('visibilitychange', pollState);
   initExtras();
 })();
 
@@ -2086,17 +2113,16 @@ function setHash(tab, relPath = null) {
   if (location.hash !== next) history.replaceState(null, '', next);
 }
 
-async function restoreFromHash() {
+async function restoreFromHash({ reuseList = false } = {}) {
   const raw = decodeURIComponent(location.hash.replace(/^#/, ''));
   if (!raw) return false;
   const slash = raw.indexOf('/');
   const tab = (slash === -1 ? raw : raw.slice(0, slash)).trim();
   const rel = slash === -1 ? null : raw.slice(slash + 1);
   if (!TABS.includes(tab)) return false;
-  activateTab(tab, { silent: true });
+  const ready = activateTab(tab, { silent: true, reuseList });
   if (tab === 'edit' && rel) {
-    await loadTree();
-    await selectFile(rel);
+    await Promise.all([selectFile(rel), ready]);
   }
   return true;
 }
@@ -3543,7 +3569,7 @@ function initExtras() {
     ev.preventDefault();
     insertImageFile(img.getAsFile());
   });
-  restoreFromHash().catch(() => {});
+  restoreFromHash({ reuseList: true }).catch(() => {});
   loadCheckItems().catch(() => {});
 }
 

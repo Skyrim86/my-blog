@@ -676,18 +676,28 @@ function previewUrlHeuristic(basePath, relPath, values) {
 // front matter 的 url、中文的百分号编码全都在里面。早先这里自己实现了一遍 slugify +
 // permalinks + pathToLower，任何一处配置改动都得记着同步改过来 —— 那是第二份事实源。
 // 现在只在「Hugo 列不到这一页」（刚新建还没落盘、或 hugo 不可用）时才退回上面的启发式。
-let permalinkCache = { at: 0, map: new Map() };
+let permalinkCache = {};
 const PERMALINK_TTL_MS = 5000;
 
 export function invalidatePermalinks() {
-  permalinkCache = { at: 0, map: new Map() };
+  permalinkCache = {};
 }
 
 async function permalinkIndex(repoRoot) {
-  const now = Date.now();
-  if (permalinkCache.map.size > 0 && now - permalinkCache.at < PERMALINK_TTL_MS) {
-    return permalinkCache.map;
-  }
+  const cache = permalinkCache;
+  if (cache.map?.size && Date.now() - cache.at < PERMALINK_TTL_MS) return cache.map;
+  // 同时打开多篇时共用 Hugo 进程。写入前启动的进程只更新旧缓存。
+  cache.pending ??= readPermalinkIndex(repoRoot).then((map) => {
+    cache.at = Date.now();
+    cache.map = map;
+    return map;
+  }).finally(() => {
+    cache.pending = null;
+  });
+  return cache.pending;
+}
+
+async function readPermalinkIndex(repoRoot) {
   const map = new Map();
   try {
     const { code, stdout } = await run('hugo', ['list', 'all'], { cwd: repoRoot, timeoutMs: 60000 });
@@ -704,7 +714,6 @@ async function permalinkIndex(repoRoot) {
   } catch {
     // hugo 不可用（或没装）→ 整表退回启发式
   }
-  permalinkCache = { at: now, map };
   return map;
 }
 

@@ -3,35 +3,36 @@
 
 import { git, spawnScript } from './exec.mjs';
 
-export async function branch(repoRoot) {
-  const { stdout, code } = await git(repoRoot, ['rev-parse', '--abbrev-ref', 'HEAD']);
-  return code === 0 ? stdout.trim() : '';
-}
-
-export async function aheadCount(repoRoot) {
-  const { stdout, code } = await git(repoRoot, ['rev-list', '--count', '@{u}..HEAD']);
-  if (code !== 0) return null;
-  const n = Number.parseInt(stdout.trim(), 10);
-  return Number.isFinite(n) ? n : null;
-}
-
 export async function status(repoRoot) {
-  const { stdout, code, stderr } = await git(repoRoot, ['status', '--porcelain', '-uall']);
+  const { stdout, code, stderr } = await git(repoRoot, [
+    '--no-optional-locks', 'status', '--porcelain=v2', '--branch', '--ahead-behind', '-z', '-uall',
+  ]);
   if (code !== 0) throw new Error(`git status 失败：${(stderr || stdout).trim()}`);
+  const records = stdout.split('\0');
   const entries = [];
-  for (const line of stdout.split(/\r?\n/)) {
-    if (line.trim() === '') continue;
-    const xy = line.slice(0, 2);
-    let p = line.slice(3);
-    if (p.includes(' -> ')) p = p.split(' -> ').pop();
-    entries.push({
-      xy,
-      path: p.replace(/^"|"$/g, ''),
-      staged: xy[0] !== ' ' && xy[0] !== '?',
-      untracked: xy === '??',
-    });
+  let branch = '', ahead = null, hasCommit = true;
+  // v2 把分支与领先数放在头部。-z 保留文件名，重命名的旧路径占下一条记录。
+  const pathField = { '1': 8, '2': 9, u: 10 };
+  for (let i = 0; i < records.length; i++) {
+    const record = records[i];
+    if (record === '# branch.oid (initial)') hasCommit = false;
+    if (record.startsWith('# branch.head ')) {
+      const name = record.slice(14);
+      branch = name === '(detached)' ? 'HEAD' : name;
+    }
+    const ab = /^# branch\.ab \+(\d+) -\d+$/.exec(record);
+    if (ab) ahead = Number(ab[1]);
+    if (record.startsWith('? ')) {
+      entries.push({ xy: '??', path: record.slice(2), staged: false, untracked: true });
+    } else if (record[0] in pathField) {
+      const fields = record.split(' ');
+      const xy = fields[1].replaceAll('.', ' ');
+      const file = fields.slice(pathField[record[0]]).join(' ');
+      entries.push({ xy, path: file, staged: xy[0] !== ' ', untracked: false });
+      if (record[0] === '2') i++;
+    }
   }
-  return { entries, branch: await branch(repoRoot), ahead: await aheadCount(repoRoot) };
+  return { entries, branch: hasCommit ? branch : '', ahead };
 }
 
 export async function diff(repoRoot, relPath = null, { staged = false } = {}) {
