@@ -1318,6 +1318,25 @@ function flushDraftNow() {
   putDraft(pending.path, pending.body ?? '');
 }
 
+$('export-post-drafts').addEventListener('click', () => {
+  flushDraftNow();
+  const drafts = Object.fromEntries(Object.entries(readDrafts()).filter(([file, entry]) => (
+    file.startsWith('content/posts/') && file.endsWith('.md') && typeof entry?.body === 'string'
+  )));
+  const count = Object.keys(drafts).length;
+  if (!count) {
+    toast('这个浏览器里没有可导出的文章暂存');
+    return;
+  }
+  const url = URL.createObjectURL(new Blob([JSON.stringify(drafts, null, 2)], { type: 'application/json' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'blog-post-drafts.json';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+  toast(`已导出 ${count} 篇文章的浏览器暂存`, 'ok');
+});
+
 // 「上次还有没保存的改动」提示：只在暂存正文与磁盘正文不同时出现。
 function renderDraftNotice() {
   const el = $('ed-draft-notice');
