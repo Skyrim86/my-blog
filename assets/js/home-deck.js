@@ -423,7 +423,22 @@
   // 不会点 ⤢，为他们建上下文 + 传两张纹理会白占显存」；实测这笔钱是**同步**的（建上下文 +
   // 编 POM/浮雕着色器 + 首帧，430×900@2x 下 0.75–0.87 s 才让弹层出现），白板上停一秒钟比
   // 多占几 MB 显存更糟。折中：只在**空闲且非省流**时预热，而且只传页内那一档、不传深度图。
-  var viewer = null, viewerTried = false;
+  var viewer = null, viewerTried = false, viewerLoad = null, openRequest = 0;
+  function loadViewerScript() {
+    if (window.card3d || !script.dataset.viewerSrc) return Promise.resolve();
+    if (!viewerLoad) {
+      viewerLoad = new Promise(function (resolve) {
+        var loader = document.createElement('script');
+        loader.src = script.dataset.viewerSrc;
+        loader.integrity = script.dataset.viewerIntegrity;
+        loader.crossOrigin = 'anonymous';
+        loader.onload = loader.onerror = resolve;
+        document.head.appendChild(loader);
+      });
+    }
+    return viewerLoad;
+  }
+
   function ensureViewer() {
     if (viewerTried) return viewer;
     viewerTried = true;
@@ -1038,6 +1053,7 @@
   }
 
   function openDialog(opener, opts) {
+    var request = ++openRequest;
     lastOpener = opener || zoomBtn;
     // 顺序（2026-09-25 改，见下）：**弹层先亮，3D 后建**。
     // 老写法是「先 ensureViewer() 再 unhide」，因为 setOpen 必须等弹层可见（画布尺寸取自
@@ -1057,11 +1073,14 @@
     if (viewer) {
       viewer.setOpen(true);
     } else {
+      var ready = loadViewerScript();
       // 这一帧画完再付「建 GL」那笔钱；期间舞台上是那张平面大图（l/s 档，多半已在缓存里）
       afterPaint(function () {
-        var v = ensureViewer();
-        if (!v) return;
-        if (!dlg.hidden) { fillDialog(items[i], opts); v.setOpen(true); }
+        ready.then(function () {
+          if (dlg.hidden || request !== openRequest) return;
+          var v = ensureViewer();
+          if (v) { fillDialog(items[i], opts); v.setOpen(true); }
+        });
       });
     }
     stop();                        // 弹层开着时不要在背后换卡
@@ -1420,13 +1439,15 @@
   /* 空闲预热（2026-09-25）：把「建 GL + 编着色器」这笔固定开销挪到用户还没点卡的时候 ——
      它跟看哪张卡无关，只跟机器有关。判据：还没建过、弹层没开。requestIdleCallback 在
      1.2 s 内没空就超时兜底；没有这个 API 的浏览器退到 setTimeout。 */
-  function warmViewer() {
+  async function warmViewer() {
     if (viewerTried || !dlg.hidden) return;
     // 省流模式与 2 GB 级设备不预热：这笔开销是为「点得爽」付的，不该让按流量计费的访客来付。
     // （`saveData` / `deviceMemory` 都只在部分浏览器上有，取不到就当允许。）
     var cn = navigator.connection || {};
     if (cn.saveData) return;
     if (typeof navigator.deviceMemory === 'number' && navigator.deviceMemory > 0 && navigator.deviceMemory <= 2) return;
+    await loadViewerScript();
+    if (viewerTried || !dlg.hidden) return;
     var v = ensureViewer();
     if (!v || !v.setItem) return;
     // **光建上下文不够**：真正贵的是「第一次 setItem + 第一次画」——编 POM/浮雕那套着色器、
@@ -1449,7 +1470,7 @@
     function tick() {
       left -= 1;
       if (left > 0) { window.requestAnimationFrame(tick); return; }
-      v.setOpen(false);            // 立刻停：弹层关着时不该留着一个帧循环
+      if (dlg.hidden) v.setOpen(false);
     }
     window.requestAnimationFrame(tick);
   }

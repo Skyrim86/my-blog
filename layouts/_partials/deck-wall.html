@@ -41,7 +41,7 @@
        8. **`--tile-base`（这张画的主色）** 当格子的垫底色：图是 lazy 的，此前解码前那一块是空底。
        9. **页尾的出处清单**（`.deck-credits`）：服务端渲染的 `<details>`，按系列分组 —— 63 张的
           credit 此前只有逐张打开弹层才看得到。 */}}
-{{- $items := partial "deck-manifest.html" . }}
+{{- $items := partialCached "deck-manifest.html" nil }}
 {{- with $items }}
 <div class="deck-wall" data-deck="{{ . | jsonify }}"
      data-by-series="{{ i18n "deckFilterSeries" }}"

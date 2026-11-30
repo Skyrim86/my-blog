@@ -63,10 +63,6 @@
 {{- /* 搜索结果的读屏播报：只挂在搜索页。结果列表由**主题**的 fastsearch.js 异步写入
        且没有 aria-live，这份脚本用 MutationObserver 观察条数变化并写进一个 .sr-only 的
        role="status" 节点（不覆盖主题模板的理由见脚本头部注释）。 */ -}}
-{{- /* 404 页显式 noindex：GitHub Pages 对 /404.html 的**直接访问**返回 200（只有兜底的错址才带
-       404 状态码），不声明就可能被收录。与搜索页那条（content/search.md 的 robotsNoIndex 参数）
-       同一个理由，区别是 404 这条渲染路径上没有任何 Params 可设，只能在这里按 Kind 判。 */ -}}
-{{- if eq .Kind "404" }}<meta name="robots" content="noindex">{{ end }}
 {{- if eq .Layout "search" }}
 {{- $a11y := resources.Get "js/a11y-announce.js" | minify | fingerprint }}
 <script defer src="{{ $a11y.RelPermalink }}" integrity="{{ $a11y.Data.Integrity }}" crossorigin="anonymous"
@@ -482,9 +478,8 @@ document.head.appendChild(l)})()</script>
        三维弹层（点一格看那张卡），而它与首页用的是同一份实现：home-deck.js 在
        「根节点里没有轮播卡」时只提供弹层（判据见该文件头部的 `carousel`）。
 
-       **顺序是硬要求**（都是 defer，按文档顺序执行，**必须是这个顺序**）：
-         card-3d.js → home-deck.js → 首页的 home-clock.js → 收藏库的 deck-wall.js
-       · card-3d.js 必须在 home-deck.js 前面：后者第一次打开弹层时会调 window.card3d.attach；
+       **顺序是硬要求**：home-deck.js 要排在首页的 home-clock.js 和收藏库的 deck-wall.js 前面。
+       3D 脚本的指纹 URL 和完整性摘要交给 home-deck.js，空闲预热或打开弹层时再加载。
        · **home-deck.js 必须在首页的 home-clock.js 前面**：首页每天只展示随机 12 张
          （`data-deck-daily`），而「今日一卡」要读卡片组算好的那一份（`window.homeDeck.items`）、
          按下标调 openAt。时钟首次 tick 排在字体就绪 + 对齐整秒之后，只要它**注册**时
@@ -493,13 +488,12 @@ document.head.appendChild(l)})()</script>
        · deck-wall.js 必须在 home-deck.js 后面：它要把格子升级成按钮并调 window.homeDeck.openAt，
          拿不到 window.homeDeck 时它**只插筛选条**（不留点不动的按钮）。
 
-       这也是全站唯一一处 WebGL：card-3d.js 自己约 14KB，它只为「弹层里那张能转的真卡」存在。
-       加到收藏库头上的是同一个成本，换来的是「63 张都能转」—— 量过的账见 docs/features.md ㊿。 */ -}}
+       两页共用同一份查看器和加载逻辑。 */ -}}
 {{- if or .IsHome (eq .Section "collection") }}
 {{- $c3d := resources.Get "js/card-3d.js" | minify | fingerprint }}
-<script defer src="{{ $c3d.RelPermalink }}" integrity="{{ $c3d.Data.Integrity }}" crossorigin="anonymous"></script>
 {{- $deck := resources.Get "js/home-deck.js" | minify | fingerprint }}
-<script defer src="{{ $deck.RelPermalink }}" integrity="{{ $deck.Data.Integrity }}" crossorigin="anonymous"></script>
+<script defer src="{{ $deck.RelPermalink }}" integrity="{{ $deck.Data.Integrity }}" crossorigin="anonymous"
+        data-viewer-src="{{ $c3d.RelPermalink }}" data-viewer-integrity="{{ $c3d.Data.Integrity }}"></script>
 {{- end }}
 
 {{- /* 收藏库的筛选条与格子升级：只在这一页加载（别处没有 .deck-wall）。 */ -}}

@@ -30,7 +30,7 @@
 {{- /* 清单与每条的字段（两档图 URL、浮雕图、名牌文字、风格、等级中文名、出处）都在
        deck-manifest.html 里 —— 收藏库（/collection/）的卡片墙读同一份，改字段只改那一处。
        这里只管**首页这一张卡**怎么渲染与交给 JS 什么。 */ -}}
-{{- $items := partial "deck-manifest.html" . }}
+{{- $items := partialCached "deck-manifest.html" nil }}
 {{- /* 首页每天只展示清单里随机 12 张（2026-09-21 用户要求）：张数在这里声明一次，
        JS 按 `data-deck-daily` 读它，序号也用同一份口径。
        **这里的判断必须与 home-deck.js 里那条一致**（张数 ≥ 清单长度时整副照旧，不抽），
