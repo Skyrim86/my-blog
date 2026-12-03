@@ -22,7 +22,9 @@
    这是继 layouts/courses/*.html 之后第二处有意的主题模板覆盖：主题该模板没有 hook 可挂，
    而截断逻辑无法从外部配置实现。改索引字段时记得同步 hugo.toml 的 fuseOpts.keys。 */ -}}
 {{- $index := slice -}}
-{{- range site.RegularPages -}}
+{{- $pages := site.RegularPages -}}
+{{- with site.GetPage "/courses" -}}{{- $pages = union $pages .Sections -}}{{- end -}}
+{{- range $pages -}}
     {{- if and (not .Params.searchHidden) (ne .Layout `archives`) (ne .Layout `search`) }}
     {{- /* 页内各级标题（最多三层）也进索引，理由见文件头第 4 条 */ -}}
     {{- $heads := slice -}}

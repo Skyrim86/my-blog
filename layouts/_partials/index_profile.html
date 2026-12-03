@@ -110,6 +110,7 @@
                右栏底对齐靠 09-home.css 里 `.profile_inner` 的 `align-items: stretch`
                + `.home-recent` 的 `margin-top: auto`。 */ -}}
         <div class="home-side">
+        {{- partial "home-study.html" . }}
         {{- /* 时间与时钟：整块在 home-clock.html 里（面板内容由 home-clock.js 填） */ -}}
         {{- partial "home-clock.html" . }}
 

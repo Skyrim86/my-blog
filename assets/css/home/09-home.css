@@ -1010,3 +1010,45 @@
     -webkit-backdrop-filter: saturate(135%) blur(10px);
   }
 }
+
+.home-study {
+  width: 100%;
+  padding: 1rem 1.2rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--entry);
+  text-align: start;
+}
+.home-study header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: .9rem;
+}
+.home-study h2 { font-size: 1.25rem; }
+.home-study-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 1rem;
+}
+.home-study article {
+  border-inline-start: 2px solid var(--secondary);
+  padding-inline-start: .85rem;
+  min-width: 0;
+}
+.home-study article span, .home-study header a {
+  font-size: .875rem;
+  color: var(--secondary);
+}
+.home-study h3 { margin: .2rem 0; font-size: 1.1rem; }
+.home-study .study-latest { font-size: .9375rem; }
+.home-study a:hover, .home-study a:focus-visible { text-decoration: underline; }
+.home-study article .study-cover {
+  float: inline-end;
+  width: min(32%, 7.5rem);
+  height: auto;
+  margin: 0 0 .4rem .75rem;
+  border-radius: var(--radius);
+  transform: none;
+}

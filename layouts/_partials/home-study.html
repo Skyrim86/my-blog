@@ -1,0 +1,30 @@
+{{- with site.GetPage "/courses" }}
+  {{- $courses := slice }}
+  {{- range where .Sections "Params.searchHidden" "ne" true }}
+    {{- $course := . }}
+    {{- with where .RegularPagesRecursive "Params.searchHidden" "ne" true }}
+      {{- $latest := index .ByLastmod.Reverse 0 }}
+      {{- $courses = $courses | append (dict "course" $course "updated" $latest.Lastmod.Unix "latest" $latest "count" (len .)) }}
+    {{- end }}
+  {{- end }}
+  {{- with $courses }}
+    <section class="home-study" aria-labelledby="home-study-title">
+      <header><h2 id="home-study-title">最近在学</h2><a href="{{ (site.GetPage "/courses").RelPermalink }}">全部课程</a></header>
+      <div class="home-study-list">
+        {{- range first 3 (sort . "updated" "desc") }}
+        <article>
+          {{- with .course.Params.cover.image }}
+          {{- with resources.Get . }}
+          {{- $cover := .Fill "240x160 webp" }}
+          <img class="study-cover" src="{{ $cover.RelPermalink }}" width="120" height="80" alt="">
+          {{- end }}
+          {{- end }}
+          <span>{{ .count }} 篇材料</span>
+          <h3><a href="{{ .course.RelPermalink }}">{{ .course.LinkTitle }}</a></h3>
+          <a class="study-latest" href="{{ .latest.RelPermalink }}">{{ .latest.LinkTitle }}</a>
+        </article>
+        {{- end }}
+      </div>
+    </section>
+  {{- end }}
+{{- end }}
