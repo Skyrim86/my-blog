@@ -678,7 +678,12 @@ def draw_nav_chibi(spec):
 
 def nav_icons():
     """返回 [(id, 备注, Image)]，32×32 透明底。"""
-    return [(key, note, draw_nav_chibi(spec)) for key, note, spec in NAV_CHARS]
+    icons = []
+    with Image.open(Path(__file__).with_name("nav-handheld.png")) as atlas:
+        for i, (key, note, _) in enumerate(NAV_CHARS):
+            x, y = (i % 3) * 32, (i // 3) * 32
+            icons.append((key, note, atlas.crop((x, y, x + 32, y + 32))))
+    return icons
 
 
 def nav_preview(out):

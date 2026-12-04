@@ -263,7 +263,7 @@
 {{- with .Identifier }}
 {{- $id := . }}
 {{- with resources.Get (printf "images/nav/%s.png" $id) }}
-{{- $navRules = $navRules | append (printf ".nav-px.np-%s{display:inline-block;background-image:url('%s')}" $id .RelPermalink) }}
+{{- $navRules = $navRules | append (printf ".nav-px.np-%s{display:inline-block;background-image:url('%s')}" $id (. | fingerprint).RelPermalink) }}
 {{- else }}
 {{- warnf "导航项 %q 没有图标 assets/images/nav/%s.png：该图标位会是空的（只显示文字）。要图标就放一张同名 PNG，或从菜单的 pre 字段里去掉那个 span" $id $id }}
 {{- end }}
