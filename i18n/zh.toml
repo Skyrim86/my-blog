@@ -831,3 +831,10 @@ other = "加入阅读清单"
 other = "已加入阅读清单"
 [readingRemove]
 other = "移除"
+
+[bgPickerTitle]
+other = "选择背景"
+[bgPickerStatic]
+other = "静态壁纸"
+[bgPickerMotion]
+other = "动态场景"

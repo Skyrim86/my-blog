@@ -356,13 +356,10 @@ document.head.appendChild(l)})()</script>
         data-presets="{{ $presetJs | jsonify }}"
         data-dyn="{{ $dynJs | jsonify }}"
         data-default="{{ $staticDefaultId }}"
-        data-label="{{ i18n "bgSwitchLabel" }}"
-        data-label-dyn-on="{{ i18n "bgSwitchLabelDynOn" }}"
-        data-announce="{{ i18n "bgSwitchAnnounce" }}"
-        data-dyn-label="{{ i18n "bgDynLabel" }}"
-        data-dyn-announce="{{ i18n "bgDynAnnounce" }}"
-        data-dyn-off="{{ i18n "bgDynOff" }}"
-        data-dyn-off-note="{{ i18n "bgDynOffNote" }}"
+        data-title="{{ i18n "bgPickerTitle" }}"
+        data-static="{{ i18n "bgPickerStatic" }}"
+        data-motion="{{ i18n "bgPickerMotion" }}"
+        data-close="{{ i18n "lightboxClose" }}"
         data-dyn-unavailable="{{ i18n "bgDynUnavailable" }}"></script>
 {{- end }}
 {{- end }}
