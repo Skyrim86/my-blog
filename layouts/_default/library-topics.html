@@ -21,20 +21,20 @@
   <header class="page-header">
     {{- partial "breadcrumbs.html" . }}
     <h1>{{ .Title }}</h1>
-    <div class="post-description math-topics-intro">
-      {{ .Description }}{{ if $branches }} <span class="math-topics-total">· {{ i18n "libraryCardTotal" (dict "count" (len $cfg.data.cards)) }}</span>{{ end }}
+    <div class="post-description library-topics-intro">
+      {{ .Description }}{{ if $branches }} <span class="library-topics-total">· {{ i18n "libraryCardTotal" (dict "count" (len $cfg.data.cards)) }}</span>{{ end }}
     </div>
   </header>
   {{- with $branches }}
-  <div class="math-topics">
+  <div class="library-topics">
     {{- range slice (first 1 .) (after 1 .) }}
       {{- with . }}
-    <div class="math-topics-column">
+    <div class="library-topics-column">
         {{- range . }}
           {{- $branchPath := printf "%s%s/" $cfg.lib.path .key }}
-      <section class="math-topics-group" aria-labelledby="math-topics-{{ .key }}">
+      <section class="library-topics-group" aria-labelledby="library-topics-{{ .key }}">
         <header>
-          <h2 id="math-topics-{{ .key }}"><a href="{{ $branchPath | relLangURL }}">{{ .name }} <span aria-hidden="true">→</span></a></h2>
+          <h2 id="library-topics-{{ .key }}"><a href="{{ $branchPath | relLangURL }}">{{ .name }} <span aria-hidden="true">→</span></a></h2>
           <p>{{ i18n "libraryTopicsMeta" (dict "topics" (len .topics) "cards" .count) }}</p>
         </header>
         <ul>

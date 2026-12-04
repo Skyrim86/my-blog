@@ -847,53 +847,53 @@ body.tb-modal-open {
   opacity: 0.85;
 }
 
-.math-topics-total {
+.library-topics-total {
   white-space: nowrap;
 }
 
-.math-topics,
-.math-topics-column {
+.library-topics,
+.library-topics-column {
   display: grid;
   align-content: start;
   gap: 14px;
 }
 
-.math-topics:has(> :nth-child(2)) {
+.library-topics:has(> :nth-child(2)) {
   grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
 }
 
-.math-topics-group {
+.library-topics-group {
   background: var(--entry);
   border: 1px solid var(--border);
   border-radius: var(--radius);
 }
 
-.math-topics-group > header {
+.library-topics-group > header {
   padding: 0.75rem 1rem 0.65rem;
 }
 
-.math-topics-group h2 {
+.library-topics-group h2 {
   font-size: 1.05rem;
   line-height: 1.4;
 }
 
-.math-topics-group h2 span {
+.library-topics-group h2 span {
   margin-inline-start: 0.2rem;
   color: var(--accent);
 }
 
-.math-topics-group p,
-.math-topics-group li span {
+.library-topics-group p,
+.library-topics-group li span {
   color: var(--secondary);
   font-size: 0.8rem;
 }
 
-.math-topics-group li {
+.library-topics-group li {
   border-top: 1px solid var(--border);
   list-style: none;
 }
 
-.math-topics-group li a {
+.library-topics-group li a {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -903,29 +903,29 @@ body.tb-modal-open {
   font-size: 0.9rem;
 }
 
-.math-topics-group li span {
+.library-topics-group li span {
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 
-.math-topics-group a:is(:hover, :focus-visible) {
+.library-topics-group a:is(:hover, :focus-visible) {
   color: var(--accent);
 }
 
-.math-topics-group li a:is(:hover, :focus-visible) {
+.library-topics-group li a:is(:hover, :focus-visible) {
   background: var(--accent-soft);
 }
 
-.math-topics-group li:last-child a {
+.library-topics-group li:last-child a {
   border-radius: 0 0 var(--radius) var(--radius);
 }
 
 @media (max-width: 640px) {
-  .page-header .math-topics-intro {
+  .page-header .library-topics-intro {
     font-size: 0.9rem;
   }
 
-  .math-topics:has(> :nth-child(2)) {
+  .library-topics:has(> :nth-child(2)) {
     grid-template-columns: minmax(0, 1fr);
   }
 }
