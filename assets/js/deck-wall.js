@@ -101,6 +101,28 @@
     catch (e) { return {}; }   // 隐私模式下 localStorage 会抛：进度静默失效，不影响别的
   }
   var seen = loadSeen();
+  const shelf = document.querySelector('.album-shelf');
+  const content = document.querySelector('.album-content');
+  const params = new URLSearchParams(location.search);
+  const wallView = ['view','series','style','rank','group','q','book','page'].some(key => params.has(key))
+    || /^#deck-/.test(location.hash);
+  if (shelf && content && !wallView) {
+    function updateAlbums() {
+      seen = loadSeen();
+      for (const link of shelf.querySelectorAll('[data-album]')) {
+        const cards = items.filter(card => card.series === link.dataset.album);
+        const count = cards.filter(card => seenOf(card)).length;
+        link.querySelector('small').textContent = count ? '已看 ' + count + ' / ' + cards.length : cards.length + ' 张';
+      }
+    }
+    updateAlbums();
+    window.addEventListener('pageshow', updateAlbums);
+    window.addEventListener('storage', updateAlbums);
+    content.hidden = true;
+    shelf.hidden = false;
+    return;
+  }
+  if (content) content.querySelector('.album-back').hidden = false;
   // 上一次抽卡抽到的那张卡的 id（只有本次会话有意义 → 不落 localStorage）：
   // 连点两次同一张看着像按钮坏了，所以它在权重上被压一档（见 gachaPick）。
   var lastDraw = '';
@@ -541,7 +563,7 @@
   var drawText = document.createElement('span');
   drawText.textContent = attr('draw', '抽卡');
   draw.appendChild(drawText);
-  result.appendChild(draw);
+  (content?.querySelector('.page-header') || result).appendChild(draw);
 
   // 探索进度那一条：数字 + 一条细进度条。**不是 aria-live** —— 在弹层里翻卡时它一直在变，
   // 播报会把真正要紧的那几声（换卡播报、奇迹显形）淹掉；读屏用户靠格子上那个隐藏的
@@ -804,6 +826,15 @@
   }
 
   function apply() {
+    if (content) {
+      const series = state.series || [];
+      const single = series.length === 1 ? series[0] : '';
+      content.querySelector('h1').textContent = single || '全部卡片';
+      const count = single ? items.filter(card => card.series === single).length : items.length;
+      content.querySelector('.post-description').textContent = count + ' 张收藏卡';
+      drawText.textContent = single ? '从' + single + '中抽一张' : attr('draw');
+      draw.setAttribute('aria-label', drawText.textContent + '，撕开卡包看结果');
+    }
     var shown = 0;
     tiles.forEach(function (tile) {
       var ok = matches(itemOf(tile));
@@ -951,7 +982,7 @@
     if (book) parts.push('book=1');
     // 页码不分视图：平铺也一样写（分享出去的链接要能落到同一页）
     if (bookPage > 1) parts.push('page=' + bookPage);
-    return parts.length ? '?' + parts.join('&') : '';
+    return parts.length ? '?' + parts.join('&') : '?view=all';
   }
 
   function syncURL() {
@@ -1188,7 +1219,7 @@
   readURL();
   /* 地址里带着筛选参数进来（分享链接 / 刷新）时**自动展开**：状态不能藏在自己身后。
      注意只在恢复时展开一次 —— 交互中间不动它，否则打字搜索会把面板弹开。 */
-  if (facets.some(function (spec) { return selectFacet(spec).length; })) setFacetsOpen(true);
+  if (facets.some(function (spec) { return spec.key !== 'series' && selectFacet(spec).length; }) || state.series.length > 1) setFacetsOpen(true);
   applyGrouping();
   // 第一格进 tab 序列 —— roving tabindex 的起点。**不是「第一格可见的」**：筛选会变，
   // 落点跟着变会让「进墙后第一个方向键从哪里开始」不可预测；固定第一格，方向键再走到想去的地方。

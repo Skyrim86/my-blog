@@ -153,7 +153,11 @@ for (const page of pages) {
     const hashAt = url.indexOf('#');
     const frag = hashAt >= 0 ? decode(url.slice(hashAt + 1)) : '';
     let pathOnly = hashAt >= 0 ? url.slice(0, hashAt) : url;
-    if (pathOnly === '') pathOnly = pageUrlDir + '/';
+    pathOnly = pathOnly.split('?')[0];
+    if (pathOnly === '') {
+      if (CHECK_ANCHORS && frag && !idsOf(page).has(frag)) badAnchors.push({ page: pageRel, url });
+      continue;
+    }
 
     let abs;
     if (pathOnly.startsWith('/')) {
