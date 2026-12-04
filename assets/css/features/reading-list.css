@@ -1,0 +1,26 @@
+.reading-save, .reading-shelf button {
+  font: inherit;
+  font-size: .875rem;
+  color: var(--primary);
+  padding: .45rem .85rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+}
+.reading-save { margin-top: .8rem; }
+.reading-save[aria-pressed="true"] { background: var(--accent-soft); }
+.reading-shelf {
+  width: 100%;
+  text-align: start;
+  border-inline-start: 3px solid var(--accent);
+  background: var(--entry);
+  border-radius: var(--radius);
+  padding: 1rem 1.2rem;
+}
+.reading-shelf h2 { font-size: 1.25rem; }
+.reading-shelf ul { list-style: none; padding: 0; margin: .5rem 0 0; max-height: 18rem; overflow: auto; }
+.reading-shelf li { display: flex; justify-content: space-between; align-items: center; gap: .75rem; padding: .5rem 0; }
+.reading-shelf li + li { border-top: 1px solid var(--border); }
+.reading-shelf a { overflow-wrap: anywhere; }
+.reading-shelf a:hover { text-decoration: underline; }
+.reading-shelf small { display: block; color: var(--secondary); }
+.reading-shelf button { flex: none; }

@@ -822,3 +822,12 @@ other = "今日一卡"
 other = "今日一卡：{label}，{series}，{rank}，点开看这张卡"
 [clockDailyReveal]
 other = "今日一卡抽到奇迹 · {label}"
+
+[readingShelf]
+other = "继续阅读"
+[readingSave]
+other = "加入阅读清单"
+[readingSaved]
+other = "已加入阅读清单"
+[readingRemove]
+other = "移除"

@@ -373,12 +373,14 @@ document.head.appendChild(l)})()</script>
 {{- $reader := resources.Get "js/reading-progress.js" | minify | fingerprint }}
 <script defer src="{{ $reader.RelPermalink }}" integrity="{{ $reader.Data.Integrity }}" crossorigin="anonymous"></script>
 
-{{- /* 正文图片灯箱：判据同上（只有走单页模板的页面有 .post-content）。
-       文案经 data-* 传（JS 不能调 i18n）。样式在 assets/css/extended/26-lightbox.css。 */ -}}
+{{- if strings.Contains (string .Content) "<img" }}
+{{- $sheet := resources.Get "css/features/lightbox.css" | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $sheet.RelPermalink }}" integrity="{{ $sheet.Data.Integrity }}" crossorigin="anonymous">
 {{- $lightbox := resources.Get "js/lightbox.js" | minify | fingerprint }}
 <script defer src="{{ $lightbox.RelPermalink }}" integrity="{{ $lightbox.Data.Integrity }}" crossorigin="anonymous"
         data-label="{{ i18n "lightboxLabel" }}"
         data-close-label="{{ i18n "lightboxClose" }}"></script>
+{{- end }}
 {{- end }}
 
 {{- /* 左侧跟随目录（toc-rail）不需要在这里接线：把目录栏挪到 <body> 下、并给 body 加
@@ -390,6 +392,8 @@ document.head.appendChild(l)})()</script>
        脚本负责「引用 → 弹窗」与卡片墙（工具库页 / 数学库页）的筛选；文案经 data-* 传给脚本
        （JS 不能调 i18n，与 terms-filter.js 同一套做法）。 */ -}}
 {{- if or (in (slice "tools" "toolcard") .Layout) (hasPrefix .Layout "library") (strings.Contains (string .Content) "card-ref") }}
+{{- $sheet := resources.Get "css/features/toolbox.css" | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $sheet.RelPermalink }}" integrity="{{ $sheet.Data.Integrity }}" crossorigin="anonymous">
 {{- $tb := resources.Get "js/toolbox.js" | minify | fingerprint }}
 <script defer src="{{ $tb.RelPermalink }}" integrity="{{ $tb.Data.Integrity }}" crossorigin="anonymous"
         data-title="{{ i18n "toolboxTitle" }}"

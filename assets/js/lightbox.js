@@ -1,20 +1,8 @@
 /* 正文图片灯箱：点正文里的图 → 在原生 <dialog> 里放大看。
  *
- * 由 extend_head.html 只在走单页模板的页面加载（判据与 reading-progress.js 同源）。
- * 样式在 assets/css/extended/26-lightbox.css。
- *
- * 四条边界：
- * 1. **不绑小图**。判据是「图在正文列里显示得够大」而不是「原图够大」：图表、示意图这类
- *    点开才有意义，而图标、表情、小徽章点开会很荒唐。480px 取的是正文列（720px）的三分之二
- *    —— 比它窄的图放大只会变糊，本来就看不清，灯箱帮不上忙。
- * 2. **包在链接里的图不绑**。那种图的点击语义是「去这个链接」，抢过来是破坏。作者的意图
- *    已经写在标记里了，别猜。
- * 3. **用 currentSrc 而不是 src**。响应式图（render-image.html 会出 srcset）在浏览器里
- *    已经挑好了一档，取 currentSrc 就是「把当前这张放大」，不会为了灯箱再下一次更大的图。
- * 4. **减少动效偏好下不做淡入**（样式那边用 media query 挡），功能照旧。
- *
- * 事件用**委托**挂在正文容器上，不给每张图各挂一个监听：正文里图的数量不定（有的页面几十张），
- * 委托只有一个监听器，而且后加的图（懒加载、参考实现里的动态内容）自动也有灯箱。
+ * 含正文图片的阅读页按需加载脚本与 css/features/lightbox.css。
+ * 可放大的图片支持点击、Enter 和空格键。链接内的图片保留原有导航行为。
+ * 复用浏览器选定的 currentSrc，关闭后恢复焦点。
  */
 (() => {
     'use strict';
@@ -31,10 +19,10 @@
     const label = (self.dataset && self.dataset.label) || '';
     const closeLabel = (self.dataset && self.dataset.closeLabel) || '';
 
-    /* 图片要显示得够大才值得点开。用 getBoundingClientRect 而不是 naturalWidth：
-       正文列宽是 720px，一张 3000px 的原图在这里可能只显示 200px 宽（比如并排的小图），
-       那种图点开放大反而更奇怪。 */
-    const MIN_DISPLAY_PX = 480;
+    const images = [...content.querySelectorAll('img')].filter(img =>
+        !img.closest('a, button, [tabindex], [role="button"]')
+    );
+    if (!images.length) return;
 
     const dialog = document.createElement('dialog');
     dialog.className = 'lightbox';
@@ -62,19 +50,17 @@
         dialog.showModal();
     };
 
-    content.addEventListener('click', (event) => {
-        const img = event.target.closest('img');
-        if (!img || !content.contains(img)) {
-            return;
-        }
-        if (img.closest('a')) {
-            return;   /* 链接里的图：点击语义是跳转 */
-        }
-        if (img.getBoundingClientRect().width < MIN_DISPLAY_PX) {
-            return;
+    const activate = event => {
+        const img = event.target;
+        if (!img.matches('img.post-image-zoom')) return;
+        if (event.type === 'keydown') {
+            if (event.key !== 'Enter' && event.key !== ' ') return;
+            event.preventDefault();
         }
         open(img);
-    });
+    };
+    content.addEventListener('click', activate);
+    content.addEventListener('keydown', activate);
 
     /* 点大图本身 = 关闭（放大后最常见的动作是「看完了，收起来」）。
        点 dialog 的空白区（::backdrop 之外的内边距区）也关 —— 用 target 判定，
@@ -96,25 +82,26 @@
         }
     });
 
-    /* 可点开的图给一个放大镜光标 —— 只给够大的那些，否则「有的图能点、有的不能」
-       完全没有视觉线索。用类而不是内联 style：样式归 CSS。 */
+    // 窄屏使用正文宽度的三分之二，宽屏保留 480px 上限。
     const markZoomable = () => {
-        for (const img of content.querySelectorAll('img')) {
-            if (img.closest('a')) {
-                continue;
-            }
-            if (img.getBoundingClientRect().width >= MIN_DISPLAY_PX) {
-                img.classList.add('post-image-zoom');
-            } else {
-                img.classList.remove('post-image-zoom');
+        const threshold = Math.min(480, content.clientWidth * 2 / 3);
+        for (const img of images) {
+            const enabled = threshold > 0 && img.getBoundingClientRect().width >= threshold;
+            img.classList.toggle('post-image-zoom', enabled);
+            if (enabled) {
+                img.tabIndex = 0;
+                img.setAttribute('role', 'button');
+                img.setAttribute('aria-haspopup', 'dialog');
+                img.setAttribute('aria-label', img.alt || label);
+            } else if (img.hasAttribute('aria-haspopup')) {
+                for (const attr of ['tabindex', 'role', 'aria-haspopup', 'aria-label']) {
+                    img.removeAttribute(attr);
+                }
             }
         }
     };
-
     markZoomable();
-    /* 图懒加载完成后尺寸才定，字体加载完也可能重排；两处都重标一次。 */
-    window.addEventListener('load', markZoomable);
-    if (document.fonts?.ready) {
-        document.fonts.ready.then(markZoomable);
-    }
+    const observer = new ResizeObserver(markZoomable);
+    observer.observe(content);
+    images.forEach(img => observer.observe(img));
 })();

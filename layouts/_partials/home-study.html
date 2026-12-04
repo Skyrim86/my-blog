@@ -15,13 +15,13 @@
         <article>
           {{- with .course.Params.cover.image }}
           {{- with resources.Get . }}
-          {{- $cover := .Fill "240x160 webp" }}
-          <img class="study-cover" src="{{ $cover.RelPermalink }}" width="120" height="80" alt="">
+          {{- $cover := .Fill "192x144 webp" }}
+          <img class="study-cover" src="{{ $cover.RelPermalink }}" width="96" height="72" decoding="async" alt="">
           {{- end }}
           {{- end }}
-          <span>{{ .count }} 篇材料</span>
+          <div class="study-info"><span>{{ .count }} 篇材料</span>
           <h3><a href="{{ .course.RelPermalink }}">{{ .course.LinkTitle }}</a></h3>
-          <a class="study-latest" href="{{ .latest.RelPermalink }}">{{ .latest.LinkTitle }}</a>
+          <a class="study-latest" href="{{ .latest.RelPermalink }}"><span>最近更新</span> {{ .latest.LinkTitle }}</a></div>
         </article>
         {{- end }}
       </div>

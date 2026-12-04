@@ -1,0 +1,15 @@
+{{- $script := resources.Get "js/reading-list.js" | minify | fingerprint }}
+{{- $css := resources.Get "css/features/reading-list.css" | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $css.RelPermalink }}">
+{{- if .IsHome }}
+<section class="reading-shelf" aria-labelledby="reading-shelf-heading" hidden>
+  <h2 id="reading-shelf-heading">{{ i18n "readingShelf" }}</h2>
+  <ul></ul>
+</section>
+{{- else }}
+<button type="button" class="reading-save" hidden aria-pressed="false"
+        data-title="{{ .Title }}" data-url="{{ .RelPermalink }}">{{ i18n "readingSave" }}</button>
+{{- end }}
+<script defer src="{{ $script.RelPermalink }}" data-base="{{ site.Home.RelPermalink }}"
+        data-save="{{ i18n "readingSave" }}" data-saved="{{ i18n "readingSaved" }}"
+        data-remove="{{ i18n "readingRemove" }}"></script>

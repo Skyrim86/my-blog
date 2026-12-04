@@ -1,3 +1,4 @@
+{{- if in (slice "posts" "courses" "projects") .Section }}{{ partial "reading-list.html" . }}{{ end }}
 {{- partial "series-posts.html" . }}
 {{- /* 单页的左侧跟随目录：任何有 h2/h3 的页面（课程材料页、项目文档页、文章……）都渲染。
        必须挂在这里而不是 footer 的扩展钩子：footer.html 是 partialCached
