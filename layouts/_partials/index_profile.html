@@ -1,43 +1,8 @@
-{{- /* 覆盖主题的 index_profile.html —— 仓库第三处有意的主题模板覆盖（理由与取舍见 docs/features.md）。
-
-     为什么必须覆盖：首页在 profileMode 下，主题的 list.html:4 只调用这一个 partial，
-     没有任何 hook 可挂，而首页需要「快捷入口 + 站点规模 + 卡片组 + 时间与时钟 + 最近更新」几块内容。
-
-     与原版的差异现在有**六处**，其余（标题 / 副标题 / 社交图标 / profileMode.buttons 的内容）
-     保持原样：
-       1. 头像改为经资源管线 Resize（2 倍图 + srcset，高分屏不糊），要求图在 assets/ 下；
-       2. 新增快捷入口：复用主导航（跳过首页项），不再单独维护一份链接清单；
-       3. 新增「站点规模」：2026-09-19 从原来那一块里拆成独立 partial（home-scale.html）——
-          宽屏两栏要把它单独归位，和它同源的那块没法留在同一个文件里。
-          同日拆出的「按类浏览」（home-extras.html）**2026-09-21 已连 partial 与样式一起删掉**
-          （用户要求那一栏换成时间与时钟，见 09-home.css 的文件头）；
-       4. 新增最近更新：条数取 hugo.toml 的 params.home.recentCount，0 = 关闭。
-       5. 新增 .home-hero 容器（2026-09-19）：把「头像 / 标题 / 副标题 / 社交图标 / 快捷入口 /
-          规模行 / buttons」包成一块，宽屏时整块落在左栏（.profile_inner 在 ≥1024px 是 grid，
-          见 09-home.css）。`buttons` 也从「两块面板之间」挪进了 hero —— 它本来就属于
-          hero，只是原先插在中间（现在 hugo.toml 没配 buttons，视觉上无变化）。
-          **连带两条**：副标题不再直接是 .profile_inner 的子项（00-theme.css 的局部玻璃底衬与
-          09-home.css 的入场动画都从 `.profile_inner > span` 改成了 `.home-hero > span`）；
-          2026-09-21 又给副标题加了类名 `.home-hero-subtitle`，那四处**一并**改成类名 ——
-          原因写在 00-theme.css 的底衬清单里：加第 6 条的壳时 `.home-hero > span` 误命中了它。
-       6. 头像外面包了一层 `<span class="avatar-halo">`（2026-09-21）：虹彩光环要用伪元素画，
-          而 `<img>` 上没有伪元素。**这一层会改变布局的来源** —— 在此之前头像是 .profile_inner
-          的 flex 子项（被块级化），现在换成了这个 span，所以 13-ornament.css 里给它
-          `display: block; width: fit-content`、给里面的 img 补 `display: block`
-          （行内 img 会多出一条基线缝），否则头像会往下挪几像素。
-       **下面两个容器（.home-hero / .home-side）里的内容都刻意不重新缩进**：这个文件是要跟主题
-       原版逐行对拍的，为了多一层容器把几十行整体缩进一级，会让每次升级主题时的对拍都多出一大片
-       无意义的差异。
-
-     类型徽标走 type-label.html，与 related-content.html 共用同一份映射。 */ -}}
 <div class="profile">
     {{- with site.Params.profileMode }}
     <div class="profile_inner">
-        {{- /* 左栏（窄屏就是普通的一段）：头像、标题、副标题、社交图标、快捷入口、站点规模、按钮 */ -}}
-        <div class="home-hero">
-        {{- /* 头像外面这层 .avatar-halo 是 2026-09-21 加的（第六处差异）：虹彩光环要用伪元素画，
-             而 <img> 上没有伪元素。样式在 13-ornament.css 的「首页头像：中缝 + 虹彩光环」一节；
-             它只是 position:relative 的壳，不改变头像尺寸。 */ -}}
+        <section class="home-hero" aria-labelledby="home-title">
+        <div class="home-intro">
         <span class="avatar-halo">
         {{- if .imageUrl }}
         {{- $img := resources.Get .imageUrl }}
@@ -57,28 +22,13 @@
         {{- end }}
         {{- end }}
         </span>
-        <h1>{{ .title | default site.Title | markdownify }}</h1>
+        <div class="home-copy">
+        <h1 id="home-title">{{ .title | default site.Title | markdownify }}</h1>
         <span class="home-hero-subtitle">{{ .subtitle | markdownify }}</span>
-        {{- /* 角色立绘（透明底抠图）：整块在 home-chara.html 里，纯装饰、不参与交互 */ -}}
-        {{- partial "home-chara.html" . }}
-        {{- partial "social_icons.html" -}}
-
-        {{- /* 快捷入口：主导航去掉「首页」后的前 5 项 */ -}}
-        {{- $quick := first 5 (where site.Menus.main "Identifier" "ne" "home") }}
-        {{- with $quick }}
-        <nav class="profile-links" aria-label="{{ i18n "homeQuickLinks" }}">
-            {{- range . }}
-            <a class="profile-link" href="{{ .URL | absLangURL }}" title="{{ .Title | default .Name }}">{{ .Name }}</a>
-            {{- end }}
-        </nav>
+        {{- with site.GetPage "/courses" }}
+        <a class="home-course-link" href="{{ .RelPermalink }}">{{ i18n "browseCourseNotes" }} <span aria-hidden="true">→</span></a>
         {{- end }}
-
-        {{- /* 站点规模一行小字：整块在 home-scale.html 里 */ -}}
-        {{- partial "home-scale.html" . }}
-
-        {{- /* 全息卡片组：整块在 home-cards.html 里（放在 hero 最下面，见那支 partial 的注释） */ -}}
-        {{- partial "home-cards.html" . }}
-
+        {{- partial "social_icons.html" . }}
         {{- with .buttons }}
         <div class="buttons">
             {{- range . }}
@@ -100,21 +50,11 @@
         {{- end }}
         </div>
 
-        {{- /* 右栏容器：把「时钟」与「最近更新」包成一块，宽屏时整块落在右栏，
-               窄屏就是普通的上下两段（间距由 .home-side 的 gap 给，见 09-home.css）。
-
-               2026-09-21 用户要求：删掉「按类浏览」那一栏、换成时间与时钟，
-               并把「最近更新」压到右栏底部（与左栏卡片那一列的底边齐平）。
-               按类浏览那支 partial 与它的样式（09-home.css 的 .home-browse 组）同日已删；
-               要恢复只能从 git 历史里捞回来。
-               右栏底对齐靠 09-home.css 里 `.profile_inner` 的 `align-items: stretch`
-               + `.home-recent` 的 `margin-top: auto`。 */ -}}
+        </div>
+        <div class="home-feature-card">{{ partial "home-cards.html" . }}</div>
+        </section>
         <div class="home-side">
         {{- partial "reading-list.html" $ }}
-        {{- partial "home-study.html" . }}
-        {{- /* 时间与时钟：整块在 home-clock.html 里（面板内容由 home-clock.js 填） */ -}}
-        {{- partial "home-clock.html" . }}
-
         {{- /* 最近更新：全站 regular page 按 Lastmod 倒序（enableGitInfo 已开，Lastmod 取 git 时间）。
                排除 searchHidden 与 archives/search 两个独立 layout 的页面。 */ -}}
         {{- $count := site.Params.home.recentCount | default 6 }}
@@ -167,6 +107,9 @@
         </section>
         {{- end }}
 
+        {{- partial "home-study.html" . }}
+        {{- partial "home-clock.html" . }}
+        {{- partial "home-scale.html" . }}
         </div>
     </div>
     {{- end }}

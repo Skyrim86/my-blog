@@ -295,7 +295,7 @@ pagerSize = 10
 [params.profileMode]
   enabled = true
   title = '你好，我是 Skyrim'
-  subtitle = '个人学习记录'
+  subtitle = '我在这里整理课程笔记、实验和项目，也收藏喜欢的角色。'
   imageUrl = 'images/avatar.jpg'
   imageTitle = 'avatar'
   imageWidth = 120

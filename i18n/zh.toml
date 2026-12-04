@@ -838,3 +838,6 @@ other = "选择背景"
 other = "静态壁纸"
 [bgPickerMotion]
 other = "动态场景"
+
+[browseCourseNotes]
+other = "浏览课程笔记"

@@ -202,21 +202,6 @@
   margin-top: auto;
 }
 
-/* **1024~1400px 要把右下角给看板娘腾出来。**
-   这一段宽度的特征是「正文列几乎顶到视口边缘」（容器最大 1072 + 两侧 gap）而她就贴在
-   右边缘 14px 处 —— 横向让不开（要让开她得瘦到 24px），只能纵向让。
-   实测（1100px 视口）：面板右下角被她压住 54×27px，正好盖住最后一条的日期；
-   1300px 时还差 31px 不重叠，但再窄一点就开始压。
-   腾出的高度直接读她自己那套变量：--float-bottom 就是「4rem + 她的高度」，
-   减掉 4rem 即她的高度（14-mascot.css 按断点给的三档），于是这里不用手抄第二份数字 ——
-   改她的尺寸时这一条自动跟着走。
-   >1400px 不腾：那时正文列右缘离她还有一段距离（1680px 下差 173px），压满底部没有问题。 */
-@media (min-width: 1024px) and (max-width: 1400px) {
-  .home-recent {
-    margin-bottom: calc(var(--float-bottom) - 4rem - 1.2rem);
-  }
-}
-
 /* ---------- 首页时间卡（layouts/_partials/home-clock.html + assets/js/home-clock.js） ----------
 
    面板的玻璃底、圆角、投影来自上面那条与 .home-recent 共用的规则；
@@ -903,31 +888,7 @@
     min-height: calc(100vh - var(--header-height) - var(--footer-height) - 40px);
   }
 
-  .profile .profile_inner {
-    display: grid;
-    grid-template-columns: 20rem minmax(0, 1fr);
-    column-gap: 2rem;
-    align-items: stretch;
-  }
 
-  .home-hero {
-    grid-column: 1;
-  }
-
-  .home-side {
-    grid-column: 2;
-  }
-
-  .home-recent {
-    max-width: none;
-  }
-
-  /* 那排快捷入口 pill 在宽屏是**纯重复**：它取的就是主导航的前五项，而 ≥1024px 时完整导航就在
-     正上方一行。窄屏（≤640px 导航收进汉堡菜单）它才是唯一的大按钮入口，所以只在宽屏隐藏。
-     顺带解决「五个 pill 在 20rem 的窄栏里排成 4+1、『标签』单独占一行」。 */
-  .profile-links {
-    display: none;
-  }
 }
 
 /* ---------- 入场：一次性淡入，阶梯延迟（首页专属，只在首屏出现一次）----------
@@ -1051,4 +1012,46 @@
   margin: 0;
   border-radius: var(--radius);
   transform: none;
+}
+
+/* Personal introduction and the existing interactive deck share one panel. */
+.profile .profile_inner { display: grid; grid-template-columns: minmax(0,1fr); gap: 1.4rem; }
+.profile .home-hero {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(14rem,.57fr);
+  gap: clamp(1rem,3vw,3rem);
+  align-items: center;
+  padding: clamp(1.15rem,3.3vw,3rem);
+  background: color-mix(in srgb,var(--theme) 88%,transparent);
+  border: 1px solid var(--edge);
+  border-radius: 20px;
+}
+.home-intro { display: flex; align-items: center; gap: clamp(1rem,2vw,2rem); min-width: 0; text-align: start; }
+.home-intro .avatar-halo { flex: none; }
+.home-copy { min-width: 0; }
+.profile .home-copy h1, .profile .home-copy .home-hero-subtitle {
+  padding: 0; margin: 0; border: 0; background: none; box-shadow: none; backdrop-filter: none;
+}
+.profile .home-copy h1 { font-size: clamp(1.7rem,3.1vw,2.75rem); line-height: 1.2; }
+.home-copy .home-hero-subtitle { display: block; margin-top: .8rem !important; line-height: 1.7; }
+.home-course-link {
+  display: inline-flex; align-items: center; gap: 1rem;
+  margin-top: 1.15rem; padding: .67rem 1.2rem;
+  border-radius: 10px; background: var(--primary); color: var(--theme); font-weight: 600;
+}
+.home-course-link:hover { text-decoration: underline; }
+.home-feature-card { min-width: 0; display: grid; justify-items: center; }
+.profile .home-feature-card .home-deck { max-width: 100%; margin: 0; }
+.home-side { min-width: 0; align-items: stretch; }
+.home-side .home-recent, .home-side .home-clock { max-width: none; width: 100%; }
+.home-side .home-scale { align-self: center; }
+@media (max-width: 840px) {
+  .profile .home-hero { grid-template-columns: minmax(0,1fr); }
+  .home-intro { flex-direction: column; text-align: center; gap: .8rem; }
+  .profile .home-intro .profile-avatar { width: 76px; height: 76px; transform: none; }
+  .profile .home-feature-card .home-deck { width: min(100%,13rem); }
+}
+.profile .reading-shelf[hidden] { display: none; }
+@media (max-width: 840px) {
+  .home-copy h1 { width: 100%; text-align: center; }
 }
