@@ -847,6 +847,89 @@ body.tb-modal-open {
   opacity: 0.85;
 }
 
+.math-topics-total {
+  white-space: nowrap;
+}
+
+.math-topics,
+.math-topics-column {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+}
+
+.math-topics:has(> :nth-child(2)) {
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+}
+
+.math-topics-group {
+  background: var(--entry);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.math-topics-group > header {
+  padding: 0.75rem 1rem 0.65rem;
+}
+
+.math-topics-group h2 {
+  font-size: 1.05rem;
+  line-height: 1.4;
+}
+
+.math-topics-group h2 span {
+  margin-inline-start: 0.2rem;
+  color: var(--accent);
+}
+
+.math-topics-group p,
+.math-topics-group li span {
+  color: var(--secondary);
+  font-size: 0.8rem;
+}
+
+.math-topics-group li {
+  border-top: 1px solid var(--border);
+  list-style: none;
+}
+
+.math-topics-group li a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  min-height: 44px;
+  padding: 0.45rem 1rem;
+  font-size: 0.9rem;
+}
+
+.math-topics-group li span {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.math-topics-group a:is(:hover, :focus-visible) {
+  color: var(--accent);
+}
+
+.math-topics-group li a:is(:hover, :focus-visible) {
+  background: var(--accent-soft);
+}
+
+.math-topics-group li:last-child a {
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+
+@media (max-width: 640px) {
+  .page-header .math-topics-intro {
+    font-size: 0.9rem;
+  }
+
+  .math-topics:has(> :nth-child(2)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* 大类页 / 细分页的面包屑：这两页的 title 就是分支名，得靠它指出自己在哪一支 */
 .lb-crumbs {
   display: flex;

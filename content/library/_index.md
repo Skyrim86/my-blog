@@ -15,15 +15,11 @@
 #
 # 大类页（/library/<大类>/）与细分页（/library/<大类>/<细分>/）**没有**对应的 md 文件：
 # 它们由 content/library/_content.gotmpl（内容适配器）从 data/math-toolbox.json 现算生成，
-# 见 docs/features.md ㉒。所以这里不写 math —— 本页只有大类名，没有公式。
+# 见 docs/features.md ㉒。本页展示大类和主题名称，无需渲染公式。
 title: "数学库"
-layout: "library"
-description: "按数学分支整理的定理、定义与命题卡：先挑大类，再进细分，一张卡一个页面，正文里写名字就能点开。"
+layout: "library-topics"
+description: "按主题浏览定理、定义与命题"
 # 这一支不要 RSS：/library/ 下的页面全是导航页（大类 / 细分），大类和细分页由
 # content/library/_content.gotmpl 生成、没有正文，喂进 feed 只会多出 23 条空条目。
 outputs: ["HTML"]
 ---
-
-这里按**大类 → 细分**汇总各门课程里出现的定理、定义与命题。每张卡的身份是**类别 + 名字**（卡片左缘的色条与徽章配色就是类别），一张卡一个页面、地址固定，可以直接引用或分享。
-
-页面分三级：这一页是大类（概率论、数理统计……）；点进去是大类下的细分方向；再点进去才是卡片清单。**卡片正文不在这些页面上**——到了细分那一层，点开某一张卡就地展开，正文里的引用也一样。

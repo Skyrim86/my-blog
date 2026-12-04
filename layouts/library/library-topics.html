@@ -1,0 +1,53 @@
+{{- define "main" }}
+{{- $cfg := partial "lib-config.html" .Section }}
+{{- $branches := slice }}
+{{- range $cfg.branches }}
+  {{- $branch := . }}
+  {{- $cards := where $cfg.data.cards "branch" $branch.key }}
+  {{- if $cards }}
+    {{- $topics := slice }}
+    {{- range $branch.sections }}
+      {{- $count := len (where $cards "section" .key) }}
+      {{- if $count }}
+        {{- $topics = $topics | append (dict "name" .name "key" .key "count" $count) }}
+      {{- end }}
+    {{- end }}
+    {{- $branches = $branches | append (dict "name" $branch.name "key" $branch.key "count" (len $cards) "topics" $topics) }}
+  {{- end }}
+{{- end }}
+{{- $branches = sort $branches "count" "desc" }}
+
+<article class="post-single library-page">
+  <header class="page-header">
+    {{- partial "breadcrumbs.html" . }}
+    <h1>{{ .Title }}</h1>
+    <div class="post-description math-topics-intro">
+      {{ .Description }}{{ if $branches }} <span class="math-topics-total">· {{ i18n "libraryCardTotal" (dict "count" (len $cfg.data.cards)) }}</span>{{ end }}
+    </div>
+  </header>
+  {{- with $branches }}
+  <div class="math-topics">
+    {{- range slice (first 1 .) (after 1 .) }}
+      {{- with . }}
+    <div class="math-topics-column">
+        {{- range . }}
+          {{- $branchPath := printf "%s%s/" $cfg.lib.path .key }}
+      <section class="math-topics-group" aria-labelledby="math-topics-{{ .key }}">
+        <header>
+          <h2 id="math-topics-{{ .key }}"><a href="{{ $branchPath | relLangURL }}">{{ .name }} <span aria-hidden="true">→</span></a></h2>
+          <p>{{ i18n "libraryTopicsMeta" (dict "topics" (len .topics) "cards" .count) }}</p>
+        </header>
+        <ul>
+          {{- range .topics }}
+          <li><a href="{{ printf "%s%s/" $branchPath .key | relLangURL }}">{{ .name }} <span>{{ i18n "libraryCardTotal" (dict "count" .count) }}</span></a></li>
+          {{- end }}
+        </ul>
+      </section>
+        {{- end }}
+    </div>
+      {{- end }}
+    {{- end }}
+  </div>
+  {{- end }}
+</article>
+{{- end }}

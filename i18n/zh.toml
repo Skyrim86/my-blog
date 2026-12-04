@@ -539,6 +539,12 @@ other = "按分类筛选"
 [libraryBranchMeta]
 other = "{{ .sections }} 个细分 · {{ .cards }} 张卡"
 
+[libraryTopicsMeta]
+other = "{{ .topics }} 个主题 · {{ .cards }} 张卡"
+
+[libraryCardTotal]
+other = "{{ .count }} 张卡"
+
 # 大类页上「细分」那一段的标题
 [librarySectionsTitle]
 other = "细分"
