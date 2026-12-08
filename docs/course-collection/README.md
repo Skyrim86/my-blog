@@ -13,6 +13,7 @@
 | `layouts/courses/reader.html`、`reader-chapter.html`、`_partials/reader-sidebar.html` | 读本首页、章节页与侧栏 |
 | `assets/css/courses/reader.css` | 读本专用样式，只在 reader layout 加载 |
 | `layouts/_shortcodes/details.html` | 读本练习提示的可折叠块（Goldmark 默认不渲染裸 HTML） |
+| `layouts/_shortcodes/note.html`、`bridge.html` | 译者注与章节衔接段；只加注释，不改译文正文 |
 | `layouts/courses/catalog.html` | 页面模板（读 `hugo.Data`） |
 | `layouts/_partials/catalog-course.html` | 单张课程卡 |
 | `assets/css/courses/catalog.css` | 页面样式（只在 `layout: catalog` 时加载） |

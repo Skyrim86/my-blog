@@ -231,6 +231,57 @@
   background: var(--entry);
 }
 
+/* 译者注：与译文正文视觉分离，不抢原文 */
+.translator-note {
+  margin: 1.2rem 0;
+  padding: 0.7rem 0.9rem;
+  border-left: 3px solid var(--accent-2);
+  border-radius: 0 7px 7px 0;
+  background: var(--accent-2-soft);
+}
+
+.translator-note-title {
+  margin: 0 0 0.35rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--accent-2);
+}
+
+.translator-note-body {
+  font-size: 0.86rem;
+  line-height: 1.75;
+  color: var(--content);
+}
+
+.translator-note-body p { margin: 0.45rem 0; }
+
+/* 衔接段：说明章节之间的关系 */
+.chapter-bridge {
+  margin: 1.2rem 0;
+  padding: 0.6rem 0.85rem;
+  border: 1px dashed var(--edge);
+  border-radius: var(--radius);
+  background: var(--entry);
+}
+
+.chapter-bridge-label {
+  display: inline-block;
+  margin-bottom: 0.25rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+}
+
+.chapter-bridge-body {
+  font-size: 0.86rem;
+  line-height: 1.75;
+  color: var(--secondary);
+}
+
+.chapter-bridge-body p { margin: 0.3rem 0; }
+
 .reader-content summary {
   cursor: pointer;
   font-size: 0.85rem;

@@ -1,0 +1,8 @@
+{{- /* 译者注：与正文区分，不改变原文内容。 */ -}}
+{{- $title := .Get 0 | default "译者注" }}
+<aside class="translator-note">
+  <p class="translator-note-title">{{ $title }}</p>
+  <div class="translator-note-body">
+    {{ .Inner | markdownify }}
+  </div>
+</aside>
