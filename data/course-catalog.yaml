@@ -7,12 +7,12 @@
 meta:
   title: "国外名校课程资源库"
   subtitle: "31 门可独立自学的大学课程 · 以系统讲义为核心"
-  intro: "覆盖数学、计算机、统计、机器学习与现代 AI 系统五个方向。每门课都指定一份可连续阅读的主讲义、一个可追溯的官方课程主页，以及最多两项补充材料。所有主讲义免费公开、无需注册；受限资源单独标注。中文优先：10 门课程附中文系统讲义或中文全资料入口，其余以英文原版为主，不因语言牺牲质量。"
+  intro: "覆盖数学、计算机、统计、机器学习与现代 AI 系统五个方向。每门课都指定一份可连续阅读的主讲义、一个可追溯的官方课程主页，以及最多两项补充材料。所有主讲义免费公开、无需注册；受限资源单独标注。中文优先：11 门课程附中文系统讲义或中文全资料入口，其余以英文原版为主，不因语言牺牲质量。"
   updated: "2026-12-08"
   total: 31
   accepted: 25
   limited: 6
-  zh_count: 10
+  zh_count: 11
 categories:
   - id: "mathematics"
     name: "Mathematics & Foundations"
@@ -159,6 +159,10 @@ courses:
       language: "英文"
       access: "免费 · 免注册"
       license: "CC BY-NC-SA 3.0（教材版权页）"
+    reader:
+      name: "MIT 6.042J 中文精读（原创）"
+      url: "/courses/6-042/"
+      note: "10 讲中文导读 + 练习；非官方翻译，对应 MCS 教材"
     official:
       name: "MIT OpenCourseWare · 6.042J"
       url: "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/"

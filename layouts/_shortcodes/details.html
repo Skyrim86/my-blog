@@ -1,0 +1,8 @@
+{{- /* 可折叠提示块：Goldmark 默认不渲染裸 HTML，所以用 shortcode 输出 details。 */ -}}
+{{- $title := .Get 0 | default "展开" }}
+<details class="reader-details">
+  <summary>{{ $title }}</summary>
+  <div class="reader-details-body">
+    {{ .Inner | markdownify }}
+  </div>
+</details>

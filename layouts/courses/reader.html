@@ -1,0 +1,39 @@
+{{- define "main" }}
+{{- $pages := .RegularPages.ByWeight }}
+<article class="reader-home">
+  <header class="reader-home-head">
+    <p class="reader-kicker">MIT 6.042J · 原创中文精读</p>
+    <h1>{{ .Title }}</h1>
+    <p class="reader-home-desc">{{ .Description }}</p>
+    <p class="reader-home-meta">{{ len $pages }} 讲 · 证明 / 归纳 / 图 / 数论 / 计数 / 概率 · 对应 MCS 教材</p>
+    {{- with index $pages 0 }}
+    <a class="reader-start" href="{{ .RelPermalink }}">从第 1 讲开始 <span aria-hidden="true">→</span></a>
+    {{- end }}
+  </header>
+
+  {{- with .Content }}
+  <div class="post-content md-content reader-home-content">{{ . }}</div>
+  {{- end }}
+
+  <section class="reader-chapters" aria-labelledby="reader-chapters-title">
+    <h2 id="reader-chapters-title">目录</h2>
+    <ol class="reader-chapter-list">
+      {{- range $pages }}
+      <li>
+        <a href="{{ .RelPermalink }}">
+          <span class="reader-chapter-num">{{ printf "%02d" .Weight }}</span>
+          <span class="reader-chapter-main">
+            <span class="reader-chapter-title">{{ .Title }}</span>
+            {{- with .Description }}<span class="reader-chapter-desc">{{ . }}</span>{{ end }}
+          </span>
+        </a>
+      </li>
+      {{- end }}
+    </ol>
+  </section>
+
+  <footer class="reader-home-foot">
+    <p>本读本为原创中文导读，不是官方翻译；定义、定理与例题均重新整理。发现错误以 <a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/">MIT 6.042J</a> 与 MCS 教材为准。</p>
+  </footer>
+</article>
+{{- end }}

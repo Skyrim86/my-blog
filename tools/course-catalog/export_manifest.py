@@ -88,6 +88,14 @@ def render(data: dict) -> str:
                 lines.append(f"- Access: {z['access']}")
                 lines.append(f"- Note: {z['note']}")
                 lines.append("")
+            if c.get("reader"):
+                r = c["reader"]
+                lines.append("#### 2c. Original Chinese Reader")
+                lines.append("")
+                lines.append(f"- Name: {r['name']}")
+                lines.append(f"- URL: {r['url']}")
+                lines.append(f"- Note: {r['note']}")
+                lines.append("")
             o = c["official"]
             lines.append("#### 3. Official Course")
             lines.append("")

@@ -8,6 +8,11 @@
 | --- | --- |
 | `data/course-catalog.yaml` | **唯一事实源**：31 门课、分类、主讲义、官方课程、补充资源、审查状态、缺口 |
 | `data/course-catalog.yaml` 的 `zh` 字段 | 可选的中文学习站（作者、类型、访问、限制）；页面显示为「中文学习站」行并加「中文」徽标 |
+| `data/course-catalog.yaml` 的 `reader` 字段 | 可选的本库原创中文精读（内部 URL）；页面显示为「中文精读」行 |
+| `content/courses/6-042/` | 原创中文精读正文：`_index.md` + 10 个章节，`layout: reader` / `reader-chapter` |
+| `layouts/courses/reader.html`、`reader-chapter.html`、`_partials/reader-sidebar.html` | 读本首页、章节页与侧栏 |
+| `assets/css/courses/reader.css` | 读本专用样式，只在 reader layout 加载 |
+| `layouts/_shortcodes/details.html` | 读本练习提示的可折叠块（Goldmark 默认不渲染裸 HTML） |
 | `layouts/courses/catalog.html` | 页面模板（读 `hugo.Data`） |
 | `layouts/_partials/catalog-course.html` | 单张课程卡 |
 | `assets/css/courses/catalog.css` | 页面样式（只在 `layout: catalog` 时加载） |
@@ -40,6 +45,7 @@ node scripts/check-css-split.mjs
 
 - 主讲义必须免费、免注册；有邮箱/登录/付费的只能放 `supplements` 或 `zh` 的访问说明里，并写明条件。
 - `zh` 只放中文系统讲义/全资料入口；若下载需要公众号/登录，必须在 `access` / `note` 里写明，不能当成免注册主资源。
+- `reader` 是本库原创中文导读，不复制原书；每章必须写清“对应教材/原课”，并在页脚标注来源与许可。
 - 第三方笔记写作者与原站链接，不转载全文。
 - 分类顺序固定：Mathematics & Foundations → Computer Science → Statistics → Machine Learning → Modern AI & Systems。
 - 课程卡状态只允许 `ACCEPT` / `ACCEPT_WITH_LIMITATIONS` / `RESOURCE_GAP`。

@@ -39,6 +39,11 @@
 {{- $catalogCSS := resources.Get "css/courses/catalog.css" | minify | fingerprint }}
 <link rel="stylesheet" href="{{ $catalogCSS.RelPermalink }}" integrity="{{ $catalogCSS.Data.Integrity }}" crossorigin="anonymous">
 {{- end }}
+{{- /* 中文精读读本：首页与章节页共用一张表，只在 layout 命中时加载。 */ -}}
+{{- if or (eq .Layout "reader") (eq .Layout "reader-chapter") }}
+{{- $readerCSS := resources.Get "css/courses/reader.css" | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $readerCSS.RelPermalink }}" integrity="{{ $readerCSS.Data.Integrity }}" crossorigin="anonymous">
+{{- end }}
 
 {{- /* 404 页：主题模板无条件输出 index,follow，这里补一条更严格的 noindex（不复制主题模板） */ -}}
 {{- if eq .Kind "404" }}

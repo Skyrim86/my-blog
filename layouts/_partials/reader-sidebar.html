@@ -1,0 +1,19 @@
+{{- /* 读本侧栏：章节按 weight 排序，当前章高亮。数据来自 content/courses/6-042/。 */ -}}
+{{- $section := .CurrentSection }}
+{{- $pages := $section.RegularPages.ByWeight }}
+<aside class="reader-side">
+  <a class="reader-side-home" href="{{ $section.RelPermalink }}">
+    <span class="reader-side-kicker">MIT 6.042J</span>
+    <span class="reader-side-title">中文精读</span>
+  </a>
+  <p class="reader-side-meta">{{ len $pages }} 讲 · 原创中文导读</p>
+  <nav class="reader-side-nav" aria-label="读本目录">
+    {{- range $pages }}
+    <a class="reader-side-link{{ if eq .RelPermalink $.RelPermalink }} is-current{{ end }}" href="{{ .RelPermalink }}">
+      <span class="reader-side-num">{{ printf "%02d" .Weight }}</span>
+      <span class="reader-side-name">{{ .Title }}</span>
+    </a>
+    {{- end }}
+  </nav>
+  <p class="reader-side-license">原创中文导读 · CC BY-NC-SA 4.0<br>源课与教材：MIT 6.042J / MCS</p>
+</aside>
