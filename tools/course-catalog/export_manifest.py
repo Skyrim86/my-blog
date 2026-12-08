@@ -31,7 +31,7 @@ def render(data: dict) -> str:
     lines.append("")
     lines.append(
         f"- 课程总数：**{meta['total']}**"
-        f"（正式推荐 {meta['accepted']} 门，有限推荐 {meta['limited']} 门，资源缺口 0 门）"
+        f"（正式推荐 {meta['accepted']} 门，有限推荐 {meta['limited']} 门，资源缺口 0 门，中文资源 {meta.get('zh_count', 0)} 门）"
     )
     lines.append("- 数据源：`data/course-catalog.yaml`（页面与本清单同源）")
     lines.append("- 审查记录：`docs/course-collection/course-resource-audit.md`")
@@ -77,6 +77,17 @@ def render(data: dict) -> str:
             lines.append(f"- Access: {p['access']}")
             lines.append(f"- License: {p['license']}")
             lines.append("")
+            if c.get("zh"):
+                z = c["zh"]
+                lines.append("#### 2b. Chinese Resource")
+                lines.append("")
+                lines.append(f"- Name: {z['name']}")
+                lines.append(f"- URL: {z['url']}")
+                lines.append(f"- Author: {z['author']}")
+                lines.append(f"- Type: {z['type']}")
+                lines.append(f"- Access: {z['access']}")
+                lines.append(f"- Note: {z['note']}")
+                lines.append("")
             o = c["official"]
             lines.append("#### 3. Official Course")
             lines.append("")

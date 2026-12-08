@@ -7,6 +7,7 @@
 | 文件 | 角色 |
 | --- | --- |
 | `data/course-catalog.yaml` | **唯一事实源**：31 门课、分类、主讲义、官方课程、补充资源、审查状态、缺口 |
+| `data/course-catalog.yaml` 的 `zh` 字段 | 可选的中文学习站（作者、类型、访问、限制）；页面显示为「中文学习站」行并加「中文」徽标 |
 | `layouts/courses/catalog.html` | 页面模板（读 `hugo.Data`） |
 | `layouts/_partials/catalog-course.html` | 单张课程卡 |
 | `assets/css/courses/catalog.css` | 页面样式（只在 `layout: catalog` 时加载） |
@@ -37,7 +38,8 @@ node scripts/check-css-split.mjs
 
 ## 页面约束
 
-- 主讲义必须免费、免注册；有邮箱/登录/付费的只能放 `supplements` 并写明条件。
+- 主讲义必须免费、免注册；有邮箱/登录/付费的只能放 `supplements` 或 `zh` 的访问说明里，并写明条件。
+- `zh` 只放中文系统讲义/全资料入口；若下载需要公众号/登录，必须在 `access` / `note` 里写明，不能当成免注册主资源。
 - 第三方笔记写作者与原站链接，不转载全文。
 - 分类顺序固定：Mathematics & Foundations → Computer Science → Statistics → Machine Learning → Modern AI & Systems。
 - 课程卡状态只允许 `ACCEPT` / `ACCEPT_WITH_LIMITATIONS` / `RESOURCE_GAP`。

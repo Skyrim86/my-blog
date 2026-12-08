@@ -63,7 +63,7 @@
 
 .catalog-stats {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 10px;
   margin: 1.5rem 0 0;
   padding: 0;
@@ -90,6 +90,13 @@
 .catalog-stats span {
   font-size: 0.76rem;
   color: var(--secondary);
+}
+
+.catalog-zh-summary {
+  margin: 0.8rem 0 0;
+  font-size: 0.8rem;
+  line-height: 1.65;
+  color: var(--accent-2);
 }
 
 /* ---------- 分类导航 ---------- */
@@ -252,6 +259,18 @@
   color: var(--secondary);
 }
 
+.course-lang-badge {
+  padding: 0 0.42rem;
+  font-size: 0.64rem;
+  font-weight: 600;
+  line-height: 1.65;
+  color: var(--accent-2);
+  border: 1px solid var(--accent-2);
+  border-radius: 999px;
+  background: var(--accent-2-soft);
+  white-space: nowrap;
+}
+
 .course-meta {
   margin: 0.28rem 0 0;
   font-size: 0.76rem;
@@ -321,6 +340,15 @@
   border-left: 2px solid var(--cat);
   border-radius: 0 6px 6px 0;
   background: var(--cat-soft);
+}
+
+.resource-row.is-zh {
+  margin: 0 -0.45rem 0.4rem;
+  padding: 0.6rem 0.55rem;
+  border-bottom: 0;
+  border-left: 2px solid var(--accent-2);
+  border-radius: 0 6px 6px 0;
+  background: var(--accent-2-soft);
 }
 
 .resource-label {

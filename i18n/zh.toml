@@ -893,3 +893,13 @@ other = "每门课先确定国外大学的原课，再找可连续阅读的讲�
 other = "最后核验 {{ .date }}"
 [catalogBackTop]
 other = "回到顶部"
+
+# ---------- 中文学习站（2026-12-08 追加） ----------
+[catalogStatZh]
+other = "门中文资源"
+[catalogZhSummary]
+other = "其中 {{ .count }} 门附中文系统讲义或中文全资料入口；卡片标有「中文」。"
+[catalogChineseBadge]
+other = "中文"
+[catalogChinese]
+other = "中文学习站"

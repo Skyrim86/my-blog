@@ -2,9 +2,9 @@
 
 > 31 门可独立自学的大学课程 · 以系统讲义为核心。核验日期：2026-12-08。
 
-覆盖数学、计算机、统计、机器学习与现代 AI 系统五个方向。每门课都指定一份可连续阅读的主讲义、一个可追溯的官方课程主页，以及最多两项补充材料。所有主讲义免费公开、无需注册；受限资源单独标注。
+覆盖数学、计算机、统计、机器学习与现代 AI 系统五个方向。每门课都指定一份可连续阅读的主讲义、一个可追溯的官方课程主页，以及最多两项补充材料。所有主讲义免费公开、无需注册；受限资源单独标注。中文优先：10 门课程附中文系统讲义或中文全资料入口，其余以英文原版为主，不因语言牺牲质量。
 
-- 课程总数：**31**（正式推荐 25 门，有限推荐 6 门，资源缺口 0 门）
+- 课程总数：**31**（正式推荐 25 门，有限推荐 6 门，资源缺口 0 门，中文资源 10 门）
 - 数据源：`data/course-catalog.yaml`（页面与本清单同源）
 - 审查记录：`docs/course-collection/course-resource-audit.md`
 
@@ -148,6 +148,15 @@ ACCEPT：正式推荐。
 - Language: 英文
 - Access: 免费 · 免注册
 - License: GNU Free Documentation License
+
+#### 2b. Chinese Resource
+
+- Name: MIT 18.06 线性代数笔记（中文）
+- URL: https://linalg.apachecn.org/
+- Author: 子实 / ApacheCN
+- Type: 中文全讲义
+- Access: 免费 · 免注册
+- Note: 32 讲全；练习与作业仍看 MIT 18.06SC 与 GT ILA
 
 #### 3. Official Course
 
@@ -520,12 +529,19 @@ ACCEPT：正式推荐。
 - Access: 免费 · 免注册
 - License: © 作者 · 免费 PDF（许可见书内版权页）
 
+#### 2b. Chinese Resource
+
+- Name: OSTEP 中文阅读
+- URL: https://yus3nable.github.io/ostep-zh-markdown/%E7%9B%AE%E5%BD%95.html
+- Author: 社区译者（yus3nable 整理）
+- Type: 中文译本
+- Access: 免费 · 免注册
+- Note: 全书目录；译本许可未声明，建议对照英文原书
+
 #### 3. Official Course
 
 - Name: MIT 6.1810 · Operating System Engineering
 - URL: https://pdos.csail.mit.edu/6.1810/
-- Supplements:
-  - OSTEP 中文阅读 — https://yus3nable.github.io/ostep-zh-markdown/%E7%9B%AE%E5%BD%95.html（中文 · 免费 · 社区译本，需对照英文原书）
 
 #### 4. Content Coverage
 
@@ -571,6 +587,15 @@ ACCEPT：正式推荐。
 - Language: 英文
 - Access: 免费 · 免注册
 - License: © 2012–2022 Peter L. Dordal · 免费在线阅读
+
+#### 2b. Chinese Resource
+
+- Name: Stanford CS144 中文学习笔记（PDF）
+- URL: https://runguoli.com/files/course-notes/stanford-cs144-computer-networking.pdf
+- Author: Runguo Li
+- Type: 中文全课笔记
+- Access: 免费 · 免注册
+- Note: 按 Fall 2026 课程主页、slides 与 11 篇 lecture notes 整理；个人笔记，非官方
 
 #### 3. Official Course
 
@@ -1256,6 +1281,15 @@ ACCEPT：正式推荐。
 - Access: 免费 · 免注册
 - License: © Kanghoun Lee · 免费在线阅读
 
+#### 2b. Chinese Resource
+
+- Name: ShowMeAI · CS231n 中文学习资料
+- URL: https://blog.showmeai.tech/cs231n/
+- Author: ShowMeAI 研究中心
+- Type: 中文全资料站
+- Access: 在线免费 · 资料包需公众号
+- Note: 全套笔记解读、课件、作业与视频入口；PDF 资料包需关注公众号领取
+
 #### 3. Official Course
 
 - Name: Stanford CS231n · Deep Learning for Computer Vision
@@ -1367,6 +1401,15 @@ NLP、大语言模型、强化学习、分布式系统、并行与 GPU、数据�
 - Access: 免费 · 免注册
 - License: © Kanghoun Lee · 免费在线阅读
 
+#### 2b. Chinese Resource
+
+- Name: ShowMeAI · CS224n 中文学习资料
+- URL: https://blog.showmeai.tech/cs224n/
+- Author: ShowMeAI 研究中心
+- Type: 中文全资料站
+- Access: 在线免费 · 资料包需公众号
+- Note: 20 讲课件中文注释、Note 1–9 翻译、作业与项目入口；PDF 资料包需公众号
+
 #### 3. Official Course
 
 - Name: Stanford CS224n · NLP with Deep Learning
@@ -1418,6 +1461,15 @@ ACCEPT：正式推荐。
 - Language: 英文
 - Access: 免费 · 免注册
 - License: © Kanghoun Lee · 免费在线阅读
+
+#### 2b. Chinese Resource
+
+- Name: 从零构建语言模型 · CS336 中文通识课
+- URL: https://feigaobox10.github.io/llm-from-scratch-reader/
+- Author: 高飞的电子替身
+- Type: 中文通识读本
+- Access: 免费 · 免注册
+- Note: 17 章中文读本，含 HTML/PDF；面向通识读者，数学细节少于原课，CC BY-NC-SA 4.0
 
 #### 3. Official Course
 
@@ -1471,6 +1523,15 @@ ACCEPT：正式推荐。
 - Access: 免费 · 免注册
 - License: © Kanghoun Lee · 免费在线阅读
 
+#### 2b. Chinese Resource
+
+- Name: ShowMeAI · CS234 中文学习资料
+- URL: https://blog.showmeai.tech/cs234/
+- Author: ShowMeAI 研究中心
+- Type: 中文全资料站
+- Access: 在线免费 · 资料包需公众号
+- Note: 16 讲课件、Note 1–14、作业与参考解答入口；PDF 资料包需公众号
+
 #### 3. Official Course
 
 - Name: Stanford CS234 · Reinforcement Learning
@@ -1523,6 +1584,15 @@ ACCEPT：正式推荐。
 - Language: 英文
 - Access: 免费 · 免注册
 - License: © MIT · 课程站公开
+
+#### 2b. Chinese Resource
+
+- Name: MIT 6.824 中文翻译（GitBook）
+- URL: https://mit-public-courses-cn-translatio.gitbook.io/mit6-824/
+- Author: MIT 公开课中文翻译组
+- Type: 中文讲义翻译
+- Access: 免费 · 免注册
+- Note: 已译 11 讲（非全 20 讲）；实验与论文仍以 MIT 6.5840 原课为准
 
 #### 3. Official Course
 
@@ -1628,6 +1698,15 @@ ACCEPT_WITH_LIMITATIONS：有限制地推荐。
 - Language: 英文
 - Access: 免费 · 免注册
 - License: © CMU · 课程站公开
+
+#### 2b. Chinese Resource
+
+- Name: CMU 15-445 中文学习记录
+- URL: https://github.com/ZhaoHaoRu/CMU15445-learning-record
+- Author: ZhaoHaoRu
+- Type: 中文笔记 + 项目提示
+- Access: 免费 · 免注册
+- Note: lec2–8 记难点、lec9–24 详细笔记；附 project tips 与测试用例；个人记录，非官方
 
 #### 3. Official Course
 

@@ -10,6 +10,9 @@
       <h3 class="course-title">
         <span class="course-title-en">{{ .title }}</span>
         <span class="course-title-zh">{{ .title_zh }}</span>
+        {{- if or .zh (in .primary.language "中文") }}
+        <span class="course-lang-badge">{{ i18n "catalogChineseBadge" }}</span>
+        {{- end }}
       </h3>
       <p class="course-meta">
         <span>{{ .university }}</span>
@@ -38,6 +41,17 @@
         <span class="resource-note">{{ .primary.type }} · {{ .primary.license }}</span>
       </div>
     </div>
+
+    {{- with .zh }}
+    <div class="resource-row is-zh">
+      <span class="resource-label">{{ i18n "catalogChinese" }}</span>
+      <div class="resource-body">
+        <a class="resource-link" href="{{ .url }}" target="_blank" rel="noopener noreferrer">{{ .name }}</a>
+        <span class="resource-meta">{{ .author }} · {{ .type }} · {{ .access }}</span>
+        <span class="resource-note">{{ .note }}</span>
+      </div>
+    </div>
+    {{- end }}
 
     <div class="resource-row">
       <span class="resource-label">{{ i18n "catalogOfficial" }}</span>

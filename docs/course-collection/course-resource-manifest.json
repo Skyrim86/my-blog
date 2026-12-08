@@ -2,11 +2,12 @@
   "meta": {
     "title": "国外名校课程资源库",
     "subtitle": "31 门可独立自学的大学课程 · 以系统讲义为核心",
-    "intro": "覆盖数学、计算机、统计、机器学习与现代 AI 系统五个方向。每门课都指定一份可连续阅读的主讲义、一个可追溯的官方课程主页，以及最多两项补充材料。所有主讲义免费公开、无需注册；受限资源单独标注。",
+    "intro": "覆盖数学、计算机、统计、机器学习与现代 AI 系统五个方向。每门课都指定一份可连续阅读的主讲义、一个可追溯的官方课程主页，以及最多两项补充材料。所有主讲义免费公开、无需注册；受限资源单独标注。中文优先：10 门课程附中文系统讲义或中文全资料入口，其余以英文原版为主，不因语言牺牲质量。",
     "updated": "2026-12-08",
     "total": 31,
     "accepted": 25,
-    "limited": 6
+    "limited": 6,
+    "zh_count": 10
   },
   "categories": [
     {
@@ -142,6 +143,14 @@
         "language": "英文",
         "access": "免费 · 免注册",
         "license": "GNU Free Documentation License"
+      },
+      "zh": {
+        "name": "MIT 18.06 线性代数笔记（中文）",
+        "url": "https://linalg.apachecn.org/",
+        "author": "子实 / ApacheCN",
+        "type": "中文全讲义",
+        "access": "免费 · 免注册",
+        "note": "32 讲全；练习与作业仍看 MIT 18.06SC 与 GT ILA"
       },
       "official": {
         "name": "MIT OpenCourseWare · 18.06SC",
@@ -410,17 +419,19 @@
         "access": "免费 · 免注册",
         "license": "© 作者 · 免费 PDF（许可见书内版权页）"
       },
+      "zh": {
+        "name": "OSTEP 中文阅读",
+        "url": "https://yus3nable.github.io/ostep-zh-markdown/%E7%9B%AE%E5%BD%95.html",
+        "author": "社区译者（yus3nable 整理）",
+        "type": "中文译本",
+        "access": "免费 · 免注册",
+        "note": "全书目录；译本许可未声明，建议对照英文原书"
+      },
       "official": {
         "name": "MIT 6.1810 · Operating System Engineering",
         "url": "https://pdos.csail.mit.edu/6.1810/"
       },
-      "supplements": [
-        {
-          "name": "OSTEP 中文阅读",
-          "url": "https://yus3nable.github.io/ostep-zh-markdown/%E7%9B%AE%E5%BD%95.html",
-          "note": "中文 · 免费 · 社区译本，需对照英文原书"
-        }
-      ],
+      "supplements": [],
       "coverage": "虚拟化（进程、内存）、并发（锁、条件变量、信号量）、持久化（文件系统、RAID、崩溃一致性）；含 xv6 实验。",
       "audit": "ACCEPT",
       "audit_note": "OSTEP 目录与中文目录实读；章节完整、例子充分；中文译本为社区整理，未主张官方授权。",
@@ -447,6 +458,14 @@
         "language": "英文",
         "access": "免费 · 免注册",
         "license": "© 2012–2022 Peter L. Dordal · 免费在线阅读"
+      },
+      "zh": {
+        "name": "Stanford CS144 中文学习笔记（PDF）",
+        "url": "https://runguoli.com/files/course-notes/stanford-cs144-computer-networking.pdf",
+        "author": "Runguo Li",
+        "type": "中文全课笔记",
+        "access": "免费 · 免注册",
+        "note": "按 Fall 2026 课程主页、slides 与 11 篇 lecture notes 整理；个人笔记，非官方"
       },
       "official": {
         "name": "Stanford CS144 · Introduction to Computer Networking",
@@ -930,6 +949,14 @@
         "access": "免费 · 免注册",
         "license": "© Kanghoun Lee · 免费在线阅读"
       },
+      "zh": {
+        "name": "ShowMeAI · CS231n 中文学习资料",
+        "url": "https://blog.showmeai.tech/cs231n/",
+        "author": "ShowMeAI 研究中心",
+        "type": "中文全资料站",
+        "access": "在线免费 · 资料包需公众号",
+        "note": "全套笔记解读、课件、作业与视频入口；PDF 资料包需关注公众号领取"
+      },
       "official": {
         "name": "Stanford CS231n · Deep Learning for Computer Vision",
         "url": "https://cs231n.stanford.edu/"
@@ -1011,6 +1038,14 @@
         "access": "免费 · 免注册",
         "license": "© Kanghoun Lee · 免费在线阅读"
       },
+      "zh": {
+        "name": "ShowMeAI · CS224n 中文学习资料",
+        "url": "https://blog.showmeai.tech/cs224n/",
+        "author": "ShowMeAI 研究中心",
+        "type": "中文全资料站",
+        "access": "在线免费 · 资料包需公众号",
+        "note": "20 讲课件中文注释、Note 1–9 翻译、作业与项目入口；PDF 资料包需公众号"
+      },
       "official": {
         "name": "Stanford CS224n · NLP with Deep Learning",
         "url": "https://web.stanford.edu/class/cs224n/"
@@ -1049,6 +1084,14 @@
         "access": "免费 · 免注册",
         "license": "© Kanghoun Lee · 免费在线阅读"
       },
+      "zh": {
+        "name": "从零构建语言模型 · CS336 中文通识课",
+        "url": "https://feigaobox10.github.io/llm-from-scratch-reader/",
+        "author": "高飞的电子替身",
+        "type": "中文通识读本",
+        "access": "免费 · 免注册",
+        "note": "17 章中文读本，含 HTML/PDF；面向通识读者，数学细节少于原课，CC BY-NC-SA 4.0"
+      },
       "official": {
         "name": "Stanford CS336 · Language Modeling from Scratch",
         "url": "https://stanford-cs336.github.io/"
@@ -1086,6 +1129,14 @@
         "language": "英文",
         "access": "免费 · 免注册",
         "license": "© Kanghoun Lee · 免费在线阅读"
+      },
+      "zh": {
+        "name": "ShowMeAI · CS234 中文学习资料",
+        "url": "https://blog.showmeai.tech/cs234/",
+        "author": "ShowMeAI 研究中心",
+        "type": "中文全资料站",
+        "access": "在线免费 · 资料包需公众号",
+        "note": "16 讲课件、Note 1–14、作业与参考解答入口；PDF 资料包需公众号"
       },
       "official": {
         "name": "Stanford CS234 · Reinforcement Learning",
@@ -1129,6 +1180,14 @@
         "language": "英文",
         "access": "免费 · 免注册",
         "license": "© MIT · 课程站公开"
+      },
+      "zh": {
+        "name": "MIT 6.824 中文翻译（GitBook）",
+        "url": "https://mit-public-courses-cn-translatio.gitbook.io/mit6-824/",
+        "author": "MIT 公开课中文翻译组",
+        "type": "中文讲义翻译",
+        "access": "免费 · 免注册",
+        "note": "已译 11 讲（非全 20 讲）；实验与论文仍以 MIT 6.5840 原课为准"
       },
       "official": {
         "name": "MIT 6.5840 · Distributed Systems",
@@ -1210,6 +1269,14 @@
         "language": "英文",
         "access": "免费 · 免注册",
         "license": "© CMU · 课程站公开"
+      },
+      "zh": {
+        "name": "CMU 15-445 中文学习记录",
+        "url": "https://github.com/ZhaoHaoRu/CMU15445-learning-record",
+        "author": "ZhaoHaoRu",
+        "type": "中文笔记 + 项目提示",
+        "access": "免费 · 免注册",
+        "note": "lec2–8 记难点、lec9–24 详细笔记；附 project tips 与测试用例；个人记录，非官方"
       },
       "official": {
         "name": "CMU 15-445/645 · Fall 2026",

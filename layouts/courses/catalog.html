@@ -13,8 +13,10 @@
       <li><strong>{{ $data.meta.total }}</strong><span>{{ i18n "catalogStatCourses" }}</span></li>
       <li><strong>{{ $data.meta.accepted }}</strong><span>{{ i18n "catalogStatAccepted" }}</span></li>
       <li><strong>{{ $data.meta.limited }}</strong><span>{{ i18n "catalogStatLimited" }}</span></li>
+      <li><strong>{{ $data.meta.zh_count }}</strong><span>{{ i18n "catalogStatZh" }}</span></li>
       <li><strong>{{ len $data.categories }}</strong><span>{{ i18n "catalogStatGroups" }}</span></li>
     </ul>
+    <p class="catalog-zh-summary">{{ i18n "catalogZhSummary" (dict "count" $data.meta.zh_count) }}</p>
   </header>
 
   <nav class="catalog-toc" aria-label="{{ i18n "catalogTocLabel" }}">
