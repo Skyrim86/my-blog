@@ -904,8 +904,10 @@ other = "中文"
 [catalogChinese]
 other = "中文学习站"
 
-# ---------- 中文精读读本（2026-12-08 追加） ----------
+# ---------- 中文翻译读本（2026-12-08 追加） ----------
 [catalogReader]
-other = "中文精读"
+other = "中文翻译"
 [catalogReaderMeta]
-other = "原创中文导读 · 免费 · 免注册"
+other = "中文翻译 · 免费 · 免注册"
+
+

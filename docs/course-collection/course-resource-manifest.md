@@ -210,11 +210,11 @@ ACCEPT：正式推荐。
 - Access: 免费 · 免注册
 - License: CC BY-NC-SA 3.0（教材版权页）
 
-#### 2c. Original Chinese Reader
+#### 2c. Chinese Translation Reader
 
-- Name: MIT 6.042J 中文精读（原创）
+- Name: MIT 6.042J 中文翻译（连载）
 - URL: /courses/6-042/
-- Note: 10 讲中文导读 + 练习；非官方翻译，对应 MCS 教材
+- Note: 第 1 章已按 MCS 原文翻译；第 2–10 章暂为导读，逐章替换；CC BY-NC-SA 3.0
 
 #### 3. Official Course
 

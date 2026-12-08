@@ -90,7 +90,7 @@ def render(data: dict) -> str:
                 lines.append("")
             if c.get("reader"):
                 r = c["reader"]
-                lines.append("#### 2c. Original Chinese Reader")
+                lines.append("#### 2c. Chinese Translation Reader")
                 lines.append("")
                 lines.append(f"- Name: {r['name']}")
                 lines.append(f"- URL: {r['url']}")
@@ -168,4 +168,5 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
 

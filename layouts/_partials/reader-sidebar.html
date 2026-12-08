@@ -4,9 +4,9 @@
 <aside class="reader-side">
   <a class="reader-side-home" href="{{ $section.RelPermalink }}">
     <span class="reader-side-kicker">MIT 6.042J</span>
-    <span class="reader-side-title">中文精读</span>
+    <span class="reader-side-title">中文翻译</span>
   </a>
-  <p class="reader-side-meta">{{ len $pages }} 讲 · 原创中文导读</p>
+  <p class="reader-side-meta">{{ len $pages }} 讲 · 第 1 章已译</p>
   <nav class="reader-side-nav" aria-label="读本目录">
     {{- range $pages }}
     <a class="reader-side-link{{ if eq .RelPermalink $.RelPermalink }} is-current{{ end }}" href="{{ .RelPermalink }}">
@@ -15,5 +15,6 @@
     </a>
     {{- end }}
   </nav>
-  <p class="reader-side-license">原创中文导读 · CC BY-NC-SA 4.0<br>源课与教材：MIT 6.042J / MCS</p>
+  <p class="reader-side-license">译文 CC BY-NC-SA 3.0<br>源课与教材：MIT 6.042J / MCS</p>
 </aside>
+
