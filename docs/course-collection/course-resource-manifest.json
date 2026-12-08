@@ -145,12 +145,12 @@
         "license": "GNU Free Documentation License"
       },
       "zh": {
-        "name": "MIT 18.06 线性代数笔记（中文）",
-        "url": "https://linalg.apachecn.org/",
-        "author": "子实 / ApacheCN",
+        "name": "MIT 18.06 线性代数笔记（中文·NBViewer）",
+        "url": "https://nbviewer.org/github/selfboot/LinearAlgebra/blob/master/README.ipynb",
+        "author": "子实 & selfboot",
         "type": "中文全讲义",
         "access": "免费 · 免注册",
-        "note": "32 讲全；练习与作业仍看 MIT 18.06SC 与 GT ILA"
+        "note": "35 讲全；NBViewer 渲染，无广告；基于 Gilbert Strang 18.06；作业看 MIT 18.06SC 与 GT ILA"
       },
       "official": {
         "name": "MIT OpenCourseWare · 18.06SC",
@@ -887,6 +887,11 @@
           "name": "CS229 官方 Lecture Notes",
           "url": "https://cs229.stanford.edu/main_notes.pdf",
           "note": "英文 · 免费 PDF · 原始讲义"
+        },
+        {
+          "name": "CS229 Modern Study Hub（2026 导航）",
+          "url": "https://github.com/jiangsykk13/CS229ModernStudyHub",
+          "note": "中文导读 · 免费 · 2026 主讲义 + 历史作业/答案路线；非官方，版权分层见仓库"
         }
       ],
       "coverage": "回归与分类、生成学习、SVM、学习理论、正则化、EM、因子分析、PCA/ICA、HMM、强化学习、凸优化与表示定理。",
@@ -925,6 +930,11 @@
           "name": "CMU 10-702 · Lecture Notes",
           "url": "https://www.stat.cmu.edu/~larry/=sml/",
           "note": "英文 · 免费 · 与教材主题对照"
+        },
+        {
+          "name": "An Introduction to Statistical Learning",
+          "url": "https://www.statlearning.com/",
+          "note": "英文 · 免费 PDF（R/Python 版）· 应用统计学习，用来补例子与实验"
         }
       ],
       "coverage": "PAC 学习、ERM、VC 维、Rademacher 复杂度、泛化界、稳定性、在线学习、强化学习初步；教材含练习。",
@@ -1304,6 +1314,53 @@
       "audit_note": "课程页、日程与 Red Book 实读；课程与项目免费，但没有免费配套教材，Red Book 是论文选读。",
       "missing": "没有免费、免注册、与课程逐章配套的教材；以课程讲义、项目和论文选读组合。",
       "verified": "2026-12-08"
+    }
+  ],
+  "collections": [
+    {
+      "name": "Kanghoun Lee · Study Notes",
+      "url": "https://nightandweather.github.io/study/cs229.html",
+      "type": "独立课程笔记合集",
+      "coverage": "CS229、CS230、CS231n、CS224n、CS224W、CS234、CS246、CS336",
+      "language": "英文",
+      "access": "免费 · 免注册",
+      "note": "每门课按 Lecture 组织，有公式与个人解释；非官方。入口是 CS229，站内可换课程。"
+    },
+    {
+      "name": "Kai Course Notes",
+      "url": "https://kai-course-notes.kaichen.dev/",
+      "type": "大学课程笔记合集",
+      "coverage": "23 门：数学、概率、ODE、复分析、抽象代数、数据结构等；SUSTech / Berkeley / Oxford",
+      "language": "英文",
+      "access": "免费 · 免注册",
+      "note": "PDF/LaTeX，部分手写；有整课下载包；个人笔记，非官方。"
+    },
+    {
+      "name": "Cambridge Notes",
+      "url": "https://dec41.user.srcf.net/notes",
+      "type": "大学课程讲义合集",
+      "coverage": "Cambridge 数学与物理课程；含讲义、example sheets、定义版与源码",
+      "language": "英文",
+      "access": "免费 · 免注册",
+      "note": "Dexter Chua 个人笔记；PDF 为主，非官方；允许按原站链接阅读。"
+    },
+    {
+      "name": "Awesome Free University AI/ML Course Notes",
+      "url": "https://github.com/MarcosSete/awesome-free-ai-course-notes",
+      "type": "资源索引",
+      "coverage": "各大学 AI/ML 课程的完整文字讲义",
+      "language": "英文",
+      "access": "免费 · 免注册",
+      "note": "索引，不直接托管正文；筛选标准是完整讲义而非 PPT。"
+    },
+    {
+      "name": "OpenLists · Math & Statistics",
+      "url": "https://github.com/openlists/MathStatsResources",
+      "type": "资源索引",
+      "coverage": "数学与统计开放课程、教材、讲义",
+      "language": "英文",
+      "access": "免费 · 免注册",
+      "note": "索引；含 Stat 110、ISLR、Statistical Rethinking 等入口。"
     }
   ]
 }

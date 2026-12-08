@@ -151,12 +151,12 @@ ACCEPT：正式推荐。
 
 #### 2b. Chinese Resource
 
-- Name: MIT 18.06 线性代数笔记（中文）
-- URL: https://linalg.apachecn.org/
-- Author: 子实 / ApacheCN
+- Name: MIT 18.06 线性代数笔记（中文·NBViewer）
+- URL: https://nbviewer.org/github/selfboot/LinearAlgebra/blob/master/README.ipynb
+- Author: 子实 & selfboot
 - Type: 中文全讲义
 - Access: 免费 · 免注册
-- Note: 32 讲全；练习与作业仍看 MIT 18.06SC 与 GT ILA
+- Note: 35 讲全；NBViewer 渲染，无广告；基于 Gilbert Strang 18.06；作业看 MIT 18.06SC 与 GT ILA
 
 #### 3. Official Course
 
@@ -1189,6 +1189,7 @@ ACCEPT：正式推荐。
 - Supplements:
   - Kanghoun Lee · CS229 Notes — https://nightandweather.github.io/study/cs229.html（英文 · 免费 · 17 讲独立笔记，可对照）
   - CS229 官方 Lecture Notes — https://cs229.stanford.edu/main_notes.pdf（英文 · 免费 PDF · 原始讲义）
+  - CS229 Modern Study Hub（2026 导航） — https://github.com/jiangsykk13/CS229ModernStudyHub（中文导读 · 免费 · 2026 主讲义 + 历史作业/答案路线；非官方，版权分层见仓库）
 
 #### 4. Content Coverage
 
@@ -1241,6 +1242,7 @@ ACCEPT：正式推荐。
 - URL: https://www.stat.cmu.edu/~larry/=sml/
 - Supplements:
   - CMU 10-702 · Lecture Notes — https://www.stat.cmu.edu/~larry/=sml/（英文 · 免费 · 与教材主题对照）
+  - An Introduction to Statistical Learning — https://www.statlearning.com/（英文 · 免费 PDF（R/Python 版）· 应用统计学习，用来补例子与实验）
 
 #### 4. Content Coverage
 

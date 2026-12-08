@@ -6,7 +6,8 @@
 
 | 文件 | 角色 |
 | --- | --- |
-| `data/course-catalog.yaml` | **唯一事实源**：31 门课、分类、主讲义、官方课程、补充资源、审查状态、缺口 |
+| `data/course-catalog.yaml` | **唯一事实源**：31 门课、分类、主讲义、官方课程、补充资源、审查状态、缺口；末尾 `collections` 为讲义合集/索引 |
+| `data/course-catalog.yaml` 的 `collections` 字段 | 讲义合集：独立笔记站、PDF/LaTeX 课程笔记、资源索引；页面底部单独展示 |
 | `data/course-catalog.yaml` 的 `zh` 字段 | 可选的中文学习站（作者、类型、访问、限制）；页面显示为「中文学习站」行并加「中文」徽标 |
 | `data/course-catalog.yaml` 的 `reader` 字段 | 可选的中文翻译读本（内部 URL）；页面显示为「中文翻译」行 |
 | `content/courses/6-042/` | 中文翻译正文：`_index.md` + 10 个章节（全译），`layout: reader` / `reader-chapter` |
@@ -15,7 +16,7 @@
 | `layouts/_partials/reader-search.html`、`assets/js/reader.js` | 读本内嵌章节索引、搜索弹窗、Ctrl/Cmd+K、目录滚动高亮 |
 | `layouts/_partials/reader-minutes.html` | 按中文字符数估算阅读时长 |
 | `assets/css/courses/reader.css` | 读本专用样式，只在 reader layout 加载 |
-| `layouts/_shortcodes/details.html` | 读本练习提示的可折叠块（Goldmark 默认不渲染裸 HTML） |
+| `layouts/_shortcodes/details.html` | 读本可折叠提示块（Goldmark 默认不渲染裸 HTML） |
 | `layouts/_shortcodes/note.html` | 注释/解读框；衔接段已改为正文普通段落 |
 | `layouts/courses/catalog.html` | 页面模板（读 `hugo.Data`；分类标签页，一次只显示一类） |
 | `assets/js/catalog.js` | 分类切换、键盘方向键、URL hash 记忆 |

@@ -64,6 +64,27 @@
     {{- end }}
   </div>
 
+  {{- with $data.collections }}
+  <section class="catalog-collections" aria-labelledby="collections-title">
+    <header class="catalog-collections-head">
+      <p class="catalog-section-kicker">Lecture Notes Collections</p>
+      <h2 class="catalog-section-title" id="collections-title">讲义合集</h2>
+      <p class="catalog-section-blurb">不是课程目录，而是可以连续阅读的大学课程笔记与在线教材合集。适合按一门课从头读到尾，也适合当找资料的索引。</p>
+    </header>
+    <div class="collection-grid">
+      {{- range . }}
+      <a class="collection-card" href="{{ .url }}" target="_blank" rel="noopener noreferrer">
+        <span class="collection-type">{{ .type }}</span>
+        <strong class="collection-name">{{ .name }}</strong>
+        <span class="collection-coverage">{{ .coverage }}</span>
+        <span class="collection-meta">{{ .language }} · {{ .access }}</span>
+        <span class="collection-note">{{ .note }}</span>
+      </a>
+      {{- end }}
+    </div>
+  </section>
+  {{- end }}
+
   <footer class="catalog-method">
     <h2>{{ i18n "catalogMethodTitle" }}</h2>
     <p>{{ i18n "catalogMethodBody" }}</p>

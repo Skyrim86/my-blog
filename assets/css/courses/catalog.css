@@ -654,3 +654,76 @@
 @media (max-width: 760px) {
   .course-list { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* 讲义合集：与课程卡分开，强调“可连续阅读的笔记/教材” */
+.catalog-collections {
+  margin-top: 2.6rem;
+  padding-top: 1.4rem;
+  border-top: 1px solid var(--surface-border);
+}
+
+.catalog-collections-head { margin-bottom: 1rem; }
+
+.collection-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.collection-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1rem 1.05rem;
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius);
+  background: var(--entry);
+  color: var(--primary);
+  text-decoration: none;
+}
+
+.collection-card:hover,
+.collection-card:focus-visible {
+  border-color: var(--accent);
+  background: var(--surface);
+  text-decoration: none;
+}
+
+.collection-type {
+  align-self: flex-start;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background: var(--code-bg);
+  font-size: 0.62rem;
+  color: var(--accent-2);
+}
+
+.collection-name {
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.collection-coverage {
+  font-size: 0.76rem;
+  line-height: 1.6;
+  color: var(--secondary);
+}
+
+.collection-meta {
+  font-size: 0.68rem;
+  color: var(--accent-2);
+}
+
+.collection-note {
+  font-size: 0.74rem;
+  line-height: 1.6;
+  color: var(--secondary);
+}
+
+@media (max-width: 1100px) {
+  .collection-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 760px) {
+  .collection-grid { grid-template-columns: minmax(0, 1fr); }
+}

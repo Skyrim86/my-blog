@@ -204,7 +204,7 @@
 | # | 中文站 | 作者 / 类型 | 覆盖 | 访问与限制 |
 | --- | --- | --- | --- | --- |
 | 04 | [MIT 6.042J 中文翻译](https://skyrim86.github.io/my-blog/courses/6-042/) | 本库翻译；MCS 第 1–10 章 | 10 讲全译 | 免费免注册；非官方译本；CC BY-NC-SA 3.0 |
-| 03 | [MIT 18.06 线性代数笔记](https://linalg.apachecn.org/) | 子实 / ApacheCN；中文全讲义 | 32 讲全 | 免费免注册；只有笔记，练习看原课 |
+| 03 | [MIT 18.06 线性代数笔记（NBViewer）](https://nbviewer.org/github/selfboot/LinearAlgebra/blob/master/README.ipynb) | 子实 & selfboot；中文全讲义 | 35 讲全 | 免费免注册；NBViewer 渲染，无广告；作业看原课 |
 | 10 | [OSTEP 中文阅读](https://yus3nable.github.io/ostep-zh-markdown/%E7%9B%AE%E5%BD%95.html) | 社区译本 | 全书目录 | 免费；译本许可未声明，对照英文原书 |
 | 11 | [CS144 中文学习笔记 PDF](https://runguoli.com/files/course-notes/stanford-cs144-computer-networking.pdf) | Runguo Li；中文全课笔记 | 课程主页 + 8 份 slides + 11 篇 notes | 免费 PDF；个人笔记，非官方 |
 | 24 | [ShowMeAI CS231n](https://blog.showmeai.tech/cs231n/) | ShowMeAI 研究中心；中文全资料站 | 全套笔记解读、课件、作业、视频入口 | 在线免费；PDF 资料包需公众号 |
@@ -219,10 +219,32 @@
 **共同限制**：
 
 - ShowMeAI 的在线文章免费，但“完整资料包”需要关注公众号领取，不能标成“免注册下载”；因此只作中文学习站，不作主资源。
-- ApacheCN、GitBook、CS144、15-445 都是社区/个人整理，许可多为“免费阅读”而非明确开放许可；只链接原站，不转载全文。
+- ApacheCN 的 18.06 站已在 2026-12-08 复核：页面加载 Google AdSense、51.la 统计与 wwads 广告脚本，不再作为中文入口；改用 NBViewer 上的 35 讲笔记。GitBook、CS144、15-445 仍是社区/个人整理，许可多为“免费阅读”而非明确开放许可；只链接原站，不转载全文。
 - 中文站多为旧版课程（CS224n/CS231n/CS234 是 2019 前后版本），与 2026 版官方课程存在版本差；卡片同时保留官方页。
 - CS336 中文读本是“面向通识读者”的改写，不是逐字翻译，数学严谨性低于原课；适合先建立框架，不能替代 Kanghoun/官方讲义。
 - 04 的中文翻译读本 10 讲已全部按 MCS 原文翻译；译文按 CC BY-NC-SA 3.0 发布。
+
+## 九·补、讲义合集与“可连续阅读”复核（2026-12-08 第三轮）
+
+这一轮把目标从“课程资料汇总”改成 **University Course Notes / Lecture Notes Collections**：以一门真实课程为骨架，有连续正文、公式、例题和教学顺序，能像书一样从头读到尾。课程主页、视频列表、PPT 和纯链接索引不算。
+
+已加入课程库底部的「讲义合集」：
+
+| 名称 | 类型 | 覆盖 | 核验证据 | 判断 |
+| --- | --- | --- | --- | --- |
+| [Kanghoun Lee · Study Notes](https://nightandweather.github.io/study/cs229.html) | 独立笔记合集 | CS229/230/231n/224n/224w/234/246/336 | CS229 入口 200；正文 45 KB；按 Lecture 组织 | 适合 AI 课对照；非官方 |
+| [Kai Course Notes](https://kai-course-notes.kaichen.dev/) | 大学笔记合集 | 23 门，SUSTech/Berkeley/Oxford | 首页 200；23 门；CS217 PDF 509 KB 可下载 | 有完整 PDF/LaTeX，偏“讲义包”而非连续网页 |
+| [Cambridge Notes](https://dec41.user.srcf.net/notes) | 大学讲义合集 | Cambridge 数学/物理，含 example sheets | 索引 200；Linear Algebra PDF 601 KB；另有 HTML/定义版 | 最接近“完整课程讲义”，但以 PDF 为主 |
+| [Awesome Free University AI/ML Course Notes](https://github.com/MarcosSete/awesome-free-ai-course-notes) | 资源索引 | 各大学 AI/ML 文字讲义 | 仓库 200；按“完整讲义而非 PPT”筛选 | 用来发现，不替代正文 |
+| [OpenLists · Math & Statistics](https://github.com/openlists/MathStatsResources) | 资源索引 | 数学/统计开放课程与教材 | 仓库 200；含 Stat 110、ISLR 等 | 用来发现，不替代正文 |
+
+同时补了两个入口：
+
+- 03 线性代数：`linalg.apachecn.org` 实测加载 AdSense、51.la 和 wwads，已替换为 [NBViewer 上的 18.06 中文 35 讲](https://nbviewer.org/github/selfboot/LinearAlgebra/blob/master/README.ipynb)。目录 35 讲齐全，抽读第 1 章确认中文正文与 MathJax 公式；许可未明确，只链接。
+- 22 机器学习：增加 [CS229 Modern Study Hub](https://github.com/jiangsykk13/CS229ModernStudyHub) 作为 2026 版导航；它明确说明当前 CS229 核心材料只对 Stanford 校内开放，仓库整理公开历史讲义、作业与答案，非官方。
+- 23 统计学习：增加 [ISLR](https://www.statlearning.com/) 作为应用例子与实验补充，不替代 UML 的理论主线。
+
+**结论**：真正符合“连续、完整、可读”的仍以个人/院系讲义为主；索引站适合发现，PDF 站适合系统学习，但都不如 CS229 中文站那种“一个入口、逐篇网页”的体验。下一步优先找有 HTML 连续正文的独立笔记站，而不是继续堆课程目录。
 
 ## 十、局限与后续
 
