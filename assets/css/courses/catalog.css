@@ -528,3 +528,129 @@
 @media (prefers-reduced-motion: reduce) {
   .catalog-toc a { transition: none; }
 }
+
+/* ============================================
+   分类标签页 + 两列课程卡（2026-12-08）
+   一次只显示一个分类；宽屏两列，窄屏一列。
+   ============================================ */
+.catalog-tabs {
+  display: flex;
+  gap: 8px;
+  margin: 1.7rem 0 0;
+  padding-bottom: 4px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.catalog-tab {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1px 8px;
+  min-width: 150px;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  background: var(--entry);
+  color: var(--secondary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.catalog-tab:hover,
+.catalog-tab:focus-visible {
+  border-color: var(--accent-2);
+  color: var(--primary);
+}
+
+.catalog-tab.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--primary);
+}
+
+.catalog-tab-zh {
+  font-size: 0.82rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.catalog-tab-en {
+  grid-column: 1;
+  font-size: 0.64rem;
+  line-height: 1.3;
+  color: var(--secondary);
+  white-space: nowrap;
+}
+
+.catalog-tab-count {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  min-width: 1.3rem;
+  padding: 0.05rem 0.25rem;
+  border-radius: 999px;
+  background: var(--code-bg);
+  font-size: 0.62rem;
+  text-align: center;
+  color: var(--accent-2);
+}
+
+.catalog-panels { margin-top: 1.1rem; }
+
+.catalog-section { margin-top: 0; }
+
+.catalog-section[hidden],
+.catalog-section.is-hidden { display: none !important; }
+
+.course-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+
+.course-list .course-card { height: 100%; }
+
+@media (max-width: 760px) {
+  .course-list { grid-template-columns: minmax(0, 1fr); }
+  .catalog-tab { min-width: 132px; }
+}
+
+/* 标签允许换行，避免宽分类名被裁切 */
+.catalog-tabs {
+  flex-wrap: wrap;
+  overflow: visible;
+}
+
+.catalog-tab {
+  flex: 1 1 150px;
+  min-width: 0;
+}
+
+.catalog-tab-en { white-space: normal; }
+
+@media (max-width: 760px) {
+  .catalog-tab { flex-basis: 128px; }
+}
+
+/* 标签不拉伸：宽屏约 190px，窄屏两列 */
+.catalog-tab { flex: 0 1 190px; }
+
+@media (max-width: 760px) {
+  .catalog-tab { flex-basis: calc(50% - 5px); }
+}
+
+/* 课程库加宽：宽屏三列、中屏两列、手机一列 */
+.main:has(.catalog-page) { max-width: 1240px; }
+.catalog-page { max-width: 1180px; }
+.course-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+@media (max-width: 1100px) {
+  .course-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 760px) {
+  .course-list { grid-template-columns: minmax(0, 1fr); }
+}

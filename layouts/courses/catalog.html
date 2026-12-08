@@ -1,5 +1,6 @@
 {{- /* 课程资源库总览：数据来自 data/course-catalog.yaml，页面本身不写课程事实。
-       版面与样式见 assets/css/courses/catalog.css。 */ -}}
+       版面与样式见 assets/css/courses/catalog.css。
+       2026-12-08：改为分类标签页，一次只显示一个分类；课程卡两列。 */ -}}
 {{- define "main" }}
 {{- $data := index hugo.Data "course-catalog" }}
 {{- $courses := $data.courses }}
@@ -19,35 +20,49 @@
     <p class="catalog-zh-summary">{{ i18n "catalogZhSummary" (dict "count" $data.meta.zh_count) }}</p>
   </header>
 
-  <nav class="catalog-toc" aria-label="{{ i18n "catalogTocLabel" }}">
-    {{- range $data.categories }}
-    <a href="#{{ .id }}">
-      <span class="catalog-toc-zh">{{ .zh }}</span>
-      <span class="catalog-toc-en">{{ .name }}</span>
-      <span class="catalog-toc-range">{{ .range }}</span>
-    </a>
+  <div class="catalog-tabs" role="tablist" aria-label="{{ i18n "catalogTocLabel" }}">
+    {{- range $i, $cat := $data.categories }}
+    {{- $items := where $courses "category" $cat.id }}
+    <button type="button"
+      class="catalog-tab{{ if eq $i 0 }} is-active{{ end }}"
+      role="tab"
+      id="tab-{{ $cat.id }}"
+      aria-controls="panel-{{ $cat.id }}"
+      aria-selected="{{ if eq $i 0 }}true{{ else }}false{{ end }}"
+      tabindex="{{ if eq $i 0 }}0{{ else }}-1{{ end }}"
+      data-catalog-tab="{{ $cat.id }}">
+      <span class="catalog-tab-zh">{{ $cat.zh }}</span>
+      <span class="catalog-tab-en">{{ $cat.name }}</span>
+      <span class="catalog-tab-count">{{ len $items }}</span>
+    </button>
     {{- end }}
-  </nav>
+  </div>
 
-  {{- range $data.categories }}
-  {{- $cat := . }}
-  {{- $items := where $courses "category" $cat.id }}
-  <section class="catalog-section cat-{{ $cat.id }}" id="{{ $cat.id }}">
-    <header class="catalog-section-head">
-      <div>
-        <p class="catalog-section-kicker">{{ $cat.name }} · {{ $cat.range }}</p>
-        <h2 class="catalog-section-title">{{ $cat.zh }}</h2>
-        <p class="catalog-section-blurb">{{ $cat.blurb }}</p>
+  <div class="catalog-panels">
+    {{- range $i, $cat := $data.categories }}
+    {{- $items := where $courses "category" $cat.id }}
+    <section class="catalog-section cat-{{ $cat.id }}{{ if ne $i 0 }} is-hidden{{ end }}"
+      id="{{ $cat.id }}"
+      role="tabpanel"
+      aria-labelledby="tab-{{ $cat.id }}"
+      data-catalog-panel="{{ $cat.id }}"
+      {{ if ne $i 0 }}hidden{{ end }}>
+      <header class="catalog-section-head">
+        <div>
+          <p class="catalog-section-kicker">{{ $cat.name }} · {{ $cat.range }}</p>
+          <h2 class="catalog-section-title">{{ $cat.zh }}</h2>
+          <p class="catalog-section-blurb">{{ $cat.blurb }}</p>
+        </div>
+        <span class="catalog-section-count">{{ i18n "catalogCourseCount" (dict "count" (len $items)) }}</span>
+      </header>
+      <div class="course-list">
+        {{- range $items }}
+        {{ partial "catalog-course.html" . }}
+        {{- end }}
       </div>
-      <span class="catalog-section-count">{{ i18n "catalogCourseCount" (dict "count" (len $items)) }}</span>
-    </header>
-    <div class="course-list">
-      {{- range $items }}
-      {{ partial "catalog-course.html" . }}
-      {{- end }}
-    </div>
-  </section>
-  {{- end }}
+    </section>
+    {{- end }}
+  </div>
 
   <footer class="catalog-method">
     <h2>{{ i18n "catalogMethodTitle" }}</h2>
@@ -58,4 +73,6 @@
     </p>
   </footer>
 </article>
+{{- $catalogJS := resources.Get "js/catalog.js" | fingerprint }}
+<script src="{{ $catalogJS.RelPermalink }}" integrity="{{ $catalogJS.Data.Integrity }}" crossorigin="anonymous" defer></script>
 {{- end }}

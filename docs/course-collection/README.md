@@ -17,7 +17,8 @@
 | `assets/css/courses/reader.css` | 读本专用样式，只在 reader layout 加载 |
 | `layouts/_shortcodes/details.html` | 读本练习提示的可折叠块（Goldmark 默认不渲染裸 HTML） |
 | `layouts/_shortcodes/note.html` | 注释/解读框；衔接段已改为正文普通段落 |
-| `layouts/courses/catalog.html` | 页面模板（读 `hugo.Data`） |
+| `layouts/courses/catalog.html` | 页面模板（读 `hugo.Data`；分类标签页，一次只显示一类） |
+| `assets/js/catalog.js` | 分类切换、键盘方向键、URL hash 记忆 |
 | `layouts/_partials/catalog-course.html` | 单张课程卡 |
 | `assets/css/courses/catalog.css` | 页面样式（只在 `layout: catalog` 时加载） |
 | `docs/course-collection/course-resource-manifest.json` | 由 YAML 转出的结构化清单 |

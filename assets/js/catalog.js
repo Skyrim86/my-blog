@@ -1,0 +1,52 @@
+/* 课程库分类标签页：一次只显示一个分类，支持键盘与 URL hash。 */
+(function () {
+  'use strict';
+
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[data-catalog-tab]'));
+  var panels = Array.prototype.slice.call(document.querySelectorAll('[data-catalog-panel]'));
+  if (!tabs.length || !panels.length) return;
+
+  function panelFor(id) {
+    return panels.filter(function (p) { return p.getAttribute('data-catalog-panel') === id; })[0];
+  }
+
+  function activate(id, focusTab) {
+    var target = panelFor(id);
+    if (!target) return;
+    tabs.forEach(function (tab) {
+      var on = tab.getAttribute('data-catalog-tab') === id;
+      tab.classList.toggle('is-active', on);
+      tab.setAttribute('aria-selected', on ? 'true' : 'false');
+      tab.setAttribute('tabindex', on ? '0' : '-1');
+      if (on && focusTab) tab.focus();
+    });
+    panels.forEach(function (p) {
+      var on = p.getAttribute('data-catalog-panel') === id;
+      p.hidden = !on;
+      p.classList.toggle('is-hidden', !on);
+    });
+    if (window.history && window.history.replaceState) {
+      window.history.replaceState(null, '', '#' + id);
+    }
+  }
+
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      activate(tab.getAttribute('data-catalog-tab'), false);
+    });
+    tab.addEventListener('keydown', function (e) {
+      var i = tabs.indexOf(tab);
+      var next = null;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = tabs[(i + 1) % tabs.length];
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = tabs[(i - 1 + tabs.length) % tabs.length];
+      else if (e.key === 'Home') next = tabs[0];
+      else if (e.key === 'End') next = tabs[tabs.length - 1];
+      if (!next) return;
+      e.preventDefault();
+      activate(next.getAttribute('data-catalog-tab'), true);
+    });
+  });
+
+  var hash = (window.location.hash || '').replace(/^#/, '');
+  if (hash && panelFor(hash)) activate(hash, false);
+})();
