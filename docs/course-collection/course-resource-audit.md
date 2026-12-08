@@ -1,0 +1,209 @@
+# 课程资源审查报告
+
+审查日期：2026-12-08。范围：31 门课程，五个分类。数据与页面同源于 `data/course-catalog.yaml`；逐课记录见 [`course-resource-manifest.md`](course-resource-manifest.md)。
+
+## 一、结论
+
+| 项目 | 结果 |
+| --- | --- |
+| 课程总数 | 31 |
+| 正式推荐（ACCEPT） | 25 |
+| 有限推荐（ACCEPT_WITH_LIMITATIONS） | 6（05、07、18、29、30、31） |
+| 资源缺口（RESOURCE_GAP） | 0 |
+| 主讲义免费、免注册 | 31/31 |
+| 官方课程可追溯 | 31/31 |
+| 独立讲义站 | 3 个（Kanghoun Lee Study、CS229 中文讲义、What If? Lecture Notes） |
+| 课程团队笔记站 | 2 个（CS61C Course Notes、CS231n 官方笔记） |
+| 中文主资源 | 1 门（22 CS229 中文讲义） |
+| 中文补充资源 | 2 门（10 OSTEP 中文、24 D2L 中文） |
+
+“有限推荐”不是内容不合格，而是主资源之外仍有一项明确限制：官方站拒绝自动访问、参考书需购买、只有 PDF 讲义没有作业、或缺少免费配套教材。每一条都写在课程的 `missing` 字段里。
+
+## 二、方法与限制
+
+1. **先定原课，再找正文。** 每门课先核大学、课程编号、教师、年份与官方主页，再确定可连续阅读的主讲义；个人笔记必须能回到原课与作者。
+2. **实际打开，不靠搜索摘要。** 本轮直接请求了 88 个候选 URL、28 个正文抽检 URL、8 个补充抽检 URL，并下载/解析了 MCS 教材 PDF（920 页）与若干讲义 PDF。记录 HTTP 状态、标题、目录、章节标题、字数、是否有练习/解答/许可标记。
+3. **访问条件逐项记录。** 免注册、免费、PDF 直链、邮箱申请、403/超时都写进课程记录；受限资源不冒充“完全免费”。
+4. **环境限制（重要）。** 本会话的搜索 API 返回 HTTP 402（余额不足），无法用关键词检索发现新站；候选来自已知的大学课程/开放教材清单，再逐个直接核验。`web_fetch` 可用，但对 Harvard Stat 110、MIT 9.520、Stanford CS149、CMU 15-418 等站点出现 403/连接失败；这些站点在浏览器中可能正常，但本轮**没有**把它当作已证实的主资源。
+5. **审查粒度。** 31 门均核验了官方页与主讲义入口；其中 25 门另打开代表章节/PDF 抽读（见第四节）；6 门只做到目录级核验（官方课程页列出完整周次、讲义与作业），已在表中标明。没有逐章逐题复核，也没有做法律意义上的许可审查。
+6. **最终链接复核。** 对最终清单中的 76 个唯一外链做了一次并发 200 检查：74 个返回 200；2 个 403 —— Harvard Stat 110（站点拒绝自动抓取）与 SIAM 的 Trefethen & Bau 出版社页（付费书，仅作参考书补充）。两者都在课程记录中标注，不冒充免费主资源。
+
+## 三、候选与取舍
+
+每门课至少比较了 2 个候选；下表只列影响决策的候选。“探测”列是实际 HTTP 结果。
+
+| # | 课程 | 候选与探测 | 取舍 |
+| --- | --- | --- | --- |
+| 01 | 单变量微积分 | MIT 18.01SC 200；Active Calculus 200；Paul's Notes 200 | Active Calculus 作主讲义（有预习活动、习题、结构完整）；Paul's 作补充（例题多，许可不明） |
+| 02 | 多变量微积分 | MIT 18.02SC 200；Active Calculus Multi 200；Paul's Calc III 200 | Active Calculus Multi 主讲义；Paul's 补充 |
+| 03 | 线性代数 | MIT 18.06SC 200；GT ILA 200；Hefferon 200 | GT ILA 主讲义（交互+几何）；Hefferon 补充（证明型） |
+| 04 | 离散数学 | MIT 6.042J 200；MCS PDF 200；DMOI 200 | MCS 主讲义（920 页，官方教材）；DMOI 补充 |
+| 05 | 概率论 | Harvard Stat 110 **403**；StatLect 200；MIT 6.041SC 200 | StatLect 主讲义；6.041SC 补充；Stat110 仅列为官方课程并标注 403 |
+| 06 | 数学优化 | Stanford EE364A 200；Boyd CVX 200；EE364A slides 200 | Boyd 教材主讲义；slides 补充 |
+| 07 | 数值分析 | MIT 18.335J 200；ETH NM **404**；Trefethen NA **404** | 18.335J 主讲义（OCW 标 Lecture Notes）；Trefethen & Bau 参考书需购买 |
+| 08 | 数据结构与算法 | MIT 6.006 200；Erickson 200；Princeton algs4 **连接失败** | Erickson 主讲义；6.006 补充；algs4 未通过访问核验 |
+| 09 | 计算机组成 | Berkeley CS61C 200；CS61C Notes 200；MIT 6.004 200 | CS61C Notes 主讲义；6.004 补充 |
+| 10 | 操作系统 | MIT 6.1810 200；OSTEP 200；OSTEP 中文 200 | OSTEP 主讲义；中文译本补充（许可未声明） |
+| 11 | 计算机网络 | Stanford CS144 200；Dordal 200；Kurose slides 200 | Dordal 主讲义；Kurose slides 补充 |
+| 12 | 科学计算 | MIT 18.S191 root 200（SPA 空壳）；Fall23 200；Think Julia 200 | Fall23 主讲义；Think Julia 补充 |
+| 13 | 数理统计 | STAT 415 200；STAT 414 200；MIT 18.05 200 | STAT 415 主讲义；STAT 414 补前置；18.05 偏入门，不选 |
+| 14 | 回归分析 | STAT 501 200；STAT 462 200 | STAT 501 主讲义；STAT 462 补充 |
+| 15 | 贝叶斯 | Aalto BDA 200；BDA3 PDF 200；BDA3 site **连接失败** | BDA3 PDF + Aalto 课程；站点失效不影响 PDF |
+| 16 | 时间序列 | STAT 510 200；Lesson08 200 | STAT 510 主讲义 |
+| 17 | 多元统计 | STAT 505 200；Lesson08 200 | STAT 505 主讲义 |
+| 18 | 非参数统计 | Penn State STAT 464 **404**；UW STAT 425 目录 200；Lec1/Lec6 PDF 200 | UW 讲义主讲义；只有 17 个 PDF，无作业/解答，限推 |
+| 19 | 实验设计 | STAT 503 200；Lesson08 200 | STAT 503 主讲义 |
+| 20 | 因果推断 | What If 书页 200；PDF 200；Morrison 笔记 200；Harvard 旧页重定向 | What If 主讲义；Morrison 补充；旧 Harvard 页不再作为入口 |
+| 21 | 随机过程 | MIT 6.262 200；Random 200；Cambridge notes **连接失败** | Random 主讲义；6.262 官方课程 |
+| 22 | 机器学习 | CS229 200；CS229 中文 200；Kanghoun CS229 200；官方 notes PDF 200 | 中文讲义主讲义（中文优先）；Kanghoun + 官方 PDF 补充 |
+| 23 | 统计学习理论 | UML PDF 200；CMU 10-702 200；MIT 9.520 **403**；Princeton COS 511 **连接失败** | UML 主讲义；CMU 10-702 官方课程；9.520/511 未通过访问核验 |
+| 24 | 深度学习 | Kanghoun CS231n 200；CS231n 官方 200；D2L 中文 200；CS230 200 | Kanghoun 主讲义（17 讲，含 ViT/自监督）；D2L 中文 + CS230 补充 |
+| 25 | 信息论 | MIT 6.441 200；MacKay 书页 200；Cover & Thomas 付费 | MacKay 主讲义；6.441 官方课程；Cover 未收录 |
+| 26 | NLP | CS224n 200；Kanghoun CS224n 200 | Kanghoun 主讲义；CS224n 官方课程 |
+| 27 | 大语言模型 | CS336 200（经 stanford-cs336.github.io）；Kanghoun CS336 200 | Kanghoun 主讲义；CS336 官方课程 |
+| 28 | 强化学习 | CS234 200；Sutton & Barto 200；CS285 200；Kanghoun CS234 200 | Kanghoun 主讲义；Sutton & Barto、CS285 补充 |
+| 29 | 分布式系统 | MIT 6.5840 200；DS4 200（需邮箱）；6.5840 schedule 200 | 6.5840 课程主讲义；DS4 因需邮箱只作补充，限推 |
+| 30 | 并行/GPU | Stanford CS149 **连接失败**；MIT 6.172 200；CUDA 指南 200；CMU 15-418 **503** | 6.172 主讲义；CUDA 指南补 GPU；CS149/15-418 未通过访问核验 |
+| 31 | 数据库 | CMU 15-445 200；Red Book 200；CS186 200 | 15-445 主讲义；Red Book + CS186 补充；无免费教材，限推 |
+
+## 四、正文抽查记录
+
+“实读”指本轮实际打开并读取了标题/正文/段落，而不是只看搜索结果。目录级核验会在表中写明。
+
+| # | 打开的证据 | 判断 |
+| --- | --- | --- |
+| 01 | Active Calculus 1.3 导数、8.4 Taylor；目录 | 定义、差商、收敛条件与例题完整；公式渲染正常 |
+| 02 | Active Calculus 点积、散度定理 | 代数定义与几何解释并列；定理陈述完整 |
+| 03 | GT ILA 特征值章；目录 | 定义、定理、例题与交互图互相解释 |
+| 04 | MCS PDF 第 1–8 页（920 页，2015-05-18）；版权页 | 目录覆盖 Proofs/Induction/Graphs/Counting/Probability；CC BY-NC-SA 3.0 |
+| 05 | StatLect 条件概率章 | 定义、全概率/Bayes 证明、例题完整；官网 403 未读 |
+| 06 | Boyd CVX 书页与 PDF；EE364A 讲义页 | 教材章节与课程对应；PDF 可下载 |
+| 07 | MIT 18.335 课程页；资源类型（Lecture Notes/Exams/Assignments） | 目录级；未逐讲抽读 |
+| 08 | Erickson 书页与 PDF；目录 | 版次、许可（CC BY 4.0）、练习与证明结构明确 |
+| 09 | CS61C Notes 首页、1.1 Number Representation | 章节按课组织，含图、代码与练习；CC BY-NC-ND 4.0 |
+| 10 | OSTEP 目录、cpu-intro PDF；中文目录 | 虚拟化/并发/持久化结构完整；中文译本可用 |
+| 11 | Dordal 第 1 章（16k 词） | 协议栈解释细，含练习；免费 HTML |
+| 12 | 18.S191 Fall23 首页与模块/作业列表 | 目录级；模块、作业与 Julia 代码入口明确 |
+| 13 | STAT 415 Lesson06（MLE/置信区间） | lesson 目标、例题与分析步骤完整 |
+| 14 | STAT 501 Lesson09（数据变换） | 目标、Log/Box-Cox、R/Minitab 示例完整 |
+| 15 | BDA3 PDF（85k 词）；Aalto 课程页 | 章节、练习、视频与许可说明完整（非商业） |
+| 16 | STAT 510 Lesson08（ARIMA 误差/互相关） | 方法、例题与 R 代码完整 |
+| 17 | STAT 505 Lesson08（MANOVA，24k 词） | 定义、假设、例题完整 |
+| 18 | UW Lec1 两样本、Lec6 直方图/KDE（PDF） | 推导与例子完整；无作业/解答 |
+| 19 | STAT 503 Lesson08（部分析因，22k 词） | 设计结构、方差分析表与例题完整 |
+| 20 | What If PDF（77k 词）；Morrison 目录 | 三部分结构、章节与 DAG 例子完整 |
+| 21 | Random 条件概率章 | 定义、证明、例题完整；与 6.262 章节不完全对应 |
+| 22 | CS229 中文回归章 | 28 篇目录、公式、推导与代码示例；译者/来源明确 |
+| 23 | UML PDF（58k 词） | PAC/VC/Rademacher 等理论章节与练习完整 |
+| 24 | Kanghoun CS231n 17 讲全文标题与正文 | 覆盖 CNN/Transformer/检测/生成/自监督；无作业答案 |
+| 25 | MacKay 书页与目录 | 目录级；PDF 下载文件结构异常，未逐页读 |
+| 26 | Kanghoun CS224n 17 讲 | 词向量→Transformer→LLM，公式与代码块完整 |
+| 27 | Kanghoun CS336 15 讲（全文） | 分词→训练系统→scaling→对齐，公式、代码与失败模式完整 |
+| 28 | Kanghoun CS234 15 讲 | MDP→DQN→PPO→离线 RL→RLHF，结构完整 |
+| 29 | 6.5840 课程页与 schedule | 论文 + Go labs + Raft/KV；目录级 |
+| 30 | MIT 6.172 课程页、Lecture Slides 页 | 性能/缓存/并行/流水线；GPU 依赖 CUDA 指南 |
+| 31 | 15-445 课程页与 schedule；Red Book | 课程主题、项目与论文选读；目录级 |
+
+## 五、资源完整性矩阵
+
+符号：● 官方页/原站提供入口；○ 未见或明确没有；? 本次未核到。矩阵是导航级判断，具体以原站为准；不把“有视频”当成“有系统讲义”。
+
+| # | 课程 | Notes | Textbook | Video | Slides | Assign. | Solutions | Exams | Projects |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 01 | 单变量微积分 | ● | ● | ● | ○ | ● | ? | ● | ○ |
+| 02 | 多变量微积分 | ● | ● | ● | ○ | ● | ? | ● | ○ |
+| 03 | 线性代数 | ● | ● | ● | ● | ● | ● | ● | ○ |
+| 04 | 离散数学 | ● | ● | ● | ○ | ● | ? | ● | ○ |
+| 05 | 概率论 | ● | ? | ● | ○ | ● | ? | ○ | ○ |
+| 06 | 数学优化 | ● | ● | ● | ● | ● | ? | ○ | ○ |
+| 07 | 数值分析 | ● | ○ | ? | ○ | ● | ● | ● | ○ |
+| 08 | 数据结构与算法 | ● | ● | ● | ● | ● | ? | ● | ○ |
+| 09 | 计算机组成 | ● | ○ | ● | ● | ● | ○ | ● | ● |
+| 10 | 操作系统 | ● | ● | ○ | ○ | ● | ○ | ○ | ● |
+| 11 | 计算机网络 | ● | ● | ● | ● | ● | ○ | ○ | ● |
+| 12 | 科学计算 | ● | ● | ● | ○ | ● | ○ | ○ | ○ |
+| 13 | 数理统计 | ● | ○ | ● | ○ | ● | ○ | ○ | ○ |
+| 14 | 回归分析 | ● | ○ | ● | ○ | ● | ○ | ○ | ○ |
+| 15 | 贝叶斯统计 | ● | ● | ● | ● | ● | ? | ○ | ● |
+| 16 | 时间序列 | ● | ○ | ● | ○ | ● | ○ | ○ | ○ |
+| 17 | 多元统计 | ● | ○ | ● | ○ | ● | ○ | ○ | ○ |
+| 18 | 非参数统计 | ● | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
+| 19 | 实验设计 | ● | ○ | ● | ○ | ● | ○ | ○ | ○ |
+| 20 | 因果推断 | ● | ● | ○ | ○ | ○ | ○ | ○ | ○ |
+| 21 | 随机过程 | ● | ● | ● | ○ | ● | ? | ● | ○ |
+| 22 | 机器学习 | ● | ● | ● | ● | ● | ? | ○ | ○ |
+| 23 | 统计学习理论 | ● | ● | ○ | ○ | ● | ? | ○ | ○ |
+| 24 | 深度学习 | ● | ● | ● | ● | ● | ○ | ○ | ● |
+| 25 | 信息论 | ● | ● | ● | ○ | ● | ? | ● | ○ |
+| 26 | NLP | ● | ○ | ● | ● | ● | ○ | ○ | ● |
+| 27 | 大语言模型 | ● | ○ | ● | ● | ● | ○ | ○ | ● |
+| 28 | 强化学习 | ● | ● | ● | ● | ● | ○ | ○ | ● |
+| 29 | 分布式系统 | ○ | ○ | ● | ● | ● | ○ | ○ | ● |
+| 30 | 并行/GPU | ● | ○ | ● | ● | ● | ○ | ○ | ● |
+| 31 | 数据库 | ● | ○ | ● | ● | ● | ○ | ○ | ● |
+
+## 六、访问与许可核验
+
+**免费、免注册（主讲义）**：Active Calculus、GT ILA、MCS、StatLect、Boyd CVX、MIT OCW（18.335/6.006/6.004/6.262/6.441/6.172）、Erickson、CS61C Notes、OSTEP、Dordal、18.S191、Penn State STAT 415/501/510/505/503、BDA3 PDF、What If PDF、Random、CS229 中文、UML、Kanghoun 笔记、MacKay、Sutton & Barto、MIT 6.5840、CMU 15-445。以上均在本次请求中返回 200，且正文可直接阅读。
+
+**许可较明确**：
+
+- MIT OCW 课程：CC BY-NC-SA 4.0（以各课页面为准）。
+- MCS 教材：CC BY-NC-SA 3.0（PDF 版权页）。
+- Erickson《Algorithms》：CC BY 4.0（教材正文；其他讲义更严格）。
+- GT ILA：GNU Free Documentation License。
+- CS61C Notes：CC BY-NC-ND 4.0。
+- BDA3：电子版仅限非商业用途；Aalto 课程文本/视频 CC BY-NC 4.0。
+- Red Book：Creative Commons（原站标注）。
+
+**许可不明或仅“免费阅读”**：Active Calculus、StatLect、Boyd CVX、Penn State 在线课程、OSTEP、Dordal、18.S191、What If、Random、CS229 中文、UML、Kanghoun、MacKay、Sutton & Barto、6.5840、15-445。页面只链接原站，不转载全文；需要再利用时按原站说明处理。
+
+**限制项**：
+
+- Harvard Stat 110：自动请求 403，浏览器可访问性本轮未证实；因此不作主讲义。
+- MIT 9.520、Stanford CS149、CMU 15-418、Princeton COS 511：连接失败/403/503；不作为主资源。
+- DS4：免费但需邮箱申请个人副本，只作 6.5840 的补充，且明确标注。
+- OSTEP 中文：社区译本，未声明许可；只作补充，建议对照英文原书。
+- CS229 中文：译者与来源明确，但整套转载授权未声明；只链接，不转载。
+
+## 七、未通过或降级的资源
+
+| 资源 | 结果 | 原因 |
+| --- | --- | --- |
+| Stanford CS149 | 未通过访问核验 | 本机连接失败（307 后无法建立连接），不能证明免费可读 |
+| MIT 9.520 | 未通过访问核验 | 403；改用 CMU 10-702 作为官方课程 |
+| Princeton COS 511 | 未通过访问核验 | 连接失败 |
+| CMU 15-418 | 未通过访问核验 | 503 |
+| Harvard Stat 110 站 | 降级为官方课程链接 | 403；主讲义改用 StatLect |
+| Penn State STAT 464 | 未通过 | 404，非参数统计改用 UW STAT 425 |
+| ETH 数值分析讲义 | 未通过 | 404/403 |
+| Trefethen《Numerical Analysis》 | 未通过 | 猜测路径 404；不作为资源 |
+| Princeton algs4 | 未通过 | 连接失败 |
+| Cover & Thomas | 未收录 | 付费教材；信息论改用 MacKay |
+| DS4 | 降级为补充 | 免费但需邮箱，不是“免注册” |
+| OSTEP 中文 | 降级为补充 | 许可未声明；英文原书为主 |
+| D2L 中文 | 降级为补充 | 与 CS231n 课程边界不同；作中文基础教材 |
+| Morrison What If 笔记 | 降级为补充 | 明确“基于原书”，不是原课官方材料 |
+
+## 八、独立讲义站统计
+
+本轮找到 3 个真正独立于大学官方的系统讲义站：
+
+1. **Kanghoun Lee · Study**（<https://nightandweather.github.io/study.html>）：8 门 Stanford CS 课程笔记（CS229/230/231n/224n/224w/234/246/336）。本轮把 CS231n、CS224n、CS336、CS234 用作主讲义，CS229 作补充。每门 15–17 讲，有公式、代码块、失败模式与相关课程链接；明确声明“个人笔记、非官方、无作业答案”。
+2. **CS229 中文讲义**（<https://fxt-gw-pb.github.io/CS229-notes/index.html>）：28 篇，CycleUser 等译，按自学顺序重排。用作机器学习主讲义。
+3. **What If? Lecture Notes**（<https://morrison-lab.github.io/win/>）：基于 Hernán & Robins 原书的 Quarto 笔记，按章覆盖。用作因果推断补充。
+
+另有 2 个课程团队笔记站（CS61C Course Notes、CS231n 官方笔记），不算“独立”但属于高质量系统讲义。
+
+## 九、局限与后续
+
+1. **搜索能力受限**：本轮无法用搜索 API 做广度发现，可能漏掉其他独立讲义站；后续应在搜索恢复后补一轮候选。
+2. **访问核验的边界**：403/连接失败不等于站点不可用；Harvard Stat 110、MIT 9.520、CS149 需要在浏览器中人工复核，确认后再决定是否升级为主资源。
+3. **审查深度**：6 门只做到目录级；数学与统计的定义/定理只抽读代表章节，未逐条复核；PDF 未做全文 OCR/公式解析。
+4. **许可**：只记录原站声明，未做法律审查；个人笔记与译本尤其需要保守使用。
+5. **时效**：课程版本、链接与作业页会变；下次维护按 `verified` 日期逐课复核，优先检查官方课程页与主讲义是否仍 200。
+
+维护入口：改 `data/course-catalog.yaml` → 重新生成 JSON/Markdown → 构建并跑链接检查。具体命令写在 `docs/course-collection/README.md`。
+
+
+

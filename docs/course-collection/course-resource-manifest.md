@@ -1,0 +1,1669 @@
+# 国外名校课程资源清单
+
+> 31 门可独立自学的大学课程 · 以系统讲义为核心。核验日期：2026-12-08。
+
+覆盖数学、计算机、统计、机器学习与现代 AI 系统五个方向。每门课都指定一份可连续阅读的主讲义、一个可追溯的官方课程主页，以及最多两项补充材料。所有主讲义免费公开、无需注册；受限资源单独标注。
+
+- 课程总数：**31**（正式推荐 25 门，有限推荐 6 门，资源缺口 0 门）
+- 数据源：`data/course-catalog.yaml`（页面与本清单同源）
+- 审查记录：`docs/course-collection/course-resource-audit.md`
+
+## 分类索引
+
+- **数学基础**（Mathematics & Foundations，01–07）：01、02、03、04、05、06、07
+- **计算机科学**（Computer Science，08–12）：08、09、10、11、12
+- **统计学**（Statistics，13–21）：13、14、15、16、17、18、19、20、21
+- **机器学习**（Machine Learning，22–25）：22、23、24、25
+- **现代 AI 与系统**（Modern AI & Systems，26–31）：26、27、28、29、30、31
+
+---
+
+## 数学基础 · Mathematics & Foundations
+
+从微积分、线性代数到离散数学、概率、优化与数值分析。主讲义以开放教材和大学课程笔记为主，强调定义、定理与可做的练习。
+
+### 01. MIT 18.01SC — Single Variable Calculus
+
+*单变量微积分*
+
+#### 1. Course Information
+
+- University: MIT
+- Course Code: 18.01SC
+- Course Name: Single Variable Calculus
+- Instructor: David Jerison
+- Course Year: Fall 2010
+- Language: 英文
+
+#### 2. Primary Study Notes
+
+- Name: Active Calculus · Single Variable 2e
+- URL: https://activecalculus.org/single2e/frontmatter.html
+- Author: Matthew Boelkins, David Austin, Steven Schlicker
+- Type: 开放教材
+- Language: 英文
+- Access: 免费 · 免注册
+- License: © 作者 · 免费在线阅读
+
+#### 3. Official Course
+
+- Name: MIT OpenCourseWare · 18.01SC
+- URL: https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/
+- Supplements:
+  - Paul's Online Math Notes · Calculus I — https://tutorial.math.lamar.edu/Classes/CalcI/CalcI.aspx（英文 · 免费 · 大量例题与练习）
+
+#### 4. Content Coverage
+
+函数与极限、导数与求导法则、微分应用、定积分、积分技巧、反常积分、Taylor 级数；每节含预习活动与习题。
+
+#### 5. Quality Audit
+
+目录、1.3 导数定义、8.4 Taylor 级数三处实读；定义与例题完整，公式排版正常。
+
+#### 6. Access Audit
+
+- 主讲义：免费 · 免注册
+- 官方课程：免费 · 免注册
+- 账号 / 付费 / 地区限制：以本节与“缺口”字段为准
+
+#### 7. Final Decision
+
+ACCEPT：正式推荐。
+
+- 理由：目录、1.3 导数定义、8.4 Taylor 级数三处实读；定义与例题完整，公式排版正常。
+- 缺口：无
+- Last Verified: 2026-12-08
+
+### 02. MIT 18.02SC — Multivariable Calculus
+
+*多变量微积分*
+
+#### 1. Course Information
+
+- University: MIT
+- Course Code: 18.02SC
+- Course Name: Multivariable Calculus
+- Instructor: Denis Auroux
+- Course Year: Fall 2010
+- Language: 英文
+
+#### 2. Primary Study Notes
+
+- Name: Active Calculus · Multivariable 2e
+- URL: https://activecalculus.org/multi2e/frontmatter.html
+- Author: Matthew Boelkins, David Austin, Steven Schlicker
+- Type: 开放教材
+- Language: 英文
+- Access: 免费 · 免注册
+- License: © 作者 · 免费在线阅读
+
+#### 3. Official Course
+
+- Name: MIT OpenCourseWare · 18.02SC
+- URL: https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/
+- Supplements:
+  - Paul's Online Math Notes · Calculus III — https://tutorial.math.lamar.edu/Classes/CalcIII/CalcIII.aspx（英文 · 免费 · 计算题与例题）
+
+#### 4. Content Coverage
+
+向量与点积、偏导与梯度、多重积分、曲线与曲面积分、Green/Stokes/散度定理；含几何图示与习题。
+
+#### 5. Quality Audit
+
+目录、点积、散度定理三处实读；代数定义与几何解释并列，后段定理有完整说明。
+
+#### 6. Access Audit
+
+- 主讲义：免费 · 免注册
+- 官方课程：免费 · 免注册
+- 账号 / 付费 / 地区限制：以本节与“缺口”字段为准
+
+#### 7. Final Decision
+
+ACCEPT：正式推荐。
+
+- 理由：目录、点积、散度定理三处实读；代数定义与几何解释并列，后段定理有完整说明。
+- 缺口：无
+- Last Verified: 2026-12-08
+
+### 03. MIT 18.06SC — Linear Algebra
+
+*线性代数*
+
+#### 1. Course Information
+
+- University: MIT
+- Course Code: 18.06SC
+- Course Name: Linear Algebra
+- Instructor: Gilbert Strang
+- Course Year: Fall 2011
+- Language: 英文
+
+#### 2. Primary Study Notes
+
+- Name: Interactive Linear Algebra
+- URL: https://textbooks.math.gatech.edu/ila/
+- Author: Dan Margalit, Joseph Rabinoff
+- Type: 开放交互教材
+- Language: 英文
+- Access: 免费 · 免注册
+- License: GNU Free Documentation License
+
+#### 3. Official Course
+
+- Name: MIT OpenCourseWare · 18.06SC
+- URL: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/
+- Supplements:
+  - Hefferon · Linear Algebra — https://hefferon.net/linearalgebra/（英文 · 免费 PDF · 证明型教材）
+
+#### 4. Content Coverage
+
+线性方程组、矩阵变换、行列式、特征值与特征向量、正交性、最小二乘；交互图示与习题解答。
+
+#### 5. Quality Audit
+
+目录与特征值章节实读；定义、定理、例题齐全，交互图与正文互相解释。
+
+#### 6. Access Audit
+
+- 主讲义：免费 · 免注册
+- 官方课程：免费 · 免注册
+- 账号 / 付费 / 地区限制：以本节与“缺口”字段为准
+
+#### 7. Final Decision
+
+ACCEPT：正式推荐。
+
+- 理由：目录与特征值章节实读；定义、定理、例题齐全，交互图与正文互相解释。
+- 缺口：无
+- Last Verified: 2026-12-08
+
+### 04. MIT 6.042J — Discrete Mathematics
+
+*离散数学*
+
+#### 1. Course Information
+
+- University: MIT
+- Course Code: 6.042J
+- Course Name: Discrete Mathematics
+- Instructor: Albert R. Meyer, Adam Chlipala
+- Course Year: Spring 2015
+- Language: 英文
+
+#### 2. Primary Study Notes
+
+- Name: Mathematics for Computer Science
+- URL: https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/resources/mit6_042js15_textbook_pdf/
+- Author: Eric Lehman, F. Thomson Leighton, Albert R. Meyer
+- Type: 官方开放教材
+- Language: 英文
+- Access: 免费 · 免注册
+- License: CC BY-NC-SA 3.0（教材版权页）
+
+#### 3. Official Course
+
+- Name: MIT OpenCourseWare · 6.042J
+- URL: https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/
+- Supplements:
+  - Discrete Mathematics · An Open Introduction 4e — https://discrete.openmathbooks.org/dmoi4/dmoi4.html（英文 · 免费 HTML · 更适合先读的例子）
+
+#### 4. Content Coverage
+
+逻辑与证明、集合与关系、图论、计数、递推与归纳、离散概率；教材与课程阅读、习题配套。
+
+#### 5. Quality Audit
+
+教材 PDF 实读（920 页，2015-05-18 修订版）：目录覆盖证明、归纳、图论、计数与概率，证明写法严谨；版权页标 CC BY-NC-SA 3.0。OCW 提供题集与考试。
+
+#### 6. Access Audit
+
+- 主讲义：免费 · 免注册
+- 官方课程：免费 · 免注册
+- 账号 / 付费 / 地区限制：以本节与“缺口”字段为准
+
+#### 7. Final Decision
+
+ACCEPT：正式推荐。
+
+- 理由：教材 PDF 实读（920 页，2015-05-18 修订版）：目录覆盖证明、归纳、图论、计数与概率，证明写法严谨；版权页标 CC BY-NC-SA 3.0。OCW 提供题集与考试。
+- 缺口：无
+- Last Verified: 2026-12-08
+
+### 05. Harvard STAT 110 — Probability Theory
+
+*概率论*
+
+#### 1. Course Information
+
+- University: Harvard
+- Course Code: STAT 110
+- Course Name: Probability Theory
+- Instructor: Joe Blitzstein
+- Course Year: 现行版
+- Language: 英文
+
+#### 2. Primary Study Notes
+
+- Name: StatLect · Probability Theory
+- URL: https://www.statlect.com/
+- Author: Marco Taboga
+- Type: 在线教材
+- Language: 英文
+- Access: 免费 · 免注册
+- License: © Marco Taboga · 免费在线阅读
+
+#### 3. Official Course
+
+- Name: Harvard Stat 110
+- URL: https://stat110.hsites.harvard.edu/
+- Access: 免费 · 本次自动访问被 403
+- Supplements:
+  - MIT 6.041SC · Probabilistic Systems Analysis — https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/（英文 · 免费 · 视频、题集与考试）
+
+#### 4. Content Coverage
+
+概率空间与公理、条件概率与 Bayes、随机变量与分布、期望与方差、大数定律与中心极限定理、Markov 链。
+
+#### 5. Quality Audit
+
+StatLect 条件概率章实读，定义与全概率/Bayes 证明完整；Harvard 站对脚本返回 403，未能在本次会话中核到正文。
+
+#### 6. Access Audit
+
+- 主讲义：免费 · 免注册
+- 官方课程：免费 · 本次自动访问被 403
+- 账号 / 付费 / 地区限制：以本节与“缺口”字段为准
+
+#### 7. Final Decision
+
+ACCEPT_WITH_LIMITATIONS：有限制地推荐。
+
+- 理由：StatLect 条件概率章实读，定义与全概率/Bayes 证明完整；Harvard 站对脚本返回 403，未能在本次会话中核到正文。
+- 缺口：Harvard 官方站与教材 PDF 的自动核验未通过；以 StatLect 作为可读主讲义。
+- Last Verified: 2026-12-08
+
+### 06. Stanford EE364A — Mathematical Optimization
+
+*数学优化*
+
+#### 1. Course Information
+
+- University: Stanford
+- Course Code: EE364A
+- Course Name: Mathematical Optimization
+- Instructor: Stephen Boyd
+- Course Year: 现行版
+- Language: 英文
+
+#### 2. Primary Study Notes
+
+- Name: Convex Optimization
+- URL: https://web.stanford.edu/~boyd/cvxbook/
+- Author: Stephen Boyd, Lieven Vandenberghe
+- Type: 官方教材（免费 PDF）
+- Language: 英文
+- Access: 免费 · 免注册
+- License: © Cambridge University Press · 作者站免费 PDF
+
+#### 3. Official Course
+
+- Name: Stanford EE364A · Convex Optimization I
+- URL: https://web.stanford.edu/class/ee364a/
+- Supplements:
+  - EE364A 讲义幻灯片 — https://web.stanford.edu/class/ee364a/lectures.html（英文 · 免费 · 与教材章节对应）
+
+#### 4. Content Coverage
+
+凸集与凸函数、凸优化问题、对偶、KKT、逼近与拟合、统计估计、几何问题、算法与内点法。
+
+#### 5. Quality Audit
+
+教材页、目录与讲义页实读；书与课章节对应，推导与例子完整。
+
+#### 6. Access Audit
+
+- 主讲义：免费 · 免注册
+- 官方课程：免费 · 免注册
+- 账号 / 付费 / 地区限制：以本节与“缺口”字段为准
+
+#### 7. Final Decision
+
+ACCEPT：正式推荐。
+
+- 理由：教材页、目录与讲义页实读；书与课章节对应，推导与例子完整。
+- 缺口：无
+- Last Verified: 2026-12-08
+
+### 07. MIT 18.335J — Numerical Analysis
+
+*数值分析*
+
+#### 1. Course Information
+
+- University: MIT
+- Course Code: 18.335J
+- Course Name: Numerical Analysis
+- Instructor: Steven G. Johnson
+- Course Year: Spring 2019
+- Language: 英文
+
+#### 2. Primary Study Notes
+
+- Name: MIT 18.335J · Lecture Notes
+- URL: https://ocw.mit.edu/courses/18-335j-introduction-to-numerical-methods-spring-2019/
+- Author: Steven G. Johnson
+- Type: 大学课程讲义
+- Language: 英文
+- Access: 免费 · 免注册
+- License: CC BY-NC-SA 4.0（MIT OCW）
+
+#### 3. Official Course
+
+- Name: MIT OpenCourseWare · 18.335J
+- URL: https://ocw.mit.edu/courses/18-335j-introduction-to-numerical-methods-spring-2019/
+- Supplements:
+  - Trefethen & Bau · Numerical Linear Algebra — https://epubs.siam.org/doi/book/10.1137/1.9780898719574（英文 · 需购买/图书馆 · 课程参考书）
+
+#### 4. Content Coverage
+
+浮点与误差、线性系统与 LU/QR、最小二乘、特征值、非线性方程、迭代法与稀疏矩阵；OCW 含讲义、作业与考试。
+
+#### 5. Quality Audit
+
+课程页与资源类型实读；讲义与题集免费，但课程参考书 Trefethen & Bau 需购买，部分章节需以讲义补足。
+
+#### 6. Access Audit
+
+- 主讲义：免费 · 免注册
+- 官方课程：免费 · 免注册
+- 账号 / 付费 / 地区限制：以本节与“缺口”字段为准
+
+#### 7. Final Decision
+
+ACCEPT_WITH_LIMITATIONS：有限制地推荐。
+
+- 理由：课程页与资源类型实读；讲义与题集免费，但课程参考书 Trefethen & Bau 需购买，部分章节需以讲义补足。
+- 缺口：没有与讲义完全配套的免费教材；参考书需购买。
+- Last Verified: 2026-12-08
+
+---
+
+## 计算机科学 · Computer Science
+
+算法、组成、操作系统、网络与科学计算。优先选择带完整讲义、实验与作业的课程，让阅读能落到实现。
+
+### 08. MIT 6.006 — Data Structures and Algorithms
+
+*数据结构与算法*
+
+#### 1. Course Information
+
+- University: MIT
+- Course Code: 6.006
+- Course Name: Data Structures and Algorithms
+- Instructor: Erik Demaine, Justin Solomon
+- Course Year: Spring 2020
+- Language: 英文
+
+#### 2. Primary Study Notes
+
+- Name: Algorithms
+- URL: https://jeffe.cs.illinois.edu/teaching/algorithms/
+- Author: Jeff Erickson
+- Type: 开放教材
+- Language: 英文
+- Access: 免费 · 免注册
+- License: CC BY 4.0（教材正文）
+
+#### 3. Official Course
+
+- Name: MIT OpenCourseWare · 6.006
+- URL: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/
+- Supplements:
+  - MIT 6.006 · 视频与题集 — https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/（英文 · 免费 · 与教材主题对照）
+
+#### 4. Content Coverage
+
+算法分析、数据结构、排序、哈希、图搜索、最短路、最小生成树、动态规划、NP 完全性；含证明与练习。
+
+#### 5. Quality Audit
+
+教材目录与课程页实读；作者、版次与许可明确，证明与伪代码质量高。
+
+#### 6. Access Audit
+
+- 主讲义：免费 · 免注册
+- 官方课程：免费 · 免注册
+- 账号 / 付费 / 地区限制：以本节与“缺口”字段为准
+
+#### 7. Final Decision
+
+ACCEPT：正式推荐。
+
+- 理由：教材目录与课程页实读；作者、版次与许可明确，证明与伪代码质量高。
+- 缺口：无
+- Last Verified: 2026-12-08
+
+### 09. UC Berkeley CS61C — Computer Organization and Architecture
+
+*计算机组成与结构*
+
+#### 1. Course Information
+
+- University: UC Berkeley
+- Course Code: CS61C
+- Course Name: Computer Organization and Architecture
+- Instructor: Dan Garcia 等
+- Course Year: Fall 2026
+- Language: 英文
+
+#### 2. Primary Study Notes
+
+- Name: CS 61C Course Notes
+- URL: https://notes.cs61c.org/
+- Author: UC Berkeley CS61C 教学团队
+- Type: 课程团队笔记
+- Language: 英文
+- Access: 免费 · 免注册
+- License: CC BY-NC-ND 4.0
+
+#### 3. Official Course
+
+- Name: UC Berkeley CS61C · Fall 2026
+- URL: https://cs61c.org/
+- Supplements:
+  - MIT 6.004 · Computation Structures — https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/（英文 · 免费 · 数字逻辑与组成对照）
+
+#### 4. Content Coverage
+
+数字逻辑、RISC-V 指令集、汇编、流水线、缓存层次、虚拟内存、并行与性能；课程含 lab 与项目。
+
+#### 5. Quality Audit
+
+笔记首页与课程页实读；章节按课组织，许可明确，配有实验。
+
+#### 6. Access Audit
+
+- 主讲义：免费 · 免注册
+- 官方课程：免费 · 免注册
+- 账号 / 付费 / 地区限制：以本节与“缺口”字段为准
+
+#### 7. Final Decision
+
+ACCEPT：正式推荐。
+
+- 理由：笔记首页与课程页实读；章节按课组织，许可明确，配有实验。
+- 缺口：无
+- Last Verified: 2026-12-08
+
+### 10. MIT 6.1810 — Operating Systems
+
+*操作系统*
+
+#### 1. Course Information
+
+- University: MIT
+- Course Code: 6.1810
+- Course Name: Operating Systems
+- Instructor: Frans Kaashoek, Robert Morris, Nickolai Zeldovich
+- Course Year: Fall 2026
+- Language: 英文（附中文译本）
+
+#### 2. Primary Study Notes
+
+- Name: Operating Systems: Three Easy Pieces
+- URL: https://pages.cs.wisc.edu/~remzi/OSTEP/
+- Author: Remzi H. Arpaci-Dusseau, Andrea C. Arpaci-Dusseau
+- Type: 开放教材
+- Language: 英文
+- Access: 免费 · 免注册
+- License: © 作者 · 免费 PDF（许可见书内版权页）
+
+#### 3. Official Course
+
+- Name: MIT 6.1810 · Operating System Engineering
+- URL: https://pdos.csail.mit.edu/6.1810/
+- Supplements:
+  - OSTEP 中文阅读 — https://yus3nable.github.io/ostep-zh-markdown/%E7%9B%AE%E5%BD%95.html（中文 · 免费 · 社区译本，需对照英文原书）
+
+#### 4. Content Coverage
+
+虚拟化（进程、内存）、并发（锁、条件变量、信号量）、持久化（文件系统、RAID、崩溃一致性）；含 xv6 实验。
+
+#### 5. Quality Audit
+
+OSTEP 目录与中文目录实读；章节完整、例子充分；中文译本为社区整理，未主张官方授权。
+
+#### 6. Access Audit
+
+- 主讲义：免费 · 免注册
+- 官方课程：免费 · 免注册
+- 账号 / 付费 / 地区限制：以本节与“缺口”字段为准
+
+#### 7. Final Decision
+
+ACCEPT：正式推荐。
+
+- 理由：OSTEP 目录与中文目录实读；章节完整、例子充分；中文译本为社区整理，未主张官方授权。
+- 缺口：中文译本无明确许可声明；建议以英文原书为准。
+- Last Verified: 2026-12-08
+
+### 11. Stanford CS144 — Computer Networks
+
+*计算机网络*
+
+#### 1. Course Information
+
+- University: Stanford
+- Course Code: CS144
+- Course Name: Computer Networks
+- Instructor: Keith Winstein
+- Course Year: Fall 2026
+- Language: 英文
+
+#### 2. Primary Study Notes
+
+- Name: An Introduction to Computer Networks
+- URL: https://intronetworks.cs.luc.edu/current/html/
+- Author: Peter L. Dordal
+- Type: 开放教材
+- Language: 英文
+- Access: 免费 · 免注册
+- License: © 2012–2022 Peter L. Dordal · 免费在线阅读
+
+#### 3. Official Course
+
+- Name: Stanford CS144 · Introduction to Computer Networking
+- URL: https://cs144.github.io/
+- Supplements:
+  - Kurose & Ross · 课程幻灯片 — https://gaia.cs.umass.edu/kurose_ross/lectures.php（英文 · 免费 · 按章幻灯片）
+
+#### 4. Content Coverage
+
+分层与协议、可靠传输、TCP 拥塞控制、路由、链路层、无线与网络安全；含 CS144 的 TCP 实验。
+
+#### 5. Quality Audit
+
+教材目录与第 1 章实读；协议解释完整，CS144 课程页列出 lab 与日程。
+
+#### 6. Access Audit
+
+- 主讲义：免费 · 免注册
+- 官方课程：免费 · 免注册
+- 账号 / 付费 / 地区限制：以本节与“缺口”字段为准
+
+#### 7. Final Decision
+
+ACCEPT：正式推荐。
+
+- 理由：教材目录与第 1 章实读；协议解释完整，CS144 课程页列出 lab 与日程。
+- 缺口：无
+- Last Verified: 2026-12-08
+
+### 12. MIT 18.S191 — Scientific Computing and Programming
+
+*科学计算与程序设计*
+
+#### 1. Course Information
+
+- University: MIT
+- Course Code: 18.S191
+- Course Name: Scientific Computing and Programming
+- Instructor: Alan Edelman, David P. Sanders, Charles E. Leiserson
+- Course Year: Fall 2023
+- Language: 英文
+
+#### 2. Primary Study Notes
+
+- Name: Introduction to Computational Thinking
+- URL: https://computationalthinking.mit.edu/Fall23/
+- Author: Alan Edelman, David P. Sanders, Charles E. Leiserson
+- Type: 课程在线教材
+- Language: 英文
+- Access: 免费 · 免注册
+- License: © MIT · 课程站公开
+
+#### 3. Official Course
+
+- Name: MIT 18.S191 · Fall 2023
+- URL: https://computationalthinking.mit.edu/Fall23/
+- Supplements:
+  - Think Julia — https://benlauwens.github.io/ThinkJulia.jl/latest/book.html（英文 · 免费 · Julia 语言入门）
+
+#### 4. Content Coverage
+
+图像与数组、抽象、自动微分、卷积、变换、Newton 法、动态规划、气候与数据科学；每模块含作业。
+
+#### 5. Quality Audit
+
+课程首页与模块目录实读；讲次、作业与代码齐全，Julia 版本明确。
+
+#### 6. Access Audit
+
+- 主讲义：免费 · 免注册
+- 官方课程：免费 · 免注册
+- 账号 / 付费 / 地区限制：以本节与“缺口”字段为准
+
+#### 7. Final Decision
+
+ACCEPT：正式推荐。
+
+- 理由：课程首页与模块目录实读；讲次、作业与代码齐全，Julia 版本明确。
+- 缺口：无
+- Last Verified: 2026-12-08
+
+---
+
+## 统计学 · Statistics
+
+数理统计、回归、贝叶斯、时间序列、多元、非参数、实验设计、因果推断与随机过程。以 Penn State 在线课程、Aalto 与 Harvard 的公开教材为主干。
+
+### 13. Penn State STAT 415 — Mathematical Statistics
+
+*数理统计*
+
+#### 1. Course Information
+
+- University: Penn State
+- Course Code: STAT 415
+- Course Name: Mathematical Statistics
+- Instructor: Penn State Department of Statistics
+- Course Year: 现行在线版
+- Language: 英文
+
+#### 2. Primary Study Notes
+
+- Name: STAT 415 · Introduction to Mathematical Statistics
+- URL: https://online.stat.psu.edu/stat415/
+- Author: Penn State Department of Statistics
+- Type: 大学在线课程
+- Language: 英文
+- Access: 免费 · 免注册
+- License: © Penn State · 免费在线学习
+
+#### 3. Official Course
+
+- Name: Penn State STAT 415
+- URL: https://online.stat.psu.edu/stat415/
+- Supplements:
+  - STAT 414 · Introduction to Probability Theory — https://online.stat.psu.edu/stat414/（英文 · 免费 · 前置概率复习）
+
+#### 4. Content Coverage
+
+点估计与区间估计、充分性与完备性、假设检验、似然比、Bayes 方法、线性模型初步；按 lesson 配例题。
+
+#### 5. Quality Audit
+
+课程目录与 lesson 6 实读；定义、定理与例题结构完整。
+
+#### 6. Access Audit
+
+- 主讲义：免费 · 免注册
+- 官方课程：免费 · 免注册
+- 账号 / 付费 / 地区限制：以本节与“缺口”字段为准
+
+#### 7. Final Decision
+
+ACCEPT：正式推荐。
+
+- 理由：课程目录与 lesson 6 实读；定义、定理与例题结构完整。
+- 缺口：无
+- Last Verified: 2026-12-08
+
+### 14. Penn State STAT 501 — Regression Analysis
+
+*回归分析*
+
+#### 1. Course Information
+
+- University: Penn State
+- Course Code: STAT 501
+- Course Name: Regression Analysis
+- Instructor: Iain Pardoe（基于 Laura Simon、Derek Young 原稿）
+- Course Year: 现行在线版
+- Language: 英文
+
+#### 2. Primary Study Notes
+
+- Name: STAT 501 · Regression Methods
+- URL: https://online.stat.psu.edu/stat501/
+- Author: Iain Pardoe 等
+- Type: 大学在线课程
+- Language: 英文
+- Access: 免费 · 免注册
+- License: © Penn State · 免费在线学习
+
+#### 3. Official Course
+
+- Name: Penn State STAT 501
+- URL: https://online.stat.psu.edu/stat501/
+- Supplements:
+  - STAT 462 · Applied Regression Analysis — https://online.stat.psu.edu/stat462/（英文 · 免费 · 另一套应用回归讲义）
+
+#### 4. Content Coverage
+
+模型与假设、最小二乘、推断、残差诊断、共线性、变量选择、模型验证；含 R 示例与练习。
+
+#### 5. Quality Audit
+
+课程目录与 lesson 1 实读；作者信息在 Contributors 中明确，例题与代码齐全。
+
+#### 6. Access Audit
+
+- 主讲义：免费 · 免注册
+- 官方课程：免费 · 免注册
+- 账号 / 付费 / 地区限制：以本节与“缺口”字段为准
+
+#### 7. Final Decision
+
+ACCEPT：正式推荐。
+
+- 理由：课程目录与 lesson 1 实读；作者信息在 Contributors 中明确，例题与代码齐全。
+- 缺口：无
+- Last Verified: 2026-12-08
+
+### 15. Aalto University BDA — Bayesian Statistics
+
+*贝叶斯统计*
+
+#### 1. Course Information
+
+- University: Aalto University
+- Course Code: BDA
+- Course Name: Bayesian Statistics
+- Instructor: Aki Vehtari 等
+- Course Year: 2026
+- Language: 英文
+
+#### 2. Primary Study Notes
+
+- Name: Bayesian Data Analysis 3rd ed.
+- URL: https://users.aalto.fi/~ave/BDA3.pdf
+- Author: Andrew Gelman, John Carlin, Hal Stern, David Dunson, Aki Vehtari, Donald Rubin
+- Type: 教材（免费 PDF）
+- Language: 英文
+- Access: 免费 · 非商业使用
+- License: © 作者 · 电子版仅限非商业用途
+
+#### 3. Official Course
+
+- Name: Aalto University · Bayesian Data Analysis
+- URL: https://avehtari.github.io/BDA_course_Aalto/
+- Supplements:
+  - Aalto 课程讲义与练习 — https://avehtari.github.io/BDA_course_Aalto/（英文 · 免费 · 与 BDA3 章节对应）
+
+#### 4. Content Coverage
+
+贝叶斯推断基础、单参数与多参数模型、层次模型、MCMC、模型比较、Stan 实践；Aalto 课程含视频与自测题。
+
+#### 5. Quality Audit
+
+BDA3 PDF 与课程页实读；章节结构完整，课程页明确许可与练习入口。
+
+#### 6. Access Audit
+
+- 主讲义：免费 · 非商业使用
+- 官方课程：免费 · 免注册
+- 账号 / 付费 / 地区限制：以本节与“缺口”字段为准
+
+#### 7. Final Decision
+
+ACCEPT：正式推荐。
+
+- 理由：BDA3 PDF 与课程页实读；章节结构完整，课程页明确许可与练习入口。
+- 缺口：无
+- Last Verified: 2026-12-08
+
+### 16. Penn State STAT 510 — Time Series Analysis
+
+*时间序列分析*
+
+#### 1. Course Information
+
+- University: Penn State
+- Course Code: STAT 510
+- Course Name: Time Series Analysis
+- Instructor: Penn State Department of Statistics
+- Course Year: 现行在线版
+- Language: 英文
+
+#### 2. Primary Study Notes
+
+- Name: STAT 510 · Applied Time Series Analysis
+- URL: https://online.stat.psu.edu/stat510/
+- Author: Penn State Department of Statistics
+- Type: 大学在线课程
+- Language: 英文
+- Access: 免费 · 免注册
+- License: © Penn State · 免费在线学习
+
+#### 3. Official Course
+
+- Name: Penn State STAT 510
+- URL: https://online.stat.psu.edu/stat510/
+
+#### 4. Content Coverage
+
+时间序列基础、平稳性、AR/MA/ARIMA、季节模型、谱分析、预测；每课含例题与 R 代码。
+
+#### 5. Quality Audit
+
+课程目录与 lesson 8 实读；方法与例题完整。
+
+#### 6. Access Audit
+
+- 主讲义：免费 · 免注册
+- 官方课程：免费 · 免注册
+- 账号 / 付费 / 地区限制：以本节与“缺口”字段为准
+
+#### 7. Final Decision
+
+ACCEPT：正式推荐。
+
+- 理由：课程目录与 lesson 8 实读；方法与例题完整。
+- 缺口：无
+- Last Verified: 2026-12-08
+
+### 17. Penn State STAT 505 — Multivariate Statistical Analysis
+
+*多元统计分析*
+
+#### 1. Course Information
+
+- University: Penn State
+- Course Code: STAT 505
+- Course Name: Multivariate Statistical Analysis
+- Instructor: Penn State Department of Statistics
+- Course Year: 现行在线版
+- Language: 英文
+
+#### 2. Primary Study Notes
+
+- Name: STAT 505 · Applied Multivariate Statistical Analysis
+- URL: https://online.stat.psu.edu/stat505/
+- Author: Penn State Department of Statistics
+- Type: 大学在线课程
+- Language: 英文
+- Access: 免费 · 免注册
+- License: © Penn State · 免费在线学习
+
+#### 3. Official Course
+
+- Name: Penn State STAT 505
+- URL: https://online.stat.psu.edu/stat505/
+
+#### 4. Content Coverage
+
+多元分布、均值向量检验、主成分、因子分析、聚类、判别分析、典型相关；含案例与软件输出。
+
+#### 5. Quality Audit
+
+课程目录与 lesson 1 实读；章节结构完整。
+
+#### 6. Access Audit
+
+- 主讲义：免费 · 免注册
+- 官方课程：免费 · 免注册
+- 账号 / 付费 / 地区限制：以本节与“缺口”字段为准
+
+#### 7. Final Decision
+
+ACCEPT：正式推荐。
+
+- 理由：课程目录与 lesson 1 实读；章节结构完整。
+- 缺口：无
+- Last Verified: 2026-12-08
+
+### 18. University of Washington STAT 425 — Nonparametric Statistics
+
+*非参数统计*
+
+#### 1. Course Information
+
+- University: University of Washington
+- Course Code: STAT 425
+- Course Name: Nonparametric Statistics
+- Instructor: Yen-Chi Chen
+- Course Year: Winter 2018
+- Language: 英文
+
+#### 2. Primary Study Notes
+
+- Name: STAT 425 · Lecture Notes
+- URL: https://faculty.washington.edu/yenchic/18W_425/
+- Author: Yen-Chi Chen
+- Type: 大学课程讲义（PDF）
+- Language: 英文
+- Access: 免费 · 免注册
+- License: © Yen-Chi Chen · 课程站公开
+
+#### 3. Official Course
+
+- Name: University of Washington · STAT 425
+- URL: https://faculty.washington.edu/yenchic/18W_425/
+- Supplements:
+  - Lec 6 · Histogram and KDE — https://faculty.washington.edu/yenchic/18W_425/Lec6_hist_KDE.pdf（英文 · 免费 PDF · 后段代表章节）
+
+#### 4. Content Coverage
+
+概率复习、两样本检验、CDF/EDF、置换检验、列联表、生存分析、直方图与核密度、kNN、基函数、回归与分类。
+
+#### 5. Quality Audit
+
+目录（17 个 PDF）、Lec1 与 Lec6 实读；推导完整，但没有统一 HTML 目录、作业与解答。
+
+#### 6. Access Audit
+
+- 主讲义：免费 · 免注册
+- 官方课程：免费 · 免注册
+- 账号 / 付费 / 地区限制：以本节与“缺口”字段为准
+
+#### 7. Final Decision
+
+ACCEPT_WITH_LIMITATIONS：有限制地推荐。
+
+- 理由：目录（17 个 PDF）、Lec1 与 Lec6 实读；推导完整，但没有统一 HTML 目录、作业与解答。
+- 缺口：只有讲义 PDF，无作业/解答与统一导航；需自行按文件名排序。
+- Last Verified: 2026-12-08
+
+### 19. Penn State STAT 503 — Design of Experiments
+
+*实验设计*
+
+#### 1. Course Information
+
+- University: Penn State
+- Course Code: STAT 503
+- Course Name: Design of Experiments
+- Instructor: Penn State Department of Statistics
+- Course Year: 现行在线版
+- Language: 英文
+
+#### 2. Primary Study Notes
+
+- Name: STAT 503 · Design of Experiments
+- URL: https://online.stat.psu.edu/stat503/
+- Author: Penn State Department of Statistics
+- Type: 大学在线课程
+- Language: 英文
+- Access: 免费 · 免注册
+- License: © Penn State · 免费在线学习
+
+#### 3. Official Course
+
+- Name: Penn State STAT 503
+- URL: https://online.stat.psu.edu/stat503/
+
+#### 4. Content Coverage
+
+实验设计原则、完全随机设计、随机区组、拉丁方、析因设计、嵌套与响应曲面；含案例与方差分析表。
+
+#### 5. Quality Audit
+
+课程目录与 lesson 8 实读；设计结构与分析步骤完整。
+
+#### 6. Access Audit
+
+- 主讲义：免费 · 免注册
+- 官方课程：免费 · 免注册
+- 账号 / 付费 / 地区限制：以本节与“缺口”字段为准
+
+#### 7. Final Decision
+
+ACCEPT：正式推荐。
+
+- 理由：课程目录与 lesson 8 实读；设计结构与分析步骤完整。
+- 缺口：无
+- Last Verified: 2026-12-08
+
+### 20. Harvard What If — Causal Inference
+
+*因果推断*
+
+#### 1. Course Information
+
+- University: Harvard
+- Course Code: What If
+- Course Name: Causal Inference
+- Instructor: Miguel Hernán, James Robins
+- Course Year: 2nd ed · 2026 PDF
+- Language: 英文
+
+#### 2. Primary Study Notes
+
+- Name: Causal Inference: What If
+- URL: https://miguelhernan.org/whatifbook
+- Author: Miguel A. Hernán, James M. Robins
+- Type: 教材（免费 PDF）
+- Language: 英文
+- Access: 免费 · 免注册
+- License: © 作者 · 书页免费下载
+
+#### 3. Official Course
+
+- Name: Harvard T.H. Chan · Causal Inference（作者书页）
+- URL: https://miguelhernan.org/whatifbook
+- Access: 作者个人站托管 · 免费下载
+- Supplements:
+  - What If? · Lecture Notes — https://morrison-lab.github.io/win/（英文 · 免费 · 按章整理的 Quarto 笔记）
+
+#### 4. Content Coverage
+
+因果问题、随机实验、观察研究、效应修饰、交互、DAG、混杂、选择偏倚、测量偏倚、IPW、g 公式、工具变量、生存分析。
+
+#### 5. Quality Audit
+
+书页与最新 PDF 实读；Morrison 笔记目录实读，明确标注基于原书。
+
+#### 6. Access Audit
+
+- 主讲义：免费 · 免注册
+- 官方课程：作者个人站托管 · 免费下载
+- 账号 / 付费 / 地区限制：以本节与“缺口”字段为准
+
+#### 7. Final Decision
+
+ACCEPT：正式推荐。
+
+- 理由：书页与最新 PDF 实读；Morrison 笔记目录实读，明确标注基于原书。
+- 缺口：书页不提供作业/解答；课程作业需另找。
+- Last Verified: 2026-12-08
+
+### 21. MIT 6.262 — Stochastic Processes
+
+*随机过程*
+
+#### 1. Course Information
+
+- University: MIT
+- Course Code: 6.262
+- Course Name: Stochastic Processes
+- Instructor: Robert Gallager
+- Course Year: Spring 2011
+- Language: 英文
+
+#### 2. Primary Study Notes
+
+- Name: Random · Probability, Mathematical Statistics, Stochastic Processes
+- URL: https://www.randomservices.org/random/
+- Author: Kyle Siegrist
+- Type: 在线教材
+- Language: 英文
+- Access: 免费 · 免注册
+- License: © Kyle Siegrist · 免费在线阅读
+
+#### 3. Official Course
+
+- Name: MIT OpenCourseWare · 6.262
+- URL: https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/
+- Supplements:
+  - MIT 6.262 · 课程页面 — https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/（英文 · 免费 · 作业与考试）
+
+#### 4. Content Coverage
+
+概率复习、马尔可夫链、Poisson 过程、更新过程、排队、鞅与 Brownian 运动初步；含证明与例题。
+
+#### 5. Quality Audit
+
+Random 条件概率章与 MIT 课程页实读；定义与证明完整，章节与 6.262 不完全一一对应。
+
+#### 6. Access Audit
+
+- 主讲义：免费 · 免注册
+- 官方课程：免费 · 免注册
+- 账号 / 付费 / 地区限制：以本节与“缺口”字段为准
+
+#### 7. Final Decision
+
+ACCEPT：正式推荐。
+
+- 理由：Random 条件概率章与 MIT 课程页实读；定义与证明完整，章节与 6.262 不完全一一对应。
+- 缺口：Random 与 6.262 的章节映射需读者自行对照。
+- Last Verified: 2026-12-08
+
+---
+
+## 机器学习 · Machine Learning
+
+机器学习、统计学习理论、深度学习与信息论。兼顾中文系统讲义、免费理论教材与课程团队笔记。
+
+### 22. Stanford CS229 — Machine Learning
+
+*机器学习*
+
+#### 1. Course Information
+
+- University: Stanford
+- Course Code: CS229
+- Course Name: Machine Learning
+- Instructor: Andrew Ng 等；CycleUser 等译
+- Course Year: CS229 现行版
+- Language: 中文
+
+#### 2. Primary Study Notes
+
+- Name: CS229 机器学习讲义（中文）
+- URL: https://fxt-gw-pb.github.io/CS229-notes/index.html
+- Author: Andrew Ng 等（原著）；CycleUser 等（翻译）
+- Type: 独立中文讲义
+- Language: 中文
+- Access: 免费 · 免注册
+- License: © 原作者与译者 · 免费在线阅读
+
+#### 3. Official Course
+
+- Name: Stanford CS229 · Machine Learning
+- URL: https://cs229.stanford.edu/
+- Supplements:
+  - Kanghoun Lee · CS229 Notes — https://nightandweather.github.io/study/cs229.html（英文 · 免费 · 17 讲独立笔记，可对照）
+  - CS229 官方 Lecture Notes — https://cs229.stanford.edu/main_notes.pdf（英文 · 免费 PDF · 原始讲义）
+
+#### 4. Content Coverage
+
+回归与分类、生成学习、SVM、学习理论、正则化、EM、因子分析、PCA/ICA、HMM、强化学习、凸优化与表示定理。
+
+#### 5. Quality Audit
+
+中文目录、回归章与官方 PDF 实读；28 篇结构完整，推导与代码示例正常；译者与来源在关于页明确。
+
+#### 6. Access Audit
+
+- 主讲义：免费 · 免注册
+- 官方课程：免费 · 免注册
+- 账号 / 付费 / 地区限制：以本节与“缺口”字段为准
+
+#### 7. Final Decision
+
+ACCEPT：正式推荐。
+
+- 理由：中文目录、回归章与官方 PDF 实读；28 篇结构完整，推导与代码示例正常；译者与来源在关于页明确。
+- 缺口：中文站未声明整套转载授权；建议保留原站链接，不转载全文。
+- Last Verified: 2026-12-08
+
+### 23. CMU 10-702 — Statistical Learning Theory
+
+*统计学习理论*
+
+#### 1. Course Information
+
+- University: CMU
+- Course Code: 10-702
+- Course Name: Statistical Learning Theory
+- Instructor: Larry Wasserman
+- Course Year: 现行版
+- Language: 英文
+
+#### 2. Primary Study Notes
+
+- Name: Understanding Machine Learning
+- URL: https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf
+- Author: Shai Shalev-Shwartz, Shai Ben-David
+- Type: 教材（免费 PDF）
+- Language: 英文
+- Access: 免费 · 免注册
+- License: © 作者 · 作者站免费 PDF
+
+#### 3. Official Course
+
+- Name: CMU 10-702 · Statistical Machine Learning
+- URL: https://www.stat.cmu.edu/~larry/=sml/
+- Supplements:
+  - CMU 10-702 · Lecture Notes — https://www.stat.cmu.edu/~larry/=sml/（英文 · 免费 · 与教材主题对照）
+
+#### 4. Content Coverage
+
+PAC 学习、ERM、VC 维、Rademacher 复杂度、泛化界、稳定性、在线学习、强化学习初步；教材含练习。
+
+#### 5. Quality Audit
+
+教材 PDF 与 CMU 课程页实读；定理与证明完整，课程页列出讲义与作业。
+
+#### 6. Access Audit
+
+- 主讲义：免费 · 免注册
+- 官方课程：免费 · 免注册
+- 账号 / 付费 / 地区限制：以本节与“缺口”字段为准
+
+#### 7. Final Decision
+
+ACCEPT：正式推荐。
+
+- 理由：教材 PDF 与 CMU 课程页实读；定理与证明完整，课程页列出讲义与作业。
+- 缺口：CMU 10-702 是统计机器学习课程，不是纯理论专题；理论部分以 UML 为主。
+- Last Verified: 2026-12-08
+
+### 24. Stanford CS231n — Deep Learning
+
+*深度学习*
+
+#### 1. Course Information
+
+- University: Stanford
+- Course Code: CS231n
+- Course Name: Deep Learning
+- Instructor: Kanghoun Lee（笔记）；CS231n 教学团队
+- Course Year: 2026 笔记
+- Language: 英文（附中文教材）
+
+#### 2. Primary Study Notes
+
+- Name: CS231n Study Notes
+- URL: https://nightandweather.github.io/study/cs231n.html
+- Author: Kanghoun Lee
+- Type: 独立课程笔记
+- Language: 英文
+- Access: 免费 · 免注册
+- License: © Kanghoun Lee · 免费在线阅读
+
+#### 3. Official Course
+
+- Name: Stanford CS231n · Deep Learning for Computer Vision
+- URL: https://cs231n.stanford.edu/
+- Supplements:
+  - 动手学深度学习（中文版） — https://zh.d2l.ai/（中文 · 免费 HTML · 教材与代码）
+  - Stanford CS230 · Deep Learning — https://cs230.stanford.edu/（英文 · 免费 · 应用型课程）
+
+#### 4. Content Coverage
+
+图像分类、线性分类器、优化、反向传播、网络训练、卷积、CNN 架构、RNN、注意力/Transformer、检测、分割、生成模型、自监督、视频与伦理。
+
+#### 5. Quality Audit
+
+CS231n 笔记 17 讲目录实读；内容覆盖现代架构，公式与代码示例齐全；个人笔记，无作业答案。
+
+#### 6. Access Audit
+
+- 主讲义：免费 · 免注册
+- 官方课程：免费 · 免注册
+- 账号 / 付费 / 地区限制：以本节与“缺口”字段为准
+
+#### 7. Final Decision
+
+ACCEPT：正式推荐。
+
+- 理由：CS231n 笔记 17 讲目录实读；内容覆盖现代架构，公式与代码示例齐全；个人笔记，无作业答案。
+- 缺口：笔记为个人整理，未附作业与解答；课程作业见官方页。
+- Last Verified: 2026-12-08
+
+### 25. MIT 6.441 — Information Theory
+
+*信息论*
+
+#### 1. Course Information
+
+- University: MIT
+- Course Code: 6.441
+- Course Name: Information Theory
+- Instructor: Yury Polyanskiy
+- Course Year: Spring 2016
+- Language: 英文
+
+#### 2. Primary Study Notes
+
+- Name: Information Theory, Inference, and Learning Algorithms
+- URL: https://www.inference.org.uk/itila/book.html
+- Author: David J. C. MacKay
+- Type: 教材（免费在线版）
+- Language: 英文
+- Access: 免费 · 免注册
+- License: © Cambridge University Press · 作者站免费在线阅读
+
+#### 3. Official Course
+
+- Name: MIT OpenCourseWare · 6.441
+- URL: https://ocw.mit.edu/courses/6-441-information-theory-spring-2016/
+- Supplements:
+  - MIT 6.441 · 课程页面 — https://ocw.mit.edu/courses/6-441-information-theory-spring-2016/（英文 · 免费 · 作业与考试）
+
+#### 4. Content Coverage
+
+熵与互信息、数据压缩、信道容量、率失真、编码、推断与学习；书含大量习题与跨学科例子。
+
+#### 5. Quality Audit
+
+书页与 MIT 课程页实读；目录完整，习题丰富，版权说明明确。
+
+#### 6. Access Audit
+
+- 主讲义：免费 · 免注册
+- 官方课程：免费 · 免注册
+- 账号 / 付费 / 地区限制：以本节与“缺口”字段为准
+
+#### 7. Final Decision
+
+ACCEPT：正式推荐。
+
+- 理由：书页与 MIT 课程页实读；目录完整，习题丰富，版权说明明确。
+- 缺口：无
+- Last Verified: 2026-12-08
+
+---
+
+## 现代 AI 与系统 · Modern AI & Systems
+
+NLP、大语言模型、强化学习、分布式系统、并行与 GPU、数据库。重点是可从零读到系统实现的课程笔记与公开课程。
+
+### 26. Stanford CS224n — Natural Language Processing
+
+*自然语言处理*
+
+#### 1. Course Information
+
+- University: Stanford
+- Course Code: CS224n
+- Course Name: Natural Language Processing
+- Instructor: Christopher Manning 等；Kanghoun Lee（笔记）
+- Course Year: Winter 2026
+- Language: 英文
+
+#### 2. Primary Study Notes
+
+- Name: CS224n Study Notes
+- URL: https://nightandweather.github.io/study/cs224n.html
+- Author: Kanghoun Lee
+- Type: 独立课程笔记
+- Language: 英文
+- Access: 免费 · 免注册
+- License: © Kanghoun Lee · 免费在线阅读
+
+#### 3. Official Course
+
+- Name: Stanford CS224n · NLP with Deep Learning
+- URL: https://web.stanford.edu/class/cs224n/
+- Supplements:
+  - CS224n 官方课程页 — https://web.stanford.edu/class/cs224n/（英文 · 免费 · 视频、作业与项目）
+
+#### 4. Content Coverage
+
+词向量、神经分类器、依存分析、语言模型与 RNN、LSTM/GRU、seq2seq、注意力、Transformer、预训练、微调、提示与 LLM。
+
+#### 5. Quality Audit
+
+笔记 17 讲目录与官方课程页实读；公式、图示与代码块齐全，明确标注非官方。
+
+#### 6. Access Audit
+
+- 主讲义：免费 · 免注册
+- 官方课程：免费 · 免注册
+- 账号 / 付费 / 地区限制：以本节与“缺口”字段为准
+
+#### 7. Final Decision
+
+ACCEPT：正式推荐。
+
+- 理由：笔记 17 讲目录与官方课程页实读；公式、图示与代码块齐全，明确标注非官方。
+- 缺口：笔记不含作业答案；作业见官方页。
+- Last Verified: 2026-12-08
+
+### 27. Stanford CS336 — Modern Large Language Models
+
+*现代大语言模型*
+
+#### 1. Course Information
+
+- University: Stanford
+- Course Code: CS336
+- Course Name: Modern Large Language Models
+- Instructor: Percy Liang, Tatsunori Hashimoto
+- Course Year: Spring 2026
+- Language: 英文
+
+#### 2. Primary Study Notes
+
+- Name: CS336 Study Notes
+- URL: https://nightandweather.github.io/study/cs336.html
+- Author: Kanghoun Lee
+- Type: 独立课程笔记
+- Language: 英文
+- Access: 免费 · 免注册
+- License: © Kanghoun Lee · 免费在线阅读
+
+#### 3. Official Course
+
+- Name: Stanford CS336 · Language Modeling from Scratch
+- URL: https://stanford-cs336.github.io/
+- Supplements:
+  - CS336 官方课程页 — https://stanford-cs336.github.io/（英文 · 免费 · 讲义、作业与视频）
+
+#### 4. Content Coverage
+
+从零构建、分词、Transformer、现代架构、训练与资源核算、优化器、GPU kernel、并行、scaling law、推理、数据、评测、SFT/RLHF/DPO、MoE、可复现性。
+
+#### 5. Quality Audit
+
+全文 15 讲实读，公式、代码与失败模式说明完整；官方课程页核对讲师、作业与 2026 版次。
+
+#### 6. Access Audit
+
+- 主讲义：免费 · 免注册
+- 官方课程：免费 · 免注册
+- 账号 / 付费 / 地区限制：以本节与“缺口”字段为准
+
+#### 7. Final Decision
+
+ACCEPT：正式推荐。
+
+- 理由：全文 15 讲实读，公式、代码与失败模式说明完整；官方课程页核对讲师、作业与 2026 版次。
+- 缺口：笔记不含作业答案；作业见官方 GitHub。
+- Last Verified: 2026-12-08
+
+### 28. Stanford CS234 — Reinforcement Learning
+
+*强化学习*
+
+#### 1. Course Information
+
+- University: Stanford
+- Course Code: CS234
+- Course Name: Reinforcement Learning
+- Instructor: Emma Brunskill 等；Kanghoun Lee（笔记）
+- Course Year: Winter 2026
+- Language: 英文
+
+#### 2. Primary Study Notes
+
+- Name: CS234 Study Notes
+- URL: https://nightandweather.github.io/study/cs234.html
+- Author: Kanghoun Lee
+- Type: 独立课程笔记
+- Language: 英文
+- Access: 免费 · 免注册
+- License: © Kanghoun Lee · 免费在线阅读
+
+#### 3. Official Course
+
+- Name: Stanford CS234 · Reinforcement Learning
+- URL: https://web.stanford.edu/class/cs234/
+- Supplements:
+  - Sutton & Barto · Reinforcement Learning: An Introduction — http://incompleteideas.net/book/the-book-2nd.html（英文 · 免费 PDF · 标准教材）
+  - Berkeley CS285 · Deep RL — https://rail.eecs.berkeley.edu/deeprlcourse/（英文 · 免费 · 深度 RL 课程）
+
+#### 4. Content Coverage
+
+MDP 与 Bellman、动态规划、无模型评估与控制、值函数近似、DQN、策略梯度、actor-critic/PPO、模仿学习、探索、离线 RL、MCTS、RLHF。
+
+#### 5. Quality Audit
+
+笔记 15 讲目录与课程页实读；Sutton & Barto 免费 PDF 可核，内容覆盖经典与现代 RL。
+
+#### 6. Access Audit
+
+- 主讲义：免费 · 免注册
+- 官方课程：免费 · 免注册
+- 账号 / 付费 / 地区限制：以本节与“缺口”字段为准
+
+#### 7. Final Decision
+
+ACCEPT：正式推荐。
+
+- 理由：笔记 15 讲目录与课程页实读；Sutton & Barto 免费 PDF 可核，内容覆盖经典与现代 RL。
+- 缺口：笔记不含作业答案。
+- Last Verified: 2026-12-08
+
+### 29. MIT 6.5840 — Distributed Systems
+
+*分布式系统*
+
+#### 1. Course Information
+
+- University: MIT
+- Course Code: 6.5840
+- Course Name: Distributed Systems
+- Instructor: Robert Morris, Frans Kaashoek
+- Course Year: Spring 2026
+- Language: 英文
+
+#### 2. Primary Study Notes
+
+- Name: MIT 6.5840 · Course Materials
+- URL: https://pdos.csail.mit.edu/6.5840/
+- Author: MIT 6.5840 教学团队
+- Type: 完整大学课程（论文 + 实验）
+- Language: 英文
+- Access: 免费 · 免注册
+- License: © MIT · 课程站公开
+
+#### 3. Official Course
+
+- Name: MIT 6.5840 · Distributed Systems
+- URL: https://pdos.csail.mit.edu/6.5840/
+- Supplements:
+  - Distributed Systems 4th ed. (DS4) — https://www.distributed-systems.net/index.php/books/ds4/ds4-ebook/（英文 · 免费 · 需邮箱申请个人副本（非免注册））
+  - MIT 6.5840 · Raft Lab — https://pdos.csail.mit.edu/6.5840/labs/lab-raft1.html（英文 · 免费 · Go 实现 Raft；其余 lab 见 schedule）
+
+#### 4. Content Coverage
+
+分布式系统抽象、RPC、复制、一致性、容错、分布式事务、共识（Raft/Paxos）、分布式文件系统与 MapReduce；论文阅读 + 实验。
+
+#### 5. Quality Audit
+
+课程页与日程实读；课程本身免费免注册，但没有免费且免注册的配套教材，DS4 需邮箱申请。
+
+#### 6. Access Audit
+
+- 主讲义：免费 · 免注册
+- 官方课程：免费 · 免注册
+- 账号 / 付费 / 地区限制：以本节与“缺口”字段为准
+
+#### 7. Final Decision
+
+ACCEPT_WITH_LIMITATIONS：有限制地推荐。
+
+- 理由：课程页与日程实读；课程本身免费免注册，但没有免费且免注册的配套教材，DS4 需邮箱申请。
+- 缺口：缺少一份免费、免注册、可连续阅读的分布式系统教材；以课程论文与实验为主。
+- Last Verified: 2026-12-08
+
+### 30. MIT 6.172 — Parallel Computing and GPU Programming
+
+*并行计算与 GPU 编程*
+
+#### 1. Course Information
+
+- University: MIT
+- Course Code: 6.172
+- Course Name: Parallel Computing and GPU Programming
+- Instructor: Charles E. Leiserson 等
+- Course Year: Fall 2018
+- Language: 英文
+
+#### 2. Primary Study Notes
+
+- Name: MIT 6.172 · Performance Engineering
+- URL: https://ocw.mit.edu/courses/6-172-performance-engineering-of-software-systems-fall-2018/
+- Author: Charles E. Leiserson 等
+- Type: 大学课程（讲义 + 作业）
+- Language: 英文
+- Access: 免费 · 免注册
+- License: CC BY-NC-SA 4.0（MIT OCW）
+
+#### 3. Official Course
+
+- Name: MIT OpenCourseWare · 6.172
+- URL: https://ocw.mit.edu/courses/6-172-performance-engineering-of-software-systems-fall-2018/
+- Supplements:
+  - NVIDIA CUDA C Programming Guide — https://docs.nvidia.com/cuda/cuda-programming-guide/index.html（英文 · 免费 · GPU 编程参考）
+
+#### 4. Content Coverage
+
+性能分析、缓存与内存、指令级并行、多线程、OpenMP、并行算法、流水线、GPU 执行模型与 CUDA；含编程作业与项目。
+
+#### 5. Quality Audit
+
+OCW 课程页实读；并行部分完整，但 6.172 不是 GPU 专课，GPU 内容依赖 NVIDIA 指南补充。
+
+#### 6. Access Audit
+
+- 主讲义：免费 · 免注册
+- 官方课程：免费 · 免注册
+- 账号 / 付费 / 地区限制：以本节与“缺口”字段为准
+
+#### 7. Final Decision
+
+ACCEPT_WITH_LIMITATIONS：有限制地推荐。
+
+- 理由：OCW 课程页实读；并行部分完整，但 6.172 不是 GPU 专课，GPU 内容依赖 NVIDIA 指南补充。
+- 缺口：没有一门免费、免注册且以 GPU 为主的完整大学课程；以 6.172 + CUDA 指南组合。
+- Last Verified: 2026-12-08
+
+### 31. Carnegie Mellon 15-445 — Database Systems
+
+*数据库系统*
+
+#### 1. Course Information
+
+- University: Carnegie Mellon
+- Course Code: 15-445
+- Course Name: Database Systems
+- Instructor: Andy Pavlo 等
+- Course Year: Fall 2026
+- Language: 英文
+
+#### 2. Primary Study Notes
+
+- Name: CMU 15-445/645 · Intro to Database Systems
+- URL: https://15445.courses.cs.cmu.edu/fall2026/
+- Author: Andy Pavlo 等
+- Type: 完整大学课程（讲义 + 项目）
+- Language: 英文
+- Access: 免费 · 免注册
+- License: © CMU · 课程站公开
+
+#### 3. Official Course
+
+- Name: CMU 15-445/645 · Fall 2026
+- URL: https://15445.courses.cs.cmu.edu/fall2026/
+- Supplements:
+  - Readings in Database Systems (Red Book) — http://www.redbook.io/（英文 · 免费 · 论文选读）
+  - Berkeley CS186 · Databases — https://cs186berkeley.net/（英文 · 免费 · 另一套课程与项目）
+
+#### 4. Content Coverage
+
+数据库架构、存储、缓冲池、索引、查询执行、连接算法、查询优化、事务、并发控制、恢复、分布式数据库；含 BusTub 项目。
+
+#### 5. Quality Audit
+
+课程页、日程与 Red Book 实读；课程与项目免费，但没有免费配套教材，Red Book 是论文选读。
+
+#### 6. Access Audit
+
+- 主讲义：免费 · 免注册
+- 官方课程：免费 · 免注册
+- 账号 / 付费 / 地区限制：以本节与“缺口”字段为准
+
+#### 7. Final Decision
+
+ACCEPT_WITH_LIMITATIONS：有限制地推荐。
+
+- 理由：课程页、日程与 Red Book 实读；课程与项目免费，但没有免费配套教材，Red Book 是论文选读。
+- 缺口：没有免费、免注册、与课程逐章配套的教材；以课程讲义、项目和论文选读组合。
+- Last Verified: 2026-12-08
+
+---
+
+## 维护约定
+
+1. 课程事实只改 `data/course-catalog.yaml`，页面自动跟随；
+2. 每门课的主讲义必须免费、免注册；受限项只能放在补充资源并写明条件；
+3. 第三方笔记只链接原站并注明作者，不转载全文；
+4. 每次改链接或版本，更新该课的 `verified` 与审查记录。

@@ -32,6 +32,13 @@
 {{- $homeCSS := (resources.Match "css/home/*.css") | resources.Concat "assets/css/home.css" | resources.Minify | fingerprint }}
 <link rel="stylesheet" href="{{ $homeCSS.RelPermalink }}" integrity="{{ $homeCSS.Data.Integrity }}" crossorigin="anonymous">
 {{- end }}
+{{- /* 课程资源库总览：只有一个页面（/courses/，layout: catalog），样式单列，
+       不并进全站主表。判据是 front matter 的 layout，而不是 section 名 ——
+       课程章节页（layout: course/chapter）不该吃这张表。 */ -}}
+{{- if eq .Layout "catalog" }}
+{{- $catalogCSS := resources.Get "css/courses/catalog.css" | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $catalogCSS.RelPermalink }}" integrity="{{ $catalogCSS.Data.Integrity }}" crossorigin="anonymous">
+{{- end }}
 
 {{- /* 404 页：主题模板无条件输出 index,follow，这里补一条更严格的 noindex（不复制主题模板） */ -}}
 {{- if eq .Kind "404" }}

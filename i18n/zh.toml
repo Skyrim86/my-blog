@@ -847,3 +847,49 @@ other = "动态场景"
 
 [browseCourseNotes]
 other = "浏览课程笔记"
+
+# ---------- 课程资源库总览（layouts/courses/catalog.html） ----------
+[catalogKicker]
+other = "COURSE LIBRARY · 2026"
+[catalogStatsLabel]
+other = "课程库规模"
+[catalogStatCourses]
+other = "门课程"
+[catalogStatAccepted]
+other = "门正式推荐"
+[catalogStatLimited]
+other = "门有限推荐"
+[catalogStatGroups]
+other = "个分类"
+[catalogTocLabel]
+other = "按分类浏览"
+[catalogCourseCount]
+other = "共 {{ .count }} 门"
+[catalogPrimary]
+other = "主讲义"
+[catalogOfficial]
+other = "官方课程"
+[catalogSupplement]
+other = "补充"
+[catalogCoverage]
+other = "覆盖"
+[catalogAudit]
+other = "审查"
+[catalogGap]
+other = "缺口"
+[catalogVerified]
+other = "Last verified"
+[catalogStatusAccept]
+other = "正式推荐"
+[catalogStatusLimited]
+other = "有限推荐"
+[catalogStatusGap]
+other = "资源缺口"
+[catalogMethodTitle]
+other = "这份清单怎么来的"
+[catalogMethodBody]
+other = "每门课先确定国外大学的原课，再找可连续阅读的讲义或教材；主讲义必须免费、免注册，并实际打开目录与代表章节抽查。个人笔记保留作者与原站链接，不转载全文；许可以原站为准。审查状态、缺口与核验日期逐条记录，页面与 data/course-catalog.yaml 同源。"
+[catalogMethodMeta]
+other = "最后核验 {{ .date }}"
+[catalogBackTop]
+other = "回到顶部"

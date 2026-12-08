@@ -18,10 +18,15 @@
     {{- end }}
   {{- end }}
 {{- end }}
-{{- with site.GetPage "section" "courses" }}
-  {{- with .Sections }}
-    {{- $parts = $parts | append (i18n "homeCoursesCount" (dict "n" (len .))) }}
-  {{- end }}
+{{- /* 课程门数优先取数据源：2026-12-08 起 /courses/ 是数据驱动的资源库，
+       目录下只保留数学库卡片的宿主，不能再用 .Sections 当课程数。 */ -}}
+{{- $count := 0 }}
+{{- with index hugo.Data "course-catalog" }}{{ $count = .meta.total }}{{ end }}
+{{- if eq $count 0 }}
+  {{- with site.GetPage "section" "courses" }}{{ $count = len .Sections }}{{ end }}
+{{- end }}
+{{- if gt $count 0 }}
+  {{- $parts = $parts | append (i18n "homeCoursesCount" (dict "n" $count)) }}
 {{- end }}
 {{- with site.GetPage "section" "projects" }}
   {{- with .Pages }}

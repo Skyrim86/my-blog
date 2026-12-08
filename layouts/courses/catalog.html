@@ -1,0 +1,59 @@
+{{- /* 课程资源库总览：数据来自 data/course-catalog.yaml，页面本身不写课程事实。
+       版面与样式见 assets/css/courses/catalog.css。 */ -}}
+{{- define "main" }}
+{{- $data := index hugo.Data "course-catalog" }}
+{{- $courses := $data.courses }}
+<article class="catalog-page">
+  <header class="catalog-hero">
+    <p class="catalog-kicker">{{ i18n "catalogKicker" }}</p>
+    <h1 class="catalog-title">{{ $data.meta.title }}</h1>
+    <p class="catalog-subtitle">{{ $data.meta.subtitle }}</p>
+    <p class="catalog-lede">{{ $data.meta.intro }}</p>
+    <ul class="catalog-stats" aria-label="{{ i18n "catalogStatsLabel" }}">
+      <li><strong>{{ $data.meta.total }}</strong><span>{{ i18n "catalogStatCourses" }}</span></li>
+      <li><strong>{{ $data.meta.accepted }}</strong><span>{{ i18n "catalogStatAccepted" }}</span></li>
+      <li><strong>{{ $data.meta.limited }}</strong><span>{{ i18n "catalogStatLimited" }}</span></li>
+      <li><strong>{{ len $data.categories }}</strong><span>{{ i18n "catalogStatGroups" }}</span></li>
+    </ul>
+  </header>
+
+  <nav class="catalog-toc" aria-label="{{ i18n "catalogTocLabel" }}">
+    {{- range $data.categories }}
+    <a href="#{{ .id }}">
+      <span class="catalog-toc-zh">{{ .zh }}</span>
+      <span class="catalog-toc-en">{{ .name }}</span>
+      <span class="catalog-toc-range">{{ .range }}</span>
+    </a>
+    {{- end }}
+  </nav>
+
+  {{- range $data.categories }}
+  {{- $cat := . }}
+  {{- $items := where $courses "category" $cat.id }}
+  <section class="catalog-section cat-{{ $cat.id }}" id="{{ $cat.id }}">
+    <header class="catalog-section-head">
+      <div>
+        <p class="catalog-section-kicker">{{ $cat.name }} · {{ $cat.range }}</p>
+        <h2 class="catalog-section-title">{{ $cat.zh }}</h2>
+        <p class="catalog-section-blurb">{{ $cat.blurb }}</p>
+      </div>
+      <span class="catalog-section-count">{{ i18n "catalogCourseCount" (dict "count" (len $items)) }}</span>
+    </header>
+    <div class="course-list">
+      {{- range $items }}
+      {{ partial "catalog-course.html" . }}
+      {{- end }}
+    </div>
+  </section>
+  {{- end }}
+
+  <footer class="catalog-method">
+    <h2>{{ i18n "catalogMethodTitle" }}</h2>
+    <p>{{ i18n "catalogMethodBody" }}</p>
+    <p class="catalog-method-meta">
+      {{ i18n "catalogMethodMeta" (dict "date" $data.meta.updated) }}
+      · <a href="#top">{{ i18n "catalogBackTop" }}</a>
+    </p>
+  </footer>
+</article>
+{{- end }}

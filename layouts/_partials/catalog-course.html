@@ -1,0 +1,79 @@
+{{- /* 课程资源卡的统一渲染。数据源：data/course-catalog.yaml（页面唯一事实来源）。
+       字段与审查口径见 docs/course-collection/。 */ -}}
+{{- $statusKey := "catalogStatusAccept" }}
+{{- if eq .audit "ACCEPT_WITH_LIMITATIONS" }}{{ $statusKey = "catalogStatusLimited" }}{{ end }}
+{{- if eq .audit "RESOURCE_GAP" }}{{ $statusKey = "catalogStatusGap" }}{{ end }}
+<article class="course-card" id="course-{{ printf "%02d" .num }}">
+  <header class="course-card-head">
+    <span class="course-num" aria-hidden="true">{{ printf "%02d" .num }}</span>
+    <div class="course-heading">
+      <h3 class="course-title">
+        <span class="course-title-en">{{ .title }}</span>
+        <span class="course-title-zh">{{ .title_zh }}</span>
+      </h3>
+      <p class="course-meta">
+        <span>{{ .university }}</span>
+        <span class="course-meta-sep" aria-hidden="true">·</span>
+        <span>{{ .code }}</span>
+        <span class="course-meta-sep" aria-hidden="true">·</span>
+        <span>{{ .instructor }}</span>
+        <span class="course-meta-sep" aria-hidden="true">·</span>
+        <span>{{ .year }}</span>
+      </p>
+    </div>
+    <span class="course-status {{ if eq .audit "ACCEPT" }}is-accept{{ else if eq .audit "ACCEPT_WITH_LIMITATIONS" }}is-limited{{ else }}is-gap{{ end }}"
+          title="{{ .audit }}">
+      {{ i18n $statusKey }}
+    </span>
+  </header>
+
+  <p class="course-intro">{{ .intro }}</p>
+
+  <div class="course-resources">
+    <div class="resource-row is-primary">
+      <span class="resource-label">{{ i18n "catalogPrimary" }}</span>
+      <div class="resource-body">
+        <a class="resource-link" href="{{ .primary.url }}" target="_blank" rel="noopener noreferrer">{{ .primary.name }}</a>
+        <span class="resource-meta">{{ .primary.author }} · {{ .primary.language }} · {{ .primary.access }}</span>
+        <span class="resource-note">{{ .primary.type }} · {{ .primary.license }}</span>
+      </div>
+    </div>
+
+    <div class="resource-row">
+      <span class="resource-label">{{ i18n "catalogOfficial" }}</span>
+      <div class="resource-body">
+        <a class="resource-link" href="{{ .official.url }}" target="_blank" rel="noopener noreferrer">{{ .official.name }}</a>
+        {{- with .official.access }}<span class="resource-meta">{{ . }}</span>{{ end }}
+      </div>
+    </div>
+
+    {{- range .supplements }}
+    <div class="resource-row">
+      <span class="resource-label">{{ i18n "catalogSupplement" }}</span>
+      <div class="resource-body">
+        <a class="resource-link" href="{{ .url }}" target="_blank" rel="noopener noreferrer">{{ .name }}</a>
+        <span class="resource-meta">{{ .note }}</span>
+      </div>
+    </div>
+    {{- end }}
+  </div>
+
+  <dl class="course-facts">
+    <div class="course-fact">
+      <dt>{{ i18n "catalogCoverage" }}</dt>
+      <dd>{{ .coverage }}</dd>
+    </div>
+    <div class="course-fact">
+      <dt>{{ i18n "catalogAudit" }}</dt>
+      <dd>{{ .audit_note }}</dd>
+    </div>
+    {{- if ne .missing "无" }}
+    <div class="course-fact is-gap">
+      <dt>{{ i18n "catalogGap" }}</dt>
+      <dd>{{ .missing }}</dd>
+    </div>
+    {{- end }}
+  </dl>
+
+  <p class="course-verified">{{ i18n "catalogVerified" }} {{ .verified }} · {{ .language }}</p>
+</article>
