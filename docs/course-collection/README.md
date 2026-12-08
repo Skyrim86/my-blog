@@ -13,7 +13,7 @@
 | `layouts/courses/reader.html`、`reader-chapter.html`、`_partials/reader-sidebar.html` | 读本首页、章节页与侧栏 |
 | `assets/css/courses/reader.css` | 读本专用样式，只在 reader layout 加载 |
 | `layouts/_shortcodes/details.html` | 读本练习提示的可折叠块（Goldmark 默认不渲染裸 HTML） |
-| `layouts/_shortcodes/note.html`、`bridge.html` | 译者注与章节衔接段；只加注释，不改译文正文 |
+| `layouts/_shortcodes/note.html` | 注释/解读框；衔接段已改为正文普通段落 |
 | `layouts/courses/catalog.html` | 页面模板（读 `hugo.Data`） |
 | `layouts/_partials/catalog-course.html` | 单张课程卡 |
 | `assets/css/courses/catalog.css` | 页面样式（只在 `layout: catalog` 时加载） |
@@ -58,5 +58,6 @@ node scripts/check-css-split.mjs
 `../work/备份/courses-2026-12-08/`
 
 数学库（`/library/`）的卡片页固定链接在 `/courses/regression-analysis/toolbox/<id>/`，因此只保留了 `content/courses/regression-analysis/toolbox/` 与一个最小父页；这不是课程入口，原课程笔记已移入上述备份。
+
 
 
