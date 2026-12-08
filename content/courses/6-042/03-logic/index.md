@@ -727,22 +727,6 @@ $$
 - **量词**：否定量词要换种类；$\forall x\exists y$ 与 $\exists y\forall x$ 不同；$\exists x\forall y\Rightarrow\forall y\exists x$ 有效，反过来不成立。
 {{< /note >}}
 
-## 自学补充 · 练习与自测
-
-1. 用真值表证明 $P\Rightarrow Q\equiv\neg P\lor Q$。
-2. 写出 $(P\land Q)\Rightarrow R$ 的逆否命题。
-3. 判断 $\forall x\exists y\,(x<y)$ 与 $\exists y\forall x\,(x<y)$ 在 $\mathbb{R}$ 上的真假。
-4. 把 $\neg(P\land(Q\lor\neg R))$ 化成只含 AND、OR、NOT 的公式。
-5. 给出一个解释，证明 $\forall y\exists x\,P(x,y)\Rightarrow\exists x\forall y\,P(x,y)$ 不有效。
-
-{{< details "参考答案与评分点" >}}
-1. 列四行真值表，比较两列。**评分点**：四行都要列，不能只列一行。
-2. 逆否命题是 $\neg R\Rightarrow\neg(P\land Q)$，也可写成 $\neg R\Rightarrow(\neg P\lor\neg Q)$。**评分点**：交换并取反，不是只取反。
-3. 前者真：取 $y=x+1$；后者假：不存在比所有实数都大的实数。**评分点**：说明 $y$ 是否依赖 $x$。
-4. 先 DeMorgan：$\neg P\lor\neg(Q\lor\neg R)$；再 DeMorgan：$\neg P\lor(\neg Q\land R)$。**评分点**：两次 DeMorgan 的方向正确。
-5. 论域取整数，$P(x,y)$ 表示 $x>y$。假设 $\forall y\exists x\,(x>y)$ 真（取 $x=y+1$），结论 $\exists x\forall y\,(x>y)$ 假。**评分点**：给出具体论域和谓词解释。
-{{< /details >}}
-
 ---
 
 **译注**：本译文保留原文章节编号、定义、定理与论证顺序；为控制篇幅，删去部分重复的习题编号、页边注和纯排版说明。习题请直接使用 MCS 原书第 3 章（Problems 3.1–3.20）。译文按 CC BY-NC-SA 3.0 发布，与源教材一致。
