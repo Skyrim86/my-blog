@@ -1591,7 +1591,7 @@ ACCEPT：正式推荐。
 - Type: 课程笔记（HTML）
 - Language: 英文
 - Access: 免费 · 免注册
-- License: © Paul Krzyzanowski · 免费在线阅读
+- License: 未声明 · 免费在线阅读，只链接原站
 
 #### 3. Official Course
 
@@ -1620,7 +1620,7 @@ ACCEPT：正式推荐。
 ACCEPT：正式推荐。
 
 - 理由：课程页、Spring 2026 syllabus 与 notes 索引实读；13 周主题，HTML 正文按周连续，配 slides/study guide。
-- 缺口：个人课程笔记，非官方出版；许可只写“免费在线阅读”；实验需另找 MIT 6.5840 或其他课程。
+- 缺口：个人课程笔记，非官方出版；许可未声明，只链接原站；实验需另找 MIT 6.5840 或其他课程。
 - Last Verified: 2026-12-09
 
 ### 30. MIT 6.172 — Parallel Computing and GPU Programming

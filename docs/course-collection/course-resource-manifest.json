@@ -1194,7 +1194,7 @@
         "type": "课程笔记（HTML）",
         "language": "英文",
         "access": "免费 · 免注册",
-        "license": "© Paul Krzyzanowski · 免费在线阅读"
+        "license": "未声明 · 免费在线阅读，只链接原站"
       },
       "official": {
         "name": "Rutgers CS 417 · Distributed Systems",
@@ -1215,7 +1215,7 @@
       "coverage": "分布式抽象、RPC、命名、时钟与逻辑时间、组通信、领导者选举、互斥、共识、复制、分布式文件系统、P2P/DHT、分布式事务、MapReduce/Spark、安全与集群架构；HTML 正文 + slides + study guide。",
       "audit": "ACCEPT",
       "audit_note": "课程页、Spring 2026 syllabus 与 notes 索引实读；13 周主题，HTML 正文按周连续，配 slides/study guide。",
-      "missing": "个人课程笔记，非官方出版；许可只写“免费在线阅读”；实验需另找 MIT 6.5840 或其他课程。",
+      "missing": "个人课程笔记，非官方出版；许可未声明，只链接原站；实验需另找 MIT 6.5840 或其他课程。",
       "verified": "2026-12-09"
     },
     {
