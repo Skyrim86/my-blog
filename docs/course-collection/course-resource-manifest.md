@@ -212,9 +212,9 @@ ACCEPT：正式推荐。
 
 #### 2c. Chinese Translation Reader
 
-- Name: MIT 6.042J 中文翻译（连载）
+- Name: MIT 6.042J 中文翻译
 - URL: /courses/6-042/
-- Note: 第 1–9 章已按 MCS 原文翻译；第 10 章暂为导读，逐章替换；CC BY-NC-SA 3.0
+- Note: 10 讲均已按 MCS 原文翻译；CC BY-NC-SA 3.0
 
 #### 3. Official Course
 

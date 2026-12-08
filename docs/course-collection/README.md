@@ -9,7 +9,7 @@
 | `data/course-catalog.yaml` | **唯一事实源**：31 门课、分类、主讲义、官方课程、补充资源、审查状态、缺口 |
 | `data/course-catalog.yaml` 的 `zh` 字段 | 可选的中文学习站（作者、类型、访问、限制）；页面显示为「中文学习站」行并加「中文」徽标 |
 | `data/course-catalog.yaml` 的 `reader` 字段 | 可选的中文翻译读本（内部 URL）；页面显示为「中文翻译」行 |
-| `content/courses/6-042/` | 中文翻译正文：`_index.md` + 10 个章节（第 1 章已译），`layout: reader` / `reader-chapter` |
+| `content/courses/6-042/` | 中文翻译正文：`_index.md` + 10 个章节（全译），`layout: reader` / `reader-chapter` |
 | `data/reader-6042.yaml` | 书级元数据：三部分分组、分组导语、“怎么读”三条建议 |
 | `layouts/courses/reader.html`、`reader-chapter.html`、`_partials/reader-sidebar.html` | 分组首页、章节页、侧栏、右侧本页目录 |
 | `layouts/_partials/reader-search.html`、`assets/js/reader.js` | 读本内嵌章节索引、搜索弹窗、Ctrl/Cmd+K、目录滚动高亮 |
@@ -49,7 +49,7 @@ node scripts/check-css-split.mjs
 
 - 主讲义必须免费、免注册；有邮箱/登录/付费的只能放 `supplements` 或 `zh` 的访问说明里，并写明条件。
 - `zh` 只放中文系统讲义/全资料入口；若下载需要公众号/登录，必须在 `access` / `note` 里写明，不能当成免注册主资源。
-- `reader` 是 MCS 中文翻译（连载），按源教材 CC BY-NC-SA 3.0 署名与同许可发布；每章必须写清对应章节与原文链接。
+- `reader` 是 MCS 中文翻译，按源教材 CC BY-NC-SA 3.0 署名与同许可发布；每章必须写清对应章节与原文链接。
 - 第三方笔记写作者与原站链接，不转载全文。
 - 分类顺序固定：Mathematics & Foundations → Computer Science → Statistics → Machine Learning → Modern AI & Systems。
 - 课程卡状态只允许 `ACCEPT` / `ACCEPT_WITH_LIMITATIONS` / `RESOURCE_GAP`。
@@ -61,6 +61,7 @@ node scripts/check-css-split.mjs
 `../work/备份/courses-2026-12-08/`
 
 数学库（`/library/`）的卡片页固定链接在 `/courses/regression-analysis/toolbox/<id>/`，因此只保留了 `content/courses/regression-analysis/toolbox/` 与一个最小父页；这不是课程入口，原课程笔记已移入上述备份。
+
 
 
 
