@@ -4,7 +4,7 @@
 {{- range $i, $p := $pages }}{{ if eq $p.RelPermalink $.RelPermalink }}{{ $idx = $i }}{{ end }}{{ end }}
 {{- $prev := false }}{{ if gt $idx 0 }}{{ $prev = index $pages (sub $idx 1) }}{{ end }}
 {{- $next := false }}{{ if lt $idx (sub (len $pages) 1) }}{{ $next = index $pages (add $idx 1) }}{{ end }}
-<div class="reader-shell">
+<div class="reader-shell{{ if .TableOfContents }} has-toc{{ end }}">
   {{- partial "reader-sidebar.html" . }}
 
   <article class="reader-main">
@@ -27,6 +27,7 @@
       <p class="reader-kicker">第 {{ .Weight }} 讲 · MIT 6.042J</p>
       <h1>{{ .Title }}</h1>
       {{- with .Description }}<p class="reader-desc">{{ . }}</p>{{ end }}
+      <p class="reader-meta">{{ partial "reader-minutes.html" . }} 分钟 · 中文翻译连载</p>
     </header>
 
     <div class="post-content md-content reader-content">
@@ -48,6 +49,13 @@
       {{- end }}
     </nav>
   </article>
-</div>
-{{- end }}
 
+  {{- with .TableOfContents }}
+  <aside class="reader-toc" aria-label="本页目录">
+    <p class="reader-toc-title">本页目录</p>
+    {{ . }}
+  </aside>
+  {{- end }}
+</div>
+{{- partial "reader-search.html" . }}
+{{- end }}

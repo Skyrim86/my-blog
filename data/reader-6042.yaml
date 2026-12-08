@@ -1,0 +1,32 @@
+# 6.042 中文翻译读本的“书级”元数据：分组、导语、阅读顺序。
+# 章节正文仍在 content/courses/6-042/<slug>/index.md；这里只放编排信息。
+site:
+  kicker: "MIT 6.042J · 中文翻译（连载）"
+  intro: "把 MCS 当成一本可以从头读到尾的小书：先学会写证明，再进入良序、逻辑、集合、归纳、图、数论、计数与概率。第 1 章已按原文翻译，其余章节逐章替换。"
+  total_label: "10 讲"
+  source_url: "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/"
+
+groups:
+  - key: proofs
+    name: "第一部分 · 证明与逻辑"
+    en: "Proofs and Logic"
+    blurb: "先回答“数学证明是什么”，再练四种最基本的证明模板。这一部分是后面所有章节的语言。"
+    chapters: [1, 2, 3, 4]
+  - key: induction
+    name: "第二部分 · 归纳与结构"
+    en: "Induction and Structures"
+    blurb: "从自然数归纳走到结构归纳：递归定义、树、状态机与不变量，都是同一个思想的不同外形。"
+    chapters: [5, 6, 7]
+  - key: discrete
+    name: "第三部分 · 数论、计数与概率"
+    en: "Number Theory, Counting, Probability"
+    blurb: "把前两部分用于离散对象：整除与模运算、计数技巧、概率模型。到这里，6.042 的主干就完整了。"
+    chapters: [8, 9, 10]
+
+howto:
+  - title: "按顺序读"
+    text: "第一次学，先读完第一部分，再进入归纳。每讲的“衔接”段落会告诉你为什么下一节要出现。"
+  - title: "卡住很正常"
+    text: "证明看不懂时，先合上书，把定义和定理抄一遍，再回到例子；不要用“显然”跳过关键一步。"
+  - title: "先写再对答案"
+    text: "每讲的自学补充 B 有练习与评分点。先限时写，再展开答案；只看答案不写，等于没学。"

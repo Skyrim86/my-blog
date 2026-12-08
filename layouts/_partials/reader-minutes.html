@@ -1,0 +1,7 @@
+{{- /* 中文按字符数估算阅读时间：约 420 字/分钟，最低 3 分钟。
+       用 RawContent，不用 Plain：KaTeX 的 MathML 会让 Plain 重复计入公式文本。 */ -}}
+{{- $cn := len (findRE `\p{Han}` .RawContent) -}}
+{{- $words := len (findRE `[A-Za-z]+` .RawContent) -}}
+{{- $minutes := div (add $cn $words) 420 -}}
+{{- if lt $minutes 3 }}{{ $minutes = 3 }}{{ end -}}
+{{- return $minutes -}}

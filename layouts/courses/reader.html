@@ -1,40 +1,66 @@
 {{- define "main" }}
+{{- $book := index hugo.Data "reader-6042" }}
 {{- $pages := .RegularPages.ByWeight }}
+{{- $total := 0 }}
+{{- range $pages }}{{ $total = add $total (partial "reader-minutes.html" .) }}{{ end }}
 <article class="reader-home">
   <header class="reader-home-head">
-    <p class="reader-kicker">MIT 6.042J · 中文翻译（连载）</p>
+    <p class="reader-kicker">{{ $book.site.kicker }}</p>
     <h1>{{ .Title }}</h1>
-    <p class="reader-home-desc">{{ .Description }}</p>
-    <p class="reader-home-meta">{{ len $pages }} 讲 · 证明 / 归纳 / 图 / 数论 / 计数 / 概率 · 对应 MCS 教材</p>
-    {{- with index $pages 0 }}
-    <a class="reader-start" href="{{ .RelPermalink }}">从第 1 讲开始 <span aria-hidden="true">→</span></a>
-    {{- end }}
+    <p class="reader-home-desc">{{ $book.site.intro }}</p>
+    <p class="reader-home-meta">{{ len $pages }} 讲 · 约 {{ $total }} 分钟 · 公式已排版 · 支持本读本搜索</p>
+    <div class="reader-actions">
+      {{- with index $pages 0 }}
+      <a class="reader-start" href="{{ .RelPermalink }}">从第 1 讲开始 <span aria-hidden="true">→</span></a>
+      {{- end }}
+      <button type="button" class="reader-search-open js-reader-search">搜索本读本 <kbd>⌘K</kbd></button>
+    </div>
   </header>
 
-  {{- with .Content }}
-  <div class="post-content md-content reader-home-content">{{ . }}</div>
-  {{- end }}
-
-  <section class="reader-chapters" aria-labelledby="reader-chapters-title">
-    <h2 id="reader-chapters-title">目录</h2>
-    <ol class="reader-chapter-list">
-      {{- range $pages }}
-      <li>
-        <a href="{{ .RelPermalink }}">
-          <span class="reader-chapter-num">{{ printf "%02d" .Weight }}</span>
-          <span class="reader-chapter-main">
-            <span class="reader-chapter-title">{{ .Title }}</span>
-            {{- with .Description }}<span class="reader-chapter-desc">{{ . }}</span>{{ end }}
-          </span>
-        </a>
-      </li>
+  <section class="reader-howto" aria-labelledby="reader-howto-title">
+    <h2 id="reader-howto-title">怎么读这本讲义</h2>
+    <div class="reader-howto-grid">
+      {{- range $book.howto }}
+      <div class="reader-howto-card">
+        <b>{{ .title }}</b>
+        <p>{{ .text }}</p>
+      </div>
       {{- end }}
-    </ol>
+    </div>
   </section>
 
+  <div class="reader-parts">
+    {{- range $book.groups }}
+    {{- $group := . }}
+    <section class="reader-part">
+      <div class="reader-part-head">
+        <h2>{{ .name }}</h2>
+        <em>{{ .en }}</em>
+        <p>{{ .blurb }}</p>
+      </div>
+      <ol class="reader-chapter-list">
+        {{- range $pages }}
+        {{- if in $group.chapters .Weight }}
+        <li>
+          <a href="{{ .RelPermalink }}">
+            <span class="reader-chapter-num">{{ printf "%02d" .Weight }}</span>
+            <span class="reader-chapter-main">
+              <span class="reader-chapter-title">{{ .Title }}</span>
+              {{- with .Description }}<span class="reader-chapter-desc">{{ . }}</span>{{ end }}
+            </span>
+            <span class="reader-chapter-mins">{{ partial "reader-minutes.html" . }} 分钟</span>
+          </a>
+        </li>
+        {{- end }}
+        {{- end }}
+      </ol>
+    </section>
+    {{- end }}
+  </div>
+
   <footer class="reader-home-foot">
-    <p>本读本为 MCS 的中文翻译（连载），非官方译本；第 1 章已按原文逐节翻译，其余章节暂为导读并会逐章替换。发现错误以 <a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/">MIT 6.042J</a> 与 MCS 教材为准。译文按 CC BY-NC-SA 3.0 发布。</p>
+    <p>本读本为 MCS 的中文翻译（连载），非官方译本；第 1 章已按原文逐节翻译，其余章节暂为导读并会逐章替换。发现错误以 <a href="{{ $book.site.source_url }}">MIT 6.042J</a> 与 MCS 教材为准。译文按 CC BY-NC-SA 3.0 发布。</p>
   </footer>
 </article>
+{{- partial "reader-search.html" . }}
 {{- end }}
-
