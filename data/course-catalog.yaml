@@ -162,7 +162,7 @@ courses:
     reader:
       name: "MIT 6.042J 中文翻译（连载）"
       url: "/courses/6-042/"
-      note: "第 1 章已按 MCS 原文翻译；第 2–10 章暂为导读，逐章替换；CC BY-NC-SA 3.0"
+      note: "第 1–2 章已按 MCS 原文翻译；第 3–10 章暂为导读，逐章替换；CC BY-NC-SA 3.0"
     official:
       name: "MIT OpenCourseWare · 6.042J"
       url: "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/"
@@ -1073,3 +1073,4 @@ courses:
     audit_note: "课程页、日程与 Red Book 实读；课程与项目免费，但没有免费配套教材，Red Book 是论文选读。"
     missing: "没有免费、免注册、与课程逐章配套的教材；以课程讲义、项目和论文选读组合。"
     verified: "2026-12-08"
+
