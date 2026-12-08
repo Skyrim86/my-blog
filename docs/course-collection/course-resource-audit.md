@@ -17,7 +17,7 @@
 | 中文学习站 | 9 个外部站（03、10、11、24、26、27、28、29、31），见第九节 |
 | 中文主资源 | 1 门（22 CS229 中文讲义） |
 | 中文翻译 | 1 门（04 MIT 6.042J，10 讲全译） |
-| 中文资源合计 | 11 门（9 个外部站 + 1 门中文主资源 + 1 门中文翻译读本） |
+| 中文资源合计 | 9 门（7 个外部站 + 1 门中文主资源 + 1 门中文翻译读本） |
 
 “有限推荐”不是内容不合格，而是主资源之外仍有一项明确限制：官方站拒绝自动访问、参考书需购买、只有 PDF 讲义没有作业、或缺少免费配套教材。每一条都写在课程的 `missing` 字段里。
 
@@ -34,6 +34,8 @@
 
 每门课至少比较了 2 个候选；下表只列影响决策的候选。“探测”列是实际 HTTP 结果。
 
+> 下表是 2026-12-08 第一轮记录；07、29、31 已在 2026-12-09 替换主讲义/课程，最新结论见「九·补二」。保留此表用于对照历史证据。
+
 | # | 课程 | 候选与探测 | 取舍 |
 | --- | --- | --- | --- |
 | 01 | 单变量微积分 | MIT 18.01SC 200；Active Calculus 200；Paul's Notes 200 | Active Calculus 作主讲义（有预习活动、习题、结构完整）；Paul's 作补充（例题多，许可不明） |
@@ -42,7 +44,7 @@
 | 04 | 离散数学 | MIT 6.042J 200；MCS PDF 200；DMOI 200 | MCS 主讲义（920 页，官方教材）；DMOI 补充 |
 | 05 | 概率论 | Harvard Stat 110 **403**；StatLect 200；MIT 6.041SC 200 | StatLect 主讲义；6.041SC 补充；Stat110 仅列为官方课程并标注 403 |
 | 06 | 数学优化 | Stanford EE364A 200；Boyd CVX 200；EE364A slides 200 | Boyd 教材主讲义；slides 补充 |
-| 07 | 数值分析 | MIT 18.335J 200；ETH NM **404**；Trefethen NA **404** | 18.335J 主讲义（OCW 标 Lecture Notes）；Trefethen & Bau 参考书需购买 |
+| 07 | 数值分析 | FNC HTML 200；MIT 18.335J 200；Trefethen NA **403** | FNC HTML 主讲义；18.335 提供课程边界；Trefethen 参考书需购买 |
 | 08 | 数据结构与算法 | MIT 6.006 200；Erickson 200；Princeton algs4 **连接失败** | Erickson 主讲义；6.006 补充；algs4 未通过访问核验 |
 | 09 | 计算机组成 | Berkeley CS61C 200；CS61C Notes 200；MIT 6.004 200 | CS61C Notes 主讲义；6.004 补充 |
 | 10 | 操作系统 | MIT 6.1810 200；OSTEP 200；OSTEP 中文 200 | OSTEP 主讲义；中文译本补充（许可未声明） |
@@ -64,9 +66,9 @@
 | 26 | NLP | CS224n 200；Kanghoun CS224n 200 | Kanghoun 主讲义；CS224n 官方课程 |
 | 27 | 大语言模型 | CS336 200（经 stanford-cs336.github.io）；Kanghoun CS336 200 | Kanghoun 主讲义；CS336 官方课程 |
 | 28 | 强化学习 | CS234 200；Sutton & Barto 200；CS285 200；Kanghoun CS234 200 | Kanghoun 主讲义；Sutton & Barto、CS285 补充 |
-| 29 | 分布式系统 | MIT 6.5840 200；DS4 200（需邮箱）；6.5840 schedule 200 | 6.5840 课程主讲义；DS4 因需邮箱只作补充，限推 |
+| 29 | 分布式系统 | Rutgers CS 417 notes 200；syllabus 200；MIT 6.5840 200 | CS 417 HTML 主讲义；MIT 6.5840 论文/实验补充；正式推荐 |
 | 30 | 并行/GPU | Stanford CS149 **连接失败**；MIT 6.172 200；CUDA 指南 200；CMU 15-418 **503** | 6.172 主讲义；CUDA 指南补 GPU；CS149/15-418 未通过访问核验 |
-| 31 | 数据库 | CMU 15-445 200；Red Book 200；CS186 200 | 15-445 主讲义；Red Book + CS186 补充；无免费教材，限推 |
+| 31 | 数据库 | UCT Database Notes 200；CMU 15-445 200；Red Book 200 | UCT HTML 主讲义；CMU/Red Book 现代系统补充；限推 |
 
 ## 四、正文抽查记录
 
@@ -80,7 +82,7 @@
 | 04 | MCS PDF 第 1–8 页（920 页，2015-05-18）；版权页 | 目录覆盖 Proofs/Induction/Graphs/Counting/Probability；CC BY-NC-SA 3.0 |
 | 05 | StatLect 条件概率章 | 定义、全概率/Bayes 证明、例题完整；官网 403 未读 |
 | 06 | Boyd CVX 书页与 PDF；EE364A 讲义页 | 教材章节与课程对应；PDF 可下载 |
-| 07 | MIT 18.335 课程页；资源类型（Lecture Notes/Exams/Assignments） | 目录级；未逐讲抽读 |
+| 07 | FNC 首页、浮点章 HTML（79 KB）、目录/代码 | 正文、MathJax、Julia/MATLAB/Python 示例完整；非 18.335 逐讲讲义 |
 | 08 | Erickson 书页与 PDF；目录 | 版次、许可（CC BY 4.0）、练习与证明结构明确 |
 | 09 | CS61C Notes 首页、1.1 Number Representation | 章节按课组织，含图、代码与练习；CC BY-NC-ND 4.0 |
 | 10 | OSTEP 目录、cpu-intro PDF；中文目录 | 虚拟化/并发/持久化结构完整；中文译本可用 |
@@ -102,9 +104,9 @@
 | 26 | Kanghoun CS224n 17 讲 | 词向量→Transformer→LLM，公式与代码块完整 |
 | 27 | Kanghoun CS336 15 讲（全文） | 分词→训练系统→scaling→对齐，公式、代码与失败模式完整 |
 | 28 | Kanghoun CS234 15 讲 | MDP→DQN→PPO→离线 RL→RLHF，结构完整 |
-| 29 | 6.5840 课程页与 schedule | 论文 + Go labs + Raft/KV；目录级 |
+| 29 | CS 417 课程页、Spring 2026 syllabus、notes 索引、intro/网络章 | 13 周主题；HTML 正文 + slides + study guide；可连续读 |
 | 30 | MIT 6.172 课程页、Lecture Slides 页 | 性能/缓存/并行/流水线；GPU 依赖 CUDA 指南 |
-| 31 | 15-445 课程页与 schedule；Red Book | 课程主题、项目与论文选读；目录级 |
+| 31 | UCT Database Notes 索引、第 1/2 章、索引/并发章 | 20 章 HTML；SQL/ER/索引/并发/恢复/数仓齐全；较传统，未署名 |
 
 ## 五、资源完整性矩阵
 
@@ -140,13 +142,13 @@
 | 26 | NLP | ● | ○ | ● | ● | ● | ○ | ○ | ● |
 | 27 | 大语言模型 | ● | ○ | ● | ● | ● | ○ | ○ | ● |
 | 28 | 强化学习 | ● | ● | ● | ● | ● | ○ | ○ | ● |
-| 29 | 分布式系统 | ○ | ○ | ● | ● | ● | ○ | ○ | ● |
+| 29 | 分布式系统 | ● | ○ | ● | ● | ● | ○ | ○ | ● |
 | 30 | 并行/GPU | ● | ○ | ● | ● | ● | ○ | ○ | ● |
 | 31 | 数据库 | ● | ○ | ● | ● | ● | ○ | ○ | ● |
 
 ## 六、访问与许可核验
 
-**免费、免注册（主讲义）**：Active Calculus、GT ILA、MCS、StatLect、Boyd CVX、MIT OCW（18.335/6.006/6.004/6.262/6.441/6.172）、Erickson、CS61C Notes、OSTEP、Dordal、18.S191、Penn State STAT 415/501/510/505/503、BDA3 PDF、What If PDF、Random、CS229 中文、UML、Kanghoun 笔记、MacKay、Sutton & Barto、MIT 6.5840、CMU 15-445。以上均在本次请求中返回 200，且正文可直接阅读。
+**免费、免注册（主讲义）**：Active Calculus、GT ILA、MCS、StatLect、Boyd CVX、MIT OCW（18.335/6.006/6.004/6.262/6.441/6.172）、Erickson、CS61C Notes、OSTEP、Dordal、18.S191、Penn State STAT 415/501/510/505/503、BDA3 PDF、What If PDF、Random、CS229 中文、UML、Kanghoun 笔记、MacKay、Sutton & Barto、FNC、CS 417 Notes、UCT Database Notes、MIT 6.5840、CMU 15-445。以上均在本次请求中返回 200，且正文可直接阅读。
 
 **许可较明确**：
 
@@ -158,7 +160,7 @@
 - BDA3：电子版仅限非商业用途；Aalto 课程文本/视频 CC BY-NC 4.0。
 - Red Book：Creative Commons（原站标注）。
 
-**许可不明或仅“免费阅读”**：Active Calculus、StatLect、Boyd CVX、Penn State 在线课程、OSTEP、Dordal、18.S191、What If、Random、CS229 中文、UML、Kanghoun、MacKay、Sutton & Barto、6.5840、15-445。页面只链接原站，不转载全文；需要再利用时按原站说明处理。
+**许可不明或仅“免费阅读”**：Active Calculus、StatLect、Boyd CVX、Penn State 在线课程、OSTEP、Dordal、18.S191、What If、Random、CS229 中文、UML、Kanghoun、MacKay、Sutton & Barto、FNC、CS 417 Notes、UCT Database Notes、6.5840、15-445。页面只链接原站，不转载全文；需要再利用时按原站说明处理。
 
 **限制项**：
 
@@ -211,10 +213,8 @@
 | 26 | [ShowMeAI CS224n](https://blog.showmeai.tech/cs224n/) | ShowMeAI 研究中心；中文全资料站 | 20 讲课件注释、Note 1–9 翻译、作业、视频 | 在线免费；PDF 资料包需公众号 |
 | 27 | [CS336 中文通识课](https://feigaobox10.github.io/llm-from-scratch-reader/) | 高飞的电子替身；中文读本 | 17 章，HTML/PDF | 免费免注册；通识改写，数学细节少于原课；CC BY-NC-SA 4.0 |
 | 28 | [ShowMeAI CS234](https://blog.showmeai.tech/cs234/) | ShowMeAI 研究中心；中文全资料站 | 16 讲课件、Note 1–14、作业与解答、视频 | 在线免费；PDF 资料包需公众号 |
-| 29 | [MIT 6.824 中文翻译](https://mit-public-courses-cn-translatio.gitbook.io/mit6-824/) | MIT 公开课中文翻译组；中文讲义 | 已译 11 讲（非全 20 讲） | 免费免注册；实验与论文看原课 |
-| 31 | [CMU 15-445 中文学习记录](https://github.com/ZhaoHaoRu/CMU15445-learning-record) | ZhaoHaoRu；中文笔记 + 项目提示 | lec2–8 记难点、lec9–24 详细笔记 | 免费；个人记录，非官方 |
 
-加上 22 机器学习的 CS229 中文讲义与 04 的中文翻译读本，中文资源合计 11 门。
+加上 22 机器学习的 CS229 中文讲义与 04 的中文翻译读本，中文资源合计 9 门；29/31 已于 2026-12-09 换成 HTML 主讲义，相关中文补充不再挂在这两门课下。
 
 **共同限制**：
 
@@ -246,6 +246,26 @@
 
 **结论**：真正符合“连续、完整、可读”的仍以个人/院系讲义为主；索引站适合发现，PDF 站适合系统学习，但都不如 CS229 中文站那种“一个入口、逐篇网页”的体验。下一步优先找有 HTML 连续正文的独立笔记站，而不是继续堆课程目录。
 
+## 九·补二、HTML 连续正文替换（2026-12-09）
+
+这一轮只处理“课程主页/论文列表能看，但没有连续正文”的三门课。标准是：打开就能读、按章节/周次组织、有公式或 SQL/代码、不是纯 slides。
+
+| # | 新课/新主讲义 | 证据 | 判断 |
+| --- | --- | --- | --- |
+| 07 | [Fundamentals of Numerical Computation](https://tobydriscoll.net/fnc-julia/home.html) | 首页 200；浮点章 HTML 79 KB，含 MathJax、Julia/MATLAB/Python 代码；13 章 | HTML 教材，可连续读；不是 MIT 18.335 逐讲讲义，保留 MIT 官方页与作业 |
+| 29 | [Rutgers CS 417 · Lecture Notes](https://people.cs.rutgers.edu/pxk/classes/417/notes/index.html) | 课程页/syllabus 200；Spring 2026；13 周主题；每主题有 HTML notes + slides + study guide | 换成 CS 417 后，从“论文+实验”变成“HTML 正文+实验补充”；MIT 6.5840 退为补充 |
+| 31 | [UCT Database Notes](https://www.cs.uct.ac.za/mit_notes/database.html) | 索引 200；20 章 HTML/PDF；第 1、2 章实读；含 SQL、ER、索引、并发、恢复、数仓 | 换成 UCT 后，有连续正文；内容较传统，CMU 15-445 退为现代系统补充 |
+
+配套数据变化：
+
+- 07 `audit` 保持 `ACCEPT_WITH_LIMITATIONS`，因为 FNC 是通用教材，不是 18.335 的逐讲讲义。
+- 29 改为 Rutgers CS 417（Spring 2026），`audit` 升为 `ACCEPT`；MIT 6.5840 的论文/Raft Lab 放补充。
+- 31 改为 University of Cape Town Database Notes，`audit` 保持 `ACCEPT_WITH_LIMITATIONS`；CMU 15-445 与 Red Book 放补充。
+- 因为 29/31 不再是原课程，移除了对应的同课中文 `zh` 行；中文资源统计从 11 门降为 9 门。
+- 课程总数仍 31；正式推荐 26、有限推荐 5。
+
+**结论**：这三门现在都有可连续阅读的主正文，不再用“课程主页 + 论文列表”冒充教材。真正的缺口变成：07 不是逐讲配套、31 内容偏传统且未署名；这两项在 `missing` 里明确写出，不隐藏。
+
 ## 十、局限与后续
 
 1. **搜索广度仍有限**：第二轮虽然恢复了搜索，但只针对中文站补了一轮；英文独立讲义站仍可能有遗漏，后续可继续补候选。
@@ -255,6 +275,11 @@
 5. **时效**：课程版本、链接与作业页会变；下次维护按 `verified` 日期逐课复核，优先检查官方课程页与主讲义是否仍 200。
 
 维护入口：改 `data/course-catalog.yaml` → 重新生成 JSON/Markdown → 构建并跑链接检查。具体命令写在 `docs/course-collection/README.md`。
+
+
+
+
+
 
 
 

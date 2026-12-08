@@ -2,12 +2,12 @@
   "meta": {
     "title": "国外名校课程资源库",
     "subtitle": "31 门可独立自学的大学课程 · 以系统讲义为核心",
-    "intro": "覆盖数学、计算机、统计、机器学习与现代 AI 系统五个方向。每门课都指定一份可连续阅读的主讲义、一个可追溯的官方课程主页，以及最多两项补充材料。所有主讲义免费公开、无需注册；受限资源单独标注。中文优先：11 门课程附中文系统讲义或中文全资料入口，其余以英文原版为主，不因语言牺牲质量。",
-    "updated": "2026-12-08",
+    "intro": "覆盖数学、计算机、统计、机器学习与现代 AI 系统五个方向。每门课都指定一份可连续阅读的主讲义、一个可追溯的官方课程主页，以及最多两项补充材料。所有主讲义免费公开、无需注册；受限资源单独标注。中文优先：9 门课程附中文系统讲义或中文全资料入口，其余以英文原版为主，不因语言牺牲质量。",
+    "updated": "2026-12-09",
     "total": 31,
-    "accepted": 25,
-    "limited": 6,
-    "zh_count": 11
+    "accepted": 26,
+    "limited": 5,
+    "zh_count": 9
   },
   "categories": [
     {
@@ -83,7 +83,7 @@
       "audit": "ACCEPT",
       "audit_note": "目录、1.3 导数定义、8.4 Taylor 级数三处实读；定义与例题完整，公式排版正常。",
       "missing": "无",
-      "verified": "2026-12-08"
+      "verified": "2026-12-09"
     },
     {
       "num": 2,
@@ -121,7 +121,7 @@
       "audit": "ACCEPT",
       "audit_note": "目录、点积、散度定理三处实读；代数定义与几何解释并列，后段定理有完整说明。",
       "missing": "无",
-      "verified": "2026-12-08"
+      "verified": "2026-12-09"
     },
     {
       "num": 3,
@@ -167,7 +167,7 @@
       "audit": "ACCEPT",
       "audit_note": "目录与特征值章节实读；定义、定理、例题齐全，交互图与正文互相解释。",
       "missing": "无",
-      "verified": "2026-12-08"
+      "verified": "2026-12-09"
     },
     {
       "num": 4,
@@ -210,7 +210,7 @@
       "audit": "ACCEPT",
       "audit_note": "教材 PDF 实读（920 页，2015-05-18 修订版）：目录覆盖证明、归纳、图论、计数与概率，证明写法严谨；版权页标 CC BY-NC-SA 3.0。OCW 提供题集与考试。",
       "missing": "无",
-      "verified": "2026-12-08"
+      "verified": "2026-12-09"
     },
     {
       "num": 5,
@@ -249,7 +249,7 @@
       "audit": "ACCEPT_WITH_LIMITATIONS",
       "audit_note": "StatLect 条件概率章实读，定义与全概率/Bayes 证明完整；Harvard 站对脚本返回 403，未能在本次会话中核到正文。",
       "missing": "Harvard 官方站与教材 PDF 的自动核验未通过；以 StatLect 作为可读主讲义。",
-      "verified": "2026-12-08"
+      "verified": "2026-12-09"
     },
     {
       "num": 6,
@@ -287,7 +287,7 @@
       "audit": "ACCEPT",
       "audit_note": "教材页、目录与讲义页实读；书与课章节对应，推导与例子完整。",
       "missing": "无",
-      "verified": "2026-12-08"
+      "verified": "2026-12-09"
     },
     {
       "num": 7,
@@ -300,15 +300,15 @@
       "instructor": "Steven G. Johnson",
       "year": "Spring 2019",
       "language": "英文",
-      "intro": "浮点、线性系统、最小二乘、特征值、非线性方程与迭代法。MIT 18.335 的讲义强调数值稳定性与算法代价，适合有线性代数基础后阅读。",
+      "intro": "浮点、线性系统、最小二乘、特征值、非线性方程与迭代法。FNC 是一本完整的 HTML 数值计算教材，配 Julia/MATLAB/Python 代码；MIT 18.335 提供课程边界与作业。",
       "primary": {
-        "name": "MIT 18.335J · Lecture Notes",
-        "url": "https://ocw.mit.edu/courses/18-335j-introduction-to-numerical-methods-spring-2019/",
-        "author": "Steven G. Johnson",
-        "type": "大学课程讲义",
+        "name": "Fundamentals of Numerical Computation（HTML）",
+        "url": "https://tobydriscoll.net/fnc-julia/home.html",
+        "author": "Tobin A. Driscoll, Richard J. Braun",
+        "type": "开放教材（HTML）",
         "language": "英文",
         "access": "免费 · 免注册",
-        "license": "CC BY-NC-SA 4.0（MIT OCW）"
+        "license": "© SIAM · 作者站免费在线阅读"
       },
       "official": {
         "name": "MIT OpenCourseWare · 18.335J",
@@ -321,11 +321,11 @@
           "note": "英文 · 需购买/图书馆 · 课程参考书"
         }
       ],
-      "coverage": "浮点与误差、线性系统与 LU/QR、最小二乘、特征值、非线性方程、迭代法与稀疏矩阵；OCW 含讲义、作业与考试。",
+      "coverage": "浮点与误差、线性系统与 LU/QR、最小二乘、特征值、非线性方程、迭代法与稀疏矩阵；FNC 另含 FFT、ODE/PDE 数值解与代码示例。",
       "audit": "ACCEPT_WITH_LIMITATIONS",
-      "audit_note": "课程页与资源类型实读；讲义与题集免费，但课程参考书 Trefethen & Bau 需购买，部分章节需以讲义补足。",
-      "missing": "没有与讲义完全配套的免费教材；参考书需购买。",
-      "verified": "2026-12-08"
+      "audit_note": "FNC 目录、浮点与线性系统章实读；HTML 正文、公式与代码完整。它不是 MIT 18.335 的逐讲讲义，课程作业/考试仍看 OCW。",
+      "missing": "FNC 是通用数值计算教材，不覆盖 MIT 18.335 的全部课程细节；参考书 Trefethen & Bau 需购买。",
+      "verified": "2026-12-09"
     },
     {
       "num": 8,
@@ -363,7 +363,7 @@
       "audit": "ACCEPT",
       "audit_note": "教材目录与课程页实读；作者、版次与许可明确，证明与伪代码质量高。",
       "missing": "无",
-      "verified": "2026-12-08"
+      "verified": "2026-12-09"
     },
     {
       "num": 9,
@@ -401,7 +401,7 @@
       "audit": "ACCEPT",
       "audit_note": "笔记首页与课程页实读；章节按课组织，许可明确，配有实验。",
       "missing": "无",
-      "verified": "2026-12-08"
+      "verified": "2026-12-09"
     },
     {
       "num": 10,
@@ -441,7 +441,7 @@
       "audit": "ACCEPT",
       "audit_note": "OSTEP 目录与中文目录实读；章节完整、例子充分；中文译本为社区整理，未主张官方授权。",
       "missing": "中文译本无明确许可声明；建议以英文原书为准。",
-      "verified": "2026-12-08"
+      "verified": "2026-12-09"
     },
     {
       "num": 11,
@@ -487,7 +487,7 @@
       "audit": "ACCEPT",
       "audit_note": "教材目录与第 1 章实读；协议解释完整，CS144 课程页列出 lab 与日程。",
       "missing": "无",
-      "verified": "2026-12-08"
+      "verified": "2026-12-09"
     },
     {
       "num": 12,
@@ -525,7 +525,7 @@
       "audit": "ACCEPT",
       "audit_note": "课程首页与模块目录实读；讲次、作业与代码齐全，Julia 版本明确。",
       "missing": "无",
-      "verified": "2026-12-08"
+      "verified": "2026-12-09"
     },
     {
       "num": 13,
@@ -563,7 +563,7 @@
       "audit": "ACCEPT",
       "audit_note": "课程目录与 lesson 6 实读；定义、定理与例题结构完整。",
       "missing": "无",
-      "verified": "2026-12-08"
+      "verified": "2026-12-09"
     },
     {
       "num": 14,
@@ -601,7 +601,7 @@
       "audit": "ACCEPT",
       "audit_note": "课程目录与 lesson 1 实读；作者信息在 Contributors 中明确，例题与代码齐全。",
       "missing": "无",
-      "verified": "2026-12-08"
+      "verified": "2026-12-09"
     },
     {
       "num": 15,
@@ -639,7 +639,7 @@
       "audit": "ACCEPT",
       "audit_note": "BDA3 PDF 与课程页实读；章节结构完整，课程页明确许可与练习入口。",
       "missing": "无",
-      "verified": "2026-12-08"
+      "verified": "2026-12-09"
     },
     {
       "num": 16,
@@ -671,7 +671,7 @@
       "audit": "ACCEPT",
       "audit_note": "课程目录与 lesson 8 实读；方法与例题完整。",
       "missing": "无",
-      "verified": "2026-12-08"
+      "verified": "2026-12-09"
     },
     {
       "num": 17,
@@ -703,7 +703,7 @@
       "audit": "ACCEPT",
       "audit_note": "课程目录与 lesson 1 实读；章节结构完整。",
       "missing": "无",
-      "verified": "2026-12-08"
+      "verified": "2026-12-09"
     },
     {
       "num": 18,
@@ -741,7 +741,7 @@
       "audit": "ACCEPT_WITH_LIMITATIONS",
       "audit_note": "目录（17 个 PDF）、Lec1 与 Lec6 实读；推导完整，但没有统一 HTML 目录、作业与解答。",
       "missing": "只有讲义 PDF，无作业/解答与统一导航；需自行按文件名排序。",
-      "verified": "2026-12-08"
+      "verified": "2026-12-09"
     },
     {
       "num": 19,
@@ -773,7 +773,7 @@
       "audit": "ACCEPT",
       "audit_note": "课程目录与 lesson 8 实读；设计结构与分析步骤完整。",
       "missing": "无",
-      "verified": "2026-12-08"
+      "verified": "2026-12-09"
     },
     {
       "num": 20,
@@ -812,7 +812,7 @@
       "audit": "ACCEPT",
       "audit_note": "书页与最新 PDF 实读；Morrison 笔记目录实读，明确标注基于原书。",
       "missing": "书页不提供作业/解答；课程作业需另找。",
-      "verified": "2026-12-08"
+      "verified": "2026-12-09"
     },
     {
       "num": 21,
@@ -850,7 +850,7 @@
       "audit": "ACCEPT",
       "audit_note": "Random 条件概率章与 MIT 课程页实读；定义与证明完整，章节与 6.262 不完全一一对应。",
       "missing": "Random 与 6.262 的章节映射需读者自行对照。",
-      "verified": "2026-12-08"
+      "verified": "2026-12-09"
     },
     {
       "num": 22,
@@ -898,7 +898,7 @@
       "audit": "ACCEPT",
       "audit_note": "中文目录、回归章与官方 PDF 实读；28 篇结构完整，推导与代码示例正常；译者与来源在关于页明确。",
       "missing": "中文站未声明整套转载授权；建议保留原站链接，不转载全文。",
-      "verified": "2026-12-08"
+      "verified": "2026-12-09"
     },
     {
       "num": 23,
@@ -941,7 +941,7 @@
       "audit": "ACCEPT",
       "audit_note": "教材 PDF 与 CMU 课程页实读；定理与证明完整，课程页列出讲义与作业。",
       "missing": "CMU 10-702 是统计机器学习课程，不是纯理论专题；理论部分以 UML 为主。",
-      "verified": "2026-12-08"
+      "verified": "2026-12-09"
     },
     {
       "num": 24,
@@ -992,7 +992,7 @@
       "audit": "ACCEPT",
       "audit_note": "CS231n 笔记 17 讲目录实读；内容覆盖现代架构，公式与代码示例齐全；个人笔记，无作业答案。",
       "missing": "笔记为个人整理，未附作业与解答；课程作业见官方页。",
-      "verified": "2026-12-08"
+      "verified": "2026-12-09"
     },
     {
       "num": 25,
@@ -1030,7 +1030,7 @@
       "audit": "ACCEPT",
       "audit_note": "书页与 MIT 课程页实读；目录完整，习题丰富，版权说明明确。",
       "missing": "无",
-      "verified": "2026-12-08"
+      "verified": "2026-12-09"
     },
     {
       "num": 26,
@@ -1076,7 +1076,7 @@
       "audit": "ACCEPT",
       "audit_note": "笔记 17 讲目录与官方课程页实读；公式、图示与代码块齐全，明确标注非官方。",
       "missing": "笔记不含作业答案；作业见官方页。",
-      "verified": "2026-12-08"
+      "verified": "2026-12-09"
     },
     {
       "num": 27,
@@ -1122,7 +1122,7 @@
       "audit": "ACCEPT",
       "audit_note": "全文 15 讲实读，公式、代码与失败模式说明完整；官方课程页核对讲师、作业与 2026 版次。",
       "missing": "笔记不含作业答案；作业见官方 GitHub。",
-      "verified": "2026-12-08"
+      "verified": "2026-12-09"
     },
     {
       "num": 28,
@@ -1173,7 +1173,7 @@
       "audit": "ACCEPT",
       "audit_note": "笔记 15 讲目录与课程页实读；Sutton & Barto 免费 PDF 可核，内容覆盖经典与现代 RL。",
       "missing": "笔记不含作业答案。",
-      "verified": "2026-12-08"
+      "verified": "2026-12-09"
     },
     {
       "num": 29,
@@ -1181,50 +1181,42 @@
       "category": "modern-ai",
       "title": "Distributed Systems",
       "title_zh": "分布式系统",
-      "university": "MIT",
-      "code": "6.5840",
-      "instructor": "Robert Morris, Frans Kaashoek",
+      "university": "Rutgers University",
+      "code": "CS 417",
+      "instructor": "Paul Krzyzanowski",
       "year": "Spring 2026",
       "language": "英文",
-      "intro": "复制、一致性、容错、分布式事务与共识。MIT 6.5840 用论文阅读与 Go 实验（Raft、KV）构成完整课程；免费教材 DS4 可作系统读本，但需邮箱申请。",
+      "intro": "RPC、时钟、复制、共识、分布式事务、文件系统与安全。CS 417 的讲义按周以 HTML 正文组织，配 slides 与 study guide，可连续阅读，再用 MIT 6.5840 的论文与实验加深。",
       "primary": {
-        "name": "MIT 6.5840 · Course Materials",
-        "url": "https://pdos.csail.mit.edu/6.5840/",
-        "author": "MIT 6.5840 教学团队",
-        "type": "完整大学课程（论文 + 实验）",
+        "name": "CS 417 · Distributed Systems Lecture Notes",
+        "url": "https://people.cs.rutgers.edu/pxk/classes/417/notes/index.html",
+        "author": "Paul Krzyzanowski",
+        "type": "课程笔记（HTML）",
         "language": "英文",
         "access": "免费 · 免注册",
-        "license": "© MIT · 课程站公开"
-      },
-      "zh": {
-        "name": "MIT 6.824 中文翻译（GitBook）",
-        "url": "https://mit-public-courses-cn-translatio.gitbook.io/mit6-824/",
-        "author": "MIT 公开课中文翻译组",
-        "type": "中文讲义翻译",
-        "access": "免费 · 免注册",
-        "note": "已译 11 讲（非全 20 讲）；实验与论文仍以 MIT 6.5840 原课为准"
+        "license": "© Paul Krzyzanowski · 免费在线阅读"
       },
       "official": {
-        "name": "MIT 6.5840 · Distributed Systems",
-        "url": "https://pdos.csail.mit.edu/6.5840/"
+        "name": "Rutgers CS 417 · Distributed Systems",
+        "url": "https://people.cs.rutgers.edu/pxk/classes/417/index.html"
       },
       "supplements": [
+        {
+          "name": "MIT 6.5840 · Papers + Raft Lab",
+          "url": "https://pdos.csail.mit.edu/6.5840/",
+          "note": "英文 · 免费 · 论文阅读与 Go 实验；与 CS 417 主题对照"
+        },
         {
           "name": "Distributed Systems 4th ed. (DS4)",
           "url": "https://www.distributed-systems.net/index.php/books/ds4/ds4-ebook/",
           "note": "英文 · 免费 · 需邮箱申请个人副本（非免注册）"
-        },
-        {
-          "name": "MIT 6.5840 · Raft Lab",
-          "url": "https://pdos.csail.mit.edu/6.5840/labs/lab-raft1.html",
-          "note": "英文 · 免费 · Go 实现 Raft；其余 lab 见 schedule"
         }
       ],
-      "coverage": "分布式系统抽象、RPC、复制、一致性、容错、分布式事务、共识（Raft/Paxos）、分布式文件系统与 MapReduce；论文阅读 + 实验。",
-      "audit": "ACCEPT_WITH_LIMITATIONS",
-      "audit_note": "课程页与日程实读；课程本身免费免注册，但没有免费且免注册的配套教材，DS4 需邮箱申请。",
-      "missing": "缺少一份免费、免注册、可连续阅读的分布式系统教材；以课程论文与实验为主。",
-      "verified": "2026-12-08"
+      "coverage": "分布式抽象、RPC、命名、时钟与逻辑时间、组通信、领导者选举、互斥、共识、复制、分布式文件系统、P2P/DHT、分布式事务、MapReduce/Spark、安全与集群架构；HTML 正文 + slides + study guide。",
+      "audit": "ACCEPT",
+      "audit_note": "课程页、Spring 2026 syllabus 与 notes 索引实读；13 周主题，HTML 正文按周连续，配 slides/study guide。",
+      "missing": "个人课程笔记，非官方出版；许可只写“免费在线阅读”；实验需另找 MIT 6.5840 或其他课程。",
+      "verified": "2026-12-09"
     },
     {
       "num": 30,
@@ -1262,7 +1254,7 @@
       "audit": "ACCEPT_WITH_LIMITATIONS",
       "audit_note": "OCW 课程页实读；并行部分完整，但 6.172 不是 GPU 专课，GPU 内容依赖 NVIDIA 指南补充。",
       "missing": "没有一门免费、免注册且以 GPU 为主的完整大学课程；以 6.172 + CUDA 指南组合。",
-      "verified": "2026-12-08"
+      "verified": "2026-12-09"
     },
     {
       "num": 31,
@@ -1270,50 +1262,42 @@
       "category": "modern-ai",
       "title": "Database Systems",
       "title_zh": "数据库系统",
-      "university": "Carnegie Mellon",
-      "code": "15-445",
-      "instructor": "Andy Pavlo 等",
-      "year": "Fall 2026",
+      "university": "University of Cape Town",
+      "code": "Database Notes",
+      "instructor": "UCT Database Notes（未署名）",
+      "year": "Undated",
       "language": "英文",
-      "intro": "存储、索引、查询执行、并发控制与恢复。CMU 15-445 的课程与 Red Book 的论文选读互补，适合系统方向自学。",
+      "intro": "关系模型、SQL、ER、规范化、索引、事务、恢复与数仓。UCT 的 Database Notes 以 20 章 HTML 正文组织，可从头连续阅读；CMU 15-445 作为现代系统与项目的补充。",
       "primary": {
-        "name": "CMU 15-445/645 · Intro to Database Systems",
-        "url": "https://15445.courses.cs.cmu.edu/fall2026/",
-        "author": "Andy Pavlo 等",
-        "type": "完整大学课程（讲义 + 项目）",
+        "name": "Database Notes（HTML，20 章）",
+        "url": "https://www.cs.uct.ac.za/mit_notes/database.html",
+        "author": "University of Cape Town",
+        "type": "课程笔记（HTML）",
         "language": "英文",
         "access": "免费 · 免注册",
-        "license": "© CMU · 课程站公开"
-      },
-      "zh": {
-        "name": "CMU 15-445 中文学习记录",
-        "url": "https://github.com/ZhaoHaoRu/CMU15445-learning-record",
-        "author": "ZhaoHaoRu",
-        "type": "中文笔记 + 项目提示",
-        "access": "免费 · 免注册",
-        "note": "lec2–8 记难点、lec9–24 详细笔记；附 project tips 与测试用例；个人记录，非官方"
+        "license": "未声明 · 只链接原站，不转载"
       },
       "official": {
-        "name": "CMU 15-445/645 · Fall 2026",
-        "url": "https://15445.courses.cs.cmu.edu/fall2026/"
+        "name": "University of Cape Town · Database Notes",
+        "url": "https://www.cs.uct.ac.za/mit_notes/database.html"
       },
       "supplements": [
+        {
+          "name": "CMU 15-445/645 · Intro to Database Systems",
+          "url": "https://15445.courses.cs.cmu.edu/fall2026/",
+          "note": "英文 · 免费 · 现代数据库系统课程与 BusTub 项目"
+        },
         {
           "name": "Readings in Database Systems (Red Book)",
           "url": "http://www.redbook.io/",
           "note": "英文 · 免费 · 论文选读"
-        },
-        {
-          "name": "Berkeley CS186 · Databases",
-          "url": "https://cs186berkeley.net/",
-          "note": "英文 · 免费 · 另一套课程与项目"
         }
       ],
-      "coverage": "数据库架构、存储、缓冲池、索引、查询执行、连接算法、查询优化、事务、并发控制、恢复、分布式数据库；含 BusTub 项目。",
+      "coverage": "数据库架构、关系模型、SQL、ER、规范化、文件组织与索引、安全、并发控制、备份恢复、分布式数据库、对象/时态数据库、数据仓库、DBA 与调优；20 章 HTML + PDF。",
       "audit": "ACCEPT_WITH_LIMITATIONS",
-      "audit_note": "课程页、日程与 Red Book 实读；课程与项目免费，但没有免费配套教材，Red Book 是论文选读。",
-      "missing": "没有免费、免注册、与课程逐章配套的教材；以课程讲义、项目和论文选读组合。",
-      "verified": "2026-12-08"
+      "audit_note": "20 章目录、第 1/2 章与索引/并发章实读；HTML 正文连续、有习题；内容较传统，未署名且许可未声明。",
+      "missing": "无现代 MVCC、列存、云原生与查询编译细节；这些看 CMU 15-445。笔记未署名、许可未声明，只链接原站。",
+      "verified": "2026-12-09"
     }
   ],
   "collections": [

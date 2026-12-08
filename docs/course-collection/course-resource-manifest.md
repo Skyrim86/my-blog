@@ -1,10 +1,10 @@
 # 国外名校课程资源清单
 
-> 31 门可独立自学的大学课程 · 以系统讲义为核心。核验日期：2026-12-08。
+> 31 门可独立自学的大学课程 · 以系统讲义为核心。核验日期：2026-12-09。
 
-覆盖数学、计算机、统计、机器学习与现代 AI 系统五个方向。每门课都指定一份可连续阅读的主讲义、一个可追溯的官方课程主页，以及最多两项补充材料。所有主讲义免费公开、无需注册；受限资源单独标注。中文优先：11 门课程附中文系统讲义或中文全资料入口，其余以英文原版为主，不因语言牺牲质量。
+覆盖数学、计算机、统计、机器学习与现代 AI 系统五个方向。每门课都指定一份可连续阅读的主讲义、一个可追溯的官方课程主页，以及最多两项补充材料。所有主讲义免费公开、无需注册；受限资源单独标注。中文优先：9 门课程附中文系统讲义或中文全资料入口，其余以英文原版为主，不因语言牺牲质量。
 
-- 课程总数：**31**（正式推荐 25 门，有限推荐 6 门，资源缺口 0 门，中文资源 11 门）
+- 课程总数：**31**（正式推荐 26 门，有限推荐 5 门，资源缺口 0 门，中文资源 9 门）
 - 数据源：`data/course-catalog.yaml`（页面与本清单同源）
 - 审查记录：`docs/course-collection/course-resource-audit.md`
 
@@ -72,7 +72,7 @@ ACCEPT：正式推荐。
 
 - 理由：目录、1.3 导数定义、8.4 Taylor 级数三处实读；定义与例题完整，公式排版正常。
 - 缺口：无
-- Last Verified: 2026-12-08
+- Last Verified: 2026-12-09
 
 ### 02. MIT 18.02SC — Multivariable Calculus
 
@@ -124,7 +124,7 @@ ACCEPT：正式推荐。
 
 - 理由：目录、点积、散度定理三处实读；代数定义与几何解释并列，后段定理有完整说明。
 - 缺口：无
-- Last Verified: 2026-12-08
+- Last Verified: 2026-12-09
 
 ### 03. MIT 18.06SC — Linear Algebra
 
@@ -185,7 +185,7 @@ ACCEPT：正式推荐。
 
 - 理由：目录与特征值章节实读；定义、定理、例题齐全，交互图与正文互相解释。
 - 缺口：无
-- Last Verified: 2026-12-08
+- Last Verified: 2026-12-09
 
 ### 04. MIT 6.042J — Discrete Mathematics
 
@@ -243,7 +243,7 @@ ACCEPT：正式推荐。
 
 - 理由：教材 PDF 实读（920 页，2015-05-18 修订版）：目录覆盖证明、归纳、图论、计数与概率，证明写法严谨；版权页标 CC BY-NC-SA 3.0。OCW 提供题集与考试。
 - 缺口：无
-- Last Verified: 2026-12-08
+- Last Verified: 2026-12-09
 
 ### 05. Harvard STAT 110 — Probability Theory
 
@@ -296,7 +296,7 @@ ACCEPT_WITH_LIMITATIONS：有限制地推荐。
 
 - 理由：StatLect 条件概率章实读，定义与全概率/Bayes 证明完整；Harvard 站对脚本返回 403，未能在本次会话中核到正文。
 - 缺口：Harvard 官方站与教材 PDF 的自动核验未通过；以 StatLect 作为可读主讲义。
-- Last Verified: 2026-12-08
+- Last Verified: 2026-12-09
 
 ### 06. Stanford EE364A — Mathematical Optimization
 
@@ -348,7 +348,7 @@ ACCEPT：正式推荐。
 
 - 理由：教材页、目录与讲义页实读；书与课章节对应，推导与例子完整。
 - 缺口：无
-- Last Verified: 2026-12-08
+- Last Verified: 2026-12-09
 
 ### 07. MIT 18.335J — Numerical Analysis
 
@@ -365,13 +365,13 @@ ACCEPT：正式推荐。
 
 #### 2. Primary Study Notes
 
-- Name: MIT 18.335J · Lecture Notes
-- URL: https://ocw.mit.edu/courses/18-335j-introduction-to-numerical-methods-spring-2019/
-- Author: Steven G. Johnson
-- Type: 大学课程讲义
+- Name: Fundamentals of Numerical Computation（HTML）
+- URL: https://tobydriscoll.net/fnc-julia/home.html
+- Author: Tobin A. Driscoll, Richard J. Braun
+- Type: 开放教材（HTML）
 - Language: 英文
 - Access: 免费 · 免注册
-- License: CC BY-NC-SA 4.0（MIT OCW）
+- License: © SIAM · 作者站免费在线阅读
 
 #### 3. Official Course
 
@@ -382,11 +382,11 @@ ACCEPT：正式推荐。
 
 #### 4. Content Coverage
 
-浮点与误差、线性系统与 LU/QR、最小二乘、特征值、非线性方程、迭代法与稀疏矩阵；OCW 含讲义、作业与考试。
+浮点与误差、线性系统与 LU/QR、最小二乘、特征值、非线性方程、迭代法与稀疏矩阵；FNC 另含 FFT、ODE/PDE 数值解与代码示例。
 
 #### 5. Quality Audit
 
-课程页与资源类型实读；讲义与题集免费，但课程参考书 Trefethen & Bau 需购买，部分章节需以讲义补足。
+FNC 目录、浮点与线性系统章实读；HTML 正文、公式与代码完整。它不是 MIT 18.335 的逐讲讲义，课程作业/考试仍看 OCW。
 
 #### 6. Access Audit
 
@@ -398,9 +398,9 @@ ACCEPT：正式推荐。
 
 ACCEPT_WITH_LIMITATIONS：有限制地推荐。
 
-- 理由：课程页与资源类型实读；讲义与题集免费，但课程参考书 Trefethen & Bau 需购买，部分章节需以讲义补足。
-- 缺口：没有与讲义完全配套的免费教材；参考书需购买。
-- Last Verified: 2026-12-08
+- 理由：FNC 目录、浮点与线性系统章实读；HTML 正文、公式与代码完整。它不是 MIT 18.335 的逐讲讲义，课程作业/考试仍看 OCW。
+- 缺口：FNC 是通用数值计算教材，不覆盖 MIT 18.335 的全部课程细节；参考书 Trefethen & Bau 需购买。
+- Last Verified: 2026-12-09
 
 ---
 
@@ -458,7 +458,7 @@ ACCEPT：正式推荐。
 
 - 理由：教材目录与课程页实读；作者、版次与许可明确，证明与伪代码质量高。
 - 缺口：无
-- Last Verified: 2026-12-08
+- Last Verified: 2026-12-09
 
 ### 09. UC Berkeley CS61C — Computer Organization and Architecture
 
@@ -510,7 +510,7 @@ ACCEPT：正式推荐。
 
 - 理由：笔记首页与课程页实读；章节按课组织，许可明确，配有实验。
 - 缺口：无
-- Last Verified: 2026-12-08
+- Last Verified: 2026-12-09
 
 ### 10. MIT 6.1810 — Operating Systems
 
@@ -569,7 +569,7 @@ ACCEPT：正式推荐。
 
 - 理由：OSTEP 目录与中文目录实读；章节完整、例子充分；中文译本为社区整理，未主张官方授权。
 - 缺口：中文译本无明确许可声明；建议以英文原书为准。
-- Last Verified: 2026-12-08
+- Last Verified: 2026-12-09
 
 ### 11. Stanford CS144 — Computer Networks
 
@@ -630,7 +630,7 @@ ACCEPT：正式推荐。
 
 - 理由：教材目录与第 1 章实读；协议解释完整，CS144 课程页列出 lab 与日程。
 - 缺口：无
-- Last Verified: 2026-12-08
+- Last Verified: 2026-12-09
 
 ### 12. MIT 18.S191 — Scientific Computing and Programming
 
@@ -682,7 +682,7 @@ ACCEPT：正式推荐。
 
 - 理由：课程首页与模块目录实读；讲次、作业与代码齐全，Julia 版本明确。
 - 缺口：无
-- Last Verified: 2026-12-08
+- Last Verified: 2026-12-09
 
 ---
 
@@ -740,7 +740,7 @@ ACCEPT：正式推荐。
 
 - 理由：课程目录与 lesson 6 实读；定义、定理与例题结构完整。
 - 缺口：无
-- Last Verified: 2026-12-08
+- Last Verified: 2026-12-09
 
 ### 14. Penn State STAT 501 — Regression Analysis
 
@@ -792,7 +792,7 @@ ACCEPT：正式推荐。
 
 - 理由：课程目录与 lesson 1 实读；作者信息在 Contributors 中明确，例题与代码齐全。
 - 缺口：无
-- Last Verified: 2026-12-08
+- Last Verified: 2026-12-09
 
 ### 15. Aalto University BDA — Bayesian Statistics
 
@@ -844,7 +844,7 @@ ACCEPT：正式推荐。
 
 - 理由：BDA3 PDF 与课程页实读；章节结构完整，课程页明确许可与练习入口。
 - 缺口：无
-- Last Verified: 2026-12-08
+- Last Verified: 2026-12-09
 
 ### 16. Penn State STAT 510 — Time Series Analysis
 
@@ -894,7 +894,7 @@ ACCEPT：正式推荐。
 
 - 理由：课程目录与 lesson 8 实读；方法与例题完整。
 - 缺口：无
-- Last Verified: 2026-12-08
+- Last Verified: 2026-12-09
 
 ### 17. Penn State STAT 505 — Multivariate Statistical Analysis
 
@@ -944,7 +944,7 @@ ACCEPT：正式推荐。
 
 - 理由：课程目录与 lesson 1 实读；章节结构完整。
 - 缺口：无
-- Last Verified: 2026-12-08
+- Last Verified: 2026-12-09
 
 ### 18. University of Washington STAT 425 — Nonparametric Statistics
 
@@ -996,7 +996,7 @@ ACCEPT_WITH_LIMITATIONS：有限制地推荐。
 
 - 理由：目录（17 个 PDF）、Lec1 与 Lec6 实读；推导完整，但没有统一 HTML 目录、作业与解答。
 - 缺口：只有讲义 PDF，无作业/解答与统一导航；需自行按文件名排序。
-- Last Verified: 2026-12-08
+- Last Verified: 2026-12-09
 
 ### 19. Penn State STAT 503 — Design of Experiments
 
@@ -1046,7 +1046,7 @@ ACCEPT：正式推荐。
 
 - 理由：课程目录与 lesson 8 实读；设计结构与分析步骤完整。
 - 缺口：无
-- Last Verified: 2026-12-08
+- Last Verified: 2026-12-09
 
 ### 20. Harvard What If — Causal Inference
 
@@ -1099,7 +1099,7 @@ ACCEPT：正式推荐。
 
 - 理由：书页与最新 PDF 实读；Morrison 笔记目录实读，明确标注基于原书。
 - 缺口：书页不提供作业/解答；课程作业需另找。
-- Last Verified: 2026-12-08
+- Last Verified: 2026-12-09
 
 ### 21. MIT 6.262 — Stochastic Processes
 
@@ -1151,7 +1151,7 @@ ACCEPT：正式推荐。
 
 - 理由：Random 条件概率章与 MIT 课程页实读；定义与证明完整，章节与 6.262 不完全一一对应。
 - 缺口：Random 与 6.262 的章节映射需读者自行对照。
-- Last Verified: 2026-12-08
+- Last Verified: 2026-12-09
 
 ---
 
@@ -1211,7 +1211,7 @@ ACCEPT：正式推荐。
 
 - 理由：中文目录、回归章与官方 PDF 实读；28 篇结构完整，推导与代码示例正常；译者与来源在关于页明确。
 - 缺口：中文站未声明整套转载授权；建议保留原站链接，不转载全文。
-- Last Verified: 2026-12-08
+- Last Verified: 2026-12-09
 
 ### 23. CMU 10-702 — Statistical Learning Theory
 
@@ -1264,7 +1264,7 @@ ACCEPT：正式推荐。
 
 - 理由：教材 PDF 与 CMU 课程页实读；定理与证明完整，课程页列出讲义与作业。
 - 缺口：CMU 10-702 是统计机器学习课程，不是纯理论专题；理论部分以 UML 为主。
-- Last Verified: 2026-12-08
+- Last Verified: 2026-12-09
 
 ### 24. Stanford CS231n — Deep Learning
 
@@ -1326,7 +1326,7 @@ ACCEPT：正式推荐。
 
 - 理由：CS231n 笔记 17 讲目录实读；内容覆盖现代架构，公式与代码示例齐全；个人笔记，无作业答案。
 - 缺口：笔记为个人整理，未附作业与解答；课程作业见官方页。
-- Last Verified: 2026-12-08
+- Last Verified: 2026-12-09
 
 ### 25. MIT 6.441 — Information Theory
 
@@ -1378,7 +1378,7 @@ ACCEPT：正式推荐。
 
 - 理由：书页与 MIT 课程页实读；目录完整，习题丰富，版权说明明确。
 - 缺口：无
-- Last Verified: 2026-12-08
+- Last Verified: 2026-12-09
 
 ---
 
@@ -1445,7 +1445,7 @@ ACCEPT：正式推荐。
 
 - 理由：笔记 17 讲目录与官方课程页实读；公式、图示与代码块齐全，明确标注非官方。
 - 缺口：笔记不含作业答案；作业见官方页。
-- Last Verified: 2026-12-08
+- Last Verified: 2026-12-09
 
 ### 27. Stanford CS336 — Modern Large Language Models
 
@@ -1506,7 +1506,7 @@ ACCEPT：正式推荐。
 
 - 理由：全文 15 讲实读，公式、代码与失败模式说明完整；官方课程页核对讲师、作业与 2026 版次。
 - 缺口：笔记不含作业答案；作业见官方 GitHub。
-- Last Verified: 2026-12-08
+- Last Verified: 2026-12-09
 
 ### 28. Stanford CS234 — Reinforcement Learning
 
@@ -1568,55 +1568,46 @@ ACCEPT：正式推荐。
 
 - 理由：笔记 15 讲目录与课程页实读；Sutton & Barto 免费 PDF 可核，内容覆盖经典与现代 RL。
 - 缺口：笔记不含作业答案。
-- Last Verified: 2026-12-08
+- Last Verified: 2026-12-09
 
-### 29. MIT 6.5840 — Distributed Systems
+### 29. Rutgers University CS 417 — Distributed Systems
 
 *分布式系统*
 
 #### 1. Course Information
 
-- University: MIT
-- Course Code: 6.5840
+- University: Rutgers University
+- Course Code: CS 417
 - Course Name: Distributed Systems
-- Instructor: Robert Morris, Frans Kaashoek
+- Instructor: Paul Krzyzanowski
 - Course Year: Spring 2026
 - Language: 英文
 
 #### 2. Primary Study Notes
 
-- Name: MIT 6.5840 · Course Materials
-- URL: https://pdos.csail.mit.edu/6.5840/
-- Author: MIT 6.5840 教学团队
-- Type: 完整大学课程（论文 + 实验）
+- Name: CS 417 · Distributed Systems Lecture Notes
+- URL: https://people.cs.rutgers.edu/pxk/classes/417/notes/index.html
+- Author: Paul Krzyzanowski
+- Type: 课程笔记（HTML）
 - Language: 英文
 - Access: 免费 · 免注册
-- License: © MIT · 课程站公开
-
-#### 2b. Chinese Resource
-
-- Name: MIT 6.824 中文翻译（GitBook）
-- URL: https://mit-public-courses-cn-translatio.gitbook.io/mit6-824/
-- Author: MIT 公开课中文翻译组
-- Type: 中文讲义翻译
-- Access: 免费 · 免注册
-- Note: 已译 11 讲（非全 20 讲）；实验与论文仍以 MIT 6.5840 原课为准
+- License: © Paul Krzyzanowski · 免费在线阅读
 
 #### 3. Official Course
 
-- Name: MIT 6.5840 · Distributed Systems
-- URL: https://pdos.csail.mit.edu/6.5840/
+- Name: Rutgers CS 417 · Distributed Systems
+- URL: https://people.cs.rutgers.edu/pxk/classes/417/index.html
 - Supplements:
+  - MIT 6.5840 · Papers + Raft Lab — https://pdos.csail.mit.edu/6.5840/（英文 · 免费 · 论文阅读与 Go 实验；与 CS 417 主题对照）
   - Distributed Systems 4th ed. (DS4) — https://www.distributed-systems.net/index.php/books/ds4/ds4-ebook/（英文 · 免费 · 需邮箱申请个人副本（非免注册））
-  - MIT 6.5840 · Raft Lab — https://pdos.csail.mit.edu/6.5840/labs/lab-raft1.html（英文 · 免费 · Go 实现 Raft；其余 lab 见 schedule）
 
 #### 4. Content Coverage
 
-分布式系统抽象、RPC、复制、一致性、容错、分布式事务、共识（Raft/Paxos）、分布式文件系统与 MapReduce；论文阅读 + 实验。
+分布式抽象、RPC、命名、时钟与逻辑时间、组通信、领导者选举、互斥、共识、复制、分布式文件系统、P2P/DHT、分布式事务、MapReduce/Spark、安全与集群架构；HTML 正文 + slides + study guide。
 
 #### 5. Quality Audit
 
-课程页与日程实读；课程本身免费免注册，但没有免费且免注册的配套教材，DS4 需邮箱申请。
+课程页、Spring 2026 syllabus 与 notes 索引实读；13 周主题，HTML 正文按周连续，配 slides/study guide。
 
 #### 6. Access Audit
 
@@ -1626,11 +1617,11 @@ ACCEPT：正式推荐。
 
 #### 7. Final Decision
 
-ACCEPT_WITH_LIMITATIONS：有限制地推荐。
+ACCEPT：正式推荐。
 
-- 理由：课程页与日程实读；课程本身免费免注册，但没有免费且免注册的配套教材，DS4 需邮箱申请。
-- 缺口：缺少一份免费、免注册、可连续阅读的分布式系统教材；以课程论文与实验为主。
-- Last Verified: 2026-12-08
+- 理由：课程页、Spring 2026 syllabus 与 notes 索引实读；13 周主题，HTML 正文按周连续，配 slides/study guide。
+- 缺口：个人课程笔记，非官方出版；许可只写“免费在线阅读”；实验需另找 MIT 6.5840 或其他课程。
+- Last Verified: 2026-12-09
 
 ### 30. MIT 6.172 — Parallel Computing and GPU Programming
 
@@ -1682,55 +1673,46 @@ ACCEPT_WITH_LIMITATIONS：有限制地推荐。
 
 - 理由：OCW 课程页实读；并行部分完整，但 6.172 不是 GPU 专课，GPU 内容依赖 NVIDIA 指南补充。
 - 缺口：没有一门免费、免注册且以 GPU 为主的完整大学课程；以 6.172 + CUDA 指南组合。
-- Last Verified: 2026-12-08
+- Last Verified: 2026-12-09
 
-### 31. Carnegie Mellon 15-445 — Database Systems
+### 31. University of Cape Town Database Notes — Database Systems
 
 *数据库系统*
 
 #### 1. Course Information
 
-- University: Carnegie Mellon
-- Course Code: 15-445
+- University: University of Cape Town
+- Course Code: Database Notes
 - Course Name: Database Systems
-- Instructor: Andy Pavlo 等
-- Course Year: Fall 2026
+- Instructor: UCT Database Notes（未署名）
+- Course Year: Undated
 - Language: 英文
 
 #### 2. Primary Study Notes
 
-- Name: CMU 15-445/645 · Intro to Database Systems
-- URL: https://15445.courses.cs.cmu.edu/fall2026/
-- Author: Andy Pavlo 等
-- Type: 完整大学课程（讲义 + 项目）
+- Name: Database Notes（HTML，20 章）
+- URL: https://www.cs.uct.ac.za/mit_notes/database.html
+- Author: University of Cape Town
+- Type: 课程笔记（HTML）
 - Language: 英文
 - Access: 免费 · 免注册
-- License: © CMU · 课程站公开
-
-#### 2b. Chinese Resource
-
-- Name: CMU 15-445 中文学习记录
-- URL: https://github.com/ZhaoHaoRu/CMU15445-learning-record
-- Author: ZhaoHaoRu
-- Type: 中文笔记 + 项目提示
-- Access: 免费 · 免注册
-- Note: lec2–8 记难点、lec9–24 详细笔记；附 project tips 与测试用例；个人记录，非官方
+- License: 未声明 · 只链接原站，不转载
 
 #### 3. Official Course
 
-- Name: CMU 15-445/645 · Fall 2026
-- URL: https://15445.courses.cs.cmu.edu/fall2026/
+- Name: University of Cape Town · Database Notes
+- URL: https://www.cs.uct.ac.za/mit_notes/database.html
 - Supplements:
+  - CMU 15-445/645 · Intro to Database Systems — https://15445.courses.cs.cmu.edu/fall2026/（英文 · 免费 · 现代数据库系统课程与 BusTub 项目）
   - Readings in Database Systems (Red Book) — http://www.redbook.io/（英文 · 免费 · 论文选读）
-  - Berkeley CS186 · Databases — https://cs186berkeley.net/（英文 · 免费 · 另一套课程与项目）
 
 #### 4. Content Coverage
 
-数据库架构、存储、缓冲池、索引、查询执行、连接算法、查询优化、事务、并发控制、恢复、分布式数据库；含 BusTub 项目。
+数据库架构、关系模型、SQL、ER、规范化、文件组织与索引、安全、并发控制、备份恢复、分布式数据库、对象/时态数据库、数据仓库、DBA 与调优；20 章 HTML + PDF。
 
 #### 5. Quality Audit
 
-课程页、日程与 Red Book 实读；课程与项目免费，但没有免费配套教材，Red Book 是论文选读。
+20 章目录、第 1/2 章与索引/并发章实读；HTML 正文连续、有习题；内容较传统，未署名且许可未声明。
 
 #### 6. Access Audit
 
@@ -1742,9 +1724,9 @@ ACCEPT_WITH_LIMITATIONS：有限制地推荐。
 
 ACCEPT_WITH_LIMITATIONS：有限制地推荐。
 
-- 理由：课程页、日程与 Red Book 实读；课程与项目免费，但没有免费配套教材，Red Book 是论文选读。
-- 缺口：没有免费、免注册、与课程逐章配套的教材；以课程讲义、项目和论文选读组合。
-- Last Verified: 2026-12-08
+- 理由：20 章目录、第 1/2 章与索引/并发章实读；HTML 正文连续、有习题；内容较传统，未署名且许可未声明。
+- 缺口：无现代 MVCC、列存、云原生与查询编译细节；这些看 CMU 15-445。笔记未署名、许可未声明，只链接原站。
+- Last Verified: 2026-12-09
 
 ---
 
