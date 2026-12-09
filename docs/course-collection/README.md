@@ -26,7 +26,7 @@
 | `assets/js/catalog.js` | 总览页的分类切换、键盘方向键、URL hash 记忆 |
 | `assets/css/courses/catalog.css` | 总览页样式（只在 `layout: catalog` 时加载） |
 | `layouts/courses/course-resource.html` | **单课主页模板**：页头事实表 + 五个资料分块 + 上一门/下一门 |
-| `layouts/courses/course-topic.html` | **类目页模板**（有 `options` 的课）：页头只放方向/选项/首选/核验；学校、编号、教师、学期、语言、状态下移到选项卡 |
+| `layouts/courses/course-topic.html` | **类目页模板**（有 `options` 的课）：页头只放类目名、简介、先修/产出；选项默认收起，点开才看学校、编号、教师、学期、语言、状态与材料 |
 | `assets/css/courses/course-topic.css` | 类目页专用样式，只叠加在 `course-page.css` 之上 |
 | `assets/css/courses/course-page.css` | 课程主页样式（只在 `layout: course-resource` 时加载） |
 | `content/courses/regression-analysis/_index.md` | 例外：第 14 门课的主页由这个 section 页承担（URL 与 toolbox 目录绑定，无法生成） |
@@ -62,7 +62,7 @@ node scripts/check-css-split.mjs
 ## 改一个类目（有 `options` 的课，2026-12-09）
 
 数据结构与算法是第一个按“类目 -> 选项 -> 材料”组织的课。类目层只写
-`intro` / `prerequisites` / `outcome` / `preferred` / `verified`；每个选项写
+`intro` / `prerequisites` / `outcome` / `verified`；每个选项写
 `provider` / `code` / `title` / `instructor` / `year` / `language` / `status` /
 `format` / `workload` / `best_for` / `materials` / `coverage` / `audit_note`；
 `shared` 写不绑定选项的通用补充。
@@ -71,8 +71,10 @@ node scripts/check-css-split.mjs
   页头又会变成“数据结构 = MIT 6.006”。
 - 生成器按 `options` 是否存在选 layout：有 `options` → `course-topic`，否则
   `course-resource`；两类课共用 `data/course-catalog.yaml`，互不影响。
-- 新增选项只加一条 `options`，页头的“选项数 / 首选”自动跟随；`preferred` 必须指向
-  存在的 option id，否则页头“首选”为空。
+- 新增选项只加一条 `options`，页面上就多一个默认收起的可展开项；不需要 `preferred`
+  之类的排序字段，读者自己点开看。
+- 页头不放“方向 / 选项数 / 首选 / 核验”这类统计；类目属于哪个分类由课程库的标签页
+  负责，页头只回答“这个类目学什么、先修是什么、学完能做什么”。
 - `materials` 里固定 `primary` / `official` / `supplements` 三组；`shared` 放类目底部，
   不重复塞进每个选项。
 

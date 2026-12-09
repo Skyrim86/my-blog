@@ -952,34 +952,18 @@ other = "课程翻页"
 # 课程类目页（layout: course-topic，2026-12-09 追加）
 [courseTopicKicker]
 other = "课程类目"
-[courseTopicDirection]
-other = "方向"
-[courseTopicOptions]
-other = "选项"
-[courseTopicPreferred]
-other = "首选"
-[courseTopicVerified]
-other = "核验"
 [courseTopicPrereq]
 other = "先修"
 [courseTopicOutcome]
 other = "学完能做什么"
-[courseTopicGuide]
-other = "怎么选"
-[courseTopicGuideNote]
-other = "当前只核了 {{ .count }} 个选项；新增选项会按同一张卡并列，不覆盖已有材料。"
 [courseTopicOptionsTitle]
 other = "课程选项"
-[courseTopicOptionCount]
-other = "{{ .count }} 个"
 [courseTopicBestFor]
 other = "适合"
 [courseTopicShared]
 other = "通用补充"
 [courseTopicSharedLead]
 other = "不绑定某个选项，任何一条路线都能用。"
-[courseTopicPreferredBadge]
-other = "首选"
 
 # 课程库首页（标签与列表之间）的一行说明。
 [catalogHint]
