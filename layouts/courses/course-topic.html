@@ -1,0 +1,130 @@
+{{- /* 课程类目页（layout: course-topic）：类目 -> 选项 -> 材料。
+       数据来自 data/course-catalog.yaml；页面只带 courseId，资源回查 YAML。
+       与 course-resource.html 的区别：这一页的“学校/编号/教师/学期/语言/状态”属于选项，
+       类目页头只放方向、选项数、首选与核验。样式见 assets/css/courses/course-topic.css。 */ -}}
+{{- define "main" }}
+{{- $data := index hugo.Data "course-catalog" }}
+{{- $all := $data.courses }}
+{{- $id := .Params.courseId }}
+{{- $matches := where $all "id" $id }}
+{{- if not $matches }}{{ errorf "课程页 %q 的 courseId=%q 在 data/course-catalog.yaml 里找不到" .RelPermalink $id }}{{ end }}
+{{- $c := index $matches 0 }}
+{{- $idx := 0 }}
+{{- range $i, $x := $all }}{{ if eq $x.id $id }}{{ $idx = $i }}{{ end }}{{ end }}
+{{- $prev := false }}{{ if ge $idx 1 }}{{ $prev = index $all (sub $idx 1) }}{{ end }}
+{{- $next := false }}{{ if lt $idx (sub (len $all) 1) }}{{ $next = index $all (add $idx 1) }}{{ end }}
+{{- $cat := index (where $data.categories "id" $c.category) 0 }}
+{{- $count := len $c.options }}
+{{- $pref := false }}
+{{- range $c.options }}{{ if eq .id $c.preferred }}{{ $pref = . }}{{ end }}{{ end }}
+<article class="cr-page ct-page">
+  <header class="cr-hero">
+    {{ partial "breadcrumbs.html" . }}
+    <p class="cr-kicker"><span class="cr-num" aria-hidden="true">{{ printf "%02d" $c.num }}</span>{{ $cat.zh }} · {{ i18n "courseTopicKicker" }}</p>
+    <h1 class="cr-title">{{ $c.title_zh }}</h1>
+    <p class="cr-title-en">{{ $c.title }}</p>
+    <p class="cr-intro">{{ $c.intro }}</p>
+    <dl class="cr-facts ct-facts">
+      <div><dt>{{ i18n "courseTopicDirection" }}</dt><dd>{{ $cat.zh }}</dd></div>
+      <div><dt>{{ i18n "courseTopicOptions" }}</dt><dd>{{ i18n "courseTopicOptionCount" (dict "count" $count) }}</dd></div>
+      <div><dt>{{ i18n "courseTopicPreferred" }}</dt><dd>{{ with $pref }}{{ .provider }} {{ .code }}{{ end }}</dd></div>
+      <div><dt>{{ i18n "courseTopicVerified" }}</dt><dd>{{ $c.verified }}</dd></div>
+    </dl>
+    <div class="ct-prereq">
+      <div><span>{{ i18n "courseTopicPrereq" }}</span><p>{{ $c.prerequisites }}</p></div>
+      <div><span>{{ i18n "courseTopicOutcome" }}</span><p>{{ $c.outcome }}</p></div>
+    </div>
+  </header>
+
+  <section class="cr-block" aria-labelledby="ct-guide">
+    <h2 class="cr-block-title" id="ct-guide">{{ i18n "courseTopicGuide" }}</h2>
+    <div class="ct-guide">
+      {{- range $c.options }}
+      <a class="ct-guide-item" href="#opt-{{ .id }}">
+        <strong>{{ .provider }} {{ .code }}</strong>
+        <span>{{ .format }} · {{ .language }}</span>
+        <small>{{ .best_for }}</small>
+      </a>
+      {{- end }}
+    </div>
+    <p class="ct-note">{{ i18n "courseTopicGuideNote" (dict "count" $count) }}</p>
+  </section>
+
+  <section class="cr-block" aria-labelledby="ct-options">
+    <h2 class="cr-block-title" id="ct-options">{{ i18n "courseTopicOptionsTitle" }} <span class="ct-count">{{ $count }}</span></h2>
+    {{- range $c.options }}
+    <article class="ct-option{{ if eq .id $c.preferred }} is-preferred{{ end }}" id="opt-{{ .id }}">
+      <header class="ct-opt-head">
+        {{- if eq .id $c.preferred }}<span class="ct-badge">{{ i18n "courseTopicPreferredBadge" }}</span>{{ end }}
+        <p class="ct-opt-kicker">{{ .provider }} · {{ .code }}</p>
+        <h3 class="ct-opt-title">{{ .title }}</h3>
+        <p class="ct-opt-sub">{{ .format }} · {{ .workload }}</p>
+        <dl class="ct-opt-facts">
+          <div><dt>{{ i18n "courseFactSchool" }}</dt><dd>{{ .provider }}</dd></div>
+          <div><dt>{{ i18n "courseFactCode" }}</dt><dd>{{ .code }}</dd></div>
+          <div><dt>{{ i18n "courseFactInstructor" }}</dt><dd>{{ .instructor }}</dd></div>
+          <div><dt>{{ i18n "courseFactTerm" }}</dt><dd>{{ .year }}</dd></div>
+          <div><dt>{{ i18n "courseFactLanguage" }}</dt><dd>{{ .language }}</dd></div>
+          <div><dt>{{ i18n "courseFactStatus" }}</dt><dd>{{ .status }}</dd></div>
+        </dl>
+        <p class="ct-opt-for">{{ i18n "courseTopicBestFor" }}：{{ .best_for }}</p>
+      </header>
+
+      <div class="ct-mats">
+        <a class="ct-mat is-primary" href="{{ .materials.primary.url }}" target="_blank" rel="noopener noreferrer">
+          <span class="ct-mat-label">{{ i18n "catalogPrimary" }}</span>
+          <span class="ct-mat-body"><strong>{{ .materials.primary.name }}</strong><small>{{ .materials.primary.note }}</small></span>
+          <span class="ct-mat-go" aria-hidden="true">↗</span>
+        </a>
+        <a class="ct-mat" href="{{ .materials.official.url }}" target="_blank" rel="noopener noreferrer">
+          <span class="ct-mat-label">{{ i18n "catalogOfficial" }}</span>
+          <span class="ct-mat-body"><strong>{{ .materials.official.name }}</strong><small>{{ i18n "courseOfficialNote" }}</small></span>
+          <span class="ct-mat-go" aria-hidden="true">↗</span>
+        </a>
+        <div class="ct-mat is-supp">
+          <span class="ct-mat-label">{{ i18n "catalogSupplement" }}</span>
+          <div class="ct-supps">
+            {{- range .materials.supplements }}
+            <a href="{{ .url }}" target="_blank" rel="noopener noreferrer"><strong>{{ .name }}</strong><small>{{ .note }}</small></a>
+            {{- end }}
+          </div>
+        </div>
+      </div>
+
+      <dl class="ct-meta">
+        <div><dt>{{ i18n "catalogCoverage" }}</dt><dd>{{ .coverage }}</dd></div>
+        <div><dt>{{ i18n "catalogAudit" }}</dt><dd>{{ .audit_note }}</dd></div>
+      </dl>
+    </article>
+    {{- end }}
+  </section>
+
+  {{- with $c.shared }}
+  <section class="cr-block" aria-labelledby="ct-shared">
+    <h2 class="cr-block-title" id="ct-shared">{{ i18n "courseTopicShared" }}</h2>
+    <p class="ct-note">{{ i18n "courseTopicSharedLead" }}</p>
+    <div class="ct-shared">
+      {{- range . }}
+      <a href="{{ .url }}" target="_blank" rel="noopener noreferrer"><strong>{{ .name }}</strong><span>{{ .note }}</span></a>
+      {{- end }}
+    </div>
+  </section>
+  {{- end }}
+
+  <nav class="cr-pager" aria-label="{{ i18n "coursePagerLabel" }}">
+    {{- with $prev }}
+    <a class="cr-pager-link is-prev" href="{{ printf "%s%s/" ("courses/" | relLangURL) .id }}">
+      <span class="cr-pager-dir">{{ i18n "coursePagerPrev" }}</span>
+      <span class="cr-pager-name">{{ .title_zh }}</span>
+    </a>
+    {{- end }}
+    <a class="cr-pager-back" href="{{ "courses/" | relLangURL }}">{{ i18n "courseBackCatalog" }}</a>
+    {{- with $next }}
+    <a class="cr-pager-link is-next" href="{{ printf "%s%s/" ("courses/" | relLangURL) .id }}">
+      <span class="cr-pager-dir">{{ i18n "coursePagerNext" }}</span>
+      <span class="cr-pager-name">{{ .title_zh }}</span>
+    </a>
+    {{- end }}
+  </nav>
+</article>
+{{- end }}

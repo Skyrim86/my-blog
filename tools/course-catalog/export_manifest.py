@@ -20,6 +20,62 @@ DATA = ROOT / "docs" / "course-collection" / "course-resource-manifest.json"
 OUT = ROOT / "docs" / "course-collection" / "course-resource-manifest.md"
 
 
+def render_options(c: dict) -> list[str]:
+    """课程类目页（options）的清单：类目事实 + 每个选项的材料 + 通用补充。"""
+    lines: list[str] = []
+    lines.append("#### 1. Course Information")
+    lines.append("")
+    lines.append(f"- Category: {c['category']}")
+    if c.get("prerequisites"):
+        lines.append(f"- Prerequisites: {c['prerequisites']}")
+    if c.get("outcome"):
+        lines.append(f"- Outcome: {c['outcome']}")
+    lines.append("")
+    lines.append("#### 2. Options")
+    for opt in c["options"]:
+        lines.append("")
+        lines.append(f"##### {opt['provider']} {opt['code']} — {opt['title']}")
+        lines.append("")
+        lines.append(f"- Instructor: {opt['instructor']}")
+        lines.append(f"- Course Year: {opt['year']}")
+        lines.append(f"- Language: {opt['language']}")
+        lines.append(f"- Status: {opt['status']}")
+        lines.append(f"- Format: {opt['format']}")
+        lines.append(f"- Workload: {opt['workload']}")
+        lines.append(f"- Best for: {opt['best_for']}")
+        lines.append("")
+        p = opt["materials"]["primary"]
+        lines.append(f"- Primary: {p['name']} — {p['url']}（{p['note']}）")
+        o = opt["materials"]["official"]
+        lines.append(f"- Official: {o['name']} — {o['url']}")
+        for s in opt["materials"].get("supplements", []):
+            lines.append(f"  - Supplement: {s['name']} — {s['url']}（{s['note']}）")
+        lines.append("")
+        lines.append(f"- Coverage: {opt['coverage']}")
+        lines.append(f"- Audit: {opt['audit_note']}")
+        lines.append(f"- Last Verified: {opt['verified']}")
+    lines.append("")
+    lines.append("#### 3. Shared Materials")
+    lines.append("")
+    for s in c.get("shared", []):
+        lines.append(f"- {s['name']} — {s['url']}（{s['note']}）")
+    lines.append("")
+    lines.append("#### 4. Final Decision")
+    lines.append("")
+    decision = {
+        "ACCEPT": "ACCEPT：正式推荐。",
+        "ACCEPT_WITH_LIMITATIONS": "ACCEPT_WITH_LIMITATIONS：有限制地推荐。",
+        "RESOURCE_GAP": "RESOURCE_GAP：没有找到合格资源。",
+    }.get(c["audit"], c["audit"])
+    lines.append(decision)
+    lines.append("")
+    lines.append(f"- 理由：{c['audit_note']}")
+    lines.append(f"- 缺口：{c['missing']}")
+    lines.append(f"- Last Verified: {c['verified']}")
+    lines.append("")
+    return lines
+
+
 def render(data: dict) -> str:
     meta = data["meta"]
     lines: list[str] = []
@@ -53,10 +109,18 @@ def render(data: dict) -> str:
         lines.append(cat["blurb"])
         lines.append("")
         for c in items:
-            lines.append(f"### {c['num']:02d}. {c['university']} {c['code']} — {c['title']}")
+            if c.get("options"):
+                lines.append(f"### {c['num']:02d}. {c['title_zh']} — {c['title']}")
+            else:
+                lines.append(f"### {c['num']:02d}. {c['university']} {c['code']} — {c['title']}")
             lines.append("")
             lines.append(f"*{c['title_zh']}*")
             lines.append("")
+            if c.get("options"):
+                lines.extend(render_options(c))
+                lines.append("---")
+                lines.append("")
+                continue
             lines.append("#### 1. Course Information")
             lines.append("")
             lines.append(f"- University: {c['university']}")

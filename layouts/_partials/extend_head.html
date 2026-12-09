@@ -41,9 +41,14 @@
 {{- end }}
 {{- /* 单门课的课程主页（/courses/<id>/，layout: course-resource）：资源分块的版面与课程库
        首页完全不同，单独一张表，不并进 catalog.css（否则两个页面互相背着对方的规则）。 */ -}}
-{{- if eq .Layout "course-resource" }}
+{{- if in (slice "course-resource" "course-topic") .Layout }}
 {{- $coursePageCSS := resources.Get "css/courses/course-page.css" | minify | fingerprint }}
 <link rel="stylesheet" href="{{ $coursePageCSS.RelPermalink }}" integrity="{{ $coursePageCSS.Data.Integrity }}" crossorigin="anonymous">
+{{- end }}
+{{- /* 课程类目页多出来的“类目 -> 选项”版面：只叠加在 course-page.css 之上。 */ -}}
+{{- if eq .Layout "course-topic" }}
+{{- $courseTopicCSS := resources.Get "css/courses/course-topic.css" | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $courseTopicCSS.RelPermalink }}" integrity="{{ $courseTopicCSS.Data.Integrity }}" crossorigin="anonymous">
 {{- end }}
 {{- /* 候选资源列表：课程主页底部与 /courses/review/ 共用一张表（列表件本身只在两处出现）。 */ -}}
 {{- if in (slice "course-resource" "review") .Layout }}

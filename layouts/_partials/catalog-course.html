@@ -1,7 +1,15 @@
 {{- /* 课程库首页的卡片：只给课程名 + 简介，整张卡是 /courses/<id>/ 的入口。
-       资源不在这里展开 —— 每门课有自己的课程主页（layouts/courses/course-resource.html），
-       主讲义 / 中文资料 / 官方课程 / 补充材料 在那一页分块陈列。
+       资源不在这里展开 —— 单课页走 course-resource.html，类目页（有 options）走
+       course-topic.html，材料都在那一页分块陈列。
        数据源仍是 data/course-catalog.yaml，页面链接由 id 拼出。 */ -}}
+{{- $hasChinese := false }}
+{{- if .options }}
+  {{- range .options }}
+    {{- if or .zh (in .language "中文") }}{{ $hasChinese = true }}{{ end }}
+  {{- end }}
+{{- else }}
+  {{- if or .zh .reader (in .primary.language "中文") }}{{ $hasChinese = true }}{{ end }}
+{{- end }}
 {{- $href := printf "%s%s/" ("courses/" | relLangURL) .id }}
 {{- $cardId := printf "course-%02d" .num }}
 <a class="course-card" id="{{ $cardId }}" href="{{ $href }}" aria-labelledby="{{ $cardId }}-title">
@@ -10,7 +18,7 @@
     <h3 class="course-title" id="{{ $cardId }}-title">
       <span class="course-title-en">{{ .title }}</span>
       <span class="course-title-zh">{{ .title_zh }}</span>
-      {{- if or .zh .reader (in .primary.language "中文") }}
+      {{- if $hasChinese }}
       <span class="course-lang-badge">{{ i18n "catalogChineseBadge" }}</span>
       {{- end }}
     </h3>

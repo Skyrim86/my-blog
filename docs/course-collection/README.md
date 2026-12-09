@@ -25,7 +25,9 @@
 | `layouts/_partials/catalog-course.html` | 总览页的单张卡：序号 + 课程名 + 简介，整张卡是 `/courses/<id>/` 的链接 |
 | `assets/js/catalog.js` | 总览页的分类切换、键盘方向键、URL hash 记忆 |
 | `assets/css/courses/catalog.css` | 总览页样式（只在 `layout: catalog` 时加载） |
-| `layouts/courses/course-resource.html` | **课程主页模板**：页头事实表 + 五个资料分块 + 上一门/下一门 |
+| `layouts/courses/course-resource.html` | **单课主页模板**：页头事实表 + 五个资料分块 + 上一门/下一门 |
+| `layouts/courses/course-topic.html` | **类目页模板**（有 `options` 的课）：页头只放方向/选项/首选/核验；学校、编号、教师、学期、语言、状态下移到选项卡 |
+| `assets/css/courses/course-topic.css` | 类目页专用样式，只叠加在 `course-page.css` 之上 |
 | `assets/css/courses/course-page.css` | 课程主页样式（只在 `layout: course-resource` 时加载） |
 | `content/courses/regression-analysis/_index.md` | 例外：第 14 门课的主页由这个 section 页承担（URL 与 toolbox 目录绑定，无法生成） |
 | `data/course-candidates.yaml` | **候选池**：新查到、尚未并入课程库的资料（kind / 作者 / 访问 / 理由 / 核验记录） |
@@ -57,9 +59,27 @@ node scripts/check-css-split.mjs
 
 4. 若改了链接，更新该课的 `verified` 日期，并在审计报告里补一行证据。
 
+## 改一个类目（有 `options` 的课，2026-12-09）
+
+数据结构与算法是第一个按“类目 -> 选项 -> 材料”组织的课。类目层只写
+`intro` / `prerequisites` / `outcome` / `preferred` / `verified`；每个选项写
+`provider` / `code` / `title` / `instructor` / `year` / `language` / `status` /
+`format` / `workload` / `best_for` / `materials` / `coverage` / `audit_note`；
+`shared` 写不绑定选项的通用补充。
+
+- **不要把学校、编号、教师、学期、语言、状态写回类目层**：它们属于选项。写回类目层，
+  页头又会变成“数据结构 = MIT 6.006”。
+- 生成器按 `options` 是否存在选 layout：有 `options` → `course-topic`，否则
+  `course-resource`；两类课共用 `data/course-catalog.yaml`，互不影响。
+- 新增选项只加一条 `options`，页头的“选项数 / 首选”自动跟随；`preferred` 必须指向
+  存在的 option id，否则页头“首选”为空。
+- `materials` 里固定 `primary` / `official` / `supplements` 三组；`shared` 放类目底部，
+  不重复塞进每个选项。
+
 ## 页面约束
 
 - 主讲义必须免费、免注册；有邮箱/登录/付费的只能放 `supplements` 或 `zh` 的访问说明里，并写明条件。
+- 有 `options` 的课，选项的学校/编号/教师/学期/语言/状态只写在 option 里，不写回类目层。
 - `zh` 只放中文系统讲义/全资料入口；若下载需要公众号/登录，必须在 `access` / `note` 里写明，不能当成免注册主资源。
 - `reader` 是 MCS 中文翻译，按源教材 CC BY-NC-SA 3.0 署名与同许可发布；每章必须写清对应章节与原文链接。
 - 第三方笔记写作者与原站链接，不转载全文。

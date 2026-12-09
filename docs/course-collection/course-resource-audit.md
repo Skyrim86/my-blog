@@ -45,7 +45,7 @@
 | 05 | 概率论 | Harvard Stat 110 **403**；StatLect 200；MIT 6.041SC 200 | StatLect 主讲义；6.041SC 补充；Stat110 仅列为官方课程并标注 403 |
 | 06 | 数学优化 | Stanford EE364A 200；Boyd CVX 200；EE364A slides 200 | Boyd 教材主讲义；slides 补充 |
 | 07 | 数值分析 | FNC HTML 200；MIT 18.335J 200；Trefethen NA **403** | FNC HTML 主讲义；18.335 提供课程边界；Trefethen 参考书需购买 |
-| 08 | 数据结构与算法 | MIT 6.006 200；ODS C++ 200；邓俊辉课程站 200；Erickson 200 | ODS C++ 主讲义；邓俊辉中文对照；6.006 讲义/视频/题集；Erickson 算法补充 |
+| 08 | 数据结构与算法 | MIT 6.006 200；ODS C++ 200；Erickson 200；VisuAlgo 200 | MIT 6.006 首选选项；ODS/Erickson/VisuAlgo 通用补充 |
 | 09 | 计算机组成 | Berkeley CS61C 200；CS61C Notes 200；MIT 6.004 200 | CS61C Notes 主讲义；6.004 补充 |
 | 10 | 操作系统 | MIT 6.1810 200；OSTEP 200；OSTEP 中文 200 | OSTEP 主讲义；中文译本补充（许可未声明） |
 | 11 | 计算机网络 | Stanford CS144 200；Dordal 200；Kurose slides 200 | Dordal 主讲义；Kurose slides 补充 |
@@ -83,7 +83,7 @@
 | 05 | StatLect 条件概率章 | 定义、全概率/Bayes 证明、例题完整；官网 403 未读 |
 | 06 | Boyd CVX 书页与 PDF；EE364A 讲义页 | 教材章节与课程对应；PDF 可下载 |
 | 07 | FNC 首页、浮点章 HTML（79 KB）、目录/代码 | 正文、MathJax、Julia/MATLAB/Python 示例完整；非 18.335 逐讲讲义 |
-| 08 | ODS C++ 第 3/6/11 章（含章末习题）；邓俊辉课程站与云盘目录；Erickson 前言/目录 | ODS 覆盖链表、树、排序与摊还分析；Erickson 明说不覆盖基础结构；6.006 文字材料是讲义，CLRS 非必需 |
+| 08 | MIT 6.006 课程页/讲义/题集/Quiz/练习；ODS C++ 第 3/6/11 章（含章末习题）；Erickson 前言 | 6.006 文字材料是讲义，CLRS 非必需；ODS 覆盖结构与摊还，Erickson 明说不覆盖基础结构 |
 | 09 | CS61C Notes 首页、1.1 Number Representation | 章节按课组织，含图、代码与练习；CC BY-NC-ND 4.0 |
 | 10 | OSTEP 目录、cpu-intro PDF；中文目录 | 虚拟化/并发/持久化结构完整；中文译本可用 |
 | 11 | Dordal 第 1 章（16k 词） | 协议栈解释细，含练习；免费 HTML |
@@ -287,24 +287,25 @@
 
 结论：01 现在有**中文主题笔记**（繁体、单页、参考 MIT 18.01），但仍**没有完整、逐讲对应的简体中文译本**。这轮的选择是：中文可读性先补到“有系统笔记”，同时明确它不是 MIT 18.01SC 的逐字翻译；不把视频课或残缺仓库冒充完整教材。
 
-## 九·补四、08 数据结构与算法逐课复核（2026-12-09）
+## 九·补四、08 数据结构与算法：类目 -> 选项（2026-12-09）
 
-范围：MIT 6.006（Spring 2020，Demaine / Ku / Solomon）；读者基线为会 C/C++。这轮的目标不是换课，而是把“数据结构”与“算法”两块拼齐。
+范围：数据结构与算法这个**类目**，不再是“MIT 6.006 这一门课”。类目页头只留方向、选项数、首选与核验；学校、编号、教师、学期、语言、状态全部下移到选项卡。当前只收 1 个选项（MIT 6.006，用户 2026-12-09 选定），邓俊辉暂不列入，等以后作为第二个选项再加。
 
-| 资源 | 类型 | 核验 | 用途 |
+| 资源 | 层级 | 核验 | 用途 |
 | --- | --- | --- | --- |
-| [Open Data Structures (in C++)](https://opendatastructures.org/ods-cpp/) | 开放教材 HTML/PDF | 目录 200；第 3（链表）、6（二叉树）、11（排序）章实读，章末有习题；许可页写 CC BY 2.5 CA | 主讲义：ADT、摊还分析、C++ 实现 |
-| [邓俊辉《数据结构（C++语言版）》](https://dsa.cs.tsinghua.edu.cn/~deng/ds/dsacpp/) | 中文教材 + 讲义 + 样卷 | 课程站 200；清华云盘 API 返回第 1–3 版 PDF（最大 44 MB）；MOOC 需学堂在线注册 | 中文对照：C++ 教材、习题与考试 |
-| [MIT 6.006](https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/) | 官方课程 | 课程页、讲义、视频、Problem Sets、Quizzes、Practice Problems 六页均 200；syllabus 写明文字材料就是讲义，CLRS 非必需 | 课程节奏、视频与题集 |
-| [Jeff Erickson · Algorithms](https://jeffe.cs.illinois.edu/teaching/algorithms/) | 开放教材 | 首页 200；前言明确不覆盖栈、队列、动态数组、优先队列、平衡树、哈希与摊还分析 | 算法卷：DP、NP 完全性、图算法与证明 |
+| [MIT 6.006](https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/) | 选项 | 课程页、讲义、视频、Problem Sets、Quizzes、Practice Problems 六页均 200；syllabus 写明文字材料就是讲义，CLRS 非必需 | 首选选项：课程节奏、视频与题集 |
+| [Open Data Structures (in C++)](https://opendatastructures.org/ods-cpp/) | 通用补充 | 目录 200；第 3（链表）、6（二叉树）、11（排序）章实读，章末有习题；许可页写 CC BY 2.5 CA | 跨选项的结构补充：ADT、摊还分析、C++ 实现 |
+| [Jeff Erickson · Algorithms](https://jeffe.cs.illinois.edu/teaching/algorithms/) | 通用补充 | 首页 200；前言明确不覆盖栈、队列、动态数组、优先队列、平衡树、哈希与摊还分析 | 跨选项的算法补充：DP、NP 完全性、图算法与证明 |
+| [VisuAlgo](https://visualgo.net/en) | 通用补充 | 首页 200 | 可视化辅助 |
 
 取舍与证据：
 
-- 原卡片以 Erickson 为主讲义，但作者前言写明“不是数据结构与算法的第一次入门”，且不覆盖哈希、平衡树、堆等；这轮把主讲义换成 ODS C++，Erickson 退为算法补充，避免“拿一本明说不讲数据结构的书当数据结构主讲义”。
-- 6.006 的 syllabus 写的是“Written course material will be distributed via notes from lectures and recitations”，CLRS 只是可选参考，所以不把 CLRS 写成必读，也不新增“需购买”的主资源。
-- 中文入口选邓俊辉而不是社区译本：教材、讲义、样卷、示例代码同站，C++ 与读者基线一致；课程体系与 6.006 不同，已在 `zh.note` 写明，不冒充 6.006 译本。
-- 条数按课程实际配到 9 条（1 主讲义 + 1 中文 + 1 官方 + 6 补充），旧口径“最多两项补充材料”已从 `meta.intro` 删除，避免文案与数据互相打脸。
-- 新增 `prerequisites` / `outcome` 两个字段只写入数据，课程页模板未改（用户 2026-12-09 决定），后续接线时才显示。
+- **页头字段下移**：旧页头的“开课院校 / 课程编号 / 主讲 / 学期 / 语言 / 状态”是课程级事实，放进类目页会让“数据结构 = MIT 6.006”重新成立；这轮全部搬进选项卡，类目页头改成“方向 / 选项 / 首选 / 核验”。
+- **简介改写**：从“MIT 6.006 的数据结构与算法入门……”改成类目级描述，不再绑定某一所学校；`intro` 里写“并列可独立学完的选项”，等有第二个选项再改“多个”。
+- **材料分层**：MIT 选项内部保留“主讲义 / 官方课程 / 补充”三组；ODS、Erickson、VisuAlgo 不绑定选项，放类目底部“通用补充”。
+- **先修/产出开始显示**：上一轮只把 `prerequisites` / `outcome` 写进 YAML；这轮类目页把它们放到页头（用户看过样张后确认）。字段仍在 YAML，页面不再隐藏。
+- **中文计数回退**：08 这轮没有中文选项，`meta.zh_count` 从 11 改回 10，`meta.intro` 的“11 门”同步改“10 门”；不把邓俊辉的旧 `zh` 条目留在数据里冒充中文入口。
+- **链接总数**：1 个选项（6 条材料）+ 3 条通用补充 = 9 条，全部本轮实开核验。
 
 ## 十、局限与后续
 
