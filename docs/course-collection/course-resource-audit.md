@@ -17,7 +17,7 @@
 | 中文学习站 | 9 个外部站（03、10、11、24、26、27、28、29、31），见第九节 |
 | 中文主资源 | 1 门（22 CS229 中文讲义） |
 | 中文翻译 | 1 门（04 MIT 6.042J，10 讲全译） |
-| 中文资源合计 | 9 门（7 个外部站 + 1 门中文主资源 + 1 门中文翻译读本） |
+| 中文资源合计 | 10 门（8 个外部站 + 1 门中文主资源 + 1 门中文翻译读本） |
 
 “有限推荐”不是内容不合格，而是主资源之外仍有一项明确限制：官方站拒绝自动访问、参考书需购买、只有 PDF 讲义没有作业、或缺少免费配套教材。每一条都写在课程的 `missing` 字段里。
 
@@ -38,7 +38,7 @@
 
 | # | 课程 | 候选与探测 | 取舍 |
 | --- | --- | --- | --- |
-| 01 | 单变量微积分 | MIT 18.01SC 200；Active Calculus 200；OpenStax Calculus 200；Paul's Notes 200 | Active Calculus 主讲义（预习活动、习题、结构完整）；OpenStax 标准教材对照；Paul's 算例补充 |
+| 01 | 单变量微积分 | MIT 18.01SC 200；Active Calculus 200；OpenStax Calculus 200；Paul's Notes 200；SCU 中文笔记 200 | Active Calculus 主讲义；OpenStax 标准教材对照；SCU 中文主题笔记；Paul's 算例补充 |
 | 02 | 多变量微积分 | MIT 18.02SC 200；Active Calculus Multi 200；Paul's Calc III 200 | Active Calculus Multi 主讲义；Paul's 补充 |
 | 03 | 线性代数 | MIT 18.06SC 200；GT ILA 200；Hefferon 200 | GT ILA 主讲义（交互+几何）；Hefferon 补充（证明型） |
 | 04 | 离散数学 | MIT 6.042J 200；MCS PDF 200；DMOI 200 | MCS 主讲义（920 页，官方教材）；DMOI 补充 |
@@ -76,7 +76,7 @@
 
 | # | 打开的证据 | 判断 |
 | --- | --- | --- |
-| 01 | Active Calculus 1.3 导数、8.4 Taylor；OpenStax 1.1；目录 | 定义、差商、收敛条件与例题完整；OpenStax 函数复习节可读；公式正常 |
+| 01 | Active Calculus 1.3 导数、8.4 Taylor；OpenStax 1.1；SCU 中文笔记；目录 | 定义、差商、收敛条件与例题完整；OpenStax 1.1 可读；SCU 中文笔记按主题覆盖，Big5 解码正常 |
 | 02 | Active Calculus 点积、散度定理 | 代数定义与几何解释并列；定理陈述完整 |
 | 03 | GT ILA 特征值章；目录 | 定义、定理、例题与交互图互相解释 |
 | 04 | MCS PDF 第 1–8 页（920 页，2015-05-18）；版权页 | 目录覆盖 Proofs/Induction/Graphs/Counting/Probability；CC BY-NC-SA 3.0 |
@@ -148,7 +148,7 @@
 
 ## 六、访问与许可核验
 
-**免费、免注册（主讲义）**：Active Calculus、OpenStax Calculus、GT ILA、MCS、StatLect、Boyd CVX、MIT OCW（18.335/6.006/6.004/6.262/6.441/6.172）、Erickson、CS61C Notes、OSTEP、Dordal、18.S191、Penn State STAT 415/501/510/505/503、BDA3 PDF、What If PDF、Random、CS229 中文、UML、Kanghoun 笔记、MacKay、Sutton & Barto、FNC、CS 417 Notes、UCT Database Notes、MIT 6.5840、CMU 15-445。以上均在本次请求中返回 200，且正文可直接阅读。
+**免费、免注册（主讲义）**：Active Calculus、OpenStax Calculus、SCU Calculus Notes、GT ILA、MCS、StatLect、Boyd CVX、MIT OCW（18.335/6.006/6.004/6.262/6.441/6.172）、Erickson、CS61C Notes、OSTEP、Dordal、18.S191、Penn State STAT 415/501/510/505/503、BDA3 PDF、What If PDF、Random、CS229 中文、UML、Kanghoun 笔记、MacKay、Sutton & Barto、FNC、CS 417 Notes、UCT Database Notes、MIT 6.5840、CMU 15-445。以上均在本次请求中返回 200，且正文可直接阅读。
 
 **许可较明确**：
 
@@ -160,7 +160,7 @@
 - BDA3：电子版仅限非商业用途；Aalto 课程文本/视频 CC BY-NC 4.0。
 - Red Book：Creative Commons（原站标注）。
 
-**许可不明或仅“免费阅读”**：Active Calculus、OpenStax Calculus、StatLect、Boyd CVX、Penn State 在线课程、OSTEP、Dordal、18.S191、What If、Random、CS229 中文、UML、Kanghoun、MacKay、Sutton & Barto、FNC、CS 417 Notes、UCT Database Notes、6.5840、15-445。页面只链接原站，不转载全文；需要再利用时按原站说明处理。
+**许可不明或仅“免费阅读”**：Active Calculus、OpenStax Calculus、SCU Calculus Notes、StatLect、Boyd CVX、Penn State 在线课程、OSTEP、Dordal、18.S191、What If、Random、CS229 中文、UML、Kanghoun、MacKay、Sutton & Barto、FNC、CS 417 Notes、UCT Database Notes、6.5840、15-445。页面只链接原站，不转载全文；需要再利用时按原站说明处理。
 
 **限制项**：
 
@@ -206,6 +206,7 @@
 | # | 中文站 | 作者 / 类型 | 覆盖 | 访问与限制 |
 | --- | --- | --- | --- | --- |
 | 04 | [MIT 6.042J 中文翻译](https://skyrim86.github.io/my-blog/courses/6-042/) | 本库翻译；MCS 第 1–10 章 | 10 讲全译 | 免费免注册；非官方译本；CC BY-NC-SA 3.0 |
+| 01 | [單變數微積分中文筆記](https://www.scu.edu.tw/math/teacher/Chieping/single_variable_calculus.html) | 東吳大學數學系 Chieping；中文筆記 | 極限、微分、積分、級數 | 免費；繁體中文；單頁主題筆記，非逐講翻譯 |
 | 03 | [MIT 18.06 线性代数笔记（NBViewer）](https://nbviewer.org/github/selfboot/LinearAlgebra/blob/master/README.ipynb) | 子实 & selfboot；中文全讲义 | 35 讲全 | 免费免注册；NBViewer 渲染，无广告；作业看原课 |
 | 10 | [OSTEP 中文阅读](https://yus3nable.github.io/ostep-zh-markdown/%E7%9B%AE%E5%BD%95.html) | 社区译本 | 全书目录 | 免费；译本许可未声明，对照英文原书 |
 | 11 | [CS144 中文学习笔记 PDF](https://runguoli.com/files/course-notes/stanford-cs144-computer-networking.pdf) | Runguo Li；中文全课笔记 | 课程主页 + 8 份 slides + 11 篇 notes | 免费 PDF；个人笔记，非官方 |
@@ -214,7 +215,7 @@
 | 27 | [CS336 中文通识课](https://feigaobox10.github.io/llm-from-scratch-reader/) | 高飞的电子替身；中文读本 | 17 章，HTML/PDF | 免费免注册；通识改写，数学细节少于原课；CC BY-NC-SA 4.0 |
 | 28 | [ShowMeAI CS234](https://blog.showmeai.tech/cs234/) | ShowMeAI 研究中心；中文全资料站 | 16 讲课件、Note 1–14、作业与解答、视频 | 在线免费；PDF 资料包需公众号 |
 
-加上 22 机器学习的 CS229 中文讲义与 04 的中文翻译读本，中文资源合计 9 门；29/31 已于 2026-12-09 换成 HTML 主讲义，相关中文补充不再挂在这两门课下。
+加上 22 机器学习的 CS229 中文讲义与 04 的中文翻译读本，中文资源合计 10 门；29/31 已于 2026-12-09 换成 HTML 主讲义，相关中文补充不再挂在这两门课下；01 新增中文笔记。
 
 **共同限制**：
 
@@ -264,7 +265,7 @@
 - 因为 29/31 不再是原课程，移除了对应的同课中文 `zh` 行；中文资源统计从 11 门降为 9 门。
 - 课程总数仍 31；正式推荐 26、有限推荐 5。
 
-**结论**：这三门现在都有可连续阅读的主正文，不再用“课程主页 + 论文列表”冒充教材。真正的缺口变成：07 不是逐讲配套、31 内容偏传统且未署名；这两项在 `missing` 里明确写出，不隐藏。
+**结论**：这三门现在都有可连续阅读的主正文，不再用“课程主页 + 论文列表”冒充教材。真正的缺口变成：07 不是逐讲配套、31 内容偏传统且未署名；这两项在 `missing` 里明确写出，不隐藏。中文资源统计随后因 01 增加中文笔记，从 9 门回到 10 门。
 
 ## 九·补三、01 单变量微积分逐课复核（2026-12-09）
 
@@ -275,14 +276,16 @@
 | [Active Calculus · Single Variable 2e](https://activecalculus.org/single2e/frontmatter.html) | 开放教材 HTML | 首页 200；1.3 导数定义、8.4 Taylor 级数实读；目录从极限到级数 | 主讲义：有预习活动、例题、习题，教学顺序完整 |
 | [OpenStax · Calculus Volume 1](https://openstax.org/books/calculus-volume-1/pages/1-introduction) | 开放教材 HTML | 1.1 节 200；页面明确 CC BY-NC-SA 4.0；覆盖函数/极限/导数/积分 | 补充：标准教材对照；级数在 Volume 2 |
 | [Paul's Online Math Notes · Calculus I](https://tutorial.math.lamar.edu/Classes/CalcI/CalcI.aspx) | 独立笔记 HTML | 页面 200；无 AdSense/DoubleClick；有 GTM；大量算例 | 补充：计算练习与例题，旧版式但可读 |
+| [單變數微積分（中文筆記）](https://www.scu.edu.tw/math/teacher/Chieping/single_variable_calculus.html) | 中文笔记 HTML | 页面 200（Big5 解码）；按主题覆盖极限/微分/积分/级数；参考 MIT 18.01；无 AdSense | 中文学习站：繁体中文单页笔记，不是逐讲翻译 |
 
 中文候选：
 
-- `chang-ye-tu/calc`：台湾自编微积分讲义，参考台大朱桦课程；但只有 GitHub 仓库，没有可访问的 HTML 站点，未加入。
+- `mirror4s/mit-calculus-course`：直接翻译 MIT 18.01SC，但仓库只有 Differentiation Part A（48 个文件），不是全课；不冒充完整译本。
+- `chang-ye-tu/calc`：台湾自编微积分讲义，参考台大朱桦课程；只有 GitHub 仓库，没有可访问的 HTML 站点，未加入。
 - 国内“高等数学”视频课/智慧教育平台：以视频和课件为主，不是连续文字教材，未加入。
 - D2L 中文“单变量微积分”是深度学习附录的一节，不是完整微积分课程，未加入。
 
-结论：01 的主线已经可连续阅读，缺口不是“没有教材”，而是**没有与 MIT 18.01SC 逐讲对应的中文/英文讲义**。这轮只补 OpenStax 作为标准教材对照，保留 Paul's 作算例；不硬塞中文低质量站。下一步若要中文，应找完整、可核验的 HTML 译本，而不是视频课笔记。
+结论：01 现在有**中文主题笔记**（繁体、单页、参考 MIT 18.01），但仍**没有完整、逐讲对应的简体中文译本**。这轮的选择是：中文可读性先补到“有系统笔记”，同时明确它不是 MIT 18.01SC 的逐字翻译；不把视频课或残缺仓库冒充完整教材。
 
 ## 十、局限与后续
 
@@ -293,6 +296,8 @@
 5. **时效**：课程版本、链接与作业页会变；下次维护按 `verified` 日期逐课复核，优先检查官方课程页与主讲义是否仍 200。
 
 维护入口：改 `data/course-catalog.yaml` → 重新生成 JSON/Markdown → 构建并跑链接检查。具体命令写在 `docs/course-collection/README.md`。
+
+
 
 
 

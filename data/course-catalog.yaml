@@ -7,12 +7,12 @@
 meta:
   title: "国外名校课程资源库"
   subtitle: "31 门可独立自学的大学课程 · 以系统讲义为核心"
-  intro: "覆盖数学、计算机、统计、机器学习与现代 AI 系统五个方向。每门课都指定一份可连续阅读的主讲义、一个可追溯的官方课程主页，以及最多两项补充材料。所有主讲义免费公开、无需注册；受限资源单独标注。中文优先：9 门课程附中文系统讲义或中文全资料入口，其余以英文原版为主，不因语言牺牲质量。"
+  intro: "覆盖数学、计算机、统计、机器学习与现代 AI 系统五个方向。每门课都指定一份可连续阅读的主讲义、一个可追溯的官方课程主页，以及最多两项补充材料。所有主讲义免费公开、无需注册；受限资源单独标注。中文优先：10 门课程附中文系统讲义或中文全资料入口，其余以英文原版为主，不因语言牺牲质量。"
   updated: "2026-12-09"
   total: 31
   accepted: 26
   limited: 5
-  zh_count: 9
+  zh_count: 10
 categories:
   - id: "mathematics"
     name: "Mathematics & Foundations"
@@ -62,6 +62,13 @@ courses:
     official:
       name: "MIT OpenCourseWare · 18.01SC"
       url: "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/"
+    zh:
+      name: "單變數微積分（中文筆記，參考 MIT 18.01）"
+      url: "https://www.scu.edu.tw/math/teacher/Chieping/single_variable_calculus.html"
+      author: "東吳大學數學系 Chieping 課程筆記"
+      type: "中文筆記（HTML）"
+      access: "免費 · 免註冊"
+      note: "繁體中文；按主題整理，參考 MIT 18.01；單頁 HTML，不是逐講翻譯；含外部例題連結"
     supplements:
       - name: "OpenStax · Calculus Volume 1"
         url: "https://openstax.org/books/calculus-volume-1/pages/1-introduction"
@@ -1114,6 +1121,7 @@ collections:
     language: "英文"
     access: "免费 · 免注册"
     note: "索引；含 Stat 110、ISLR、Statistical Rethinking 等入口。"
+
 
 
 
