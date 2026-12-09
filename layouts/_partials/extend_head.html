@@ -39,6 +39,12 @@
 {{- $catalogCSS := resources.Get "css/courses/catalog.css" | minify | fingerprint }}
 <link rel="stylesheet" href="{{ $catalogCSS.RelPermalink }}" integrity="{{ $catalogCSS.Data.Integrity }}" crossorigin="anonymous">
 {{- end }}
+{{- /* 单门课的课程主页（/courses/<id>/，layout: course-resource）：资源分块的版面与课程库
+       首页完全不同，单独一张表，不并进 catalog.css（否则两个页面互相背着对方的规则）。 */ -}}
+{{- if eq .Layout "course-resource" }}
+{{- $coursePageCSS := resources.Get "css/courses/course-page.css" | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $coursePageCSS.RelPermalink }}" integrity="{{ $coursePageCSS.Data.Integrity }}" crossorigin="anonymous">
+{{- end }}
 {{- /* 中文精读读本：首页与章节页共用一张表，只在 layout 命中时加载。 */ -}}
 {{- if or (eq .Layout "reader") (eq .Layout "reader-chapter") }}
 {{- $readerCSS := resources.Get "css/courses/reader.css" | minify | fingerprint }}

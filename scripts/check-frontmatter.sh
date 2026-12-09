@@ -54,8 +54,9 @@ TODAY="$(TZ=Asia/Shanghai date +%F)"
 KNOWN_KEYS="title description date draft weight summary math layout url placeholder
 tags categories series icon repo unit cascade cover slug lastmod publishDate expiryDate
 # plan：课程主页的规划清单（见 layouts/_shortcodes/course-plan.html），值是一个列表
+# courseId：课程资料页指向 data/course-catalog.yaml 里的哪门课（见 layouts/courses/course-resource.html）
 aliases keywords author images type outputs menu sitemap headless searchHidden hideMeta
-disableShare ShowToc TocOpen robotsNoIndex canonicalURL plan hiddenInRss"
+disableShare ShowToc TocOpen robotsNoIndex canonicalURL plan hiddenInRss courseId"
 KNOWN_KEYS=" $(printf '%s' "$KNOWN_KEYS" | tr -s '[:space:]' ' ') "
 
 errors=0

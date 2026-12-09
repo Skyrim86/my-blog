@@ -1,6 +1,9 @@
 # 课程资源库维护说明
 
-`/courses/` 是数据驱动的课程资源总览，不再为每门课建 Hugo 子目录。
+`/courses/` 是数据驱动的课程库：总览页只列**课程名 + 简介**，每门课都有自己的主页
+（`/courses/<id>/`），主讲义、中文资料、官方课程、补充材料、课程说明分块陈列。
+31 个课程页**不手写**，由 `content/courses/_content.gotmpl`（Hugo content adapter）从
+`data/course-catalog.yaml` 生成 —— 改数据即改页面。
 
 ## 单一事实来源
 
@@ -18,10 +21,14 @@
 | `assets/css/courses/reader.css` | 读本专用样式，只在 reader layout 加载 |
 | `layouts/_shortcodes/details.html` | 读本可折叠提示块（Goldmark 默认不渲染裸 HTML） |
 | `layouts/_shortcodes/note.html` | 注释/解读框；衔接段已改为正文普通段落 |
-| `layouts/courses/catalog.html` | 页面模板（读 `hugo.Data`；分类标签页，一次只显示一类） |
-| `assets/js/catalog.js` | 分类切换、键盘方向键、URL hash 记忆；课程卡深链（`#course-07`）与展开时的 hash 回写 |
-| `layouts/_partials/catalog-course.html` | 单张课程卡：默认只露课程名 + 简介，资源在卡内 `<details>` 里折叠 |
-| `assets/css/courses/catalog.css` | 页面样式（只在 `layout: catalog` 时加载） |
+| `content/courses/_content.gotmpl` | **生成器**：从 YAML 造出 31 个课程页（`layout: course-resource`，只带 `courseId`） |
+| `layouts/courses/catalog.html` | 总览页模板（读 `hugo.Data`；分类标签页，一次只显示一类） |
+| `layouts/_partials/catalog-course.html` | 总览页的单张卡：序号 + 课程名 + 简介，整张卡是 `/courses/<id>/` 的链接 |
+| `assets/js/catalog.js` | 总览页的分类切换、键盘方向键、URL hash 记忆 |
+| `assets/css/courses/catalog.css` | 总览页样式（只在 `layout: catalog` 时加载） |
+| `layouts/courses/course-resource.html` | **课程主页模板**：页头事实表 + 五个资料分块 + 上一门/下一门 |
+| `assets/css/courses/course-page.css` | 课程主页样式（只在 `layout: course-resource` 时加载） |
+| `content/courses/regression-analysis/_index.md` | 例外：第 14 门课的主页由这个 section 页承担（URL 与 toolbox 目录绑定，无法生成） |
 | `docs/course-collection/course-resource-manifest.json` | 由 YAML 转出的结构化清单 |
 | `docs/course-collection/course-resource-manifest.md` | 由 JSON 生成的可读清单 |
 | `docs/course-collection/course-resource-audit.md` | 人工审查报告（候选、抽查、限制） |
@@ -56,27 +63,32 @@ node scripts/check-css-split.mjs
 - 分类顺序固定：Mathematics & Foundations → Computer Science → Statistics → Machine Learning → Modern AI & Systems。
 - 课程卡状态只允许 `ACCEPT` / `ACCEPT_WITH_LIMITATIONS` / `RESOURCE_GAP`。
 
-## 课程卡为什么是折叠的（2026-12-09）
+## 两个页面各管什么（2026-12-09）
 
-总览页的任务是「先按名字和一句话简介找到课」，资源是第二步。此前每张卡把主讲义、中文站、
-官方课程、补充材料、覆盖范围、审查结论、核验日期全摊开，31 门课一屏放不下两张卡，
-反而更难找课。现在：
+**总览页 `/courses/` 只负责「找到课」**：每张卡是序号 + 课程名 + 中文名 + 简介，整张卡是链接。
+31 门课全摊开时一屏放不下两张卡，找课比找资源更费劲 —— 所以资源不在这里出现。
 
-- 卡面（`<summary>`）只留**序号 + 课程名 + 中文名 + 「N 项资源」+ 简介**。
-- `<details>` 里是**课程事实（学校/编号/教师/年份 + 审查状态）+ 各条资源 + 覆盖与核验**。
-- 折叠走原生 `details/summary`：禁 JS 也能开合、键盘 Enter/空格可用、读屏能播报展开状态。
-  脚本只补两件事 —— `#course-07` 这类深链自动切分类并展开，以及展开时把 hash 换成该课
-  （`replaceState`，不往历史里塞记录）。
+**课程主页 `/courses/<id>/` 负责「这门课有什么」**，五块固定顺序：
 
-改这块时容易踩的三处：
+1. **主讲义** —— 整块可点，一页里最该被点的那一条；
+2. **中文资料** —— `reader`（站内中文翻译，带「开始阅读」）与 `zh`（中文学习站）；
+3. **官方课程** —— 视频、作业与考试入口都以它为准；
+4. **补充材料** —— `supplements` 逐条列出；
+5. **课程说明** —— 覆盖、审查结论、缺口、核验日期。
 
-1. **`summary` 的内容模型只允许 phrasing + heading**，所以简介写成 `<span class="course-intro">`
-   由 CSS 撑成整段；写成 `<p>`/`<div>` 虽然浏览器照常渲染，但不再是合规 HTML。
-2. **别给 `.course-card` 加回 `height: 100%`**：同一行里一张展开、其余不展开是常态，拉平会让
-   没展开的卡空出半屏。
-3. **「N 项资源」必须与真正渲染的行同源**（`catalog-course.html` 顶部的 `$resourceCount`），
-   加一种资源行就同步加一。
+空块自动不渲染（某门课没有中文资料就没有第 2 块），所以不会留下空标题。
 
+改这块时容易踩的四处：
+
+1. **页面参数里不放资源链接**：生成器只给 `courseId`，模板按它在 YAML 里查 —— 否则改 YAML
+   会出现「页面还是旧的」，正是本目录最怕的那类失败。
+2. **`regression-analysis` 不能生成**：`/courses/regression-analysis/` 被 toolbox 目录占着
+   （`/library/` 卡片固定链接），所以第 14 门课的主页由那个 `_index.md` 自己承担
+   （`layout: course-resource` + `courseId`）。新增课程时先确认 URL 没被 content/ 下的目录占用。
+3. **`description` 要写**：课程页正文只有一句简介（`content` 来自 YAML 的 `intro`），
+   RSS / 搜索索引 / meta description 全指望它。
+4. **索引体积**：31 个页面每个约 0.5 KB 进 `index.json`（45 → 60 KB），所以
+   `scripts/report-size.sh` 的 `MAX_INDEX_KB` 同步从 56 抬到 68 —— 是条目数增长，不是某一条变胖。
 
 ## 历史内容
 
@@ -84,7 +96,7 @@ node scripts/check-css-split.mjs
 
 `../work/备份/courses-2026-12-08/`
 
-数学库（`/library/`）的卡片页固定链接在 `/courses/regression-analysis/toolbox/<id>/`，因此只保留了 `content/courses/regression-analysis/toolbox/` 与一个最小父页；这不是课程入口，原课程笔记已移入上述备份。
+数学库（`/library/`）的卡片页固定链接在 `/courses/regression-analysis/toolbox/<id>/`，因此保留了 `content/courses/regression-analysis/toolbox/`；那个父页现在是第 14 门课「回归分析」的课程主页（同时兼任 toolbox 的 section 父级），原课程笔记已移入上述备份。
 
 
 

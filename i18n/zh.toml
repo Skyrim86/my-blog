@@ -910,14 +910,47 @@ other = "中文翻译"
 [catalogReaderMeta]
 other = "中文翻译 · 免费 · 免注册"
 
-# ---------- 课程卡折叠（2026-12-09 追加） ----------
-# 总览页的卡默认只露课程名与简介，资源收进 <details>。前两条是折叠标题右侧的开合提示，
-# 第三条是标签与列表之间那行说明。
-[catalogResourcesCount]
-other = "{{ .count }} 项资源"
-[catalogCollapse]
-other = "收起"
+# ---------- 课程主页（每门课一页，2026-12-09 追加） ----------
+# 课程库首页只给课程名与简介，点开进 /courses/<id>/ 看各类资料。
+# 这六条是课程主页页头的标签（<dl> 的事实表）。
+[courseFactSchool]
+other = "开课院校"
+[courseFactCode]
+other = "课程编号"
+[courseFactInstructor]
+other = "主讲"
+[courseFactTerm]
+other = "学期"
+[courseFactLanguage]
+other = "语言"
+[courseFactStatus]
+other = "状态"
+# 五个资料分块的小标题 —— 「分类存放」指的就是这五块。
+[courseSectionPrimary]
+other = "主讲义"
+[courseSectionChinese]
+other = "中文资料"
+[courseSectionOfficial]
+other = "官方课程"
+[courseSectionSupplement]
+other = "补充材料"
+[courseSectionAbout]
+other = "课程说明"
+[courseOfficialNote]
+other = "视频、作业与考试安排以官方课程页为准。"
+[courseReaderCta]
+other = "开始阅读"
+[courseBackCatalog]
+other = "返回课程库"
+[coursePagerPrev]
+other = "上一门"
+[coursePagerNext]
+other = "下一门"
+[coursePagerLabel]
+other = "课程翻页"
+
+# 课程库首页（标签与列表之间）的一行说明。
 [catalogHint]
-other = "每张卡先只给课程名与简介；点开看主讲义、官方课程与补充材料。"
+other = "每门课只给课程名与简介；点开是它自己的课程主页，主讲义、中文资料、官方课程与补充材料分块陈列。"
 
 

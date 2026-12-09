@@ -1,128 +1,20 @@
-{{- /* 课程资源卡的统一渲染。数据源：data/course-catalog.yaml（页面唯一事实来源）。
-       字段与审查口径见 docs/course-collection/。
-
-       2026-12-09：总览页只露「课程名 + 简介」，主讲义 / 官方课程 / 补充材料 / 审查事实
-       收进 <details>。理由是 31 门课全摊开时一屏放不下两张卡，而这个页面的实际任务是
-       「先按名字和一句话简介找到课」，资源是第二步。
-       折叠用原生 details/summary：不依赖 JS、键盘可开合、读屏会播报展开状态。 */ -}}
-{{- $statusKey := "catalogStatusAccept" }}
-{{- if eq .audit "ACCEPT_WITH_LIMITATIONS" }}{{ $statusKey = "catalogStatusLimited" }}{{ end }}
-{{- if eq .audit "RESOURCE_GAP" }}{{ $statusKey = "catalogStatusGap" }}{{ end }}
-{{- /* 「N 项资源」必须与下面真正渲染的行同源，否则数字会骗人：
-       主讲义 1 + 官方课程 1 + 可选（中文读本 / 中文学习站）+ 补充材料。 */ -}}
-{{- $resourceCount := 2 }}
-{{- with .reader }}{{ $resourceCount = add $resourceCount 1 }}{{ end }}
-{{- with .zh }}{{ $resourceCount = add $resourceCount 1 }}{{ end }}
-{{- with .supplements }}{{ $resourceCount = add $resourceCount (len .) }}{{ end }}
-<article class="course-card" id="course-{{ printf "%02d" .num }}">
-  <details class="course-disclosure">
-    <summary class="course-summary">
-      <span class="course-num" aria-hidden="true">{{ printf "%02d" .num }}</span>
-      <h3 class="course-title">
-        <span class="course-title-en">{{ .title }}</span>
-        <span class="course-title-zh">{{ .title_zh }}</span>
-        {{- if or .zh .reader (in .primary.language "中文") }}
-        <span class="course-lang-badge">{{ i18n "catalogChineseBadge" }}</span>
-        {{- end }}
-      </h3>
-      {{- /* 折叠标题右侧的开合提示：收起时是「N 项资源」，展开后无 JS 也能换成「收起」
-             （两段文案都在 DOM 里，只由 CSS 的 [open] 切换，见 catalog.css）。 */ -}}
-      <span class="course-toggle" aria-hidden="true">
-        <span class="course-toggle-hint">{{ i18n "catalogResourcesCount" (dict "count" $resourceCount) }}</span>
-        <span class="course-toggle-close">{{ i18n "catalogCollapse" }}</span>
-        <span class="course-chevron"></span>
-      </span>
-      <span class="course-intro">{{ .intro }}</span>
-    </summary>
-
-    <div class="course-body">
-      <div class="course-body-head">
-        <p class="course-meta">
-          <span>{{ .university }}</span>
-          <span class="course-meta-sep" aria-hidden="true">·</span>
-          <span>{{ .code }}</span>
-          <span class="course-meta-sep" aria-hidden="true">·</span>
-          <span>{{ .instructor }}</span>
-          <span class="course-meta-sep" aria-hidden="true">·</span>
-          <span>{{ .year }}</span>
-        </p>
-        <span class="course-status {{ if eq .audit "ACCEPT" }}is-accept{{ else if eq .audit "ACCEPT_WITH_LIMITATIONS" }}is-limited{{ else }}is-gap{{ end }}"
-              title="{{ .audit }}">
-          {{ i18n $statusKey }}
-        </span>
-      </div>
-
-      <div class="course-resources">
-        <div class="resource-row is-primary">
-          <span class="resource-label">{{ i18n "catalogPrimary" }}</span>
-          <div class="resource-body">
-            <a class="resource-link" href="{{ .primary.url }}" target="_blank" rel="noopener noreferrer">{{ .primary.name }}</a>
-            <span class="resource-meta">{{ .primary.author }} · {{ .primary.language }} · {{ .primary.access }}</span>
-            <span class="resource-note">{{ .primary.type }} · {{ .primary.license }}</span>
-          </div>
-        </div>
-
-        {{- with .reader }}
-        {{- $readerHref := .url }}
-        {{- if hasPrefix $readerHref "/" }}{{ $readerHref = strings.TrimPrefix "/" $readerHref | relURL }}{{ end }}
-        <div class="resource-row is-reader">
-          <span class="resource-label">{{ i18n "catalogReader" }}</span>
-          <div class="resource-body">
-            <a class="resource-link" href="{{ $readerHref }}">{{ .name }}</a>
-            <span class="resource-meta">{{ i18n "catalogReaderMeta" }}</span>
-            <span class="resource-note">{{ .note }}</span>
-          </div>
-        </div>
-        {{- end }}
-
-        {{- with .zh }}
-        <div class="resource-row is-zh">
-          <span class="resource-label">{{ i18n "catalogChinese" }}</span>
-          <div class="resource-body">
-            <a class="resource-link" href="{{ .url }}" target="_blank" rel="noopener noreferrer">{{ .name }}</a>
-            <span class="resource-meta">{{ .author }} · {{ .type }} · {{ .access }}</span>
-            <span class="resource-note">{{ .note }}</span>
-          </div>
-        </div>
-        {{- end }}
-
-        <div class="resource-row">
-          <span class="resource-label">{{ i18n "catalogOfficial" }}</span>
-          <div class="resource-body">
-            <a class="resource-link" href="{{ .official.url }}" target="_blank" rel="noopener noreferrer">{{ .official.name }}</a>
-            {{- with .official.access }}<span class="resource-meta">{{ . }}</span>{{ end }}
-          </div>
-        </div>
-
-        {{- range .supplements }}
-        <div class="resource-row">
-          <span class="resource-label">{{ i18n "catalogSupplement" }}</span>
-          <div class="resource-body">
-            <a class="resource-link" href="{{ .url }}" target="_blank" rel="noopener noreferrer">{{ .name }}</a>
-            <span class="resource-meta">{{ .note }}</span>
-          </div>
-        </div>
-        {{- end }}
-      </div>
-
-      <dl class="course-facts">
-        <div class="course-fact">
-          <dt>{{ i18n "catalogCoverage" }}</dt>
-          <dd>{{ .coverage }}</dd>
-        </div>
-        <div class="course-fact">
-          <dt>{{ i18n "catalogAudit" }}</dt>
-          <dd>{{ .audit_note }}</dd>
-        </div>
-        {{- if ne .missing "无" }}
-        <div class="course-fact is-gap">
-          <dt>{{ i18n "catalogGap" }}</dt>
-          <dd>{{ .missing }}</dd>
-        </div>
-        {{- end }}
-      </dl>
-
-      <p class="course-verified">{{ i18n "catalogVerified" }} {{ .verified }} · {{ .language }}</p>
-    </div>
-  </details>
-</article>
+{{- /* 课程库首页的卡片：只给课程名 + 简介，整张卡是 /courses/<id>/ 的入口。
+       资源不在这里展开 —— 每门课有自己的课程主页（layouts/courses/course-resource.html），
+       主讲义 / 中文资料 / 官方课程 / 补充材料 在那一页分块陈列。
+       数据源仍是 data/course-catalog.yaml，页面链接由 id 拼出。 */ -}}
+{{- $href := printf "%s%s/" ("courses/" | relLangURL) .id }}
+{{- $cardId := printf "course-%02d" .num }}
+<a class="course-card" id="{{ $cardId }}" href="{{ $href }}" aria-labelledby="{{ $cardId }}-title">
+  <span class="course-num" aria-hidden="true">{{ printf "%02d" .num }}</span>
+  <span class="course-heading">
+    <h3 class="course-title" id="{{ $cardId }}-title">
+      <span class="course-title-en">{{ .title }}</span>
+      <span class="course-title-zh">{{ .title_zh }}</span>
+      {{- if or .zh .reader (in .primary.language "中文") }}
+      <span class="course-lang-badge">{{ i18n "catalogChineseBadge" }}</span>
+      {{- end }}
+    </h3>
+    <span class="course-intro">{{ .intro }}</span>
+  </span>
+  <span class="course-arrow" aria-hidden="true">→</span>
+</a>

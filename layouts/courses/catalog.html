@@ -1,7 +1,7 @@
 {{- /* 课程资源库总览：数据来自 data/course-catalog.yaml，页面本身不写课程事实。
        版面与样式见 assets/css/courses/catalog.css。
        2026-12-08：改为分类标签页，一次只显示一个分类；课程卡两列。
-       2026-12-09：课程卡只露课程名 + 简介，资源折进 <details>（明细见 _partials/catalog-course.html）。 */ -}}
+       2026-12-09：课程卡只露课程名 + 简介，整张卡指向该课自己的主页 /courses/<id>/。 */ -}}
 {{- define "main" }}
 {{- $data := index hugo.Data "course-catalog" }}
 {{- $courses := $data.courses }}

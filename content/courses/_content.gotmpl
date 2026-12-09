@@ -1,0 +1,36 @@
+{{- /* 课程库的「每门课一个主页」：从 data/course-catalog.yaml 生成 31 个页面。
+       URL 形如 /courses/single-variable-calculus/，模板 layouts/courses/course-resource.html。
+
+       为什么用 content adapter 而不是建 31 个 md：YAML 是唯一事实源（docs/course-collection/README.md），
+       手写 31 份 front matter 就是第二份事实源，改一门课要改两处。
+
+       每个页面只带两样东西：title（中文名 · 英文名）与 courseId。资源全部由模板按
+       courseId 回查 YAML —— 页面参数里不复制资源链接，避免「改了 YAML 但页面还是旧的」。
+       content 给简介：搜索索引与 RSS 需要正文，而简介本来就是这一页最该被搜到的文字。
+
+       唯一的例外是 regression-analysis：它的 URL 是 /courses/regression-analysis/，
+       已由 content/courses/regression-analysis/_index.md 占着（数学库卡片的宿主，不能挪），
+       所以那门课的页面由那个 _index.md 自己承担（layout 同为 course-resource），这里跳过。 */ -}}
+{{- $data := index hugo.Data "course-catalog" -}}
+{{- $updated := time.AsTime $data.meta.updated -}}
+{{- range $data.courses -}}
+{{- if ne .id "regression-analysis" -}}
+{{- $.AddPage (dict
+    "path" .id
+    "kind" "page"
+    "title" (printf "%s · %s" .title_zh .title)
+    "description" .intro
+    "date" $updated
+    "lastmod" (time.AsTime .verified)
+    "layout" "course-resource"
+    "params" (dict
+      "courseId" .id
+      "hiddenInRss" true
+      "comments" false
+      "math" false
+      "searchHidden" false
+    )
+    "content" (dict "mediaType" "text/markdown" "value" .intro)
+  ) -}}
+{{- end -}}
+{{- end -}}

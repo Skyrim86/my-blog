@@ -1,17 +1,19 @@
 ---
-# 这个目录不再是课程页：/courses/ 已改为 31 门课程的数据驱动资源库。
-# 保留它只因为数学库（/library/）的卡片页链接固定在
-# /courses/regression-analysis/toolbox/<id>/，卡片页需要这个父级。
-# 原课程笔记已移至 work/备份/courses-2026-12-08/regression-analysis/。
-title: "回归分析 · 数学工具库"
-description: "数学库卡片页的宿主；原课程介绍与章节笔记已迁出课程目录。"
-layout: "course"
-unit: "章"
+# 这一页有两个身份，别拆开：
+#   1. /courses/regression-analysis/ 是第 14 门课「回归分析」的课程主页（layout: course-resource，
+#      资料从 data/course-catalog.yaml 按 courseId 回查）—— 其余 30 门课由 content/courses/_content.gotmpl
+#      生成，只有这一门不能生成：它的 URL 与下面的 toolbox 目录绑定。
+#   2. 它是数学库卡片页 /courses/regression-analysis/toolbox/<id>/ 的父级，那个目录不能挪
+#      （/library/ 的卡片固定链接指向那里），所以这一页同时又是个 section。
+# cascade 只负责把 toolbox 那一窝页从 sitemap / RSS / 搜索里摘掉，与本页无关。
+title: "回归分析 · Regression Analysis"
+description: "简单与多元线性回归、诊断、共线性与变量选择。STAT 501 是应用回归的完整在线读本，例子与 R 代码并重。"
+layout: "course-resource"
+courseId: "regression-analysis"
 math: false
-searchHidden: true
 hiddenInRss: true
-sitemap:
-  disable: true
+date: 2026-12-09
+lastmod: 2026-12-09
 cascade:
   - target:
       kind: page
@@ -20,4 +22,3 @@ cascade:
     sitemap:
       disable: true
 ---
-本页不是课程入口，只作为数学库卡片的宿主保留。课程资源库见 [课程总览](/courses/)。
