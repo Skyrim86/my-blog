@@ -129,6 +129,24 @@
     <p class="cr-verified">{{ i18n "catalogVerified" }} {{ $c.verified }} · {{ $c.language }}</p>
   </section>
 
+  {{- /* 本课的候选资源（待审）：来自 data/course-candidates.yaml，按 courseId 取。
+         没有候选的课不渲染这一块。 */ -}}
+  {{- $candData := index hugo.Data "course-candidates" }}
+  {{- $mine := where $candData.courses "course" $id }}
+  {{- with $mine }}
+  {{- $items := (index . 0).items }}
+  {{- with $items }}
+  <section class="cr-block is-cand" aria-labelledby="cr-cand">
+    <h2 class="cr-block-title" id="cr-cand">
+      {{ i18n "courseCandidatesTitle" }}
+      <span class="cand-count">{{ i18n "courseCandidatesCount" (dict "count" (len .)) }}</span>
+    </h2>
+    <p class="cand-lead">{{ i18n "courseCandidatesNote" }}</p>
+    {{ partial "course-candidate-items.html" . }}
+  </section>
+  {{- end }}
+  {{- end }}
+
   <nav class="cr-pager" aria-label="{{ i18n "coursePagerLabel" }}">
     {{- with $prev }}
     <a class="cr-pager-link is-prev" href="{{ printf "%s%s/" ("courses/" | relLangURL) .id }}">

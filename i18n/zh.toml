@@ -953,4 +953,31 @@ other = "课程翻页"
 [catalogHint]
 other = "每门课只给课程名与简介；点开是它自己的课程主页，主讲义、中文资料、官方课程与补充材料分块陈列。"
 
+# ---------- 候选资源（待审，2026-12-09 追加） ----------
+# 与课程主页、/courses/review/（layouts/courses/review.html）配套的文案。
+[courseCandidatesTitle]
+other = "候选资源（待审）"
+[courseCandidatesCount]
+other = "{{ .count }} 条"
+[courseCandidatesNote]
+other = "这一轮新查到的资料，还没有并入上面的正式资源；每条都打开核验过，审核通过后再决定放成哪一类。"
+[reviewKicker]
+other = "COURSE CANDIDATES"
+[reviewStatCourses]
+other = "门课有新候选"
+[reviewStatItems]
+other = "条待审候选"
+[reviewStatDate]
+other = "本轮核验"
+[reviewTocLabel]
+other = "按课程跳转"
+[reviewCount]
+other = "{{ .count }} 条"
+[reviewFoot]
+other = "审核结论告诉我「课程编号 + 条目名」就行：通过的最后会移进 data/course-catalog.yaml 的对应字段，未通过的从清单里删掉。"
+[catalogCandidatesLine]
+other = "另有 {{ .count }} 条候选资源待审核。"
+[catalogCandidatesLink]
+other = "打开审核清单"
+
 

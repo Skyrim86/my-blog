@@ -29,6 +29,10 @@
 | `layouts/courses/course-resource.html` | **课程主页模板**：页头事实表 + 五个资料分块 + 上一门/下一门 |
 | `assets/css/courses/course-page.css` | 课程主页样式（只在 `layout: course-resource` 时加载） |
 | `content/courses/regression-analysis/_index.md` | 例外：第 14 门课的主页由这个 section 页承担（URL 与 toolbox 目录绑定，无法生成） |
+| `data/course-candidates.yaml` | **候选池**：新查到、尚未并入课程库的资料（kind / 作者 / 访问 / 理由 / 核验记录） |
+| `content/courses/review/_index.md`、`layouts/courses/review.html` | 审核页 `/courses/review/`：按课程列出全部候选 |
+| `layouts/_partials/course-candidate-items.html` | 候选列表的渲染件（审核页与课程主页共用） |
+| `assets/css/courses/candidates.css`、`review.css` | 候选列表样式（两个页型共用）、审核页骨架样式 |
 | `docs/course-collection/course-resource-manifest.json` | 由 YAML 转出的结构化清单 |
 | `docs/course-collection/course-resource-manifest.md` | 由 JSON 生成的可读清单 |
 | `docs/course-collection/course-resource-audit.md` | 人工审查报告（候选、抽查、限制） |
@@ -89,6 +93,23 @@ node scripts/check-css-split.mjs
    RSS / 搜索索引 / meta description 全指望它。
 4. **索引体积**：31 个页面每个约 0.5 KB 进 `index.json`（45 → 60 KB），所以
    `scripts/report-size.sh` 的 `MAX_INDEX_KB` 同步从 56 抬到 68 —— 是条目数增长，不是某一条变胖。
+
+## 候选资源怎么审（2026-12-09）
+
+课程主页底部和 `/courses/review/` 各有一块「候选资源（待审）」，数据只来自
+`data/course-candidates.yaml`。流程是「先摆出来、再审、最后才并入」：
+
+1. 找资源时只加进 `data/course-candidates.yaml`，**不动** `data/course-catalog.yaml`。
+   每条必须带 `evidence`：本轮打开核验的日期 + HTTP 状态 + 页面标题（能写清抽查到哪一节更好）。
+2. 打开 `/courses/review/` 逐条看：类型、作者、访问条件、入选理由、核验记录。
+3. 审核通过后，把条目移进 `data/course-catalog.yaml` 的 `primary` / `zh` / `supplements`，
+   同时从候选文件里删掉（两处同时存在等于两套事实源，页面会以候选身份重复显示一次）。
+4. 未通过的直接从候选文件删掉即可 —— 页面按数据渲染，不需要改模板。
+
+两条硬口径：
+
+- **没打开过就不要写进去**。候选区的价值在于「这条已经有人核过」，掺进没核的链接就整块不可信了。
+- **付费墙 / 要注册的写清条件**，不要用「免费」两个字盖过去；许可核不到就写「许可以原站为准」（与正式资源同一条规则）。
 
 ## 历史内容
 

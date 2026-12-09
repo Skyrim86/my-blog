@@ -1,0 +1,19 @@
+{{- /* 候选资源（待审）的列表渲染。数据：data/course-candidates.yaml。
+       调用方：layouts/courses/review.html（全部课程）与 layouts/courses/course-resource.html（本课）。
+       传入 context 为 items 切片。
+       每条都带 evidence —— 本轮打开核验的 HTTP 状态与页面标题，审核时先看这一行再点链接。 */ -}}
+{{- $kinds := dict "主讲义候选" "primary" "视频" "video" "习题与解答" "exercise" "实验与项目" "lab" "补充教材" "text" "工具" "tool" -}}
+<ol class="cand-list">
+  {{- range . }}
+  {{- $slug := index $kinds .kind | default "text" }}
+  <li class="cand-item">
+    <span class="cand-kind cand-kind--{{ $slug }}">{{ .kind }}</span>
+    <div class="cand-body">
+      <a class="cand-link" href="{{ .url }}" target="_blank" rel="noopener noreferrer">{{ .name }}<span class="cand-go" aria-hidden="true">↗</span></a>
+      <span class="cand-meta">{{ .author }} · {{ .language }} · {{ .access }}</span>
+      <span class="cand-why">{{ .why }}</span>
+      <span class="cand-evidence">{{ .evidence }}</span>
+    </div>
+  </li>
+  {{- end }}
+</ol>

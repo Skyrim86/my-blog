@@ -93,6 +93,13 @@
   <footer class="catalog-method">
     <h2>{{ i18n "catalogMethodTitle" }}</h2>
     <p>{{ i18n "catalogMethodBody" }}</p>
+    {{- $cand := index hugo.Data "course-candidates" }}
+    {{- with $cand }}
+    <p class="catalog-cand-line">
+      {{ i18n "catalogCandidatesLine" (dict "count" .meta.candidates) }}
+      <a href="{{ "courses/review/" | relLangURL }}">{{ i18n "catalogCandidatesLink" }} →</a>
+    </p>
+    {{- end }}
     <p class="catalog-method-meta">
       {{ i18n "catalogMethodMeta" (dict "date" $data.meta.updated) }}
       · <a href="#top">{{ i18n "catalogBackTop" }}</a>

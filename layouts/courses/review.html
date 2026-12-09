@@ -1,0 +1,45 @@
+{{- /* 候选资源审核页（layout: review，/courses/review/）。
+       数据：data/course-candidates.yaml —— 本轮新查到、尚未并入课程主页的资料。
+       页面只负责「摆出来给人审」：按课程分组、每条给类型、作者、访问条件、入选理由与核验记录。
+       样式见 assets/css/courses/review.css 与 candidates.css。 */ -}}
+{{- define "main" }}
+{{- $data := index hugo.Data "course-candidates" }}
+<article class="review-page">
+  <header class="review-hero">
+    <p class="review-kicker">{{ i18n "reviewKicker" }} · {{ $data.meta.updated }}</p>
+    <h1 class="review-title">{{ $data.meta.title }}</h1>
+    <p class="review-subtitle">{{ $data.meta.subtitle }}</p>
+    <p class="review-lede">{{ $data.meta.intro }}</p>
+    <p class="review-note">{{ $data.meta.note }}</p>
+    <ul class="review-stats">
+      <li><strong>{{ len $data.courses }}</strong><span>{{ i18n "reviewStatCourses" }}</span></li>
+      <li><strong>{{ $data.meta.candidates }}</strong><span>{{ i18n "reviewStatItems" }}</span></li>
+      <li><strong>{{ $data.meta.updated }}</strong><span>{{ i18n "reviewStatDate" }}</span></li>
+    </ul>
+    <nav class="review-toc" aria-label="{{ i18n "reviewTocLabel" }}">
+      {{- range $data.courses }}
+      <a href="#c-{{ .course }}"><span class="review-toc-num">{{ printf "%02d" .num }}</span>{{ .title_zh }}<span class="review-toc-count">{{ len .items }}</span></a>
+      {{- end }}
+    </nav>
+  </header>
+
+  {{- range $data.courses }}
+  <section class="review-course" id="c-{{ .course }}">
+    <header class="review-course-head">
+      <span class="review-num" aria-hidden="true">{{ printf "%02d" .num }}</span>
+      <h2 class="review-course-title">
+        <a href="{{ printf "%s%s/" ("courses/" | relLangURL) .course }}">{{ .title_zh }}</a>
+        <span class="review-course-en">{{ .title }}</span>
+      </h2>
+      <span class="review-count">{{ i18n "reviewCount" (dict "count" (len .items)) }}</span>
+    </header>
+    {{ partial "course-candidate-items.html" .items }}
+  </section>
+  {{- end }}
+
+  <footer class="review-foot">
+    <p class="review-foot-note">{{ i18n "reviewFoot" }}</p>
+    <a class="review-back" href="{{ "courses/" | relLangURL }}">{{ i18n "courseBackCatalog" }} →</a>
+  </footer>
+</article>
+{{- end }}

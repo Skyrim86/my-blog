@@ -1,0 +1,132 @@
+/* ============================================
+   候选资源（待审）列表 —— 课程主页底部与 /courses/review/ 共用。
+   数据：data/course-candidates.yaml；渲染：layouts/_partials/course-candidate-items.html
+
+   每条一行：类型徽章 + 名称（外链）+ 作者/语言/访问 + 入选理由 + 核验记录。
+   核验记录（evidence）刻意留在页面上：审核时先看「什么时候、HTTP 多少、页面标题是什么」，
+   再决定点不点，避免把只看过标题的链接当已读。
+   ============================================ */
+
+.cand-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cand-item {
+  display: grid;
+  grid-template-columns: 5.6rem minmax(0, 1fr);
+  gap: 0.8rem;
+  padding: 0.7rem 0;
+  border-bottom: 1px dashed var(--rule);
+}
+
+.cand-item:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.cand-kind {
+  align-self: start;
+  justify-self: start;
+  padding: 0.08rem 0.42rem;
+  border-radius: 999px;
+  font-size: 0.66rem;
+  line-height: 1.7;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+
+.cand-kind--primary {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.cand-kind--video {
+  color: var(--accent-2);
+  background: var(--accent-2-soft);
+  border-color: var(--accent-2);
+}
+
+.cand-kind--exercise {
+  color: var(--k-cor);
+  background: var(--k-cor-soft);
+  border-color: var(--k-cor);
+}
+
+.cand-kind--lab {
+  color: var(--k-lemma);
+  background: var(--k-lemma-soft);
+  border-color: var(--k-lemma);
+}
+
+.cand-kind--text {
+  color: var(--secondary);
+  background: var(--entry);
+  border-color: var(--edge);
+}
+
+.cand-kind--tool {
+  color: var(--k-prop);
+  background: var(--k-prop-soft);
+  border-color: var(--k-prop);
+}
+
+.cand-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cand-link {
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--primary);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  overflow-wrap: anywhere;
+}
+
+.cand-link:hover,
+.cand-link:focus-visible {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+.cand-go {
+  margin-left: 0.25rem;
+  font-size: 0.8em;
+  color: var(--secondary);
+}
+
+.cand-meta {
+  font-size: 0.76rem;
+  line-height: 1.5;
+  color: var(--secondary);
+}
+
+.cand-why {
+  font-size: 0.8rem;
+  line-height: 1.65;
+  color: var(--content);
+}
+
+.cand-evidence {
+  font-size: 0.7rem;
+  line-height: 1.6;
+  color: var(--secondary);
+  opacity: 0.85;
+}
+
+@media (max-width: 720px) {
+  .cand-item {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+  }
+}

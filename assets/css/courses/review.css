@@ -1,0 +1,253 @@
+/* ============================================
+   候选资源审核页（/courses/review/，layout: review）
+   模板：layouts/courses/review.html；数据：data/course-candidates.yaml
+   列表本身的样式在 candidates.css（与课程主页共用），这里只管页面骨架。
+   ============================================ */
+
+.review-page {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.review-hero {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(1.4rem, 3.6vw, 2.3rem);
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  border-radius: 14px;
+  box-shadow: var(--shadow-card);
+  backdrop-filter: saturate(135%) blur(24px);
+  -webkit-backdrop-filter: saturate(135%) blur(24px);
+}
+
+.review-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: linear-gradient(180deg, var(--accent-2), var(--accent));
+}
+
+.review-kicker {
+  margin: 0 0 0.55rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  color: var(--secondary);
+}
+
+.review-title {
+  margin: 0;
+  font-size: clamp(1.6rem, 4vw, 2.3rem);
+  line-height: 1.2;
+}
+
+.review-subtitle {
+  margin: 0.55rem 0 0;
+  font-size: clamp(0.95rem, 2vw, 1.08rem);
+  color: var(--secondary);
+}
+
+.review-lede {
+  max-width: 64ch;
+  margin: 1rem 0 0;
+  font-size: 0.9rem;
+  line-height: 1.8;
+  color: var(--content);
+}
+
+.review-note {
+  max-width: 64ch;
+  margin: 0.6rem 0 0;
+  font-size: 0.78rem;
+  line-height: 1.7;
+  color: var(--secondary);
+}
+
+.review-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 1.3rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.review-stats li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  background: var(--entry);
+}
+
+.review-stats strong {
+  font-size: 1.2rem;
+  line-height: 1.2;
+  color: var(--primary);
+}
+
+.review-stats span {
+  font-size: 0.74rem;
+  color: var(--secondary);
+}
+
+/* 课程索引：31 条太多，做成两列小格，点一下跳到那一课。 */
+.review-toc {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 6px;
+  margin-top: 1.2rem;
+}
+
+.review-toc a {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  padding: 0.35rem 0.55rem;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  background: var(--entry);
+  font-size: 0.8rem;
+  color: var(--primary);
+  text-decoration: none;
+}
+
+.review-toc a:hover,
+.review-toc a:focus-visible {
+  border-color: var(--accent-2);
+  text-decoration: none;
+}
+
+.review-toc-num {
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+
+.review-toc-count {
+  margin-left: auto;
+  font-size: 0.68rem;
+  color: var(--secondary);
+}
+
+/* 每门课一段 */
+.review-course {
+  margin-top: 1.1rem;
+  padding: 1.1rem 1.25rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-card);
+  backdrop-filter: saturate(130%) blur(18px);
+  -webkit-backdrop-filter: saturate(130%) blur(18px);
+  scroll-margin-top: 92px;
+}
+
+.review-course-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  padding-bottom: 0.6rem;
+  margin-bottom: 0.6rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.review-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 8px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+}
+
+.review-course-title {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.review-course-title a {
+  color: var(--primary);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+}
+
+.review-course-title a:hover,
+.review-course-title a:focus-visible {
+  border-bottom-color: var(--accent);
+}
+
+.review-course-en {
+  margin-left: 0.4rem;
+  font-size: 0.78rem;
+  font-weight: 400;
+  color: var(--secondary);
+}
+
+.review-count {
+  margin-left: auto;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  color: var(--accent-2);
+  background: var(--accent-2-soft);
+  border: 1px solid var(--accent-2);
+  white-space: nowrap;
+}
+
+.review-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 1.6rem;
+  padding: 1rem 1.2rem;
+  background: var(--entry);
+  border: 1px solid var(--surface-border);
+  border-radius: 12px;
+}
+
+.review-foot-note {
+  margin: 0;
+  max-width: 60ch;
+  font-size: 0.78rem;
+  line-height: 1.7;
+  color: var(--secondary);
+}
+
+.review-back {
+  font-size: 0.8rem;
+  color: var(--accent-2);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.review-back:hover,
+.review-back:focus-visible {
+  text-decoration: underline;
+}
+
+@media (max-width: 680px) {
+  .review-hero {
+    padding: 1.2rem 1.1rem;
+    border-radius: 12px;
+  }
+
+  .review-stats { grid-template-columns: minmax(0, 1fr); }
+  .review-toc { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .review-course { padding: 0.95rem 0.95rem 0.85rem; scroll-margin-top: 76px; }
+  .review-course-head { flex-wrap: wrap; gap: 0.4rem 0.6rem; }
+  .review-count { margin-left: 0; }
+  .review-foot { flex-direction: column; align-items: flex-start; }
+}

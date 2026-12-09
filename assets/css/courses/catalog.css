@@ -318,6 +318,16 @@
   border-radius: 12px;
 }
 
+.catalog-cand-line {
+  margin: 0 0 0.7rem !important;
+  font-size: 0.8rem !important;
+  color: var(--accent-2) !important;
+}
+
+.catalog-cand-line a {
+  color: var(--accent-2);
+}
+
 .catalog-method h2 {
   margin: 0 0 0.5rem;
   font-size: 1rem;

@@ -45,6 +45,16 @@
 {{- $coursePageCSS := resources.Get "css/courses/course-page.css" | minify | fingerprint }}
 <link rel="stylesheet" href="{{ $coursePageCSS.RelPermalink }}" integrity="{{ $coursePageCSS.Data.Integrity }}" crossorigin="anonymous">
 {{- end }}
+{{- /* 候选资源列表：课程主页底部与 /courses/review/ 共用一张表（列表件本身只在两处出现）。 */ -}}
+{{- if in (slice "course-resource" "review") .Layout }}
+{{- $candCSS := resources.Get "css/courses/candidates.css" | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $candCSS.RelPermalink }}" integrity="{{ $candCSS.Data.Integrity }}" crossorigin="anonymous">
+{{- end }}
+{{- /* 审核页自己的骨架样式（页头、课程索引、分组卡）。 */ -}}
+{{- if eq .Layout "review" }}
+{{- $reviewCSS := resources.Get "css/courses/review.css" | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $reviewCSS.RelPermalink }}" integrity="{{ $reviewCSS.Data.Integrity }}" crossorigin="anonymous">
+{{- end }}
 {{- /* 中文精读读本：首页与章节页共用一张表，只在 layout 命中时加载。 */ -}}
 {{- if or (eq .Layout "reader") (eq .Layout "reader-chapter") }}
 {{- $readerCSS := resources.Get "css/courses/reader.css" | minify | fingerprint }}

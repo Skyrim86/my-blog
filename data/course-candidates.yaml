@@ -1,0 +1,901 @@
+# 课程候选资源（待审）· 单一事实源
+# 页面：/courses/review/（layouts/courses/review.html）+ 每门课主页底部的「候选资源（待审）」块。
+# 这里只放**还没并入正式课程库**的候选；审核通过后把它们移进 data/course-catalog.yaml 的
+# primary / zh / supplements，并删掉本文件里对应条目。
+# 字段：kind（主讲义候选|视频|习题与解答|实验与项目|补充教材|工具）、evidence（本轮打开核验的记录）、
+#       status（pending = 等你审核）。
+meta:
+  title: 课程候选资源
+  subtitle: 新查到的资料，等你审核
+  intro: 这些是 2026-12-09 这一轮新查到的候选：每条都实际打开过页面（记了 HTTP 状态与页面标题），题名、作者与访问条件都按原站写。它们都还没有并入课程主页的正式资源 —— 你审核通过哪条，再决定放成主讲义、补充材料还是替换现有条目。
+  note: 分类口径：主讲义候选 / 视频 / 习题与解答 / 实验与项目 / 补充教材 / 工具。「免费」只表示原站当下不收费、不要注册；许可一栏写不清的一律写「许可以原站为准」。
+  updated: '2026-12-09'
+  candidates: 70
+  courses_with_candidates: 31
+courses:
+- course: single-variable-calculus
+  num: 1
+  title: Single Variable Calculus
+  title_zh: 单变量微积分
+  category: mathematics
+  items:
+  - kind: 视频
+    name: MIT 18.01SC · Lecture Videos
+    url: https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/video_galleries/lecture-videos/
+    author: MIT OpenCourseWare
+    language: 英文
+    access: 免费 · 免注册
+    license: CC BY-NC-SA 4.0（OCW 标注）
+    why: 和官方课程同一门课的逐讲视频；每一讲对得上 Active Calculus 的节次，适合先看一遍再读正文。
+    evidence: 2026-12-09 打开核验：HTTP 200，页面标题「Single Variable Calculus | Mathematics | MIT OpenCourseWare」
+    status: pending
+  - kind: 习题与解答
+    name: MIT 18.01SC · Final Exam（含解答）
+    url: https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/pages/final-exam/
+    author: MIT OpenCourseWare
+    language: 英文
+    access: 免费 · 免注册
+    license: CC BY-NC-SA 4.0（OCW 标注）
+    why: 期末真题与解答，用来检验整门课；Active Calculus 自己的习题偏练习，缺这种整卷检验。
+    evidence: '2026-12-09 打开核验：HTTP 200，页面标题「Session 102: Materials for Final Exam | Single Variable Calculus | Mathematics | MIT OpenCourseWare」'
+    status: pending
+- course: multivariable-calculus
+  num: 2
+  title: Multivariable Calculus
+  title_zh: 多变量微积分
+  category: mathematics
+  items:
+  - kind: 视频
+    name: MIT 18.02SC · Lecture Videos
+    url: https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/video_galleries/lecture-videos/
+    author: MIT OpenCourseWare
+    language: 英文
+    access: 免费 · 免注册
+    license: CC BY-NC-SA 4.0（OCW 标注）
+    why: 与官方课程同源的逐讲视频，覆盖向量、偏导、多重积分与 Stokes。
+    evidence: 2026-12-09 打开核验：HTTP 200，页面标题「Multivariable Calculus | Mathematics | MIT OpenCourseWare」
+    status: pending
+  - kind: 习题与解答
+    name: MIT 18.02SC · Final Exam 与 Practice Exam
+    url: https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/pages/final-exam-1/
+    author: MIT OpenCourseWare
+    language: 英文
+    access: 免费 · 免注册
+    license: CC BY-NC-SA 4.0（OCW 标注）
+    why: 期末卷 + 练习卷 + 解答，按单元对应课程四个部分。
+    evidence: 2026-12-09 打开核验：HTTP 200，页面标题「Final Exam | Multivariable Calculus | Mathematics | MIT OpenCourseWare」
+    status: pending
+- course: linear-algebra
+  num: 3
+  title: Linear Algebra
+  title_zh: 线性代数
+  category: mathematics
+  items:
+  - kind: 视频
+    name: MIT 18.06SC · Lecture Videos
+    url: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/video_galleries/lecture-videos/
+    author: MIT OpenCourseWare（Gilbert Strang）
+    language: 英文
+    access: 免费 · 免注册
+    license: CC BY-NC-SA 4.0（OCW 标注）
+    why: Strang 本人的 35 讲视频；Georgia Tech 的交互教材偏图与计算，视频补「为什么这样定义」。
+    evidence: 2026-12-09 打开核验：HTTP 200，页面标题「Linear Algebra | Mathematics | MIT OpenCourseWare」
+    status: pending
+  - kind: 习题与解答
+    name: MIT 18.06SC · Final Exam（含解答）
+    url: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/pages/final-exam/
+    author: MIT OpenCourseWare
+    language: 英文
+    access: 免费 · 免注册
+    license: CC BY-NC-SA 4.0（OCW 标注）
+    why: 期末真题与解答，覆盖四个子空间、特征值、最小二乘。
+    evidence: 2026-12-09 打开核验：HTTP 200，页面标题「Final Exam | Linear Algebra | Mathematics | MIT OpenCourseWare」
+    status: pending
+  - kind: 补充教材
+    name: Immersive Linear Algebra（交互教材）
+    url: https://immersivemath.com/ila/index.html
+    author: Jacob Ström 等
+    language: 英文
+    access: 免费 · 免注册
+    license: 许可以原站为准
+    why: 可拖动的 3D 图示讲向量、行列式与特征值，用来建立几何直觉；不是习题源。
+    evidence: 2026-12-09 打开核验：HTTP 200，页面标题「Immersive Math」
+    status: pending
+- course: discrete-mathematics
+  num: 4
+  title: Discrete Mathematics
+  title_zh: 离散数学
+  category: mathematics
+  items:
+  - kind: 补充教材
+    name: Berkeley CS 70 · 讲义与作业、考试
+    url: https://www.eecs70.org/
+    author: UC Berkeley CS70 课程组
+    language: 英文
+    access: 免费 · 免注册
+    license: © 课程组，页面公开
+    why: 同一主题（离散数学 + 概率）的完整课程页：每周讲义、讨论课材料、作业与往年考试都在，可当第二套习题来源。
+    evidence: 2026-12-09 打开核验：HTTP 200，页面标题「CS 70 Fall 2026」
+    status: pending
+- course: probability-theory
+  num: 5
+  title: Probability Theory
+  title_zh: 概率论
+  category: mathematics
+  items:
+  - kind: 主讲义候选
+    name: Introduction to Probability, Statistics, and Random Processes（Pishro-Nik）
+    url: https://probabilitycourse.com/
+    author: Hossein Pishro-Nik
+    language: 英文
+    access: 免费 · 免注册
+    license: 许可以原站为准
+    why: 完整在线教材 + 例题 + 习题，覆盖概率与随机过程，篇幅与 MIT 6.041 相当；可当 StatLect 之外的替代主线（StatLect 缺成体系的习题）。
+    evidence: 2026-12-09 打开核验：HTTP 200，页面标题「Probability, Statistics & Random Processes | Free Textbook | Course」
+    status: pending
+  - kind: 视频
+    name: MIT 6.041SC · Lecture Videos
+    url: https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/video_galleries/lecture-videos/
+    author: MIT OpenCourseWare
+    language: 英文
+    access: 免费 · 免注册
+    license: CC BY-NC-SA 4.0（OCW 标注）
+    why: 与官方课程同源的 25 讲视频，讲条件概率、随机变量、极限定理。
+    evidence: 2026-12-09 打开核验：HTTP 200，页面标题「Probabilistic Systems Analysis and Applied Probability | Electrical Engineering and Computer Science | MIT OpenCourseWare」
+    status: pending
+  - kind: 补充教材
+    name: MIT 6.041SC · 逐讲讲义（Unit I 起）
+    url: https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/pages/unit-i/lecture-1/
+    author: MIT OpenCourseWare
+    language: 英文
+    access: 免费 · 免注册
+    license: CC BY-NC-SA 4.0（OCW 标注）
+    why: 每讲一页：讲义 + 指定阅读 + 课堂问题；适合按周推进。
+    evidence: 2026-12-09 打开核验：HTTP 200
+    status: pending
+- course: mathematical-optimization
+  num: 6
+  title: Mathematical Optimization
+  title_zh: 数学优化
+  category: mathematics
+  items:
+  - kind: 补充教材
+    name: MIT 6.253 · Convex Analysis and Optimization（OCW）
+    url: https://ocw.mit.edu/courses/6-253-convex-analysis-and-optimization-spring-2012/
+    author: MIT OpenCourseWare（Bertsekas）
+    language: 英文
+    access: 免费 · 免注册
+    license: CC BY-NC-SA 4.0（OCW 标注）
+    why: 补 Boyd 书里略过的部分：次梯度、对偶的收敛条件、分解方法。
+    evidence: 2026-12-09 打开核验：HTTP 200，页面标题「Convex Analysis and Optimization | Electrical Engineering and Computer Science | MIT OpenCourseWare」
+    status: pending
+- course: numerical-analysis
+  num: 7
+  title: Numerical Analysis
+  title_zh: 数值分析
+  category: mathematics
+  items:
+  - kind: 补充教材
+    name: Numerical Recipes（免费在线版）
+    url: https://numerical.recipes/
+    author: Press、Teukolsky 等
+    language: 英文
+    access: 免费在线阅读
+    license: 许可以原站为准
+    why: 按问题组织的完整数值方法读本（线性代数、插值、积分、ODE），可替代当前那条在 SIAM 付费墙后的 Trefethen & Bau 补充材料。
+    evidence: 2026-12-09 打开核验：HTTP 200，页面标题「Numerical Recipes」
+    status: pending
+- course: data-structures-algorithms
+  num: 8
+  title: Data Structures and Algorithms
+  title_zh: 数据结构与算法
+  category: computer-science
+  items:
+  - kind: 视频
+    name: MIT 6.006 · Lecture Videos
+    url: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/video_galleries/lecture-videos/
+    author: MIT OpenCourseWare
+    language: 英文
+    access: 免费 · 免注册
+    license: CC BY-NC-SA 4.0（OCW 标注）
+    why: 与官方课程同源的 25 讲视频（2020 版由 Kuszmaul 讲），覆盖数据结构与图算法。
+    evidence: 2026-12-09 打开核验：HTTP 200，页面标题「Lecture Videos | Introduction to Algorithms | Electrical Engineering and Computer Science | MIT OpenCourseWare」
+    status: pending
+  - kind: 习题与解答
+    name: MIT 6.006 · Practice Problems
+    url: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/pages/practice-problems/
+    author: MIT OpenCourseWare
+    language: 英文
+    access: 免费 · 免注册
+    license: CC BY-NC-SA 4.0（OCW 标注）
+    why: 按专题的练习 + 解答，比 Jeff Erickson 书后的习题更贴近「考试怎么考」。
+    evidence: 2026-12-09 打开核验：HTTP 200，页面标题「Practice Problems | Introduction to Algorithms | Electrical Engineering and Computer Science | MIT OpenCourseWare」
+    status: pending
+  - kind: 补充教材
+    name: Open Data Structures（免费教材）
+    url: https://opendatastructures.org/
+    author: Pat Morin
+    language: 英文
+    access: 免费 · 免注册
+    license: CC BY 4.0
+    why: 每种数据结构给实现与摊还分析（C++/Java/Python 版），补 Erickson 书偏算法证明、略实现的部分。
+    evidence: 2026-12-09 打开核验：HTTP 200，页面标题「Open Data Structures」
+    status: pending
+- course: computer-organization
+  num: 9
+  title: Computer Organization and Architecture
+  title_zh: 计算机组成与结构
+  category: computer-science
+  items:
+  - kind: 实验与项目
+    name: CS61C · Labs
+    url: https://cs61c.org/fa26/labs/
+    author: UC Berkeley CS61C 课程组
+    language: 英文
+    access: 免费 · 免注册
+    license: © 课程组，页面公开
+    why: 从 C 指针、RISC-V 汇编到流水线与缓存，每条 lab 都带 starter code 与自动测试；CS61C 笔记只讲概念，这一条补动手。
+    evidence: 2026-12-09 打开核验：HTTP 200，页面标题「Labs | CS61C Fall 2026」
+    status: pending
+  - kind: 补充教材
+    name: nand2tetris（从与非门造一台计算机）
+    url: https://www.nand2tetris.org/
+    author: Noam Nisan、Shimon Schocken
+    language: 英文
+    access: 免费 · 免注册
+    license: © 作者，免费在线阅读
+    why: 从逻辑门一路搭到汇编器与 OS；补 CS61C 起点偏高（假设会写汇编）的那一段。
+    evidence: 2026-12-09 打开核验：HTTP 200，页面标题「Home | nand2tetris」
+    status: pending
+- course: operating-systems
+  num: 10
+  title: Operating Systems
+  title_zh: 操作系统
+  category: computer-science
+  items:
+  - kind: 实验与项目
+    name: MIT 6.1810 · Lab 1（util）
+    url: https://pdos.csail.mit.edu/6.1810/2026/labs/util.html
+    author: MIT PDOS 课程组
+    language: 英文
+    access: 免费 · 免注册
+    license: © 课程组，页面公开
+    why: 在 xv6 里加系统调用；这是整门课实验链的第一环，后面还有 page table、traps、COW、锁、文件系统。
+    evidence: 2026-12-09 打开核验：HTTP 200
+    status: pending
+  - kind: 补充教材
+    name: 'xv6: a simple, Unix-like teaching OS（教材 PDF）'
+    url: https://pdos.csail.mit.edu/6.828/2018/xv6/book-rev11.pdf
+    author: Frans Kaashoek、Robert Morris 等
+    language: 英文
+    access: 免费 · 免注册
+    license: 许可以原站为准
+    why: 和 6.1810 实验配套的源码导读（含完整 xv6 源码），OSTEP 讲原理、这本讲实现。
+    evidence: 2026-12-09 打开核验：HTTP 200，页面标题「[PDF]」
+    status: pending
+- course: computer-networks
+  num: 11
+  title: Computer Networks
+  title_zh: 计算机网络
+  category: computer-science
+  items:
+  - kind: 习题与解答
+    name: Stanford CS144 · 期中/期末真题与答案
+    url: https://cs144.github.io/exams/sp23_final-ans.pdf
+    author: Stanford CS144 课程组
+    language: 英文
+    access: 免费 · 免注册
+    license: © 课程组，页面公开
+    why: 真题 + 官方答案（同目录还有 midterm 与 21fa 版），用来检验对拥塞控制、TCP 状态机的掌握。
+    evidence: 2026-12-09 打开核验：HTTP 200
+    status: pending
+  - kind: 补充教材
+    name: Beej's Guide to Network Programming
+    url: https://beej.us/guide/bgnet/
+    author: Brian Hall
+    language: 英文
+    access: 免费 · 免注册
+    license: CC BY-NC-ND 4.0
+    why: socket 编程的经典短文：从 getaddrinfo 到 select/poll，配 CS144 的 lab 时用来补系统调用细节。
+    evidence: 2026-12-09 打开核验：HTTP 200，页面标题「Beej's Guide to Network Programming」
+    status: pending
+  - kind: 补充教材
+    name: Kurose & Ross · 交互习题
+    url: https://gaia.cs.umass.edu/kurose_ross/interactive/
+    author: Jim Kurose、Keith Ross
+    language: 英文
+    access: 免费 · 免注册
+    license: © 作者，页面公开
+    why: 与教材每章配套的可交互习题（含答案），可以只挑 TCP/路由/链路层做。
+    evidence: '2026-12-09 打开核验：HTTP 200，页面标题「Interactive Problems, Computer Networking: A Top Down Approach」'
+    status: pending
+- course: scientific-computing
+  num: 12
+  title: Scientific Computing and Programming
+  title_zh: 科学计算与程序设计
+  category: computer-science
+  items:
+  - kind: 补充教材
+    name: 'Scientific Computing: An Introductory Survey（Heath 配套站）'
+    url: https://heath.cs.illinois.edu/scicomp/
+    author: Michael Heath
+    language: 英文
+    access: 免费 · 免注册
+    license: © 作者，页面公开
+    why: 数值计算的标准教材，配套站给每章的补充材料与习题提示，补 18.S191 偏 Julia 实操、缺误差分析的部分。
+    evidence: '2026-12-09 打开核验：HTTP 200，页面标题「Scientific Computing: An Introductory Survey」'
+    status: pending
+  - kind: 工具
+    name: Julia · 官方文档
+    url: https://docs.julialang.org/en/v1/
+    author: Julia 社区
+    language: 英文
+    access: 免费 · 免注册
+    license: MIT License
+    why: 课程用 Julia 写作业，文档里的 Multi-dimensional Arrays 与 Performance Tips 两节最常用。
+    evidence: 2026-12-09 打开核验：HTTP 200，页面标题「Julia Documentation · The Julia Language」
+    status: pending
+- course: mathematical-statistics
+  num: 13
+  title: Mathematical Statistics
+  title_zh: 数理统计
+  category: statistics
+  items:
+  - kind: 视频
+    name: MIT 18.650 · Lecture Videos
+    url: https://ocw.mit.edu/courses/18-650-statistics-for-applications-fall-2016/video_galleries/lecture-videos/
+    author: MIT OpenCourseWare（Philippe Rigollet）
+    language: 英文
+    access: 免费 · 免注册
+    license: CC BY-NC-SA 4.0（OCW 标注）
+    why: 和 18.650 官方课程同源的视频 + 讲稿，覆盖估计、假设检验、回归、非参数。
+    evidence: 2026-12-09 打开核验：HTTP 200，页面标题「Lecture Videos | Statistics for Applications | Mathematics | MIT OpenCourseWare」
+    status: pending
+  - kind: 习题与解答
+    name: MIT 18.650 · Assignments
+    url: https://ocw.mit.edu/courses/18-650-statistics-for-applications-fall-2016/pages/assignments/
+    author: MIT OpenCourseWare
+    language: 英文
+    access: 免费 · 免注册
+    license: CC BY-NC-SA 4.0（OCW 标注）
+    why: 带解答的作业集，Penn State 那套在线课程练习偏应用、这套偏推导。
+    evidence: 2026-12-09 打开核验：HTTP 200，页面标题「Assignments | Statistics for Applications | Mathematics | MIT OpenCourseWare」
+    status: pending
+  - kind: 补充教材
+    name: CMU 36-705 · Intermediate Statistics（讲义）
+    url: https://www.stat.cmu.edu/~larry/=stat705/
+    author: Larry Wasserman
+    language: 英文
+    access: 免费 · 免注册
+    license: © 作者，页面公开
+    why: 比 STAT 415 更理论的一层：充分统计量、极小极大、渐近有效性；适合当成第二遍的读本。
+    evidence: 2026-12-09 打开核验：HTTP 200，页面标题「10-705 Intermediate Statistics, Fall 2020」
+    status: pending
+- course: regression-analysis
+  num: 14
+  title: Regression Analysis
+  title_zh: 回归分析
+  category: statistics
+  items:
+  - kind: 补充教材
+    name: An Introduction to Statistical Learning（免费 PDF）
+    url: https://www.statlearning.com/
+    author: James、Witten、Hastie、Tibshirani
+    language: 英文
+    access: 免费 · 免注册
+    license: 许可见原站（禁止再分发）
+    why: 第 3 章讲线性回归、第 6 章讲变量选择与正则化，带 R 代码。这本书已在第 23 门课里当补充材料，这里单列是因为它对回归最直接；若不想重复收录就不收。
+    evidence: 2026-12-09 打开核验：HTTP 200，页面标题「An Introduction to Statistical Learning」
+    status: pending
+  - kind: 补充教材
+    name: Practical Regression and Anova using R（Faraway）
+    url: https://cran.r-project.org/doc/contrib/Faraway-PRA.pdf
+    author: Julian Faraway
+    language: 英文
+    access: 免费 · 免注册
+    license: 许可以原站为准
+    why: 短小、全用 R 演示诊断与变量选择，和 STAT 501 的 R 例子口径一致。
+    evidence: 2026-12-09 打开核验：HTTP 200，页面标题「[PDF]」
+    status: pending
+- course: bayesian-statistics
+  num: 15
+  title: Bayesian Statistics
+  title_zh: 贝叶斯统计
+  category: statistics
+  items:
+  - kind: 习题与解答
+    name: Aalto BDA · Assignments
+    url: https://avehtari.github.io/BDA_course_Aalto/assignments.html
+    author: Aalto 大学（Aki Vehtari）
+    language: 英文
+    access: 免费 · 免注册
+    license: 许可以原站为准
+    why: 与 BDA3 章节一一对应的作业，含 Stan 代码；BDA3 本身没有习题解答，这一条补上。
+    evidence: 2026-12-09 打开核验：HTTP 200，页面标题「Bayesian Data Analysis course - Assignments – Bayesian Data Analysis course」
+    status: pending
+  - kind: 视频
+    name: Aki Vehtari · BDA 课程视频
+    url: https://users.aalto.fi/~ave/videos.html
+    author: Aki Vehtari
+    language: 英文
+    access: 免费 · 免注册
+    license: 许可以原站为准
+    why: 作者本人讲的 BDA 课程录像（含 MCMC、层次模型、模型比较），按讲次对应书章节。
+    evidence: 2026-12-09 打开核验：HTTP 200，页面标题「Aki Vehtari’s videos – Aki Vehtari」
+    status: pending
+  - kind: 补充教材
+    name: BDA3 习题解答（PDF）
+    url: https://www.stat.columbia.edu/~gelman/book/solutions3.pdf
+    author: Gelman 等
+    language: 英文
+    access: 免费 · 免注册
+    license: 许可以原站为准
+    why: 官方解答册，做 Aalto 作业时对照用。
+    evidence: 2026-12-09 打开核验：HTTP 200
+    status: pending
+- course: time-series-analysis
+  num: 16
+  title: Time Series Analysis
+  title_zh: 时间序列分析
+  category: statistics
+  items:
+  - kind: 补充教材
+    name: NIST · 时间序列建模章节（Process Modeling）
+    url: https://www.itl.nist.gov/div898/handbook/pmc/section4/pmc4.htm
+    author: NIST/SEMATECH
+    language: 英文
+    access: 免费 · 免注册
+    license: 公共领域（美国政府作品）
+    why: 把 ARIMA、谱分析、控制图放在工程语境里讲，带数据；STAT 510 偏 R 与统计推断，这一条补「工程怎么做」。
+    evidence: 2026-12-09 打开核验：HTTP 200
+    status: pending
+  - kind: 工具
+    name: statsmodels · 时间序列分析文档
+    url: https://www.statsmodels.org/stable/tsa.html
+    author: statsmodels 社区
+    language: 英文
+    access: 免费 · 免注册
+    license: BSD 3-Clause
+    why: ARIMA/SARIMAX、状态空间、单位根检验的 Python 实现与示例，适合边读 STAT 510 边跑。
+    evidence: 2026-12-09 打开核验：HTTP 200
+    status: pending
+- course: multivariate-statistics
+  num: 17
+  title: Multivariate Statistical Analysis
+  title_zh: 多元统计分析
+  category: statistics
+  items:
+  - kind: 补充教材
+    name: CMU ADA · 多元方法讲义（PCA / 聚类 / 判别）
+    url: https://www.stat.cmu.edu/~cshalizi/uADA/15/lectures/
+    author: Cosma Shalizi
+    language: 英文
+    access: 免费 · 免注册
+    license: 许可以原站为准
+    why: 从「高维数据怎么降维、怎么分组」讲到 PCA、因子分析、聚类与分类评价，和 STAT 505 的矩阵推导互补。
+    evidence: 2026-12-09 打开核验：HTTP 200，页面标题「Index of /~cshalizi/uADA/15/lectures」
+    status: pending
+- course: nonparametric-statistics
+  num: 18
+  title: Nonparametric Statistics
+  title_zh: 非参数统计
+  category: statistics
+  items:
+  - kind: 主讲义候选
+    name: Advanced Data Analysis from an Elementary Point of View（Shalizi）
+    url: https://www.stat.cmu.edu/~cshalizi/ADAfaEPoV/
+    author: Cosma Shalizi
+    language: 英文
+    access: 免费 · 免注册
+    license: 许可以原站为准
+    why: 整本书讲非参数与半参数方法（核平滑、样条、树、Bootstrap、检验），比 UW 425 的课件更成体系，可当替代主线。
+    evidence: 2026-12-09 打开核验：HTTP 200，页面标题「Advanced Data Analysis from an Elementary Point of View」
+    status: pending
+  - kind: 补充教材
+    name: All of Statistics（Wasserman，免费 PDF）
+    url: https://www.stat.cmu.edu/~larry/all-of-statistics/
+    author: Larry Wasserman
+    language: 英文
+    access: 免费 · 免注册
+    license: © 作者，页面公开
+    why: 薄而全的统计读本，第 6、7、12 章正好补 UW 425 略过的估计与检验理论。
+    evidence: 2026-12-09 打开核验：HTTP 200，页面标题「All of Statistics」
+    status: pending
+- course: design-of-experiments
+  num: 19
+  title: Design of Experiments
+  title_zh: 实验设计
+  category: statistics
+  items:
+  - kind: 补充教材
+    name: NIST/SEMATECH e-Handbook of Statistical Methods
+    url: https://www.itl.nist.gov/div898/handbook/
+    author: NIST/SEMATECH
+    language: 英文
+    access: 免费 · 免注册
+    license: 公共领域（美国政府作品）
+    why: 工程统计的标准手册，DOE 部分（第 5 章）从筛选实验到响应曲面都有例子。
+    evidence: 2026-12-09 打开核验：HTTP 200，页面标题「NIST/SEMATECH e-Handbook of Statistical Methods」
+    status: pending
+  - kind: 补充教材
+    name: NIST · Process Improvement（DOE 章节）
+    url: https://www.itl.nist.gov/div898/handbook/pri/pri.htm
+    author: NIST/SEMATECH
+    language: 英文
+    access: 免费 · 免注册
+    license: 公共领域（美国政府作品）
+    why: 第 5 章独立入口：2^k 设计、部分因子、响应曲面与稳健设计，配 STAT 503 的 ANOVA 推导。
+    evidence: 2026-12-09 打开核验：HTTP 200，页面标题「5. Process Improvement」
+    status: pending
+- course: causal-inference
+  num: 20
+  title: Causal Inference
+  title_zh: 因果推断
+  category: statistics
+  items:
+  - kind: 补充教材
+    name: 'Causal Inference: The Mixtape（在线版）'
+    url: https://mixtape.scunning.com/
+    author: Scott Cunningham
+    language: 英文
+    access: 免费 · 免注册
+    license: 许可以原站为准
+    why: 以「怎么估」为主线的因果推断读本（DID、IV、RDD、合成控制），补齐 What If 偏概念、缺代码的部分。
+    evidence: 2026-12-09 打开核验：HTTP 200，页面标题「Causal Inference The Remix」
+    status: pending
+  - kind: 补充教材
+    name: Causal Inference for The Brave and True（含中文版）
+    url: https://matheusfacure.github.io/python-causality-handbook/landing-page.html
+    author: Matheus Facure
+    language: 英文（有中文译本）
+    access: 免费 · 免注册
+    license: 许可以原站为准
+    why: 用 Python + DoWhy 把每章方法跑一遍；中文译本对读 What If 的术语很有用。
+    evidence: 2026-12-09 打开核验：HTTP 200，页面标题「Causal Inference for The Brave and True — Causal Inference for the Brave and True」
+    status: pending
+- course: stochastic-processes
+  num: 21
+  title: Stochastic Processes
+  title_zh: 随机过程
+  category: statistics
+  items:
+  - kind: 视频
+    name: MIT 6.262 · Video Lectures
+    url: https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/video_galleries/video-lectures/
+    author: MIT OpenCourseWare
+    language: 英文
+    access: 免费 · 免注册
+    license: CC BY-NC-SA 4.0（OCW 标注）
+    why: 与官方课程同源的视频，覆盖泊松过程、马尔可夫链、鞅与更新过程。
+    evidence: 2026-12-09 打开核验：HTTP 200，页面标题「Video Lectures | Discrete Stochastic Processes | Electrical Engineering and Computer Science | MIT OpenCourseWare」
+    status: pending
+  - kind: 习题与解答
+    name: MIT 6.262 · Assignments
+    url: https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/pages/assignments/
+    author: MIT OpenCourseWare
+    language: 英文
+    access: 免费 · 免注册
+    license: CC BY-NC-SA 4.0（OCW 标注）
+    why: 带解答的作业集；Random 网站是「读」的材料，缺成体系的练习。
+    evidence: 2026-12-09 打开核验：HTTP 200，页面标题「Assignments | Discrete Stochastic Processes | Electrical Engineering and Computer Science | MIT OpenCourseWare」
+    status: pending
+  - kind: 补充教材
+    name: MIT 6.436J · Fundamentals of Probability（OCW）
+    url: https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/
+    author: MIT OpenCourseWare
+    language: 英文
+    access: 免费 · 免注册
+    license: CC BY-NC-SA 4.0（OCW 标注）
+    why: 测度论口径的概率基础，补随机过程教材里默认「你懂 σ-代数」的那一层。
+    evidence: 2026-12-09 打开核验：HTTP 200，页面标题「Fundamentals of Probability | Electrical Engineering and Computer Science | MIT OpenCourseWare」
+    status: pending
+- course: machine-learning
+  num: 22
+  title: Machine Learning
+  title_zh: 机器学习
+  category: machine-learning
+  items:
+  - kind: 补充教材
+    name: Mathematics for Machine Learning（免费 PDF）
+    url: https://mml-book.github.io/
+    author: Deisenroth、Faisal、Ong
+    language: 英文
+    access: 免费 · 免注册
+    license: CC BY-NC-ND 4.0
+    why: CS229 讲义假设的线代/概率/优化背景在这本书里成体系；第 5、6、7 章正好对应 CS229 前半。
+    evidence: 2026-12-09 打开核验：HTTP 200，页面标题「Mathematics for Machine Learning | Companion webpage to the book “Mathematics for Machine Learning”. Copyright 2020 by Marc Peter Deisenroth, A. Aldo Faisal, an」
+    status: pending
+  - kind: 补充教材
+    name: Probabilistic Machine Learning（Murphy，免费 PDF）
+    url: https://probml.github.io/pml-book/
+    author: Kevin Murphy
+    language: 英文
+    access: 免费 · 免注册
+    license: 许可见原站
+    why: 把 CS229 的概率视角写成两卷书（基础 + 进阶），适合学完一学期后接着读。
+    evidence: '2026-12-09 打开核验：HTTP 200，页面标题「“Probabilistic machine learning”: a book series by Kevin Murphy | pml-book」'
+    status: pending
+- course: statistical-learning-theory
+  num: 23
+  title: Statistical Learning Theory
+  title_zh: 统计学习理论
+  category: machine-learning
+  items:
+  - kind: 补充教材
+    name: Foundations of Machine Learning（Mohri 等，免费 PDF）
+    url: https://cs.nyu.edu/~mohri/mlbook/
+    author: Mohri、Rostamizadeh、Talwalkar
+    language: 英文
+    access: 免费 · 免注册
+    license: 许可见原站
+    why: 比 UML 更「学习理论」：Rademacher 复杂度、稳定性、在线学习；UML 偏算法，这本偏界。
+    evidence: 2026-12-09 打开核验：HTTP 200，页面标题「Mehryar Mohri -- Foundations of Machine Learning - Book」
+    status: pending
+- course: deep-learning
+  num: 24
+  title: Deep Learning
+  title_zh: 深度学习
+  category: machine-learning
+  items:
+  - kind: 补充教材
+    name: Deep Learning（Goodfellow 等，免费在线）
+    url: https://www.deeplearningbook.org/
+    author: Goodfellow、Bengio、Courville
+    language: 英文
+    access: 免费 · 免注册
+    license: © MIT Press，作者免费版
+    why: 第 6–9 章把反向传播、正则化、优化讲透；CS231n notes 偏视觉任务，这本补理论。
+    evidence: 2026-12-09 打开核验：HTTP 200，页面标题「Deep Learning」
+    status: pending
+  - kind: 补充教材
+    name: Neural Networks and Deep Learning（Nielsen）
+    url: https://neuralnetworksanddeeplearning.com/
+    author: Michael Nielsen
+    language: 英文
+    access: 免费 · 免注册
+    license: CC BY-NC 3.0
+    why: 最平易的一本：手写数字从零训练，配可运行的 numpy 代码，适合补 CS231n 跳过的入门段。
+    evidence: 2026-12-09 打开核验：HTTP 200，页面标题「Neural Networks and Deep Learning」
+    status: pending
+  - kind: 习题与解答
+    name: CS231n · Assignments
+    url: https://cs231n.stanford.edu/assignments.html
+    author: Stanford CS231n 课程组
+    language: 英文
+    access: 免费 · 免注册
+    license: © 课程组，页面公开
+    why: 三条作业（kNN/SVM/softmax → CNN/RNN → 生成模型）的官方入口，笔记读完后用来动手。
+    evidence: '2026-12-09 打开核验：HTTP 200，页面标题「Stanford University CS231n: Deep Learning for Computer Vision」'
+    status: pending
+- course: information-theory
+  num: 25
+  title: Information Theory
+  title_zh: 信息论
+  category: machine-learning
+  items:
+  - kind: 习题与解答
+    name: MIT 6.441 · Assignments
+    url: https://ocw.mit.edu/courses/6-441-information-theory-spring-2016/pages/assignments/
+    author: MIT OpenCourseWare
+    language: 英文
+    access: 免费 · 免注册
+    license: CC BY-NC-SA 4.0（OCW 标注）
+    why: 带解答的作业集；ITILA 的习题答案散在书里，这一套更接近「考怎么考」。
+    evidence: 2026-12-09 打开核验：HTTP 200，页面标题「Assignments | Information Theory | Electrical Engineering and Computer Science | MIT OpenCourseWare」
+    status: pending
+  - kind: 补充教材
+    name: Stanford EE376A · Information Theory
+    url: https://web.stanford.edu/class/ee376a/
+    author: Stanford EE376A 课程组
+    language: 英文
+    access: 免费 · 免注册
+    license: © 课程组，页面公开
+    why: 另一套信息论课程页（讲义 + 作业），对读 ITILA 时可以换一种讲法。
+    evidence: '2026-12-09 打开核验：HTTP 200，页面标题「EE 376A: Information Theory」'
+    status: pending
+- course: natural-language-processing
+  num: 26
+  title: Natural Language Processing
+  title_zh: 自然语言处理
+  category: modern-ai
+  items:
+  - kind: 补充教材
+    name: Speech and Language Processing 3e draft（Jurafsky & Martin）
+    url: https://web.stanford.edu/~jurafsky/slp3/
+    author: Daniel Jurafsky、James Martin
+    language: 英文
+    access: 免费 · 免注册
+    license: 许可见原站
+    why: NLP 的标准教材（持续更新的 draft），比 CS224n 笔记更强调语言学与任务全貌。
+    evidence: 2026-12-09 打开核验：HTTP 200，页面标题「Speech and Language Processing」
+    status: pending
+  - kind: 补充教材
+    name: NLP Course（Lena Voita）
+    url: https://lena-voita.github.io/nlp_course.html
+    author: Lena Voita
+    language: 英文
+    access: 免费 · 免注册
+    license: CC BY-NC-SA 4.0
+    why: 按主题组织的课程笔记（词向量、RNN、注意力、预训练、微调），插图很密，适合当复习提纲。
+    evidence: 2026-12-09 打开核验：HTTP 200，页面标题「NLP Course | For You」
+    status: pending
+- course: modern-llms
+  num: 27
+  title: Modern Large Language Models
+  title_zh: 现代大语言模型
+  category: modern-ai
+  items:
+  - kind: 习题与解答
+    name: CS336 · Assignment 1（basics，GitHub）
+    url: https://github.com/stanford-cs336/assignment1-basics
+    author: Stanford CS336 课程组
+    language: 英文
+    access: 免费 · 免注册
+    license: 许可以原站为准
+    why: 从零实现 tokenizer、Transformer 与训练循环；CS336 笔记只讲「是什么」，这一条逼你写出来。
+    evidence: '2026-12-09 打开核验：HTTP 200，页面标题「GitHub - stanford-cs336/assignment1-basics: Student version of Assignment 1 for Stanford CS336 - Language Modeling From Scratch · GitHub」'
+    status: pending
+  - kind: 视频
+    name: CS336 · Lectures
+    url: http://cs336.stanford.edu/lectures/
+    author: Stanford CS336 课程组
+    language: 英文
+    access: 免费 · 免注册
+    license: © 课程组，页面公开
+    why: 逐讲录播与讲稿入口（浏览器里按 lecture 号跳）。
+    evidence: 2026-12-09 打开核验：HTTP 200，页面标题「Trace Viewer」
+    status: pending
+  - kind: 补充教材
+    name: nanoGPT（Karpathy 最小实现）
+    url: https://github.com/karpathy/nanoGPT
+    author: Andrej Karpathy
+    language: 英文
+    access: 免费 · 免注册
+    license: MIT License
+    why: 三百行左右把 GPT 训练跑通，用来对照 CS336 作业里的工程细节。
+    evidence: '2026-12-09 打开核验：HTTP 200，页面标题「GitHub - karpathy/nanoGPT: The simplest, fastest repository for training/finetuning medium-sized GPTs. · GitHub」'
+    status: pending
+- course: reinforcement-learning
+  num: 28
+  title: Reinforcement Learning
+  title_zh: 强化学习
+  category: modern-ai
+  items:
+  - kind: 补充教材
+    name: Spinning Up in Deep RL（OpenAI）
+    url: https://spinningup.openai.com/
+    author: OpenAI
+    language: 英文
+    access: 免费 · 免注册
+    license: 许可见原站
+    why: 从 MDP、策略梯度到 PPO 的一整套讲解 + 可运行代码，补 CS234 偏理论、缺实现的空档。
+    evidence: 2026-12-09 打开核验：HTTP 200，页面标题「Welcome to Spinning Up in Deep RL! &mdash; Spinning Up documentation」
+    status: pending
+  - kind: 习题与解答
+    name: CS234 · Assignments
+    url: https://web.stanford.edu/class/cs234/assignments.html
+    author: Stanford CS234 课程组
+    language: 英文
+    access: 免费 · 免注册
+    license: © 课程组，页面公开
+    why: 作业入口（含往期），CS234 笔记读完用它检验推导。
+    evidence: '2026-12-09 打开核验：HTTP 200，页面标题「CS234: Reinforcement Learning Winter 2026」'
+    status: pending
+- course: distributed-systems
+  num: 29
+  title: Distributed Systems
+  title_zh: 分布式系统
+  category: modern-ai
+  items:
+  - kind: 实验与项目
+    name: MIT 6.5840 · MapReduce Lab
+    url: https://pdos.csail.mit.edu/6.5840/labs/lab-mr.html
+    author: MIT PDOS 课程组
+    language: 英文
+    access: 免费 · 免注册
+    license: © 课程组，页面公开
+    why: 实现 MapReduce 论文里那个调度器；后面还有 Raft、KV 服务、分片，是这门课最硬的部分。
+    evidence: 2026-12-09 打开核验：HTTP 200
+    status: pending
+  - kind: 补充教材
+    name: Distributed Systems for Fun and Profit（免费书）
+    url: https://book.mixu.net/distsys/
+    author: Mikito Takada
+    language: 英文
+    access: 免费 · 免注册
+    license: CC BY-NC-SA 3.0
+    why: 把一致性、复制、分区讲成一条线，篇幅只有 DS4 的三分之一，适合先建立框架再读 CS417 笔记。
+    evidence: 2026-12-09 打开核验：HTTP 200，页面标题「Distributed systems for fun and profit」
+    status: pending
+- course: parallel-gpu
+  num: 30
+  title: Parallel Computing and GPU Programming
+  title_zh: 并行计算与 GPU 编程
+  category: modern-ai
+  items:
+  - kind: 补充教材
+    name: CUDA C++ Programming Guide（NVIDIA 官方）
+    url: https://docs.nvidia.com/cuda/cuda-c-programming-guide/index.html
+    author: NVIDIA
+    language: 英文
+    access: 免费 · 免注册
+    license: © NVIDIA，免费文档
+    why: GPU 侧的权威参考：线程层次、内存模型、异步拷贝；6.172 讲的是 CPU 性能工程，这一条补 GPU 模型的空白。
+    evidence: 2026-12-09 打开核验：HTTP 200，页面标题「CUDA Programming Guide — CUDA Programming Guide」
+    status: pending
+  - kind: 补充教材
+    name: CUDA C++ Best Practices Guide
+    url: https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html
+    author: NVIDIA
+    language: 英文
+    access: 免费 · 免注册
+    license: © NVIDIA，免费文档
+    why: 同系列的优化手册：合并访存、占用率、bank conflict，都是 6.172 里没有的 GPU 专有话题。
+    evidence: 2026-12-09 打开核验：HTTP 200，页面标题「CUDA Best Practices Guide — CUDA C++ Best Practices Guide 13.5 documentation」
+    status: pending
+  - kind: 视频
+    name: MIT 6.172 · Lecture Videos
+    url: https://ocw.mit.edu/courses/6-172-performance-engineering-of-software-systems-fall-2018/video_galleries/lecture-videos/
+    author: MIT OpenCourseWare
+    language: 英文
+    access: 免费 · 免注册
+    license: CC BY-NC-SA 4.0（OCW 标注）
+    why: 当前主讲义的视频版，补 cache、向量化、并行与流水线这几讲。
+    evidence: 2026-12-09 打开核验：HTTP 200，页面标题「Lecture Videos | Performance Engineering of Software Systems | Electrical Engineering and Computer Science | MIT OpenCourseWare」
+    status: pending
+  - kind: 习题与解答
+    name: MIT 6.172 · Assignments
+    url: https://ocw.mit.edu/courses/6-172-performance-engineering-of-software-systems-fall-2018/pages/assignments/
+    author: MIT OpenCourseWare
+    language: 英文
+    access: 免费 · 免注册
+    license: CC BY-NC-SA 4.0（OCW 标注）
+    why: 四个工程作业（位图、分形、排序、博弈），带评分标准；CPU 性能的部分能直接做。
+    evidence: 2026-12-09 打开核验：HTTP 200，页面标题「Assignments | Performance Engineering of Software Systems | Electrical Engineering and Computer Science | MIT OpenCourseWare」
+    status: pending
+- course: database-systems
+  num: 31
+  title: Database Systems
+  title_zh: 数据库系统
+  category: modern-ai
+  items:
+  - kind: 视频
+    name: CMU 15-445 · Schedule（逐讲讲义与录播入口）
+    url: https://15445.courses.cs.cmu.edu/spring2026/schedule.html
+    author: CMU 15-445 课程组（Andy Pavlo）
+    language: 英文
+    access: 免费 · 免注册
+    license: © 课程组，页面公开
+    why: 每讲一页：slides + 录播 + 阅读，覆盖存储引擎到并发控制；UCT 那套 20 章笔记偏概念，缺这层工程细节。
+    evidence: '2026-12-09 打开核验：HTTP 200，页面标题「Schedule | CMU 15-445/645 :: Intro to Database Systems (Spring 2026)」'
+    status: pending
+  - kind: 习题与解答
+    name: CMU 15-445 · Assignments（含解答）
+    url: https://15445.courses.cs.cmu.edu/spring2026/assignments.html
+    author: CMU 15-445 课程组
+    language: 英文
+    access: 免费 · 免注册
+    license: © 课程组，页面公开
+    why: 六个 homework（带官方解答）+ 五个项目（Buffer Pool、B+Tree、执行器、并发控制），是这门课最值钱的部分。
+    evidence: '2026-12-09 打开核验：HTTP 200，页面标题「Assignments | CMU 15-445/645 :: Intro to Database Systems (Spring 2026)」'
+    status: pending
+  - kind: 补充教材
+    name: Use The Index, Luke（索引与 SQL 调优）
+    url: https://use-the-index-luke.com/
+    author: Markus Winand
+    language: 英文
+    access: 免费 · 免注册
+    license: 许可以原站为准
+    why: 把 B+Tree 索引、复合索引、执行计划讲成「怎么让查询变快」，补教材里偏理论、少 SQL 的一侧。
+    evidence: '2026-12-09 打开核验：HTTP 200，页面标题「SQL Indexing and Tuning e-Book for developers: Use The Index, Luke covers Oracle, MySQL, PostgreSQL, SQL Server, ...」'
+    status: pending
+  - kind: 补充教材
+    name: CMU 15-721 · Advanced Database Systems
+    url: https://15721.courses.cs.cmu.edu/spring2024/
+    author: CMU 15-721 课程组
+    language: 英文
+    access: 免费 · 免注册
+    license: © 课程组，页面公开
+    why: 15-445 的进阶版（列存、向量化、OLAP、事务隔离），读完基础课后的下一站。
+    evidence: '2026-12-09 打开核验：HTTP 200，页面标题「CMU 15-721 :: Advanced Database Systems (Spring 2024)」'
+    status: pending
