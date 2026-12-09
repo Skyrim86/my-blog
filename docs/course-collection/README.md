@@ -19,7 +19,6 @@
 | `layouts/_partials/reader-search.html`、`assets/js/reader.js` | 读本内嵌章节索引、搜索弹窗、Ctrl/Cmd+K、目录滚动高亮 |
 | `layouts/_partials/reader-minutes.html` | 按中文字符数估算阅读时长 |
 | `assets/css/courses/reader.css` | 读本专用样式，只在 reader layout 加载 |
-| `layouts/_shortcodes/details.html` | 读本可折叠提示块（Goldmark 默认不渲染裸 HTML） |
 | `layouts/_shortcodes/note.html` | 注释/解读框；衔接段已改为正文普通段落 |
 | `content/courses/_content.gotmpl` | **生成器**：从 YAML 造出 31 个课程页（`layout: course-resource`，只带 `courseId`） |
 | `layouts/courses/catalog.html` | 总览页模板（读 `hugo.Data`；分类标签页，一次只显示一类） |
@@ -110,6 +109,16 @@ node scripts/check-css-split.mjs
 
 - **没打开过就不要写进去**。候选区的价值在于「这条已经有人核过」，掺进没核的链接就整块不可信了。
 - **付费墙 / 要注册的写清条件**，不要用「免费」两个字盖过去；许可核不到就写「许可以原站为准」（与正式资源同一条规则）。
+
+## 截图
+
+`screenshots/` 只留当前版式的六张（旧版 catalog 折叠卡、读本逐章截图等已于 2026-12-09 清掉，它们展示的界面已不存在或与现在一致）。要重拍：`bash scripts/preview.sh` 起预览，按 1440×950 / 390×844 截整页。
+
+| 文件 | 内容 |
+| --- | --- |
+| `desktop.png` / `mobile.png` / `dark.png` | 课程库首页（浅色桌面 / 手机 / 深色） |
+| `course.png` / `course-mobile.png` | 单门课的课程主页（桌面 / 手机） |
+| `review.png` | 候选资源审核页 |
 
 ## 历史内容
 

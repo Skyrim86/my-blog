@@ -99,51 +99,6 @@
   color: var(--accent-2);
 }
 
-/* ---------- 分类导航 ---------- */
-.catalog-toc {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 8px;
-  margin: 1.1rem 0 0;
-}
-
-.catalog-toc a {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 0.65rem 0.75rem;
-  border: 1px solid var(--edge);
-  border-radius: var(--radius);
-  background: var(--entry);
-  text-decoration: none;
-  transition: border-color 0.18s ease, background-color 0.18s ease;
-}
-
-.catalog-toc a:hover,
-.catalog-toc a:focus-visible {
-  border-color: var(--secondary);
-  background: var(--surface);
-}
-
-.catalog-toc-zh {
-  font-size: 0.88rem;
-  font-weight: 600;
-  color: var(--primary);
-}
-
-.catalog-toc-en {
-  font-size: 0.68rem;
-  line-height: 1.3;
-  color: var(--secondary);
-}
-
-.catalog-toc-range {
-  margin-top: 2px;
-  font-size: 0.7rem;
-  color: var(--accent-2);
-  font-variant-numeric: tabular-nums;
-}
-
 /* ---------- 分类区块 ---------- */
 .catalog-section {
   margin-top: 2.8rem;
@@ -350,10 +305,6 @@
 }
 
 /* ---------- 响应式 ---------- */
-@media (max-width: 900px) {
-  .catalog-toc { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-
 @media (max-width: 680px) {
   .catalog-hero {
     padding: 1.2rem 1.1rem;
@@ -363,7 +314,6 @@
   }
 
   .catalog-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .catalog-toc { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
   .catalog-section { margin-top: 2.2rem; scroll-margin-top: 76px; }
 
@@ -389,7 +339,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .catalog-toc a { transition: none; }
   /* 卡片箭头那 3px 位移是唯一的一处动作，减少动效时一并摘掉。 */
   .course-arrow, .course-card { transition: none; }
 }

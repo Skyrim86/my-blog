@@ -355,22 +355,8 @@
 
 .reader-start:hover { background: var(--accent); color: var(--theme); }
 
-.reader-home-content {
-  margin-top: 1rem;
-  padding: 1.2rem 1.3rem;
-  background: var(--entry);
-  border: 1px solid var(--surface-border);
-  border-radius: 10px;
-  font-size: 0.9rem;
-  line-height: 1.8;
-}
 
-.reader-chapters { margin-top: 1.8rem; }
 
-.reader-chapters h2 {
-  font-size: 1.15rem;
-  margin-bottom: 0.8rem;
-}
 
 .reader-chapter-list {
   display: grid;
@@ -480,7 +466,6 @@
 @media (max-width: 640px) {
   .reader-main { padding: 1rem 0.95rem; }
   .reader-home-head { padding: 1.1rem 1rem; }
-  .reader-home-content { padding: 1rem 0.95rem; }
   .reader-head h1 { font-size: 1.5rem; }
   .reader-content { font-size: 0.92rem; }
   .reader-pager { flex-direction: column; }
