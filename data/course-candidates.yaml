@@ -10,8 +10,8 @@ meta:
   intro: 这些是 2026-12-09 这一轮新查到的候选：每条都实际打开过页面（记了 HTTP 状态与页面标题），题名、作者与访问条件都按原站写。它们都还没有并入课程主页的正式资源 —— 你审核通过哪条，再决定放成主讲义、补充材料还是替换现有条目。
   note: 分类口径：主讲义候选 / 视频 / 习题与解答 / 实验与项目 / 补充教材 / 工具。「免费」只表示原站当下不收费、不要注册；许可一栏写不清的一律写「许可以原站为准」。
   updated: '2026-12-09'
-  candidates: 70
-  courses_with_candidates: 31
+  candidates: 67
+  courses_with_candidates: 30
 courses:
 - course: single-variable-calculus
   num: 1
@@ -184,42 +184,6 @@ courses:
     license: 许可以原站为准
     why: 按问题组织的完整数值方法读本（线性代数、插值、积分、ODE），可替代当前那条在 SIAM 付费墙后的 Trefethen & Bau 补充材料。
     evidence: 2026-12-09 打开核验：HTTP 200，页面标题「Numerical Recipes」
-    status: pending
-- course: data-structures-algorithms
-  num: 8
-  title: Data Structures and Algorithms
-  title_zh: 数据结构与算法
-  category: computer-science
-  items:
-  - kind: 视频
-    name: MIT 6.006 · Lecture Videos
-    url: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/video_galleries/lecture-videos/
-    author: MIT OpenCourseWare
-    language: 英文
-    access: 免费 · 免注册
-    license: CC BY-NC-SA 4.0（OCW 标注）
-    why: 与官方课程同源的 25 讲视频（2020 版由 Kuszmaul 讲），覆盖数据结构与图算法。
-    evidence: 2026-12-09 打开核验：HTTP 200，页面标题「Lecture Videos | Introduction to Algorithms | Electrical Engineering and Computer Science | MIT OpenCourseWare」
-    status: pending
-  - kind: 习题与解答
-    name: MIT 6.006 · Practice Problems
-    url: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/pages/practice-problems/
-    author: MIT OpenCourseWare
-    language: 英文
-    access: 免费 · 免注册
-    license: CC BY-NC-SA 4.0（OCW 标注）
-    why: 按专题的练习 + 解答，比 Jeff Erickson 书后的习题更贴近「考试怎么考」。
-    evidence: 2026-12-09 打开核验：HTTP 200，页面标题「Practice Problems | Introduction to Algorithms | Electrical Engineering and Computer Science | MIT OpenCourseWare」
-    status: pending
-  - kind: 补充教材
-    name: Open Data Structures（免费教材）
-    url: https://opendatastructures.org/
-    author: Pat Morin
-    language: 英文
-    access: 免费 · 免注册
-    license: CC BY 4.0
-    why: 每种数据结构给实现与摊还分析（C++/Java/Python 版），补 Erickson 书偏算法证明、略实现的部分。
-    evidence: 2026-12-09 打开核验：HTTP 200，页面标题「Open Data Structures」
     status: pending
 - course: computer-organization
   num: 9

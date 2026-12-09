@@ -2,9 +2,9 @@
 
 > 31 门可独立自学的大学课程 · 以系统讲义为核心。核验日期：2026-12-09。
 
-覆盖数学、计算机、统计、机器学习与现代 AI 系统五个方向。每门课都指定一份可连续阅读的主讲义、一个可追溯的官方课程主页，以及最多两项补充材料。所有主讲义免费公开、无需注册；受限资源单独标注。中文优先：10 门课程附中文系统讲义或中文全资料入口，其余以英文原版为主，不因语言牺牲质量。
+覆盖数学、计算机、统计、机器学习与现代 AI 系统五个方向。每门课都指定一份可连续阅读的主讲义、一个可追溯的官方课程主页，并附按课程实际配置的补充材料（视频、题集、实验、中文对照）。所有主讲义免费公开、无需注册；受限资源单独标注。中文优先：11 门课程附中文系统讲义或中文全资料入口，其余以英文原版为主，不因语言牺牲质量。
 
-- 课程总数：**31**（正式推荐 26 门，有限推荐 5 门，资源缺口 0 门，中文资源 10 门）
+- 课程总数：**31**（正式推荐 26 门，有限推荐 5 门，资源缺口 0 门，中文资源 11 门）
 - 数据源：`data/course-catalog.yaml`（页面与本清单同源）
 - 审查记录：`docs/course-collection/course-resource-audit.md`
 
@@ -427,34 +427,48 @@ ACCEPT_WITH_LIMITATIONS：有限制地推荐。
 - University: MIT
 - Course Code: 6.006
 - Course Name: Data Structures and Algorithms
-- Instructor: Erik Demaine, Justin Solomon
+- Instructor: Erik Demaine, Jason Ku, Justin Solomon
 - Course Year: Spring 2020
-- Language: 英文
+- Language: 英文（附中文教材）
 
 #### 2. Primary Study Notes
 
-- Name: Algorithms
-- URL: https://jeffe.cs.illinois.edu/teaching/algorithms/
-- Author: Jeff Erickson
+- Name: Open Data Structures (in C++)
+- URL: https://opendatastructures.org/ods-cpp/
+- Author: Pat Morin
 - Type: 开放教材
 - Language: 英文
 - Access: 免费 · 免注册
-- License: CC BY 4.0（教材正文）
+- License: CC BY 2.5 CA（原站标注）
+
+#### 2b. Chinese Resource
+
+- Name: 邓俊辉《数据结构（C++语言版）》
+- URL: https://dsa.cs.tsinghua.edu.cn/~deng/ds/dsacpp/
+- Author: 邓俊辉（清华大学）
+- Type: 中文系统教材
+- Access: 免费 · 免注册（清华云盘公开分享）
+- Note: 主教材第 1–3 版 PDF、讲义、样卷与示例代码都在站内；课程体系与 6.006 不同，作为中文对照与习题/考试来源。
 
 #### 3. Official Course
 
 - Name: MIT OpenCourseWare · 6.006
 - URL: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/
 - Supplements:
-  - MIT 6.006 · 视频与题集 — https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/（英文 · 免费 · 与教材主题对照）
+  - MIT 6.006 · Lecture Notes — https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/pages/lecture-notes/（课程指定的文字材料：逐讲讲义，与视频同源；先读笔记再做题。）
+  - MIT 6.006 · Lecture Videos — https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/video_galleries/lecture-videos/（21 讲（另有 problem sessions），2020 版；按讲次对照讲义与 ODS 章节。）
+  - MIT 6.006 · Problem Sets（含解答） — https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/pages/assignments/（Problem Set 0–8，含解答；覆盖数据结构与算法设计，适合按周推进。）
+  - MIT 6.006 · Quizzes（含解答） — https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/pages/quizzes/（三次 Quiz 与期末，含解答；用来做阶段检验。）
+  - MIT 6.006 · Practice Problems（含解答） — https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/pages/practice-problems/（按专题组织的练习与解答；比整卷更适合边学边做。）
+  - Jeff Erickson · Algorithms — https://jeffe.cs.illinois.edu/teaching/algorithms/（动态规划、NP 完全性、图算法与证明；作者明确不覆盖基础数据结构，放在 ODS 之后读。）
 
 #### 4. Content Coverage
 
-算法分析、数据结构、排序、哈希、图搜索、最短路、最小生成树、动态规划、NP 完全性；含证明与练习。
+数据结构（动态数组、链表、跳表、哈希表、二叉树、平衡树、堆）、排序、图搜索、最短路、最小生成树、动态规划、NP 完全性；C++ 实现与摊还分析见 ODS，算法设计与证明见 Erickson，课程节奏与题集见 6.006。
 
 #### 5. Quality Audit
 
-教材目录与课程页实读；作者、版次与许可明确，证明与伪代码质量高。
+ODS C++ 版目录与第 3/6/11 章实读（含章末习题），Erickson 前言与目录实读，6.006 课程页、讲义、视频、题集、Quiz、练习页逐个打开核验；两份教材分工覆盖结构/算法，6.006 官方指定材料是讲义而非教材。
 
 #### 6. Access Audit
 
@@ -466,7 +480,7 @@ ACCEPT_WITH_LIMITATIONS：有限制地推荐。
 
 ACCEPT：正式推荐。
 
-- 理由：教材目录与课程页实读；作者、版次与许可明确，证明与伪代码质量高。
+- 理由：ODS C++ 版目录与第 3/6/11 章实读（含章末习题），Erickson 前言与目录实读，6.006 课程页、讲义、视频、题集、Quiz、练习页逐个打开核验；两份教材分工覆盖结构/算法，6.006 官方指定材料是讲义而非教材。
 - 缺口：无
 - Last Verified: 2026-12-09
 
