@@ -41,7 +41,7 @@
 {{- end }}
 {{- /* 单门课的课程主页（/courses/<id>/，layout: course-resource）：资源分块的版面与课程库
        首页完全不同，单独一张表，不并进 catalog.css（否则两个页面互相背着对方的规则）。 */ -}}
-{{- if in (slice "course-resource" "course-topic") .Layout }}
+{{- if in (slice "course-resource" "course-topic" "course-option") .Layout }}
 {{- $coursePageCSS := resources.Get "css/courses/course-page.css" | minify | fingerprint }}
 <link rel="stylesheet" href="{{ $coursePageCSS.RelPermalink }}" integrity="{{ $coursePageCSS.Data.Integrity }}" crossorigin="anonymous">
 {{- end }}
@@ -49,6 +49,11 @@
 {{- if eq .Layout "course-topic" }}
 {{- $courseTopicCSS := resources.Get "css/courses/course-topic.css" | minify | fingerprint }}
 <link rel="stylesheet" href="{{ $courseTopicCSS.RelPermalink }}" integrity="{{ $courseTopicCSS.Data.Integrity }}" crossorigin="anonymous">
+{{- end }}
+{{- /* 单个课程选项页：介绍、适合、覆盖与材料。 */ -}}
+{{- if eq .Layout "course-option" }}
+{{- $courseOptionCSS := resources.Get "css/courses/course-option.css" | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $courseOptionCSS.RelPermalink }}" integrity="{{ $courseOptionCSS.Data.Integrity }}" crossorigin="anonymous">
 {{- end }}
 {{- /* 候选资源列表：课程主页底部与 /courses/review/ 共用一张表（列表件本身只在两处出现）。 */ -}}
 {{- if in (slice "course-resource" "review") .Layout }}

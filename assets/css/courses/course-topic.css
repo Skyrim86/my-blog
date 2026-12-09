@@ -4,8 +4,8 @@
    数据：data/course-catalog.yaml 的 options / shared
 
    与 course-page.css 的分工：cr-* 是页头与资料块的共用底座；
-   ct-* 只负责“类目 -> 选项”多出来的那层：先修/产出、
-   可折叠的选项卡、选项事实表、通用补充。
+   ct-* 只负责类目层：先修/产出、课程选项入口、通用补充。
+   选项的具体内容在 course-option.html，不在这张表里展开。
    ============================================ */
 
 /* ---------- 先修 / 学完能做什么 ---------- */
@@ -39,35 +39,31 @@
   line-height: 1.65;
 }
 
-/* ---------- 可折叠选项卡 ---------- */
-.ct-option {
-  margin-top: 18px;
-  border: 1px solid var(--edge);
-  border-radius: calc(var(--radius) + 4px);
-  background: var(--entry);
-  overflow: hidden;
+/* ---------- 课程选项入口 ---------- */
+.ct-options {
+  display: grid;
+  gap: 10px;
 }
 
-.ct-option summary {
+.ct-option {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
   padding: 18px 22px;
-  cursor: pointer;
-  list-style: none;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  background: var(--entry);
+  text-decoration: none;
 }
 
-.ct-option summary::-webkit-details-marker {
-  display: none;
-}
-
-.ct-option summary:hover,
-.ct-option summary:focus-visible {
+.ct-option:hover,
+.ct-option:focus-visible {
+  border-color: var(--accent);
   background: var(--surface);
 }
 
-.ct-option summary:focus-visible {
+.ct-option:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: -2px;
 }
@@ -97,182 +93,10 @@
   font-size: 0.86rem;
 }
 
-.ct-opt-plus {
-  position: relative;
-  flex: 0 0 22px;
-  width: 22px;
-  height: 22px;
-  border: 1px solid var(--edge);
-  border-radius: 50%;
-}
-
-.ct-opt-plus::before,
-.ct-opt-plus::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 10px;
-  height: 1.5px;
-  background: var(--accent);
-  transform: translate(-50%, -50%);
-}
-
-.ct-opt-plus::after {
-  transform: translate(-50%, -50%) rotate(90deg);
-}
-
-.ct-option[open] .ct-opt-plus::after {
-  opacity: 0;
-}
-
-.ct-option[open] summary {
-  border-bottom: 1px solid var(--edge);
-  background: var(--surface);
-}
-
-.ct-opt-body {
-  padding: 0 22px 22px;
-}
-
-/* ---------- 选项卡内的事实表 ---------- */
-.ct-opt-facts {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  margin: 16px 0 10px;
-}
-
-.ct-opt-facts > div {
-  padding: 10px 12px;
-  border: 1px solid var(--edge);
-  border-radius: 10px;
-  background: var(--surface);
-}
-
-.ct-opt-facts dt {
-  margin-bottom: 3px;
-  color: var(--secondary);
-  font-size: 0.72rem;
-  letter-spacing: 0.06em;
-}
-
-.ct-opt-facts dd {
-  margin: 0;
-  color: var(--content);
-  font-size: 0.88rem;
-  line-height: 1.45;
-}
-
-.ct-opt-for {
-  margin: 0;
-  color: var(--content);
-  font-size: 0.9rem;
-}
-
-/* ---------- 材料 ---------- */
-.ct-mats {
-  display: grid;
-  gap: 10px;
-  margin-top: 18px;
-}
-
-.ct-mat {
-  display: grid;
-  grid-template-columns: 84px 1fr 18px;
-  gap: 12px;
-  align-items: start;
-  padding: 12px 14px;
-  border: 1px solid var(--edge);
-  border-radius: var(--radius);
-  background: var(--surface);
-  text-decoration: none;
-}
-
-.ct-mat.is-primary {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-}
-
-.ct-mat.is-supp {
-  grid-template-columns: 84px 1fr;
-}
-
-.ct-mat-label {
-  padding-top: 2px;
-  color: var(--secondary);
-  font-size: 0.76rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.ct-mat-body {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.ct-mat-body strong,
-.ct-supps strong {
-  color: var(--primary);
-  font-size: 0.95rem;
-}
-
-.ct-mat-body small,
-.ct-supps small {
-  color: var(--secondary);
-  font-size: 0.82rem;
-  line-height: 1.5;
-}
-
-.ct-mat-go {
+.ct-opt-go {
+  flex: 0 0 auto;
   color: var(--accent);
-  font-size: 1rem;
-}
-
-.ct-supps {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px 16px;
-}
-
-.ct-supps a {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 4px 0;
-  text-decoration: none;
-}
-
-.ct-supps a:hover strong,
-.ct-supps a:focus-visible strong {
-  color: var(--accent);
-}
-
-/* ---------- 覆盖 / 审查 ---------- */
-.ct-meta {
-  display: grid;
-  gap: 8px;
-  margin: 16px 0 0;
-}
-
-.ct-meta > div {
-  display: grid;
-  grid-template-columns: 64px 1fr;
-  gap: 10px;
-}
-
-.ct-meta dt {
-  color: var(--secondary);
-  font-size: 0.78rem;
-  letter-spacing: 0.06em;
-}
-
-.ct-meta dd {
-  margin: 0;
-  color: var(--content);
-  font-size: 0.86rem;
-  line-height: 1.65;
+  font-size: 1.1rem;
 }
 
 /* ---------- 通用补充 ---------- */
@@ -318,34 +142,11 @@
 }
 
 @media (max-width: 720px) {
-  .ct-prereq,
-  .ct-supps {
+  .ct-prereq {
     grid-template-columns: 1fr;
   }
 
-  .ct-option summary {
+  .ct-option {
     padding: 16px 18px;
-  }
-
-  .ct-opt-body {
-    padding: 0 18px 18px;
-  }
-
-  .ct-opt-facts {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .ct-mat,
-  .ct-mat.is-supp {
-    grid-template-columns: 1fr;
-  }
-
-  .ct-mat-go {
-    display: none;
-  }
-
-  .ct-meta > div {
-    grid-template-columns: 1fr;
-    gap: 2px;
   }
 }

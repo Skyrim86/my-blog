@@ -1,0 +1,157 @@
+/* ============================================
+   单个课程选项页（/courses/<课程>/<选项>/，layout: course-option）
+   模板：layouts/courses/course-option.html
+   数据：data/course-catalog.yaml 的 options
+   版面：面包屑 + 课程介绍 + 事实表 + 适合 / 覆盖 + 材料 + 返回类目
+   ============================================ */
+
+.co-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0 0 0.9rem;
+  color: var(--secondary);
+  font-size: 0.82rem;
+}
+
+.co-crumbs a {
+  color: var(--secondary);
+  text-decoration: none;
+}
+
+.co-crumbs a:hover,
+.co-crumbs a:focus-visible {
+  color: var(--accent);
+}
+
+.co-crumbs [aria-current="page"] {
+  color: var(--primary);
+}
+
+.co-facts {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.co-workload {
+  margin: 0.9rem 0 0;
+  color: var(--secondary);
+  font-size: 0.86rem;
+}
+
+.co-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.1rem;
+  margin-top: 1.1rem;
+}
+
+.co-pair .cr-block {
+  margin-top: 0;
+}
+
+.co-block p {
+  margin: 0;
+  color: var(--content);
+  font-size: 0.92rem;
+  line-height: 1.7;
+}
+
+/* ---------- 材料 ---------- */
+.co-mats {
+  display: grid;
+  gap: 10px;
+}
+
+.co-mat {
+  display: grid;
+  grid-template-columns: 84px 1fr 18px;
+  gap: 12px;
+  align-items: start;
+  padding: 12px 14px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  background: var(--entry);
+  text-decoration: none;
+}
+
+.co-mat.is-primary {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.co-mat.is-supp {
+  grid-template-columns: 84px 1fr;
+  background: var(--surface);
+}
+
+.co-mat-label {
+  padding-top: 2px;
+  color: var(--secondary);
+  font-size: 0.76rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.co-mat-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.co-mat-body strong,
+.co-supps strong {
+  color: var(--primary);
+  font-size: 0.95rem;
+}
+
+.co-mat-body small,
+.co-supps small {
+  color: var(--secondary);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.co-mat-go {
+  color: var(--accent);
+  font-size: 1rem;
+}
+
+.co-supps {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 16px;
+}
+
+.co-supps a {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 0;
+  text-decoration: none;
+}
+
+.co-supps a:hover strong,
+.co-supps a:focus-visible strong {
+  color: var(--accent);
+}
+
+@media (max-width: 720px) {
+  .co-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .co-pair,
+  .co-supps {
+    grid-template-columns: 1fr;
+  }
+
+  .co-mat,
+  .co-mat.is-supp {
+    grid-template-columns: 1fr;
+  }
+
+  .co-mat-go {
+    display: none;
+  }
+}

@@ -438,7 +438,7 @@ ACCEPT_WITH_LIMITATIONS：有限制地推荐。
 - Status: 正式推荐
 - Format: 视频 + 讲义 + 题集
 - Workload: 约 12 周 · 每周 6–8 小时
-- Best for: 想打算法分析与证明底子、习惯英文材料
+- Best for: 已会一门编程语言、学过离散数学，想系统打算法分析与证明底子的人；材料全英文，需要能读英文讲义。
 
 - Primary: Lecture Notes — https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/pages/lecture-notes/（课程指定的文字材料：逐讲讲义，与视频同源；先读笔记再做题。）
 - Official: MIT OpenCourseWare · 6.006 — https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/

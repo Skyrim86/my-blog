@@ -958,16 +958,32 @@ other = "先修"
 other = "学完能做什么"
 [courseTopicOptionsTitle]
 other = "课程选项"
-[courseTopicBestFor]
-other = "适合"
 [courseTopicShared]
 other = "通用补充"
 [courseTopicSharedLead]
 other = "不绑定某个选项，任何一条路线都能用。"
 
+# 单个课程选项页（layout: course-option，2026-12-09 追加）
+[courseOptionCrumbLabel]
+other = "面包屑"
+[courseOptionCrumbHome]
+other = "主页"
+[courseOptionKicker]
+other = "课程选项"
+[courseOptionFormat]
+other = "课程形式"
+[courseOptionWorkload]
+other = "预计投入"
+[courseOptionSuitable]
+other = "适合"
+[courseOptionMaterials]
+other = "材料"
+[courseOptionBack]
+other = "返回课程类目"
+
 # 课程库首页（标签与列表之间）的一行说明。
 [catalogHint]
-other = "每门课只给课程名与简介；点开是它自己的课程主页：单课页按材料分块，类目页按选项并列。"
+other = "每门课只给课程名与简介；点开是它自己的课程主页：单课页按材料分块，类目页列选项入口。"
 
 # ---------- 候选资源（待审，2026-12-09 追加） ----------
 # 与课程主页、/courses/review/（layouts/courses/review.html）配套的文案。

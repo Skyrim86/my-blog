@@ -26,8 +26,10 @@
 | `assets/js/catalog.js` | 总览页的分类切换、键盘方向键、URL hash 记忆 |
 | `assets/css/courses/catalog.css` | 总览页样式（只在 `layout: catalog` 时加载） |
 | `layouts/courses/course-resource.html` | **单课主页模板**：页头事实表 + 五个资料分块 + 上一门/下一门 |
-| `layouts/courses/course-topic.html` | **类目页模板**（有 `options` 的课）：页头只放类目名、简介、先修/产出；选项默认收起，点开才看学校、编号、教师、学期、语言、状态与材料 |
+| `layouts/courses/course-topic.html` | **类目页模板**（有 `options` 的课）：页头只放类目名、简介、先修/产出；选项只做入口，点进选项页才看介绍与材料 |
 | `assets/css/courses/course-topic.css` | 类目页专用样式，只叠加在 `course-page.css` 之上 |
+| `layouts/courses/course-option.html` | **选项页模板**：`/courses/<课程>/<选项>/`，写课程介绍、适合、覆盖与材料 |
+| `assets/css/courses/course-option.css` | 选项页专用样式，只叠加在 `course-page.css` 之上 |
 | `assets/css/courses/course-page.css` | 课程主页样式（只在 `layout: course-resource` 时加载） |
 | `content/courses/regression-analysis/_index.md` | 例外：第 14 门课的主页由这个 section 页承担（URL 与 toolbox 目录绑定，无法生成） |
 | `data/course-candidates.yaml` | **候选池**：新查到、尚未并入课程库的资料（kind / 作者 / 访问 / 理由 / 核验记录） |
@@ -63,16 +65,18 @@ node scripts/check-css-split.mjs
 
 数据结构与算法是第一个按“类目 -> 选项 -> 材料”组织的课。类目层只写
 `intro` / `prerequisites` / `outcome` / `verified`；每个选项写
-`provider` / `code` / `title` / `instructor` / `year` / `language` / `status` /
-`format` / `workload` / `best_for` / `materials` / `coverage` / `audit_note`；
-`shared` 写不绑定选项的通用补充。
+`intro` / `provider` / `code` / `title` / `instructor` / `year` / `language` /
+`status` / `format` / `workload` / `best_for` / `materials` / `coverage` /
+`audit_note`；`shared` 写不绑定选项的通用补充。
 
 - **不要把学校、编号、教师、学期、语言、状态写回类目层**：它们属于选项。写回类目层，
   页头又会变成“数据结构 = MIT 6.006”。
 - 生成器按 `options` 是否存在选 layout：有 `options` → `course-topic`，否则
-  `course-resource`；两类课共用 `data/course-catalog.yaml`，互不影响。
-- 新增选项只加一条 `options`，页面上就多一个默认收起的可展开项；不需要 `preferred`
-  之类的排序字段，读者自己点开看。
+  `course-resource`；每个选项再单独生成 `/courses/<课程>/<选项>/`（`course-option`）。
+- 新增选项只加一条 `options`，类目页就多一个入口，点进去是独立选项页；不需要
+  `preferred` 之类的排序字段。
+- 选项页只放读者要的信息：课程介绍、事实表、适合、覆盖、材料；审查结论留在
+  `audit_note` 与 `docs/course-collection/`，不上页面。
 - 页头不放“方向 / 选项数 / 首选 / 核验”这类统计；类目属于哪个分类由课程库的标签页
   负责，页头只回答“这个类目学什么、先修是什么、学完能做什么”。
 - `materials` 里固定 `primary` / `official` / `supplements` 三组；`shared` 放类目底部，
@@ -102,6 +106,10 @@ node scripts/check-css-split.mjs
 5. **课程说明** —— 覆盖、审查结论、缺口、核验日期。
 
 空块自动不渲染（某门课没有中文资料就没有第 2 块），所以不会留下空标题。
+
+**有 `options` 的课再分一层**：`/courses/<id>/` 只列选项入口（学校 · 编号 + 课程名 +
+形式 · 语言），点进 `/courses/<id>/<option>/` 才是这门选项的介绍页；介绍页写课程介绍、
+事实表、适合、覆盖与材料，不显示审查结论。
 
 改这块时容易踩的四处：
 
