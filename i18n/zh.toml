@@ -910,4 +910,14 @@ other = "中文翻译"
 [catalogReaderMeta]
 other = "中文翻译 · 免费 · 免注册"
 
+# ---------- 课程卡折叠（2026-12-09 追加） ----------
+# 总览页的卡默认只露课程名与简介，资源收进 <details>。前两条是折叠标题右侧的开合提示，
+# 第三条是标签与列表之间那行说明。
+[catalogResourcesCount]
+other = "{{ .count }} 项资源"
+[catalogCollapse]
+other = "收起"
+[catalogHint]
+other = "每张卡先只给课程名与简介；点开看主讲义、官方课程与补充材料。"
+
 

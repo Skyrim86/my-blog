@@ -19,8 +19,8 @@
 | `layouts/_shortcodes/details.html` | 读本可折叠提示块（Goldmark 默认不渲染裸 HTML） |
 | `layouts/_shortcodes/note.html` | 注释/解读框；衔接段已改为正文普通段落 |
 | `layouts/courses/catalog.html` | 页面模板（读 `hugo.Data`；分类标签页，一次只显示一类） |
-| `assets/js/catalog.js` | 分类切换、键盘方向键、URL hash 记忆 |
-| `layouts/_partials/catalog-course.html` | 单张课程卡 |
+| `assets/js/catalog.js` | 分类切换、键盘方向键、URL hash 记忆；课程卡深链（`#course-07`）与展开时的 hash 回写 |
+| `layouts/_partials/catalog-course.html` | 单张课程卡：默认只露课程名 + 简介，资源在卡内 `<details>` 里折叠 |
 | `assets/css/courses/catalog.css` | 页面样式（只在 `layout: catalog` 时加载） |
 | `docs/course-collection/course-resource-manifest.json` | 由 YAML 转出的结构化清单 |
 | `docs/course-collection/course-resource-manifest.md` | 由 JSON 生成的可读清单 |
@@ -55,6 +55,28 @@ node scripts/check-css-split.mjs
 - 第三方笔记写作者与原站链接，不转载全文。
 - 分类顺序固定：Mathematics & Foundations → Computer Science → Statistics → Machine Learning → Modern AI & Systems。
 - 课程卡状态只允许 `ACCEPT` / `ACCEPT_WITH_LIMITATIONS` / `RESOURCE_GAP`。
+
+## 课程卡为什么是折叠的（2026-12-09）
+
+总览页的任务是「先按名字和一句话简介找到课」，资源是第二步。此前每张卡把主讲义、中文站、
+官方课程、补充材料、覆盖范围、审查结论、核验日期全摊开，31 门课一屏放不下两张卡，
+反而更难找课。现在：
+
+- 卡面（`<summary>`）只留**序号 + 课程名 + 中文名 + 「N 项资源」+ 简介**。
+- `<details>` 里是**课程事实（学校/编号/教师/年份 + 审查状态）+ 各条资源 + 覆盖与核验**。
+- 折叠走原生 `details/summary`：禁 JS 也能开合、键盘 Enter/空格可用、读屏能播报展开状态。
+  脚本只补两件事 —— `#course-07` 这类深链自动切分类并展开，以及展开时把 hash 换成该课
+  （`replaceState`，不往历史里塞记录）。
+
+改这块时容易踩的三处：
+
+1. **`summary` 的内容模型只允许 phrasing + heading**，所以简介写成 `<span class="course-intro">`
+   由 CSS 撑成整段；写成 `<p>`/`<div>` 虽然浏览器照常渲染，但不再是合规 HTML。
+2. **别给 `.course-card` 加回 `height: 100%`**：同一行里一张展开、其余不展开是常态，拉平会让
+   没展开的卡空出半屏。
+3. **「N 项资源」必须与真正渲染的行同源**（`catalog-course.html` 顶部的 `$resourceCount`），
+   加一种资源行就同步加一。
+
 
 ## 历史内容
 
