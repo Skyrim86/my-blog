@@ -50,15 +50,16 @@
 - Name: MIT OpenCourseWare · 18.01SC
 - URL: https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/
 - Supplements:
-  - Paul's Online Math Notes · Calculus I — https://tutorial.math.lamar.edu/Classes/CalcI/CalcI.aspx（英文 · 免费 · 大量例题与练习）
+  - OpenStax · Calculus Volume 1 — https://openstax.org/books/calculus-volume-1/pages/1-introduction（英文 · 免费 · CC BY-NC-SA 4.0；标准教材，极限/导数/积分；级数在 Volume 2）
+  - Paul's Online Math Notes · Calculus I — https://tutorial.math.lamar.edu/Classes/CalcI/CalcI.aspx（英文 · 免费 · 大量例题与练习；旧版式但无广告）
 
 #### 4. Content Coverage
 
-函数与极限、导数与求导法则、微分应用、定积分、积分技巧、反常积分、Taylor 级数；每节含预习活动与习题。
+函数与极限、导数与求导法则、微分应用、定积分、积分技巧、反常积分、Taylor 级数；Active Calculus 每节含预习活动与习题，OpenStax 提供标准教材对照。
 
 #### 5. Quality Audit
 
-目录、1.3 导数定义、8.4 Taylor 级数三处实读；定义与例题完整，公式排版正常。
+Active Calculus 目录、1.3 导数定义、8.4 Taylor 级数实读；OpenStax 1.1 抽读；Paul's 例题页可读，页面无 AdSense。定义、例题与公式完整。
 
 #### 6. Access Audit
 
@@ -70,8 +71,8 @@
 
 ACCEPT：正式推荐。
 
-- 理由：目录、1.3 导数定义、8.4 Taylor 级数三处实读；定义与例题完整，公式排版正常。
-- 缺口：无
+- 理由：Active Calculus 目录、1.3 导数定义、8.4 Taylor 级数实读；OpenStax 1.1 抽读；Paul's 例题页可读，页面无 AdSense。定义、例题与公式完整。
+- 缺口：Active Calculus 不是 MIT 18.01SC 的逐讲配套教材；课程视频、作业与考试仍看 OCW。
 - Last Verified: 2026-12-09
 
 ### 02. MIT 18.02SC — Multivariable Calculus
