@@ -820,29 +820,39 @@ def dumps(obj) -> str:
     return json.dumps(obj, ensure_ascii=False, indent=2, sort_keys=False) + "\n"
 
 
-def preserve_edited(toolbox: dict) -> list:
-    """把已被管理页改过（`edited: true`）的条目从现有 JSON 里搬回生成结果，覆盖同 id 的新解析结果。
-
-    只在**同一门课**内按 id 覆盖。返回被保留的 id 列表（调用方据此打印提醒）。
-    """
+def merge_existing_cards(toolbox: dict) -> tuple[list, set]:
+    """保留手工覆盖和其他来源的条目，返回手工覆盖 ID 与外部所有权 ID。"""
     if not TOOL_JSON.exists():
-        return []
+        return [], set()
     try:
         old = json.loads(TOOL_JSON.read_text(encoding="utf-8"))
-    except Exception:
-        return []
-    kept = [c for c in (old.get("cards") or []) if c.get("edited") and c.get("id")]
-    if not kept:
-        return []
+        cards = old["cards"]
+        if not isinstance(cards, list):
+            raise ValueError("cards 必须为列表")
+        ids = [c["id"] for c in cards]
+        if not all(isinstance(cid, str) and cid for cid in ids):
+            raise ValueError("cards 必须为带 ID 的卡片列表")
+        if len(set(ids)) != len(ids):
+            raise ValueError("现有卡片 ID 重复")
+    except (OSError, ValueError, TypeError, KeyError) as err:
+        raise SystemExit(f"✗ 无法读取 {TOOL_JSON}：{err}") from None
+
+    others = [card for card in cards
+              if card.get("source") or card.get("course", COURSE) != COURSE]
+    foreign_ids = {card["id"] for card in others}
+    kept = [card for card in cards if card.get("edited") and card["id"] not in foreign_ids]
     pos = {c["id"]: i for i, c in enumerate(toolbox["cards"])}
-    preserved_ids = []
+    collisions = sorted(foreign_ids & pos.keys())
+    if collisions:
+        raise SystemExit("✗ 课程卡片 ID 与其他来源冲突，未写盘：" + "、".join(collisions))
     for card in kept:
         if card["id"] in pos:
             toolbox["cards"][pos[card["id"]]] = card
         else:
             toolbox["cards"].append(card)
-        preserved_ids.append(card["id"])
-    return preserved_ids
+    toolbox["cards"].extend(others)
+    toolbox["courses"].extend(c for c in old.get("courses", []) if c["key"] != COURSE)
+    return [card["id"] for card in kept], foreign_ids
 
 
 def main() -> int:
@@ -857,9 +867,10 @@ def main() -> int:
     project = Path(args.project)
     if not project.exists():
         raise SystemExit("✗ 课程项目目录不存在：%s" % project)
+    print(f"=== 课程导入：{project.resolve()} → {REPO}")
 
     problems: list[str] = []
-    plan: list[tuple[str, str, object]] = []  # (kind, path, payload)
+    plan: list[tuple[str, Path, object]] = []  # (kind, path, payload)
 
     # 先建数学库数据：正文的「名字 → 卡片」接线要用它的名字表
     toolbox, name_table = build_toolbox(project, load_branches(BRANCHES_FILE))
@@ -917,7 +928,7 @@ def main() -> int:
     # 管理页（「卡片库」页签）手改过的卡片不能被导入覆盖 —— 那是用户在界面上做的修改，
     # 静默冲掉就是数据丢失。带 `edited: true` 的条目整条保留（含它的分类归属，因为
     # 「改过就归你管」这条规则要简单可预期）；想交回给课程项目，删掉该条目的 edited 再重跑。
-    preserved = preserve_edited(toolbox)
+    preserved, foreign_ids = merge_existing_cards(toolbox)
     if preserved and not args.check:
         print("  ！保留 %d 张在管理页改过的卡（edited: true），导入不覆盖它们：%s"
               % (len(preserved), "、".join(preserved)))
@@ -927,14 +938,24 @@ def main() -> int:
     # 每张卡片一个页面（理由见 card_page_md），并清掉已不属于任何卡片的孤儿目录
     expected = set()
     for i, card in enumerate(toolbox["cards"], start=1):
-        expected.add(card["id"])
-        # Edited cards can originate in another course; keep their original URL.
-        card_dir = REPO / 'content' / 'courses' / card.get('course', COURSE) / 'toolbox'
+        if card.get("course", COURSE) == COURSE:
+            expected.add(card["id"])
+        if card["id"] in foreign_ids:
+            continue
+        card_dir = TOOLBOX_DIR
         plan.append(("text", card_dir / card["id"] / "index.md",
                      card_page_md(card, i, card_page_date(card_dir / card["id"] / "index.md"))))
     for orphan in orphan_card_dirs(expected):
         plan.append(("rmtree", orphan, None))
 
+    if problems:
+        for problem in problems:
+            print("✗ " + problem, file=sys.stderr)
+        return 1
+
+    # 先验证全部页面骨架，再写产物。缺页或缺 front matter 时整次导入保持原状。
+    plan = [(kind, path, write_page_body(path, payload) if kind == "body" else payload)
+            for kind, path, payload in plan]
     changed = 0
     for kind, path, payload in plan:
         if kind == "copy":
@@ -975,7 +996,7 @@ def main() -> int:
                 path.write_text(payload, encoding="utf-8", newline="\n")
             continue
         # body
-        status, new = write_page_body(path, payload)
+        status, new = payload
         if status == "unchanged":
             continue
         changed += 1
@@ -983,12 +1004,8 @@ def main() -> int:
         if not args.check and not args.dry_run:
             path.write_text(new, encoding="utf-8", newline="\n")
 
-    for p in problems:
-        print("✗ " + p, file=sys.stderr)
     if args.check and changed:
         print("✗ 有 %d 个产物与课程项目不一致（重跑导入脚本）" % changed, file=sys.stderr)
-        return 1
-    if problems:
         return 1
     print("✓ %s（%d 个文件%s）" % ("检查通过" if args.check else "导入完成", len(plan), "，未写盘" if (args.check or args.dry_run) else ""))
     return 0

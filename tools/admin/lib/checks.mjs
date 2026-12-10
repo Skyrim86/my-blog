@@ -61,6 +61,15 @@ const ITEMS = [
     hint: '每张卡都要有名字，外加 id/kind 非空、id 不重复 —— 无名卡在卡片墙上只是一个裸类别词（「引理 4.1」）',
   },
   {
+    id: 'course-catalog',
+    label: '课程资源清单',
+    runtime: 'node',
+    argv: ['scripts/check-course-catalog.mjs'],
+    fast: true,
+    blocking: true,
+    hint: '从课程 YAML 校验课程、选项和资源，再比对 JSON 与 Markdown',
+  },
+  {
     id: 'deck',
     label: '首页卡片组清单',
     runtime: 'node',

@@ -219,6 +219,17 @@ if [[ -n "$dirty" || "$validate_only" == true ]]; then
     fi
   fi
 
+  if [ -f scripts/check-course-catalog.mjs ]; then
+    echo "▸ 课程资源清单校验"
+    if catalog_log="$(node scripts/check-course-catalog.mjs 2>&1)"; then
+      printf '%s\n' "$catalog_log" | tail -1 | sed 's/^/  /'
+    else
+      printf '%s\n' "$catalog_log" | sed 's/^/  /'
+      echo "✗ 课程资源清单校验失败，已中止（未提交、未推送）。"
+      exit 1
+    fi
+  fi
+
   # 首页卡片组清单：**阻断**。data/home-cards.yaml 是首页那副牌的单一事实源，但在 2026-09-20
   # 之前**没有任何脚本读它** —— style 拼错会静默退回全息 foil、crop 拼错会静默改成整幅硬裁、
   # src/产物路径写错会让模板 warnf 一下就跳过整张牌，全是「构建全绿、页面不对」那一类。

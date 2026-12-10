@@ -16,12 +16,9 @@
 
 ## 与 import_course.py 的关系
 
-两者**共存、互不覆盖**：
-
-- `tools/course-import/import_course.py`（规则 15）管课程项目导入的那些卡；
-- 本脚本**只增改带 `source: wiki` 标记的条目**，其余原样保留。
-
-所以它不会把课程导入的 80 张卡或手写的 CS 卡冲掉，反过来也一样。
+- `tools/course-import/import_course.py` 更新回归分析的生成卡，保留 `edited: true` 覆盖、Wiki 卡和其他课程的卡片及页面。
+- 本脚本写入由 Wiki 管理的 `source: wiki` 卡，其余条目原样保留。两个入口检测到跨来源 ID 冲突时都会停止写盘。
+- 提交记录和导入预检共同记录生成器版本、源目录及写入文件。CI 执行 `python -X utf8 tools/test_content_pipeline.py`，用临时目录验证交替导入、重复执行与冲突处理。
 
 ## 用法
 

@@ -1,23 +1,158 @@
 #!/usr/bin/env python3
-"""从 data/course-catalog.yaml 生成 docs/course-collection/course-resource-manifest.md。
+"""从课程 YAML 生成供工具读取的 JSON 和供维护者阅读的 Markdown。
 
 用法（仓库根）：
   python tools/course-catalog/export_manifest.py
   python tools/course-catalog/export_manifest.py --check   # 只比对，不写盘
 
-数据源是 JSON（由 yq 从 YAML 转出），页面也读同一份 YAML；
-本脚本只负责把研究记录导出成可读的 Markdown，不新增事实。
 """
 from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
+from collections import Counter
+from datetime import date
 from pathlib import Path
+from urllib.parse import urlsplit
+
+try:
+    import yaml
+except ImportError:
+    sys.exit("✗ 需要 PyYAML：python -m pip install PyYAML==6.0.3")
 
 ROOT = Path(__file__).resolve().parents[2]
-DATA = ROOT / "docs" / "course-collection" / "course-resource-manifest.json"
-OUT = ROOT / "docs" / "course-collection" / "course-resource-manifest.md"
+SOURCE = ROOT / "data" / "course-catalog.yaml"
+MANIFEST = ROOT / "docs" / "course-collection" / "course-resource-manifest"
+SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
+DECISIONS = {
+    "ACCEPT": "ACCEPT：正式推荐。",
+    "ACCEPT_WITH_LIMITATIONS": "ACCEPT_WITH_LIMITATIONS：有限制地推荐。",
+    "RESOURCE_GAP": "RESOURCE_GAP：没有找到合格资源。",
+}
+
+
+def fields(obj, keys, where):
+    if not isinstance(obj, dict):
+        raise ValueError(f"{where} 应为映射")
+    for key in keys.split():
+        if not isinstance(obj.get(key), str) or not obj[key].strip():
+            raise ValueError(f"{where}.{key} 缺失或不是非空文本")
+
+
+def rows(obj, key, where, *, required=False):
+    value = obj.get(key, [])
+    if not isinstance(value, list) or (required and not value):
+        raise ValueError(f"{where}.{key} 应为{'非空' if required else ''}列表")
+    return value
+
+
+def claim_id(item, seen, where):
+    slug = item["id"]
+    if not SLUG.fullmatch(slug) or slug in seen:
+        raise ValueError(f"{where}.id 无效或重复：{slug}")
+    seen.add(slug)
+    return slug
+
+
+def verify_date(value, where):
+    try:
+        date.fromisoformat(value)
+    except ValueError:
+        raise ValueError(f"{where} 应为有效的 ISO 日期：{value}") from None
+
+
+def resource(item, where, extra="", *, reader=False):
+    fields(item, f"name url {extra}", where)
+    url = urlsplit(item["url"])
+    if not reader:
+        if url.scheme not in {"http", "https"} or not url.hostname or re.search(r"\s", item["url"]):
+            raise ValueError(f"{where}.url 应为有效的 HTTP(S) 入口")
+        return
+    route = url.path.strip("/").split("/")
+    if (not item["url"].startswith("/courses/") or url.scheme or url.netloc
+            or any(not SLUG.fullmatch(part) for part in route)
+            or not any((ROOT / "content" / Path(*route) / filename).is_file()
+                       for filename in ("_index.md", "index.md"))):
+        raise ValueError(f"{where}.url 未指向现有课程读本：{item['url']}")
+
+
+def resources(obj, key, where, extra="note"):
+    for i, item in enumerate(rows(obj, key, where), 1):
+        resource(item, f"{where}.{key}[{i}]", extra)
+
+
+def audit(item, where):
+    if item["audit"] not in DECISIONS:
+        raise ValueError(f"{where}.audit 无效：{item['audit']}")
+    verify_date(item["verified"], f"{where}.verified")
+
+
+def validate(data):
+    fields(data, "", "目录")
+    meta = data.get("meta")
+    fields(meta, "title subtitle intro updated", "meta")
+    verify_date(meta["updated"], "meta.updated")
+    categories, course_ids, numbers = set(), set(), set()
+    for i, cat in enumerate(rows(data, "categories", "目录", required=True), 1):
+        where = f"categories[{i}]"
+        fields(cat, "id name zh range blurb", where)
+        claim_id(cat, categories, where)
+
+    courses = rows(data, "courses", "目录", required=True)
+    for i, course in enumerate(courses, 1):
+        where = f"courses[{i}]"
+        fields(course, "id category title title_zh intro audit audit_note missing verified", where)
+        cid = claim_id(course, course_ids, where)
+        where = f"courses.{cid}"
+        num = course.get("num")
+        if type(num) is not int or num < 1 or num in numbers:
+            raise ValueError(f"{where}.num 应为唯一的正整数：{num}")
+        numbers.add(num)
+        if course["category"] not in categories:
+            raise ValueError(f"{where}.category 未在 categories 声明")
+        audit(course, where)
+        route = ROOT / "content" / "courses" / cid
+        if cid != "regression-analysis" and (route.is_dir() or route.with_suffix(".md").is_file()):
+            raise ValueError(f"{where}.id 与现有课程路径冲突：/courses/{cid}/")
+
+        if "options" in course:
+            if cid == "regression-analysis":
+                raise ValueError(f"{where}.options 需要先为手工课程页接入选项适配器")
+            option_ids = set()
+            for j, option in enumerate(rows(course, "options", where, required=True), 1):
+                loc = f"{where}.options[{j}]"
+                fields(option, "id provider code title instructor year language status format workload "
+                               "best_for intro coverage audit audit_note verified", loc)
+                claim_id(option, option_ids, loc)
+                audit(option, loc)
+                materials = option.get("materials")
+                fields(materials, "", f"{loc}.materials")
+                resource(materials.get("primary"), f"{loc}.materials.primary", "note")
+                resource(materials.get("official"), f"{loc}.materials.official")
+                resources(materials, "supplements", f"{loc}.materials")
+            resources(course, "shared", where)
+            continue
+
+        fields(course, "university code instructor year language coverage", where)
+        resource(course.get("primary"), f"{where}.primary", "author type language access license")
+        resource(course.get("official"), f"{where}.official")
+        if "zh" in course:
+            resource(course["zh"], f"{where}.zh", "author type access note")
+        if "reader" in course:
+            resource(course["reader"], f"{where}.reader", "note", reader=True)
+        resources(course, "supplements", where)
+
+    resources(data, "collections", "目录", "type coverage language access note")
+    counts = Counter(course["audit"] for course in courses)
+    chinese = sum(bool(course.get("zh") or course.get("reader") or course.get("language") == "中文"
+                       or any(option["language"] == "中文" for option in course.get("options", [])))
+                  for course in courses)
+    for key, expected in (("total", len(courses)), ("accepted", counts["ACCEPT"]),
+                          ("limited", counts["ACCEPT_WITH_LIMITATIONS"]), ("zh_count", chinese)):
+        if type(meta.get(key)) is not int or meta[key] != expected:
+            raise ValueError(f"meta.{key} 应为 {expected}（按 courses 统计）")
 
 
 def render_options(c: dict) -> list[str]:
@@ -58,12 +193,7 @@ def render_options(c: dict) -> list[str]:
     lines.append("")
     lines.append("#### 4. Final Decision")
     lines.append("")
-    decision = {
-        "ACCEPT": "ACCEPT：正式推荐。",
-        "ACCEPT_WITH_LIMITATIONS": "ACCEPT_WITH_LIMITATIONS：有限制地推荐。",
-        "RESOURCE_GAP": "RESOURCE_GAP：没有找到合格资源。",
-    }.get(c["audit"], c["audit"])
-    lines.append(decision)
+    lines.append(DECISIONS[c["audit"]])
     lines.append("")
     lines.append(f"- 理由：{c['audit_note']}")
     lines.append(f"- 缺口：{c['missing']}")
@@ -83,7 +213,8 @@ def render(data: dict) -> str:
     lines.append("")
     lines.append(
         f"- 课程总数：**{meta['total']}**"
-        f"（正式推荐 {meta['accepted']} 门，有限推荐 {meta['limited']} 门，资源缺口 0 门，中文资源 {meta.get('zh_count', 0)} 门）"
+        f"（正式推荐 {meta['accepted']} 门，有限推荐 {meta['limited']} 门，"
+        f"资源缺口 {meta['total'] - meta['accepted'] - meta['limited']} 门，中文资源 {meta.get('zh_count', 0)} 门）"
     )
     lines.append("- 数据源：`data/course-catalog.yaml`（页面与本清单同源）")
     lines.append("- 审查记录：`docs/course-collection/course-resource-audit.md`")
@@ -184,12 +315,7 @@ def render(data: dict) -> str:
             lines.append("")
             lines.append("#### 7. Final Decision")
             lines.append("")
-            decision = {
-                "ACCEPT": "ACCEPT：正式推荐。",
-                "ACCEPT_WITH_LIMITATIONS": "ACCEPT_WITH_LIMITATIONS：有限制地推荐。",
-                "RESOURCE_GAP": "RESOURCE_GAP：没有找到合格资源。",
-            }.get(c["audit"], c["audit"])
-            lines.append(decision)
+            lines.append(DECISIONS[c["audit"]])
             lines.append("")
             lines.append(f"- 理由：{c['audit_note']}")
             lines.append(f"- 缺口：{c['missing']}")
@@ -212,17 +338,28 @@ def main() -> int:
     ap.add_argument("--check", action="store_true", help="只比对，不写盘")
     args = ap.parse_args()
 
-    data = json.loads(DATA.read_text(encoding="utf-8"))
-    text = render(data)
-    if args.check:
-        current = OUT.read_text(encoding="utf-8") if OUT.exists() else ""
-        if current != text:
-            print(f"FAIL {OUT} differs from data source; regenerate", file=sys.stderr)
-            return 1
-        print(f"OK {OUT} matches data source")
-        return 0
-    OUT.write_text(text, encoding="utf-8", newline="\n")
-    print(f"WROTE {OUT} ({len(text)} chars)")
+    try:
+        data = yaml.safe_load(SOURCE.read_text(encoding="utf-8"))
+        validate(data)
+        rendered = {
+            MANIFEST.with_suffix(".json"): json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False) + "\n",
+            MANIFEST.with_suffix(".md"): render(data),
+        }
+    except (OSError, ValueError, TypeError, yaml.YAMLError) as err:
+        print(f"✗ data/course-catalog.yaml：{err}", file=sys.stderr)
+        return 1
+
+    stale = [path for path, content in rendered.items()
+             if not path.is_file() or path.read_text(encoding="utf-8") != content]
+    if args.check and stale:
+        for path in stale:
+            print(f"✗ {path.relative_to(ROOT).as_posix()} 与 data/course-catalog.yaml 不一致", file=sys.stderr)
+        print("  运行 python tools/course-catalog/export_manifest.py 重新生成。", file=sys.stderr)
+        return 1
+    for path in stale:
+        path.write_text(rendered[path], encoding="utf-8", newline="\n")
+        print(f"  生成 {path.relative_to(ROOT).as_posix()}")
+    print(f"✓ YAML、JSON 与 Markdown 一致（{len(data['courses'])} 门课）")
     return 0
 
 

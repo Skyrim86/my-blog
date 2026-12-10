@@ -156,6 +156,8 @@ python tools/course-import/import_course.py --chapter 01   # 只导这一章的�
 python tools/course-import/import_course.py --check    # 只比对（CI 不跑：CI 里没有课程项目目录）
 ```
 
+换电脑时可用 `--project <课程根目录>` 指定源目录。先跑 `--dry-run` 查看受影响文件。导入保留原有页面 front matter、`edited: true` 的手工覆盖、Wiki 卡和其他课程的卡片页。源文件、页面骨架或卡片 ID 有冲突时，修好计划中的问题再运行导入。CI 用临时源目录跑导入回归。
+
 脚本需要 PyYAML（读 `data/math-branches.yaml` / `data/card-parents.yaml`）：用装了它的解释器跑，
 例如 `DECK_PYTHON`/`ADMIN_PYTHON` 那套里指定的 conda 环境；仓库默认的 `python` 通常没有它。
 

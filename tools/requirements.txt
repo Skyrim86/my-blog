@@ -1,5 +1,5 @@
-# 本仓库 Python 工具的依赖。**只在本地跑生成器时需要，不进 CI**（见 docs/architecture.md 第 6 节：
-# action.yml 里只有 Hugo + Node，挂 Python 进 CI 要先加 actions/setup-python）。
+# 本仓库 Python 工具的完整依赖。CI 在 .github/actions/validate/action.yml 只安装
+# 校验要用的 Pillow、numpy 与 PyYAML。
 #
 # 用法（在仓库根目录）：
 #   pip install -r tools/requirements.txt
@@ -14,7 +14,7 @@
 #    PyYAML        tools/cards/make-cards.py（读 data/home-cards.yaml）、
 #                  tools/cards/make-depth.py（读同一份清单）、
 #                  tools/course-import/import_course.py（读 data/math-branches.yaml，import 带兜底）、
-#                  tools/wiki-publish/{publish,cards}.py
+#                  tools/wiki-publish/{publish,cards}.py、tools/course-catalog/export_manifest.py
 #    —— tools/course-import/import_course.py 除 YAML 外只用标准库
 #
 #   **不在本文件里的**：tools/cards/make-depth.py 还需要 torch / transformers / scipy，

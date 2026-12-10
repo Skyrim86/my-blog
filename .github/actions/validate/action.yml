@@ -68,17 +68,24 @@ runs:
     #   ② ubuntu 24.04 的 system python 带 EXTERNALLY-MANAGED 标记，裸 `pip install` 直接以
     #      externally-managed-environment 退出 1 —— 这一步一死，后面十几步全不跑，
     #      而 job 只报「校验并构建 failure」，看不出死在哪儿。
-    # 现在：两个包一起装 + 三级回退（默认 → --break-system-packages → --user）+ 装完立刻断言
-    # 两个都 import 得到，并把解释器名交给 check-deck（DECK_PYTHON），
-    # 免得它去猜 ubuntu 上并不存在的 `python`。
-    - name: 装 Pillow + numpy（check-deck 的工艺 × 明度守卫要用）
+    # PyYAML 用于课程清单校验和导入回归，与 tools/requirements.txt 同版本。
+    - name: 安装校验所需的 Python 依赖
       shell: bash
       run: |
-        python3 -m pip install --quiet --disable-pip-version-check pillow numpy \
-          || python3 -m pip install --quiet --disable-pip-version-check --break-system-packages pillow numpy \
-          || python3 -m pip install --quiet --disable-pip-version-check --user pillow numpy
-        python3 -c "import PIL, numpy; print('Pillow', PIL.__version__, '| numpy', numpy.__version__)"
+        python3 -m pip install --quiet --disable-pip-version-check pillow numpy PyYAML==6.0.3 \
+          || python3 -m pip install --quiet --disable-pip-version-check --break-system-packages pillow numpy PyYAML==6.0.3 \
+          || python3 -m pip install --quiet --disable-pip-version-check --user pillow numpy PyYAML==6.0.3
+        python3 -c "import PIL, numpy, yaml; print('Pillow', PIL.__version__, '| numpy', numpy.__version__, '| PyYAML', yaml.__version__)"
         echo "DECK_PYTHON=python3" >> "$GITHUB_ENV"
+        echo "ADMIN_PYTHON=python3" >> "$GITHUB_ENV"
+
+    - name: 课程资源清单校验（阻断）
+      shell: bash
+      run: node scripts/check-course-catalog.mjs
+
+    - name: 课程与 Wiki 导入回归（阻断）
+      shell: bash
+      run: python3 -X utf8 tools/test_content_pipeline.py
 
     # 首页卡片组的清单（data/home-cards.yaml）不变量：阻断。它和上面那条管的不是一套卡 ——
     # 这条只管首页 hero 底部那副牌。清单是那副牌的**单一事实源**，但此前没有任何脚本读它：

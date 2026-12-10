@@ -237,7 +237,7 @@ my-blog/
 │   ├── server.mjs             #   HTTP 服务：静态页 + JSON API
 │   ├── lib/                   #   content / frontmatter / taxonomy / git / hugo / exec / checks
 │   └── ui/                    #   index.html + app.js + style.css + ayaka.ico
-├── tools/requirements.txt     # Python 生成器的依赖（Pillow / numpy / opencv，只在本地用，见第 6 节）
+├── tools/requirements.txt     # Python 工具依赖，CI 只安装校验用到的 Pillow、numpy 和 PyYAML
 ├── static/                    # 原样发布（无内容指纹）
 │   ├── images/site-cover.jpg  #   默认 OG 分享图（头像不在这里，见 assets/images/）
 │   ├── favicon.ico  favicon-16x16.png  favicon-32x32.png  apple-touch-icon.png  safari-pinned-tab.svg
@@ -341,6 +341,8 @@ Pages 部署成功后，从部署动作返回的站点地址检查首页、课�
 **验证层那一趟有个前置判断**（2026-09-18 加，省 7.6 秒）：`--fix` 只对**渲染失败**的公式试候选修法，而其中唯一还没被机械层覆盖的就是 JSON 双重转义 —— 那正是 `check-math-syntax.mjs` 会报的 `doublebs` 指纹。所以 `push-blog.sh` 把这道只读的预检（约 0.14 秒）提前跑一次：**预检通过就跳过 `--fix`**（没有要修的双重转义，跑它只是把全部数学区再试渲染一遍），预检不通过才跑它。dirty 分支里复用这次结果（预检通过时之后没有任何写盘）；预检不通过时那趟 `--fix` 可能已改过文件，所以下面**重跑**一次预检，看到的是修完之后的文件。
 
 这是一次「拿时间换覆盖面」的取舍：跳过 `--fix` 后，若出现**预检看不见、只有真检测得出**的公式错误，就失去了自动修复的机会 —— 但下面那道**阻断**的真检仍会报出来并中止推送，方向是「拦住」而不是「蒙混过去」。
+
+构建前还校验课程 YAML 和两份派生清单，并用临时目录测试课程和 Wiki 的交替导入。具体命令见[课程库维护手册](course-collection/README.md)与 [Wiki 发布说明](../tools/wiki-publish/README.md)。每步是否阻断及执行顺序以 `action.yml` 为准。
 
 **新增校验一律加进 `action.yml`**，不要在某个 workflow 里单独写，否则 `checks.yml` 与 `deploy.yml` 会分叉。同时想清楚是**阻断**还是**只警告**：内容正确性问题（缺 front matter、坏链、公式错版）阻断；内部一致性与拼写问题（词表、编辑器字段表）只警告，别让它们拦住发布。
 
@@ -449,9 +451,7 @@ python tools/icons/make-icons.py --check         # 比对 static/ 与 assets/ima
 **素材与许可**：两张都是 safebooru 站收录的非商用同人，**没有可声明的开放许可**。站点那张原作者 `uni_762`（X `@uni_762`，原帖 `https://x.com/uni_762/status/2097146578435969402`，safebooru post `7126608`，胸像 + 白底）；管理页那张原作者 `maidsan_(littlemaidsan)`（Pixiv 作品 `92959293`）。管理页背景图与桌面图标这类**本地不发布**的用途直接用；站点 favicon 若要彻底规避风险，把 `--style pixel` 生成的图标覆盖上去即可（像素风素材由脚本自绘，许可干净）。
 裁切框、背景抠图容差、底板色、圆角都是脚本里的常量（`ART_CROP` / `ART_KEY` / `ART_KEY_TOL` / `ART_KEY_SOFT` / `ART_PLATE` / `ART_RADIUS`）：素材背景要求是一块平整的纯色，脚本按 `ART_KEY` 抠掉它、再压到 `ART_PLATE`（酒红）上。**容差必须远低于「肤色到背景色」的距离**：白底素材的肤白离白只有 ~27 个通道，`ART_KEY_TOL` 设成 40 就会把脸一起抠成半透明、底板透上来整张脸红掉（实测踩过）。——黑发压浅底太软、压深底会糊成一团，所以底板色由脚本控而不是让素材自带。换图只改这一组常量 + 换掉源文件。
 
-**`--check` 没进 CI**：它需要 Python + Pillow，而 `action.yml` 目前只有 Hugo + Node。图标是低频改动，本地跑一次就够；真要挂 CI，得先给复合动作加 `actions/setup-python` 与 `pip install pillow`。
-
-**Python 依赖已声明**（2026-09-18）：`tools/requirements.txt` 钉住 Pillow / numpy / opencv-python，装法 `pip install -r tools/requirements.txt`。在此之前这三项完全没有声明 —— 换台机器想重生成图标或背景图，只能读脚本的 import 反推，而仓库其余部分的锁版本纪律很严（Hugo 钉在 `action.yml`、Actions 钉到 commit SHA、KaTeX 入库并配对校验），唯独这一角是空的。它**不改变**上面那条「不进 CI」的结论：这个文件只服务本地生成器。`tools/course-import/import_course.py` 只用标准库，不需要它。
+图标的 `--check` 在更新图标后本地运行。安装整套生成器依赖用 `python -m pip install -r tools/requirements.txt`。课程清单与 Wiki 工具使用 PyYAML，CI 为课程清单和导入回归安装同一版本。
 
 ## 7. 已评估否决：不迁 Next.js、不分离前后端（2026-09-15）
 

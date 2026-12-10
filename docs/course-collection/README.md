@@ -36,8 +36,8 @@
 | `content/courses/review/_index.md`、`layouts/courses/review.html` | 审核页 `/courses/review/`：按课程列出全部候选 |
 | `layouts/_partials/course-candidate-items.html` | 候选列表的渲染件（审核页与课程主页共用） |
 | `assets/css/courses/candidates.css`、`review.css` | 候选列表样式（两个页型共用）、审核页骨架样式 |
-| `docs/course-collection/course-resource-manifest.json` | 由 YAML 转出的结构化清单 |
-| `docs/course-collection/course-resource-manifest.md` | 由 JSON 生成的可读清单 |
+| `docs/course-collection/course-resource-manifest.json` | 从课程 YAML 生成的结构化清单 |
+| `docs/course-collection/course-resource-manifest.md` | 从同一份 YAML 生成的可读清单 |
 | `docs/course-collection/course-resource-audit.md` | 人工审查报告（候选、抽查、限制） |
 
 ## 手机浏览与窄屏读本
@@ -49,15 +49,15 @@
 ## 改一门课
 
 1. 只改 `data/course-catalog.yaml` 对应条目；页面会自动跟随。
-2. 重新生成清单：
+2. 安装 PyYAML 并生成两份清单。用 `--check` 可只验收差异。
 
 ```bash
-yq -o=json '.' data/course-catalog.yaml > docs/course-collection/course-resource-manifest.json
+python -m pip install PyYAML==6.0.3
 python tools/course-catalog/export_manifest.py
 python tools/course-catalog/export_manifest.py --check
 ```
 
-3. 构建与检查：
+3. 构建并验证产物。CI、`push-blog.sh` 和管理页体检运行同一条课程清单校验，核对课程与选项 ID、分类、材料入口、核验日期、统计数字和两份派生清单。站内链接检查接着核对构建后的路径与锚点。
 
 ```bash
 hugo --minify --gc --cleanDestinationDir

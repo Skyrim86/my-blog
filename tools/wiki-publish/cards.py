@@ -14,7 +14,7 @@
 `course` 卡的改动**不写回课程项目**：那 80 张卡的正文由 `tools/course-import/import_course.py`
 从课程项目 markdown 里按 § 号区间解析出来，反写回去要反推原文区间，猜错就弄坏课程笔记原文。
 所以改成「本地覆盖」：改动落在博客侧的 JSON 上并打 `edited: true` 标记，**导入器会跳过这些条目**
-（见 import_course.py 的 preserve_edited），于是你的修改不会被重跑导入冲掉。
+（见 import_course.py 的 merge_existing_cards），于是你的修改不会被重跑导入冲掉。
 代价：这张卡从此不再跟随课程项目 —— 要交回给它，删掉该条目的 `edited` 字段再重跑导入。
 
 用法：
@@ -555,7 +555,7 @@ def cmd_save(args, st) -> int:
         for k, v in sections.items():
             entry[k] = v
         if card["source"] == "course":
-            # 「本地覆盖」标记：import_course.py 的 preserve_edited 据此跳过这张卡。
+            # 「本地覆盖」标记：import_course.py 据此保留这张卡。
             # 少了它，重跑导入会把你的修改静默冲掉。
             entry["edited"] = True
             changed.append(sync_math_page(entry, data['cards'].index(entry) + 1))

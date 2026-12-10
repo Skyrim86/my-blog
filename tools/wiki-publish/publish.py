@@ -339,6 +339,9 @@ def plan_writes(result: dict) -> list[tuple[Path, str, str]]:
         json_path = REPO / "data" / f"{lib['data']}.json"
         data = json.loads(json_path.read_text(encoding="utf-8"))
         others = [c for c in data.get("cards") or [] if c.get("source") != SOURCE_TAG]
+        collisions = sorted({c["id"] for c in others} & {c["id"] for c in mine})
+        if collisions:
+            raise ValueError(f"{lib_key}：Wiki 卡片 ID 与其他来源冲突：{'、'.join(collisions)}")
         merged = others + mine
         new_data = dict(data)
         new_data["cards"] = merged
@@ -410,7 +413,11 @@ def main() -> int:
             print(f"  ✗ {p}")
         return 1
 
-    writes = plan_writes(result)
+    try:
+        writes = plan_writes(result)
+    except ValueError as err:
+        print(f"✗ {err}（未写盘）", file=sys.stderr)
+        return 1
     if not writes:
         print("\n没有要发布的内容（可发布的卡为 0，或都已同步）。")
         return 0
