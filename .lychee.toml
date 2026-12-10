@@ -7,11 +7,10 @@
 max_retries = 2
 retry_wait_time = 3
 timeout = 15
-# 让产物里的 /my-blog/... 链接按 Pages 地址解析，再由下方规则排除。
-base_url = "https://skyrim86.github.io/my-blog/"
-
 accept = [200, 206, 301, 302, 303, 307, 308]
 
+# 保留各 HTML 文件的相对路径解析，--root-dir 处理以 / 开头的站内资源。
+# HTTP/HTTPS 筛选排除本地文件，以下规则再排除站内绝对 URL。
 exclude = [
   # 博客内部 URL 由构建校验，周检只查站外。
   "^https?://skyrim86\\.github\\.io/my-blog/",

@@ -45,6 +45,7 @@ jobs:
           args: >-
             --config .lychee.toml
             --no-progress
+            --root-dir '${{ github.workspace }}/public'
             --scheme http
             --scheme https
             'public/**/*.html'
