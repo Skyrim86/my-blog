@@ -26,7 +26,7 @@
 | `assets/js/catalog.js` | 总览页的分类切换、键盘方向键、URL hash 记忆 |
 | `assets/css/courses/catalog.css` | 总览页样式（只在 `layout: catalog` 时加载） |
 | `layouts/courses/course-resource.html` | **单课主页模板**：页头事实表 + 五个资料分块 + 上一门/下一门 |
-| `layouts/courses/course-topic.html` | **类目页模板**（有 `options` 的课）：页头只放类目名、简介、先修/产出；选项只做入口，点进选项页才看介绍与材料 |
+| `layouts/courses/course-topic.html` | **类目页模板**（有 `options` 的课）：页头只放类目名、简介；选项只做入口，点进选项页才看介绍与材料 |
 | `assets/css/courses/course-topic.css` | 类目页专用样式，只叠加在 `course-page.css` 之上 |
 | `layouts/courses/course-option.html` | **选项页模板**：`/courses/<课程>/<选项>/`，写课程介绍、适合、覆盖与材料 |
 | `assets/css/courses/course-option.css` | 选项页专用样式，只叠加在 `course-page.css` 之上 |
@@ -64,7 +64,7 @@ node scripts/check-css-split.mjs
 ## 改一个类目（有 `options` 的课，2026-12-09）
 
 数据结构与算法是第一个按“类目 -> 选项 -> 材料”组织的课。类目层只写
-`intro` / `prerequisites` / `outcome` / `verified`；每个选项写
+`intro` / `verified`；每个选项写
 `intro` / `provider` / `code` / `title` / `instructor` / `year` / `language` /
 `status` / `format` / `workload` / `best_for` / `materials` / `coverage` /
 `audit_note`；`shared` 写不绑定选项的通用补充。
@@ -79,8 +79,8 @@ node scripts/check-css-split.mjs
   `audit_note` 与 `docs/course-collection/`，不上页面。
 - 个人博客/题单不是完整课程时放 `shared`，不硬塞成 option；只有能独立学完的
   讲义/课程才做 option（例：Yale CPSC 223 是 option，代码随想录是 shared）。
-- 页头不放“方向 / 选项数 / 首选 / 核验”这类统计；类目属于哪个分类由课程库的标签页
-  负责，页头只回答“这个类目学什么、先修是什么、学完能做什么”。
+- 页头不放“方向 / 选项数 / 首选 / 核验”这类统计，也不放先修/产出清单；类目属于哪个分类由课程库的标签页
+  负责，页头只回答“这个类目学什么”。
 - `materials` 里固定 `primary` / `official` / `supplements` 三组；`shared` 放类目底部，
   不重复塞进每个选项。
 

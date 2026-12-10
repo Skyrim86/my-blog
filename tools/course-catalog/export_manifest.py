@@ -26,10 +26,6 @@ def render_options(c: dict) -> list[str]:
     lines.append("#### 1. Course Information")
     lines.append("")
     lines.append(f"- Category: {c['category']}")
-    if c.get("prerequisites"):
-        lines.append(f"- Prerequisites: {c['prerequisites']}")
-    if c.get("outcome"):
-        lines.append(f"- Outcome: {c['outcome']}")
     lines.append("")
     lines.append("#### 2. Options")
     for opt in c["options"]:

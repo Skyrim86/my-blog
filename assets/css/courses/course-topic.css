@@ -4,40 +4,9 @@
    数据：data/course-catalog.yaml 的 options / shared
 
    与 course-page.css 的分工：cr-* 是页头与资料块的共用底座；
-   ct-* 只负责类目层：先修/产出、课程选项入口、通用补充。
+   ct-* 只负责类目层：课程选项入口与通用补充。
    选项的具体内容在 course-option.html，不在这张表里展开。
    ============================================ */
-
-/* ---------- 先修 / 学完能做什么 ---------- */
-.ct-prereq {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
-  margin-top: 1.2rem;
-}
-
-.ct-prereq > div {
-  padding: 14px 16px;
-  border: 1px solid var(--edge);
-  border-radius: var(--radius);
-  background: var(--entry);
-}
-
-.ct-prereq span {
-  display: block;
-  margin-bottom: 6px;
-  color: var(--secondary);
-  font-size: 0.74rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.ct-prereq p {
-  margin: 0;
-  color: var(--content);
-  font-size: 0.92rem;
-  line-height: 1.65;
-}
 
 /* ---------- 课程选项入口 ---------- */
 .ct-options {
@@ -142,10 +111,6 @@
 }
 
 @media (max-width: 720px) {
-  .ct-prereq {
-    grid-template-columns: 1fr;
-  }
-
   .ct-option {
     padding: 16px 18px;
   }

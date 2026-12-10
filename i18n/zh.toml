@@ -952,10 +952,6 @@ other = "课程翻页"
 # 课程类目页（layout: course-topic，2026-12-09 追加）
 [courseTopicKicker]
 other = "课程类目"
-[courseTopicPrereq]
-other = "先修"
-[courseTopicOutcome]
-other = "学完能做什么"
 [courseTopicOptionsTitle]
 other = "课程选项"
 [courseTopicShared]
