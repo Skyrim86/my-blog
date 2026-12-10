@@ -150,21 +150,23 @@ import { findReaderPages, indexLoader, normalizeQuery } from './search-rank.mjs'
   /* 右侧“本页目录”随滚动高亮当前节 */
   var tocLinks = Array.prototype.slice.call(document.querySelectorAll('.reader-toc nav a'));
   if (tocLinks.length) {
+    var collapsedToc = window.matchMedia('(max-width: 1200px)');
     var tocHeads = tocLinks.map(function (a) {
       var id = decodeURIComponent((a.getAttribute('href') || '').slice(1));
       return document.getElementById(id);
     });
     var ticking = false;
     function syncToc() {
-      if (ticking) return;
+      if (collapsedToc.matches || ticking) return;
       ticking = true;
       window.requestAnimationFrame(function () {
+        ticking = false;
+        if (collapsedToc.matches) return;
         var active = 0;
         tocHeads.forEach(function (h, i) {
           if (h && h.getBoundingClientRect().top < 130) active = i;
         });
         tocLinks.forEach(function (a, i) { a.classList.toggle('is-active', i === active); });
-        ticking = false;
       });
     }
     window.addEventListener('scroll', syncToc, { passive: true });
