@@ -502,6 +502,8 @@ button.danger.armed { background: var(--danger); border-color: var(--danger); co
 .change-row:hover { background: var(--bg); }
 .change-row .xy { font-family: ui-monospace, monospace; color: var(--muted); width: 2.4em; flex: none; }
 .change-row .p { overflow-wrap: anywhere; }
+.change-row input { flex: none; }
+#publish-versions, #publish-hint { margin-block: 6px; }
 
 .log {
   margin-top: 14px;

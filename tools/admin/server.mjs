@@ -11,7 +11,7 @@
 //   - 默认只绑 127.0.0.1
 //   - 校验 Host 白名单（防 DNS rebinding：外来域名解析到 127.0.0.1 也会被拒）
 //   - 所有写操作要求自定义头 X-Admin-Request: 1（防其他网页对本地端口发跨站 POST）
-//   - 所有 path 参数限制在 content/ 内
+//   - 内容编辑路径限制在 content/ 内，发布选择校验 Git 的改动清单
 
 import http from 'node:http';
 import fs from 'node:fs/promises';
@@ -44,6 +44,7 @@ import {
 } from './lib/content.mjs';
 import { addTerm, checkTerm, readTaxonomy } from './lib/taxonomy.mjs';
 import * as gitlib from './lib/git.mjs';
+import { publishService } from './lib/publish.mjs';
 import { HugoPreview } from './lib/hugo.mjs';
 import { resolveBash, run, runScript, runPythonScript, git } from './lib/exec.mjs';
 import { checkItems, runCheckById } from './lib/checks.mjs';
@@ -443,6 +444,7 @@ async function handleState() {
     repoRoot: REPO_ROOT,
     basePath: BASE_PATH,
     branch: st.branch,
+    head: st.head,
     ahead: st.ahead,
     entries: st.entries,
     drafts: items.filter((i) => i.draft).map((i) => ({ path: i.path, title: i.title })),
@@ -707,56 +709,12 @@ async function handleCheck(req, res, body) {
   res.end();
 }
 
-// ---------------- 发布（SSE 流式） ----------------
-
-async function handlePublish(req, res, body) {
-  const message = typeof body.message === 'string' && body.message.trim() !== '' ? body.message.trim() : 'chore: 更新博客内容';
-  res.writeHead(200, {
-    'Content-Type': 'text/event-stream; charset=utf-8',
-    'Cache-Control': 'no-cache, no-transform',
-    Connection: 'keep-alive',
-    'X-Accel-Buffering': 'no',
-  });
-  const send = (payload) => {
-    res.write(`data: ${JSON.stringify(payload)}\n\n`);
-  };
-
-  let child;
-  try {
-    child = await gitlib.publish(REPO_ROOT, message);
-  } catch (err) {
-    send({ stream: 'err', text: `无法启动 push-blog.sh：${err.message}\n` });
-    send({ event: 'done', code: 1 });
-    res.end();
-    return;
-  }
-  send({ event: 'start', message, command: `bash scripts/push-blog.sh "${message}"` });
-
-  let finished = false;
-  child.stdout.on('data', (d) => send({ stream: 'out', text: String(d) }));
-  child.stderr.on('data', (d) => send({ stream: 'err', text: String(d) }));
-  child.on('error', (err) => {
-    send({ stream: 'err', text: `无法启动 push-blog.sh：${err.message}\n` });
-  });
-  child.on('close', (code) => {
-    finished = true;
-    invalidateList();
-    invalidateActionsCache(); // 刚推完，CI 列表一定变了
-    send({ event: 'done', code });
-    res.end();
-  });
-  // 客户端断开才杀进程。注意监听 res 而不是 req：req 的 'close' 在请求体读完时就会触发，
-  // 那样会在发布刚开始时就把 push-blog.sh 杀掉。
-  res.on('close', () => {
-    if (!finished) {
-      try {
-        child.kill();
-      } catch {
-        /* 已退出 */
-      }
-    }
-  });
-}
+// ---------------- 发布任务 ----------------
+// 发布任务的生命周期独立于浏览器连接。
+const publishing = publishService(REPO_ROOT, () => {
+  invalidateList();
+  invalidateActionsCache();
+});
 
 // ---------------- 静态资源 ----------------
 
@@ -898,7 +856,7 @@ const server = http.createServer(async (req, res) => {
         json(res, 200, { items: checkItems({ full: true }) });
         return;
       case 'GET /api/ci':
-        json(res, 200, await actionsStatus(REPO_ROOT));
+        json(res, 200, await actionsStatus(REPO_ROOT, { force: searchParams.get('refresh') === '1' }));
         return;
       case 'POST /api/content/delete':
         json(res, 200, await handleDelete(await readJsonBody(req)));
@@ -913,8 +871,19 @@ const server = http.createServer(async (req, res) => {
         json(res, 200, result);
         return;
       }
-      case 'POST /api/publish':
-        await handlePublish(req, res, await readJsonBody(req));
+      case 'GET /api/publish':
+        json(res, 200, { job: publishing.current() });
+        return;
+      case 'POST /api/publish/preview':
+        json(res, 200, await publishing.review((await readJsonBody(req)).paths));
+        return;
+      case 'POST /api/publish': {
+        const body = await readJsonBody(req);
+        json(res, 202, { job: publishing.start(body.token, body.message) });
+        return;
+      }
+      case 'POST /api/publish/retry':
+        json(res, 202, { job: publishing.retry((await readJsonBody(req)).id) });
         return;
       case 'GET /api/wiki/status':
         json(res, 200, await handleWikiStatus());
@@ -1011,7 +980,7 @@ const server = http.createServer(async (req, res) => {
   } catch (err) {
     const status = err?.status ?? 500;
     if (status >= 500) console.error(`[admin] ${req.method} ${pathname} 失败：`, err);
-    // SSE（发布）已经发过响应头了，这时不能再写 JSON 错误，否则会抛 ERR_HTTP_HEADERS_SENT
+    // 流式体检已经发出响应头时直接结束，保留已发送的结果。
     if (res.headersSent) {
       try {
         res.end();

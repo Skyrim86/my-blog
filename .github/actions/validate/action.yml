@@ -25,6 +25,10 @@ runs:
       shell: bash
       run: node scripts/check-consistency.mjs
 
+    - name: 管理页发布回归测试（阻断）
+      shell: bash
+      run: node --test tools/admin/test/git.test.mjs tools/admin/test/publish.test.mjs
+
     # 标签词表：只警告不阻断（沿用 push-blog.sh 的语义，拼错会分裂出两个词条页，值得看见）
     - name: 标签词表校验（只警告）
       shell: bash

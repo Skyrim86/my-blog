@@ -33,6 +33,15 @@ const ITEMS = [
     hint: '每个分区目录都要有 _index.md，缺了它列表页连同导航入口一起 404',
   },
   {
+    id: 'admin-publish',
+    label: '管理页发布回归测试',
+    runtime: 'node',
+    argv: ['--test', 'tools/admin/test/git.test.mjs', 'tools/admin/test/publish.test.mjs'],
+    fast: true,
+    blocking: true,
+    hint: '用临时仓库检查发布范围、暂存区保留和失败重试',
+  },
+  {
     id: 'cards',
     label: '卡片页与数据一致性',
     runtime: 'node',

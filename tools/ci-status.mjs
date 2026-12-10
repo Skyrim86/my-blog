@@ -29,6 +29,7 @@ const arg = (name, dflt) => {
 const WAIT = Number(arg('--wait', process.env.CI_WAIT || 600));
 const API = arg('--api', process.env.CI_API || 'https://api.github.com').replace(/\/+$/, '');
 const REPO_ARG = arg('--repo', '');
+const strict = argv.includes('--strict');
 const POLL_MS = 15000;
 
 const git = (args) => {
@@ -55,7 +56,7 @@ const webUrl = `https://github.com/${repo || 'Skyrim86/my-blog'}/actions`;
 
 if (!sha || !repo) {
   console.log(`⚠ CI 状态未复核：${!sha ? '拿不到 SHA' : '从 origin 推不出 owner/name'}。去 ${webUrl} 看`);
-  process.exit(0);
+  process.exit(strict ? 3 : 0);
 }
 
 // ---------- 取数 ----------
@@ -118,19 +119,21 @@ console.log(`▸ CI 复核：${repo}@${short}，最长等 ${WAIT}s（CI_WAIT 可
 for (;;) {
   let data = null;
   try {
-    data = await apiGet(`/repos/${repo}/actions/runs?per_page=30`);
+    const workflow = strict ? '/workflows/deploy.yml' : '';
+    data = await apiGet(`/repos/${repo}/actions${workflow}/runs?per_page=30`);
     netFail = 0;
   } catch (e) {
     netFail++;
     if (netFail >= 3) {
       console.log(`⚠ CI 状态未复核：连着 3 次问不到 GitHub（${cut(e.message, 60)}，API ${API}）。`);
       console.log(`   直连试试：curl -s -o /dev/null -w '%{http_code}' ${API}/repos/${repo}；去 ${webUrl} 看`);
-      process.exit(0);
+      process.exit(strict ? 3 : 0);
     }
   }
 
   if (data) {
-    const mine = (data.workflow_runs || []).filter((r) => r.head_sha === sha || r.head_sha.startsWith(sha));
+    const matching = (data.workflow_runs || []).filter((r) => r.head_sha === sha || r.head_sha.startsWith(sha));
+    const mine = strict ? matching.filter((r) => r.head_branch === 'main').slice(0, 1) : matching;
     const running = mine.filter((r) => r.status !== 'completed');
     if (mine.length && !running.length) {
       const bad = mine.filter((r) => r.conclusion !== 'success');
@@ -153,7 +156,7 @@ for (;;) {
 
   if (Date.now() - t0 >= WAIT * 1000) {
     console.log(`⚠ CI 状态未复核：等了 ${WAIT}s 还没跑完（推送本身已完成）。去 ${webUrl} 看`);
-    process.exit(0);
+    process.exit(strict ? 3 : 0);
   }
   await sleep(POLL_MS);
 }

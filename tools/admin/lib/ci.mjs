@@ -112,7 +112,7 @@ export async function actionsStatus(repoRoot, { limit = 6, force = false } = {})
     return value;
   }
 
-  const url = `https://api.github.com/repos/${target.owner}/${target.repo}/actions/runs?per_page=${Math.min(Math.max(limit, 1), 20)}`;
+  const url = `https://api.github.com/repos/${target.owner}/${target.repo}`;
   // 代理只在真的要发请求时才等（`warmProxyProbe()` 已经在后台探着了，这里通常是直接拿结果）
   const proxy = await discoverProxy();
   const args = [
@@ -127,11 +127,22 @@ export async function actionsStatus(repoRoot, { limit = 6, force = false } = {})
   ];
   const token = process.env.GH_TOKEN || process.env.GITHUB_TOKEN;
   if (token) args.push('-H', `Authorization: Bearer ${token}`);
-  args.push(url);
-
-  let res;
+  const request = (suffix) => run('curl', [...args, url + suffix], { cwd: repoRoot, timeoutMs: (TIMEOUT_S + 5) * 1000 });
+  const refInfo = async (suffix) => {
+    try {
+      const res = await request(suffix);
+      return res.code === 0 ? JSON.parse(res.stdout) : null;
+    } catch {
+      return null;
+    }
+  };
+  let res, remote, deployment;
   try {
-    res = await run('curl', args, { cwd: repoRoot, timeoutMs: (TIMEOUT_S + 5) * 1000 });
+    [res, remote, deployment] = await Promise.all([
+      request(`/actions/runs?per_page=${Math.min(Math.max(limit, 1), 20)}`),
+      refInfo('/git/ref/heads/main'),
+      refInfo('/actions/workflows/deploy.yml/runs?branch=main&status=success&per_page=1'),
+    ]);
   } catch (err) {
     const value = { ok: false, error: `调用 curl 失败：${err.message}` };
     cache = { at: Date.now(), value };
@@ -165,6 +176,8 @@ export async function actionsStatus(repoRoot, { limit = 6, force = false } = {})
   const value = {
     ok: true,
     repo: `${target.owner}/${target.repo}`,
+    remoteSha: remote?.object?.sha ?? null,
+    deployedSha: deployment?.workflow_runs?.[0]?.head_sha ?? null,
     authenticated: Boolean(token),
     runs: (data.workflow_runs ?? []).map(shape),
   };

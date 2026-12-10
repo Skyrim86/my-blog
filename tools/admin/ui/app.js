@@ -92,7 +92,8 @@ let stateLoading = false;
 function renderPublishState() {
   const s = store.state;
   if (!s) return;
-  const key = JSON.stringify([s.entries, s.ahead, s.drafts, s.futureDated, s.recentCommits]);
+  renderPublishVersions();
+  const key = JSON.stringify([s.entries, s.branch, s.head, s.bash.ok, s.ahead, s.drafts, s.futureDated, s.recentCommits]);
   if (key === publishStateKey) return;
   publishStateKey = key;
   renderChanges();
@@ -225,6 +226,7 @@ function activateTab(name, { silent = false, reuseList = false } = {}) {
     renderPublishState();
     refreshState();
     loadCi();
+    void refreshPublishTask();
   }
   if (name === 'cards') loadCards();
   if (name === 'deck') loadDeck();
@@ -1979,123 +1981,142 @@ function lintHtml(body) {
 
 // ---------------- 发布 ----------------
 
+const publishSelection = new Set();
+let publishReview = null;
+let publishRequest = false;
+let publishJob = null;
+let publishPoll = null;
+let publishPolling = false;
+
 function renderChanges() {
-  const s = store.state;
-  const el = $('changes');
-  if (!s) return;
-  if (s.entries.length === 0) {
-    const ahead = s.ahead ?? 0;
-    el.innerHTML = `<div class="change-row"><span class="xy"></span><span class="p">${
-      ahead > 0 ? `工作区干净，但有 ${ahead} 个提交待推送` : '没有需要推送的内容（工作区干净且与 origin/main 同步）'
-    }</span></div>`;
-    return;
+  const state = store.state;
+  if (!state) return;
+  const visible = new Set(state.entries.map((entry) => entry.path));
+  for (const selected of publishSelection) {
+    if (!visible.has(selected)) publishSelection.delete(selected);
   }
-  el.innerHTML = s.entries
-    .map((e) => `<div class="change-row" data-path="${esc(e.path)}"><span class="xy">${esc(e.xy.trim() || '??')}</span><span class="p">${esc(e.path)}</span></div>`)
-    .join('');
+  $('changes').innerHTML = state.entries.map((entry) => {
+    const name = entry.oldPath ? `${entry.oldPath} → ${entry.path}` : entry.path;
+    return `<label class="change-row"><input type="checkbox" value="${esc(entry.path)}"${publishSelection.has(entry.path) ? ' checked' : ''}><span class="xy">${esc(entry.xy)}</span><span class="p">${esc(name)}</span></label>`;
+  }).join('') || '<div class="change-row">工作区没有改动。</div>';
+  renderPublishControls();
 }
 
-$('changes').addEventListener('click', async (ev) => {
-  const row = ev.target.closest('.change-row[data-path]');
-  if (!row) return;
+function renderPublishControls() {
+  const busy = store.publishing || publishRequest;
+  const canReview = store.state?.branch === 'main' && store.state?.bash.ok;
+  $('publish-review').disabled = busy || !canReview || !publishSelection.size;
+  $('publish-btn').disabled = busy || !publishReview;
+  $('publish-retry').hidden = !publishJob?.canRetry;
+  $('publish-retry').disabled = busy;
+  $('changes').querySelectorAll('input').forEach((input) => { input.disabled = busy; });
+}
+
+function clearPublishReview() {
+  publishReview = null;
+  $('preview-diff-wrap').hidden = true;
+}
+
+$('changes').addEventListener('change', (ev) => {
+  const input = ev.target.closest('input[type=checkbox]');
+  if (!input) return;
+  if (input.checked) publishSelection.add(input.value);
+  else publishSelection.delete(input.value);
+  clearPublishReview();
+  renderPublishControls();
+});
+
+$('publish-review').addEventListener('click', async () => {
+  publishRequest = true;
+  clearPublishReview();
+  renderPublishControls();
   try {
-    const res = await api.get(`/api/git/diff?path=${encodeURIComponent(row.dataset.path)}`);
+    const review = await api.send('POST', '/api/publish/preview', { paths: [...publishSelection] });
+    publishReview = review;
+    $('publish-scope').textContent =
+      `基于 ${review.base.slice(0, 7)}，共 ${review.paths.length} 个路径。差异包含所选文件暂存和未暂存改动的最终结果。`;
+    $('diff-view').textContent = review.diff;
     $('preview-diff-wrap').hidden = false;
-    $('diff-view').textContent = res.ok ? res.diff || '（没有文本差异，可能是二进制或被忽略）' : `读取失败：${res.error}`;
+    $('preview-diff-wrap').querySelector('h3').scrollIntoView({ block: 'nearest' });
   } catch (err) {
-    toast(`读取 diff 失败：${err.message}`, 'error');
+    toast(`无法生成发布预览：${err.message}`, 'error');
+  } finally {
+    publishRequest = false;
+    renderPublishControls();
   }
 });
 
-let confirmTimer = null;
+function showPublishTask(job) {
+  const previous = publishJob;
+  publishJob = job;
+  store.publishing = Boolean(job?.running);
+  renderPublishControls();
+  if (!job) return;
 
-$('publish-btn').addEventListener('click', async () => {
-  const btn = $('publish-btn');
-  if (btn.dataset.armed !== '1') {
-    const s = store.state;
-    const drafts = s?.drafts ?? [];
-    const future = s?.futureDated ?? [];
-    let msg = `将执行 git add -A 并提交推送 ${s?.entries.length ?? 0} 个改动文件。\n`;
-    if (s?.branch !== 'main') msg += `\n⚠ 当前分支是 ${s?.branch}，push-blog.sh 会直接中止。`;
-    else {
-      if (drafts.length) msg += `\n⚠ 其中 ${drafts.length} 个文件仍是 draft: true，CI 不会发布它们。`;
-      if (future.length) msg += `\n⚠ 有 ${future.length} 个页面日期在未来，CI 同样不会发布。`;
-    }
-    msg += '\n\n再点一次按钮确认。';
-    toast(msg);
-    btn.dataset.armed = '1';
-    btn.textContent = '确认发布？';
-    clearTimeout(confirmTimer);
-    confirmTimer = setTimeout(() => {
-      btn.dataset.armed = '';
-      btn.textContent = '发布到 origin/main';
-    }, 10000);
-    return;
-  }
-  clearTimeout(confirmTimer);
-  btn.dataset.armed = '';
-  btn.textContent = '发布到 origin/main';
-
-  const message = $('commit-msg').value.trim() || 'chore: 更新博客内容';
+  const phase = { validate: '校验快照', push: '推送提交', verify: '等待 Pages 部署验收' }[job.stage];
+  const label = job.running ? `${phase}…`
+    : job.code === 0 ? '已通过线上验收'
+    : job.code === 3 ? '已推送，线上状态待确认'
+    : `${phase}未完成，请查看日志`;
+  $('publish-hint').textContent = job.revision ? `${label} · ${job.revision.slice(0, 7)}` : label;
   const log = $('publish-log');
-  log.hidden = false;
-  log.textContent = '';
-  store.publishing = true;
-  btn.disabled = true;
-  $('publish-hint').textContent = '正在发布…';
-
-  try {
-    const res = await fetch('/api/publish', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Admin-Request': '1' },
-      body: JSON.stringify({ message }),
-    });
-    if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
-    const reader = res.body.getReader();
-    const decoder = new TextDecoder();
-    let buf = '';
-    let exitCode = null;
-    for (;;) {
-      // eslint-disable-next-line no-await-in-loop
-      const { value, done } = await reader.read();
-      if (done) break;
-      buf += decoder.decode(value, { stream: true });
-      let idx;
-      while ((idx = buf.indexOf('\n\n')) !== -1) {
-        const raw = buf.slice(0, idx).replace(/^data: /, '');
-        buf = buf.slice(idx + 2);
-        let payload;
-        try {
-          payload = JSON.parse(raw);
-        } catch {
-          continue;
-        }
-        if (payload.text) {
-          const span = document.createElement('span');
-          if (payload.stream === 'err') span.className = 'err';
-          span.textContent = payload.text;
-          log.appendChild(span);
-        }
-        if (payload.event === 'done') exitCode = payload.code;
-      }
-      log.scrollTop = log.scrollHeight;
-    }
-    if (exitCode === 0) {
-      toast('推送完成，CI 会自动部署', 'ok');
-      $('publish-hint').textContent = '已推送';
-    } else {
-      toast(`发布未完成（退出码 ${exitCode}），看日志尾部`, 'error');
-      $('publish-hint').textContent = `退出码 ${exitCode}`;
-    }
-  } catch (err) {
-    toast(`发布失败：${err.message}`, 'error');
-    log.textContent += `✗ ${err.message}\n`;
-  } finally {
-    store.publishing = false;
-    btn.disabled = false;
+  log.hidden = !job.log;
+  if (log.textContent !== job.log) {
+    log.textContent = job.log;
+    log.scrollTop = log.scrollHeight;
+  }
+  if (previous?.running && !job.running) {
     refreshState();
+    loadCi(true);
     loadItems(true).catch(() => {});
   }
+}
+
+async function refreshPublishTask() {
+  if (publishPolling) return;
+  clearTimeout(publishPoll);
+  publishPolling = true;
+  const viewed = publishJob?.id;
+  try {
+    const result = await api.get('/api/publish');
+    if (publishJob?.id === viewed || result.job?.id === publishJob?.id) showPublishTask(result.job);
+  } catch (err) {
+    $('publish-hint').textContent = `暂时读不到发布任务：${err.message}`;
+  } finally {
+    publishPolling = false;
+    if (store.publishing || store.tab === 'publish') {
+      publishPoll = setTimeout(refreshPublishTask, store.publishing ? 1200 : 5000);
+    }
+  }
+}
+
+async function startPublishTask(endpoint, body) {
+  if (publishRequest || store.publishing) return;
+  publishRequest = true;
+  renderPublishControls();
+  try {
+    const result = await api.send('POST', endpoint, body);
+    clearPublishReview();
+    publishSelection.clear();
+    renderChanges();
+    showPublishTask(result.job);
+  } catch (err) {
+    clearPublishReview();
+    toast(`无法启动发布：${err.message}`, 'error');
+  } finally {
+    publishRequest = false;
+    renderPublishControls();
+    void refreshPublishTask();
+  }
+}
+
+$('publish-btn').addEventListener('click', () => {
+  if (publishReview) {
+    void startPublishTask('/api/publish', { token: publishReview.token, message: $('commit-msg').value });
+  }
+});
+$('publish-retry').addEventListener('click', () => {
+  if (publishJob?.canRetry) void startPublishTask('/api/publish/retry', { id: publishJob.id });
 });
 
 // ---------------- 启动 ----------------
@@ -2706,7 +2727,7 @@ async function loadCi(force = false) {
   }
   box.innerHTML = '<div class="list-empty">读取中…</div>';
   try {
-    store.ci = await api.get('/api/ci');
+    store.ci = await api.get(force ? '/api/ci?refresh=1' : '/api/ci');
   } catch (err) {
     store.ci = { ok: false, error: err.message };
   }
@@ -2714,6 +2735,7 @@ async function loadCi(force = false) {
 }
 
 function renderCi() {
+  renderPublishVersions();
   const box = $('ci-list');
   const ci = store.ci;
   if (!ci) {
@@ -2741,6 +2763,12 @@ function renderCi() {
       );
     })
     .join('');
+}
+
+function renderPublishVersions() {
+  const short = (sha) => sha?.slice(0, 7) ?? '待确认';
+  $('publish-versions').textContent =
+    `本地 HEAD ${short(store.state?.head)} · 远端 main ${short(store.ci?.remoteSha)} · 最近通过线上验收 ${short(store.ci?.deployedSha)}`;
 }
 
 function initPublishExtras() {

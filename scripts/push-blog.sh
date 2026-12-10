@@ -22,8 +22,36 @@ set -euo pipefail
 
 cd "$(git rev-parse --show-toplevel)"
 
+if [[ "${1:-}" == --reviewed ]]; then
+  exec node scripts/publish-reviewed.mjs "$2"
+fi
+
+if [[ "${1:-}" == --push-reviewed ]]; then
+  # 重试只推送已经校验且提交的 SHA，工作区与暂存区不参与。
+  base="$2"
+  target="$3"
+  if [[ "$(git symbolic-ref -q HEAD)" != refs/heads/main || "$(git rev-parse HEAD)" != "$target" ||
+        "$(git rev-list --parents -1 "$target")" != "$target $base" ]]; then
+    echo "✗ 当前分支或提交已经变化，不能重试这次发布。"
+    exit 1
+  fi
+  echo "BLOG_PUBLISH_STAGE push"
+  # 精确的父提交加 lease，远端仍处于预览基准时才能更新。
+  git push --force-with-lease="refs/heads/main:$base" origin "$target:refs/heads/main"
+  echo "BLOG_PUBLISH_STAGE verify"
+  if [[ -f tools/ci-status.mjs ]]; then
+    node tools/ci-status.mjs "$target" --strict
+  else
+    echo "⚠ 已推送，CI 状态未复核。"
+    exit 3
+  fi
+  exit 0
+fi
+
+validate_only=false
+if [[ "${1:-}" == --validate-only ]]; then validate_only=true; fi
 branch="$(git rev-parse --abbrev-ref HEAD)"
-if [ "$branch" != "main" ]; then
+if [[ "$branch" != main && "$validate_only" == false ]]; then
   echo "✗ 当前分支是 $branch，本脚本只从 main 推送。已中止。"
   exit 1
 fi
@@ -38,7 +66,10 @@ fi
 # ② 「已提交但仍是坏的」（工作区干净、只待 push）也会被修出来走完整校验，而不是直接推给 CI 去炸。
 # 修法与校验只有 scripts/fix-math-escapes.mjs 一份实现（管理页的保存/新建也调它）。
 if [ -f scripts/fix-math-escapes.mjs ]; then
-  if command -v node >/dev/null 2>&1; then
+  if [[ "$validate_only" == true ]]; then
+    echo "▸ 公式转义检查"
+    node scripts/fix-math-escapes.mjs
+  elif command -v node >/dev/null 2>&1; then
     echo "▸ 公式转义自动修复（\\* → *）"
     if fix_log="$(node scripts/fix-math-escapes.mjs --fix 2>&1)"; then
       if printf '%s' "$fix_log" | grep -q '自动修复：'; then
@@ -84,7 +115,7 @@ fi
 # 合法的换行符，盲替换会改坏多行公式/矩阵——所以用真检的机制**改完试渲染通过才写盘**
 # （本来能解析的公式一律不碰）。同样在算 dirty 之前跑，修出来的改动才进这次 commit。
 # 修不干净时不在这里中止：下面那两道阻断检查会把剩余的报出来并中止，口径只有一处。
-if [ -f scripts/check-math-katex.mjs ]; then
+if [[ "$validate_only" == false && -f scripts/check-math-katex.mjs ]]; then
   if ! command -v node >/dev/null 2>&1; then
     echo "  ⚠ 找不到 node，跳过公式真检自动修复（CI 仍会检查）"
   elif [ "$ms_pre_reuse" = "1" ]; then
@@ -104,7 +135,7 @@ msg="${*:-chore: 更新博客内容}"
 dirty="$(git status --porcelain -uall)"
 ahead="$(git rev-list --count '@{u}..HEAD' 2>/dev/null || echo 0)"
 
-if [ -n "$dirty" ]; then
+if [[ -n "$dirty" || "$validate_only" == true ]]; then
   # 校验清单一致性：**阻断**。CI / push-blog / 管理页体检面板三处的校验清单是人工同步的，
   # 漂移的代价是「本地全绿、推上去 CI 拦」——2026-09-18 体检就抓到一处（gen-cards 只在 CI 里）。
   # 排在所有内容检查之前：它只读文本，挂了说明清单本身要修，后面的检查结果不必看。
@@ -117,6 +148,15 @@ if [ -n "$dirty" ]; then
       echo "✗ 三处校验清单已分叉，已中止（未提交、未推送）。"
       exit 1
     fi
+  fi
+
+  if [ -f tools/admin/test/publish.test.mjs ]; then
+    echo "▸ 管理页发布回归测试"
+    if ! publish_test_log="$(node --test tools/admin/test/git.test.mjs tools/admin/test/publish.test.mjs 2>&1)"; then
+      printf '%s\n' "$publish_test_log"
+      exit 1
+    fi
+    echo "  ✓ 发布回归测试通过"
   fi
 
   # section 结构校验：**阻断**。每个 section 目录都必须有 _index.md（它的列表页）——
@@ -342,6 +382,8 @@ if [ -n "$dirty" ]; then
       exit 1
     fi
   fi
+
+  if [[ "$validate_only" == true ]]; then exit 0; fi
 
   # 过滤 git 的 CRLF 提示，其余 stderr 保留
   git add -A 2> >(grep -v 'LF will be replaced by CRLF' >&2 || true)

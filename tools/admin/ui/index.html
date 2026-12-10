@@ -129,28 +129,34 @@
     <section class="panel" id="panel-publish">
       <div class="panel-head">
         <h2>发布</h2>
-        <span class="hint">push-blog.sh：分支校验 → 构建校验 → 草稿提醒 → commit / push → CI</span>
+        <span class="hint">勾选文件 → 审阅差异 → 校验并发布</span>
       </div>
+      <div id="publish-versions" class="hint"></div>
 
       <div class="publish-top">
         <div class="field">
-          <label>本次改动<span class="hint">发布时 <code>git add -A</code>，含删除与新增；点一行看 diff</span></label>
+          <span>待选改动</span>
           <div id="changes" class="changes"></div>
         </div>
         <div class="field">
           <label for="commit-msg">提交说明</label>
           <input type="text" id="commit-msg" placeholder="feat: 新增一篇文章">
           <div class="actions">
-            <button type="button" id="publish-btn" class="primary">发布到 origin/main</button>
-            <span class="muted" id="publish-hint"></span>
+            <button type="button" id="publish-review" class="primary" disabled>预览所选文件</button>
+            <button type="button" id="publish-retry" hidden>重试同一提交</button>
           </div>
+          <div class="muted" id="publish-hint" role="status"></div>
           <div id="draft-box" class="draft-box"></div>
         </div>
       </div>
 
       <div id="preview-diff-wrap" class="field" hidden>
-        <label>改动预览<span class="hint">点某个文件看它的 diff</span></label>
+        <h3>待发布差异</h3>
+        <p class="hint" id="publish-scope"></p>
         <pre id="diff-view" class="diff"></pre>
+        <div class="actions">
+          <button type="button" id="publish-btn" class="primary">确认发布到 origin/main</button>
+        </div>
       </div>
 
       <div class="pub-cols">

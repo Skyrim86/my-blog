@@ -192,7 +192,7 @@ section 页（课程主页 / 章节 / 分层项目主页 / 子项目页 / 列表
 - 默认只绑 `127.0.0.1`
 - 校验 `Host` 白名单（防 DNS rebinding：外来域名解析到 127.0.0.1 也会被拒）
 - 所有写操作要求自定义头 `X-Admin-Request: 1`（防其他网页对本地端口发跨站 POST）
-- 所有 `path` 参数限制在 `content/` 内、拒绝 `..`
+- 内容编辑路径限制在 `content/` 内，发布只能选择 Git 改动清单里的文件
 - `--host 0.0.0.0` 只在显式传参时生效并打印风险提示
 
 **界面资源绝不能放进 `assets/js/` 或 `assets/css/extended/`**：那两个目录会被主题合并进公开站点资源，等于把管理界面发到线上。所以它们在 `tools/admin/ui/`，由 Node 服务直接提供。
@@ -269,7 +269,7 @@ section 页（课程主页 / 章节 / 分层项目主页 / 子项目页 / 列表
 - 有未保存改动时**防抖 600ms** 写一次暂存；不脏了（保存成功 / 恢复后又还原）立刻删掉该条目。切文件与 `beforeunload` 时把还在防抖里的那次补上，最后 0.6 秒敲的字也不会丢。
 - 重新打开这个文件时，若暂存正文与磁盘正文不同，编辑器顶部出现一块提示：暂存于什么时候、**只在浏览器本地没有写到磁盘上**，并给「恢复暂存的正文 / 丢弃暂存」两个按钮。恢复只是填回编辑器，仍然要点「保存」才写盘。
 - 单文件超过 400KB 就不暂存（`localStorage` 通常只有 5MB）并提示一句，而不是静默截断出一份半截正文。
-- **只写浏览器本地、不碰磁盘**是有意的：这样不会出现「写到一半的内容被 `push-blog.sh` 的 `git add -A` 一起提交上去」。
+- 暂存草稿只写浏览器本地。保存到仓库后的文件才会进入发布页的待选清单。
 
 另外编辑器头部的「预览」按钮旁边，有未保存改动时会显示「预览为上次保存的版本」：右侧 iframe 里是 Hugo 渲染好的页面，也就是保存前的那一版，说清楚免得看起来像预览坏了。
 
@@ -281,20 +281,24 @@ section 页（课程主页 / 章节 / 分层项目主页 / 子项目页 / 列表
 - 存到**当前编辑文件所在目录**（Hugo leaf bundle 约定），插入的引用是 `./文件名`
 - `POST /api/asset/upload` 收 `data:` URL；白名单 png / jpg / webp / gif / svg / avif，单张上限 8MB（该路由的 JSON 请求体上限相应提到 16MB，其余接口仍是 8MB）
 - 文件名清洗后去重（`x.png` 已存在就写 `x-2.png`），`resolveContentPath` 保证只落进 `content/`
-- 图片是**真实文件**，会被 `git add -A` 带进发布——这是有意的：封面与正文配图本来就要进仓库
+- 图片保存为仓库里的真实文件。通过管理页发布正文时，同批勾选引用到的新增图片。
 
 ## 16. 预览：宽度与设备宽度
 
 - 中间的分隔条可拖动（宽度存 `localStorage` 的 `admin-preview-w`），双击复位到默认 `42vw`
 - 三档设备宽度：桌面（撑满）、平板 834px、手机 390px，存 `admin-preview-device`；后两档在 iframe 上加边框与阴影，切回桌面即还原
 
-## 17. 发布页的三块新信息
+## 17. 发布与重试
 
-顶栏与 `/api/state` 里早就有这些数据，界面过去没用上：
+在 `main` 勾选改动，生成待发布差异，再填提交说明并确认。预览展示所选文件合并暂存和未暂存改动后的最终版本。Git 已识别的改名会同时选中旧路径和新路径。校验从基准提交和所选文件构建隔离快照，其他文件保留原来的暂存及未暂存状态。所选内容、所选路径的暂存记录或本地 HEAD 在预览后变化时，需要重新预览。远端有待同步的提交时，先核对本地、远端和最近通过线上验收的 SHA。
+
+同一个管理服务同时只接受一个发布任务。刷新页面或重新打开「发布」可继续查看进度和日志。提交后推送失败时，可从该任务重试同一 SHA，后续工作区编辑留在本地。已推送而线上状态待确认时，重试会重新核对部署。GitHub Actions 若明确失败，可从对应运行日志查看原因或重跑作业。任务记录随当前管理服务进程保留，服务重启后可通过最近提交、远端和部署 SHA 核对进度。
+
+发布页同时展示：
 
 - **草稿与排期**：`drafts` / `futureDated` 逐条列出。草稿行有「转正式」——只改 `draft` 一个字段（`PUT /api/content/file`），正文原样交回，服务端按行替换，其他内容不动
 - **最近提交**：`recentCommits`（`git log --oneline`）
-- **CI 状态**：`GET /api/ci` 读 GitHub Actions 最近 6 次运行。**不用 `gh`**：本机 gh 装过但没登录，而公开仓库未认证的 REST 就能读；想提限流额度就设 `GH_TOKEN`
+- **CI 状态**：`GET /api/ci` 读 GitHub Actions 最近 6 次运行、远端 main 和最近通过 Pages 部署验收的提交。公开仓库可匿名读取，可用 `GH_TOKEN` 提高限流额度。
 
 CI 这块走 `curl` 而不是 Node 的 `fetch`：这台机器上 `fetch` 直连 `api.github.com` 会挂（实测 socket 超时 / 504），同一地址走本地 HTTP 代理 7 秒回 200。代理来源按优先级：`ADMIN_PROXY` → `HTTPS_PROXY` → `https_proxy` → **后台探测到的本地端口**。结果缓存 5 分钟，发布后自动失效。
 
@@ -315,7 +319,11 @@ CI 这块走 `curl` 而不是 Node 的 `fetch`：这台机器上 `fetch` 直连 
 | `POST /api/check` | 跑体检，SSE 流：`start` / `item-start` / `item-done` / `done` |
 | `GET /api/search?q=` | 正文全文搜索，返回 `path` / `title` / `line` / `text` / `kind` |
 | `POST /api/asset/upload` | 图片落盘，返回 `{path, markdown}` |
-| `GET /api/ci` | GitHub Actions 最近运行 |
+| `GET /api/ci` | GitHub Actions 最近运行、远端 main 与最近通过 Pages 部署验收的 SHA |
+| `POST /api/publish/preview` | 输入所选路径，返回可确认的预览标识、基准与差异 |
+| `POST /api/publish` | 接收预览标识与提交说明，启动后台发布任务 |
+| `GET /api/publish` | 读取最近任务、阶段与日志 |
+| `POST /api/publish/retry` | 接收失败任务标识，继续推送或复核已生成的提交 |
 | `GET /api/deck/list` | 收藏库清单 + 卡面明度体检（`scripts/deck-edit.py list --json`，见第 21 节） |
 | `GET /api/deck/face?image=` | 卡面缩略图（`assets/images/cards/` 下的产物，只接受平铺文件名） |
 | `POST /api/deck/plan` | 改动预演：脚本 `--dry-run`，回 unified diff，**不写盘** |

@@ -36,16 +36,17 @@ test('reports upstream progress and keeps paths intact for renames and edits', a
   assert.equal(result.ahead, 1);
   assert.deepEqual(result.entries.sort((a, b) => a.path.localeCompare(b.path)), [
     { xy: ' M', path: 'working.md', staged: false, untracked: false },
-    { xy: 'R ', path: '中文 新笔记.md', staged: true, untracked: false },
+    { xy: 'R ', path: '中文 新笔记.md', oldPath: '中文 笔记.md', staged: true, untracked: false },
     { xy: '??', path: '新 草稿.md', staged: false, untracked: true },
   ].sort((a, b) => a.path.localeCompare(b.path)));
 });
 
 test('preserves branch status for unborn, untracked-upstream and detached repositories', async (t) => {
   const { root, git } = await fixture(t);
-  assert.deepEqual(await status(root), { entries: [], branch: '', ahead: null });
+  assert.deepEqual(await status(root), { entries: [], branch: '', ahead: null, head: null });
   git('commit', '--allow-empty', '-qm', 'initial');
-  assert.deepEqual(await status(root), { entries: [], branch: 'main', ahead: null });
+  const head = String(git('rev-parse', 'HEAD')).trim();
+  assert.deepEqual(await status(root), { entries: [], branch: 'main', ahead: null, head });
   git('checkout', '--detach', '-q');
-  assert.deepEqual(await status(root), { entries: [], branch: 'HEAD', ahead: null });
+  assert.deepEqual(await status(root), { entries: [], branch: 'HEAD', ahead: null, head });
 });
