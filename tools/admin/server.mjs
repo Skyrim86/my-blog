@@ -14,6 +14,7 @@
 //   - 内容编辑路径限制在 content/ 内，发布选择校验 Git 的改动清单
 
 import http from 'node:http';
+import { randomUUID } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
@@ -45,8 +46,8 @@ import {
 import { addTerm, checkTerm, readTaxonomy } from './lib/taxonomy.mjs';
 import * as gitlib from './lib/git.mjs';
 import { publishService } from './lib/publish.mjs';
-import { HugoPreview } from './lib/hugo.mjs';
-import { resolveBash, run, runScript, runPythonScript, git } from './lib/exec.mjs';
+import { HugoPreview, probePort } from './lib/hugo.mjs';
+import { resolveBash, resolvePython, run, runScript, runPythonScript, git } from './lib/exec.mjs';
 import { checkItems, runCheckById } from './lib/checks.mjs';
 import { searchContent, invalidateSearchCache } from './lib/search.mjs';
 import { saveAsset } from './lib/asset.mjs';
@@ -62,7 +63,7 @@ const UI_DIR = path.join(HERE, 'ui');
 // ---------------- 参数 ----------------
 
 function parseArgs(argv) {
-  const out = { port: 1414, host: '127.0.0.1', preview: true, previewPort: 1313, repo: null, basePath: null };
+  const out = { port: 1414, host: '127.0.0.1', preview: true, previewPort: 1313, repo: null, basePath: null, check: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     const next = () => argv[++i];
@@ -77,14 +78,16 @@ function parseArgs(argv) {
     else if (a === '--base-path') out.basePath = next();
     else if (a.startsWith('--base-path=')) out.basePath = a.slice(12);
     else if (a === '--no-preview') out.preview = false;
+    else if (a === '--check') out.check = true;
     else if (a === '-h' || a === '--help') {
       console.log(`用法：node tools/admin/server.mjs [选项]
   --port N          管理页端口（默认 1414）
   --host H          绑定地址（默认 127.0.0.1；只有显式传 0.0.0.0 才会暴露到局域网）
   --preview-port N  预览端口（默认 1313，被占用时自动顺延）
   --no-preview      不启动 hugo server
+  --check           只诊断依赖和可选集成
   --base-path P     站点子路径（默认从 hugo.toml 的 baseURL 推导）
-  --repo PATH       仓库根（默认取 git rev-parse --show-toplevel）`);
+  --repo PATH       仓库根（默认取本启动器所在的博客检出目录）`);
       process.exit(0);
     }
   }
@@ -93,16 +96,11 @@ function parseArgs(argv) {
 
 const args = parseArgs(process.argv.slice(2));
 
-async function findRepoRoot() {
-  if (args.repo) return path.resolve(args.repo);
-  const { stdout, code } = await git(process.cwd(), ['rev-parse', '--show-toplevel']);
-  if (code === 0 && stdout.trim()) return stdout.trim();
-  // tools/admin/server.mjs → tools/admin → tools → 仓库根
-  return path.resolve(HERE, '..', '..');
-}
-
 async function readBasePath(repoRoot) {
-  if (args.basePath) return args.basePath;
+  if (args.basePath) {
+    const subpath = args.basePath.replace(/^\/+|\/+$/g, '');
+    return subpath ? `/${subpath}/` : '/';
+  }
   try {
     const toml = await fs.readFile(path.join(repoRoot, 'hugo.toml'), 'utf8');
     const m = /^\s*baseURL\s*=\s*['"]([^'"]+)['"]/m.exec(toml);
@@ -113,7 +111,7 @@ async function readBasePath(repoRoot) {
   } catch {
     /* 回退到默认值 */
   }
-  return '/my-blog/';
+  return '/';
 }
 
 // 站点时区（hugo.toml 的 timeZone）。用它算「站点的今天」，用于提醒排期在未来日期的页面：
@@ -150,10 +148,10 @@ function isFutureDate(dateValue, today) {
   return `${m[1]}-${m[2]}-${m[3]}` > today;
 }
 
-const REPO_ROOT = await findRepoRoot();
+const REPO_ROOT = args.repo ? path.resolve(args.repo) : path.resolve(HERE, '..', '..');
 const BASE_PATH = await readBasePath(REPO_ROOT);
 const SITE_TZ = await readSiteTimeZone(REPO_ROOT);
-const preview = new HugoPreview(REPO_ROOT);
+const preview = new HugoPreview(REPO_ROOT, BASE_PATH);
 
 let bashInfo = { ok: false, path: null, error: null };
 try {
@@ -239,14 +237,44 @@ function hostAllowed(req) {
 // 管理页只做外壳：跑脚本、把输出原样交给界面（规则与 push-blog.sh 一致——
 // 界面不自己判断「该不该发」，那套判据在脚本里，只有一份）。
 const WIKI_PUBLISHER = 'tools/wiki-publish/publish.py';
-// 知识库默认在 D:\projects\wiki\statml-wiki（写死在发布器里）；换位置时用
-// ADMIN_WIKI 指定，与 ADMIN_BASH / ADMIN_PYTHON 是同一套出口。
-const wikiArgs = (extra = []) =>
-  (process.env.ADMIN_WIKI ? ['--wiki', process.env.ADMIN_WIKI] : []).concat(extra);
 
+async function checkStartup() {
+  const version = (tool, argv) => run(tool, argv, { cwd: REPO_ROOT, timeoutMs: 6000 })
+    .then(({ code, stdout }) => code === 0 ? stdout.trim() : '')
+    .catch(() => '');
+  const python = resolvePython().then(
+    async (exe) => ({ exe, version: await version(exe, ['-c', 'import sys,yaml; print(sys.version.split()[0], yaml.__version__)']) }),
+    (error) => ({ error: error.message }),
+  );
+  const [gitVersion, gitRoot, hugoVersion, py, zotero] = await Promise.all([
+    version('git', ['--version']),
+    version('git', ['rev-parse', '--show-toplevel']),
+    version('hugo', ['version']),
+    python,
+    probePort(23119),
+  ]);
+  const repoOk = gitRoot && path.relative(REPO_ROOT, gitRoot) === '';
+  const hugoOk = /\+extended\b/i.test(hugoVersion);
+  const pyOk = Boolean(py.version);
+  console.log(`▸ 博客目录 ${REPO_ROOT}`);
+  console.log(`  站点子路径 ${BASE_PATH}`);
+  console.log(`✓ Node ${process.version}（${process.execPath}）`);
+  console.log(gitVersion && repoOk ? `✓ ${gitVersion}` : '✗ Git 不可用，或目标目录不是 Git 仓库根');
+  console.log(bashInfo.ok ? `✓ Bash ${bashInfo.path}` : `✗ Bash ${bashInfo.error}`);
+  console.log(hugoOk ? `✓ ${hugoVersion}` : '✗ 找不到 Hugo extended，请安装仓库校验使用的版本并加入 PATH');
+  console.log(pyOk ? `✓ Python / PyYAML ${py.version}（${py.exe}）` : `✗ Python ${py.error ?? '解释器版本检查失败'}`);
+  if (pyOk) {
+    const { code, stdout, stderr } = await runPythonScript(REPO_ROOT, WIKI_PUBLISHER, ['--locate'], { timeoutMs: 6000 });
+    console.log(code === 0 ? `✓ Wiki ${stdout.trim()}` : stderr.trim() || '⚠ Wiki 目录检查未完成');
+  } else {
+    console.log('⚠ Wiki 目录检查需要 Python 3.11+ 与 PyYAML');
+  }
+  console.log(zotero ? '✓ Zotero 本机端口 23119 可达' : '⚠ Zotero 本机端口 23119 未连接，需要时打开桌面应用');
+  return repoOk && bashInfo.ok && hugoOk && pyOk ? 0 : 1;
+}
 async function handleWikiStatus() {
   try {
-    const result = await runPythonScript(REPO_ROOT, WIKI_PUBLISHER, wikiArgs(['--check']), { timeoutMs: 120000 });
+    const result = await runPythonScript(REPO_ROOT, WIKI_PUBLISHER, ['--check'], { timeoutMs: 120000 });
     return { ok: result.code === 0, code: result.code, stdout: result.stdout, stderr: result.stderr };
   } catch (err) {
     // 「没有 Python / 缺 PyYAML」是前提缺失，不是发布失败 —— 返回可读提示而不是 500，
@@ -258,7 +286,7 @@ async function handleWikiStatus() {
 async function handleWikiPublish() {
   let result;
   try {
-    result = await runPythonScript(REPO_ROOT, WIKI_PUBLISHER, wikiArgs(), { timeoutMs: 300000 });
+    result = await runPythonScript(REPO_ROOT, WIKI_PUBLISHER, [], { timeoutMs: 300000 });
   } finally {
     // 发布会新建 content/courses/**/toolbox/<id>/index.md 之类的文件，列表缓存要失效
     invalidateList();
@@ -274,7 +302,7 @@ async function handleWikiPublish() {
 const CARDS_TOOL = 'tools/wiki-publish/cards.py';
 
 async function runCards(args, { input = null, timeoutMs = 120000 } = {}) {
-  return runPythonScript(REPO_ROOT, CARDS_TOOL, wikiArgs(args), { input, timeoutMs });
+  return runPythonScript(REPO_ROOT, CARDS_TOOL, args, { input, timeoutMs });
 }
 
 function cardsFailure(err) {
@@ -572,9 +600,23 @@ async function handleDelete(body) {
   };
 }
 
-// 保存：只写「客户端声明改过」的字段，行级替换，其余内容（含注释、缩进）原样保留。
+// 同一文件的保存顺序执行，让每次字段更新都基于上一份已保存的内容。
+const pendingSaves = new Map();
 async function handleSave(body) {
   const abs = resolveContentPath(REPO_ROOT, body.path);
+  const key = process.platform === 'win32' ? abs.toLowerCase() : abs;
+  const previous = pendingSaves.get(key);
+  const save = (previous ?? Promise.resolve()).catch(() => {}).then(() => writeContent(abs, body));
+  pendingSaves.set(key, save);
+  try {
+    return await save;
+  } finally {
+    if (pendingSaves.get(key) === save) pendingSaves.delete(key);
+  }
+}
+
+// 只写客户端声明改过的字段，保留其余内容与排版。
+async function writeContent(abs, body) {
   const before = await fs.readFile(abs, 'utf8');
   const rel = relFromRoot(REPO_ROOT, abs);
   const type = classify(rel);
@@ -629,7 +671,14 @@ async function handleSave(body) {
   }
 
   if (text !== before) {
-    await fs.writeFile(abs, text, 'utf8');
+    const tmp = path.join(path.dirname(abs), `.admin-save-${randomUUID()}.tmp`);
+    try {
+      const { mode } = await fs.stat(abs);
+      await fs.writeFile(tmp, text, { encoding: 'utf8', mode, flag: 'wx' });
+      await fs.rename(tmp, abs);
+    } finally {
+      await fs.unlink(tmp).catch(() => {});
+    }
     invalidateList();
   }
   const finalDoc = splitFrontMatter(text);
@@ -1003,6 +1052,8 @@ server.on('error', (err) => {
   }
   process.exit(1);
 });
+
+if (args.check) process.exit(await checkStartup());
 
 server.listen(args.port, args.host, async () => {
   const shown = args.host === '0.0.0.0' ? '127.0.0.1' : args.host;

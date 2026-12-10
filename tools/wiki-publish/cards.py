@@ -45,7 +45,6 @@ except ImportError:
     sys.exit("✗ 需要 PyYAML：pip install pyyaml")
 
 REPO = P.REPO
-WIKI_DEFAULT = P.DEFAULT_WIKI
 
 
 def setup_stdout() -> None:
@@ -674,7 +673,7 @@ def cmd_delete(args, st) -> int:
 def main() -> int:
     setup_stdout()
     ap = argparse.ArgumentParser(description="卡片库工具：列出 / 查看 / 编辑 / 新建 / 删除")
-    ap.add_argument("--wiki", default=str(WIKI_DEFAULT), help="知识库根目录")
+    ap.add_argument("--wiki", help="知识库根目录（也可设置 ADMIN_WIKI）")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     p = sub.add_parser("list", help="列出两库全部卡片"); p.add_argument("--json", action="store_true")
@@ -687,10 +686,10 @@ def main() -> int:
     args = ap.parse_args()
     handler = {"list": cmd_list, "show": cmd_show, "save": cmd_save,
                "create": cmd_create, "delete": cmd_delete}[args.cmd]
-    wiki_root = Path(args.wiki)
+    wiki_root = P.find_wiki_root(args.wiki)
     # 只有真正要动知识库的操作才要求它在：list / show / 手写卡的 save·delete 都能在没有知识库时用
     # （手写库的卡片是本仓库的 data/cs-toolbox.json，不依赖外部目录）。
-    if wiki_root.exists():
+    if wiki_root is not None and P.has_wiki_sources(wiki_root):
         st = load_all(wiki_root)
     else:
         libs = P.load_libraries()

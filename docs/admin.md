@@ -14,6 +14,8 @@
 
 双击后它会自动打开浏览器、并顺手带起 `hugo server` 预览。
 
+移动博客目录或更换机器后，可以先运行 `bash tools/admin/start.sh --check`，Windows 启动器同样接受 `--check`。诊断会显示实际使用的检出目录、站点子路径、Node、Git Bash、Hugo extended 和 Python/PyYAML。Wiki 与 Zotero 单独报告可用状态。Zotero 只检查本机端口。脚本默认从其所在的博客检出目录启动，也可运行 `node tools/admin/server.mjs --repo <博客路径> --check` 检查另一份检出。自定义 Git Bash 与 Python 可通过 `ADMIN_BASH` 和 `ADMIN_PYTHON` 指定。
+
 它在本机起一个**零依赖的 Node 服务**（只用 `node:` 内置模块，**没有 package.json、没有 node_modules**），浏览器打开一个中文单页，六块面板：**新建**（九种内容类型的表单 + 词表 chips 选标签 + **拖入 .md 导入**）、**编辑**（内容文件树 + front matter 表单 + Markdown 工具条 + 删除 + **拖入 .md 替换正文** + **粘贴/拖入图片**）、**发布**（git 改动清单 + diff + 草稿与排期 + 提交历史 + CI 状态 + 流式日志）、**收藏库**（首页卡片墙的清单 `data/home-cards.yaml`：列表 / 缩略图 / 搜索 / 明度体检 / 改字段 / 排序 / 删除，见第 21 节）、**卡片库**（数学库 / CS 库的卡片，走 `tools/wiki-publish/cards.py`）、**体检**（跑 `scripts/` 那批校验脚本，结果按文件列出、可点进编辑器，见第 14 节），外加**同屏 iframe 预览**（可拖宽、可切设备宽度）。顶栏常驻仓库状态（分支 / 改动 / 草稿 / 排期 / 预览），随时可按 `Ctrl+K` 开命令面板。
 
 ```
@@ -201,7 +203,7 @@ section 页（课程主页 / 章节 / 分层项目主页 / 子项目页 / 列表
 
 **必须保持纯 ASCII + CRLF**，这不是风格偏好：批处理里一旦有中文，`chcp 65001` 之后 cmd.exe 会按错误的字节偏移重读文件、把半行当命令执行。实测症状很有迷惑性——窗口里出现 `'会自动打开' is not recognized as an internal or external command`，**但服务其实照常起来了**，所以只看到「能跑」就以为没事。
 
-因此**面向用户的中文提示全部由 `tools/admin/start.sh` 打印**（bash 写 UTF-8，配合启动器的 `chcp 65001` 显示正常），`.bat` 里只留英文注释与英文错误。`.gitattributes` 里的 `*.bat text eol=crlf` 就是为此加的（只有 LF 的 .bat 会让 `label`/`goto` 之类按行定位的语法出问题）。
+面向用户的中文提示由启动脚本和 Node 服务以 UTF-8 打印，`.bat` 里保留 ASCII 注释与英文错误。`.gitattributes` 的 `*.bat text eol=crlf` 固定了批处理行尾。
 
 启动器找 bash 的顺序刻意**先查 Git for Windows 的安装位置、再退回 PATH**：`C:\Windows\System32\bash.exe` 是 WSL 的 bash，用它跑这个脚本路径会全错。顺序为 `ADMIN_BASH` → `%ProgramFiles%\Git\bin\bash.exe` → `%ProgramFiles(x86)%\...` → `%LOCALAPPDATA%\Programs\Git\...` → 从 `where git` 反推 `..\bin\bash.exe`。找不到就打印 Git 下载地址并 `pause`，参数原样透传（`启动管理页.bat --port 1415` 可用）。
 

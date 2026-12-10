@@ -683,11 +683,11 @@ export function invalidatePermalinks() {
   permalinkCache = {};
 }
 
-async function permalinkIndex(repoRoot) {
+async function permalinkIndex(repoRoot, basePath) {
   const cache = permalinkCache;
   if (cache.map?.size && Date.now() - cache.at < PERMALINK_TTL_MS) return cache.map;
   // 同时打开多篇时共用 Hugo 进程。写入前启动的进程只更新旧缓存。
-  cache.pending ??= readPermalinkIndex(repoRoot).then((map) => {
+  cache.pending ??= readPermalinkIndex(repoRoot, basePath).then((map) => {
     cache.at = Date.now();
     cache.map = map;
     return map;
@@ -697,10 +697,14 @@ async function permalinkIndex(repoRoot) {
   return cache.pending;
 }
 
-async function readPermalinkIndex(repoRoot) {
+async function readPermalinkIndex(repoRoot, basePath) {
   const map = new Map();
   try {
-    const { code, stdout } = await run('hugo', ['list', 'all'], { cwd: repoRoot, timeoutMs: 60000 });
+    const { code, stdout } = await run('hugo', ['list', 'all'], {
+      cwd: repoRoot,
+      timeoutMs: 60000,
+      env: { ...process.env, HUGO_BASEURL: `http://127.0.0.1${basePath}` },
+    });
     if (code === 0) {
       for (const line of stdout.split(/\r?\n/)) {
         // 首列是源文件路径，末三列是 permalink,kind,section。
@@ -724,7 +728,7 @@ function sitePathOf(permalink) {
 
 export async function previewUrl(repoRoot, basePath, relPath, values) {
   const rel = relPath.replace(/\\/g, '/');
-  const map = await permalinkIndex(repoRoot);
+  const map = await permalinkIndex(repoRoot, basePath);
   const hit = map.get(rel);
   if (hit) return { url: sitePathOf(hit), exact: true, source: 'hugo' };
   return { ...previewUrlHeuristic(basePath, relPath, values), source: 'heuristic' };

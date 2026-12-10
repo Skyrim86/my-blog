@@ -8,7 +8,8 @@
   python tools/wiki-publish/publish.py --check    只比对不写盘，有差异退出 1（CI / 管理页体检用）
   python tools/wiki-publish/publish.py --dry-run  打印计划，不写盘
   python tools/wiki-publish/publish.py            落盘
-  python tools/wiki-publish/publish.py --wiki <路径>   指定知识库根（默认见 DEFAULT_WIKI）
+  python tools/wiki-publish/publish.py --wiki <路径>   指定知识库根
+  python tools/wiki-publish/publish.py --locate   只检查知识库目录
 
 设计约束（改之前先读）：
   · **只增改带 `source: wiki` 标记的条目** —— 博客原有的 88 张卡（课程导入的 + 手写的）
@@ -22,6 +23,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
 from datetime import date
@@ -33,8 +35,6 @@ except ImportError:
     sys.exit("✗ 需要 PyYAML：pip install pyyaml（或 uv pip install pyyaml）")
 
 REPO = Path(__file__).resolve().parents[2]
-DEFAULT_WIKI = Path(r"D:\projects\wiki\statml-wiki")
-
 PUBLISHED_STATE = "已验证"
 SOURCE_TAG = "wiki"
 
@@ -43,6 +43,20 @@ NOTE_RE = re.compile(r"^(?P<node>.+)\.note\.md$")
 FM_RE = re.compile(r"\A---[ \t]*\r?\n(.*?)\r?\n---[ \t]*\r?\n?", re.S)
 WIKILINK_RE = re.compile(r"\[\[([^\]|]+)(?:\|([^\]]+))?\]\]")
 MATH_RE = re.compile(r"\$([^$]*)\$")
+
+
+def has_wiki_sources(root: Path) -> bool:
+    return (root / "_meta" / "分类.yaml").is_file() and (root / "maps" / "curriculum.yaml").is_file()
+
+
+def find_wiki_root(requested=None) -> Path | None:
+    if requested:
+        return Path(requested).expanduser().resolve()
+    configured = os.environ.get("ADMIN_WIKI")
+    if configured:
+        return (REPO / Path(configured).expanduser()).resolve()
+    return next((candidate for parent in REPO.parents
+                 if has_wiki_sources(candidate := parent / "wiki" / "statml-wiki")), None)
 
 
 # --------------------------------------------------------------------------- #
@@ -384,14 +398,20 @@ def write_lf(path: Path, text: str) -> None:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="发布：知识库 → 博客数学库 / CS 库")
-    ap.add_argument("--wiki", default=str(DEFAULT_WIKI), help="知识库根目录")
+    ap.add_argument("--wiki", help="知识库根目录（也可设置 ADMIN_WIKI）")
+    ap.add_argument("--locate", action="store_true", help="只检查知识库目录和必要文件")
     ap.add_argument("--check", action="store_true", help="只比对不写盘，有差异退出 1")
     ap.add_argument("--dry-run", action="store_true", help="打印计划，不写盘")
     args = ap.parse_args()
 
-    root = Path(args.wiki)
-    if not root.exists():
-        sys.exit(f"✗ 知识库不存在：{root}")
+    root = find_wiki_root(args.wiki)
+    if root is None:
+        sys.exit("⚠ 未找到知识库。可用 ADMIN_WIKI 或 --wiki 指定知识库根目录。")
+    if not has_wiki_sources(root):
+        sys.exit(f"⚠ 知识库缺少 _meta/分类.yaml 或 maps/curriculum.yaml：{root}")
+    if args.locate:
+        print(root)
+        return 0
 
     result = build_entries(root)
 

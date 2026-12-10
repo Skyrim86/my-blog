@@ -2,7 +2,7 @@
 
 ## 它做什么
 
-把知识库（`D:\projects\wiki\statml-wiki`，**仓库外**）里**状态为「已验证」**的卡片
+把博客仓库外的知识库中**状态为「已验证」**的卡片
 写进博客的两个卡片库：
 
 | 知识库里的东西 | 写到这里 |
@@ -27,10 +27,10 @@ python tools/wiki-publish/publish.py --check     # 只比对，有差异退出 1
 python tools/wiki-publish/publish.py --dry-run   # 打印计划，不写盘
 python tools/wiki-publish/publish.py             # 落盘
 python tools/wiki-publish/publish.py --wiki <路径>   # 知识库不在默认位置时
+python tools/wiki-publish/publish.py --locate      # 检查目录与必要文件
 ```
 
-也可以在博客管理页里点：**发布** 页签 → 「从知识库发布卡片」（它调用同一个脚本，
-换位置用 `ADMIN_WIKI` 环境变量指定，与 `ADMIN_BASH` / `ADMIN_PYTHON` 是同一套出口）。
+也可以在博客管理页的**发布**页签点「从知识库发布卡片」。命令行的 `--wiki` 相对当前目录解析，并优先于 `ADMIN_WIKI`。环境变量的相对路径以博客根目录为准。未配置时，从博客所在目录向上检查各级的 `wiki/statml-wiki`，以分类表和课程地图齐全的最近一份为准。管理页发布、卡片工具和体检使用同一规则。
 
 ## 为什么它是本地检查、不进 CI
 

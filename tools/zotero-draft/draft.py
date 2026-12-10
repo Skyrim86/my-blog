@@ -104,14 +104,23 @@ def render(body, lookup):
 
 
 def find_bash():
-    configured = os.environ.get("ADMIN_BASH") or shutil.which("bash")
+    configured = os.environ.get("ADMIN_BASH")
     if configured:
         return configured
-    git = shutil.which("git")
-    if git:
-        bash = Path(git).resolve().parents[1] / "bin" / "bash.exe"
-        if bash.is_file():
-            return str(bash)
+    if os.name != "nt":
+        bash = shutil.which("bash")
+        if bash:
+            return bash
+    else:
+        # Windows PATH 上的 bash.exe 也可能是 WSL 启动器。用 Git 自己报告的安装目录。
+        try:
+            result = subprocess.run(["git", "--exec-path"], capture_output=True, text=True, timeout=5)
+            if result.returncode == 0:
+                bash = (Path(result.stdout.strip()) / "../../../bin/bash.exe").resolve()
+                if bash.is_file():
+                    return str(bash)
+        except (OSError, subprocess.TimeoutExpired):
+            pass
     raise ValueError("找不到 Git Bash，请将 Git 加入 PATH 或设置 ADMIN_BASH。")
 
 

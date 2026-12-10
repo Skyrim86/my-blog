@@ -31,14 +31,14 @@ function parseDataUrl(dataUrl) {
 }
 
 // 文件名清洗：去掉目录分隔符与控制字符，空格转短横线；中文保留（本站正文本来就是中文文件名，
-// 转成拼音反而对不上源文件）。清完为空就按时间戳给一个。
+// 转成拼音反而对不上源文件）。井号和百分号会被 Hugo 当成 URL 片段或转义，写入前移除。
 function safeName(raw, ext) {
   let name = String(raw ?? '')
     .replace(/\\/g, '/')
     .split('/')
     .pop()
     .replace(/[\u0000-\u001f\u007f]/g, '')
-    .replace(/[<>:"|?*]/g, '')
+    .replace(/[<>:"|?*#%]/g, '')
     .replace(/\s+/g, '-')
     .replace(/^\.+/, '')
     .trim();
@@ -66,28 +66,37 @@ export async function saveAsset(repoRoot, body) {
   // 目录里已有同名文件时不覆盖（会悄悄改掉正文里已有的引用），改叫 name-2、name-3…
   const stem = wanted.slice(0, wanted.length - path.extname(wanted).length);
   const suffix = path.extname(wanted);
-  let name = wanted;
-  for (let i = 2; i < 100; i++) {
+  for (let i = 1; i < 100; i++) {
+    const name = i === 1 ? wanted : `${stem}-${i}${suffix}`;
+    const abs = path.join(dir, name);
+    let file;
     try {
-      await fs.access(path.join(dir, name));
-    } catch {
-      break;
+      file = await fs.open(abs, 'wx');
+    } catch (error) {
+      if (error.code === 'EEXIST') continue;
+      throw error;
     }
-    name = `${stem}-${i}${suffix}`;
+    try {
+      await file.writeFile(buf);
+      await file.close();
+    } catch (error) {
+      await file.close().catch(() => {});
+      await fs.unlink(abs).catch(() => {});
+      throw error;
+    }
+
+    // 同目录引用写相对路径。转义 Markdown 中有语法意义的括号。
+    const label = stem.replace(/[\[\]]/g, '\\$&');
+    const url = encodeURIComponent(name).replace(/\(/g, '%28').replace(/\)/g, '%29');
+    return {
+      ok: true,
+      path: relFromRoot(repoRoot, abs),
+      name,
+      bytes: buf.length,
+      mime,
+      markdown: `![${label}](./${url})`,
+      dir: relFromRoot(repoRoot, dir),
+    };
   }
-
-  const abs = path.join(dir, name);
-  await fs.writeFile(abs, buf);
-
-  const rel = relFromRoot(repoRoot, abs);
-  // 同目录引用写相对路径（Hugo 的 bundle 约定），alt 先用文件名，用户可以再改
-  return {
-    ok: true,
-    path: rel,
-    name,
-    bytes: buf.length,
-    mime,
-    markdown: `![${stem}](./${encodeURI(name)})`,
-    dir: relFromRoot(repoRoot, dir),
-  };
+  throw Object.assign(new Error('同名插图过多，请换一个文件名'), { status: 409 });
 }

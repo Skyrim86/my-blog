@@ -7,13 +7,6 @@ import { execFile, spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const BASH_CANDIDATES = [
-  process.env.ADMIN_BASH,
-  'bash',
-  path.join(process.env.ProgramFiles || 'C:\\Program Files', 'Git', 'bin', 'bash.exe'),
-  path.join(process.env['ProgramFiles(x86)'] || 'C:\\Program Files (x86)', 'Git', 'bin', 'bash.exe'),
-];
-
 let cachedBash = null;
 
 function probe(candidate) {
@@ -38,7 +31,23 @@ function probe(candidate) {
 
 export async function resolveBash() {
   if (cachedBash) return cachedBash;
-  for (const candidate of BASH_CANDIDATES) {
+  const candidates = [process.env.ADMIN_BASH];
+  if (process.platform === 'win32') {
+    for (const base of [process.env.ProgramFiles, process.env['ProgramFiles(x86)']]) {
+      if (base) candidates.push(path.join(base, 'Git', 'bin', 'bash.exe'));
+    }
+    if (process.env.LOCALAPPDATA) {
+      candidates.push(path.join(process.env.LOCALAPPDATA, 'Programs', 'Git', 'bin', 'bash.exe'));
+    }
+    // 自定义 Git 安装目录。Windows PATH 中的 bash 可能是 WSL 启动器。
+    const info = await run('git', ['--exec-path'], { timeoutMs: 5000 }).catch(() => null);
+    if (info?.code === 0 && info.stdout.trim()) {
+      candidates.push(path.resolve(info.stdout.trim(), '../../..', 'bin', 'bash.exe'));
+    }
+  } else {
+    candidates.push('bash');
+  }
+  for (const candidate of candidates.filter(Boolean)) {
     if (!candidate) continue;
     if (path.isAbsolute(candidate) && !fs.existsSync(candidate)) continue;
     const ok = await probe(candidate);
@@ -97,7 +106,8 @@ export async function resolvePython() {
     if (path.isAbsolute(candidate) && !fs.existsSync(candidate)) continue;
     let withYaml;
     try {
-      withYaml = await run(candidate, ['-c', 'import yaml'], { cwd: process.cwd(), timeoutMs: 20000 });
+      withYaml = await run(candidate, ['-c', 'import sys, yaml; sys.exit(sys.version_info < (3, 11))'],
+        { timeoutMs: 10000 });
     } catch {
       continue; // 这个候选根本起不来（ENOENT 等），试下一个
     }
@@ -106,7 +116,8 @@ export async function resolvePython() {
       return candidate;
     }
     try {
-      const plain = await run(candidate, ['-c', 'print(1)'], { cwd: process.cwd(), timeoutMs: 20000 });
+      const plain = await run(candidate, ['-c', 'import sys; sys.exit(sys.version_info < (3, 11))'],
+        { timeoutMs: 10000 });
       if (plain.code === 0) sawPythonWithoutYaml = true;
     } catch {
       /* 忽略：只是用来区分「没有 Python」与「Python 缺 PyYAML」 */
@@ -115,7 +126,7 @@ export async function resolvePython() {
   if (sawPythonWithoutYaml) {
     throw new Error('找到了 Python，但它缺少 PyYAML。请运行：python -m pip install pyyaml（或用 ADMIN_PYTHON 指定另一个解释器）。');
   }
-  throw new Error('找不到可用的 Python。发布知识库卡片需要 Python 3.11+ 与 PyYAML；可用 ADMIN_PYTHON 环境变量指定绝对路径。');
+  throw new Error('找不到 Python 3.11+ 与 PyYAML。可用 ADMIN_PYTHON 环境变量指定解释器的绝对路径。');
 }
 
 // 跑仓库里的一个 Python 脚本（相对仓库根，如 tools/wiki-publish/publish.py）。

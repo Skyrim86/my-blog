@@ -8,23 +8,25 @@
 #   --preview-port N  预览端口（默认 1313，被占用时自动顺延）
 #   --no-preview      不启动 hugo server（管理页仍可用，只是没有内嵌预览）
 #   --no-open         不自动打开浏览器
+#   --check           只诊断依赖和可选集成，不启动服务
 #   -h, --help        看帮助
 #
 # 它只是现有脚本的界面外壳：新建走 scripts/new-content.sh，发布走 scripts/push-blog.sh，
 # 所以 front matter 仍然来自 archetypes/、标签仍然来自 data/taxonomy.yaml。
 set -euo pipefail
 
-cd "$(git rev-parse --show-toplevel)"
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.."
 
 PORT=1414
 HOST=127.0.0.1
 PREVIEW_PORT=1313
 NO_PREVIEW=0
 NO_OPEN=0
+CHECK=0
 PASSTHROUGH=()
 
 usage() {
-  sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,15p' tools/admin/start.sh | sed 's/^# \{0,1\}//'
 }
 
 while [ "$#" -gt 0 ]; do
@@ -37,6 +39,7 @@ while [ "$#" -gt 0 ]; do
     --preview-port=*) PREVIEW_PORT="${1#*=}"; shift ;;
     --no-preview) NO_PREVIEW=1; shift ;;
     --no-open) NO_OPEN=1; shift ;;
+    --check) CHECK=1; shift ;;
     -h|--help) usage; exit 0 ;;
     *) echo "✗ 未知选项：$1" >&2; usage; exit 1 ;;
   esac
@@ -44,10 +47,6 @@ done
 
 command -v node >/dev/null 2>&1 || {
   echo "✗ 找不到 node，无法启动管理页。安装 Node.js 18+ 后重试。" >&2
-  exit 1
-}
-command -v hugo >/dev/null 2>&1 || {
-  echo "✗ 找不到 hugo：新建内容与预览都需要它（new-content.sh 会调用 hugo new content）。" >&2
   exit 1
 }
 [ -f tools/admin/server.mjs ] || { echo "✗ 找不到 tools/admin/server.mjs" >&2; exit 1; }
@@ -60,6 +59,14 @@ else
 fi
 
 [ "$NO_PREVIEW" = "1" ] && PASSTHROUGH+=("--no-preview")
+if [ "$CHECK" = "1" ]; then
+  exec node tools/admin/server.mjs --check
+fi
+
+command -v hugo >/dev/null 2>&1 || {
+  echo "✗ 找不到 Hugo：新建内容与预览都需要它。可运行 bash tools/admin/start.sh --check 查看依赖。" >&2
+  exit 1
+}
 
 # CI 状态（发布页那块）要访问 api.github.com，而这台机器上直连会超时、本地代理能通。
 # **代理探测不在这里做了**：以前这里按 7891 → 7890 → 10809 → 1080 同步探一遍，本机没有代理
