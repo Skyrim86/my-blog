@@ -476,12 +476,13 @@ ACCEPT_WITH_LIMITATIONS：有限制地推荐。
 - Jeff Erickson · Algorithms — https://jeffe.cs.illinois.edu/teaching/algorithms/（动态规划、NP 完全性、图算法与证明；不覆盖基础数据结构。）
 - VisuAlgo — https://visualgo.net/en（数据结构与算法可视化。）
 - 代码随想录 · 算法题单（C++ 主线） — https://programmercarl.com/qita/12.list.html（中文个人博客，按数组→链表→哈希→二叉树→回溯→贪心→DP→图论排题单，C++ 主线、多语言代码；免费在线阅读，训练营/PDF 等增值服务另计。）
+- Hello 算法（中文开源教程） — https://www.hello-algo.com/（动画图解 + C/C++ 等十余种语言代码，入门友好；缺成体系习题/解答，适合作为第一本读物；许可未统一声明，以原站为准。）
 
 #### 4. Final Decision
 
 ACCEPT：正式推荐。
 
-- 理由：MIT 6.006 与 Yale CPSC 223 两个选项的课程页、讲义与作业入口逐个打开核验；ODS、Erickson、VisuAlgo 与代码随想录作为跨选项补充。
+- 理由：MIT 6.006 与 Yale CPSC 223 两个选项的课程页、讲义与作业入口逐个打开核验；ODS、Erickson、VisuAlgo、代码随想录与 Hello 算法作为跨选项补充。
 - 缺口：无
 - Last Verified: 2026-12-10
 

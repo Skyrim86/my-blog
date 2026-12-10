@@ -45,7 +45,7 @@
 | 05 | 概率论 | Harvard Stat 110 **403**；StatLect 200；MIT 6.041SC 200 | StatLect 主讲义；6.041SC 补充；Stat110 仅列为官方课程并标注 403 |
 | 06 | 数学优化 | Stanford EE364A 200；Boyd CVX 200；EE364A slides 200 | Boyd 教材主讲义；slides 补充 |
 | 07 | 数值分析 | FNC HTML 200；MIT 18.335J 200；Trefethen NA **403** | FNC HTML 主讲义；18.335 提供课程边界；Trefethen 参考书需购买 |
-| 08 | 数据结构与算法 | MIT 6.006 200；Yale CPSC 223 200；ODS C++ 200；Erickson 200；VisuAlgo 200；代码随想录 200 | MIT 6.006 / Yale CPSC 223 两个选项；ODS/Erickson/VisuAlgo/代码随想录 通用补充 |
+| 08 | 数据结构与算法 | MIT 6.006 200；Yale CPSC 223 200；ODS C++ 200；Erickson 200；VisuAlgo 200；代码随想录 200；Hello 算法 200 | MIT 6.006 / Yale CPSC 223 两个选项；ODS/Erickson/VisuAlgo/代码随想录/Hello 算法 通用补充 |
 | 09 | 计算机组成 | Berkeley CS61C 200；CS61C Notes 200；MIT 6.004 200 | CS61C Notes 主讲义；6.004 补充 |
 | 10 | 操作系统 | MIT 6.1810 200；OSTEP 200；OSTEP 中文 200 | OSTEP 主讲义；中文译本补充（许可未声明） |
 | 11 | 计算机网络 | Stanford CS144 200；Dordal 200；Kurose slides 200 | Dordal 主讲义；Kurose slides 补充 |
@@ -316,14 +316,15 @@
 | --- | --- | --- | --- |
 | [Yale CPSC 223 · Notes](https://www.cs.yale.edu/homes/aspnes/classes/223/notes.html) | 选项 | 讲义 200（单页约 4 MB，114 个标题）；作业锚点 `#assignments` 与 [examples](https://www.cs.yale.edu/homes/aspnes/classes/223/examples/) 均 200；许可页明确 CC BY-SA 4.0 | C 语言、指针与内存、数据结构、作业与考试 |
 | [代码随想录 · 题单](https://programmercarl.com/qita/12.list.html) | 通用补充 | 题单页 200；C++ 主线、多语言代码；按数组→链表→哈希→二叉树→回溯→贪心→DP→图论排 | 中文个人博客题单，配合任一选项刷题 |
+| [Hello 算法](https://www.hello-algo.com/) | 通用补充 | 首页 200（web_fetch）；中文，C/C++ 等多语言代码；许可未统一声明 | 中文入门读物，动画图解、上手友好 |
 
 取舍与证据：
 
 - **Yale 做选项**：`notes.html` 是一份从 C 语言讲到树、哈希、图的完整讲义，带 2022 每周作业与 2015/2018 样卷；作者是 Yale 的 James Aspnes，站点就是个人课程站，符合“个人 blog 类似”的方向。许可明确 CC BY-SA 4.0，不是“许可以原站为准”的模糊状态。
 - **代码随想录放 shared**：它是个人博客的题单，不是完整课程；放类目底部“通用补充”，不冒充 option。免费在线阅读，训练营/PDF 等增值服务另计，已在 note 写明。
-- **没有收的**：Hello 算法被 Vercel 安全页拦（HTTP 200 但正文是安全校验页）；OI Wiki 是社区 wiki，不是个人；labuladong 入口重定向且部分内容需会员。未核实的不写进数据。
+- **没有收的**：Shaffer 的《Data Structures and Algorithm Analysis》PDF 页明确标注 OBSOLETE、推荐 OpenDSA，不把过期版本放进课程库；OI Wiki 是社区 wiki，不是个人；labuladong 入口重定向且部分内容需会员。未核实或已过时的不写进数据。
 - **类目页**：选项从 1 个变 2 个，仍是卡片入口；点进 `/courses/data-structures-algorithms/yale-cpsc-223/` 看 Yale 的介绍、适合、覆盖与材料。
-- **链接总数**：MIT 6 条 + Yale 4 条 + 通用补充 4 条 = 14 条，全部本轮实开核验。
+- **链接总数**：MIT 6 条 + Yale 4 条 + 通用补充 5 条 = 15 条，全部本轮实开核验。
 
 ## 十、局限与后续
 
