@@ -1,12 +1,7 @@
 name: External link check
 
-# 周检线上站点的**外链**。站内链接与锚点由 scripts/check-links.mjs 在每次构建时阻断检查
-# （见 .github/actions/validate），这里不重复做。
-#
-# 为什么查线上而不是构建产物：周检要回答的是「读者点到的外链还有效吗」，
-# 而线上才是读者看到的那一份。
-#
-# 非阻断（fail: false）：外站 403/429/超时是常态，不该让别人的站点把自己的 CI 弄红。
+# 从生产构建的全部 HTML 提取外链，覆盖课程选项、读本、项目和工具库。
+# 请求失败留在周检报告里，发布仍由自己的站内链接校验把关。
 on:
   schedule:
     # 每周一 01:00 UTC = 09:00（东八区）
@@ -27,6 +22,22 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+
+      - name: 校验并构建
+        uses: ./.github/actions/validate
+
+      - name: 记录检查范围
+        run: |
+          for page in index.html courses/index.html courses/data-structures-algorithms/yale-cpsc-223/index.html courses/6-042/08-number-theory/index.html projects/index.html; do
+            if [[ ! -s "public/$page" ]]; then
+              echo "::error file=public/$page::外链检查缺少预期页面"
+              exit 1
+            fi
+          done
+          count="$(find public -type f -name '*.html' ! -path public/404.html | wc -l)"
+          echo "生产构建：$GITHUB_SHA · 扫描 $count 个 HTML 文件（排除 404.html）。" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: lychee 外链检查（非阻断）
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
@@ -34,7 +45,8 @@ jobs:
           args: >-
             --config .lychee.toml
             --no-progress
-            --verbose
-            https://skyrim86.github.io/my-blog/
-          # 结果只看日志/摘要，不让它把 CI 变成红的
+            --scheme http
+            --scheme https
+            'public/**/*.html'
+          token: ''
           fail: false

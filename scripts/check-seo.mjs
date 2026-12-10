@@ -131,6 +131,24 @@ if (!existsSync(homePath)) {
   console.log(`  · 首页：title「${title}」，description ${desc ? '非空' : '缺失'}`);
 }
 
+// GitHub Pages 直接访问 404.html 时会返回 200。错误页必须有一条一致的 robots 指令。
+const notFoundPath = join(OUT, '404.html');
+if (!existsSync(notFoundPath)) {
+  bad('404', `${notFoundPath} 没生成`);
+} else {
+  const head = read(notFoundPath).split(/<\/head\s*>/i, 1)[0];
+  const robots = (head.match(/<meta\s[^>]*>/gi) ?? [])
+    .filter((tag) => /\sname\s*=\s*(?:"robots"|'robots'|robots)(?=[\s/>])/i.test(tag))
+    .map((tag) => {
+      const match = tag.match(/\scontent\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
+      return match ? (match[1] ?? match[2] ?? match[3]) : '';
+    });
+  if (robots.length !== 1 || robots[0] !== 'noindex') {
+    bad('404', `需恰好一条 meta robots=noindex，实际为 ${JSON.stringify(robots)}`);
+  }
+  console.log(`  · 404.html：robots ${robots.join(' / ') || '缺失'}`);
+}
+
 // ---------- 4. 首页 RSS ----------
 const rssPath = join(OUT, 'index.xml');
 if (!existsSync(rssPath)) {

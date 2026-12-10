@@ -4,6 +4,11 @@
        可挂，而主题原件只有 3 行，覆盖成本极低。
        文案全部走 i18n（AGENTS 规则 6：模板里不硬编码中文）。样式见
        assets/css/extended/15-extras.css（要把主题那份 absolute 定位收回正常流才能往下面放内容）。 */ -}}
+{{- define "head" -}}
+  {{- /* 404 是 Hugo 生成的虚拟页，无法通过 front matter 给主题传 robotsNoIndex。 */ -}}
+  {{- partial "head.html" . | replaceRE "<meta name=\"robots\" content=\"[^\"]*\">" "<meta name=\"robots\" content=\"noindex\">" | safeHTML -}}
+{{- end -}}
+
 {{- define "main" }}
 <div class="not-found-page">
   {{- /* 用 h1 而不是 div：这一页此前不含任何标题元素，文档大纲里它是个无标题页面

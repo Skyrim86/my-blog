@@ -367,7 +367,7 @@ if command -v node >/dev/null 2>&1 && [ -f tools/ci-status.mjs ]; then
   if node tools/ci-status.mjs "$(git rev-parse HEAD)"; then
     echo "✓ 推送完成，CI 已部署到 https://skyrim86.github.io/my-blog/"
   else
-    echo "⚠ 推送已完成，但 CI 没通过 —— Pages 上还是上一个版本（这次的东西没上线）。"
+    echo "⚠ 推送已完成，但 CI 未确认上线成功。请查看上方构建、部署和线上检查的结果。"
     exit 1
   fi
 else

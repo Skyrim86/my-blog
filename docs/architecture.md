@@ -249,7 +249,7 @@ my-blog/
 │   ├── actions/validate/action.yml  # 校验+构建的**唯一定义**（checks.yml 与 deploy.yml 共用）
 │   ├── workflows/deploy.yml   # push main：校验 → 构建 → 部署（校验不过不部署）
 │   ├── workflows/checks.yml   # PR / 非 main：只校验
-│   ├── workflows/links.yml    # 每周外链检查（lychee，非阻断，查线上站点）
+│   ├── workflows/links.yml    # 每周检查生产构建中各页的外链（lychee，独立报告）
 │   └── dependabot.yml         # 给已固定 SHA 的 Actions 留更新通道
 ├── .agents/commands/          # 斜杠命令（admin / new-post / new-course / new-project / preview / push-blog）
 ├── .editorconfig  .gitattributes  .gitignore  .lychee.toml
@@ -318,7 +318,9 @@ hugo --minify --gc --cleanDestinationDir   # 生产构建
 |---|---|---|
 | `deploy.yml` | push `main` | 校验 → 构建 → 部署。**校验不过就拿不到 `public/`，不会部署** |
 | `checks.yml` | PR / 非 main / 手动 | 只校验，不部署（权限只读） |
-| `links.yml` | 每周一 09:00（东八区）/ 手动 | lychee 查**线上站点**的外链，非阻断 |
+| `links.yml` | 每周一 09:00（东八区）/ 手动 | 用共享校验生成生产构建，lychee 扫描全部 HTML 中的外链，通过摘要报告具体来源和状态 |
+
+Pages 部署成功后，从部署动作返回的站点地址检查首页、课程总览、样本课程选项、搜索、索引、RSS、sitemap 和 robots.txt。直达 `404.html` 应返回 200，缺失路径应返回 404。线上检查失败时，部署动作可能已经成功，按作业结果核实。404 模板通过站点基模板的 head 块替换主题输出的 robots 标签，由 `scripts/check-seo.mjs` 核对产物只有一条 `noindex`。
 
 因为工作流是**直推 main**，只挂在 PR 上的校验根本不会生效，所以校验必须进 `deploy.yml`。
 

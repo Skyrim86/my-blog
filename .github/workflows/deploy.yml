@@ -7,8 +7,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: "pages"
@@ -42,13 +40,51 @@ jobs:
   deploy:
     # 只在 main 上部署：workflow_dispatch 可从任意分支手动触发，避免把非 main 的内容发到 Pages
     if: github.ref == 'refs/heads/main'
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     needs: build
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5
+
+  verify:
+    name: 线上入口检查
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: 检查 Pages 响应
+        env:
+          PAGE_URL: ${{ needs.deploy.outputs.page_url }}
+        run: |
+          : "${PAGE_URL:?Pages 未返回部署地址}"
+          base="${PAGE_URL%/}/"
+          check_status() {
+            local expected="$1" url="$2" status
+            for attempt in {1..4}; do
+              status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+                --connect-timeout 5 --max-time 10 "$url")" || status=000
+              if [[ "$status" == "$expected" ]]; then
+                printf '%s %s\n' "$status" "$url"
+                return 0
+              fi
+              if [[ "$attempt" != 4 ]]; then sleep 3; fi
+            done
+            echo "::error::HTTP $status，预期 $expected：$url"
+            return 1
+          }
+
+          check_status 200 "$base"
+          for path in courses/ courses/data-structures-algorithms/yale-cpsc-223/ search/ index.json index.xml sitemap.xml robots.txt 404.html; do
+            check_status 200 "$base$path"
+          done
+          check_status 404 "${base}__pages_smoke_${GITHUB_RUN_ID}/"

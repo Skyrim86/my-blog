@@ -5,7 +5,7 @@
    —— 前三个分别落在 <head> 内与 </body> 之前，够不到这两个位置；404 那种「原件极短所以覆盖」
    的理由在这里不成立，真正的理由是位置本身就不可达。
 
-   与 themes/PaperMod/layouts/baseof.html 的差异只有五处，其余逐字保留（便于升级时逐行对拍）：
+   与 themes/PaperMod/layouts/baseof.html 的差异如下，其余逐字保留（便于升级时逐行对拍）：
      1. lang：site.Language（输出语言键 zh）→ site.Language.Locale（输出 hugo.toml 里
         [languages.zh] 的 locale = 'zh-CN'）。实测 og:locale 早就是 zh_CN、RSS 是 zh-CN，
         只有这里没跟上；改它不会连带改动别处的输出。
@@ -19,6 +19,7 @@
         只移动滚动位置、不移动焦点，键盘用户再按 Tab 仍然从页首开始。
      4. 搜索页的 <main> 开头插一段 <noscript>（无 JS 时的解释，文案走 i18n searchNoScript），
         由 {{ if eq .Layout "search" }} 守着，其余页面不产出任何字节。
+     5. 404 的 head 由 layouts/404.html 覆盖这个块，复用主题输出并替换 robots 标签。
 
    样式见 assets/css/extended/17-a11y.css。主题升级时这个文件要跟主题那份对一遍。 */ -}}
 {{- if lt hugo.Version "0.146.0" }}
@@ -36,7 +37,7 @@
 {{- end }}
 
 <head>
-    {{- partial "head.html" . }}
+    {{- block "head" . }}{{ partial "head.html" . }}{{ end }}
 </head>
 
 {{- if (or (ne .Kind `page` ) (eq .Layout `archives`) (eq .Layout `search`)) }}

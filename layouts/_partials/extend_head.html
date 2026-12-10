@@ -71,11 +71,6 @@
 <link rel="stylesheet" href="{{ $readerCSS.RelPermalink }}" integrity="{{ $readerCSS.Data.Integrity }}" crossorigin="anonymous">
 {{- end }}
 
-{{- /* 404 页：主题模板无条件输出 index,follow，这里补一条更严格的 noindex（不复制主题模板） */ -}}
-{{- if eq .Kind "404" }}
-<meta name="robots" content="noindex">
-{{- end }}
-
 {{- /* Giscus 主题跟随：只在本页真正有评论区时加载，无评论区的页面不做无效轮询。
        三个条件缺一不可：
          1. .Param "comments"     —— 与主题 single.html:62 的判据一致（课程材料页由 cascade 关掉）；

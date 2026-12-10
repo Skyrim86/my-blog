@@ -179,4 +179,4 @@ runs:
     # 改错不会有任何现有校验报警（起因见该脚本头部注释）。
     - name: SEO 与订阅产物体检（只警告）
       shell: bash
-      run: node scripts/check-seo.mjs || echo "::warning title=SEO 体检::sitemap/robots/首页 meta/RSS 有异常，详见日志"
+      run: node scripts/check-seo.mjs || echo "::warning title=SEO 体检::SEO 或订阅产物有异常，详见日志"
