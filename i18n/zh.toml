@@ -706,15 +706,18 @@ other = "回到首页"
 [notFoundSearch]
 other = "搜一下"
 
-# ---------- 列表结果播报（见 assets/js/a11y-announce.js） ----------
-# 搜索结果由主题的 fastsearch.js 异步写入 #searchResults，且该容器在主题模板里没有 aria-live，
-# 读屏用户得不到任何反馈。这里的文案由站点脚本经 data-* 取到后写进一个 .sr-only 的
-# role="status" 节点。{count} 是脚本替换的占位符（单花括号，别写成 Go 模板的 {{ }}）。
+# ---------- 搜索结果与索引状态 ----------
 [searchResultCount]
 other = "找到 {count} 条结果"
 
 [searchNoResult]
 other = "没有找到结果"
+
+[searchIndexLoading]
+other = "正在读取搜索索引…"
+
+[searchIndexError]
+other = "搜索索引暂时无法读取，请重新输入或刷新页面。"
 
 # ---------- 正文图片灯箱（见 assets/js/lightbox.js） ----------
 # dialog 的 aria-label 与关闭按钮的可访问名。文案在这里，由 extend_head.html 经 data-* 传给脚本。

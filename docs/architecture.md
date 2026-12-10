@@ -77,7 +77,7 @@ my-blog/
 │   │   ├── nav/               #   导航栏像素小人 ×8（生成产物：tools/icons/make-icons.py，见第 6 节）
 │   │   └── covers/            #   列表卡片封面（生成产物：tools/covers/make-covers.py）
 │   └── js/                    #   自定义 JS 源码，经 extend_head.html minify+fingerprint 后外链
-│       ├── a11y-announce.js      # 搜索结果的读屏播报（只挂搜索页，见 features.md 第 4 节）
+│       ├── fastsearch.js        # 搜索页交互、预填、索引加载和状态播报
 │       ├── a11y-controls.js      # 主题硬编码英文可访问名的本地化（全站加载，见 features.md ㉞）
 │       ├── bg-switch.js          # 背景套切换按钮（注入顶栏，偏好存 localStorage['pref-bg']，见 ⑫）
 │       ├── card-3d.js            # 卡片 3D 查看器：弹层里那张卡可自由转动（有厚度、带浮雕）
@@ -91,7 +91,8 @@ my-blog/
 │       ├── nav-toggle.js         # 窄屏导航折叠（渐进增强，无 JS 时菜单照主题原样铺开）
 │       ├── reading-progress.js   # 阅读进度条 + 目录高亮（只在单页加载）
 │       ├── reveal.js             # 滚动出现动画：首屏之下的列表项滚进视口时淡入一次
-│       ├── search-shortcut.js    # Ctrl/⌘+K 与「/」快捷键 + 搜索页 ?q= 预填
+│       ├── search-shortcut.js    # Ctrl/⌘+K 与「/」快捷键
+│       ├── search-rank.mjs       # 站内搜索和读本搜索共用的匹配规则
 │       ├── terms-filter.js       # 标签/分类/系列总览页的词条筛选框
 │       ├── theme-fade.js         # 明暗切换的过渡时机（样式在 20-theme-fade.css）
 │       └── toolbox.js            # 数学/CS 卡片的引用弹窗与卡片墙筛选
@@ -119,7 +120,7 @@ my-blog/
 ├── i18n/zh.toml               # 站点级 UI 文案（与主题 i18n 合并，同名覆盖）
 ├── layouts/
 │   ├── baseof.html            # 覆盖主题：跳过导航链接 + lang=zh-CN（第 7 处覆盖，见 features.md 第 4 节）
-│   ├── index.json             # 覆盖主题：搜索索引（正文截断 + tags + 页内标题）
+│   ├── index.json             # 搜索索引（课程号、资料名、短摘要、标签与页内标题）
 │   ├── rss.xml                # 覆盖主题：<language> 改用 .Language.Locale（第 11 处覆盖，见第 4 节）
 │   ├── 404.html               # 覆盖主题：404 提示 + 返回首页/搜索/各卡片库（第 5 处覆盖）
 │   ├── taxonomy.html          # 覆盖主题：词条按 data/tag-groups.yaml 分块（第 6 处覆盖）
@@ -291,12 +292,17 @@ my-blog/
 | `[params.cover]` | `responsiveImages`、`linkFullImages`（点击封面看原图）开启 |
 | `[params.giscus]` | 评论全部参数；`mapping='pathname'` 按 URL 关联 Discussion（2026-09-18 从 `'title'` 改来：数值分析两章的「学习笔记」「作业」同名，按标题关联会把两页的评论并成一条）；`theme='light'` 是初始值，实际由同步脚本动态切换 |
 | `[params.profileMode]` | **首页是 Profile Mode**（头像 + 标题 + 副标题，无按钮）；要加按钮用 `[[params.profileMode.buttons]]` |
-| `[params.fuseOpts]` | 搜索权重 `['title','permalink','summary','tags','content']`。**keys 里出现的字段必须由 `layouts/index.json` 实际输出**，改一处要同步另一处 |
 | `[[menu.main]]` | 8 个导航项，weight 十进位留插入空间：首页(10)/数学库(15)/CS 库(16)/课程(20)/项目(30)/标签(60)/搜索(70)/关于(80)。**40 与 50 是空出来的**——40 原来放「文章」，2026-09-18 摘掉（`/posts/` 下 0 篇文章，点进去是空列表页，与归档页同一口径；section 与 `content/posts/_index.md` 都保留，写第一篇后按 weight=40 加回）；50 原来放「归档」，2026-09-15 删除（`mainSections=['posts']` 而当时同样 0 篇，页面渲染出来只有标题和 RSS 图标；想恢复就把 `content/archives.md` 加回来，主题自带 `layouts/archives.html`） |
 | `[markup.highlight]` | monokai 主题，行号开启 |
 | `[markup.goldmark.extensions.passthrough]` | 公式的 delimiters（`$`、`$$`、`\(\)`、`\[\]`）——**单 `$` 必须显式写**，passthrough 默认不含它。改这里要同步看 `layouts/_markup/render-passthrough.html` |
 | `[imaging]` | 图片质量 75、lanczos |
 | `[security.exec]` | `allow = ['^git$']`。原先还列着 `dart-sass-embedded` / `go` / `npx` / `postcss`，那是照抄主题默认值留下的 —— 本站没有任何 Sass、PostCSS 或 Hugo Modules 管线（`enableGitInfo` 由 go-git 直接读仓库，也不 exec）。2026-09-18 收窄；日后真要加 Sass/PostCSS，Hugo 会明确报「exec 被禁用」，按提示加回来即可 |
+
+### 站内搜索
+
+`layouts/index.json` 从课程库 YAML 取课程号和正式资源名称，保留短正文、标题和标签，全站索引沿用 68 KiB 预算。`assets/js/search-rank.mjs` 按标题、课程号、资料名和正文命中排序。英数查询在精确匹配为空时调用主题附带的 Fuse。含至少三个连续汉字的查询在全站索引无结果时，再尝试公开的 6.042J 中文读本正文。
+
+读本共用一份带内容指纹的章节索引，进入章节时无需下载。打开读本搜索后输入查询，才读取索引。全站搜索资源与读本资源的请求范围由模板传入。`scripts/check-search.mjs` 使用正式产物、同一排序脚本和浏览器所用的 Fuse 做回归，可传旧产物目录做前后对照。
 
 ## 4. 构建与部署
 

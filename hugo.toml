@@ -302,20 +302,6 @@ pagerSize = 10
   imageHeight = 120
 
 # ============================================
-# 搜索功能配置（Fuse.js）
-# ============================================
-# 注意：索引由 layouts/index.json 生成（覆盖了主题模板，把正文截断到 400 字）。
-# 这里 keys 里出现的内容，索引模板必须实际输出同名字段，否则该项搜索无效。
-[params.fuseOpts]
-  isCaseSensitive = false
-  shouldSort = true
-  location = 0
-  distance = 1000
-  threshold = 0.4
-  minMatchCharLength = 1
-  keys = ['title', 'permalink', 'summary', 'headings', 'tags', 'content']
-
-# ============================================
 # 导航菜单
 # ============================================
 # 注意「📝 文章」入口已于 2026-09-18 摘掉：/posts/ 下 0 篇文章，点进去是个空列表页，

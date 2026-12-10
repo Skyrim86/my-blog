@@ -95,16 +95,6 @@
         data-result="{{ i18n "termsFilterResult" }}"></script>
 {{- end }}
 
-{{- /* 搜索结果的读屏播报：只挂在搜索页。结果列表由**主题**的 fastsearch.js 异步写入
-       且没有 aria-live，这份脚本用 MutationObserver 观察条数变化并写进一个 .sr-only 的
-       role="status" 节点（不覆盖主题模板的理由见脚本头部注释）。 */ -}}
-{{- if eq .Layout "search" }}
-{{- $a11y := resources.Get "js/a11y-announce.js" | minify | fingerprint }}
-<script defer src="{{ $a11y.RelPermalink }}" integrity="{{ $a11y.Data.Integrity }}" crossorigin="anonymous"
-        data-count="{{ i18n "searchResultCount" }}"
-        data-none="{{ i18n "searchNoResult" }}"></script>
-{{- end }}
-
 {{- /* 数学公式（KaTeX）：公式已在**构建期**由 layouts/_markup/render-passthrough.html 渲染成
        KaTeX 的 HTML 标记，浏览器端因此不再需要 katex.min.js / auto-render.min.js / katex-render.js，
        只需要 katex.min.css 与同目录的 fonts/（公式的排版规则与字形）。
@@ -550,4 +540,14 @@ document.head.appendChild(l)})()</script>
        搜索页 URL 由 relLangURL 拼出，站点换子路径不用改脚本。 */ -}}
 {{- $searchKey := resources.Get "js/search-shortcut.js" | minify | fingerprint }}
 <script defer src="{{ $searchKey.RelPermalink }}" integrity="{{ $searchKey.Data.Integrity }}" crossorigin="anonymous"
-        data-search-url="{{ "search/" | relLangURL }}"></script>
+        data-search-url="{{ "search/" | relLangURL }}"
+        {{- if eq .Layout "search" }}
+        data-search-index="{{ "index.json" | relLangURL }}"
+        {{- with site.GetPage "/courses/6-042" }}
+        data-reader-index="{{ partialCached "reader-search-index.html" . .Path }}"
+        {{- end }}
+        data-count="{{ i18n "searchResultCount" }}"
+        data-none="{{ i18n "searchNoResult" }}"
+        data-loading="{{ i18n "searchIndexLoading" }}"
+        data-index-error="{{ i18n "searchIndexError" }}"
+        {{- end }}></script>

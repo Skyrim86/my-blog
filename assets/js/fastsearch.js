@@ -1,0 +1,97 @@
+// PaperMod loads this project asset with its vendored Fuse.js on the search page.
+import { createSearch, findReaderPages, indexLoader, maySearchReader } from './search-rank.mjs';
+
+const config = document.querySelector('[data-search-index]').dataset;
+const box = document.getElementById('searchbox');
+const input = document.getElementById('searchInput');
+const list = document.getElementById('searchResults');
+const feedback = document.createElement('p');
+feedback.setAttribute('role', 'status');
+feedback.hidden = true;
+list.before(feedback);
+
+const loadSite = indexLoader(config.searchIndex);
+const loadReader = config.readerIndex ? indexLoader(config.readerIndex) : null;
+let search;
+let version = 0;
+let timer;
+
+function render(pages, message = '') {
+    const rows = document.createDocumentFragment();
+    for (const page of pages) {
+        const item = document.createElement('li');
+        const arrow = document.createElement('span');
+        arrow.setAttribute('aria-hidden', 'true');
+        arrow.textContent = '→';
+        const link = document.createElement('a');
+        link.className = 'entry-link';
+        link.href = page.permalink;
+        link.setAttribute('aria-label', page.title);
+        item.append(page.title, arrow, link);
+        rows.append(item);
+    }
+    list.replaceChildren(rows);
+    feedback.className = pages.length ? 'sr-only' : 'search-empty';
+    feedback.textContent = pages.length ? config.count.replace('{count}', String(pages.length)) : message;
+    feedback.hidden = !feedback.textContent;
+}
+
+async function update(query, request) {
+    try {
+        if (!search) search = createSearch(await loadSite(), Fuse);
+        if (request !== version) return;
+        let pages = search(query);
+        if (!pages.length && loadReader && maySearchReader(query)) {
+            render([], config.loading);
+            pages = findReaderPages(await loadReader(), query);
+        }
+        if (request === version) render(pages, config.none);
+    } catch {
+        if (request === version) render([], config.indexError);
+    }
+}
+
+function schedule(delay = 110) {
+    clearTimeout(timer);
+    const request = ++version;
+    const query = input.value.trim();
+    render([], query && !search ? config.loading : '');
+    if (query) timer = setTimeout(() => update(query, request), delay);
+}
+
+input.disabled = false;
+input.value = (new URLSearchParams(location.search).get('q') ?? '').slice(0, input.maxLength);
+if (matchMedia('(pointer: fine)').matches) input.focus({ preventScroll: true });
+loadSite().catch(() => {}); // Start with the search script, before the window load event.
+schedule(0);
+
+input.addEventListener('input', (event) => {
+    if (!event.isComposing) schedule();
+});
+input.addEventListener('compositionend', () => schedule());
+input.addEventListener('search', () => { if (!input.value) schedule(0); });
+
+box.addEventListener('keydown', (event) => {
+    if (event.isComposing) return;
+    const active = document.activeElement;
+    if (event.key === 'Escape') {
+        event.preventDefault();
+        input.value = '';
+        input.focus();
+        schedule(0);
+        return;
+    }
+    const links = Array.from(list.querySelectorAll('a'));
+    if (!links.length) return;
+    const index = links.indexOf(active);
+    if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        links[Math.min(index + 1, links.length - 1)].focus();
+    } else if (event.key === 'ArrowUp' && index >= 0) {
+        event.preventDefault();
+        (links[index - 1] ?? input).focus();
+    } else if (event.key === 'ArrowRight' && index >= 0) {
+        event.preventDefault();
+        active.click();
+    }
+});

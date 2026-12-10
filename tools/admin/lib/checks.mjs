@@ -179,6 +179,16 @@ const ITEMS = [
     hint: '扫 public/ 里的 href，查站内目标与锚点是否存在',
   },
   {
+    id: 'search',
+    label: '搜索索引与相关性',
+    runtime: 'node',
+    argv: ['scripts/check-search.mjs'],
+    fast: false,
+    blocking: true,
+    needsBuild: true,
+    hint: '核对课程名、课程号、资料名、读本正文和空查询结果',
+  },
+  {
     id: 'css-split',
     label: 'CSS 拆包',
     runtime: 'node',

@@ -1,16 +1,15 @@
-/* 6.042 读本搜索：读取页面内嵌的章节索引，纯前端过滤，不依赖后端。 */
+/* 读本搜索：首次查询时读取共享章节索引。 */
+import { findReaderPages, indexLoader, normalizeQuery } from './search-rank.mjs';
 (function () {
   'use strict';
 
-  var dataEl = document.getElementById('readerSearchData');
   var modal = document.getElementById('readerSearch');
   var input = document.getElementById('readerSearchInput');
   var results = document.getElementById('readerSearchResults');
-  if (!dataEl || !modal || !input || !results) return;
-
-  var data = [];
-  try { data = JSON.parse(dataEl.textContent); } catch (e) { data = []; }
-
+  if (!modal || !input || !results) return;
+  var loadIndex = indexLoader(modal.dataset.index);
+  var version = 0;
+  var timer;
   var sel = -1;
   var opener = null;
 
@@ -30,44 +29,44 @@
     return out.replace(re, function (m) { return '<mark>' + m + '</mark>'; });
   }
 
-  function render(q) {
-    q = q.trim().toLowerCase();
-    if (!q) {
-      results.innerHTML = '<p class="reader-search-hint">输入关键词开始搜索；Esc 关闭。</p>';
-      sel = -1;
-      return;
+  function message(text, className) {
+    var row = document.createElement('p');
+    row.className = className;
+    row.textContent = text;
+    results.replaceChildren(row);
+  }
+
+  async function render(query, request) {
+    try {
+      var data = await loadIndex();
+      if (request !== version || modal.hidden) return;
+      var hits = findReaderPages(data, query);
+      if (!hits.length) {
+        message('没有找到「' + query + '」', 'reader-search-empty');
+        return;
+      }
+      results.innerHTML = hits.map(function (page) {
+        return '<a class="reader-search-hit" href="' + escapeHtml(page.permalink) + '">' +
+          '<span class="hit-title">' + snippet(page.title, query) + '</span>' +
+          '<span class="hit-desc">' + snippet(page.summary || page.content, query) + '</span>' +
+          '</a>';
+      }).join('');
+    } catch {
+      if (request === version && !modal.hidden) message(modal.dataset.indexError, 'reader-search-empty');
     }
-    var hits = [];
-    data.forEach(function (note) {
-      var title = (note.title || '').toLowerCase();
-      var desc = (note.desc || '').toLowerCase();
-      var text = (note.text || '').toLowerCase();
-      var inTitle = title.indexOf(q) >= 0;
-      var inDesc = desc.indexOf(q) >= 0;
-      var pos = text.indexOf(q);
-      if (!inTitle && !inDesc && pos < 0) return;
-      hits.push({
-        score: inTitle ? 0 : (inDesc ? 50 : 100 + pos / 100),
-        title: note.title,
-        href: note.href,
-        desc: note.desc || '',
-        text: note.text || ''
-      });
-    });
-    hits.sort(function (a, b) { return a.score - b.score; });
-    hits = hits.slice(0, 20);
-    if (!hits.length) {
-      results.innerHTML = '<p class="reader-search-empty">没有找到「' + escapeHtml(q) + '」</p>';
-      sel = -1;
-      return;
-    }
-    results.innerHTML = hits.map(function (h) {
-      return '<a class="reader-search-hit" href="' + h.href + '">' +
-        '<span class="hit-title">' + snippet(h.title, q) + '</span>' +
-        '<span class="hit-desc">' + snippet(h.desc || h.text, q) + '</span>' +
-        '</a>';
-    }).join('');
+  }
+
+  function schedule() {
+    window.clearTimeout(timer);
+    var request = ++version;
+    var query = normalizeQuery(input.value);
     sel = -1;
+    if (!query) {
+      message('输入关键词开始搜索；Esc 关闭。', 'reader-search-hint');
+      return;
+    }
+    message(modal.dataset.loading, 'reader-search-hint');
+    timer = window.setTimeout(function () { void render(query, request); }, 110);
   }
 
   function open(trigger) {
@@ -75,11 +74,13 @@
     modal.hidden = false;
     document.body.classList.add('reader-search-open');
     input.value = '';
-    render('');
+    schedule();
     input.focus();
   }
 
   function close() {
+    window.clearTimeout(timer);
+    version++;
     modal.hidden = true;
     document.body.classList.remove('reader-search-open');
     if (opener && opener.isConnected) opener.focus({ preventScroll: true });
@@ -104,7 +105,8 @@
     el.addEventListener('click', close);
   });
 
-  input.addEventListener('input', function () { render(input.value); });
+  input.addEventListener('input', function (event) { if (!event.isComposing) schedule(); });
+  input.addEventListener('compositionend', schedule);
 
   document.addEventListener('keydown', function (e) {
     var active = document.activeElement;

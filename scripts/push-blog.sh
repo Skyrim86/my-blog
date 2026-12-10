@@ -342,6 +342,15 @@ if [[ -n "$dirty" || "$validate_only" == true ]]; then
     printf '%s\n' "$ln_log" | head -1 | sed 's/^/  /'
   fi
 
+  if [ -f scripts/check-search.mjs ]; then
+    echo "▸ 搜索索引与相关性"
+    if ! search_log="$(node scripts/check-search.mjs 2>&1)"; then
+      printf '%s\n' "$search_log"
+      exit 1
+    fi
+    printf '%s\n' "$search_log" | tail -1 | sed 's/^/  /'
+  fi
+
   if [ -f scripts/check-css-split.mjs ]; then
     echo "▸ CSS 按页拆包核对"
     if ! cs_log="$(node scripts/check-css-split.mjs 2>&1)"; then

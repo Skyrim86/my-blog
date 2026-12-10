@@ -1,0 +1,17 @@
+{{- /* 每套公开读本只生成一次索引。保留正文开头供预览，中文查询另匹配全章的连续汉字段。 */ -}}
+{{- $items := slice -}}
+{{- range .RegularPages.ByWeight -}}
+  {{- if not .Params.searchHidden -}}
+    {{- $plain := .Plain -}}
+    {{- $items = $items | append (dict
+      "title" .Title
+      "permalink" .RelPermalink
+      "summary" .Description
+      "content" ($plain | truncate 1200)
+      "han" (delimit (findRE `[\p{Han}]{2,}` $plain | uniq) " ")
+    ) -}}
+  {{- end -}}
+{{- end -}}
+{{- $name := printf "search/%s-reader.json" (path.Base .Path) -}}
+{{- $index := resources.FromString $name ($items | jsonify) | fingerprint -}}
+{{- return $index.RelPermalink -}}

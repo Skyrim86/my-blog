@@ -87,11 +87,11 @@ Hugo 静态博客（中文）。本文件只放**每次动手都要遵守的规�
 | 切页转场（原生 View Transitions） | `assets/css/view-transition.css`（**不压缩、单独外链**，别挪进 `css/extended/`）、`extend_head.html` | 同上 ㊻ |
 | **主样式按页拆包**（每页只吃自己用得到的 CSS） | `assets/css/{extended,decks,home}/` 三个目录、`layouts/_partials/extend_head.html`（按 `.IsHome` / `.Section` 条件外链）、`scripts/check-css-split.mjs`（阻断） | [`docs/features.md`](docs/features.md) 第 6 节**追加十** |
 | 首页时钟的数字字体（Playfair 数字子集） | `assets/fonts/rose-clock.woff2`（子集与换字体的做法在同目录 `README.md`）、`extend_head.html`（发布 + `@font-face` + preload，**只在首页**） | [`docs/features.md`](docs/features.md) ㊽ |
-| 无障碍（跳过链接 / 动态列表播报 / 主题英文可访问名本地化 / `sr-only`） | `layouts/baseof.html`（第 7 处覆盖）、`assets/css/extended/17-a11y.css`、`assets/js/a11y-announce.js`、`assets/js/a11y-controls.js`（改主题模板里写死的 `aria-label`，不覆盖模板）、`terms-filter.js` 与 `list-tools.js` 里的 `role="status"` | [`docs/features.md`](docs/features.md) 第 4 节 |
+| 无障碍（跳过链接 / 动态列表播报 / 主题英文可访问名本地化 / `sr-only`） | `layouts/baseof.html`、`assets/css/extended/17-a11y.css`、`assets/js/a11y-controls.js`。搜索、标签筛选和列表的反馈在各自脚本的 `role="status"` 中更新 | [`docs/features.md`](docs/features.md) 第 4 节 |
 | JSON-LD 结构化数据（删 `articleBody`、零值日期、`@type`） | `layouts/_partials/templates/schema_json.html`（第 8 处覆盖，逐字保留主题实现，共三处差异） | [`docs/features.md`](docs/features.md) 第 4 节第 8 条 + ㉟ |
 | 正文横向溢出（行间公式滚动）/ 导航与分页悬停 | `assets/css/extended/08-reader.css`、`10-nav.css`，卡片的 `:focus-within` 在 `04`/`05`/`09` | [`docs/features.md`](docs/features.md) ㊱ |
 | 首页（头像 / 快捷入口 / 卡片组 / 最近更新 / 站点规模 / 时钟） | `_partials/index_profile.html`（整份覆盖）、`_partials/home-scale.html`、`_partials/home-clock.html`、`assets/js/home-clock.js`、`assets/css/home/09-home.css`。首页内容自首屏起可用，头像和标题保留短入场动效 | [`docs/features.md`](docs/features.md) 与 [`docs/course-collection/README.md`](docs/course-collection/README.md) |
-| 搜索快捷键（`Ctrl+K` / `/`）/ 搜索页 `?q=` 预填 | `assets/js/search-shortcut.js` | 同上 |
+| 全站搜索与读本搜索 | `assets/js/search-shortcut.js` 接快捷键，`assets/js/fastsearch.js` 接站内搜索和 `?q=`，`assets/js/search-rank.mjs` 提供排序，`scripts/check-search.mjs` 用正式产物验证查询 | [`docs/architecture.md`](docs/architecture.md) 第 3 节 |
 | 数学公式（构建期 KaTeX） | `layouts/_markup/render-passthrough.html`、`static/katex/` | [`docs/formulas.md`](docs/formulas.md) |
 | 公式机械修复（`\*` → `*`、`§` → `\S`、圈号 → `\text{\textcircled{N}}`） | `scripts/fix-math-escapes.mjs`（管理页保存/新建与 `push-blog.sh` 都调它；`--selftest` 自测规则） | 同上 |
 | 公式内容预检（嵌套 `$`、行内 `$` 数为奇数、JSON 双重转义指纹） | `scripts/check-math-syntax.mjs`（CI 与 `push-blog.sh` 都跑，阻断） | 同上（第 4 节） |

@@ -16,7 +16,7 @@
 | `content/courses/6-042/` | 中文翻译正文：`_index.md` + 10 个章节（全译），`layout: reader` / `reader-chapter` |
 | `data/reader-6042.yaml` | 书级元数据：三部分分组、分组导语、“怎么读”三条建议 |
 | `layouts/courses/reader.html`、`reader-chapter.html`、`_partials/reader-sidebar.html` | 分组首页、章节页、侧栏、右侧本页目录 |
-| `layouts/_partials/reader-search.html`、`assets/js/reader.js` | 读本内嵌章节索引、搜索弹窗、Ctrl/Cmd+K、目录滚动高亮 |
+| `layouts/_partials/reader-search-index.html`、`assets/js/reader.js` | 共用章节索引，输入查询后加载。搜索弹窗、Ctrl/Cmd+K 与目录滚动高亮 |
 | `layouts/_partials/reader-minutes.html` | 按中文字符数估算阅读时长 |
 | `assets/css/courses/reader.css` | 读本专用样式，只在 reader layout 加载 |
 | `layouts/_shortcodes/note.html` | 注释/解读框；衔接段已改为正文普通段落 |
