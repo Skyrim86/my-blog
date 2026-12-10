@@ -157,6 +157,10 @@
 }
 
 @media (max-width: 640px) {
+  .has-nav-toggle .header-nav {
+    align-items: center;
+  }
+
   .has-nav-toggle .nav-toggle {
     display: inline-flex;
   }
@@ -184,6 +188,30 @@
     padding: 2px 7px;
     line-height: 1.7;
     font-size: 0.97rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .has-nav-toggle .header-nav { column-gap: 0.35rem; }
+
+  .has-nav-toggle .logo {
+    flex: 1 1 0;
+    flex-wrap: nowrap;
+    gap: 0.4rem;
+    min-width: 0;
+    min-height: var(--header-height);
+  }
+
+  .has-nav-toggle .logo > a {
+    min-width: 0;
+    font-size: clamp(1.06rem, 4.9vw, 1.4rem);
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  .has-nav-toggle .logo-switches {
+    flex: none;
+    gap: 0.25rem;
   }
 }
 

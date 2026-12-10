@@ -5,7 +5,7 @@
 // 2026-09-23 把只服务少数页面的 CSS 从 assets/css/extended/（会被串成**每页都吃**的那张主表）
 // 拆成了两组外链表：
 //   · assets/css/decks/  卡片组工艺/雕花/等级令牌 → 只有首页与 /collection/
-//   · assets/css/home/   首页版面与入站揭幕      → 只有首页
+//   · assets/css/home/   首页版面与入场动效      → 只有首页
 // 接线在 layouts/_partials/extend_head.html 里，判据是 `.IsHome` 与 `.Section == "collection"`。
 // 这个判据**没有任何东西验证**：将来加一个渲染卡片的页面（或者有人把文件挪回 extended/），
 // 症状是「没有任何报错、那一段样式静静失效」—— 正是本仓库最怕的那类失败（见 docs/traps.md 的风格）。
@@ -82,7 +82,7 @@ for (const o of orphans) {
   if (o.kind === 'home') {
     failures.push(
       o.isHome
-        ? `首页没有加载 assets/css/home/ 那张表 —— 首页版面（09-home / 23-splash）会是裸的。`
+        ? `首页没有加载 assets/css/home/ 那张表 —— 首页版面与动效样式缺失。`
         : `${o.rel} 不是首页却加载了 assets/css/home/ 那张表（首页专用版面白吃 3 KB gzip）。`
     );
   } else if (o.cards) {
@@ -114,7 +114,7 @@ for (const [label, b] of [['卡片表 decks', decks], ['首页表 home', home]])
 }
 
 // 主表里不该再有卡片/首页的选择器：防的是「有人把文件挪回 extended/」这个动作。
-// 判据挑了三个**只在被移出文件里定义**的选择器（`.home-card`、`.deck-`、`.deck-splash`），
+// 判据挑了三个**只在被移出文件里定义**的选择器（`.home-card`、`.deck-`、`.home-course-link`），
 // 每个都先验证过「留下的 extended/*.css 里一个都没有」—— 别加 `.home-hero` 这类：它虽然
 // 名字带 home，却在 00-theme.css 的玻璃底衬清单里有一条全站规则，加进来就会误报。
 {
@@ -124,7 +124,7 @@ for (const [label, b] of [['卡片表 decks', decks], ['首页表 home', home]])
     failures.push('产物里找不到主样式表（assets/css/stylesheet.*.css）。');
   } else {
     const t = readFileSync(join(dir, main), 'utf8');
-    for (const [cls, sheet] of [['.home-card', 'decks'], ['.deck-', 'decks'], ['.deck-splash', 'home']]) {
+    for (const [cls, sheet] of [['.home-card', 'decks'], ['.deck-', 'decks'], ['.home-course-link', 'home']]) {
       if (t.includes(cls)) {
         failures.push(
           `主样式表里仍然有 ${cls} 的选择器 —— 定义它的文件该在 assets/css/${sheet}/ 里，` +

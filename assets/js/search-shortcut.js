@@ -50,7 +50,7 @@
             (event.key.toLowerCase() === 'k' && (event.ctrlKey || event.metaKey)) ||
             (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey);
 
-        if (!wantsSearch || isTyping(event.target)) {
+        if (!wantsSearch || isTyping(event.target) || document.querySelector('#readerSearch[data-ready]')) {
             return;
         }
 

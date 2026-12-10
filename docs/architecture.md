@@ -58,9 +58,8 @@ my-blog/
 │   │   ├── 20-card-ornaments.css # **生成物**：卡面纹样令牌（data-URI SVG，由 tools/cards/make-ornaments.py 产出，不要手改）
 │   │   ├── 21-card-deck.css   #     首页卡片组 + 收藏库卡片墙 + 3D 弹层
 │   │   └── 21-card-styles.css #     **生成物**：data/card-styles.yaml 出的工艺令牌（tools/cards/render-styles.mjs）
-│   ├── css/home/              #   **只有首页**加载（同上；09-home 与 23-splash 的类只出现在首页）
-│   │   ├── 09-home.css        #     首页头像光环 / 快捷入口 / 站点规模 / 时间卡 / 最近更新 / 两栏布局
-│   │   └── 23-splash.css      #     入站揭幕遮罩（结构在 _partials/deck-splash.html，退场在 home-deck.js）
+│   ├── css/home/              #   **只有首页**加载
+│   │   └── 09-home.css        #     首页布局、入口、卡片周边、时钟与入场动效
 │   ├── css/view-transition.css  # 切页转场（原生 View Transitions）。**不压缩、单独外链**，刻意不放进 extended/、decks/、home/
 │   ├── fonts/                 #   自托管字体：rose-clock.woff2（首页时钟数字子集）+ LICENSE + 子集做法的 README
 │   ├── images/
@@ -168,7 +167,6 @@ my-blog/
 │       ├── home-clock.html    #   首页「时间与时钟」面板（数字由 assets/js/home-clock.js 填）
 │       ├── home-cards.html    #   首页 hero 底部的卡片组（一次一张 + 3D 弹层入口）
 │       ├── home-chara.html    #   首页 hero 里的角色立绘（备选形态，**当前不调用**）
-│       ├── deck-splash.html   #   首页入站揭幕遮罩（只在 .IsHome 时由 baseof.html 挂载；退场不依赖 JS）
 │       ├── deck-manifest.html #   卡片清单 → 条目切片（渲染与 JS 共用的那一份数据）
 │       ├── deck-filters.html  #   卡片的手绘感滤镜（**必须内联**：data-URI filter 在 WebKit 上不可靠）
 │       ├── deck-wall.html     #   收藏库的卡片墙（57 张一次铺开，见 ㊿）

@@ -13,7 +13,7 @@
       {{- with index $pages 0 }}
       <a class="reader-start" href="{{ .RelPermalink }}">从第 1 讲开始 <span aria-hidden="true">→</span></a>
       {{- end }}
-      <button type="button" class="reader-search-open js-reader-search">搜索本读本 <kbd>⌘K</kbd></button>
+      <button type="button" class="reader-search-open js-reader-search" hidden>{{ i18n "readerSearchLabel" }} <kbd>⌘K</kbd></button>
     </div>
   </header>
 

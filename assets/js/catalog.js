@@ -1,57 +1,63 @@
-/* 课程库分类标签页：一次只显示一个分类，支持键盘与 URL hash。
- *
- * 卡片本身是普通链接（整张卡指向该课自己的主页 /courses/<id>/），没有折叠、没有展开态，
- * 所以这里只剩分类切换。2026-12-09 之前那套「点开卡片就地展开资源」与随后的深链逻辑
- * 已随改版删除 —— 页面不再有 details，hash 也不需要再被课程卡改写。
- */
+/* 将分类锚点升级为标签页，并沿用作为深链接的分类 ID。 */
 (function () {
   'use strict';
 
-  var tabs = Array.prototype.slice.call(document.querySelectorAll('[data-catalog-tab]'));
-  var panels = Array.prototype.slice.call(document.querySelectorAll('[data-catalog-panel]'));
-  if (!tabs.length || !panels.length) return;
+  var list = document.querySelector('.catalog-tabs');
+  if (!list) return;
+  var entries = Array.from(list.querySelectorAll('[data-catalog-tab]')).map(function (tab) {
+    return { tab: tab, panel: document.getElementById(tab.dataset.catalogTab) };
+  });
+  if (!entries.length || entries.some(function (entry) { return !entry.panel; })) return;
 
-  function panelFor(id) {
-    return panels.filter(function (p) { return p.getAttribute('data-catalog-panel') === id; })[0];
+  function fromHash() {
+    var id = window.location.hash.slice(1);
+    return entries.find(function (entry) { return entry.panel.id === id; });
   }
 
-  function activate(id, focusTab) {
-    var target = panelFor(id);
-    if (!target) return;
-    tabs.forEach(function (tab) {
-      var on = tab.getAttribute('data-catalog-tab') === id;
-      tab.classList.toggle('is-active', on);
-      tab.setAttribute('aria-selected', on ? 'true' : 'false');
-      tab.setAttribute('tabindex', on ? '0' : '-1');
-      if (on && focusTab) tab.focus();
+  function activate(current, updateHash) {
+    entries.forEach(function (entry) {
+      var active = entry === current;
+      entry.tab.setAttribute('aria-selected', String(active));
+      entry.tab.tabIndex = active ? 0 : -1;
+      entry.panel.hidden = !active;
     });
-    panels.forEach(function (p) {
-      var on = p.getAttribute('data-catalog-panel') === id;
-      p.hidden = !on;
-      p.classList.toggle('is-hidden', !on);
-    });
-    if (window.history && window.history.replaceState) {
-      window.history.replaceState(null, '', '#' + id);
+    if (updateHash && window.location.hash !== '#' + current.panel.id) {
+      window.history.replaceState(window.history.state, '', '#' + current.panel.id);
     }
   }
 
-  tabs.forEach(function (tab) {
-    tab.addEventListener('click', function () {
-      activate(tab.getAttribute('data-catalog-tab'), false);
+  list.setAttribute('role', 'tablist');
+  entries.forEach(function (entry, index) {
+    var tab = entry.tab;
+    tab.setAttribute('role', 'tab');
+    tab.setAttribute('aria-controls', entry.panel.id);
+    entry.panel.setAttribute('role', 'tabpanel');
+    entry.panel.setAttribute('aria-labelledby', tab.id);
+    entry.panel.tabIndex = 0;
+
+    tab.addEventListener('click', function (event) {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      activate(entry, true);
     });
-    tab.addEventListener('keydown', function (e) {
-      var i = tabs.indexOf(tab);
-      var next = null;
-      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = tabs[(i + 1) % tabs.length];
-      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = tabs[(i - 1 + tabs.length) % tabs.length];
-      else if (e.key === 'Home') next = tabs[0];
-      else if (e.key === 'End') next = tabs[tabs.length - 1];
+
+    tab.addEventListener('keydown', function (event) {
+      var next;
+      if (event.key === 'ArrowRight') next = entries[(index + 1) % entries.length];
+      else if (event.key === 'ArrowLeft') next = entries[(index + entries.length - 1) % entries.length];
+      else if (event.key === 'Home') next = entries[0];
+      else if (event.key === 'End') next = entries[entries.length - 1];
+      else if (event.key === ' ') next = entry;
       if (!next) return;
-      e.preventDefault();
-      activate(next.getAttribute('data-catalog-tab'), true);
+      event.preventDefault();
+      activate(next, true);
+      next.tab.focus();
     });
   });
 
-  var hash = (window.location.hash || '').replace(/^#/, '');
-  if (hash && panelFor(hash)) activate(hash, false);
+  activate(fromHash() || entries[0], false);
+  window.addEventListener('hashchange', function () {
+    var entry = window.location.hash ? fromHash() : entries[0];
+    if (entry) activate(entry, false);
+  });
 })();

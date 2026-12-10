@@ -4,7 +4,8 @@
 {{- range $i, $p := $pages }}{{ if eq $p.RelPermalink $.RelPermalink }}{{ $idx = $i }}{{ end }}{{ end }}
 {{- $prev := false }}{{ if gt $idx 0 }}{{ $prev = index $pages (sub $idx 1) }}{{ end }}
 {{- $next := false }}{{ if lt $idx (sub (len $pages) 1) }}{{ $next = index $pages (add $idx 1) }}{{ end }}
-<div class="reader-shell{{ if .TableOfContents }} has-toc{{ end }}">
+{{- $toc := .TableOfContents }}
+<div class="reader-shell{{ if $toc }} has-toc{{ end }}">
   {{- partial "reader-sidebar.html" . }}
 
   <article class="reader-main">
@@ -14,21 +15,30 @@
       <span>{{ .Title }}</span>
     </nav>
 
-    <details class="reader-mobile-toc">
-      <summary>目录 · {{ len $pages }} 讲</summary>
-      <nav aria-label="读本目录">
-        {{- range $pages }}
-        <a href="{{ .RelPermalink }}"{{ if eq .RelPermalink $.RelPermalink }} class="is-current"{{ end }}>{{ printf "%02d" .Weight }} · {{ .Title }}</a>
-        {{- end }}
-      </nav>
-    </details>
-
     <header class="reader-head">
       <p class="reader-kicker">第 {{ .Weight }} 讲 · MIT 6.042J</p>
       <h1>{{ .Title }}</h1>
       {{- with .Description }}<p class="reader-desc">{{ . }}</p>{{ end }}
       <p class="reader-meta">{{ partial "reader-minutes.html" . }} 分钟 · 中文翻译</p>
     </header>
+
+    <div class="reader-compact-controls">
+      <details class="reader-mobile-toc">
+        <summary>{{ i18n "readerChapters" }}</summary>
+        <nav aria-label="{{ i18n "readerChapters" }}">
+          {{- range $pages }}
+          <a href="{{ .RelPermalink }}"{{ if eq .RelPermalink $.RelPermalink }} class="is-current" aria-current="page"{{ end }}>{{ printf "%02d" .Weight }} · {{ .Title }}</a>
+          {{- end }}
+        </nav>
+      </details>
+      {{- with $toc }}
+      <details class="reader-inline-toc">
+        <summary>{{ i18n "readerSections" }}</summary>
+        {{ replace . `id="TableOfContents"` `id="ReaderInlineContents"` | safeHTML }}
+      </details>
+      {{- end }}
+      <button type="button" class="reader-search-open reader-compact-search js-reader-search" hidden>{{ i18n "readerSearchLabel" }}</button>
+    </div>
 
     <div class="post-content md-content reader-content">
       {{ .Content }}
@@ -50,9 +60,9 @@
     </nav>
   </article>
 
-  {{- with .TableOfContents }}
-  <aside class="reader-toc" aria-label="本页目录">
-    <p class="reader-toc-title">本页目录</p>
+  {{- with $toc }}
+  <aside class="reader-toc" aria-label="{{ i18n "readerSections" }}">
+    <p class="reader-toc-title">{{ i18n "readerSections" }}</p>
     {{ . }}
   </aside>
   {{- end }}

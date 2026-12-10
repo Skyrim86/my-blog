@@ -12,6 +12,7 @@
   try { data = JSON.parse(dataEl.textContent); } catch (e) { data = []; }
 
   var sel = -1;
+  var opener = null;
 
   function escapeHtml(s) {
     return String(s).replace(/[&<>"]/g, function (c) {
@@ -69,17 +70,20 @@
     sel = -1;
   }
 
-  function open() {
+  function open(trigger) {
+    opener = trigger || document.activeElement;
     modal.hidden = false;
     document.body.classList.add('reader-search-open');
     input.value = '';
     render('');
-    window.setTimeout(function () { input.focus(); }, 0);
+    input.focus();
   }
 
   function close() {
     modal.hidden = true;
     document.body.classList.remove('reader-search-open');
+    if (opener && opener.isConnected) opener.focus({ preventScroll: true });
+    opener = null;
   }
 
   function move(step) {
@@ -93,7 +97,8 @@
   }
 
   Array.prototype.forEach.call(document.querySelectorAll('.js-reader-search'), function (btn) {
-    btn.addEventListener('click', open);
+    btn.addEventListener('click', function () { open(btn); });
+    btn.hidden = false;
   });
   Array.prototype.forEach.call(document.querySelectorAll('[data-reader-search-close]'), function (el) {
     el.addEventListener('click', close);
@@ -103,13 +108,14 @@
 
   document.addEventListener('keydown', function (e) {
     var active = document.activeElement;
-    var typing = /^(INPUT|TEXTAREA)$/.test(active.tagName);
+    var typing = /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName) || active.isContentEditable;
+    if (e.isComposing) return;
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
       e.preventDefault();
       modal.hidden ? open() : close();
       return;
     }
-    if (e.key === '/' && !typing && modal.hidden) {
+    if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !typing && modal.hidden) {
       e.preventDefault();
       open();
       return;
@@ -120,6 +126,15 @@
       return;
     }
     if (modal.hidden) return;
+    if (e.key === 'Tab') {
+      var controls = modal.querySelectorAll('button, input, a[href]');
+      var first = controls[0];
+      var last = controls[controls.length - 1];
+      if (e.shiftKey && active === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && active === last) { e.preventDefault(); first.focus(); }
+      return;
+    }
+    if (active !== input) return;
     if (e.key === 'ArrowDown') { e.preventDefault(); move(1); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); move(-1); }
     else if (e.key === 'Enter') {
@@ -128,6 +143,7 @@
       if (target) target.click();
     }
   });
+  modal.dataset.ready = 'true';
 
   /* 右侧“本页目录”随滚动高亮当前节 */
   var tocLinks = Array.prototype.slice.call(document.querySelectorAll('.reader-toc nav a'));

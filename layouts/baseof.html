@@ -45,7 +45,6 @@
 {{- else }}
 <body id="top">
 {{- end }}
-    {{- if .IsHome }}{{ partial "deck-splash.html" . }}{{ end }}
     <a class="skip-link" href="#main-content">{{ i18n "skipToContent" }}</a>
     {{ partialCached "header.html" . .Page -}}
     <main class="main" id="main-content" tabindex="-1">

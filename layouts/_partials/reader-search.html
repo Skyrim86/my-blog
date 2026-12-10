@@ -10,10 +10,10 @@
   <div class="reader-search-backdrop" data-reader-search-close></div>
   <div class="reader-search-panel" role="dialog" aria-modal="true" aria-labelledby="readerSearchTitle">
     <div class="reader-search-head">
-      <h2 id="readerSearchTitle">搜索本读本</h2>
+      <h2 id="readerSearchTitle">{{ i18n "readerSearchLabel" }}</h2>
       <button type="button" class="reader-search-close" data-reader-search-close aria-label="关闭搜索">Esc</button>
     </div>
-    <input type="search" id="readerSearchInput" class="reader-search-input" placeholder="试试「良序」「归纳」「反证」「期望」…" autocomplete="off" spellcheck="false">
+    <input type="search" id="readerSearchInput" class="reader-search-input" aria-label="{{ i18n "readerSearchLabel" }}" placeholder="试试「良序」「归纳」「反证」「期望」…" autocomplete="off" spellcheck="false">
     <div class="reader-search-results" id="readerSearchResults" aria-live="polite">
       <p class="reader-search-hint">输入关键词开始搜索；Esc 关闭。</p>
     </div>

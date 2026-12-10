@@ -7,51 +7,25 @@
 {{- $courses := $data.courses }}
 <article class="catalog-page">
   <header class="catalog-hero">
-    <p class="catalog-kicker">{{ i18n "catalogKicker" }}</p>
     <h1 class="catalog-title">{{ $data.meta.title }}</h1>
     <p class="catalog-subtitle">{{ $data.meta.subtitle }}</p>
-    <p class="catalog-lede">{{ $data.meta.intro }}</p>
-    <ul class="catalog-stats" aria-label="{{ i18n "catalogStatsLabel" }}">
-      <li><strong>{{ $data.meta.total }}</strong><span>{{ i18n "catalogStatCourses" }}</span></li>
-      <li><strong>{{ $data.meta.accepted }}</strong><span>{{ i18n "catalogStatAccepted" }}</span></li>
-      <li><strong>{{ $data.meta.limited }}</strong><span>{{ i18n "catalogStatLimited" }}</span></li>
-      <li><strong>{{ $data.meta.zh_count }}</strong><span>{{ i18n "catalogStatZh" }}</span></li>
-      <li><strong>{{ len $data.categories }}</strong><span>{{ i18n "catalogStatGroups" }}</span></li>
-    </ul>
-    <p class="catalog-zh-summary">{{ i18n "catalogZhSummary" (dict "count" $data.meta.zh_count) }}</p>
   </header>
 
-  <div class="catalog-tabs" role="tablist" aria-label="{{ i18n "catalogTocLabel" }}">
-    {{- range $i, $cat := $data.categories }}
+  <nav class="catalog-tabs" aria-label="{{ i18n "catalogTocLabel" }}">
+    {{- range $cat := $data.categories }}
     {{- $items := where $courses "category" $cat.id }}
-    <button type="button"
-      class="catalog-tab{{ if eq $i 0 }} is-active{{ end }}"
-      role="tab"
-      id="tab-{{ $cat.id }}"
-      aria-controls="panel-{{ $cat.id }}"
-      aria-selected="{{ if eq $i 0 }}true{{ else }}false{{ end }}"
-      tabindex="{{ if eq $i 0 }}0{{ else }}-1{{ end }}"
-      data-catalog-tab="{{ $cat.id }}">
+    <a class="catalog-tab" id="tab-{{ $cat.id }}" href="#{{ $cat.id }}" data-catalog-tab="{{ $cat.id }}">
       <span class="catalog-tab-zh">{{ $cat.zh }}</span>
       <span class="catalog-tab-en">{{ $cat.name }}</span>
       <span class="catalog-tab-count">{{ len $items }}</span>
-    </button>
+    </a>
     {{- end }}
-  </div>
-
-  {{- /* 一行操作说明：卡片默认只露名字 + 简介，资源在卡内折着。
-         放在标签与列表之间，属于「怎么用这个页面」而不是某个分类的说明。 */ -}}
-  <p class="catalog-hint">{{ i18n "catalogHint" }}</p>
+  </nav>
 
   <div class="catalog-panels">
-    {{- range $i, $cat := $data.categories }}
+    {{- range $cat := $data.categories }}
     {{- $items := where $courses "category" $cat.id }}
-    <section class="catalog-section cat-{{ $cat.id }}{{ if ne $i 0 }} is-hidden{{ end }}"
-      id="{{ $cat.id }}"
-      role="tabpanel"
-      aria-labelledby="tab-{{ $cat.id }}"
-      data-catalog-panel="{{ $cat.id }}"
-      {{ if ne $i 0 }}hidden{{ end }}>
+    <section class="catalog-section cat-{{ $cat.id }}" id="{{ $cat.id }}" data-catalog-panel>
       <header class="catalog-section-head">
         <div>
           <p class="catalog-section-kicker">{{ $cat.name }} · {{ $cat.range }}</p>
@@ -92,6 +66,11 @@
 
   <footer class="catalog-method">
     <h2>{{ i18n "catalogMethodTitle" }}</h2>
+    <p>{{ $data.meta.intro }}</p>
+    <ul class="catalog-stats" aria-label="{{ i18n "catalogStatsLabel" }}">
+      <li><strong>{{ $data.meta.accepted }}</strong> {{ i18n "catalogStatAccepted" }}</li>
+      <li><strong>{{ $data.meta.limited }}</strong> {{ i18n "catalogStatLimited" }}</li>
+    </ul>
     <p>{{ i18n "catalogMethodBody" }}</p>
     {{- $cand := index hugo.Data "course-candidates" }}
     {{- with $cand }}
@@ -106,6 +85,4 @@
     </p>
   </footer>
 </article>
-{{- $catalogJS := resources.Get "js/catalog.js" | fingerprint }}
-<script src="{{ $catalogJS.RelPermalink }}" integrity="{{ $catalogJS.Data.Integrity }}" crossorigin="anonymous" defer></script>
 {{- end }}

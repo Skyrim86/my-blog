@@ -7,10 +7,10 @@
     <span class="reader-side-title">中文翻译</span>
   </a>
   <p class="reader-side-meta">{{ len $pages }} 讲 · 全译</p>
-  <button type="button" class="reader-side-search js-reader-search">搜索本读本 <kbd>⌘K</kbd></button>
+  <button type="button" class="reader-side-search js-reader-search" hidden>{{ i18n "readerSearchLabel" }} <kbd>⌘K</kbd></button>
   <nav class="reader-side-nav" aria-label="读本目录">
     {{- range $pages }}
-    <a class="reader-side-link{{ if eq .RelPermalink $.RelPermalink }} is-current{{ end }}" href="{{ .RelPermalink }}">
+    <a class="reader-side-link{{ if eq .RelPermalink $.RelPermalink }} is-current{{ end }}" href="{{ .RelPermalink }}"{{ if eq .RelPermalink $.RelPermalink }} aria-current="page"{{ end }}>
       <span class="reader-side-num">{{ printf "%02d" .Weight }}</span>
       <span class="reader-side-name">{{ .Title }}</span>
     </a>

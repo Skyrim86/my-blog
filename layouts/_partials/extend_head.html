@@ -14,7 +14,7 @@
 
         · assets/css/decks/  —— 卡片组的工艺/雕花/等级令牌（170 KB 源），只有**首页**（卡片组）
           与**收藏库**（/collection/ 的卡片墙）会渲染出 `.home-card` / `.deck-*` 类；
-        · assets/css/home/   —— 首页专属版面（09-home）与入站揭幕（23-splash），只有首页用。
+        · assets/css/home/   —— 首页版面与短入场动效，只有首页用。
 
        两份都从这里发 <link>（本 partial 在主题 head 的最后，所以它们排在那张大表之后）。
        判据是**版面事实**而不是内容 front matter：.IsHome 与 .Section == "collection" 就是全部
@@ -38,6 +38,8 @@
 {{- if eq .Layout "catalog" }}
 {{- $catalogCSS := resources.Get "css/courses/catalog.css" | minify | fingerprint }}
 <link rel="stylesheet" href="{{ $catalogCSS.RelPermalink }}" integrity="{{ $catalogCSS.Data.Integrity }}" crossorigin="anonymous">
+{{- $catalogJS := resources.Get "js/catalog.js" | minify | fingerprint }}
+<script src="{{ $catalogJS.RelPermalink }}" integrity="{{ $catalogJS.Data.Integrity }}" crossorigin="anonymous" defer></script>
 {{- end }}
 {{- /* 单门课的课程主页（/courses/<id>/，layout: course-resource）：资源分块的版面与课程库
        首页完全不同，单独一张表，不并进 catalog.css（否则两个页面互相背着对方的规则）。 */ -}}

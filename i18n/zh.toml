@@ -849,18 +849,12 @@ other = "动态场景"
 other = "浏览课程笔记"
 
 # ---------- 课程资源库总览（layouts/courses/catalog.html） ----------
-[catalogKicker]
-other = "COURSE LIBRARY · 2026"
 [catalogStatsLabel]
 other = "课程库规模"
-[catalogStatCourses]
-other = "门课程"
 [catalogStatAccepted]
 other = "门正式推荐"
 [catalogStatLimited]
 other = "门有限推荐"
-[catalogStatGroups]
-other = "个分类"
 [catalogTocLabel]
 other = "按分类浏览"
 [catalogCourseCount]
@@ -895,10 +889,6 @@ other = "最后核验 {{ .date }}"
 other = "回到顶部"
 
 # ---------- 中文学习站（2026-12-08 追加） ----------
-[catalogStatZh]
-other = "门中文资源"
-[catalogZhSummary]
-other = "其中 {{ .count }} 门附中文系统讲义或中文全资料入口；卡片标有「中文」。"
 [catalogChineseBadge]
 other = "中文"
 [catalogChinese]
@@ -977,9 +967,12 @@ other = "材料"
 [courseOptionBack]
 other = "返回课程类目"
 
-# 课程库首页（标签与列表之间）的一行说明。
-[catalogHint]
-other = "每门课只给课程名与简介；点开是它自己的课程主页：单课页按材料分块，类目页列选项入口。"
+[readerChapters]
+other = "章节目录"
+[readerSections]
+other = "本讲目录"
+[readerSearchLabel]
+other = "搜索本读本"
 
 # ---------- 候选资源（待审，2026-12-09 追加） ----------
 # 与课程主页、/courses/review/（layouts/courses/review.html）配套的文案。

@@ -23,7 +23,7 @@
 | `content/courses/_content.gotmpl` | **生成器**：从 YAML 造出 31 个课程页（`layout: course-resource`，只带 `courseId`） |
 | `layouts/courses/catalog.html` | 总览页模板（读 `hugo.Data`；分类标签页，一次只显示一类） |
 | `layouts/_partials/catalog-course.html` | 总览页的单张卡：序号 + 课程名 + 简介，整张卡是 `/courses/<id>/` 的链接 |
-| `assets/js/catalog.js` | 总览页的分类切换、键盘方向键、URL hash 记忆 |
+| `assets/js/catalog.js` | 将原生分类锚点增强为标签页，支持左右方向键、Home/End 和 URL hash |
 | `assets/css/courses/catalog.css` | 总览页样式（只在 `layout: catalog` 时加载） |
 | `layouts/courses/course-resource.html` | **单课主页模板**：页头事实表 + 五个资料分块 + 上一门/下一门 |
 | `layouts/courses/course-topic.html` | **类目页模板**（有 `options` 的课）：页头只放类目名、简介；选项只做入口，点进选项页才看介绍与材料 |
@@ -39,6 +39,12 @@
 | `docs/course-collection/course-resource-manifest.json` | 由 YAML 转出的结构化清单 |
 | `docs/course-collection/course-resource-manifest.md` | 由 JSON 生成的可读清单 |
 | `docs/course-collection/course-resource-audit.md` | 人工审查报告（候选、抽查、限制） |
+
+## 手机浏览与窄屏读本
+
+首页课程入口常驻，头像和标题保留短入场。课程总览把分类紧接在标题下，收录说明与审查统计放在页末。关闭脚本时，全套分类作为原生锚点目录。打开脚本时，分类链接增强为键盘可操作的标签页，分类 ID 同时用于历史链接、刷新和返回定位。
+
+读本在右侧目录收起时，把「本讲目录」放到正文上方。窄屏同时提供「章节目录」与「搜索本读本」。链接继续使用原章节和小节地址。读本搜索接管本页快捷键，关闭弹窗后焦点返回打开入口。
 
 ## 改一门课
 
@@ -144,7 +150,7 @@ node scripts/check-css-split.mjs
 
 ## 截图
 
-`screenshots/` 只留当前版式的六张（旧版 catalog 折叠卡、读本逐章截图等已于 2026-12-09 清掉，它们展示的界面已不存在或与现在一致）。要重拍：`bash scripts/preview.sh` 起预览，按 1440×950 / 390×844 截整页。
+`screenshots/` 保留 2026-12-09 课程库与审核页的版式样张。当前课程总览将分类放在标题下。重拍时用 `bash scripts/preview.sh` 启动预览，按 1440×950 / 390×844 取样。
 
 | 文件 | 内容 |
 | --- | --- |
