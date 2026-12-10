@@ -45,7 +45,7 @@
 | 05 | 概率论 | Harvard Stat 110 **403**；StatLect 200；MIT 6.041SC 200 | StatLect 主讲义；6.041SC 补充；Stat110 仅列为官方课程并标注 403 |
 | 06 | 数学优化 | Stanford EE364A 200；Boyd CVX 200；EE364A slides 200 | Boyd 教材主讲义；slides 补充 |
 | 07 | 数值分析 | FNC HTML 200；MIT 18.335J 200；Trefethen NA **403** | FNC HTML 主讲义；18.335 提供课程边界；Trefethen 参考书需购买 |
-| 08 | 数据结构与算法 | MIT 6.006 200；ODS C++ 200；Erickson 200；VisuAlgo 200 | MIT 6.006 当前选项；ODS/Erickson/VisuAlgo 通用补充 |
+| 08 | 数据结构与算法 | MIT 6.006 200；Yale CPSC 223 200；ODS C++ 200；Erickson 200；VisuAlgo 200；代码随想录 200 | MIT 6.006 / Yale CPSC 223 两个选项；ODS/Erickson/VisuAlgo/代码随想录 通用补充 |
 | 09 | 计算机组成 | Berkeley CS61C 200；CS61C Notes 200；MIT 6.004 200 | CS61C Notes 主讲义；6.004 补充 |
 | 10 | 操作系统 | MIT 6.1810 200；OSTEP 200；OSTEP 中文 200 | OSTEP 主讲义；中文译本补充（许可未声明） |
 | 11 | 计算机网络 | Stanford CS144 200；Dordal 200；Kurose slides 200 | Dordal 主讲义；Kurose slides 补充 |
@@ -83,7 +83,7 @@
 | 05 | StatLect 条件概率章 | 定义、全概率/Bayes 证明、例题完整；官网 403 未读 |
 | 06 | Boyd CVX 书页与 PDF；EE364A 讲义页 | 教材章节与课程对应；PDF 可下载 |
 | 07 | FNC 首页、浮点章 HTML（79 KB）、目录/代码 | 正文、MathJax、Julia/MATLAB/Python 示例完整；非 18.335 逐讲讲义 |
-| 08 | MIT 6.006 课程页/讲义/题集/Quiz/练习；ODS C++ 第 3/6/11 章（含章末习题）；Erickson 前言 | 6.006 文字材料是讲义，CLRS 非必需；ODS 覆盖结构与摊还，Erickson 明说不覆盖基础结构 |
+| 08 | MIT 6.006 课程页/讲义/题集/Quiz/练习；Yale CPSC 223 讲义与作业锚点；ODS C++ 第 3/6/11 章；Erickson 前言 | 6.006 文字材料是讲义；Yale 从 C 语言讲到树/哈希/图并带作业；ODS 覆盖结构与摊还，Erickson 明说不覆盖基础结构 |
 | 09 | CS61C Notes 首页、1.1 Number Representation | 章节按课组织，含图、代码与练习；CC BY-NC-ND 4.0 |
 | 10 | OSTEP 目录、cpu-intro PDF；中文目录 | 虚拟化/并发/持久化结构完整；中文译本可用 |
 | 11 | Dordal 第 1 章（16k 词） | 协议栈解释细，含练习；免费 HTML |
@@ -289,11 +289,11 @@
 
 ## 九·补四、08 数据结构与算法：类目 -> 选项（2026-12-09）
 
-范围：数据结构与算法这个**类目**，不再是“MIT 6.006 这一门课”。类目页头只留类目名、简介、先修与产出；学校、编号、教师、学期、语言、状态全部下移到独立选项页，类目页只放选项入口。当前只收 1 个选项（MIT 6.006，用户 2026-12-09 选定），邓俊辉暂不列入，等以后作为第二个选项再加。
+范围：数据结构与算法这个**类目**，不再是“MIT 6.006 这一门课”。类目页头只留类目名、简介、先修与产出；学校、编号、教师、学期、语言、状态全部下移到独立选项页，类目页只放选项入口。2026-12-09 时只收 1 个选项（MIT 6.006）；2026-12-10 增补 Yale CPSC 223，见九·补五。
 
 | 资源 | 层级 | 核验 | 用途 |
 | --- | --- | --- | --- |
-| [MIT 6.006](https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/) | 选项 | 课程页、讲义、视频、Problem Sets、Quizzes、Practice Problems 六页均 200；syllabus 写明文字材料就是讲义，CLRS 非必需 | 当前唯一选项：课程节奏、视频与题集 |
+| [MIT 6.006](https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/) | 选项 | 课程页、讲义、视频、Problem Sets、Quizzes、Practice Problems 六页均 200；syllabus 写明文字材料就是讲义，CLRS 非必需 | 首个选项：课程节奏、视频与题集 |
 | [Open Data Structures (in C++)](https://opendatastructures.org/ods-cpp/) | 通用补充 | 目录 200；第 3（链表）、6（二叉树）、11（排序）章实读，章末有习题；许可页写 CC BY 2.5 CA | 跨选项的结构补充：ADT、摊还分析、C++ 实现 |
 | [Jeff Erickson · Algorithms](https://jeffe.cs.illinois.edu/teaching/algorithms/) | 通用补充 | 首页 200；前言明确不覆盖栈、队列、动态数组、优先队列、平衡树、哈希与摊还分析 | 跨选项的算法补充：DP、NP 完全性、图算法与证明 |
 | [VisuAlgo](https://visualgo.net/en) | 通用补充 | 首页 200 | 可视化辅助 |
@@ -306,7 +306,24 @@
 - **先修/产出改成宽口径**：不再写 6.0001 / 6.042J 这种某门课的编号，改成“任何一门编程入门课 / 离散数学基础”；产出也不写“用 C++ 实现”，改成“按语言与场景选用并实现”，因为读者不一定要选 MIT 这条路线。
 - **材料分层**：MIT 选项内部保留“主讲义 / 官方课程 / 补充”三组；ODS、Erickson、VisuAlgo 不绑定选项，放类目底部“通用补充”。
 - **中文计数回退**：08 这轮没有中文选项，`meta.zh_count` 从 11 改回 10，`meta.intro` 的“11 门”同步改“10 门”；不把邓俊辉的旧 `zh` 条目留在数据里冒充中文入口。
-- **链接总数**：1 个选项（6 条材料）+ 3 条通用补充 = 9 条，全部本轮实开核验。
+- **链接总数**：2026-12-09 这轮为 1 个选项（6 条材料）+ 3 条通用补充 = 9 条；2026-12-10 增补后为 14 条，见九·补五。
+
+## 九·补五、08 增补：Yale CPSC 223 与个人博客（2026-12-10）
+
+范围：按“个人博客 / 个人讲义”方向再核一轮。结论是补 1 个选项（Yale CPSC 223）和 1 条通用补充（代码随想录），不把不成体系的博客硬塞成选项。
+
+| 资源 | 层级 | 核验 | 用途 |
+| --- | --- | --- | --- |
+| [Yale CPSC 223 · Notes](https://www.cs.yale.edu/homes/aspnes/classes/223/notes.html) | 选项 | 讲义 200（单页约 4 MB，114 个标题）；作业锚点 `#assignments` 与 [examples](https://www.cs.yale.edu/homes/aspnes/classes/223/examples/) 均 200；许可页明确 CC BY-SA 4.0 | C 语言、指针与内存、数据结构、作业与考试 |
+| [代码随想录 · 题单](https://programmercarl.com/qita/12.list.html) | 通用补充 | 题单页 200；C++ 主线、多语言代码；按数组→链表→哈希→二叉树→回溯→贪心→DP→图论排 | 中文个人博客题单，配合任一选项刷题 |
+
+取舍与证据：
+
+- **Yale 做选项**：`notes.html` 是一份从 C 语言讲到树、哈希、图的完整讲义，带 2022 每周作业与 2015/2018 样卷；作者是 Yale 的 James Aspnes，站点就是个人课程站，符合“个人 blog 类似”的方向。许可明确 CC BY-SA 4.0，不是“许可以原站为准”的模糊状态。
+- **代码随想录放 shared**：它是个人博客的题单，不是完整课程；放类目底部“通用补充”，不冒充 option。免费在线阅读，训练营/PDF 等增值服务另计，已在 note 写明。
+- **没有收的**：Hello 算法被 Vercel 安全页拦（HTTP 200 但正文是安全校验页）；OI Wiki 是社区 wiki，不是个人；labuladong 入口重定向且部分内容需会员。未核实的不写进数据。
+- **类目页**：选项从 1 个变 2 个，仍是卡片入口；点进 `/courses/data-structures-algorithms/yale-cpsc-223/` 看 Yale 的介绍、适合、覆盖与材料。
+- **链接总数**：MIT 6 条 + Yale 4 条 + 通用补充 4 条 = 14 条，全部本轮实开核验。
 
 ## 十、局限与后续
 

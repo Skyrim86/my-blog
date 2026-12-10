@@ -77,6 +77,8 @@ node scripts/check-css-split.mjs
   `preferred` 之类的排序字段。
 - 选项页只放读者要的信息：课程介绍、事实表、适合、覆盖、材料；审查结论留在
   `audit_note` 与 `docs/course-collection/`，不上页面。
+- 个人博客/题单不是完整课程时放 `shared`，不硬塞成 option；只有能独立学完的
+  讲义/课程才做 option（例：Yale CPSC 223 是 option，代码随想录是 shared）。
 - 页头不放“方向 / 选项数 / 首选 / 核验”这类统计；类目属于哪个分类由课程库的标签页
   负责，页头只回答“这个类目学什么、先修是什么、学完能做什么”。
 - `materials` 里固定 `primary` / `official` / `supplements` 三组；`shared` 放类目底部，

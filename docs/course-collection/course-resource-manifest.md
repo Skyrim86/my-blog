@@ -1,6 +1,6 @@
 # 国外名校课程资源清单
 
-> 31 门可独立自学的大学课程 · 以系统讲义为核心。核验日期：2026-12-09。
+> 31 门可独立自学的大学课程 · 以系统讲义为核心。核验日期：2026-12-10。
 
 覆盖数学、计算机、统计、机器学习与现代 AI 系统五个方向。每门课都指定一份可连续阅读的主讲义、一个可追溯的官方课程主页，并附按课程实际配置的补充材料（视频、题集、实验、中文对照）。所有主讲义免费公开、无需注册；受限资源单独标注。中文优先：10 门课程附中文系统讲义或中文全资料入口，其余以英文原版为主，不因语言牺牲质量。
 
@@ -451,19 +451,39 @@ ACCEPT_WITH_LIMITATIONS：有限制地推荐。
 - Audit: 课程页、讲义、视频、题集、Quiz、练习页逐个打开核验；官方指定材料是讲义，CLRS 非必需。
 - Last Verified: 2026-12-09
 
+##### Yale CPSC 223 — Data Structures and Programming Techniques
+
+- Instructor: James Aspnes
+- Course Year: Spring 2022
+- Language: 英文
+- Status: 正式推荐
+- Format: 讲义 + 作业
+- Workload: 约 12 周 · 每周 1–2 章
+- Best for: 想用 C 语言从指针、内存和实现细节打数据结构底子的人；材料全英文，需要能读长讲义。
+
+- Primary: Notes on Data Structures and Programming Techniques — https://www.cs.yale.edu/homes/aspnes/classes/223/notes.html（完整讲义（单页 HTML，约 4 MB），含 C 语言基础、数据结构、作业与考试说明；CC BY-SA 4.0。）
+- Official: Yale CPSC 223 · Course Site — https://www.cs.yale.edu/homes/aspnes/classes/223/
+  - Supplement: Assignments（2022 及往年样卷） — https://www.cs.yale.edu/homes/aspnes/classes/223/notes.html#assignments（讲义第 8 章，含 2022 每周作业与 2015/2018 样卷。）
+  - Supplement: 示例代码 — https://www.cs.yale.edu/homes/aspnes/classes/223/examples/（课堂示例代码目录。）
+
+- Coverage: C 语言与 Linux 工具、指针与内存管理、动态数组、递归、链表、抽象数据类型、树、哈希、图、排序、复杂度分析、作业与考试。
+- Audit: 讲义目录与 114 个标题实读；作业锚点与示例代码入口 200；许可页明确 CC BY-SA 4.0。
+- Last Verified: 2026-12-10
+
 #### 3. Shared Materials
 
 - Open Data Structures (in C++) — https://opendatastructures.org/ods-cpp/（14 章，C++ 实现与摊还分析；作为跨选项的结构补充。）
 - Jeff Erickson · Algorithms — https://jeffe.cs.illinois.edu/teaching/algorithms/（动态规划、NP 完全性、图算法与证明；不覆盖基础数据结构。）
 - VisuAlgo — https://visualgo.net/en（数据结构与算法可视化。）
+- 代码随想录 · 算法题单（C++ 主线） — https://programmercarl.com/qita/12.list.html（中文个人博客，按数组→链表→哈希→二叉树→回溯→贪心→DP→图论排题单，C++ 主线、多语言代码；免费在线阅读，训练营/PDF 等增值服务另计。）
 
 #### 4. Final Decision
 
 ACCEPT：正式推荐。
 
-- 理由：MIT 6.006 课程页、讲义、视频、题集、Quiz、练习页逐个打开核验；ODS 与 Erickson 作为跨选项补充，分别补结构实现与算法证明。
+- 理由：MIT 6.006 与 Yale CPSC 223 两个选项的课程页、讲义与作业入口逐个打开核验；ODS、Erickson、VisuAlgo 与代码随想录作为跨选项补充。
 - 缺口：无
-- Last Verified: 2026-12-09
+- Last Verified: 2026-12-10
 
 ---
 

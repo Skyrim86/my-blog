@@ -57,7 +57,7 @@
       </a>
       <a class="co-mat" href="{{ $opt.materials.official.url }}" target="_blank" rel="noopener noreferrer">
         <span class="co-mat-label">{{ i18n "catalogOfficial" }}</span>
-        <span class="co-mat-body"><strong>{{ $opt.materials.official.name }}</strong><small>{{ i18n "courseOfficialNote" }}</small></span>
+        <span class="co-mat-body"><strong>{{ $opt.materials.official.name }}</strong><small>{{ with $opt.materials.official.note }}{{ . }}{{ else }}{{ i18n "courseOfficialNote" }}{{ end }}</small></span>
         <span class="co-mat-go" aria-hidden="true">↗</span>
       </a>
       <div class="co-mat is-supp">

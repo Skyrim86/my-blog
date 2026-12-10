@@ -8,7 +8,7 @@ meta:
   title: "国外名校课程资源库"
   subtitle: "31 门可独立自学的大学课程 · 以系统讲义为核心"
   intro: "覆盖数学、计算机、统计、机器学习与现代 AI 系统五个方向。每门课都指定一份可连续阅读的主讲义、一个可追溯的官方课程主页，并附按课程实际配置的补充材料（视频、题集、实验、中文对照）。所有主讲义免费公开、无需注册；受限资源单独标注。中文优先：10 门课程附中文系统讲义或中文全资料入口，其余以英文原版为主，不因语言牺牲质量。"
-  updated: "2026-12-09"
+  updated: "2026-12-10"
   total: 31
   accepted: 26
   limited: 5
@@ -325,6 +325,38 @@ courses:
         audit: "ACCEPT"
         audit_note: "课程页、讲义、视频、题集、Quiz、练习页逐个打开核验；官方指定材料是讲义，CLRS 非必需。"
         verified: "2026-12-09"
+      - id: "yale-cpsc-223"
+        provider: "Yale"
+        code: "CPSC 223"
+        title: "Data Structures and Programming Techniques"
+        instructor: "James Aspnes"
+        year: "Spring 2022"
+        language: "英文"
+        status: "正式推荐"
+        format: "讲义 + 作业"
+        workload: "约 12 周 · 每周 1–2 章"
+        best_for: "想用 C 语言从指针、内存和实现细节打数据结构底子的人；材料全英文，需要能读长讲义。"
+        intro: "Yale CPSC 223 的数据结构与编程技术课。讲义从 C 语言、指针与内存管理讲起，再进入动态数组、链表、抽象数据类型、树、哈希、图与算法分析；作业按周给出，适合边读边写。"
+        materials:
+          primary:
+            name: "Notes on Data Structures and Programming Techniques"
+            url: "https://www.cs.yale.edu/homes/aspnes/classes/223/notes.html"
+            note: "完整讲义（单页 HTML，约 4 MB），含 C 语言基础、数据结构、作业与考试说明；CC BY-SA 4.0。"
+          official:
+            name: "Yale CPSC 223 · Course Site"
+            url: "https://www.cs.yale.edu/homes/aspnes/classes/223/"
+            note: "课程目录：讲义、示例代码与作业入口。"
+          supplements:
+            - name: "Assignments（2022 及往年样卷）"
+              url: "https://www.cs.yale.edu/homes/aspnes/classes/223/notes.html#assignments"
+              note: "讲义第 8 章，含 2022 每周作业与 2015/2018 样卷。"
+            - name: "示例代码"
+              url: "https://www.cs.yale.edu/homes/aspnes/classes/223/examples/"
+              note: "课堂示例代码目录。"
+        coverage: "C 语言与 Linux 工具、指针与内存管理、动态数组、递归、链表、抽象数据类型、树、哈希、图、排序、复杂度分析、作业与考试。"
+        audit: "ACCEPT"
+        audit_note: "讲义目录与 114 个标题实读；作业锚点与示例代码入口 200；许可页明确 CC BY-SA 4.0。"
+        verified: "2026-12-10"
     shared:
       - name: "Open Data Structures (in C++)"
         url: "https://opendatastructures.org/ods-cpp/"
@@ -335,10 +367,13 @@ courses:
       - name: "VisuAlgo"
         url: "https://visualgo.net/en"
         note: "数据结构与算法可视化。"
+      - name: "代码随想录 · 算法题单（C++ 主线）"
+        url: "https://programmercarl.com/qita/12.list.html"
+        note: "中文个人博客，按数组→链表→哈希→二叉树→回溯→贪心→DP→图论排题单，C++ 主线、多语言代码；免费在线阅读，训练营/PDF 等增值服务另计。"
     audit: "ACCEPT"
-    audit_note: "MIT 6.006 课程页、讲义、视频、题集、Quiz、练习页逐个打开核验；ODS 与 Erickson 作为跨选项补充，分别补结构实现与算法证明。"
+    audit_note: "MIT 6.006 与 Yale CPSC 223 两个选项的课程页、讲义与作业入口逐个打开核验；ODS、Erickson、VisuAlgo 与代码随想录作为跨选项补充。"
     missing: "无"
-    verified: "2026-12-09"
+    verified: "2026-12-10"
   - num: 9
     id: "computer-organization"
     category: "computer-science"
