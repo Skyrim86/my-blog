@@ -163,13 +163,15 @@ node scripts/check-css-split.mjs
 
 `/courses/18-01sc/` 按原课顺序展开五个单元、101 讲、11 组习题和期末卷。`data/reader-1801sc-materials.json` 管理讲次、题号、视频及原件引用，`data/reader-1801sc-guides.yaml` 保存每讲中文导读。讲义、题目和解答在对应章节直接渲染，原件集中在 `/courses/18-01sc/originals/`。
 
-用 [MIT 官方 2010 秋季课程归档](https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/18.01sc-fall-2010.zip) 重建正文，先安装 `PyMuPDF` 和 `Pillow`，然后运行：
+用 [MIT 官方 2010 秋季课程归档](https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/18.01sc-fall-2010.zip) 重建正文，先安装 `PyMuPDF`、`Pillow`、`fonttools`、`freetype-py`，并准备带 AMSFonts 的 TeX Live（`kpsewhich` 可用），然后运行：
 
 ```sh
 python tools/course-catalog/import_1801sc.py <18.01sc-fall-2010.zip>
 ```
 
-脚本核验课程原件许可并生成 `data/reader-1801sc-text.json` 与 `static/course-reader/18-01sc/` 下的 WebP。英语段落输出为网页文字，易丢符号的公式、连排算式和图表保留原版裁片。原件最后的重复署名页并入读本版权信息。视频转录及归档旧版题集随官方 ZIP 提供。无需在 Hugo 构建时安装 Python 依赖。
+脚本核验课程原件许可，生成 `data/reader-1801sc-text.json`、图表 WebP 及公式排版用的字体子集。英语段落输出为网页文字，单行公式可用 MathML，分式、上下标及对齐公式可按源字体和位置重排为可选取的网页文字。图表及无法可靠恢复的符号保留原版。字体声明和授权随子集放在 `static/course-reader/18-01sc/fonts/`。原件最后的重复署名页并入读本版权信息。视频转录及归档旧版题集随官方 ZIP 提供。Hugo 直接使用这些产物。
+
+较长的习题与解答正文在 Hugo 构建时按内容共享，读到对应位置自动加载到同一页。课程原件的链接与排序仍来自课程资料清单。
 
 ## 截图
 

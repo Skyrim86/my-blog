@@ -15,6 +15,8 @@ from zipfile import ZipFile
 from PIL import Image
 import pymupdf
 
+from pdf_text_layout import LayoutFonts, TextLayout
+
 
 ROOT = Path(__file__).resolve().parents[2]
 ASSETS = ROOT / "static/course-reader/18-01sc"
@@ -67,7 +69,7 @@ def text_regions(page):
             if value.isdecimal() and box.y0 > page.rect.height - 85 and abs((box.x0 + box.x1) / 2 - page.rect.width / 2) < 28:
                 continue
             heading = len(value) < 120 and all(span["flags"] & pymupdf.TEXT_FONT_BOLD for span in spans)
-            yield box, value, line["dir"] != (1.0, 0.0), block_number, heading, line["spans"]
+            yield box, value, line["dir"] != (1.0, 0.0), block_number, heading, line["spans"], None
 
 
 def visual_regions(page):
@@ -78,15 +80,20 @@ def visual_regions(page):
         if box.get_area() > page.rect.get_area() * .9:
             continue
         pad = max(0.8, (drawing.get("width") or 0) / 2)
-        yield box + (-pad, -pad, pad, pad)
+        stroke = drawing.get("width") or box.height
+        rule = None
+        if len(drawing["items"]) == 1 and 3 <= box.width <= 500 and box.height <= 1.2 and drawing["items"][0][0] in ("l", "re"):
+            y = (box.y0 + box.y1) / 2
+            rule = (box.x0, y, box.x1, y, max(.35, stroke))
+        yield box + (-pad, -pad, pad, pad), rule
     for image in page.get_image_info():
-        yield pymupdf.Rect(image["bbox"])
+        yield pymupdf.Rect(image["bbox"]), None
 
 
 def bands(page):
     # An equation may have multiple text lines, fraction bars and superscripts.
     # Join vertically overlapping pieces before deciding how to render them.
-    regions = [*text_regions(page), *((box, "", True, None, False, ()) for box in visual_regions(page))]
+    regions = [*text_regions(page), *((box, "", True, None, False, (), rule) for box, rule in visual_regions(page))]
     regions.sort(key=lambda item: (item[0].y0, item[0].x0))
     result = []
     for region in regions:
@@ -129,7 +136,14 @@ def readable_label(value):
     return "".join(char for char in value if unicodedata.category(char)[0] != "C" and char != "�")
 
 
-def inline_math(page, spans, counts):
+def retype(layout, bounds, counts, rules=(), inline=False):
+    result = layout.render(bounds, rules, inline)
+    if result:
+        counts["nativeMath" if "math" in result else "typesetBlocks"] += 1
+    return result
+
+
+def inline_math(page, spans, counts, layout):
     parts = []
     math = []
     prose = []
@@ -139,10 +153,13 @@ def inline_math(page, spans, counts):
             bounds = pymupdf.Rect()
             for span in math:
                 bounds.include_rect(span["bbox"])
-            label = readable_label(normalize("".join(span["text"] for span in math)))
-            figure = image_block(page, bounds, label, counts, inline=True)
-            if figure:
-                parts.append(figure)
+            converted = retype(layout, bounds, counts, inline=True)
+            if not converted:
+                label = readable_label(normalize("".join(span["text"] for span in math)))
+                converted = image_block(page, bounds, label, counts, inline=True)
+                counts["mathFallbacks"] += bool(converted)
+            if converted:
+                parts.append(converted)
             math.clear()
 
     for span in spans:
@@ -182,10 +199,11 @@ def append_line(output, block_number, previous_block, value):
         output.append({"p" if isinstance(value, str) else "inline": value})
 
 
-def convert_page(page, counts):
+def convert_page(page, counts, fonts):
     output = []
     previous_block = None
     rows = bands(page)
+    layout = TextLayout(page, fonts)
     for index, (bounds, regions) in enumerate(rows):
         top = (rows[index - 1][0].y1 + bounds.y0) / 2 if index else page.rect.y0
         bottom = (rows[index + 1][0].y0 + bounds.y1) / 2 if index + 1 < len(rows) else page.rect.y1
@@ -193,20 +211,33 @@ def convert_page(page, counts):
         words = [item for item in regions if item[1]]
         if any(item[2] for item in regions) or len(words) != 1:
             label = " ".join(item[1] for item in sorted(words, key=lambda item: (round(item[0].y0 / 5), item[0].x0)))
-            figure = image_block(page, bounds, readable_label(label), counts, edges=edges)
-            if figure:
-                output.append(figure)
+            rules = [item[6] for item in regions if not item[1]]
+            if not words and len(rules) == 1 and rules[0]:
+                output.append({"rule": True})
+                counts["separators"] += 1
+                previous_block = None
+                continue
+            typeset = words and all(rules) and all(not item[2] for item in words)
+            block = retype(layout, bounds, counts, rules=rules) if typeset else None
+            if not block:
+                block = image_block(page, bounds, readable_label(label), counts, edges=edges)
+                counts["mathFallbacks" if typeset else "visualFigures"] += bool(block)
+            if block:
+                output.append(block)
             previous_block = None
             continue
-        _, value, _, block_number, heading, spans = words[0]
+        _, value, _, block_number, heading, spans, _ = words[0]
         if any(unsafe_span(span) for span in spans):
             if re.search(r"\b[A-Za-z]{3,}\b", " ".join(span["text"] for span in spans if not unsafe_span(span))):
-                append_line(output, block_number, previous_block, inline_math(page, spans, counts))
+                append_line(output, block_number, previous_block, inline_math(page, spans, counts, layout))
                 previous_block = block_number
             else:
-                figure = image_block(page, bounds, readable_label(value), counts, edges=edges)
-                if figure:
-                    output.append(figure)
+                block = retype(layout, bounds, counts)
+                if not block:
+                    block = image_block(page, bounds, readable_label(value), counts, edges=edges)
+                    counts["mathFallbacks"] += bool(block)
+                if block:
+                    output.append(block)
                 previous_block = None
         elif heading:
             output.append({"heading": value})
@@ -232,6 +263,7 @@ def convert_archive(archive):
     overviews = {}
     files = {}
     counts = Counter()
+    fonts = LayoutFonts()
     with ZipFile(archive) as source:
         for entry in source.namelist():
             if entry.startswith("resources/") and entry.endswith("/data.json"):
@@ -262,18 +294,23 @@ def convert_archive(archive):
                     if page.number == len(pdf) - 1 and attribution_page(page):
                         counts["attributionPages"] += 1
                         continue
-                    pages.append(convert_page(page, counts))
+                    pages.append(convert_page(page, counts, fonts))
                 if not pages or any(not page for page in pages):
                     raise ValueError(f"Missing web content for {name}")
             files[name] = pages
             if index % 50 == 0:
                 print(f"Converted {index}/{len(catalog)}", flush=True)
     counts["documents"] = len(files)
+    fonts.write(ASSETS / "fonts")
     index_path = ROOT / "data/reader-1801sc-text.json"
+    document_names = {}
     with index_path.open("w", encoding="utf-8", newline="\n") as output:
         output.write('{"counts":' + json.dumps(counts, sort_keys=True) + ',"overviews":' + json.dumps(overviews, ensure_ascii=False, sort_keys=True) + ',"documents":{\n')
         for index, (name, pages) in enumerate(files.items()):
-            output.write((",\n" if index else "") + json.dumps(name) + ":" + json.dumps(pages, ensure_ascii=False, separators=(",", ":")))
+            payload = json.dumps(pages, ensure_ascii=False, separators=(",", ":"))
+            fingerprint = sha256(payload.encode("utf-8")).digest()
+            canonical = document_names.setdefault(fingerprint, name)
+            output.write((",\n" if index else "") + json.dumps(name) + ":" + (payload if canonical == name else json.dumps(canonical)))
         output.write("\n}}\n")
     used_assets = set()
     for pages in files.values():
@@ -281,7 +318,7 @@ def convert_archive(archive):
             for block in page:
                 if "img" in block:
                     used_assets.add(block["img"])
-                used_assets.update(part["img"] for part in block.get("inline", ()) if isinstance(part, dict))
+                used_assets.update(part["img"] for part in block.get("inline", ()) if isinstance(part, dict) and "img" in part)
     # Only prune names emitted by this converter, within its dedicated directory.
     for asset in ASSETS.glob("*.webp"):
         if re.fullmatch(r"[a-f0-9]{24}\.webp", asset.name) and asset.name not in used_assets:

@@ -1,0 +1,21 @@
+{{- range . }}
+  {{- range . }}
+    {{- if .img }}
+    <figure class="reader-book-visual">{{ partial "reader-book-figure.html" (dict "block" .) }}</figure>
+    {{- else if .rule }}
+    <hr class="reader-book-rule">
+    {{- else if .layout }}
+    <div class="reader-math-display" translate="no">{{ .layout | safeHTML }}</div>
+    {{- else if .heading }}
+    <h4>{{ .heading }}</h4>
+    {{- else if .inline }}
+    <p>{{- range .inline -}}
+      {{- if not (reflect.IsMap .) -}}{{ . }}
+      {{- else if .math -}}<span class="reader-native-math" translate="no">{{ .math | safeHTML }}</span>
+      {{- else if .layout -}}<span class="reader-math-inline" translate="no">{{ .layout | safeHTML }}</span>
+      {{- else -}}{{ partial "reader-book-figure.html" (dict "block" . "inline" true) }}{{- end -}}
+    {{- end -}}</p>
+    {{- else }}<p>{{ .p }}</p>
+    {{- end }}
+  {{- end }}
+{{- end }}

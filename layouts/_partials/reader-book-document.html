@@ -1,20 +1,18 @@
 {{- $file := path.Base (urls.Parse .doc.url).Path -}}
 {{- $pages := index .documents $file -}}
+{{- if eq (printf "%T" $pages) "string" -}}{{ $pages = index .documents $pages }}{{- end -}}
 {{- if not $pages -}}{{ errorf "18.01SC book source missing: %s" $file }}{{- end -}}
+{{- $body := partial "reader-book-document-body.html" $pages -}}
 <section class="reader-book-document" lang="en" data-course-document="{{ $file }}">
   <h3>{{ replaceRE `\s*\(PDF\)$|^Clip \d+:\s*` "" .doc.title }}</h3>
-  {{- range $pages }}
-  {{- range . }}
-    {{- if .img }}
-    <figure class="reader-book-visual">{{ partial "reader-book-figure.html" (dict "block" .) }}</figure>
-    {{- else if .heading }}
-    <h4>{{ .heading }}</h4>
-    {{- else if .inline }}
-    <p>{{- range .inline -}}
-      {{- if reflect.IsMap . -}}{{ partial "reader-book-figure.html" (dict "block" . "inline" true) }}{{- else -}}{{ . }}{{- end -}}
-    {{- end -}}</p>
-    {{- else }}<p>{{ .p }}</p>
-    {{- end }}
-  {{- end }}
+  {{- if gt (len $body) 190000 }}
+    {{- $fontURL := "course-reader/18-01sc/fonts/fonts.css" | relURL -}}
+    {{- $path := printf "course-reader/18-01sc/text/%s.html" (sha256 $body) -}}
+    {{- $fragment := resources.FromString $path (printf `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MIT 18.01SC</title><link rel="stylesheet" href="%s"><article data-course-text>%s</article>` $fontURL $body) | minify -}}
+    <div data-reader-text="{{ $fragment.RelPermalink }}">
+      <a href="{{ $fragment.RelPermalink }}">{{ i18n "readerBookOpenText" }}</a>
+    </div>
+  {{- else }}
+    {{- $body }}
   {{- end }}
 </section>

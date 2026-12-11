@@ -1,6 +1,44 @@
 const book = document.querySelector('.reader-book-content');
 const solutions = book.querySelector('.reader-book-solutions');
 
+const attachedTexts = new Map();
+
+async function loadText(node) {
+  const url = node.dataset.readerText;
+  if (!attachedTexts.has(url)) {
+    attachedTexts.set(url, (async () => {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error('Book text could not be loaded');
+      const html = new DOMParser().parseFromString(await response.text(), 'text/html');
+      const text = html.querySelector('[data-course-text]');
+      if (!text) throw new Error('Book text is missing');
+      return text;
+    })());
+  }
+  node.setAttribute('aria-busy', 'true');
+  try {
+    const text = await attachedTexts.get(url);
+    node.replaceWith(...Array.from(text.cloneNode(true).childNodes));
+  } catch {
+    attachedTexts.delete(url);
+    node.removeAttribute('aria-busy');
+  }
+}
+
+const deferredTexts = book.querySelectorAll('[data-reader-text]');
+if ('IntersectionObserver' in window) {
+  const observer = new IntersectionObserver(entries => {
+    for (const { isIntersecting, target } of entries) {
+      if (!isIntersecting) continue;
+      observer.unobserve(target);
+      void loadText(target);
+    }
+  }, { rootMargin: '280px' });
+  for (const text of deferredTexts) observer.observe(text);
+} else {
+  for (const text of deferredTexts) void loadText(text);
+}
+
 function revealSolutions() {
   if (solutions && location.hash === '#solutions') solutions.open = true;
 }

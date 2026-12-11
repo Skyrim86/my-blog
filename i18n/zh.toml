@@ -1049,6 +1049,8 @@ other = "中英双语精读"
 other = "课堂与答疑视频"
 [readerBookFigure]
 other = "原讲义中的公式或图表"
+[readerBookOpenText]
+other = "打开本节网页正文"
 [readerBookSelectedExercises]
 other = "原课指定题号"
 [readerBookSecantExercise]

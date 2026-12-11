@@ -269,6 +269,7 @@
 .reader-book-document h4 { font-size: .95em; margin-block: .8rem .45rem; }
 .reader-book-document h3 + h4 { margin-block-start: .45rem; }
 .reader-book-document p { overflow-wrap: anywhere; text-align: start; }
+.reader-book-document .reader-book-rule { margin: .8em 0; border: 0; border-top: 1px solid var(--rule); }
 
 .reader-book-document .reader-book-visual {
   margin-block: .6rem .8rem;
@@ -293,6 +294,25 @@
   mix-blend-mode: multiply;
   zoom: 1.2;
 }
+
+.reader-typeset-text {
+  overflow: visible;
+  max-width: none;
+  color: var(--primary);
+  white-space: pre;
+  user-select: text;
+}
+
+.reader-math-display {
+  overflow-x: auto;
+  margin: .3rem 0 .65rem;
+  padding: .2rem .2rem .3rem;
+}
+
+.reader-math-display .reader-typeset-text { display: block; }
+.reader-math-inline { display: inline-block; vertical-align: -.22em; }
+.reader-math-inline .reader-typeset-text { display: block; }
+.reader-native-math { display: inline-block; }
 
 [data-theme="dark"] .reader-book-document .reader-book-inline-math {
   filter: invert(1);
