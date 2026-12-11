@@ -1,0 +1,23 @@
+<fieldset class="reader-book-secants" data-book-secants>
+  <legend>{{ i18n "readerBookSecantExercise" }}</legend>
+  <p>{{ i18n "readerBookSecantInstructions" }} <span translate="no">f(x) = 0.5x³ − x</span></p>
+  <div class="reader-book-secants-controls">
+    <label>
+      <span>x</span>
+      <select data-point>
+        <option value="-0.75">−0.75</option>
+        <option value="0">0</option>
+        <option value="0.75">0.75</option>
+      </select>
+    </label>
+    <label>
+      <span>Δx</span>
+      <input type="range" min="-0.5" max="0.5" step="0.01" value="0.25" data-step>
+      <output data-distance>0.25</output>
+    </label>
+    <label><input type="checkbox" data-tangent> {{ i18n "readerBookSecantShowTangent" }}</label>
+  </div>
+  <p>{{ i18n "readerBookSecantSlope" }} <output data-secant-slope>−0.40625</output></p>
+  <p data-tangent-result hidden>{{ i18n "readerBookTangentSlope" }} <output data-tangent-slope></output></p>
+  <p data-undefined-step hidden>{{ i18n "readerBookSecantUndefined" }}</p>
+</fieldset>

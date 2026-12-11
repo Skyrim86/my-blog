@@ -166,14 +166,18 @@ def append_line(output, block_number, previous_block, value):
     if block_number == previous_block and output and any(key in output[-1] for key in ("p", "inline")):
         previous = output[-1]
         if "p" in previous and isinstance(value, str):
-            if re.search(r"[a-z]-$", previous["p"]) and re.match(r"^[a-z]", value):
+            if re.search(r"[a-z][-\u00ad]$", previous["p"]) and re.match(r"^[a-z]", value):
                 previous["p"] = previous["p"][:-1] + value
             else:
                 previous["p"] += " " + value
         else:
             parts = previous["inline"] if "inline" in previous else [previous.pop("p")]
             addition = [value] if isinstance(value, str) else value
-            previous["inline"] = [*parts, " ", *addition]
+            if isinstance(parts[-1], str) and parts[-1].rstrip().endswith("\u00ad") and isinstance(addition[0], str):
+                parts[-1] = parts[-1].rstrip()[:-1] + addition[0].lstrip()
+                previous["inline"] = [*parts, *addition[1:]]
+            else:
+                previous["inline"] = [*parts, " ", *addition]
     else:
         output.append({"p" if isinstance(value, str) else "inline": value})
 

@@ -61,6 +61,9 @@
         {{- if eq .id "solutions" }}
         <details class="reader-book-solutions"><summary>{{ i18n .title }}</summary>
         {{- else }}<h2>{{ i18n .title }}</h2>{{ end }}
+        {{- if and (eq .id "exercises") (eq $.Params.bookSlug "01") }}
+          {{- partial "reader-book-secants.html" . }}
+        {{- end }}
         {{- if and (eq .id "exercises") $entry.selection }}
         <h3>{{ i18n "readerBookSelectedExercises" }}</h3>
         <dl class="reader-book-selection">

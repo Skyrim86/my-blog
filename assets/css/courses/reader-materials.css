@@ -107,7 +107,7 @@
 .reader-book-document + .reader-book-document { margin-block-start: 1.35rem; }
 .reader-book-document h4 { font-size: .95em; margin-block: .8rem .45rem; }
 .reader-book-document h3 + h4 { margin-block-start: .45rem; }
-.reader-book-document p { overflow-wrap: anywhere; }
+.reader-book-document p { overflow-wrap: anywhere; text-align: start; }
 
 .reader-book-document .reader-book-visual {
   margin-block: .6rem .8rem;
@@ -120,6 +120,7 @@
   height: auto;
   margin: 0;
   border-radius: .2rem;
+  zoom: 1.2;
 }
 
 .reader-book-document .reader-book-inline-math {
@@ -129,6 +130,7 @@
   vertical-align: -.19em;
   border-radius: 0;
   mix-blend-mode: multiply;
+  zoom: 1.2;
 }
 
 [data-theme="dark"] .reader-book-document .reader-book-inline-math {
@@ -149,6 +151,20 @@
 }
 
 .reader-book-selection dd { margin: 0; }
+
+.reader-book-secants {
+  margin: .85rem 0 1.2rem;
+  padding: .65rem .9rem;
+  border: 1px solid var(--rule);
+  border-radius: .5rem;
+  font-size: .9em;
+}
+
+.reader-book-secants legend { padding-inline: .3rem; font-weight: 650; }
+.reader-book-secants-controls { display: flex; flex-wrap: wrap; gap: .45rem 1rem; }
+.reader-book-secants-controls label { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem; }
+.reader-book-secants select { background: var(--entry); color: var(--primary); }
+.reader-book-secants output { font-variant-numeric: tabular-nums; }
 
 .reader-book-player iframe {
   display: block;

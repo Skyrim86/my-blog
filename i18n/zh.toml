@@ -1037,6 +1037,18 @@ other = "课堂与答疑视频"
 other = "原讲义中的公式或图表"
 [readerBookSelectedExercises]
 other = "原课指定题号"
+[readerBookSecantExercise]
+other = "割线斜率实验"
+[readerBookSecantInstructions]
+other = "按下方题目选定 x，再移动 Δx 观察割线斜率。所用函数为"
+[readerBookSecantShowTangent]
+other = "显示切线斜率"
+[readerBookSecantSlope]
+other = "割线斜率"
+[readerBookTangentSlope]
+other = "切线斜率"
+[readerBookSecantUndefined]
+other = "Δx 为零时差商无定义。请从接近零的位置观察。"
 [readerBookPagination]
 other = "正文翻页"
 [readerBookPrevious]
