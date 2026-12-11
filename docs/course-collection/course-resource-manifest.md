@@ -2,9 +2,9 @@
 
 > 31 门可独立自学的大学课程 · 以系统讲义为核心。核验日期：2026-12-11。
 
-覆盖数学、计算机、统计、机器学习与现代 AI 系统五个方向。每门课都指定一份可连续阅读的主讲义、一个可追溯的官方课程主页，并附按课程实际配置的补充材料（视频、题集、实验、中文对照）。所有主讲义免费公开、无需注册；受限资源单独标注。中文优先：10 门课程附中文系统讲义或中文全资料入口，其余以英文原版为主，不因语言牺牲质量。
+覆盖数学、计算机、统计、机器学习与现代 AI 系统五个方向。每门课提供可连续阅读的主讲义和可追溯的课程出处，并按需要补充题集、视频或实验。主讲义免费公开，无需注册。质量相当时优先选中文，11 门课程附中文系统讲义或中文全资料入口。
 
-- 课程总数：**31**（正式推荐 26 门，有限推荐 5 门，资源缺口 0 门，中文资源 10 门）
+- 课程总数：**31**（正式推荐 26 门，有限推荐 5 门，资源缺口 0 门，中文资源 11 门）
 - 数据源：`data/course-catalog.yaml`（页面与本清单同源）
 - 审查记录：`docs/course-collection/course-resource-audit.md`
 
@@ -39,36 +39,27 @@
 
 - Name: Active Calculus · Single Variable 2e
 - URL: https://activecalculus.org/single2e/frontmatter.html
-- Author: Matthew Boelkins, David Austin, Steven Schlicker
+- Author: Matthew Boelkins；David Austin、Christina Safranski、Steven Schlicker 参与编写
 - Type: 开放教材
 - Language: 英文
 - Access: 免费 · 免注册
-- License: © 作者 · 免费在线阅读
-
-#### 2b. Chinese Resource
-
-- Name: 單變數微積分（中文筆記，參考 MIT 18.01）
-- URL: https://www.scu.edu.tw/math/teacher/Chieping/single_variable_calculus.html
-- Author: 東吳大學數學系 Chieping 課程筆記
-- Type: 中文筆記（HTML）
-- Access: 免費 · 免註冊
-- Note: 繁體中文；按主題整理，參考 MIT 18.01；單頁 HTML，不是逐講翻譯；含外部例題連結
+- License: CC BY-SA 4.0（教材版权页）
 
 #### 3. Official Course
 
 - Name: MIT OpenCourseWare · 18.01SC
 - URL: https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/
 - Supplements:
-  - OpenStax · Calculus Volume 1 — https://openstax.org/books/calculus-volume-1/pages/1-introduction（英文 · 免费 · CC BY-NC-SA 4.0；标准教材，极限/导数/积分；级数在 Volume 2）
-  - Paul's Online Math Notes · Calculus I — https://tutorial.math.lamar.edu/Classes/CalcI/CalcI.aspx（英文 · 免费 · 大量例题与练习；旧版式但无广告）
+  - MIT 18.01SC · 期末试卷与解答 — https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/pages/final-exam/（英文 · 免费 · 完成课程后做整卷，再对照官方解答。）
+  - Paul’s Online Math Notes · Calculus I — https://tutorial.math.lamar.edu/Classes/CalcI/CalcI.aspx（英文 · 免费 · 需要加练时，按主题找带步骤的计算例题与练习。）
 
 #### 4. Content Coverage
 
-函数与极限、导数与求导法则、微分应用、定积分、积分技巧、反常积分、Taylor 级数；Active Calculus 每节含预习活动与习题，OpenStax 提供标准教材对照。
+函数与极限、导数与求导法则、微分应用、定积分、积分技巧、反常积分与 Taylor 级数。Active Calculus 各节含活动和习题，附录给出部分习题答案。
 
 #### 5. Quality Audit
 
-Active Calculus 目录、1.3 导数定义、8.4 Taylor 级数实读；OpenStax 1.1 抽读；Paul's 例题页可读，页面无 AdSense。定义、例题与公式完整。
+抽读 Active Calculus 2e 第 1.3 节导数、8.5 节 Taylor 级数和选题答案附录；复核 MIT 期末卷及解答。东吴大学中文笔记复检遇到 TLS 证书链错误。
 
 #### 6. Access Audit
 
@@ -80,9 +71,9 @@ Active Calculus 目录、1.3 导数定义、8.4 Taylor 级数实读；OpenStax 1
 
 ACCEPT：正式推荐。
 
-- 理由：Active Calculus 目录、1.3 导数定义、8.4 Taylor 级数实读；OpenStax 1.1 抽读；Paul's 例题页可读，页面无 AdSense。定义、例题与公式完整。
-- 缺口：Active Calculus 不是 MIT 18.01SC 的逐讲配套教材；课程视频、作业与考试仍看 OCW。
-- Last Verified: 2026-12-09
+- 理由：抽读 Active Calculus 2e 第 1.3 节导数、8.5 节 Taylor 级数和选题答案附录；复核 MIT 期末卷及解答。东吴大学中文笔记复检遇到 TLS 证书链错误。
+- 缺口：Active Calculus 和 MIT 18.01SC 应按主题对照。教材站可能触发人机验证，遇到时可从 MIT 课程和 Lamar 的算例继续学习。
+- Last Verified: 2026-12-11
 
 ### 02. MIT 18.02SC — Multivariable Calculus
 
@@ -100,19 +91,19 @@ ACCEPT：正式推荐。
 #### 2. Primary Study Notes
 
 - Name: Active Calculus · Multivariable 2e
-- URL: https://activecalculus.org/multi2e/frontmatter.html
-- Author: Matthew Boelkins, David Austin, Steven Schlicker
+- URL: https://nelong.github.io/active-calculus-vector/multi/frontmatter.html
+- Author: Nicholas Long、Mitchel T. Keller；Steve Schlicker、David Austin 参与编写
 - Type: 开放教材
 - Language: 英文
 - Access: 免费 · 免注册
-- License: © 作者 · 免费在线阅读
+- License: CC BY-SA 4.0（教材版权页）
 
 #### 3. Official Course
 
 - Name: MIT OpenCourseWare · 18.02SC
 - URL: https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/
 - Supplements:
-  - Paul's Online Math Notes · Calculus III — https://tutorial.math.lamar.edu/Classes/CalcIII/CalcIII.aspx（英文 · 免费 · 计算题与例题）
+  - MIT 18.02SC · 练习卷、期末卷与解答 — https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/pages/final-exam-1/（英文 · 免费 · 用练习卷定位薄弱主题，再限时完成期末卷。）
 
 #### 4. Content Coverage
 
@@ -120,7 +111,7 @@ ACCEPT：正式推荐。
 
 #### 5. Quality Audit
 
-目录、点积、散度定理三处实读；代数定义与几何解释并列，后段定理有完整说明。
+原教材域名复检出现人机验证；改用共同作者维护的第二版修订预览。抽查第 9.4 节点积、第 13.13 节 Stokes 定理及配套练习。
 
 #### 6. Access Audit
 
@@ -132,9 +123,9 @@ ACCEPT：正式推荐。
 
 ACCEPT：正式推荐。
 
-- 理由：目录、点积、散度定理三处实读；代数定义与几何解释并列，后段定理有完整说明。
-- 缺口：无
-- Last Verified: 2026-12-09
+- 理由：原教材域名复检出现人机验证；改用共同作者维护的第二版修订预览。抽查第 9.4 节点积、第 13.13 节 Stokes 定理及配套练习。
+- 缺口：主讲义为作者公开的第二版修订预览。MIT 18.02SC 按自己的课程顺序组织视频、题集与考试。
+- Last Verified: 2026-12-11
 
 ### 03. MIT 18.06SC — Linear Algebra
 
@@ -164,24 +155,25 @@ ACCEPT：正式推荐。
 - Name: MIT 18.06 线性代数笔记（中文·作者仓库）
 - URL: https://github.com/selfboot/LinearAlgebra
 - Author: 子实 & selfboot
-- Type: 中文全讲义
+- Type: 同课中文笔记
 - Access: 免费 · 免注册
-- Note: 原仓库的 README 与 Notebook 提供目录和讲义；基于 Gilbert Strang 18.06，作业见 MIT 18.06SC
+- Note: 按 Strang 18.06 讲次整理的个人笔记，GitHub 提供 Notebook 正文。作业与解答见 MIT 原课。
 
 #### 3. Official Course
 
 - Name: MIT OpenCourseWare · 18.06SC
 - URL: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/
 - Supplements:
-  - Hefferon · Linear Algebra — https://hefferon.net/linearalgebra/（英文 · 免费 PDF · 证明型教材）
+  - MIT 18.06SC · 期末试卷与解答 — https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/pages/final-exam/（英文 · 免费 · 适合综合检验零空间、投影、特征值与最小二乘。）
+  - Hefferon · Linear Algebra — https://jheffero.w3.uvm.edu/linearalgebra/（英文 · 免费 PDF · 需要加练向量空间和线性映射的证明时使用。）
 
 #### 4. Content Coverage
 
-线性方程组、矩阵变换、行列式、特征值与特征向量、正交性、最小二乘；交互图示与习题解答。
+线性方程组、矩阵变换、行列式、特征值与特征向量、正交性、最小二乘；交互图示、节末练习和部分题目的提示与解答。
 
 #### 5. Quality Audit
 
-目录与特征值章节实读；中文笔记改用作者仓库，原 NBViewer 入口复检返回 503。
+复读 Georgia Tech 的线性方程组与最小二乘，确认选题答案附录；核对 MIT 期末卷及解答。中文笔记保留贡献者仓库，原 NBViewer 入口曾返回 503。
 
 #### 6. Access Audit
 
@@ -193,7 +185,7 @@ ACCEPT：正式推荐。
 
 ACCEPT：正式推荐。
 
-- 理由：目录与特征值章节实读；中文笔记改用作者仓库，原 NBViewer 入口复检返回 503。
+- 理由：复读 Georgia Tech 的线性方程组与最小二乘，确认选题答案附录；核对 MIT 期末卷及解答。中文笔记保留贡献者仓库，原 NBViewer 入口曾返回 503。
 - 缺口：无
 - Last Verified: 2026-12-11
 
@@ -224,22 +216,23 @@ ACCEPT：正式推荐。
 
 - Name: MIT 6.042J 中文翻译
 - URL: /courses/6-042/
-- Note: 10 讲均已按 MCS 原文翻译；CC BY-NC-SA 3.0
+- Note: 从 MCS 选译和编排的 10 讲。按讲次查找原书对应章节，完整主题和题集见英文原书。CC BY-NC-SA 3.0。
 
 #### 3. Official Course
 
 - Name: MIT OpenCourseWare · 6.042J
 - URL: https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/
 - Supplements:
-  - Discrete Mathematics · An Open Introduction 4e — https://discrete.openmathbooks.org/dmoi4/dmoi4.html（英文 · 免费 HTML · 更适合先读的例子）
+  - MIT 6.042J · 习题（2010 秋） — https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/pages/assignments/（英文 · 免费 · 同课程 2010 年秋季的 12 组习题，按证明、图论、计数和概率主题选做。）
+  - Discrete Mathematics · An Open Introduction 4e — https://discrete.openmathbooks.org/dmoi4/dmoi4.html（英文 · 免费 HTML · 第一次写证明时，可先看归纳法的入门例题。）
 
 #### 4. Content Coverage
 
-逻辑与证明、集合与关系、图论、计数、递推与归纳、离散概率；教材与课程阅读、习题配套。
+逻辑与证明、集合与关系、图论、计数、递推与归纳、离散概率。英文教材附章末习题，2015 年课程页提供逐课阅读材料。
 
 #### 5. Quality Audit
 
-教材 PDF 实读（920 页，2015-05-18 修订版）：目录覆盖证明、归纳、图论、计数与概率，证明写法严谨；版权页标 CC BY-NC-SA 3.0。OCW 提供题集与考试。
+复核 2015 年课程阅读目录及站内读本十讲的出处。读本选译原书第 1–6、8、9、14、16–18 章。
 
 #### 6. Access Audit
 
@@ -251,9 +244,9 @@ ACCEPT：正式推荐。
 
 ACCEPT：正式推荐。
 
-- 理由：教材 PDF 实读（920 页，2015-05-18 修订版）：目录覆盖证明、归纳、图论、计数与概率，证明写法严谨；版权页标 CC BY-NC-SA 3.0。OCW 提供题集与考试。
-- 缺口：无
-- Last Verified: 2026-12-09
+- 理由：复核 2015 年课程阅读目录及站内读本十讲的出处。读本选译原书第 1–6、8、9、14、16–18 章。
+- 缺口：中文读本覆盖十个主题，完整图论、计数与概率内容及章末题集见原书。
+- Last Verified: 2026-12-11
 
 ### 05. Harvard STAT 110 — Probability Theory
 
@@ -270,43 +263,45 @@ ACCEPT：正式推荐。
 
 #### 2. Primary Study Notes
 
-- Name: StatLect · Probability Theory
-- URL: https://www.statlect.com/
-- Author: Marco Taboga
-- Type: 在线教材
+- Name: Introduction to Probability, Statistics, and Random Processes
+- URL: https://www.probabilitycourse.com/
+- Author: Hossein Pishro-Nik
+- Type: 在线教材（2014）
 - Language: 英文
 - Access: 免费 · 免注册
-- License: © Marco Taboga · 免费在线阅读
+- License: © 作者 · 全书可免费在线阅读，许可以原站为准
 
 #### 3. Official Course
 
 - Name: Harvard Stat 110
 - URL: https://stat110.hsites.harvard.edu/
-- Access: 免费 · 本次自动访问被 403
+- Access: 公开 · 部分网络可能拒绝访问
 - Supplements:
-  - MIT 6.041SC · Probabilistic Systems Analysis — https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/（英文 · 免费 · 视频、题集与考试）
+  - Harvard Stat 110 · 专题练习、作业与解答 — https://stat110.hsites.harvard.edu/strategic-practice-problems（英文 · 公开 PDF · 每组含专题题、综合作业及解答。部分网络可能限制访问。）
+  - MIT 6.041SC · 期末试卷与解答 — https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/pages/final-exam/（英文 · 免费 · 用应用概率期末卷做综合练习，附官方解答。）
+  - 中国科大 · 概率论习题课讲义（2026 春） — https://www.jieyanghu.net/probability/（中文 · 免费 · 李函哲、刘景寒、胡洁洋编写。含条件分布、收敛、中心极限定理与详细证明，适合补推导和习题。）
 
 #### 4. Content Coverage
 
-概率空间与公理、条件概率与 Bayes、随机变量与分布、期望与方差、大数定律与中心极限定理、Markov 链。
+概率空间与公理、条件概率与 Bayes、随机变量与分布、期望与方差、大数定律、中心极限定理与 Markov 链。主教材提供例题和习题，另有 Python 模拟一章。
 
 #### 5. Quality Audit
 
-StatLect 条件概率章实读，定义与全概率/Bayes 证明完整；Harvard 站对脚本返回 403，未能在本次会话中核到正文。
+Pishro-Nik 的章节顺序与课后习题更适合连续自学。抽查条件概率正文和解题页、第 7.1.2 节中心极限定理，另打开 Harvard 第 1 组练习 PDF 及中国科大第 1、4 次习题课。
 
 #### 6. Access Audit
 
 - 主讲义：免费 · 免注册
-- 官方课程：免费 · 本次自动访问被 403
+- 官方课程：公开 · 部分网络可能拒绝访问
 - 账号 / 付费 / 地区限制：以本节与“缺口”字段为准
 
 #### 7. Final Decision
 
 ACCEPT_WITH_LIMITATIONS：有限制地推荐。
 
-- 理由：StatLect 条件概率章实读，定义与全概率/Bayes 证明完整；Harvard 站对脚本返回 403，未能在本次会话中核到正文。
-- 缺口：Harvard 官方站与教材 PDF 的自动核验未通过；以 StatLect 作为可读主讲义。
-- Last Verified: 2026-12-09
+- 理由：Pishro-Nik 的章节顺序与课后习题更适合连续自学。抽查条件概率正文和解题页、第 7.1.2 节中心极限定理，另打开 Harvard 第 1 组练习 PDF 及中国科大第 1、4 次习题课。
+- 缺口：Pishro-Nik 的学生奇数题解答册单独销售。Harvard 课程与配套题目可由网页检索阅读，本地自动访问返回 403，官方教材的 Google Drive 全文未核实。
+- Last Verified: 2026-12-11
 
 ### 06. Stanford EE364A — Mathematical Optimization
 
@@ -331,12 +326,21 @@ ACCEPT_WITH_LIMITATIONS：有限制地推荐。
 - Access: 免费 · 免注册
 - License: © Cambridge University Press · 作者站免费 PDF
 
+#### 2b. Chinese Resource
+
+- Name: MATH6015 · 最优化方法
+- URL: https://jliang993.github.io/teaching/math6015/
+- Author: 梁经纬
+- Type: 中文课程讲义（HTML 与 PDF）
+- Access: 免费 · 免注册
+- Note: 涵盖凸性、对偶、KKT、约束 Newton 法及内点法，提供例题、交互实验和自测。许可以原站为准。
+
 #### 3. Official Course
 
 - Name: Stanford EE364A · Convex Optimization I
 - URL: https://web.stanford.edu/class/ee364a/
 - Supplements:
-  - EE364A 讲义幻灯片 — https://web.stanford.edu/class/ee364a/lectures.html（英文 · 免费 · 与教材章节对应）
+  - Convex Optimization · 作者习题解答 — https://web.stanford.edu/~boyd/cvxbook/cvxbook_solutions.pdf（英文 · 免费 PDF · 作者 2026 年 12 月公开，按原书题号查询。）
 
 #### 4. Content Coverage
 
@@ -344,7 +348,7 @@ ACCEPT_WITH_LIMITATIONS：有限制地推荐。
 
 #### 5. Quality Audit
 
-教材页、目录与讲义页实读；书与课章节对应，推导与例子完整。
+抽查 Boyd 教材凸集、对偶与 310 页作者解答。梁经纬讲义抽读对偶、KKT、内点法，目录提供配套 PDF。
 
 #### 6. Access Audit
 
@@ -356,9 +360,9 @@ ACCEPT_WITH_LIMITATIONS：有限制地推荐。
 
 ACCEPT：正式推荐。
 
-- 理由：教材页、目录与讲义页实读；书与课章节对应，推导与例子完整。
+- 理由：抽查 Boyd 教材凸集、对偶与 310 页作者解答。梁经纬讲义抽读对偶、KKT、内点法，目录提供配套 PDF。
 - 缺口：无
-- Last Verified: 2026-12-09
+- Last Verified: 2026-12-11
 
 ### 07. MIT 18.335J — Numerical Analysis
 
@@ -376,19 +380,28 @@ ACCEPT：正式推荐。
 #### 2. Primary Study Notes
 
 - Name: Fundamentals of Numerical Computation（HTML）
-- URL: https://tobydriscoll.net/fnc-julia/home.html
+- URL: https://fncbook.com/
 - Author: Tobin A. Driscoll, Richard J. Braun
 - Type: 开放教材（HTML）
 - Language: 英文
 - Access: 免费 · 免注册
 - License: © SIAM · 作者站免费在线阅读
 
+#### 2b. Chinese Resource
+
+- Name: 华东师大 · 数值分析讲义
+- URL: https://math.ecnu.edu.cn/jypan/Teaching/NA/index.html
+- Author: 潘建瑜
+- Type: 中文课程讲义（2024.02 PDF）
+- Access: 免费 · 免注册
+- Note: 课程页链接《数值分析与算法》、逐讲课件和 MATLAB 示例。公开 PDF 供学习使用，许可以原站为准。
+
 #### 3. Official Course
 
 - Name: MIT OpenCourseWare · 18.335J
 - URL: https://ocw.mit.edu/courses/18-335j-introduction-to-numerical-methods-spring-2019/
 - Supplements:
-  - Trefethen & Bau · Numerical Linear Algebra — https://epubs.siam.org/doi/book/10.1137/1.9780898719574（英文 · 需购买/图书馆 · 课程参考书）
+  - MIT 18.335J · 逐讲材料、作业与解答 — https://ocw.mit.edu/courses/18-335j-introduction-to-numerical-methods-spring-2019/pages/resource-index/（英文 · 免费 · 查找每讲的讲义、题集、解答与可用的 Julia 笔记本。）
 
 #### 4. Content Coverage
 
@@ -396,7 +409,7 @@ ACCEPT：正式推荐。
 
 #### 5. Quality Audit
 
-FNC 目录、浮点与线性系统章实读；HTML 正文、公式与代码完整。它不是 MIT 18.335 的逐讲讲义，课程作业/考试仍看 OCW。
+FNC 统一入口提供 Julia、MATLAB、Python。抽查 Python 版 LU 与 GMRES 正文和练习、MIT 第 4 次作业及解答、潘建瑜讲义 PDF 和 QR 分解课件。中文课程页所链接的一份参考答案返回 404。
 
 #### 6. Access Audit
 
@@ -408,9 +421,9 @@ FNC 目录、浮点与线性系统章实读；HTML 正文、公式与代码完�
 
 ACCEPT_WITH_LIMITATIONS：有限制地推荐。
 
-- 理由：FNC 目录、浮点与线性系统章实读；HTML 正文、公式与代码完整。它不是 MIT 18.335 的逐讲讲义，课程作业/考试仍看 OCW。
-- 缺口：FNC 是通用数值计算教材，不覆盖 MIT 18.335 的全部课程细节；参考书 Trefethen & Bau 需购买。
-- Last Verified: 2026-12-09
+- 理由：FNC 统一入口提供 Julia、MATLAB、Python。抽查 Python 版 LU 与 GMRES 正文和练习、MIT 第 4 次作业及解答、潘建瑜讲义 PDF 和 QR 分解课件。中文课程页所链接的一份参考答案返回 404。
+- 缺口：FNC 适合通用数值计算。MIT 课程中的缓存、特征值算法和优化专题请按讲次补读。
+- Last Verified: 2026-12-11
 
 ---
 

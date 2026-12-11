@@ -2,7 +2,7 @@
 # 章节正文仍在 content/courses/6-042/<slug>/index.md；这里只放编排信息。
 site:
   kicker: "MIT 6.042J · 中文翻译"
-  intro: "把 MCS 当成一本可以从头读到尾的小书：先学会写证明，再进入良序、逻辑、集合、归纳、图、数论、计数与概率。10 讲均已按原文翻译。"
+  intro: "从《Mathematics for Computer Science》选译十讲，先练证明，再读归纳、图、数论、计数与离散概率。每讲标明对应的原文章节。"
   total_label: "10 讲"
   source_url: "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/"
 
@@ -15,12 +15,12 @@ groups:
   - key: induction
     name: "第二部分 · 归纳与结构"
     en: "Induction and Structures"
-    blurb: "从自然数归纳走到结构归纳：递归定义、树、状态机与不变量，都是同一个思想的不同外形。"
+    blurb: "用普通归纳和结构归纳处理递归定义，再学习有向图、拓扑排序与偏序。"
     chapters: [5, 6, 7]
   - key: discrete
     name: "第三部分 · 数论、计数与概率"
     en: "Number Theory, Counting, Probability"
-    blurb: "把前两部分用于离散对象：整除与模运算、计数技巧、概率模型。到这里，6.042 的主干就完整了。"
+    blurb: "把证明方法用到整除与模运算、计数和离散概率。每讲的译注标出了适合继续阅读的原文。"
     chapters: [8, 9, 10]
 
 howto:

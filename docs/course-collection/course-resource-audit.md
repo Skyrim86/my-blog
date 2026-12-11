@@ -1,5 +1,21 @@
 # 课程资源审查报告
 
+## 2026-12-11 数学基础七门课复审
+
+复审正式条目与 13 条待审资料。主讲义优先选择有连续正文、代表性例题和可操作练习的公开资源。质量相当时选中文。在课程页写清教材和参照课程的关系，题集和解答按学期给直链。抽查目录、起步章节及后段主题、可用题目或解答，保留原作者、版本、访问限制和版权说明。
+
+| 课程 | 正式收录与取舍 | 抽查入口 |
+| --- | --- | --- |
+| 单变量微积分 | 保留 Active Calculus 第二版，补完整作者与 CC BY-SA 4.0 信息。收录 MIT 期末卷及解答，保留 Lamar 的计算题。OpenStax 第一册与主教材用途重叠，东吴中文笔记的 HTTPS 证书链复检失败，均撤出课程页。两套课程按主题对照。 | [导数第 1.3 节](https://activecalculus.org/single2e/sec-1-3-derivative-pt.html) · [Taylor 级数第 8 章](https://activecalculus.org/wp-content/uploads/2025/08/acs2e-8-7-25.pdf#page=562) · [选题答案](https://activecalculus.org/single2e/exercises-answers.html) · [MIT 期末卷](https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/pages/final-exam/) |
+| 多变量微积分 | 原教材域名返回人机验证页。同一教材转用作者链接的第二版修订预览，修正作者与许可。选入 MIT 练习卷和期末卷，撤出内容重合的计算练习站。 | [作者版序言](https://activecalculus.org/multi/frontmatter-7.html) · [点积](https://nelong.github.io/active-calculus-vector/multi/S-Precalc-DotProduct.html) · [Stokes 定理与练习](https://nelong.github.io/active-calculus-vector/multi/S_Vector_StokesThm.html) · [MIT 试卷及解答](https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/pages/final-exam-1/) |
+| 线性代数 | 保留 Georgia Tech 教材、Strang 同课中文笔记与 Hefferon 证明读本，选入 MIT 期末卷。Hefferon 主页对自动访问返回 406，改用校方域名的作者入口。Immersive Linear Algebra 与主教材的图形演示重叠。 | [线性方程组](https://textbooks.math.gatech.edu/ila/systems-of-eqns.html) · [最小二乘](https://textbooks.math.gatech.edu/ila/least-squares.html) · [Hefferon 教材 PDF](https://jheffero.w3.uvm.edu/linearalgebra/book.pdf) · [期末卷及解答](https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/pages/final-exam/) |
+| 离散数学 | 以 2015 年 MCS 英文教材为主，站内读本说明改为十讲主题选译。MIT 2010 年秋季提供 12 组同课习题；2015 年春季链接用于教材和逐课阅读。Berkeley CS 70 作为发现来源参与比较。 | [2015 阅读安排](https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/pages/readings/) · [2010 题集](https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/pages/assignments/) · [Berkeley CS 70](https://www.eecs70.org/) |
+| 概率论 | 采用 Pishro-Nik 2014 年教材的免费 HTML。条件概率有分步例题和选题解答，后段有中心极限定理与分布近似例题，独立学生答案册收费。Harvard Stat 110 的专题练习在检索环境可读，本地请求返回 403，另给 MIT 期末卷。中文选入中国科大的五次习题课讲义作推导与练习补充。 | [条件概率例题](https://www.probabilitycourse.com/chapter1/1_4_5_solved3.php) · [中心极限定理](https://www.probabilitycourse.com/chapter7/7_1_2_central_limit_theorem.php) · [Harvard 第 1 组练习 PDF](https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_1.pdf) · [中国科大第 4 次习题课](https://www.jieyanghu.net/probability/fourth/) |
+| 数学优化 | 保留 Boyd 与 Vandenberghe 的教材，突出作者新公开的 310 页解答。选入梁经纬的中文 HTML 和 PDF 讲义，章节含对偶、KKT、内点法、交互实验与自测。MIT 6.253 属更进阶的凸分析课，本页以凸优化的教材、习题和中文讲义为主。 | [教材及作者解答](https://web.stanford.edu/~boyd/cvxbook/) · [中文对偶讲义](https://jliang993.github.io/teaching/math6015/slides/04/) · [中文内点法讲义](https://jliang993.github.io/teaching/math6015/slides/06/) |
+| 数值分析 | FNC 改用支持 Julia、MATLAB 和 Python 三种版本的作者入口。选入 MIT 作业及解答，以及潘建瑜 2024 年中文讲义与课件。中文课程的一份参考答案返回 404。撤出受限的 SIAM 购买入口及源代码另售的 Numerical Recipes 候选。 | [FNC 的 LU 分解](https://fncbook.com/python/lu/) · [GMRES 与练习](https://fncbook.com/python/gmres/) · [MIT 作业索引](https://ocw.mit.edu/courses/18-335j-introduction-to-numerical-methods-spring-2019/pages/resource-index/) · [华东师大讲义与课件](https://math.ecnu.edu.cn/jypan/Teaching/NA/index.html) |
+
+三条 MIT 微积分与线性代数期末卷和 Pishro-Nik 教材从待审转入正式页。其余九条原数学候选已处理，其中重复视频和单讲链接由对应课程首页覆盖。全站待审数由 67 降为 54，余下 23 门课含待审资料。
+
 ## 2026-12-11 外链复检
 
 本轮先复核影响课程入口、讲义和作业的条目。GitHub Actions 扫描了 246 个生产 HTML 页面，结果按链接出现次数统计。证书校验在复检中正常开启。[外链周检](https://github.com/Skyrim86/my-blog/actions/runs/48688267984)
