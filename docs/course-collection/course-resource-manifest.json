@@ -1,8 +1,8 @@
 {
   "meta": {
     "title": "国外名校课程资源库",
-    "subtitle": "31 门可独立自学的大学课程 · 以系统讲义为核心",
-    "intro": "覆盖数学、计算机、统计、机器学习与现代 AI 系统五个方向。每门课提供可连续阅读的主讲义和可追溯的课程出处，并按需要补充题集、视频或实验。主讲义免费公开，无需注册。质量相当时优先选中文，11 门课程附中文系统讲义或中文全资料入口。",
+    "subtitle": "31 个可独立自学的课程主题",
+    "intro": "覆盖数学、计算机、统计、机器学习与现代 AI 系统五个方向。数学基础的每个主题以一门大学课程为核心，按照原课顺序使用教材、习题和解答。阅读材料可免费公开访问。质量相当时优先选中文，11 门课附有中文读本、讲义或学习站。",
     "updated": "2026-12-11",
     "total": 31,
     "accepted": 26,
@@ -15,7 +15,7 @@
       "name": "Mathematics & Foundations",
       "zh": "数学基础",
       "range": "01–07",
-      "blurb": "从微积分、线性代数到离散数学、概率、优化与数值分析。主讲义以开放教材和大学课程笔记为主，强调定义、定理与可做的练习。"
+      "blurb": "从微积分、线性代数到离散数学、概率、优化与数值分析。每个主题选定一门核心课程，按原课顺序学习并完成练习。"
     },
     {
       "id": "computer-science",
@@ -58,7 +58,7 @@
       "instructor": "David Jerison",
       "year": "Fall 2010",
       "language": "英文",
-      "intro": "从极限、导数到积分与 Taylor 级数。先读 Active Calculus 第 1 章，动手做每节的预习活动。学完导数与积分后，可用 MIT 课程做综合练习。",
+      "intro": "跟随 MIT 18.01SC 学习导数、积分与 Taylor 级数。各单元提供讲解、例题和练习。",
       "primary": {
         "name": "Active Calculus · Single Variable 2e",
         "url": "https://activecalculus.org/single2e/frontmatter.html",
@@ -66,28 +66,26 @@
         "type": "开放教材",
         "language": "英文",
         "access": "免费 · 免注册",
-        "license": "CC BY-SA 4.0（教材版权页）"
+        "license": "CC BY-SA 4.0（教材版权页）",
+        "note": "补读导数定义和 Taylor 级数，按 MIT 正在学习的主题查阅。"
       },
       "official": {
-        "name": "MIT OpenCourseWare · 18.01SC",
-        "url": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/"
+        "name": "MIT 18.01SC · Single Variable Calculus",
+        "url": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/",
+        "access": "免费 · 免注册",
+        "start": "从第 1 单元 A 节的导数定义开始。按微分、微分的应用、定积分、积分技巧、级数的顺序学习，完成各单元题集，再做期末卷。"
       },
       "supplements": [
         {
           "name": "MIT 18.01SC · 期末试卷与解答",
           "url": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/pages/final-exam/",
           "note": "英文 · 免费 · 完成课程后做整卷，再对照官方解答。"
-        },
-        {
-          "name": "Paul’s Online Math Notes · Calculus I",
-          "url": "https://tutorial.math.lamar.edu/Classes/CalcI/CalcI.aspx",
-          "note": "英文 · 免费 · 需要加练时，按主题找带步骤的计算例题与练习。"
         }
       ],
       "coverage": "函数与极限、导数与求导法则、微分应用、定积分、积分技巧、反常积分与 Taylor 级数。Active Calculus 各节含活动和习题，附录给出部分习题答案。",
       "audit": "ACCEPT",
       "audit_note": "抽读 Active Calculus 2e 第 1.3 节导数、8.5 节 Taylor 级数和选题答案附录；复核 MIT 期末卷及解答。东吴大学中文笔记复检遇到 TLS 证书链错误。",
-      "missing": "Active Calculus 和 MIT 18.01SC 应按主题对照。教材站可能触发人机验证，遇到时可从 MIT 课程和 Lamar 的算例继续学习。",
+      "missing": "Active Calculus 可能触发人机验证。MIT 自学课程提供每讲讲稿、例题和习题。",
       "verified": "2026-12-11"
     },
     {
@@ -101,7 +99,7 @@
       "instructor": "Denis Auroux",
       "year": "Fall 2010",
       "language": "英文",
-      "intro": "从向量、偏导与多重积分学到向量微积分。先读 Active Calculus 第 9 章，用交互图理解点积与投影，再进入梯度、曲面和积分定理。",
+      "intro": "跟随 MIT 18.02SC 从向量、偏导和多重积分学到 Green、散度与 Stokes 定理。",
       "primary": {
         "name": "Active Calculus · Multivariable 2e",
         "url": "https://nelong.github.io/active-calculus-vector/multi/frontmatter.html",
@@ -109,11 +107,14 @@
         "type": "开放教材",
         "language": "英文",
         "access": "免费 · 免注册",
-        "license": "CC BY-SA 4.0（教材版权页）"
+        "license": "CC BY-SA 4.0（教材版权页）",
+        "note": "作者维护的第二版修订预览，适合借交互图补读点积和 Stokes 定理。"
       },
       "official": {
-        "name": "MIT OpenCourseWare · 18.02SC",
-        "url": "https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/"
+        "name": "MIT 18.02SC · Multivariable Calculus",
+        "url": "https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/",
+        "access": "免费 · 免注册",
+        "start": "第 1 单元从向量与平面起步。完成对应题集后，依次学偏导、二重积分与平面向量场、三重积分与空间向量场。"
       },
       "supplements": [
         {
@@ -125,7 +126,7 @@
       "coverage": "向量与点积、偏导与梯度、多重积分、曲线与曲面积分、Green/Stokes/散度定理；含几何图示与习题。",
       "audit": "ACCEPT",
       "audit_note": "原教材域名复检出现人机验证；改用共同作者维护的第二版修订预览。抽查第 9.4 节点积、第 13.13 节 Stokes 定理及配套练习。",
-      "missing": "主讲义为作者公开的第二版修订预览。MIT 18.02SC 按自己的课程顺序组织视频、题集与考试。",
+      "missing": "无",
       "verified": "2026-12-11"
     },
     {
@@ -139,7 +140,7 @@
       "instructor": "Gilbert Strang",
       "year": "Fall 2011",
       "language": "英文",
-      "intro": "从线性方程组到特征值、正交与最小二乘。先读 Georgia Tech 交互教材第 1 章，把行化简与方程组解集联系起来。中文笔记适合跟读 Strang 的课程。",
+      "intro": "跟随 Strang 的 MIT 18.06SC 学习四个基本子空间、正交投影、最小二乘与特征值。",
       "primary": {
         "name": "Interactive Linear Algebra",
         "url": "https://textbooks.math.gatech.edu/ila/",
@@ -147,7 +148,8 @@
         "type": "开放交互教材",
         "language": "英文",
         "access": "免费 · 免注册",
-        "license": "GNU Free Documentation License"
+        "license": "GNU Free Documentation License",
+        "note": "需要几何解释时，查读方程组解集、正交投影与最小二乘的交互图。"
       },
       "zh": {
         "name": "MIT 18.06 线性代数笔记（中文·作者仓库）",
@@ -158,19 +160,16 @@
         "note": "按 Strang 18.06 讲次整理的个人笔记，GitHub 提供 Notebook 正文。作业与解答见 MIT 原课。"
       },
       "official": {
-        "name": "MIT OpenCourseWare · 18.06SC",
-        "url": "https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/"
+        "name": "MIT 18.06SC · Linear Algebra",
+        "url": "https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/",
+        "access": "免费 · 免注册",
+        "start": "从第 1 单元的方程组与消元起步，接着完成最小二乘、行列式与特征值，再读正定矩阵与应用。每单元做题后对照课程解答。"
       },
       "supplements": [
         {
           "name": "MIT 18.06SC · 期末试卷与解答",
           "url": "https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/pages/final-exam/",
           "note": "英文 · 免费 · 适合综合检验零空间、投影、特征值与最小二乘。"
-        },
-        {
-          "name": "Hefferon · Linear Algebra",
-          "url": "https://jheffero.w3.uvm.edu/linearalgebra/",
-          "note": "英文 · 免费 PDF · 需要加练向量空间和线性映射的证明时使用。"
         }
       ],
       "coverage": "线性方程组、矩阵变换、行列式、特征值与特征向量、正交性、最小二乘；交互图示、节末练习和部分题目的提示与解答。",
@@ -190,7 +189,7 @@
       "instructor": "Albert R. Meyer, Adam Chlipala",
       "year": "Spring 2015",
       "language": "英文",
-      "intro": "从逻辑与证明学到图、计数与离散概率。从 MCS 第 1 章或站内中文读本第一讲开始，读完反证法后动手写一题完整证明。",
+      "intro": "跟随 MIT 6.042J 春季 2015 版，从证明和离散结构学到计数与概率。",
       "primary": {
         "name": "Mathematics for Computer Science",
         "url": "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/resources/mit6_042js15_textbook_pdf/",
@@ -198,7 +197,8 @@
         "type": "官方开放教材",
         "language": "英文",
         "access": "免费 · 免注册",
-        "license": "CC BY-NC-SA 3.0（教材版权页）"
+        "license": "CC BY-NC-SA 3.0（教材版权页）",
+        "note": "使用 2015 年春季版课程配套教材，按课程阅读目录选节，并完成相应章末题。"
       },
       "reader": {
         "name": "MIT 6.042J 中文翻译",
@@ -206,19 +206,16 @@
         "note": "从 MCS 选译和编排的 10 讲。按讲次查找原书对应章节，完整主题和题集见英文原书。CC BY-NC-SA 3.0。"
       },
       "official": {
-        "name": "MIT OpenCourseWare · 6.042J",
-        "url": "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/"
+        "name": "MIT 6.042J · Mathematics for Computer Science",
+        "url": "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/",
+        "access": "免费 · 免注册",
+        "start": "从课程阅读目录第 1 讲开始，按证明、离散结构、计数、概率四个单元推进。读完反证法后，先独立写一道章末题的证明。"
       },
       "supplements": [
         {
-          "name": "MIT 6.042J · 习题（2010 秋）",
-          "url": "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/pages/assignments/",
-          "note": "英文 · 免费 · 同课程 2010 年秋季的 12 组习题，按证明、图论、计数和概率主题选做。"
-        },
-        {
-          "name": "Discrete Mathematics · An Open Introduction 4e",
-          "url": "https://discrete.openmathbooks.org/dmoi4/dmoi4.html",
-          "note": "英文 · 免费 HTML · 第一次写证明时，可先看归纳法的入门例题。"
+          "name": "MIT 6.042J · 逐讲阅读目录",
+          "url": "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/pages/readings/",
+          "note": "英文 · 免费 · 2015 年春季版的 35 次阅读安排，标明每讲对应的教材小节。"
         }
       ],
       "coverage": "逻辑与证明、集合与关系、图论、计数、递推与归纳、离散概率。英文教材附章末习题，2015 年课程页提供逐课阅读材料。",
@@ -233,12 +230,12 @@
       "category": "mathematics",
       "title": "Probability Theory",
       "title_zh": "概率论",
-      "university": "Harvard",
-      "code": "STAT 110",
-      "instructor": "Joe Blitzstein",
-      "year": "现行版",
+      "university": "MIT",
+      "code": "6.041SC",
+      "instructor": "John Tsitsiklis",
+      "year": "Fall 2013",
       "language": "英文",
-      "intro": "从概率空间、条件概率学到随机变量、期望与极限定理。先读 Pishro-Nik 的条件概率并做例题，再用 Harvard 的专题题集检验理解。",
+      "intro": "跟随 MIT 6.041SC 学习概率模型、随机变量、随机过程、极限定理与推断。每个单元都有配套习题和解答。",
       "primary": {
         "name": "Introduction to Probability, Statistics, and Random Processes",
         "url": "https://www.probabilitycourse.com/",
@@ -246,18 +243,20 @@
         "type": "在线教材（2014）",
         "language": "英文",
         "access": "免费 · 免注册",
-        "license": "© 作者 · 全书可免费在线阅读，许可以原站为准"
+        "license": "© 作者 · 全书可免费在线阅读，许可以原站为准",
+        "note": "按 MIT 的主题补读条件概率、连续分布和中心极限定理，课程题集使用 MIT 原题。"
       },
       "official": {
-        "name": "Harvard Stat 110",
-        "url": "https://stat110.hsites.harvard.edu/",
-        "access": "公开 · 部分网络可能拒绝访问"
+        "name": "MIT 6.041SC · Probabilistic Systems Analysis and Applied Probability",
+        "url": "https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/",
+        "access": "免费 · 免注册",
+        "start": "从第 1 讲概率模型开始，完成第 1 份题集。按离散随机变量、一般随机变量、随机过程、大数定律与推断四个单元推进。"
       },
       "supplements": [
         {
-          "name": "Harvard Stat 110 · 专题练习、作业与解答",
-          "url": "https://stat110.hsites.harvard.edu/strategic-practice-problems",
-          "note": "英文 · 公开 PDF · 每组含专题题、综合作业及解答。部分网络可能限制访问。"
+          "name": "MIT 6.041SC · 逐讲材料与作业解答",
+          "url": "https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/pages/resource-index/",
+          "note": "英文 · 免费 · 按同一讲次查看视频、讲义、讨论题、作业和解答。"
         },
         {
           "name": "MIT 6.041SC · 期末试卷与解答",
@@ -265,15 +264,15 @@
           "note": "英文 · 免费 · 用应用概率期末卷做综合练习，附官方解答。"
         },
         {
-          "name": "中国科大 · 概率论习题课讲义（2026 春）",
-          "url": "https://www.jieyanghu.net/probability/",
-          "note": "中文 · 免费 · 李函哲、刘景寒、胡洁洋编写。含条件分布、收敛、中心极限定理与详细证明，适合补推导和习题。"
+          "name": "中国科大 · 收敛与极限定理专题",
+          "url": "https://www.jieyanghu.net/probability/fourth/",
+          "note": "中文 · 免费 · 学完 MIT 的极限定理后，可选读该节的收敛与中心极限定理证明。"
         }
       ],
-      "coverage": "概率空间与公理、条件概率与 Bayes、随机变量与分布、期望与方差、大数定律、中心极限定理与 Markov 链。主教材提供例题和习题，另有 Python 模拟一章。",
+      "coverage": "概率公理与条件概率、离散与连续随机变量、Bernoulli 与 Poisson 过程、Markov 链、大数定律、中心极限定理及统计推断入门。",
       "audit": "ACCEPT_WITH_LIMITATIONS",
-      "audit_note": "Pishro-Nik 的章节顺序与课后习题更适合连续自学。抽查条件概率正文和解题页、第 7.1.2 节中心极限定理，另打开 Harvard 第 1 组练习 PDF 及中国科大第 1、4 次习题课。",
-      "missing": "Pishro-Nik 的学生奇数题解答册单独销售。Harvard 课程与配套题目可由网页检索阅读，本地自动访问返回 403，官方教材的 Google Drive 全文未核实。",
+      "audit_note": "核对 2013 年 OCW Scholar 版的四单元安排、作业解答和期末卷。补充阅读抽查 Pishro-Nik 的条件概率和中心极限定理。",
+      "missing": "MIT 指定的 Bertsekas 与 Tsitsiklis 教材第 2 版需另行获取。自学可使用开放讲义、课程题集和 Pishro-Nik 的相关章节。",
       "verified": "2026-12-11"
     },
     {
@@ -284,10 +283,10 @@
       "title_zh": "数学优化",
       "university": "Stanford",
       "code": "EE364A",
-      "instructor": "Stephen Boyd",
-      "year": "现行版",
+      "instructor": "Logan Bell、Nikhil Devanathan",
+      "year": "Summer 2026",
       "language": "英文",
-      "intro": "从凸集、凸函数学到对偶、KKT 条件与内点法。线性代数和多元微积分熟悉后，从 Boyd 教材第 2 章判别凸集的例题入手。",
+      "intro": "跟随 Stanford EE364A 学习凸集、凸函数、优化建模、对偶与内点法。",
       "primary": {
         "name": "Convex Optimization",
         "url": "https://web.stanford.edu/~boyd/cvxbook/",
@@ -295,19 +294,22 @@
         "type": "官方教材（免费 PDF）",
         "language": "英文",
         "access": "免费 · 免注册",
-        "license": "© Cambridge University Press · 作者站免费 PDF"
+        "license": "© Cambridge University Press · 作者站免费 PDF",
+        "note": "EE364A 指定教材。读完每个主题后做相应章末题，再核对作者解答。"
       },
       "official": {
         "name": "Stanford EE364A · Convex Optimization I",
-        "url": "https://web.stanford.edu/class/ee364a/"
+        "url": "https://web.stanford.edu/class/ee364a/",
+        "access": "课程主页、课件与教材公开",
+        "start": "从官方课件的凸集开始，按凸函数、凸优化问题、对偶与最优性、数值算法的顺序推进。第一个建模练习可用 CVXPY。"
       },
       "zh": {
-        "name": "MATH6015 · 最优化方法",
-        "url": "https://jliang993.github.io/teaching/math6015/",
+        "name": "对偶理论与 KKT 条件",
+        "url": "https://jliang993.github.io/teaching/math6015/slides/04/",
         "author": "梁经纬",
-        "type": "中文课程讲义（HTML 与 PDF）",
+        "type": "中文专题讲义（HTML）",
         "access": "免费 · 免注册",
-        "note": "涵盖凸性、对偶、KKT、约束 Newton 法及内点法，提供例题、交互实验和自测。许可以原站为准。"
+        "note": "学到 EE364A 的对偶理论时，用中文例题和交互演示复习强对偶、互补松弛与 KKT 条件。许可以原站为准。"
       },
       "supplements": [
         {
@@ -319,7 +321,7 @@
       "coverage": "凸集与凸函数、凸优化问题、对偶、KKT、逼近与拟合、统计估计、几何问题、算法与内点法。",
       "audit": "ACCEPT",
       "audit_note": "抽查 Boyd 教材凸集、对偶与 310 页作者解答。梁经纬讲义抽读对偶、KKT、内点法，目录提供配套 PDF。",
-      "missing": "无",
+      "missing": "暑期班录像与实际作业安排面向选课学生。公开自学使用课程课件、教材章末题和作者解答。",
       "verified": "2026-12-11"
     },
     {
@@ -333,7 +335,7 @@
       "instructor": "Steven G. Johnson",
       "year": "Spring 2019",
       "language": "英文",
-      "intro": "从浮点误差、线性系统和最小二乘学到特征值与迭代法。先在 FNC 选择熟悉的编程语言，运行线性系统章节的一个 LU 分解例子。",
+      "intro": "跟随 MIT 18.335J 学习浮点误差、数值线性代数与科学计算，用 Julia 完成同课作业。",
       "primary": {
         "name": "Fundamentals of Numerical Computation（HTML）",
         "url": "https://fncbook.com/",
@@ -341,19 +343,22 @@
         "type": "开放教材（HTML）",
         "language": "英文",
         "access": "免费 · 免注册",
-        "license": "© SIAM · 作者站免费在线阅读"
+        "license": "© SIAM · 作者站免费在线阅读",
+        "note": "补读浮点误差、LU 分解、最小二乘或 GMRES。做 MIT 作业时选 Julia 示例。"
       },
       "official": {
-        "name": "MIT OpenCourseWare · 18.335J",
-        "url": "https://ocw.mit.edu/courses/18-335j-introduction-to-numerical-methods-spring-2019/"
+        "name": "MIT 18.335J · Introduction to Numerical Methods",
+        "url": "https://ocw.mit.edu/courses/18-335j-introduction-to-numerical-methods-spring-2019/",
+        "access": "免费 · 免注册",
+        "start": "按 MIT 资源索引开始第一讲 Newton 法，运行求平方根的 Julia 示例并做第 1 次作业，再沿课程顺序学浮点误差、矩阵分解和迭代法。"
       },
       "zh": {
-        "name": "华东师大 · 数值分析讲义",
-        "url": "https://math.ecnu.edu.cn/jypan/Teaching/NA/index.html",
+        "name": "QR 分解",
+        "url": "https://math.ecnu.edu.cn/jypan/Teaching/NA/slides_03B_QR.pdf",
         "author": "潘建瑜",
-        "type": "中文课程讲义（2024.02 PDF）",
+        "type": "中文专题课件（PDF）",
         "access": "免费 · 免注册",
-        "note": "课程页链接《数值分析与算法》、逐讲课件和 MATLAB 示例。公开 PDF 供学习使用，许可以原站为准。"
+        "note": "学到 MIT 第 9、10 讲时，可用来复习 QR 分解、修正 Gram-Schmidt 和 Householder 变换。许可以原站为准。"
       },
       "supplements": [
         {
@@ -365,7 +370,7 @@
       "coverage": "浮点与误差、线性系统与 LU/QR、最小二乘、特征值、非线性方程、迭代法与稀疏矩阵；FNC 另含 FFT、ODE/PDE 数值解与代码示例。",
       "audit": "ACCEPT_WITH_LIMITATIONS",
       "audit_note": "FNC 统一入口提供 Julia、MATLAB、Python。抽查 Python 版 LU 与 GMRES 正文和练习、MIT 第 4 次作业及解答、潘建瑜讲义 PDF 和 QR 分解课件。中文课程页所链接的一份参考答案返回 404。",
-      "missing": "FNC 适合通用数值计算。MIT 课程中的缓存、特征值算法和优化专题请按讲次补读。",
+      "missing": "MIT 指定的 Trefethen 与 Bau 教材需另行获取。FNC 可补读通用主题，缓存和特征值算法等专题以 MIT 讲义为准。",
       "verified": "2026-12-11"
     },
     {

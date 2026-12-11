@@ -1,5 +1,9 @@
 # 课程资源审查报告
 
+## 2026-12-11 数学基础核心课程
+
+七个主题均明确一门核心课，阅读材料按对应的知识点使用，作业和考试优先取核心课同一版本。概率论改用 MIT 6.041SC，因其自学课程完整公开逐讲材料、题集与解答。离散数学统一到 MIT 6.042J 春季 2015 版，题目从同版教材选择。Stanford EE364A 按站点公布的 2026 暑期班核对，校内作业与录像的访问条件另行注明。[MIT 6.041SC 材料索引](https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/pages/resource-index/) · [MIT 6.042J 阅读目录](https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/pages/readings/) · [Stanford EE364A 原课程](https://web.stanford.edu/class/ee364a/)
+
 ## 2026-12-11 数学基础七门课复审
 
 复审正式条目与 13 条待审资料。主讲义优先选择有连续正文、代表性例题和可操作练习的公开资源。质量相当时选中文。在课程页写清教材和参照课程的关系，题集和解答按学期给直链。抽查目录、起步章节及后段主题、可用题目或解答，保留原作者、版本、访问限制和版权说明。

@@ -921,8 +921,14 @@ other = "状态"
 # 五个资料分块的小标题 —— 「分类存放」指的就是这五块。
 [courseSectionPrimary]
 other = "主讲义"
+[courseSectionCore]
+other = "核心课程"
+[courseSectionReading]
+other = "阅读材料"
 [courseSectionChinese]
 other = "中文资料"
+[courseChineseReading]
+other = "中文阅读"
 [courseSectionOfficial]
 other = "官方课程"
 [courseSectionSupplement]

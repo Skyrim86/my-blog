@@ -138,6 +138,9 @@ def validate(data):
         fields(course, "university code instructor year language coverage", where)
         resource(course.get("primary"), f"{where}.primary", "author type language access license")
         resource(course.get("official"), f"{where}.official")
+        if "start" in course["official"]:
+            fields(course["official"], "start", f"{where}.official")
+            fields(course["primary"], "note", f"{where}.primary")
         if "zh" in course:
             resource(course["zh"], f"{where}.zh", "author type access note")
         if "reader" in course:
@@ -258,7 +261,8 @@ def render(data: dict) -> str:
             lines.append(f"- Language: {c['language']}")
             lines.append("")
             p = c["primary"]
-            lines.append("#### 2. Primary Study Notes")
+            o = c["official"]
+            lines.append("#### 2. Companion Reading" if o.get("start") else "#### 2. Primary Study Notes")
             lines.append("")
             lines.append(f"- Name: {p['name']}")
             lines.append(f"- URL: {p['url']}")
@@ -267,6 +271,8 @@ def render(data: dict) -> str:
             lines.append(f"- Language: {p['language']}")
             lines.append(f"- Access: {p['access']}")
             lines.append(f"- License: {p['license']}")
+            if p.get("note"):
+                lines.append(f"- Note: {p['note']}")
             lines.append("")
             if c.get("zh"):
                 z = c["zh"]
@@ -287,13 +293,14 @@ def render(data: dict) -> str:
                 lines.append(f"- URL: {r['url']}")
                 lines.append(f"- Note: {r['note']}")
                 lines.append("")
-            o = c["official"]
-            lines.append("#### 3. Official Course")
+            lines.append("#### 3. Core Course" if o.get("start") else "#### 3. Official Course")
             lines.append("")
             lines.append(f"- Name: {o['name']}")
             lines.append(f"- URL: {o['url']}")
             if o.get("access"):
                 lines.append(f"- Access: {o['access']}")
+            if o.get("start"):
+                lines.append(f"- Study sequence: {o['start']}")
             if c.get("supplements"):
                 lines.append("- Supplements:")
                 for s in c["supplements"]:
@@ -309,8 +316,10 @@ def render(data: dict) -> str:
             lines.append("")
             lines.append("#### 6. Access Audit")
             lines.append("")
-            lines.append(f"- 主讲义：{p['access']}")
-            lines.append(f"- 官方课程：{o.get('access', '免费 · 免注册')}")
+            reading_label = "阅读材料" if o.get("start") else "主讲义"
+            course_label = "核心课程" if o.get("start") else "官方课程"
+            lines.append(f"- {reading_label}：{p['access']}")
+            lines.append(f"- {course_label}：{o.get('access', '免费 · 免注册')}")
             lines.append("- 账号 / 付费 / 地区限制：以本节与“缺口”字段为准")
             lines.append("")
             lines.append("#### 7. Final Decision")

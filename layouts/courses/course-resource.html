@@ -2,8 +2,7 @@
        页面本身由 content/courses/_content.gotmpl 从 data/course-catalog.yaml 生成；
        模板只带 courseId，资源一律回查 YAML —— 页面参数里不复制链接。
 
-       版面：页头（课程名 + 学校/编号/教师/学期/语言/状态）→
-             主讲义 → 中文资料 → 官方课程 → 补充材料 → 课程说明 → 上一门/返回课程库/下一门。
+       有自学顺序的课程先显示核心课程入口，再列对应的阅读与练习。
        每块只在有内容时出现，所以「只有一门主讲义」的课不会留下空标题。
 
        样式见 assets/css/courses/course-page.css，只在 .Layout 命中本模板时加载。 */ -}}
@@ -14,6 +13,7 @@
 {{- $matches := where $all "id" $id }}
 {{- if not $matches }}{{ errorf "课程页 %q 的 courseId=%q 在 data/course-catalog.yaml 里找不到" .RelPermalink $id }}{{ end }}
 {{- $c := index $matches 0 }}
+{{- $core := $c.official.start }}
 {{- $idx := 0 }}
 {{- range $i, $x := $all }}{{ if eq $x.id $id }}{{ $idx = $i }}{{ end }}{{ end }}
 {{- $prev := false }}{{ if ge $idx 1 }}{{ $prev = index $all (sub $idx 1) }}{{ end }}
@@ -47,6 +47,30 @@
     </dl>
   </header>
 
+  {{- with $core }}
+  <section class="cr-block" aria-labelledby="cr-core">
+    <h2 class="cr-block-title" id="cr-core">{{ i18n "courseSectionCore" }}</h2>
+    <a class="cr-primary" href="{{ $c.official.url }}" target="_blank" rel="noopener noreferrer">
+      <span class="cr-primary-name">{{ $c.official.name }}<span class="cr-primary-go" aria-hidden="true">↗</span></span>
+      {{- with $c.official.access }}<span class="cr-primary-meta">{{ . }}</span>{{ end }}
+      <span class="cr-primary-note">{{ . }}</span>
+    </a>
+  </section>
+
+  <section class="cr-block" aria-labelledby="cr-reading">
+    <h2 class="cr-block-title" id="cr-reading">{{ i18n "courseSectionReading" }}</h2>
+    <div class="cr-list">
+      <div class="cr-item">
+        <span class="cr-item-label">{{ $c.primary.type }}</span>
+        <div class="cr-item-body">
+          <a class="cr-item-link" href="{{ $c.primary.url }}" target="_blank" rel="noopener noreferrer">{{ $c.primary.name }}</a>
+          <span class="cr-item-meta">{{ $c.primary.author }} · {{ $c.primary.language }} · {{ $c.primary.access }}</span>
+          <span class="cr-item-note">{{ $c.primary.note }} {{ $c.primary.license }}</span>
+        </div>
+      </div>
+    </div>
+  </section>
+  {{- else }}
   <section class="cr-block" aria-labelledby="cr-primary">
     <h2 class="cr-block-title" id="cr-primary">{{ i18n "courseSectionPrimary" }}</h2>
     <a class="cr-primary" href="{{ $c.primary.url }}" target="_blank" rel="noopener noreferrer">
@@ -55,6 +79,7 @@
       <span class="cr-primary-note">{{ $c.primary.type }} · {{ $c.primary.license }}</span>
     </a>
   </section>
+  {{- end }}
 
   {{- if $hasZhBlock }}
   <section class="cr-block" aria-labelledby="cr-zh">
@@ -74,7 +99,7 @@
       {{- end }}
       {{- with $c.zh }}
       <div class="cr-item">
-        <span class="cr-item-label">{{ i18n "catalogChinese" }}</span>
+        <span class="cr-item-label">{{ if $core }}{{ i18n "courseChineseReading" }}{{ else }}{{ i18n "catalogChinese" }}{{ end }}</span>
         <div class="cr-item-body">
           <a class="cr-item-link" href="{{ .url }}" target="_blank" rel="noopener noreferrer">{{ .name }}</a>
           <span class="cr-item-meta">{{ .author }} · {{ .type }} · {{ .access }}</span>
@@ -86,6 +111,7 @@
   </section>
   {{- end }}
 
+  {{- if not $core }}
   <section class="cr-block" aria-labelledby="cr-official">
     <h2 class="cr-block-title" id="cr-official">{{ i18n "courseSectionOfficial" }}</h2>
     <div class="cr-list">
@@ -99,6 +125,7 @@
       </div>
     </div>
   </section>
+  {{- end }}
 
   {{- with $c.supplements }}
   <section class="cr-block" aria-labelledby="cr-supp">
