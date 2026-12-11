@@ -1,0 +1,36 @@
+{{- $unitPage := .unitPage -}}
+{{- $parts := index .materials.units (string $unitPage.Weight) -}}
+{{- $current := .current | default "" -}}
+{{- $variant := .variant -}}
+<div class="reader-book-topics reader-book-topics-{{ $variant }}">
+  {{- range $index, $part := $parts }}
+  {{- $numbered := findRE `(?m)^\d+` (delimit (apply $part.lessons "index" "." "title") "\n") -}}
+  {{- $span := "" -}}
+  {{- with $numbered }}
+    {{- $span = index . 0 -}}
+    {{- if gt (len .) 1 }}{{ $span = printf "%s–%s" $span (index . (sub (len .) 1)) }}{{ end -}}
+  {{- end -}}
+  {{- $assessment := findRE `考试$` $part.title -}}
+  {{- $practice := gt (len $part.lessons) (len $numbered) -}}
+  <details class="reader-book-topic{{ if $assessment }} is-assessment{{ end }}"{{ if eq $variant "unit" }} id="topic-{{ add $index 1 }}" open{{ else if and $current (eq $index $.currentPart) }} open{{ end }}>
+    <summary>
+      <span class="reader-book-topic-name">{{ $part.title }}</span>
+      {{- if $assessment }}
+      <span class="reader-book-topic-meta">{{ i18n "readerBookContentsAssessment" }}</span>
+      {{- else if $span }}
+      <span class="reader-book-topic-meta">{{ i18n "readerBookContentsRange" (dict "range" $span) }}{{ if $practice }} · {{ i18n "readerBookContentsPractice" }}{{ end }}</span>
+      {{- end }}
+    </summary>
+    <ul class="reader-book-list">
+      {{- range $part.lessons }}
+      {{- partial "reader-book-item.html" (dict "entry" . "unitURL" $unitPage.RelPermalink "current" $current "originalAnchor" (eq $variant "unit")) }}
+      {{- end }}
+    </ul>
+  </details>
+  {{- end }}
+  {{- if eq $unitPage.Weight (len .materials.units) }}
+  <ul class="reader-book-list reader-book-final">
+    {{- partial "reader-book-item.html" (dict "entry" .materials.final "unitURL" $unitPage.RelPermalink "current" $current) }}
+  </ul>
+  {{- end }}
+</div>

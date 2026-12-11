@@ -1,0 +1,7 @@
+<details class="reader-mobile-toc reader-book-mobile-directory">
+  <summary>{{ i18n "readerMaterialsHeading" }}</summary>
+  <nav aria-label="{{ i18n "readerMaterialsHeading" }}">
+    <a class="reader-side-directory" href="{{ .unitPage.CurrentSection.RelPermalink }}#book-contents">{{ i18n "readerBookContents" }} <span aria-hidden="true">→</span></a>
+    {{- partial "reader-book-topics.html" (merge . (dict "variant" "mobile")) }}
+  </nav>
+</details>

@@ -1,19 +1,4 @@
-{{- $parts := index .materials.units (string .unit) -}}
-{{- $unitPage := .page -}}
-<section class="reader-materials" aria-labelledby="course-materials">
+<section class="reader-book-unit-directory" aria-labelledby="course-materials">
   <h2 id="course-materials">{{ i18n "readerMaterialsHeading" }}</h2>
-  {{- range $parts }}
-  <section class="reader-book-part">
-    <h3>{{ .title }}</h3>
-    <ol class="reader-book-list">
-      {{- range .lessons }}
-      {{- $slug := partial "reader-book-slug.html" . }}
-      <li{{ if eq $slug "01" }} id="lesson-01"{{ end }}><a href="{{ $unitPage.RelPermalink }}{{ $slug }}/">{{ .title }}</a></li>
-      {{- end }}
-    </ol>
-  </section>
-  {{- end }}
-  {{- if eq .unit (len .materials.units) }}
-  <section class="reader-book-part"><h3><a href="{{ $unitPage.RelPermalink }}final/">{{ .materials.final.title }} →</a></h3></section>
-  {{- end }}
+  {{- partial "reader-book-topics.html" (dict "materials" .materials "unitPage" .page "variant" "unit") }}
 </section>

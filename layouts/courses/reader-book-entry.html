@@ -29,7 +29,7 @@
       <a href="{{ $unitPage.RelPermalink }}">{{ $unitPage.Title }}</a>
     </nav>
     <header class="reader-head">
-      <p class="reader-kicker">{{ .Description }}</p>
+      <p class="reader-kicker"><a href="{{ $unitPage.RelPermalink }}#{{ if eq .Params.bookSlug "final" }}course-materials{{ else }}topic-{{ add (int .Params.bookPart) 1 }}{{ end }}">{{ .Description }}</a></p>
       <h1>{{ .Title }}</h1>
       {{- if and $guide $overview }}
       <div class="reader-lesson-tools">{{ partial "reader-language-switch.html" (dict "guide" true) }}</div>
@@ -47,7 +47,7 @@
       {{- end }}
     </header>
     <div class="reader-compact-controls">
-      <a href="{{ $unitPage.RelPermalink }}#course-materials">{{ i18n "readerMaterialsHeading" }}</a>
+      {{- partial "reader-book-mobile-contents.html" (dict "materials" $materials "unitPage" $unitPage "current" .Params.bookSlug "currentPart" (int .Params.bookPart)) }}
       <details class="reader-inline-toc">
         <summary>{{ i18n "readerSections" }}</summary>
         {{- partial "reader-book-outline.html" $outline }}

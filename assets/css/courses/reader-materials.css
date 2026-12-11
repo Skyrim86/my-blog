@@ -82,23 +82,184 @@
 
 .reader-course-source a { text-decoration: underline; }
 
-.reader-book-part { margin-block: 1.4rem; }
-.reader-book-part h3 { font-size: 1rem; }
+.reader-book-directory, .reader-book-unit-directory { margin-block: 1.65rem; }
+
+.reader-book-directory h2,
+.reader-book-unit-directory h2 {
+  margin-block: 0 .8rem;
+  font-size: clamp(1.18rem, 2.6vw, 1.5rem);
+}
+
+.reader-book-directory h2,
+.reader-book-unit-directory h2,
+.reader-book-unit,
+.reader-book-topic { scroll-margin-top: 5.5rem; }
+
+.reader-book-unit-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem;
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+}
+
+.reader-book-unit-nav a {
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  min-height: 44px;
+  padding: .4rem .65rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--entry);
+  color: var(--primary);
+  font-size: .78rem;
+}
+
+.reader-book-unit-nav span { color: var(--accent); font-variant-numeric: tabular-nums; }
+
+.reader-book-unit {
+  margin-block: .8rem;
+  border: 1px solid var(--surface-border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.reader-book-unit:target { border-color: var(--accent-2); }
+
+.reader-book-unit-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: .65rem;
+  padding: .9rem 1rem .75rem;
+}
+
+.reader-book-unit-number {
+  color: var(--accent);
+  font-size: .85rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.reader-book-unit-head h3 { font-size: clamp(1rem, 2.3vw, 1.25rem); }
+.reader-book-unit-head a { color: var(--accent-2); font-size: .76rem; }
+.reader-book-unit-head a:hover, .reader-book-entry .reader-kicker a:hover { text-decoration: underline; }
+
+.reader-book-unit-head p {
+  grid-column: 2 / -1;
+  margin: .25rem 0 0;
+  color: var(--secondary);
+  font-size: .82rem;
+  line-height: 1.55;
+}
+
+.reader-book-topics-home { padding: 0 .75rem .75rem; }
+
+.reader-book-topic {
+  overflow: clip;
+  margin: .4rem 0 0;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--entry);
+}
+
+.reader-book-topic > summary {
+  display: grid;
+  grid-template-columns: .65rem minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: .15rem .45rem;
+  min-height: 44px;
+  padding: .65rem .7rem;
+  list-style: none;
+  cursor: pointer;
+}
+
+.reader-book-topic > summary::-webkit-details-marker { display: none; }
+
+.reader-book-topic > summary::before {
+  content: "";
+  width: .38rem;
+  height: .38rem;
+  border: solid var(--accent-2);
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-.09em) rotate(-45deg);
+}
+
+.reader-book-topic[open] > summary::before { transform: translateY(-.16em) rotate(45deg); }
+.reader-book-topic > summary:focus-visible { outline-offset: -3px; }
+.reader-book-topic-name { color: var(--primary); font-size: .92rem; font-weight: 650; }
+.reader-book-topic-meta { color: var(--secondary); font-size: .75rem; }
+.reader-book-topic.is-assessment .reader-book-topic-name { color: var(--accent-2); }
 
 .reader-book-list {
   list-style: none;
   padding: 0;
-  margin-block: .45rem;
+  margin: 0;
 }
 
 .reader-book-list li { border-block-start: 1px solid var(--rule); }
-.reader-book-list a { display: block; padding: .45rem .4rem; }
-.reader-book-list a:hover,
-.reader-book-list a:focus-visible { background: var(--accent-soft); color: var(--accent); }
+.reader-book-final { margin-top: .4rem; }
+.reader-book-final li { border: 1px solid var(--rule); border-radius: var(--radius); background: var(--entry); }
 
-.reader-side-part { font-size: .78rem; margin-inline-start: .9rem; }
-.reader-side-part summary { padding: .35rem; cursor: pointer; color: var(--secondary); }
-.reader-side-part .reader-side-lesson { padding-inline-start: .9rem; }
+.reader-book-item {
+  display: grid;
+  grid-template-columns: 1.8rem minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: .35rem;
+  min-height: 44px;
+  padding: .58rem .65rem;
+  color: var(--primary);
+  font-size: .87rem;
+}
+
+.reader-book-item:hover, .reader-book-item:focus-visible, .reader-book-item.is-current,
+.reader-book-unit-nav a:hover, .reader-book-unit-nav a:focus-visible,
+.reader-book-topic > summary:hover { background: var(--accent-soft); }
+
+.reader-book-item.is-current { box-shadow: inset 3px 0 var(--accent); font-weight: 650; }
+.reader-book-item-number { color: var(--secondary); font-size: .78em; font-variant-numeric: tabular-nums; }
+.reader-book-item-title { grid-column: 2; }
+.reader-book-item.is-assessment .reader-book-item-title { color: var(--accent-2); font-weight: 600; }
+.reader-book-item-kind { color: var(--accent-2); font-size: .78em; }
+
+.reader-side-directory {
+  display: block;
+  padding: .35rem .4rem;
+  color: var(--accent-2);
+  font-size: .78rem;
+  font-weight: 650;
+}
+
+.reader-book-topics-side { margin: 0 0 .5rem .85rem; }
+.reader-book-topics-side :is(.reader-book-topic, .reader-book-final li) { background: transparent; }
+.reader-book-topics-side .reader-book-topic > summary { min-height: 33px; padding: .4rem; }
+.reader-book-topics-side .reader-book-topic-name { font-size: .76rem; }
+.reader-book-topics-side .reader-book-topic-meta { display: none; }
+.reader-book-topics-side .reader-book-item { grid-template-columns: 1.1rem minmax(0, 1fr) auto; min-height: 30px; padding: .32rem .36rem; font-size: .74rem; }
+
+.reader-compact-controls nav .reader-book-item { display: grid; padding: .55rem; }
+.reader-compact-controls .reader-book-topic { flex-basis: auto; }
+.reader-compact-controls .reader-book-topic > summary { padding: .55rem; }
+
+.reader-book-contents-link {
+  padding: .65rem .68rem;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  background: var(--entry);
+  color: var(--accent-2);
+  font-size: .8rem;
+}
+
+@media (max-width: 520px) {
+  .reader-book-unit-head { padding: .75rem .7rem; }
+  .reader-book-unit-head p { grid-column: 1 / -1; }
+  .reader-book-topics-home { padding: 0 .55rem .55rem; }
+  .reader-book-topic > summary { grid-template-columns: .65rem minmax(0, 1fr); }
+  .reader-book-topic-meta { grid-column: 2; }
+}
+
 .reader-side-originals { display: inline-block; margin-block: .9rem; color: var(--accent-2); font-size: .76rem; }
 .reader-book-overview p + p { margin-top: .65rem; }
 .reader-book-overview { margin-block-start: .7rem; }

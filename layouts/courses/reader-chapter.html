@@ -29,6 +29,9 @@
     </header>
 
     <div class="reader-compact-controls">
+      {{- if .Params.readerMaterials }}
+      <a class="reader-book-contents-link" href="{{ .CurrentSection.RelPermalink }}#book-contents">{{ i18n "readerBookContents" }}</a>
+      {{- else }}
       <details class="reader-mobile-toc">
         <summary>{{ i18n "readerChapters" }}</summary>
         <nav aria-label="{{ i18n "readerChapters" }}">
@@ -37,6 +40,7 @@
           {{- end }}
         </nav>
       </details>
+      {{- end }}
       {{- with $toc }}
       <details class="reader-inline-toc">
         <summary>{{ i18n "readerSections" }}</summary>
@@ -52,7 +56,7 @@
 
     {{- if .Params.readerMaterials }}
     {{- $materials := index hugo.Data (printf "%s-materials" $courseReader) }}
-    {{- partial "reader-book-contents.html" (dict "materials" $materials "unit" .Weight "page" .) }}
+    {{- partial "reader-book-contents.html" (dict "materials" $materials "page" .) }}
     <footer class="reader-course-source">{{ partial "reader-course-source.html" $book.site }}</footer>
     {{- end }}
 

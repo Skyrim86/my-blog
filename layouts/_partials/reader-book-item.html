@@ -1,0 +1,19 @@
+{{- $slug := partial "reader-book-slug.html" .entry -}}
+{{- $number := "" -}}
+{{- $kind := "" -}}
+{{- if findRE `^\d+$` $slug -}}{{ $number = $slug }}{{ end -}}
+{{- if hasPrefix $slug "pset-" -}}
+  {{- $kind = "readerBookContentsPractice" -}}
+{{- else if where .entry.docs "kind" "exam" -}}
+  {{- $kind = "readerMaterialExam" -}}
+{{- else if findRE `考试复习$` .entry.title -}}
+  {{- $kind = "readerBookContentsReview" -}}
+{{- end -}}
+{{- $active := eq $slug .current -}}
+<li{{ if and .originalAnchor (eq $slug "01") }} id="lesson-01"{{ end }}>
+  <a class="reader-book-item{{ if $kind }} is-assessment{{ end }}{{ if $active }} is-current{{ end }}" href="{{ .unitURL }}{{ $slug }}/"{{ if $active }} aria-current="page"{{ end }}>
+    {{- with $number }}<span class="reader-book-item-number">{{ . }}</span>{{ end }}
+    <span class="reader-book-item-title">{{ replaceRE `^\d+ · ` "" .entry.title }}</span>
+    {{- with $kind }}<span class="reader-book-item-kind">{{ i18n . }}</span>{{ end }}
+  </a>
+</li>

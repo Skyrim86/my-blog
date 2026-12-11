@@ -29,6 +29,9 @@
     </div>
   </header>
 
+  {{- $hasDirectory := eq .Params.readerData "reader-1801sc" }}
+  {{- if $hasDirectory }}{{ partial "reader-book-directory.html" $pages }}{{ end }}
+
   <section class="reader-howto" aria-labelledby="reader-howto-title">
     <h2 id="reader-howto-title">怎么读这本讲义</h2>
     <div class="reader-howto-grid">
@@ -41,6 +44,7 @@
     </div>
   </section>
 
+  {{- if not $hasDirectory }}
   <div class="reader-parts">
     {{- range $book.groups }}
     {{- $group := . }}
@@ -69,6 +73,7 @@
     </section>
     {{- end }}
   </div>
+  {{- end }}
 
   <footer class="reader-home-foot">
     {{- with $book.site.originals_url }}<p><a href="{{ strings.TrimPrefix "/" . | relURL }}">{{ i18n "readerBookOriginals" }} →</a></p>{{ end }}

@@ -1023,6 +1023,20 @@ other = "上一单元"
 other = "下一单元"
 [readerMaterialsHeading]
 other = "单元目录"
+[readerBookContents]
+other = "全书目录"
+[readerBookUnitNavigation]
+other = "按单元跳转"
+[readerBookReadUnitGuide]
+other = "单元导读"
+[readerBookContentsRange]
+other = "第 {{ .range }} 讲"
+[readerBookContentsPractice]
+other = "习题"
+[readerBookContentsReview]
+other = "复习"
+[readerBookContentsAssessment]
+other = "复习与试卷"
 [readerBookOriginals]
 other = "原件下载与版权"
 [readerBookFullArchive]

@@ -1,0 +1,23 @@
+{{- $materials := index hugo.Data "reader-1801sc-materials" -}}
+{{- $pages := . -}}
+<section class="reader-book-directory" aria-labelledby="book-contents">
+  <h2 id="book-contents">{{ i18n "readerBookContents" }}</h2>
+  <nav class="reader-book-unit-nav" aria-label="{{ i18n "readerBookUnitNavigation" }}">
+    <ul>
+      {{- range $pages }}
+      <li><a href="#unit-{{ .Weight }}"><span>{{ printf "%02d" .Weight }}</span> {{ .Title }}</a></li>
+      {{- end }}
+    </ul>
+  </nav>
+  {{- range $pages }}
+  <section class="reader-book-unit" id="unit-{{ .Weight }}" aria-labelledby="unit-{{ .Weight }}-title">
+    <header class="reader-book-unit-head">
+      <span class="reader-book-unit-number" aria-hidden="true">{{ printf "%02d" .Weight }}</span>
+      <h3 id="unit-{{ .Weight }}-title">{{ .Title }}</h3>
+      <a href="{{ .RelPermalink }}" aria-label="{{ i18n "readerBookReadUnitGuide" }} · {{ .Title }}">{{ i18n "readerBookReadUnitGuide" }} <span aria-hidden="true">→</span></a>
+      <p>{{ .Description }}</p>
+    </header>
+    {{- partial "reader-book-topics.html" (dict "unitPage" . "materials" $materials "variant" "home") }}
+  </section>
+  {{- end }}
+</section>
