@@ -84,7 +84,12 @@ jobs:
           }
 
           check_status 200 "$base"
-          for path in courses/ courses/data-structures-algorithms/yale-cpsc-223/ search/ index.json index.xml sitemap.xml robots.txt 404.html; do
+          for path in courses/ courses/data-structures-algorithms/yale-cpsc-223/ courses/6-042/ search/ index.json index.xml sitemap.xml robots.txt 404.html licenses/rose-clock.txt katex/LICENSE.txt katex/FONT-LICENSE.txt; do
             check_status 200 "$base$path"
           done
+          reader_html="$(curl --fail --silent --show-error --connect-timeout 5 --max-time 10 "${base}courses/6-042/")"
+          if [[ "$reader_html" != *'Eric Lehman'* || "$reader_html" != *'https://creativecommons.org/licenses/by-nc-sa/3.0/'* ]]; then
+            echo "::error::6.042J 读本缺少公开署名或许可链接"
+            exit 1
+          fi
           check_status 404 "${base}__pages_smoke_${GITHUB_RUN_ID}/"

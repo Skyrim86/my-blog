@@ -59,7 +59,7 @@
   </div>
 
   <footer class="reader-home-foot">
-    <p>本读本为 MCS 的中文翻译，非官方译本；10 讲均已按原文逐节翻译。发现错误以 <a href="{{ $book.site.source_url }}">MIT 6.042J</a> 与 MCS 教材为准。译文按 CC BY-NC-SA 3.0 发布。</p>
+    {{ .Content }}
   </footer>
 </article>
 {{- partial "reader-search.html" . }}
