@@ -159,6 +159,18 @@ node scripts/check-css-split.mjs
 - **没打开过就不要写进去**。候选区的价值在于「这条已经有人核过」，掺进没核的链接就整块不可信了。
 - **付费墙 / 要注册的写清条件**，不要用「免费」两个字盖过去；许可核不到就写「许可以原站为准」（与正式资源同一条规则）。
 
+## 18.01SC 自学读本
+
+`/courses/18-01sc/` 按原课顺序展开五个单元、101 讲、11 组习题和期末卷。`data/reader-1801sc-materials.json` 管理讲次、题号、视频及原件引用，`data/reader-1801sc-guides.yaml` 保存每讲中文导读。讲义、题目和解答在对应章节直接渲染，原件集中在 `/courses/18-01sc/originals/`。
+
+用 [MIT 官方 2010 秋季课程归档](https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/18.01sc-fall-2010.zip) 重建正文，先安装 `PyMuPDF` 和 `Pillow`，然后运行：
+
+```sh
+python tools/course-catalog/import_1801sc.py <18.01sc-fall-2010.zip>
+```
+
+脚本核验课程原件许可并生成 `data/reader-1801sc-text.json` 与 `static/course-reader/18-01sc/` 下的 WebP。英语段落输出为网页文字，易丢符号的公式、连排算式和图表保留原版裁片。原件最后的重复署名页并入读本版权信息。视频转录及归档旧版题集随官方 ZIP 提供。无需在 Hugo 构建时安装 Python 依赖。
+
 ## 截图
 
 `screenshots/` 保留 2026-12-09 课程库与审核页的版式样张。当前课程总览将分类放在标题下。重拍时用 `bash scripts/preview.sh` 启动预览，按 1440×950 / 390×844 取样。

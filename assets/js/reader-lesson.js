@@ -1,7 +1,7 @@
 (() => {
-  const lesson = document.querySelector('.reader-lesson-text');
+  const lesson = document.querySelector('.reader-lesson-text, .reader-book-entry');
   const switcher = lesson.querySelector('.reader-language-switch');
-  const buttons = switcher.querySelectorAll('[data-reader-language]');
+  const buttons = switcher?.querySelectorAll('[data-reader-language]') ?? [];
   const text = lesson.querySelectorAll('[data-language]');
   const url = new URL(window.location.href);
   const supported = new Set(['zh', 'en']);
@@ -14,11 +14,13 @@
     }
   }
 
-  let saved;
-  try { saved = localStorage.getItem(preference); } catch { /* storage is optional */ }
-  const requested = url.searchParams.get('lang');
-  setLanguage(supported.has(requested) ? requested : supported.has(saved) ? saved : 'zh');
-  switcher.hidden = false;
+  if (switcher) {
+    let saved;
+    try { saved = localStorage.getItem(preference); } catch { /* storage is optional */ }
+    const requested = url.searchParams.get('lang');
+    setLanguage(supported.has(requested) ? requested : supported.has(saved) ? saved : 'zh');
+    switcher.hidden = false;
+  }
 
   for (const button of buttons) {
     button.addEventListener('click', () => {

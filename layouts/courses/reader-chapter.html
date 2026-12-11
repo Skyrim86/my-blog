@@ -52,7 +52,7 @@
 
     {{- if .Params.readerMaterials }}
     {{- $materials := index hugo.Data (printf "%s-materials" $courseReader) }}
-    {{- partial "reader-course-materials.html" (dict "materials" $materials "unit" .Weight) }}
+    {{- partial "reader-book-contents.html" (dict "materials" $materials "unit" .Weight "page" .) }}
     <footer class="reader-course-source">{{ partial "reader-course-source.html" $book.site }}</footer>
     {{- end }}
 

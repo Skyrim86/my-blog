@@ -30,8 +30,7 @@
 }
 
 .reader-material-part > summary,
-.reader-material-lesson > summary,
-.reader-material-selection > summary {
+.reader-material-lesson > summary {
   padding: .7rem .85rem;
   cursor: pointer;
   font-weight: 610;
@@ -76,14 +75,6 @@
   font-weight: 650;
 }
 
-.reader-material-selection dl,
-.reader-material-lesson > p {
-  margin: .1rem 1.65rem .8rem;
-}
-
-.reader-material-selection dt { color: var(--secondary); }
-.reader-material-selection dd { margin-bottom: .45rem; }
-
 .reader-course-source {
   margin-top: 1.5rem;
   font-size: .81rem;
@@ -91,82 +82,79 @@
 
 .reader-course-source a { text-decoration: underline; }
 
-.reader-material-dialog {
-  position: fixed;
-  inset: 0;
-  margin: auto;
-  width: min(100% - 1.2rem, 72rem);
-  max-width: none;
-  max-height: 94dvh;
+.reader-book-part { margin-block: 1.4rem; }
+.reader-book-part h3 { font-size: 1rem; }
+
+.reader-book-list {
+  list-style: none;
   padding: 0;
-  border: 1px solid var(--rule);
-  border-radius: .7rem;
-  color: var(--primary);
-  background: var(--theme);
+  margin-block: .45rem;
 }
 
-.reader-material-dialog::backdrop { background: rgb(0 0 0 / .66); }
+.reader-book-list li { border-block-start: 1px solid var(--rule); }
+.reader-book-list a { display: block; padding: .45rem .4rem; }
+.reader-book-list a:hover,
+.reader-book-list a:focus-visible { background: var(--accent-soft); color: var(--accent); }
 
-.reader-material-dialog header {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: .35rem .8rem;
-  padding: .65rem .9rem;
+.reader-side-part { font-size: .78rem; margin-inline-start: .9rem; }
+.reader-side-part summary { padding: .35rem; cursor: pointer; color: var(--secondary); }
+.reader-side-part .reader-side-lesson { padding-inline-start: .9rem; }
+.reader-side-originals { display: inline-block; margin-block: .9rem; color: var(--accent-2); font-size: .76rem; }
+.reader-book-overview p + p { margin-top: .65rem; }
+.reader-book-overview { margin-block-start: .7rem; }
+.reader-book-section, .reader-book-video { scroll-margin-top: 5.5rem; }
+.reader-book-section + .reader-book-section { margin-block-start: 1.7rem; }
+.reader-book-document + .reader-book-document { margin-block-start: 1.35rem; }
+.reader-book-document h4 { font-size: .95em; margin-block: .8rem .45rem; }
+.reader-book-document h3 + h4 { margin-block-start: .45rem; }
+.reader-book-document p { overflow-wrap: anywhere; }
+
+.reader-book-document .reader-book-visual {
+  margin-block: .6rem .8rem;
+  overflow-x: auto;
 }
 
-.reader-material-dialog h2 { font-size: 1rem; }
-
-.reader-material-dialog header div {
-  display: flex;
-  align-items: center;
-  gap: .8rem;
-  font-size: .82rem;
+.reader-book-visual .reader-book-figure {
+  display: block;
+  max-width: none;
+  height: auto;
+  margin: 0;
+  border-radius: .2rem;
 }
 
-.reader-material-dialog header a { text-decoration: underline; }
-
-.reader-material-dialog button {
-  padding: .3rem .6rem;
-  border-radius: .32rem;
-  background: var(--accent-soft);
-  color: var(--primary);
+.reader-book-document .reader-book-inline-math {
+  display: inline-block;
+  margin: 0 .04em;
+  height: auto;
+  vertical-align: -.19em;
+  border-radius: 0;
+  mix-blend-mode: multiply;
 }
 
-.reader-material-frame iframe {
+[data-theme="dark"] .reader-book-document .reader-book-inline-math {
+  filter: invert(1);
+  mix-blend-mode: screen;
+}
+
+.reader-book-solutions > summary,
+.reader-book-video > summary { cursor: pointer; font-weight: 650; }
+
+.reader-book-selection div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: .7rem;
+  padding: .4rem 0;
+  border-block-end: 1px solid var(--rule);
+  font-size: .9em;
+}
+
+.reader-book-selection dd { margin: 0; }
+
+.reader-book-player iframe {
   display: block;
   width: 100%;
-  height: min(76dvh, 55rem);
+  aspect-ratio: 16 / 9;
   border: 0;
-  background: #fff;
-}
-
-.reader-pdf-controls:not([hidden]) {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: .75rem;
-  padding: .35rem .8rem .6rem;
-  font-size: .82rem;
-}
-
-.reader-pdf-controls button:disabled { opacity: .45; }
-
-.reader-material-status { padding: .7rem 1rem; }
-
-.reader-material-frame:has(canvas) {
-  max-height: 71dvh;
-  overflow: auto;
-  background: var(--entry);
-}
-
-.reader-material-frame canvas {
-  display: block;
-  max-width: 100%;
-  height: auto;
-  margin: 0 auto;
-  background: #fff;
 }
 
 .reader-language-switch:not([hidden]), .reader-lesson-tools {
@@ -192,14 +180,13 @@
   font-weight: 650;
 }
 
-.reader-lesson-downloads-link, .reader-download-status a {
+.reader-download-status a {
   color: var(--accent-2);
   font-size: .85rem;
   text-decoration: underline;
   text-underline-offset: .2em;
 }
 
-.reader-text-link { font-weight: 650; }
 .reader-lesson-section { scroll-margin-top: 5.5rem; }
 .reader-lesson-section + .reader-lesson-section { margin-top: 1rem; }
 .reader-lesson-section figure { max-width: 24rem; }

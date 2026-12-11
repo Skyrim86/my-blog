@@ -62,6 +62,7 @@
 
 {{- $readerKey := "reader-1801sc" -}}
 {{- $book := index hugo.Data $readerKey -}}
+{{- $materials := index hugo.Data "reader-1801sc-materials" -}}
 {{- $readerPath := "18-01sc" -}}
 {{- $lesson := index hugo.Data "reader-1801sc-derivatives" -}}
 {{- $.AddPage (dict
@@ -89,7 +90,16 @@
     "params" (dict "readerData" $readerKey "hiddenInRss" true "comments" false)
     "content" (dict "mediaType" "text/markdown" "value" $book.site.intro)
   ) -}}
+{{- $.AddPage (dict
+    "path" (printf "%s/originals" $readerPath)
+    "kind" "page"
+    "title" "原件下载与版权"
+    "layout" "reader-originals"
+    "params" (dict "readerLesson" true "searchHidden" true "hiddenInRss" true "comments" false)
+  ) -}}
+{{- $sequence := 0 -}}
 {{- range $i, $unit := $book.units -}}
+{{- $unitIndex := string (add $i 1) -}}
 {{- $.AddPage (dict
     "path" (printf "%s/%s" $readerPath $unit.id)
     "kind" "page"
@@ -100,4 +110,23 @@
     "params" (dict "readerMaterials" true "math" true "hiddenInRss" true "comments" false)
     "content" (dict "mediaType" "text/markdown" "value" $unit.body)
   ) -}}
+{{- $parts := index $materials.units $unitIndex -}}
+{{- if eq (add $i 1) (len $book.units) -}}
+  {{- $parts = $parts | append (dict "title" $materials.final.title "lessons" (slice $materials.final)) -}}
+{{- end -}}
+{{- range $partIndex, $part := $parts -}}
+{{- range $lessonIndex, $entry := $part.lessons -}}
+{{- $sequence = add $sequence 1 -}}
+{{- $slug := partial "reader-book-slug.html" $entry -}}
+{{- $.AddPage (dict
+    "path" (printf "%s/%s/%s" $readerPath $unit.id $slug)
+    "kind" "page"
+    "title" $entry.title
+    "description" $part.title
+    "layout" "reader-book-entry"
+    "weight" $sequence
+    "params" (dict "readerLesson" true "readerBookEntry" true "bookUnit" $unitIndex "bookPart" $partIndex "bookEntry" $lessonIndex "bookSlug" $slug "searchHidden" true "hiddenInRss" true "comments" false)
+  ) -}}
+{{- end -}}
+{{- end -}}
 {{- end -}}

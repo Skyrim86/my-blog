@@ -2,6 +2,8 @@
 {{- $pages := (where $section.RegularPages "Params.readerLesson" "ne" true).ByWeight }}
 {{- $book := index hugo.Data ($section.Params.readerData | default "reader-6042") }}
 {{- $samplePath := strings.TrimPrefix "/" ($book.site.sample_url | default "") }}
+{{- $materials := false }}
+{{- if eq $section.Params.readerData "reader-1801sc" }}{{ $materials = index hugo.Data "reader-1801sc-materials" }}{{ end }}
 {{- $samplePage := false }}
 {{- if $samplePath }}{{ $samplePage = site.GetPage (printf "/%s" (strings.TrimSuffix "/" $samplePath)) }}{{ end }}
 <aside class="reader-side">
@@ -13,17 +15,33 @@
   <button type="button" class="reader-side-search js-reader-search" hidden>{{ i18n "readerSearchLabel" }} <kbd>⌘K</kbd></button>
   <nav class="reader-side-nav" aria-label="读本目录">
     {{- range $pages }}
-    <a class="reader-side-link{{ if eq .RelPermalink $.RelPermalink }} is-current{{ end }}" href="{{ .RelPermalink }}"{{ if eq .RelPermalink $.RelPermalink }} aria-current="page"{{ end }}>
+    {{- $unitPage := . }}
+    {{- $currentUnit := or (eq .RelPermalink $.RelPermalink) (eq (string .Weight) (string ($.Params.bookUnit | default 0))) }}
+    <a class="reader-side-link{{ if $currentUnit }} is-current{{ end }}" href="{{ .RelPermalink }}"{{ if eq .RelPermalink $.RelPermalink }} aria-current="page"{{ end }}>
       <span class="reader-side-num">{{ printf "%02d" .Weight }}</span>
       <span class="reader-side-name">{{ .Title }}</span>
     </a>
-    {{- if and $samplePage (eq .Weight 1) }}
+    {{- if and $materials $currentUnit }}
+      {{- $parts := index $materials.units (string .Weight) }}
+      {{- if eq .Weight (len $materials.units) }}{{ $parts = $parts | append (dict "title" $materials.final.title "lessons" (slice $materials.final)) }}{{ end }}
+      {{- range $partIndex, $part := $parts }}
+      <details class="reader-side-part"{{ if and $.Params.readerBookEntry (eq (int $.Params.bookPart) $partIndex) }} open{{ end }}>
+        <summary>{{ $part.title }}</summary>
+        {{- range $part.lessons }}
+        {{- $slug := partial "reader-book-slug.html" . }}
+        {{- $here := eq $slug $.Params.bookSlug }}
+        <a class="reader-side-link reader-side-lesson{{ if $here }} is-current{{ end }}" href="{{ $unitPage.RelPermalink }}{{ $slug }}/"{{ if $here }} aria-current="page"{{ end }}>{{ .title }}</a>
+        {{- end }}
+      </details>
+      {{- end }}
+    {{- else if and (not $materials) $samplePage (eq .Weight 1) }}
     <a class="reader-side-link reader-side-lesson{{ if eq $samplePage.RelPermalink $.RelPermalink }} is-current{{ end }}" href="{{ $samplePage.RelPermalink }}"{{ if eq $samplePage.RelPermalink $.RelPermalink }} aria-current="page"{{ end }}>
       <span class="reader-side-name">{{ $samplePage.Title }}</span>
     </a>
     {{- end }}
     {{- end }}
   </nav>
+  {{- with $book.site.originals_url }}<a class="reader-side-originals" href="{{ strings.TrimPrefix "/" . | relURL }}">{{ i18n "readerBookOriginals" }}</a>{{ end }}
   {{- if not $section.Params.readerData }}<p class="reader-side-license">译文 CC BY-NC-SA 3.0<br>源课与教材：MIT 6.042J / MCS</p>{{ end }}
 </aside>
 

@@ -19,7 +19,7 @@
       <p class="reader-kicker">{{ $book.site.kicker }}</p>
       <h1><span lang="zh-CN" data-language="zh">{{ i18n "readerDownloads" }}</span><span lang="en" data-language="en">Original files</span></h1>
       <p class="reader-desc"><span lang="zh-CN" data-language="zh">第 1 讲的 MIT OpenCourseWare 原版 PDF。</span><span lang="en" data-language="en">The original MIT OpenCourseWare PDFs for Lesson 1.</span></p>
-      <div class="reader-lesson-tools">{{ partial "reader-language-switch.html" . }}</div>
+      <div class="reader-lesson-tools">{{ partial "reader-language-switch.html" dict }}</div>
     </header>
     {{- range $groups }}
     <section class="reader-download-group">

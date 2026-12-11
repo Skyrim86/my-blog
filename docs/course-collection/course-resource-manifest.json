@@ -58,7 +58,7 @@
       "instructor": "David Jerison",
       "year": "Fall 2010",
       "language": "英文",
-      "intro": "跟随 MIT 18.01SC 学习导数、积分与 Taylor 级数。各单元提供讲解、例题和练习。",
+      "intro": "跟随 MIT 18.01SC 学习导数、积分与 Taylor 级数。可以在本站按章读讲义、跟算例题、做题和核对解答。",
       "primary": {
         "name": "Active Calculus · Single Variable 2e",
         "url": "https://activecalculus.org/single2e/frontmatter.html",
@@ -79,13 +79,6 @@
         "name": "打开本站单变量微积分读本",
         "url": "/courses/18-01sc/"
       },
-      "supplements": [
-        {
-          "name": "MIT 18.01SC · 期末试卷与解答",
-          "url": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/pages/final-exam/",
-          "note": "英文 · 免费 · 完成课程后做整卷，再对照官方解答。"
-        }
-      ],
       "coverage": "函数与极限、导数与求导法则、微分应用、定积分、积分技巧、反常积分与 Taylor 级数。Active Calculus 各节含活动和习题，附录给出部分习题答案。",
       "audit": "ACCEPT",
       "audit_note": "抽读 Active Calculus 2e 第 1.3 节导数、8.5 节 Taylor 级数和选题答案附录；复核 MIT 期末卷及解答。东吴大学中文笔记复检遇到 TLS 证书链错误。",

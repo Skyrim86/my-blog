@@ -18,7 +18,7 @@
     <p class="reader-home-meta">{{ len $pages }} 讲 · 约 {{ $total }} 分钟 · 公式已排版 · 支持本读本搜索</p>
     {{- end }}
     <div class="reader-actions">
-      {{- with $book.site.sample_url }}
+      {{- with $book.site.start_url }}
       <a class="reader-start" href="{{ strings.TrimPrefix "/" . | relURL }}">{{ i18n "readerBilingualExample" }} <span aria-hidden="true">→</span></a>
       {{- else }}
       {{- with index $pages 0 }}
@@ -71,6 +71,7 @@
   </div>
 
   <footer class="reader-home-foot">
+    {{- with $book.site.originals_url }}<p><a href="{{ strings.TrimPrefix "/" . | relURL }}">{{ i18n "readerBookOriginals" }} →</a></p>{{ end }}
     {{- if .Params.readerData }}{{ partial "reader-course-source.html" $book.site }}{{ else }}{{ .Content }}{{ end }}
   </footer>
 </article>

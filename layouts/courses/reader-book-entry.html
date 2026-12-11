@@ -1,0 +1,101 @@
+{{- define "main" }}
+{{- $book := index hugo.Data "reader-1801sc" }}
+{{- $materials := index hugo.Data "reader-1801sc-materials" }}
+{{- $text := index hugo.Data "reader-1801sc-text" }}
+{{- $guide := index (index hugo.Data "reader-1801sc-guides") .Params.bookSlug }}
+{{- $overview := index $text.overviews .Params.bookSlug }}
+{{- $unit := index $book.units (sub (int .Params.bookUnit) 1) }}
+{{- $unitPage := site.GetPage (printf "/courses/18-01sc/%s" $unit.id) }}
+{{- $entries := (where .CurrentSection.RegularPages "Params.readerBookEntry" true).ByWeight }}
+{{- $entry := $materials.final }}
+{{- if ne .Params.bookSlug "final" }}
+  {{- $part := index (index $materials.units .Params.bookUnit) (int .Params.bookPart) }}
+  {{- $entry = index $part.lessons (int .Params.bookEntry) }}
+{{- end }}
+{{- $groups := slice
+    (dict "id" "reading" "title" "readerMaterialNotes" "docs" (where $entry.docs "kind" "notes"))
+    (dict "id" "exercises" "title" "readerMaterialProblems" "docs" (where $entry.docs "kind" "problem"))
+    (dict "id" "exam" "title" "readerMaterialExam" "docs" (where $entry.docs "kind" "exam"))
+    (dict "id" "solutions" "title" "readerMaterialSolutions" "docs" (where $entry.docs "kind" "solution")) }}
+{{- $outline := slice }}
+{{- range $groups }}{{ if .docs }}{{ $outline = $outline | append (dict "id" .id "title" .title) }}{{ end }}{{ end }}
+{{- if $entry.videos }}{{ $outline = $outline | append (dict "id" "videos" "title" "readerBookVideos") }}{{ end }}
+<div class="reader-shell has-toc">
+  {{- partial "reader-sidebar.html" . }}
+  <article class="reader-main reader-book-entry">
+    <nav class="reader-crumb" aria-label="{{ i18n "courseOptionCrumbLabel" }}">
+      <a href="{{ .CurrentSection.RelPermalink }}">{{ $book.site.short_title }}</a>
+      <span aria-hidden="true">/</span>
+      <a href="{{ $unitPage.RelPermalink }}">{{ $unitPage.Title }}</a>
+    </nav>
+    <header class="reader-head">
+      <p class="reader-kicker">{{ .Description }}</p>
+      <h1>{{ .Title }}</h1>
+      {{- if and $guide $overview }}
+      <div class="reader-lesson-tools">{{ partial "reader-language-switch.html" (dict "guide" true) }}</div>
+      {{- end }}
+      {{- with $guide }}
+      <p class="reader-book-overview reader-desc" lang="zh-CN"{{ if $overview }} data-language="zh"{{ end }}>{{ . }}</p>
+      {{- end }}
+      {{- with $overview }}
+      <div class="reader-book-overview reader-desc" lang="en"{{ if $guide }} data-language="en"{{ end }}>
+        {{- range . }}<p>{{ . }}</p>{{ end }}
+      </div>
+      {{- end }}
+      {{- if eq .Params.bookSlug "01" }}
+      <a class="reader-material-jump" href="{{ strings.TrimPrefix "/" $book.site.sample_url | relURL }}">{{ i18n "readerBookIntroBilingual" }} →</a>
+      {{- end }}
+    </header>
+    <div class="reader-compact-controls">
+      <a href="{{ $unitPage.RelPermalink }}#course-materials">{{ i18n "readerMaterialsHeading" }}</a>
+      <details class="reader-inline-toc">
+        <summary>{{ i18n "readerSections" }}</summary>
+        {{- partial "reader-book-outline.html" $outline }}
+      </details>
+      <button type="button" class="reader-search-open reader-compact-search js-reader-search" hidden>{{ i18n "readerSearchLabel" }}</button>
+    </div>
+    <div class="post-content reader-content reader-book-content">
+      {{- range $groups }}
+      {{- if .docs }}
+      <section id="{{ .id }}" class="reader-book-section">
+        {{- if eq .id "solutions" }}
+        <details class="reader-book-solutions"><summary>{{ i18n .title }}</summary>
+        {{- else }}<h2>{{ i18n .title }}</h2>{{ end }}
+        {{- if and (eq .id "exercises") $entry.selection }}
+        <h3>{{ i18n "readerBookSelectedExercises" }}</h3>
+        <dl class="reader-book-selection">
+          {{- range $entry.selection }}
+          <div><dt>{{ index . 0 }} · <span lang="en">{{ index . 1 }}</span></dt><dd>{{ index . 2 }}</dd></div>
+          {{- end }}
+        </dl>
+        {{- end }}
+        {{- range .docs }}
+          {{- partial "reader-book-document.html" (dict "doc" . "documents" $text.documents) }}
+        {{- end }}
+        {{- if eq .id "solutions" }}</details>{{ end }}
+      </section>
+      {{- end }}
+      {{- end }}
+      {{- partial "reader-book-video.html" $entry.videos }}
+    </div>
+    <footer class="reader-course-source">{{ partial "reader-course-source.html" $book.site }}</footer>
+    <nav class="reader-pager" aria-label="{{ i18n "readerBookPagination" }}">
+      {{- if gt .Weight 1 }}
+        {{- with index $entries (sub .Weight 2) }}
+        <a class="reader-pager-link is-prev" href="{{ .RelPermalink }}"><span class="reader-pager-label">{{ i18n "readerBookPrevious" }}</span><span class="reader-pager-title">{{ .Title }}</span></a>
+        {{- end }}
+      {{- end }}
+      {{- if lt .Weight (len $entries) }}
+        {{- with index $entries .Weight }}
+        <a class="reader-pager-link is-next" href="{{ .RelPermalink }}"><span class="reader-pager-label">{{ i18n "readerBookNext" }}</span><span class="reader-pager-title">{{ .Title }}</span></a>
+        {{- end }}
+      {{- end }}
+    </nav>
+  </article>
+  <aside class="reader-toc" aria-label="{{ i18n "readerSections" }}">
+    <p class="reader-toc-title">{{ i18n "readerSections" }}</p>
+    {{- partial "reader-book-outline.html" $outline }}
+  </aside>
+</div>
+{{- partial "reader-search.html" . }}
+{{- end }}

@@ -1,0 +1,1 @@
+<img class="reader-book-{{ if .inline }}inline-math{{ else }}figure{{ end }}" src="{{ printf "course-reader/18-01sc/%s" .block.img | relURL }}" width="{{ .block.w }}" height="{{ .block.h }}" alt="{{ .block.alt | default (i18n "readerBookFigure") }}" decoding="async" loading="lazy" translate="no">

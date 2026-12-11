@@ -2,8 +2,13 @@
 {{- $items := slice -}}
 {{- $materials := false -}}
 {{- with .Params.readerData -}}{{- $materials = index hugo.Data (printf "%s-materials" .) -}}{{- end -}}
+{{- $readerText := false -}}
+{{- if eq .Params.readerData "reader-1801sc" -}}{{- $readerText = index hugo.Data "reader-1801sc-text" -}}{{- end -}}
 {{- range .RegularPages.ByWeight -}}
-  {{- if not .Params.searchHidden -}}
+  {{- if and .Params.readerBookEntry $readerText -}}
+    {{- $overview := delimit ((index $readerText.overviews .Params.bookSlug) | default slice) " " -}}
+    {{- $items = $items | append (dict "title" .Title "permalink" .RelPermalink "summary" .Description "content" ($overview | truncate 600) "han" (printf "%s %s" .Title .Description)) -}}
+  {{- else if not .Params.searchHidden -}}
     {{- $plain := .Plain -}}
     {{- $searchText := $plain -}}
     {{- if $materials -}}

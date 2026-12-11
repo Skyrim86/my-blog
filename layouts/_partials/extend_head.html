@@ -72,15 +72,15 @@
 {{- $readerCSS := resources.Get "css/courses/reader.css" | minify | fingerprint }}
 <link rel="stylesheet" href="{{ $readerCSS.RelPermalink }}" integrity="{{ $readerCSS.Data.Integrity }}" crossorigin="anonymous">
 {{- end }}
-{{- if or .Params.readerMaterials .Params.readerLesson }}
+{{- if or .Params.readerMaterials .Params.readerLesson (eq .Params.readerData "reader-1801sc") }}
 {{- $materialsCSS := resources.Get "css/courses/reader-materials.css" | minify | fingerprint }}
 <link rel="stylesheet" href="{{ $materialsCSS.RelPermalink }}" integrity="{{ $materialsCSS.Data.Integrity }}" crossorigin="anonymous">
 {{- end }}
-{{- if .Params.readerMaterials }}
-{{- $materialsJS := resources.Get "js/reader-materials.js" | js.Build | minify | fingerprint }}
-<script src="{{ $materialsJS.RelPermalink }}" integrity="{{ $materialsJS.Data.Integrity }}" crossorigin="anonymous" defer></script>
+{{- if .Params.readerBookEntry }}
+{{- $bookJS := resources.Get "js/reader-book.js" | minify | fingerprint }}
+<script src="{{ $bookJS.RelPermalink }}" integrity="{{ $bookJS.Data.Integrity }}" crossorigin="anonymous" defer></script>
 {{- end }}
-{{- if .Params.readerLesson }}
+{{- if in (slice "reader-lesson" "reader-downloads" "reader-book-entry") .Layout }}
 {{- $lessonJS := resources.Get "js/reader-lesson.js" | minify | fingerprint }}
 <script src="{{ $lessonJS.RelPermalink }}" integrity="{{ $lessonJS.Data.Integrity }}" crossorigin="anonymous" defer></script>
 {{- end }}

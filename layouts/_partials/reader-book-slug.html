@@ -1,0 +1,7 @@
+{{- $slug := "final" -}}
+{{- with findRE `^\d+` .title -}}
+  {{- $slug = index . 0 -}}
+{{- else with findRE `^习题组 \d+` .title -}}
+  {{- $slug = printf "pset-%02d" (int (strings.TrimPrefix "习题组 " (index . 0))) -}}
+{{- end -}}
+{{- return $slug -}}

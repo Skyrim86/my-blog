@@ -1,4 +1,4 @@
 <div class="reader-language-switch" role="group" aria-label="{{ i18n "readerReadingLanguage" }}" translate="no" hidden>
-  <button type="button" data-reader-language="zh" lang="zh-CN">中文</button>
-  <button type="button" data-reader-language="en" lang="en">English</button>
+  <button type="button" data-reader-language="zh" lang="zh-CN">{{ if eq .guide true }}中文导读{{ else }}中文{{ end }}</button>
+  <button type="button" data-reader-language="en" lang="en">{{ if eq .guide true }}English overview{{ else }}English{{ end }}</button>
 </div>

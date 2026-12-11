@@ -1,0 +1,20 @@
+{{- $file := path.Base (urls.Parse .doc.url).Path -}}
+{{- $pages := index .documents $file -}}
+{{- if not $pages -}}{{ errorf "18.01SC book source missing: %s" $file }}{{- end -}}
+<section class="reader-book-document" lang="en" data-course-document="{{ $file }}">
+  <h3>{{ replaceRE `\s*\(PDF\)$|^Clip \d+:\s*` "" .doc.title }}</h3>
+  {{- range $pages }}
+  {{- range . }}
+    {{- if .img }}
+    <figure class="reader-book-visual">{{ partial "reader-book-figure.html" (dict "block" .) }}</figure>
+    {{- else if .heading }}
+    <h4>{{ .heading }}</h4>
+    {{- else if .inline }}
+    <p>{{- range .inline -}}
+      {{- if reflect.IsMap . -}}{{ partial "reader-book-figure.html" (dict "block" . "inline" true) }}{{- else -}}{{ . }}{{- end -}}
+    {{- end -}}</p>
+    {{- else }}<p>{{ .p }}</p>
+    {{- end }}
+  {{- end }}
+  {{- end }}
+</section>

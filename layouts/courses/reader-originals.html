@@ -1,0 +1,36 @@
+{{- define "main" }}
+{{- $book := index hugo.Data "reader-1801sc" }}
+{{- $materials := index hugo.Data "reader-1801sc-materials" }}
+{{- $labels := dict "notes" "readerMaterialNotes" "problem" "readerMaterialProblems" "solution" "readerMaterialSolutions" "exam" "readerMaterialExam" }}
+<div class="reader-shell">
+  {{- partial "reader-sidebar.html" . }}
+  <article class="reader-main reader-materials">
+    <header class="reader-head">
+      <p class="reader-kicker">{{ $book.site.kicker }}</p>
+      <h1>{{ .Title }}</h1>
+      <a class="reader-material-jump" href="{{ $book.site.archive_url }}">{{ i18n "readerBookFullArchive" }} ↓</a>
+    </header>
+    {{- range $index, $unit := $book.units }}
+    {{- $parts := index $materials.units (string (add $index 1)) }}
+    {{- if eq (add $index 1) (len $book.units) }}{{ $parts = $parts | append (dict "lessons" (slice $materials.final)) }}{{ end }}
+    <details class="reader-material-part">
+      <summary>{{ $unit.title }}</summary>
+      {{- range $parts }}
+      {{- range .lessons }}
+      <details class="reader-material-lesson">
+        <summary>{{ .title }}</summary>
+        <ul class="reader-material-links">
+          {{- range .docs }}
+          <li><a href="{{ .url }}" target="_blank" rel="noopener noreferrer"><span class="reader-material-label">{{ i18n (index $labels .kind) }}</span><span lang="en">{{ .title }}</span></a></li>
+          {{- end }}
+        </ul>
+      </details>
+      {{- end }}
+      {{- end }}
+    </details>
+    {{- end }}
+    <footer class="reader-course-source">{{ partial "reader-course-source.html" $book.site }}</footer>
+  </article>
+</div>
+{{- partial "reader-search.html" . }}
+{{- end }}

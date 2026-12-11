@@ -1,0 +1,15 @@
+{{- with . }}
+<details class="reader-book-video" id="videos">
+  <summary>{{ i18n "readerBookVideos" }}</summary>
+  <ul>
+    {{- range . }}
+    {{- $start := int .start }}
+    {{- $end := int .end }}
+    {{- $embed := printf "https://www.youtube-nocookie.com/embed/%s?autoplay=1&start=%d" .id $start }}
+    {{- if gt $end $start }}{{ $embed = printf "%s&end=%d" $embed $end }}{{ end }}
+    <li><a href="{{ printf "https://www.youtube.com/watch?v=%s&t=%ds" .id $start }}" data-video="{{ $embed }}" lang="en">{{ .title }}</a></li>
+    {{- end }}
+  </ul>
+  <div class="reader-book-player"></div>
+</details>
+{{- end }}

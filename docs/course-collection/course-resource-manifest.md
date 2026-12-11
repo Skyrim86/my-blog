@@ -53,8 +53,6 @@
 - Access: 免费 · 免注册
 - Study sequence: 从第 1 单元 A 节的导数定义开始。按微分、微分的应用、定积分、积分技巧、级数的顺序学习，完成各单元题集，再做期末卷。
 - Study reader: 打开本站单变量微积分读本 — /courses/18-01sc/
-- Supplements:
-  - MIT 18.01SC · 期末试卷与解答 — https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/pages/final-exam/（英文 · 免费 · 完成课程后做整卷，再对照官方解答。）
 
 #### 4. Content Coverage
 

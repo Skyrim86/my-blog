@@ -1012,7 +1012,7 @@ other = "打开审核清单"
 
 
 [readerCourseOverview]
-other = "{{ .count }} 个单元 · 中文导读 · 原课资料"
+other = "{{ .count }} 个单元 · 101 讲 · 11 组习题"
 [readerCourseStart]
 other = "从第 1 单元开始"
 [readerUnitNumber]
@@ -1022,9 +1022,27 @@ other = "上一单元"
 [readerNextUnit]
 other = "下一单元"
 [readerMaterialsHeading]
-other = "逐讲资料"
-[readerMaterialsHint]
-other = "按课程顺序展开讲次。已整理的讲次可直接读正文，其他材料可在站内预览原件。"
+other = "单元目录"
+[readerBookOriginals]
+other = "原件下载与版权"
+[readerBookFullArchive]
+other = "下载 MIT 官方课程归档（ZIP）"
+[readerBookFullLesson]
+other = "第 1 讲完整正文"
+[readerBookIntroBilingual]
+other = "中英双语精读"
+[readerBookVideos]
+other = "课堂与答疑视频"
+[readerBookFigure]
+other = "原讲义中的公式或图表"
+[readerBookSelectedExercises]
+other = "原课指定题号"
+[readerBookPagination]
+other = "正文翻页"
+[readerBookPrevious]
+other = "上一节"
+[readerBookNext]
+other = "下一节"
 [readerReadBilingual]
 other = "阅读中英文正文"
 [readerBilingualExample]
@@ -1064,6 +1082,6 @@ other = "查看原课指定题号"
 [readerMaterialNoAssets]
 other = "原课此讲没有单独的讲义、视频或习题。"
 [readerCourseSourceNote]
-other = "课程原件来自 MIT OpenCourseWare 的 18.01SC（2010 年秋）。本读本提供中文导读与讲次整理，原版 PDF 和视频从各自来源加载。"
+other = "改编自 David Jerison 与 MIT OpenCourseWare 课程团队的 18.01SC（2010 年秋）。本读本重排讲义、习题与解答，保留原公式和图表，并加入中文导读。"
 [readerCourseSourceLink]
 other = "原课程与署名"

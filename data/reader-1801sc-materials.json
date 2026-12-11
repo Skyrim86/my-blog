@@ -42,6 +42,11 @@
                 "title": "Solution (PDF)",
                 "url": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/4c79fff7e6ea9fb28d9c6002995757c6_MIT18_01SCF10_ex01sol.pdf",
                 "kind": "solution"
+              },
+              {
+                "title": "Worked example: Secants and tangents",
+                "url": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/68a59e6c2e777ee29a9236d54f779a64_lec1ses1ex1-secants.pdf",
+                "kind": "notes"
               }
             ],
             "videos": [
@@ -1010,8 +1015,23 @@
             "title": "17 · 自然指数函数、导数与反函数",
             "docs": [
               {
+                "title": "Definition of e",
+                "url": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/e53328426f67383390674849ae3d670b_MIT18_01SCF10_Ses17a.pdf",
+                "kind": "notes"
+              },
+              {
                 "title": "Clip 2: Natural Log",
                 "url": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/b946981e19f754ed2ab590cb7f9253c8_MIT18_01SCF10_Ses17b.pdf",
+                "kind": "notes"
+              },
+              {
+                "title": "Clip 1: Derivative of ax",
+                "url": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/defa7c815e8c8471c6ddd99a9d0d730a_MIT18_01SCF10_Ses17c.pdf",
+                "kind": "notes"
+              },
+              {
+                "title": "Clip 1: The Most Natural Logarithmic Function",
+                "url": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/61aaf938aa0da3a7c2a975deebd5bbf4_MIT18_01SCF10_Ses17d.pdf",
                 "kind": "notes"
               },
               {
@@ -1023,16 +1043,6 @@
                 "title": "Solution (PDF)",
                 "url": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/579220ae8e0b138fc956ee127c4f9879_MIT18_01SCF10_ex17sol.pdf",
                 "kind": "solution"
-              },
-              {
-                "title": "Clip 1: Derivative of ax",
-                "url": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/defa7c815e8c8471c6ddd99a9d0d730a_MIT18_01SCF10_Ses17c.pdf",
-                "kind": "notes"
-              },
-              {
-                "title": "Clip 1: The Most Natural Logarithmic Function",
-                "url": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/61aaf938aa0da3a7c2a975deebd5bbf4_MIT18_01SCF10_Ses17d.pdf",
-                "kind": "notes"
               }
             ],
             "videos": [
@@ -1070,6 +1080,21 @@
             "title": "18 · 其他指数函数求导",
             "docs": [
               {
+                "title": "The Functions 10ˣ and 2ˣ",
+                "url": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/149902aa1b5fcaed5a058e1d318efa58_MIT18_01SCF10_Ses18a.pdf",
+                "kind": "notes"
+              },
+              {
+                "title": "Logarithmic Differentiation",
+                "url": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/baa49a75f1de7ff0c08ffd56428799b9_MIT18_01SCF10_Ses18b.pdf",
+                "kind": "notes"
+              },
+              {
+                "title": "Another Example of Logarithmic Differentiation",
+                "url": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/daed1696ddda614b210b8c363bb749e4_MIT18_01SCF10_Ses18c.pdf",
+                "kind": "notes"
+              },
+              {
                 "title": "Clip 1: The Power Rule",
                 "url": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/cc53f4a12df600e1e43b4f02b9badac7_MIT18_01SCF10_Ses18d.pdf",
                 "kind": "notes"
@@ -1096,6 +1121,11 @@
             "title": "19 · 与 e 有关的极限",
             "docs": [
               {
+                "title": "Another Moving Exponent",
+                "url": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/42da488e60554db54095585c536d5da9_MIT18_01SCF10_Ses19a.pdf",
+                "kind": "notes"
+              },
+              {
                 "title": "Clip 2: Value of e, Revisited",
                 "url": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/3bc168e26c9ad1586dc820ef1b83c183_MIT18_01SCF10_Ses19b.pdf",
                 "kind": "notes"
@@ -1106,14 +1136,14 @@
                 "kind": "problem"
               },
               {
-                "title": "Solution (PDF)",
-                "url": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/a6e9cc2a2e086191f7ef6311d933431b_MIT18_01SCF10_ex19asol.pdf",
-                "kind": "solution"
-              },
-              {
                 "title": "Problem (PDF)",
                 "url": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/d32149b689f995816ebabd6214b838fe_MIT18_01SCF10_ex19bprb.pdf",
                 "kind": "problem"
+              },
+              {
+                "title": "Solution (PDF)",
+                "url": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/a6e9cc2a2e086191f7ef6311d933431b_MIT18_01SCF10_ex19asol.pdf",
+                "kind": "solution"
               },
               {
                 "title": "Solution (PDF)",
@@ -1371,6 +1401,11 @@
               {
                 "title": "Clip 1: Approximations at 0 for ln(1+x) and (1+x)r",
                 "url": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/29f7e8b35ecc89da1c7b8c2b6e7e9220_MIT18_01SCF10_Ses23e.pdf",
+                "kind": "notes"
+              },
+              {
+                "title": "Worked example: Product of Linear Approximations",
+                "url": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/f9559e0393ec511dd94023a5ea8b3aad_lec9ses2ex1-linearprod.pdf",
                 "kind": "notes"
               }
             ],
@@ -2652,6 +2687,16 @@
                 "kind": "notes"
               },
               {
+                "title": "Worked example: Cumulative Debt",
+                "url": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/1af70924e259b81011e34de4f576057a_MIT18_01SCF10_Ses46b.pdf",
+                "kind": "notes"
+              },
+              {
+                "title": "Clip 1: Example: Cumulative Debts",
+                "url": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/6cb229e84cad282c1f02c9bd490950eb_MIT18_01SCF10_Ses46c.pdf",
+                "kind": "notes"
+              },
+              {
                 "title": "Problem (PDF)",
                 "url": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/e79beab68e0b64a7b4bd5ae06ee74313_MIT18_01SCF10_ex46prb.pdf",
                 "kind": "problem"
@@ -2660,11 +2705,6 @@
                 "title": "Solution (PDF)",
                 "url": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/4753403f8cb7f8cc48f6e5196c051160_MIT18_01SCF10_ex46sol.pdf",
                 "kind": "solution"
-              },
-              {
-                "title": "Clip 1: Example: Cumulative Debts",
-                "url": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/6cb229e84cad282c1f02c9bd490950eb_MIT18_01SCF10_Ses46c.pdf",
-                "kind": "notes"
               }
             ],
             "videos": [
@@ -4793,6 +4833,16 @@
                 "title": "Clip 3: Polar Coordinates and Conic Sections",
                 "url": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/958d7ea5f505b8ed797787befee0e4a4_MIT18_01SCF10_Ses84c.pdf",
                 "kind": "notes"
+              },
+              {
+                "title": "Graphing in Polar Coordinates",
+                "url": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/adfb75065705b627df52b84e0bc6161a_MIT18_01SCF10_ex84prb.pdf",
+                "kind": "problem"
+              },
+              {
+                "title": "Graphing a Lemniscate",
+                "url": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/407390a1de988f80074f8f5565b3749c_MIT18_01SCF10_ex84sol.pdf",
+                "kind": "solution"
               }
             ],
             "videos": [

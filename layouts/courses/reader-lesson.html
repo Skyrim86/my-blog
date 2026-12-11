@@ -7,7 +7,7 @@
   <nav class="reader-crumb" aria-label="{{ i18n "courseOptionCrumbLabel" }}">
     <a href="{{ "courses/18-01sc/" | relURL }}">{{ $book.site.short_title }}</a>
     <span aria-hidden="true">/</span>
-    <a href="{{ "courses/18-01sc/differentiation/" | relURL }}#lesson-01">{{ i18n "readerDerivativesBack" }}</a>
+    <a href="{{ strings.TrimPrefix "/" $book.site.start_url | relURL }}">{{ i18n "readerBookFullLesson" }}</a>
   </nav>
   <header class="reader-head">
     <p class="reader-kicker">{{ $book.site.kicker }}</p>
@@ -17,8 +17,7 @@
     </h1>
     <p class="reader-desc"><span lang="zh-CN" data-language="zh">从割线斜率推到导数的定义，再用例题检验这个极限。</span><span lang="en" data-language="en">Derive the derivative from secant slopes, then work through a practice problem.</span></p>
     <div class="reader-lesson-tools">
-      {{- partial "reader-language-switch.html" . }}
-      <a class="reader-lesson-downloads-link" href="{{ "courses/18-01sc/derivatives/downloads/" | relURL }}"><span lang="zh-CN" data-language="zh">{{ i18n "readerDownloads" }}</span><span lang="en" data-language="en">Original files</span> →</a>
+      {{- partial "reader-language-switch.html" dict }}
     </div>
   </header>
 
@@ -54,6 +53,9 @@
     <p lang="en" data-language="en">Adapted from the MIT OpenCourseWare 18.01SC Session 1 materials by David Jerison and the course team. This edition reorganizes the text, resets the mathematics, and excerpts the original figures.</p>
     <a href="{{ $book.site.source_url }}">MIT OpenCourseWare</a> · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>
   </footer>
+  <nav class="reader-pager" aria-label="{{ i18n "readerBookPagination" }}">
+    <a class="reader-pager-link is-next" href="{{ strings.TrimPrefix "/" $book.site.start_url | relURL }}"><span class="reader-pager-title"><span lang="zh-CN" data-language="zh">{{ i18n "readerBookFullLesson" }}</span><span lang="en" data-language="en">Read the complete lesson</span> →</span></a>
+  </nav>
 </article>
 <aside class="reader-toc" aria-label="{{ i18n "readerSections" }}">
   <p class="reader-toc-title"><span lang="zh-CN" data-language="zh">{{ i18n "readerSections" }}</span><span lang="en" data-language="en">In this lesson</span></p>
