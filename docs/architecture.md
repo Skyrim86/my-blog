@@ -316,6 +316,8 @@ hugo --minify --gc --cleanDestinationDir   # 生产构建
 
 部署全自动，无手动步骤：push 到 `main` → GitHub Actions → `checkout(fetch-depth: 0，GitInfo 需要)` → `./.github/actions/validate`（校验 + 构建）→ 上传 artifact → `actions/deploy-pages@v4`。
 
+外链报告、素材来源、版本维护与发布回退见[博客维护与恢复](maintenance.md)。
+
 **CI 结构**：校验与构建的唯一定义在 `.github/actions/validate/action.yml`（复合动作），三个 workflow 共用：
 
 | workflow | 触发 | 作用 |

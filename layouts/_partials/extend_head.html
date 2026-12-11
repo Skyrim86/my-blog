@@ -489,6 +489,7 @@ document.head.appendChild(l)})()</script>
        而写在 css/extended/ 里的 `url()` 只是文本、不会有产物（见 09-home.css 那条注释）。
        只在首页输出：时钟只长在首页，别的页面不该为此多付一个请求。 */ -}}
 {{- with resources.Get "fonts/rose-clock.woff2" }}
+{{- (resources.Get "fonts/rose-clock.LICENSE.txt" | resources.Copy "licenses/rose-clock.txt").Publish }}
 {{- $f := . | fingerprint }}
 <link rel="preload" href="{{ $f.RelPermalink }}" as="font" type="font/woff2" crossorigin="anonymous">
 {{- $ff := printf "@font-face{font-family:RoseClock;src:url(%s) format('woff2');font-weight:600;font-style:normal;font-display:block}" $f.RelPermalink }}

@@ -4,7 +4,7 @@
 
 首页时间卡里「几点几分」用的数字字体。**只有 12 个字形**（`0-9` 与 `:`），子集后 1.5 KB。
 
-- **字体**：Playfair Display（SIL Open Font License 1.1，见同目录 `rose-clock.LICENSE.txt`）
+- **字体**：Rose Clock，由 Playfair Display 600 子集化。版权与 SIL Open Font License 1.1 在 `rose-clock.LICENSE.txt`，构建时发布为 `licenses/rose-clock.txt`。
 - **来源**：Google Fonts，`https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600`，
   取 latin 子集的 woff2（约 23 KB）再子集化
 - **为什么选它**：didone 高对比衬线 —— 笔画粗细对比大、有「墨」的味道，与站上标题那套
@@ -18,8 +18,7 @@
     "https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&display=swap" -o f.css
   # 从 f.css 里取最后一条 woff2 URL（latin 子集）
   curl -s -A "Mozilla/5.0 …" "<那个 URL>" -o full.woff2
-  pyftsubset full.woff2 --text=0123456789: --flavor=woff2 --output-file=rose-clock.woff2 \
-      --layout-features= --no-hinting --desubroutinize
+  python tools/fonts/make-clock-font.py full.woff2
   ```
 
   需要 `fonttools` 与 **`brotli`**（woff2 编解码靠它，缺了会报

@@ -8,7 +8,7 @@ meta:
   title: "国外名校课程资源库"
   subtitle: "31 门可独立自学的大学课程 · 以系统讲义为核心"
   intro: "覆盖数学、计算机、统计、机器学习与现代 AI 系统五个方向。每门课都指定一份可连续阅读的主讲义、一个可追溯的官方课程主页，并附按课程实际配置的补充材料（视频、题集、实验、中文对照）。所有主讲义免费公开、无需注册；受限资源单独标注。中文优先：10 门课程附中文系统讲义或中文全资料入口，其余以英文原版为主，不因语言牺牲质量。"
-  updated: "2026-12-10"
+  updated: "2026-12-11"
   total: 31
   accepted: 26
   limited: 5
@@ -132,12 +132,12 @@ courses:
       access: "免费 · 免注册"
       license: "GNU Free Documentation License"
     zh:
-      name: "MIT 18.06 线性代数笔记（中文·NBViewer）"
-      url: "https://nbviewer.org/github/selfboot/LinearAlgebra/blob/master/README.ipynb"
+      name: "MIT 18.06 线性代数笔记（中文·作者仓库）"
+      url: "https://github.com/selfboot/LinearAlgebra"
       author: "子实 & selfboot"
       type: "中文全讲义"
       access: "免费 · 免注册"
-      note: "35 讲全；NBViewer 渲染，无广告；基于 Gilbert Strang 18.06；作业看 MIT 18.06SC 与 GT ILA"
+      note: "原仓库的 README 与 Notebook 提供目录和讲义；基于 Gilbert Strang 18.06，作业见 MIT 18.06SC"
     official:
       name: "MIT OpenCourseWare · 18.06SC"
       url: "https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/"
@@ -147,9 +147,9 @@ courses:
         note: "英文 · 免费 PDF · 证明型教材"
     coverage: "线性方程组、矩阵变换、行列式、特征值与特征向量、正交性、最小二乘；交互图示与习题解答。"
     audit: "ACCEPT"
-    audit_note: "目录与特征值章节实读；定义、定理、例题齐全，交互图与正文互相解释。"
+    audit_note: "目录与特征值章节实读；中文笔记改用作者仓库，原 NBViewer 入口复检返回 503。"
     missing: "无"
-    verified: "2026-12-09"
+    verified: "2026-12-11"
   - num: 4
     id: "discrete-mathematics"
     category: "mathematics"
@@ -368,13 +368,13 @@ courses:
       - name: "代码随想录 · 算法题单（C++ 主线）"
         url: "https://programmercarl.com/qita/12.list.html"
         note: "中文个人博客，按数组→链表→哈希→二叉树→回溯→贪心→DP→图论排题单，C++ 主线、多语言代码；免费在线阅读，训练营/PDF 等增值服务另计。"
-      - name: "Hello 算法（中文开源教程）"
-        url: "https://www.hello-algo.com/"
-        note: "动画图解 + C/C++ 等十余种语言代码，入门友好；缺成体系习题/解答，适合作为第一本读物；许可未统一声明，以原站为准。"
+      - name: "Hello 算法（中文教程·作者仓库）"
+        url: "https://github.com/krahets/hello-algo"
+        note: "动画图解与多语言代码，适合入门；仓库可访问源码及发行版，项目声明 CC BY-NC-SA 4.0。"
     audit: "ACCEPT"
     audit_note: "MIT 6.006 与 Yale CPSC 223 两个选项的课程页、讲义与作业入口逐个打开核验；ODS、Erickson、VisuAlgo、代码随想录与 Hello 算法作为跨选项补充。"
     missing: "无"
-    verified: "2026-12-10"
+    verified: "2026-12-11"
   - num: 9
     id: "computer-organization"
     category: "computer-science"

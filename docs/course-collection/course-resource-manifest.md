@@ -1,6 +1,6 @@
 # 国外名校课程资源清单
 
-> 31 门可独立自学的大学课程 · 以系统讲义为核心。核验日期：2026-12-10。
+> 31 门可独立自学的大学课程 · 以系统讲义为核心。核验日期：2026-12-11。
 
 覆盖数学、计算机、统计、机器学习与现代 AI 系统五个方向。每门课都指定一份可连续阅读的主讲义、一个可追溯的官方课程主页，并附按课程实际配置的补充材料（视频、题集、实验、中文对照）。所有主讲义免费公开、无需注册；受限资源单独标注。中文优先：10 门课程附中文系统讲义或中文全资料入口，其余以英文原版为主，不因语言牺牲质量。
 
@@ -161,12 +161,12 @@ ACCEPT：正式推荐。
 
 #### 2b. Chinese Resource
 
-- Name: MIT 18.06 线性代数笔记（中文·NBViewer）
-- URL: https://nbviewer.org/github/selfboot/LinearAlgebra/blob/master/README.ipynb
+- Name: MIT 18.06 线性代数笔记（中文·作者仓库）
+- URL: https://github.com/selfboot/LinearAlgebra
 - Author: 子实 & selfboot
 - Type: 中文全讲义
 - Access: 免费 · 免注册
-- Note: 35 讲全；NBViewer 渲染，无广告；基于 Gilbert Strang 18.06；作业看 MIT 18.06SC 与 GT ILA
+- Note: 原仓库的 README 与 Notebook 提供目录和讲义；基于 Gilbert Strang 18.06，作业见 MIT 18.06SC
 
 #### 3. Official Course
 
@@ -181,7 +181,7 @@ ACCEPT：正式推荐。
 
 #### 5. Quality Audit
 
-目录与特征值章节实读；定义、定理、例题齐全，交互图与正文互相解释。
+目录与特征值章节实读；中文笔记改用作者仓库，原 NBViewer 入口复检返回 503。
 
 #### 6. Access Audit
 
@@ -193,9 +193,9 @@ ACCEPT：正式推荐。
 
 ACCEPT：正式推荐。
 
-- 理由：目录与特征值章节实读；定义、定理、例题齐全，交互图与正文互相解释。
+- 理由：目录与特征值章节实读；中文笔记改用作者仓库，原 NBViewer 入口复检返回 503。
 - 缺口：无
-- Last Verified: 2026-12-09
+- Last Verified: 2026-12-11
 
 ### 04. MIT 6.042J — Discrete Mathematics
 
@@ -474,7 +474,7 @@ ACCEPT_WITH_LIMITATIONS：有限制地推荐。
 - Jeff Erickson · Algorithms — https://jeffe.cs.illinois.edu/teaching/algorithms/（动态规划、NP 完全性、图算法与证明；不覆盖基础数据结构。）
 - VisuAlgo — https://visualgo.net/en（数据结构与算法可视化。）
 - 代码随想录 · 算法题单（C++ 主线） — https://programmercarl.com/qita/12.list.html（中文个人博客，按数组→链表→哈希→二叉树→回溯→贪心→DP→图论排题单，C++ 主线、多语言代码；免费在线阅读，训练营/PDF 等增值服务另计。）
-- Hello 算法（中文开源教程） — https://www.hello-algo.com/（动画图解 + C/C++ 等十余种语言代码，入门友好；缺成体系习题/解答，适合作为第一本读物；许可未统一声明，以原站为准。）
+- Hello 算法（中文教程·作者仓库） — https://github.com/krahets/hello-algo（动画图解与多语言代码，适合入门；仓库可访问源码及发行版，项目声明 CC BY-NC-SA 4.0。）
 
 #### 4. Final Decision
 
@@ -482,7 +482,7 @@ ACCEPT：正式推荐。
 
 - 理由：MIT 6.006 与 Yale CPSC 223 两个选项的课程页、讲义与作业入口逐个打开核验；ODS、Erickson、VisuAlgo、代码随想录与 Hello 算法作为跨选项补充。
 - 缺口：无
-- Last Verified: 2026-12-10
+- Last Verified: 2026-12-11
 
 ---
 

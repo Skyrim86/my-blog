@@ -37,7 +37,8 @@ jobs:
             fi
           done
           count="$(find public -type f -name '*.html' ! -path public/404.html | wc -l)"
-          echo "生产构建：$GITHUB_SHA · 扫描 $count 个 HTML 文件（排除 404.html）。" | tee -a "$GITHUB_STEP_SUMMARY"
+          mkdir -p lychee
+          echo "生产构建：$GITHUB_SHA · 扫描 $count 个 HTML 文件（排除 404.html）。" | tee lychee/scope.md | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: lychee 外链检查（非阻断）
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
@@ -51,3 +52,17 @@ jobs:
             'public/**/*.html'
           token: ''
           fail: false
+          output: lychee/out.md
+
+      - name: 确认外链报告已生成
+        run: test -s lychee/out.md
+
+      - name: 归档外链报告
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: external-links-report
+          path: |
+            lychee/scope.md
+            lychee/out.md
+          if-no-files-found: error
+          retention-days: 60

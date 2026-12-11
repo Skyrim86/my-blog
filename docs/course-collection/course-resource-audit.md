@@ -1,5 +1,20 @@
 # 课程资源审查报告
 
+## 2026-12-11 外链复检
+
+本轮先复核影响课程入口、讲义和作业的条目。GitHub Actions 扫描了 246 个生产 HTML 页面，结果按链接出现次数统计。证书校验在复检中正常开启。[外链周检](https://github.com/Skyrim86/my-blog/actions/runs/48688267984)
+
+| 位置 | 复检结果与处理 |
+| --- | --- |
+| 线性代数中文笔记 | NBViewer 返回 503。改用包含 README、Notebook 和原始来源说明的作者仓库，返回 200。[selfboot/LinearAlgebra](https://github.com/selfboot/LinearAlgebra) |
+| 数据结构《Hello 算法》 | 项目站返回 429。改用作者仓库访问源码、版本与电子版，可打开，仍作入门补充。[krahets/hello-algo](https://github.com/krahets/hello-algo) |
+| 贝叶斯统计候选 | Columbia 的 BDA3 解答 PDF 在周期巡检及本地请求出现证书过期。在候选位改用作者列出的章节自学习题索引。题号可查，原解答 PDF 的证书问题仍待原站修复。[Aalto BDA3 自学习题](https://avehtari.github.io/BDA_course_Aalto/#self-study-exercises) |
+| 强化学习候选 | Spinning Up 根入口返回 429，改用复检返回 200 的官方文档目录。若文档站限流，可查看同一项目的文档源码。[文档目录](https://spinningup.openai.com/en/latest/) · [项目文档源](https://github.com/openai/spinningup/tree/master/docs) |
+| Yale CPSC 223、Penn State STAT Online | Linux 周检报证书不受信任。本地正常 HTTPS 打开 Yale 主讲义及 Penn State 的 STAT 414、415、462、501、503、505、510，均返回 200。保留原课入口及巡检记录。[Yale 原讲义](https://www.cs.yale.edu/homes/aspnes/classes/223/notes.html) · [Penn State 讲义示例](https://online.stat.psu.edu/stat415/Lesson04) |
+| Harvard Stat 110、SIAM 参考书 | 复检仍返回 403。概率论保持 StatLect 为主讲义，MIT 6.041SC 提供替代的习题与课程材料。SIAM 链接保留为收费参考书，数值分析主讲义独立可用。[MIT 6.041SC](https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/) |
+
+条目保留各自的推荐或待审状态。下文保留首轮审查记录。
+
 审查日期：2026-12-08。范围：31 门课程，五个分类。数据与页面同源于 `data/course-catalog.yaml`；逐课记录见 [`course-resource-manifest.md`](course-resource-manifest.md)。
 
 ## 一、结论

@@ -6,10 +6,10 @@
 #       status（pending = 等你审核）。
 meta:
   title: 课程候选资源
-  subtitle: 新查到的资料，等你审核
-  intro: 这些是 2026-12-09 这一轮新查到的候选：每条都实际打开过页面（记了 HTTP 状态与页面标题），题名、作者与访问条件都按原站写。它们都还没有并入课程主页的正式资源 —— 你审核通过哪条，再决定放成主讲义、补充材料还是替换现有条目。
+  subtitle: 待审核的学习资料
+  intro: 候选条目记录了原始来源、访问条件和最近核验结果。审核通过后，可将资料纳入主讲义、补充材料或替换现有条目。
   note: 分类口径：主讲义候选 / 视频 / 习题与解答 / 实验与项目 / 补充教材 / 工具。「免费」只表示原站当下不收费、不要注册；许可一栏写不清的一律写「许可以原站为准」。
-  updated: '2026-12-09'
+  updated: '2026-12-11'
   candidates: 67
   courses_with_candidates: 30
 courses:
@@ -388,14 +388,14 @@ courses:
     evidence: 2026-12-09 打开核验：HTTP 200，页面标题「Aki Vehtari’s videos – Aki Vehtari」
     status: pending
   - kind: 补充教材
-    name: BDA3 习题解答（PDF）
-    url: https://www.stat.columbia.edu/~gelman/book/solutions3.pdf
-    author: Gelman 等
+    name: BDA3 自学习题索引（Aalto）
+    url: https://avehtari.github.io/BDA_course_Aalto/#self-study-exercises
+    author: Aki Vehtari
     language: 英文
     access: 免费 · 免注册
-    license: 许可以原站为准
-    why: 官方解答册，做 Aalto 作业时对照用。
-    evidence: 2026-12-09 打开核验：HTTP 200
+    license: Aalto 课程文字 CC BY-NC 4.0
+    why: 按 BDA3 章节选题，标出哪些题有参考解答。Columbia 解答 PDF 的证书和访问状态见审查记录。
+    evidence: 2026-12-11 打开核验：HTTP 200，已核对 Self study exercises 标题与题号。
     status: pending
 - course: time-series-analysis
   num: 16
@@ -727,13 +727,13 @@ courses:
   items:
   - kind: 补充教材
     name: Spinning Up in Deep RL（OpenAI）
-    url: https://spinningup.openai.com/
+    url: https://spinningup.openai.com/en/latest/
     author: OpenAI
     language: 英文
     access: 免费 · 免注册
     license: 许可见原站
     why: 从 MDP、策略梯度到 PPO 的一整套讲解 + 可运行代码，补 CS234 偏理论、缺实现的空档。
-    evidence: 2026-12-09 打开核验：HTTP 200，页面标题「Welcome to Spinning Up in Deep RL! &mdash; Spinning Up documentation」
+    evidence: 2026-12-11 打开核验：文档目录 HTTP 200，原站根路径周检返回 429。
     status: pending
   - kind: 习题与解答
     name: CS234 · Assignments
