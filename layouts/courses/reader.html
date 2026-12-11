@@ -3,6 +3,10 @@
 {{- $pages := (where .RegularPages "Params.readerLesson" "ne" true).ByWeight }}
 {{- $total := 0 }}
 {{- range $pages }}{{ $total = add $total (partial "reader-minutes.html" .) }}{{ end }}
+{{- if $book.site.sample_url }}
+<div class="reader-shell">
+  {{- partial "reader-sidebar.html" . }}
+{{- end }}
 <article class="reader-home">
   <header class="reader-home-head">
     <p class="reader-kicker">{{ $book.site.kicker }}</p>
@@ -16,9 +20,10 @@
     <div class="reader-actions">
       {{- with $book.site.sample_url }}
       <a class="reader-start" href="{{ strings.TrimPrefix "/" . | relURL }}">{{ i18n "readerBilingualExample" }} <span aria-hidden="true">→</span></a>
-      {{- end }}
+      {{- else }}
       {{- with index $pages 0 }}
       <a class="reader-start" href="{{ .RelPermalink }}">{{ if $book.site.unit_label }}{{ i18n "readerCourseStart" }}{{ else }}从第 1 讲开始{{ end }} <span aria-hidden="true">→</span></a>
+      {{- end }}
       {{- end }}
       <button type="button" class="reader-search-open js-reader-search" hidden>{{ i18n "readerSearchLabel" }} <kbd>⌘K</kbd></button>
     </div>
@@ -69,6 +74,7 @@
     {{- if .Params.readerData }}{{ partial "reader-course-source.html" $book.site }}{{ else }}{{ .Content }}{{ end }}
   </footer>
 </article>
+{{- if $book.site.sample_url }}</div>{{ end }}
 {{- partial "reader-search.html" . }}
 {{- end }}
 

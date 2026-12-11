@@ -1,6 +1,9 @@
 {{- $section := .CurrentSection }}
 {{- $pages := (where $section.RegularPages "Params.readerLesson" "ne" true).ByWeight }}
 {{- $book := index hugo.Data ($section.Params.readerData | default "reader-6042") }}
+{{- $samplePath := strings.TrimPrefix "/" ($book.site.sample_url | default "") }}
+{{- $samplePage := false }}
+{{- if $samplePath }}{{ $samplePage = site.GetPage (printf "/%s" (strings.TrimSuffix "/" $samplePath)) }}{{ end }}
 <aside class="reader-side">
   <a class="reader-side-home" href="{{ $section.RelPermalink }}">
     <span class="reader-side-kicker">{{ if $section.Params.readerData }}{{ $book.site.kicker }}{{ else }}MIT 6.042J{{ end }}</span>
@@ -14,6 +17,11 @@
       <span class="reader-side-num">{{ printf "%02d" .Weight }}</span>
       <span class="reader-side-name">{{ .Title }}</span>
     </a>
+    {{- if and $samplePage (eq .Weight 1) }}
+    <a class="reader-side-link reader-side-lesson{{ if eq $samplePage.RelPermalink $.RelPermalink }} is-current{{ end }}" href="{{ $samplePage.RelPermalink }}"{{ if eq $samplePage.RelPermalink $.RelPermalink }} aria-current="page"{{ end }}>
+      <span class="reader-side-name">{{ $samplePage.Title }}</span>
+    </a>
+    {{- end }}
     {{- end }}
   </nav>
   {{- if not $section.Params.readerData }}<p class="reader-side-license">译文 CC BY-NC-SA 3.0<br>源课与教材：MIT 6.042J / MCS</p>{{ end }}

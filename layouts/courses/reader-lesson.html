@@ -1,10 +1,9 @@
 {{- define "main" }}
 {{- $lesson := index hugo.Data "reader-1801sc-derivatives" }}
 {{- $book := index hugo.Data "reader-1801sc" }}
-{{- $materials := index hugo.Data "reader-1801sc-materials" }}
-{{- $part := index (index $materials.units "1") 0 }}
-{{- $sources := (index $part.lessons 0).docs }}
-<article class="reader-main reader-lesson-text">
+<div class="reader-shell has-toc reader-lesson-text">
+  {{- partial "reader-sidebar.html" . }}
+<article class="reader-main">
   <nav class="reader-crumb" aria-label="{{ i18n "courseOptionCrumbLabel" }}">
     <a href="{{ "courses/18-01sc/" | relURL }}">{{ $book.site.short_title }}</a>
     <span aria-hidden="true">/</span>
@@ -16,17 +15,19 @@
       <span lang="zh-CN" data-language="zh">{{ .Title }}</span>
       <span lang="en" data-language="en">Lesson 1 · Definition of the derivative</span>
     </h1>
-    <div class="reader-language-switch" aria-label="{{ i18n "readerReadingLanguage" }}" translate="no" hidden>
-      <button type="button" data-reader-language="zh" lang="zh-CN">中文</button>
-      <button type="button" data-reader-language="en" lang="en">English</button>
+    <p class="reader-desc"><span lang="zh-CN" data-language="zh">从割线斜率推到导数的定义，再用例题检验这个极限。</span><span lang="en" data-language="en">Derive the derivative from secant slopes, then work through a practice problem.</span></p>
+    <div class="reader-lesson-tools">
+      {{- partial "reader-language-switch.html" . }}
+      <a class="reader-lesson-downloads-link" href="{{ "courses/18-01sc/derivatives/downloads/" | relURL }}"><span lang="zh-CN" data-language="zh">{{ i18n "readerDownloads" }}</span><span lang="en" data-language="en">Original files</span> →</a>
     </div>
   </header>
 
-  <nav class="reader-lesson-outline" aria-label="{{ i18n "readerSections" }}">
-    {{- range $lesson.sections }}
-    <a href="#{{ .id }}"><span lang="zh-CN" data-language="zh">{{ .zh_title }}</span><span lang="en" data-language="en">{{ .en_title }}</span></a>
-    {{- end }}
-  </nav>
+  <div class="reader-compact-controls">
+    <details class="reader-inline-toc">
+      <summary><span lang="zh-CN" data-language="zh">{{ i18n "readerSections" }}</span><span lang="en" data-language="en">In this lesson</span></summary>
+      {{- partial "reader-lesson-outline.html" $lesson.sections }}
+    </details>
+  </div>
 
   {{- range $lesson.sections }}
   {{- $section := . }}
@@ -44,9 +45,6 @@
     {{- end }}
     <div lang="zh-CN" data-language="zh">{{ .zh | $.RenderString }}</div>
     <div lang="en" data-language="en">{{ .en | $.RenderString }}</div>
-    <p class="reader-original-file"><a href="{{ (index $sources .source).url }}" target="_blank" rel="noopener noreferrer">
-      <span lang="zh-CN" data-language="zh">{{ i18n "readerOriginalPDF" }}</span><span lang="en" data-language="en">Original PDF</span> ↗
-    </a></p>
     {{- if eq .id "solutions" }}</details>{{ end }}
   </section>
   {{- end }}
@@ -57,4 +55,10 @@
     <a href="{{ $book.site.source_url }}">MIT OpenCourseWare</a> · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>
   </footer>
 </article>
+<aside class="reader-toc" aria-label="{{ i18n "readerSections" }}">
+  <p class="reader-toc-title"><span lang="zh-CN" data-language="zh">{{ i18n "readerSections" }}</span><span lang="en" data-language="en">In this lesson</span></p>
+  {{- partial "reader-lesson-outline.html" $lesson.sections }}
+</aside>
+</div>
+{{- partial "reader-search.html" . }}
 {{- end }}

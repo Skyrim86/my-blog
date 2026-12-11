@@ -73,6 +73,14 @@
     "params" (dict "readerLesson" true "math" true "searchHidden" true "hiddenInRss" true "comments" false)
   ) -}}
 {{- $.AddPage (dict
+    "path" (printf "%s/derivatives/downloads" $readerPath)
+    "kind" "page"
+    "title" "第 1 讲 · 原件下载"
+    "description" "MIT 18.01SC 第 1 讲的讲义、练习和解答原件。"
+    "layout" "reader-downloads"
+    "params" (dict "readerLesson" true "searchHidden" true "hiddenInRss" true "comments" false)
+  ) -}}
+{{- $.AddPage (dict
     "path" $readerPath
     "kind" "section"
     "title" $book.site.title

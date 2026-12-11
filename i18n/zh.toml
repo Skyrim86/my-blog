@@ -1028,11 +1028,11 @@ other = "按课程顺序展开讲次。已整理的讲次可直接读正文，�
 [readerReadBilingual]
 other = "阅读中英文正文"
 [readerBilingualExample]
-other = "试读第 1 讲中英文正文"
+other = "从第 1 讲开始"
 [readerReadingLanguage]
 other = "阅读语言"
-[readerOriginalPDF]
-other = "打开或下载原 PDF"
+[readerDownloads]
+other = "原件下载"
 [readerDerivativesBack]
 other = "返回微分单元"
 [readerMaterialOpenExternal]

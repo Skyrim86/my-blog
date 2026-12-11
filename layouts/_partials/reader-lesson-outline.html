@@ -1,0 +1,7 @@
+<nav aria-label="{{ i18n "readerSections" }}">
+  <ul>
+    {{- range . }}
+    <li><a href="#{{ .id }}"><span lang="zh-CN" data-language="zh">{{ .zh_title }}</span><span lang="en" data-language="en">{{ .en_title }}</span></a></li>
+    {{- end }}
+  </ul>
+</nav>

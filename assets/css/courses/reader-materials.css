@@ -169,14 +169,14 @@
   background: #fff;
 }
 
-.reader-language-switch:not([hidden]), .reader-lesson-outline {
+.reader-language-switch:not([hidden]), .reader-lesson-tools {
   display: flex;
   flex-wrap: wrap;
   gap: .4rem .7rem;
   align-items: center;
 }
 
-.reader-language-switch { margin-top: .8rem; }
+.reader-lesson-tools { margin-top: .8rem; justify-content: space-between; }
 
 .reader-language-switch button {
   padding: .35rem .85rem;
@@ -192,20 +192,40 @@
   font-weight: 650;
 }
 
-.reader-lesson-outline {
-  margin-block: 1.15rem 1.8rem;
-  font-size: .85rem;
-}
-
-.reader-lesson-outline a, .reader-original-file a {
+.reader-lesson-downloads-link, .reader-download-status a {
   color: var(--accent-2);
+  font-size: .85rem;
   text-decoration: underline;
   text-underline-offset: .2em;
 }
 
 .reader-text-link { font-weight: 650; }
 .reader-lesson-section { scroll-margin-top: 5.5rem; }
+.reader-lesson-section + .reader-lesson-section { margin-top: 1rem; }
 .reader-lesson-section figure { max-width: 24rem; }
 .reader-lesson-section figure img { background: white; }
-.reader-lesson-section .reader-original-file { font-size: .83rem; }
 .reader-lesson-solution > summary { cursor: pointer; font-weight: 650; }
+
+.reader-download-group { margin-block: 1.5rem; }
+.reader-download-group h2 { font-size: 1rem; }
+.reader-download-group ul { list-style: none; padding: 0; margin-top: .45rem; }
+.reader-download-group li { border-top: 1px solid var(--rule); }
+
+.reader-download-group li a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 44px;
+  padding: .4rem .25rem;
+  font-size: .92rem;
+}
+
+.reader-download-group li a:hover, .reader-download-group li a:focus-visible {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.reader-download-group li a[aria-busy="true"] { opacity: .55; cursor: progress; }
+.reader-download-format { white-space: nowrap; font-size: .74rem; color: var(--accent-2); }
+.reader-download-status { margin-block: .75rem; color: var(--secondary); font-size: .85rem; }

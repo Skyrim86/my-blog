@@ -1,0 +1,47 @@
+{{- define "main" }}
+{{- $lesson := index hugo.Data "reader-1801sc-derivatives" }}
+{{- $book := index hugo.Data "reader-1801sc" }}
+{{- $materials := index hugo.Data "reader-1801sc-materials" }}
+{{- $part := index (index $materials.units "1") 0 }}
+{{- $sources := (index $part.lessons 0).docs }}
+{{- $groups := slice
+    (dict "zh" "讲义" "en" "Lecture notes" "sections" (where $lesson.sections "id" "not in" (slice "practice" "solutions")))
+    (dict "zh" "练习与解答" "en" "Exercise and solutions" "sections" (where $lesson.sections "id" "in" (slice "practice" "solutions"))) -}}
+<div class="reader-shell reader-lesson-text">
+  {{- partial "reader-sidebar.html" . }}
+  <article class="reader-main">
+    <nav class="reader-crumb" aria-label="{{ i18n "courseOptionCrumbLabel" }}">
+      <a href="{{ "courses/18-01sc/" | relURL }}">{{ $book.site.short_title }}</a>
+      <span aria-hidden="true">/</span>
+      <a href="{{ "courses/18-01sc/derivatives/" | relURL }}"><span lang="zh-CN" data-language="zh">{{ $lesson.title }}</span><span lang="en" data-language="en">Lesson 1 · Definition of the derivative</span></a>
+    </nav>
+    <header class="reader-head">
+      <p class="reader-kicker">{{ $book.site.kicker }}</p>
+      <h1><span lang="zh-CN" data-language="zh">{{ i18n "readerDownloads" }}</span><span lang="en" data-language="en">Original files</span></h1>
+      <p class="reader-desc"><span lang="zh-CN" data-language="zh">第 1 讲的 MIT OpenCourseWare 原版 PDF。</span><span lang="en" data-language="en">The original MIT OpenCourseWare PDFs for Lesson 1.</span></p>
+      <div class="reader-lesson-tools">{{ partial "reader-language-switch.html" . }}</div>
+    </header>
+    {{- range $groups }}
+    <section class="reader-download-group">
+      <h2><span lang="zh-CN" data-language="zh">{{ .zh }}</span><span lang="en" data-language="en">{{ .en }}</span></h2>
+      <ul>
+        {{- range .sections }}
+        {{- $url := (index $sources .source).url }}
+        <li><a href="{{ $url }}" data-original-pdf target="_blank" rel="noopener noreferrer">
+          <span><span lang="zh-CN" data-language="zh">{{ .zh_title }}</span><span lang="en" data-language="en">{{ .en_title }}</span></span>
+          <span class="reader-download-format">PDF <span aria-hidden="true">↓</span></span>
+        </a></li>
+        {{- end }}
+      </ul>
+    </section>
+    {{- end }}
+    <p class="reader-download-status" role="status" hidden>
+      <span lang="zh-CN" data-language="zh">下载未能开始。请在新标签页打开原件并保存。</span>
+      <span lang="en" data-language="en">The download could not start. Open the original in a new tab to save it.</span>
+      <a data-download-fallback target="_blank" rel="noopener noreferrer"><span lang="zh-CN" data-language="zh">打开原件</span><span lang="en" data-language="en">Open original</span></a>
+    </p>
+    <footer class="reader-course-source">{{ partial "reader-course-source.html" $book.site }}</footer>
+  </article>
+</div>
+{{- partial "reader-search.html" . }}
+{{- end }}
