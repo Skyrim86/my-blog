@@ -1,5 +1,5 @@
 {{- define "main" }}
-{{- $book := index hugo.Data "reader-6042" }}
+{{- $book := index hugo.Data (.Params.readerData | default "reader-6042") }}
 {{- $pages := .RegularPages.ByWeight }}
 {{- $total := 0 }}
 {{- range $pages }}{{ $total = add $total (partial "reader-minutes.html" .) }}{{ end }}
@@ -8,10 +8,14 @@
     <p class="reader-kicker">{{ $book.site.kicker }}</p>
     <h1>{{ .Title }}</h1>
     <p class="reader-home-desc">{{ $book.site.intro }}</p>
+    {{- if $book.site.unit_label }}
+    <p class="reader-home-meta">{{ i18n "readerCourseOverview" (dict "count" (len $pages)) }}</p>
+    {{- else }}
     <p class="reader-home-meta">{{ len $pages }} 讲 · 约 {{ $total }} 分钟 · 公式已排版 · 支持本读本搜索</p>
+    {{- end }}
     <div class="reader-actions">
       {{- with index $pages 0 }}
-      <a class="reader-start" href="{{ .RelPermalink }}">从第 1 讲开始 <span aria-hidden="true">→</span></a>
+      <a class="reader-start" href="{{ .RelPermalink }}">{{ if $book.site.unit_label }}{{ i18n "readerCourseStart" }}{{ else }}从第 1 讲开始{{ end }} <span aria-hidden="true">→</span></a>
       {{- end }}
       <button type="button" class="reader-search-open js-reader-search" hidden>{{ i18n "readerSearchLabel" }} <kbd>⌘K</kbd></button>
     </div>
@@ -35,8 +39,8 @@
     <section class="reader-part">
       <div class="reader-part-head">
         <h2>{{ .name }}</h2>
-        <em>{{ .en }}</em>
-        <p>{{ .blurb }}</p>
+        {{- with .en }}<em>{{ . }}</em>{{ end }}
+        {{- with .blurb }}<p>{{ . }}</p>{{ end }}
       </div>
       <ol class="reader-chapter-list">
         {{- range $pages }}
@@ -48,7 +52,7 @@
               <span class="reader-chapter-title">{{ .Title }}</span>
               {{- with .Description }}<span class="reader-chapter-desc">{{ . }}</span>{{ end }}
             </span>
-            <span class="reader-chapter-mins">{{ partial "reader-minutes.html" . }} 分钟</span>
+            {{- if not $book.site.unit_label }}<span class="reader-chapter-mins">{{ partial "reader-minutes.html" . }} 分钟</span>{{ end }}
           </a>
         </li>
         {{- end }}
@@ -59,7 +63,7 @@
   </div>
 
   <footer class="reader-home-foot">
-    {{ .Content }}
+    {{- if .Params.readerData }}{{ partial "reader-course-source.html" $book.site }}{{ else }}{{ .Content }}{{ end }}
   </footer>
 </article>
 {{- partial "reader-search.html" . }}

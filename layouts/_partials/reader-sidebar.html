@@ -1,12 +1,12 @@
-{{- /* 读本侧栏：章节按 weight 排序，当前章高亮。数据来自 content/courses/6-042/。 */ -}}
 {{- $section := .CurrentSection }}
 {{- $pages := $section.RegularPages.ByWeight }}
+{{- $book := index hugo.Data ($section.Params.readerData | default "reader-6042") }}
 <aside class="reader-side">
   <a class="reader-side-home" href="{{ $section.RelPermalink }}">
-    <span class="reader-side-kicker">MIT 6.042J</span>
-    <span class="reader-side-title">中文翻译</span>
+    <span class="reader-side-kicker">{{ if $section.Params.readerData }}{{ $book.site.kicker }}{{ else }}MIT 6.042J{{ end }}</span>
+    <span class="reader-side-title">{{ $book.site.short_title | default "中文翻译" }}</span>
   </a>
-  <p class="reader-side-meta">{{ len $pages }} 讲 · 全译</p>
+  <p class="reader-side-meta">{{ if $section.Params.readerData }}{{ i18n "readerCourseOverview" (dict "count" (len $pages)) }}{{ else }}{{ len $pages }} 讲 · 全译{{ end }}</p>
   <button type="button" class="reader-side-search js-reader-search" hidden>{{ i18n "readerSearchLabel" }} <kbd>⌘K</kbd></button>
   <nav class="reader-side-nav" aria-label="读本目录">
     {{- range $pages }}
@@ -16,7 +16,7 @@
     </a>
     {{- end }}
   </nav>
-  <p class="reader-side-license">译文 CC BY-NC-SA 3.0<br>源课与教材：MIT 6.042J / MCS</p>
+  {{- if not $section.Params.readerData }}<p class="reader-side-license">译文 CC BY-NC-SA 3.0<br>源课与教材：MIT 6.042J / MCS</p>{{ end }}
 </aside>
 
 

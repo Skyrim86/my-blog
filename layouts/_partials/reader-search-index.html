@@ -1,14 +1,22 @@
 {{- /* 每套公开读本只生成一次索引。保留正文开头供预览，中文查询另匹配全章的连续汉字段。 */ -}}
 {{- $items := slice -}}
+{{- $materials := false -}}
+{{- with .Params.readerData -}}{{- $materials = index hugo.Data (printf "%s-materials" .) -}}{{- end -}}
 {{- range .RegularPages.ByWeight -}}
   {{- if not .Params.searchHidden -}}
     {{- $plain := .Plain -}}
+    {{- $searchText := $plain -}}
+    {{- if $materials -}}
+      {{- range (index $materials.units (string .Weight)) -}}
+        {{- $searchText = printf "%s %s %s" $searchText .title (delimit (apply .lessons "index" "." "title") " ") -}}
+      {{- end -}}
+    {{- end -}}
     {{- $items = $items | append (dict
       "title" .Title
       "permalink" .RelPermalink
       "summary" .Description
       "content" ($plain | truncate 1200)
-      "han" (delimit (findRE `[\p{Han}]{2,}` $plain | uniq) " ")
+      "han" (delimit (findRE `[\p{Han}]{2,}` $searchText | uniq) " ")
     ) -}}
   {{- end -}}
 {{- end -}}

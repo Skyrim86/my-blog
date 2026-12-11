@@ -66,6 +66,9 @@ courses:
       url: "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/"
       access: "免费 · 免注册"
       start: "从第 1 单元 A 节的导数定义开始。按微分、微分的应用、定积分、积分技巧、级数的顺序学习，完成各单元题集，再做期末卷。"
+    study:
+      name: "打开本站单变量微积分读本"
+      url: "/courses/18-01sc/"
     supplements:
       - name: "MIT 18.01SC · 期末试卷与解答"
         url: "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/pages/final-exam/"

@@ -59,3 +59,28 @@
 {{- end -}}
 {{- end -}}
 {{- end -}}
+
+{{- $readerKey := "reader-1801sc" -}}
+{{- $book := index hugo.Data $readerKey -}}
+{{- $readerPath := "18-01sc" -}}
+{{- $.AddPage (dict
+    "path" $readerPath
+    "kind" "section"
+    "title" $book.site.title
+    "description" $book.site.intro
+    "layout" "reader"
+    "params" (dict "readerData" $readerKey "hiddenInRss" true "comments" false)
+    "content" (dict "mediaType" "text/markdown" "value" $book.site.intro)
+  ) -}}
+{{- range $i, $unit := $book.units -}}
+{{- $.AddPage (dict
+    "path" (printf "%s/%s" $readerPath $unit.id)
+    "kind" "page"
+    "title" $unit.title
+    "description" $unit.description
+    "layout" "reader-chapter"
+    "weight" (add $i 1)
+    "params" (dict "readerMaterials" true "math" true "hiddenInRss" true "comments" false)
+    "content" (dict "mediaType" "text/markdown" "value" $unit.body)
+  ) -}}
+{{- end -}}

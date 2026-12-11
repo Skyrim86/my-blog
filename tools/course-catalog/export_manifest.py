@@ -141,6 +141,11 @@ def validate(data):
         if "start" in course["official"]:
             fields(course["official"], "start", f"{where}.official")
             fields(course["primary"], "note", f"{where}.primary")
+        if "study" in course:
+            study = course["study"]
+            fields(study, "name url", f"{where}.study")
+            if not re.fullmatch(r"/courses/[a-z0-9-]+/", study["url"]) or not course["official"].get("start"):
+                raise ValueError(f"{where}.study 需要站内读本路径与核心课程")
         if "zh" in course:
             resource(course["zh"], f"{where}.zh", "author type access note")
         if "reader" in course:
@@ -301,6 +306,9 @@ def render(data: dict) -> str:
                 lines.append(f"- Access: {o['access']}")
             if o.get("start"):
                 lines.append(f"- Study sequence: {o['start']}")
+            if c.get("study"):
+                study = c["study"]
+                lines.append(f"- Study reader: {study['name']} — {study['url']}")
             if c.get("supplements"):
                 lines.append("- Supplements:")
                 for s in c["supplements"]:

@@ -1011,3 +1011,49 @@ other = "另有 {{ .count }} 条候选资源待审核。"
 other = "打开审核清单"
 
 
+[readerCourseOverview]
+other = "{{ .count }} 个单元 · 中文导读 · 原课资料"
+[readerCourseStart]
+other = "从第 1 单元开始"
+[readerUnitNumber]
+other = "第 {{ .number }} 单元"
+[readerPrevUnit]
+other = "上一单元"
+[readerNextUnit]
+other = "下一单元"
+[readerMaterialsHeading]
+other = "逐讲资料"
+[readerMaterialsHint]
+other = "按课程顺序展开讲次。点开原版 PDF 或视频可在站内查看，预览也提供原件链接。"
+[readerMaterialOpenExternal]
+other = "在新标签页打开原件"
+[readerMaterialClose]
+other = "关闭预览"
+[readerPDFPrev]
+other = "上一页"
+[readerPDFNext]
+other = "下一页"
+[readerPDFLoading]
+other = "正在读取 PDF…"
+[readerPDFError]
+other = "无法在当前浏览器预览 PDF。可以点击上方的原件链接继续阅读。"
+[readerMaterialNotes]
+other = "讲义"
+[readerMaterialProblems]
+other = "题目"
+[readerMaterialSolutions]
+other = "解答"
+[readerMaterialExam]
+other = "试卷"
+[readerMaterialVideo]
+other = "课堂视频"
+[readerMaterialRecitation]
+other = "答疑视频"
+[readerMaterialSelection]
+other = "查看原课指定题号"
+[readerMaterialNoAssets]
+other = "原课此讲没有单独的讲义、视频或习题。"
+[readerCourseSourceNote]
+other = "课程原件来自 MIT OpenCourseWare 的 18.01SC（2010 年秋）。本读本提供中文导读与讲次整理，原版 PDF 和视频从各自来源加载。"
+[readerCourseSourceLink]
+other = "原课程与署名"

@@ -1,4 +1,5 @@
 {{- $section := .CurrentSection -}}
+{{- $book := index hugo.Data ($section.Params.readerData | default "reader-6042") -}}
 <div class="reader-search" id="readerSearch" hidden
   data-index="{{ partialCached "reader-search-index.html" $section $section.Path }}"
   data-loading="{{ i18n "searchIndexLoading" }}"
@@ -9,7 +10,7 @@
       <h2 id="readerSearchTitle">{{ i18n "readerSearchLabel" }}</h2>
       <button type="button" class="reader-search-close" data-reader-search-close aria-label="关闭搜索">Esc</button>
     </div>
-    <input type="search" id="readerSearchInput" class="reader-search-input" aria-label="{{ i18n "readerSearchLabel" }}" placeholder="试试「良序」「归纳」「反证」「期望」…" autocomplete="off" spellcheck="false">
+    <input type="search" id="readerSearchInput" class="reader-search-input" aria-label="{{ i18n "readerSearchLabel" }}" placeholder="{{ $book.site.search_hint | default "试试「良序」「归纳」「反证」「期望」…" }}" autocomplete="off" spellcheck="false">
     <div class="reader-search-results" id="readerSearchResults" aria-live="polite">
       <p class="reader-search-hint">输入关键词开始搜索；Esc 关闭。</p>
     </div>
