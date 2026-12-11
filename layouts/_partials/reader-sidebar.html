@@ -1,5 +1,5 @@
 {{- $section := .CurrentSection }}
-{{- $pages := $section.RegularPages.ByWeight }}
+{{- $pages := (where $section.RegularPages "Params.readerLesson" "ne" true).ByWeight }}
 {{- $book := index hugo.Data ($section.Params.readerData | default "reader-6042") }}
 <aside class="reader-side">
   <a class="reader-side-home" href="{{ $section.RelPermalink }}">

@@ -168,3 +168,44 @@
   margin: 0 auto;
   background: #fff;
 }
+
+.reader-language-switch:not([hidden]), .reader-lesson-outline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem .7rem;
+  align-items: center;
+}
+
+.reader-language-switch { margin-top: .8rem; }
+
+.reader-language-switch button {
+  padding: .35rem .85rem;
+  border: 1px solid var(--rule);
+  border-radius: .4rem;
+  font-size: .86rem;
+  color: var(--primary);
+}
+
+.reader-language-switch button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 650;
+}
+
+.reader-lesson-outline {
+  margin-block: 1.15rem 1.8rem;
+  font-size: .85rem;
+}
+
+.reader-lesson-outline a, .reader-original-file a {
+  color: var(--accent-2);
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.reader-text-link { font-weight: 650; }
+.reader-lesson-section { scroll-margin-top: 5.5rem; }
+.reader-lesson-section figure { max-width: 24rem; }
+.reader-lesson-section figure img { background: white; }
+.reader-lesson-section .reader-original-file { font-size: .83rem; }
+.reader-lesson-solution > summary { cursor: pointer; font-weight: 650; }

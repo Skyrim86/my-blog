@@ -1,0 +1,114 @@
+title: "第 1 讲 · 导数的定义"
+sections:
+  - id: welcome
+    source: 0
+    zh_title: "课程开篇"
+    en_title: "Welcome to 18.01"
+    zh: |
+      第一单元学习微分。课程先介绍接下来几周要学什么，然后从几个角度回答「什么是导数」：先看几何解释，再看物理解释。
+
+      导数之所以在科学和工程中重要，是因为测量经常需要刻画量的变化。经济学、政治学、民意调查和商业应用也会用到它。本单元将逐步建立求导法则，最终能处理 $f(x)=e^{x\arctan x}$ 这样的函数。
+    en: |
+      The first unit is about differentiation. It begins with a look at the next few weeks, then asks what a derivative is. The lecture starts with a geometric interpretation and also considers a physical one.
+
+      Derivatives are fundamental to measurement in science and engineering, with applications in economics, political science, polling, and business. The unit develops rules that will let you differentiate expressions such as $f(x)=e^{x\arctan x}$.
+  - id: tangent
+    source: 1
+    figure: "secant-tangent.webp"
+    alt_zh: "曲线上的 P、Q 两点决定一条割线。经过 P 的红线是切线。"
+    alt_en: "A secant joins points P and Q on the curve. The red tangent passes through P."
+    zh_title: "微分的几何解释"
+    en_title: "Geometric interpretation of differentiation"
+    zh: |
+      $f(x)$ 在 $x=x_0$ 处的导数，是图像在 $P=(x_0,f(x_0))$ 处的切线斜率。要理解切线，在曲线上再选一点 $Q$，连出割线 $PQ$。令 $Q$ 趋近 $P$，割线的极限就是切线。在这一点附近，切线是与曲线方向最一致的直线近似。
+
+      若 $P=(x_0,y_0)$，斜率为 $m$ 的直线满足 $y-y_0=m(x-x_0)$。代入函数得到 $y_0=f(x_0)$，还需要求出 $m=f'(x_0)$，才能写出切线方程。
+    en: |
+      The derivative at $x_0$ is the slope of the tangent to $y=f(x)$ at $P=(x_0,f(x_0))$. To define that tangent, take a second point $Q$ on the curve and join it to $P$. As $Q$ approaches $P$, the secant tends to the tangent. Near the point of contact, the tangent is the straight line that most closely follows the direction of the curve.
+
+      For $P=(x_0,y_0)$, a line of slope $m$ satisfies $y-y_0=m(x-x_0)$. Substituting $x_0$ into the function gives $y_0=f(x_0)$. The remaining quantity needed for the tangent equation is $m=f'(x_0)$.
+  - id: limit
+    source: 2
+    zh_title: "割线的极限"
+    en_title: "Limit of secant lines"
+    zh: |
+      割线连接曲线上的两点。想计算 $P$ 处的切线斜率，就固定 $P$，改变 $Q$，并计算每条割线 $PQ$ 的斜率。$Q$ 逐步靠近 $P$ 时，割线斜率趋向切线斜率 $m$。这个过程把「找切线」变成了「算一列斜率的极限」。
+    en: |
+      A secant joins two points of a curve. To calculate the tangent slope at $P$, keep $P$ fixed and move $Q$ toward it. Measure the slope of each line $PQ$. These secant slopes tend to the tangent slope $m$ as $Q$ approaches $P$.
+  - id: ratio
+    source: 3
+    figure: "rise-run.webp"
+    alt_zh: "割线 PQ 的水平变化是 Δx，竖直变化是 Δf。"
+    alt_en: "The secant PQ has horizontal change Δx and vertical change Δf."
+    zh_title: "用变化量计算斜率"
+    en_title: "Slope as a ratio"
+    zh: |
+      从 $P=(x_0,f(x_0))$ 水平移动 $\Delta x$，得到 $Q=(x_0+\Delta x,f(x_0+\Delta x))$。纵向变化为 $\Delta f=f(x_0+\Delta x)-f(x_0)$，所以割线斜率等于 $\Delta f/\Delta x$。这里的 $\Delta x$ 是横坐标的变化量，可以从正侧或负侧趋近零。
+
+      $$m=\lim_{Q\to P}\frac{\Delta f}{\Delta x}=\lim_{\Delta x\to 0}\frac{\Delta f}{\Delta x}.$$
+    en: |
+      Move a horizontal distance $\Delta x$ from $P=(x_0,f(x_0))$ to $Q=(x_0+\Delta x,f(x_0+\Delta x))$. The vertical change is $\Delta f=f(x_0+\Delta x)-f(x_0)$. The slope of the secant is rise over run, or $\Delta f/\Delta x$. Taking the limit of those slopes gives the slope of the tangent.
+
+      $$m=\lim_{Q\to P}\frac{\Delta f}{\Delta x}=\lim_{\Delta x\to 0}\frac{\Delta f}{\Delta x}.$$
+  - id: formula
+    source: 4
+    zh_title: "导数的主公式"
+    en_title: "The main formula"
+    zh: |
+      把 $\Delta f=f(x_0+\Delta x)-f(x_0)$ 代入割线斜率，就得到本讲的主公式。右边分式叫**差商**。如果它在 $\Delta x\to0$ 时趋向有限的共同极限，那个值就是导数。
+
+      $$f'(x_0)=\lim_{\Delta x\to0}\frac{f(x_0+\Delta x)-f(x_0)}{\Delta x}.$$
+
+      得到 $f'(x_0)$ 和点 $P$ 的坐标后，即可画出 $y=f(x)$ 在 $P$ 处的切线。
+    en: |
+      Substitute the vertical change into the secant slope to obtain the main formula. The fraction is called a **difference quotient**. Its limit, when it exists as a finite value, is the derivative.
+
+      $$f'(x_0)=\lim_{\Delta x\to0}\frac{f(x_0+\Delta x)-f(x_0)}{\Delta x}.$$
+
+      The value of $f'(x_0)$ and the coordinates of $P$ determine the tangent line to the graph at that point.
+  - id: practice
+    source: 5
+    zh_title: "练习 · 割线和切线"
+    en_title: "Exercise · Secants and tangents"
+    zh: |
+      取 $f(x)=0.5x^3-x$。原题借助互动图的红色滑块固定基点 $x$，黄色滑块调整 $\Delta x$。也可以直接代入差商完成计算。
+
+      1. 先取 $x=-0.75$。计算 $\Delta x=-0.5,-0.25,0.25,0.5$ 对应的割线斜率。求该点的切线斜率，并找出一个非零的 $\Delta x$，使两种斜率之差小于 $0.1$。
+      2. 取 $x=0$，重复以上三个小题。
+      3. 取 $x=0.75$，再次重复。
+      4. 比较三组结果。三个基点可以使用相同的步长吗？什么时候必须让 $\Delta x$ 特别小，割线斜率才能接近切线斜率？
+    en: |
+      Use $f(x)=0.5x^3-x$. In the original interactive exercise, the red slider sets $x$ and the yellow slider sets $\Delta x$. You can also evaluate the difference quotient directly.
+
+      1. Set $x=-0.75$. Find the secant slopes for $\Delta x=-0.5,-0.25,0.25,0.5$. Find the tangent slope and a nonzero step $\Delta x$ for which the two slopes differ by less than $0.1$.
+      2. Repeat the three tasks at $x=0$.
+      3. Repeat at $x=0.75$.
+      4. Compare your answers. Does the same step work at all three points? When does a good estimate of the tangent slope require a particularly small step?
+  - id: solutions
+    source: 6
+    zh_title: "练习解答"
+    en_title: "Exercise solutions"
+    zh: |
+      原题给出的割线斜率近似如下，列对应步长 $\Delta x$。
+
+      | 基点 | −0.50 | −0.25 | 0.25 | 0.50 | 切线斜率 |
+      | --- | ---: | ---: | ---: | ---: | ---: |
+      | $x=-0.75$ | 0.53 | 0.16 | −0.41 | −0.59 | −0.16 |
+      | $x=0$ | −0.88 | −0.97 | −0.97 | −0.88 | −1 |
+      | $x=0.75$ | −0.59 | −0.41 | 0.16 | 0.53 | −0.16 |
+
+      以原题给出的近似范围为准，取非零步长。在 $x=-0.75$ 处可取 $-0.08\le\Delta x\le0.10$，在 $x=0$ 处可取 $-0.46\le\Delta x\le0.46$，在 $x=0.75$ 处可取 $-0.10\le\Delta x\le0.08$。也可从差商核算，精确式为 $1.5x^2-1+1.5x\Delta x+0.5(\Delta x)^2$。
+
+      原点处可用的步长范围明显较宽。函数为奇函数，所以两个非零基点的结果在反转步长符号后互相对应。在图像弯得更明显的位置，固定步长得到的割线方向通常偏离切线更远。
+    en: |
+      The original solutions give the following rounded secant slopes. Columns are labeled by $\Delta x$.
+
+      | Base point | −0.50 | −0.25 | 0.25 | 0.50 | Tangent slope |
+      | --- | ---: | ---: | ---: | ---: | ---: |
+      | $x=-0.75$ | 0.53 | 0.16 | −0.41 | −0.59 | −0.16 |
+      | $x=0$ | −0.88 | −0.97 | −0.97 | −0.88 | −1 |
+      | $x=0.75$ | −0.59 | −0.41 | 0.16 | 0.53 | −0.16 |
+
+      Choose a nonzero step. The approximate ranges given are $-0.08\le\Delta x\le0.10$ at $x=-0.75$, $-0.46\le\Delta x\le0.46$ at $x=0$, and $-0.10\le\Delta x\le0.08$ at $x=0.75$. For a direct check, the exact difference quotient is $1.5x^2-1+1.5x\Delta x+0.5(\Delta x)^2$.
+
+      The range at the origin is much wider. Since the function is odd, the two nonzero base points give corresponding results when the sign of the step is reversed. On a more sharply curved portion of the graph, a fixed step gives a secant farther in direction from the tangent.

@@ -1,5 +1,7 @@
 {{- $labels := dict "notes" "readerMaterialNotes" "problem" "readerMaterialProblems" "solution" "readerMaterialSolutions" "exam" "readerMaterialExam" -}}
-{{- with .docs }}
+{{- with .reading }}
+<p><a class="reader-material-jump reader-text-link" href="{{ strings.TrimPrefix "/" . | relURL }}">{{ i18n "readerReadBilingual" }} →</a></p>
+{{- else with .docs }}
 <ul class="reader-material-links">
   {{- range . }}
   <li><a href="{{ .url }}" data-preview="{{ .url }}" target="_blank" rel="noopener noreferrer">

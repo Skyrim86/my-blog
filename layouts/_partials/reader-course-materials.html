@@ -6,7 +6,7 @@
   <details class="reader-material-part"{{ if eq $index 0 }} open{{ end }}>
     <summary>{{ $part.title }}</summary>
     {{- range $lessonIndex, $lesson := $part.lessons }}
-    <details class="reader-material-lesson"{{ if and (eq $index 0) (eq $lessonIndex 0) }} open{{ end }}>
+    <details class="reader-material-lesson"{{ if $lesson.reading }} id="lesson-01"{{ end }}{{ if and (eq $index 0) (eq $lessonIndex 0) }} open{{ end }}>
       <summary>{{ $lesson.title }}</summary>
       {{- partial "reader-lesson-assets.html" $lesson }}
     </details>

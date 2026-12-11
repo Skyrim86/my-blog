@@ -68,15 +68,21 @@
 <link rel="stylesheet" href="{{ $reviewCSS.RelPermalink }}" integrity="{{ $reviewCSS.Data.Integrity }}" crossorigin="anonymous">
 {{- end }}
 {{- /* 中文精读读本：首页与章节页共用一张表，只在 layout 命中时加载。 */ -}}
-{{- if or (eq .Layout "reader") (eq .Layout "reader-chapter") }}
+{{- if or (eq .Layout "reader") (eq .Layout "reader-chapter") .Params.readerLesson }}
 {{- $readerCSS := resources.Get "css/courses/reader.css" | minify | fingerprint }}
 <link rel="stylesheet" href="{{ $readerCSS.RelPermalink }}" integrity="{{ $readerCSS.Data.Integrity }}" crossorigin="anonymous">
 {{- end }}
-{{- if .Params.readerMaterials }}
+{{- if or .Params.readerMaterials .Params.readerLesson }}
 {{- $materialsCSS := resources.Get "css/courses/reader-materials.css" | minify | fingerprint }}
 <link rel="stylesheet" href="{{ $materialsCSS.RelPermalink }}" integrity="{{ $materialsCSS.Data.Integrity }}" crossorigin="anonymous">
+{{- end }}
+{{- if .Params.readerMaterials }}
 {{- $materialsJS := resources.Get "js/reader-materials.js" | js.Build | minify | fingerprint }}
 <script src="{{ $materialsJS.RelPermalink }}" integrity="{{ $materialsJS.Data.Integrity }}" crossorigin="anonymous" defer></script>
+{{- end }}
+{{- if .Params.readerLesson }}
+{{- $lessonJS := resources.Get "js/reader-lesson.js" | minify | fingerprint }}
+<script src="{{ $lessonJS.RelPermalink }}" integrity="{{ $lessonJS.Data.Integrity }}" crossorigin="anonymous" defer></script>
 {{- end }}
 
 {{- /* Giscus 主题跟随：只在本页真正有评论区时加载，无评论区的页面不做无效轮询。

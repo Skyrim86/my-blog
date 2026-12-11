@@ -1024,7 +1024,17 @@ other = "下一单元"
 [readerMaterialsHeading]
 other = "逐讲资料"
 [readerMaterialsHint]
-other = "按课程顺序展开讲次。点开原版 PDF 或视频可在站内查看，预览也提供原件链接。"
+other = "按课程顺序展开讲次。已整理的讲次可直接读正文，其他材料可在站内预览原件。"
+[readerReadBilingual]
+other = "阅读中英文正文"
+[readerBilingualExample]
+other = "试读第 1 讲中英文正文"
+[readerReadingLanguage]
+other = "阅读语言"
+[readerOriginalPDF]
+other = "打开或下载原 PDF"
+[readerDerivativesBack]
+other = "返回微分单元"
 [readerMaterialOpenExternal]
 other = "在新标签页打开原件"
 [readerMaterialClose]

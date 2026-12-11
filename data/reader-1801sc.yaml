@@ -4,6 +4,7 @@ site:
   title: "单变量微积分自学读本"
   intro: "按 MIT 18.01SC 原课顺序学习。每个单元从中文导读开始，再按讲次打开原版讲义、视频、例题、习题和解答。"
   source_url: "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/"
+  sample_url: "/courses/18-01sc/derivatives/"
   search_hint: "试试「链式法则」「定积分」「泰勒级数」…"
   unit_label: "单元"
 howto:

@@ -1,6 +1,6 @@
 {{- define "main" }}
 {{- $book := index hugo.Data (.Params.readerData | default "reader-6042") }}
-{{- $pages := .RegularPages.ByWeight }}
+{{- $pages := (where .RegularPages "Params.readerLesson" "ne" true).ByWeight }}
 {{- $total := 0 }}
 {{- range $pages }}{{ $total = add $total (partial "reader-minutes.html" .) }}{{ end }}
 <article class="reader-home">
@@ -14,6 +14,9 @@
     <p class="reader-home-meta">{{ len $pages }} 讲 · 约 {{ $total }} 分钟 · 公式已排版 · 支持本读本搜索</p>
     {{- end }}
     <div class="reader-actions">
+      {{- with $book.site.sample_url }}
+      <a class="reader-start" href="{{ strings.TrimPrefix "/" . | relURL }}">{{ i18n "readerBilingualExample" }} <span aria-hidden="true">→</span></a>
+      {{- end }}
       {{- with index $pages 0 }}
       <a class="reader-start" href="{{ .RelPermalink }}">{{ if $book.site.unit_label }}{{ i18n "readerCourseStart" }}{{ else }}从第 1 讲开始{{ end }} <span aria-hidden="true">→</span></a>
       {{- end }}

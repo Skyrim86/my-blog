@@ -1,0 +1,60 @@
+{{- define "main" }}
+{{- $lesson := index hugo.Data "reader-1801sc-derivatives" }}
+{{- $book := index hugo.Data "reader-1801sc" }}
+{{- $materials := index hugo.Data "reader-1801sc-materials" }}
+{{- $part := index (index $materials.units "1") 0 }}
+{{- $sources := (index $part.lessons 0).docs }}
+<article class="reader-main reader-lesson-text">
+  <nav class="reader-crumb" aria-label="{{ i18n "courseOptionCrumbLabel" }}">
+    <a href="{{ "courses/18-01sc/" | relURL }}">{{ $book.site.short_title }}</a>
+    <span aria-hidden="true">/</span>
+    <a href="{{ "courses/18-01sc/differentiation/" | relURL }}#lesson-01">{{ i18n "readerDerivativesBack" }}</a>
+  </nav>
+  <header class="reader-head">
+    <p class="reader-kicker">{{ $book.site.kicker }}</p>
+    <h1>
+      <span lang="zh-CN" data-language="zh">{{ .Title }}</span>
+      <span lang="en" data-language="en">Lesson 1 · Definition of the derivative</span>
+    </h1>
+    <div class="reader-language-switch" aria-label="{{ i18n "readerReadingLanguage" }}" translate="no" hidden>
+      <button type="button" data-reader-language="zh" lang="zh-CN">中文</button>
+      <button type="button" data-reader-language="en" lang="en">English</button>
+    </div>
+  </header>
+
+  <nav class="reader-lesson-outline" aria-label="{{ i18n "readerSections" }}">
+    {{- range $lesson.sections }}
+    <a href="#{{ .id }}"><span lang="zh-CN" data-language="zh">{{ .zh_title }}</span><span lang="en" data-language="en">{{ .en_title }}</span></a>
+    {{- end }}
+  </nav>
+
+  {{- range $lesson.sections }}
+  {{- $section := . }}
+  <section class="post-content md-content reader-content reader-lesson-section" id="{{ .id }}">
+    {{- if eq .id "solutions" }}<details class="reader-lesson-solution"><summary>
+      <span lang="zh-CN" data-language="zh">{{ .zh_title }}</span><span lang="en" data-language="en">{{ .en_title }}</span>
+    </summary>{{ else }}
+    <h2><span lang="zh-CN" data-language="zh">{{ .zh_title }}</span><span lang="en" data-language="en">{{ .en_title }}</span></h2>
+    {{- end }}
+    {{- with .figure }}
+    {{- $image := resources.Get (printf "images/course-reader/%s" .) }}
+    <figure><img src="{{ $image.RelPermalink }}" width="{{ $image.Width }}" height="{{ $image.Height }}" alt="" loading="lazy">
+      <figcaption><span lang="zh-CN" data-language="zh">{{ $section.alt_zh }}</span><span lang="en" data-language="en">{{ $section.alt_en }}</span></figcaption>
+    </figure>
+    {{- end }}
+    <div lang="zh-CN" data-language="zh">{{ .zh | $.RenderString }}</div>
+    <div lang="en" data-language="en">{{ .en | $.RenderString }}</div>
+    <p class="reader-original-file"><a href="{{ (index $sources .source).url }}" target="_blank" rel="noopener noreferrer">
+      <span lang="zh-CN" data-language="zh">{{ i18n "readerOriginalPDF" }}</span><span lang="en" data-language="en">Original PDF</span> ↗
+    </a></p>
+    {{- if eq .id "solutions" }}</details>{{ end }}
+  </section>
+  {{- end }}
+
+  <footer class="reader-course-source">
+    <p lang="zh-CN" data-language="zh">改编自 David Jerison 与 MIT OpenCourseWare 课程团队的 18.01SC 第 1 讲资料。正文按主题编排，公式重新排版，图示摘自原 PDF。</p>
+    <p lang="en" data-language="en">Adapted from the MIT OpenCourseWare 18.01SC Session 1 materials by David Jerison and the course team. This edition reorganizes the text, resets the mathematics, and excerpts the original figures.</p>
+    <a href="{{ $book.site.source_url }}">MIT OpenCourseWare</a> · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>
+  </footer>
+</article>
+{{- end }}

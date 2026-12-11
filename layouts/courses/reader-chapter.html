@@ -1,5 +1,5 @@
 {{- define "main" }}
-{{- $pages := .CurrentSection.RegularPages.ByWeight }}
+{{- $pages := (where .CurrentSection.RegularPages "Params.readerLesson" "ne" true).ByWeight }}
 {{- $idx := 0 }}
 {{- range $i, $p := $pages }}{{ if eq $p.RelPermalink $.RelPermalink }}{{ $idx = $i }}{{ end }}{{ end }}
 {{- $prev := false }}{{ if gt $idx 0 }}{{ $prev = index $pages (sub $idx 1) }}{{ end }}

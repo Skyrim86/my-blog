@@ -63,6 +63,15 @@
 {{- $readerKey := "reader-1801sc" -}}
 {{- $book := index hugo.Data $readerKey -}}
 {{- $readerPath := "18-01sc" -}}
+{{- $lesson := index hugo.Data "reader-1801sc-derivatives" -}}
+{{- $.AddPage (dict
+    "path" (printf "%s/derivatives" $readerPath)
+    "kind" "page"
+    "title" $lesson.title
+    "description" "导数的几何解释、差商、练习和解答，中英文正文。"
+    "layout" "reader-lesson"
+    "params" (dict "readerLesson" true "math" true "searchHidden" true "hiddenInRss" true "comments" false)
+  ) -}}
 {{- $.AddPage (dict
     "path" $readerPath
     "kind" "section"
