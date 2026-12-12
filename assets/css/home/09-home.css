@@ -978,44 +978,287 @@
   transform: none;
 }
 
-/* Personal introduction and the existing interactive deck share one panel. */
-.profile .profile_inner { display: grid; grid-template-columns: minmax(0,1fr); gap: 1.4rem; }
+/* 雪城与绯月封面与首页索引 */
+main.main:has(.home-hero) {
+  max-width: calc(74rem + 2 * var(--gap));
+}
+
+.profile .profile_inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1rem, 2vw, 1.65rem);
+}
+
 .profile .home-hero {
   display: grid;
-  grid-template-columns: minmax(0,1fr) minmax(14rem,.57fr);
-  gap: clamp(1rem,3vw,3rem);
   align-items: center;
-  padding: clamp(1.15rem,3.3vw,3rem);
-  background: color-mix(in srgb,var(--theme) 88%,transparent);
-  border: 1px solid var(--edge);
-  border-radius: 20px;
+  min-height: clamp(21rem, 33vw, 25rem);
+  padding: clamp(1.5rem, 4vw, 3rem);
+  position: relative;
+  isolation: isolate;
+  background-color: var(--theme);
+  border-block: 1px solid var(--rule);
+  color: var(--primary);
+  text-align: start;
 }
-.home-intro { display: flex; align-items: center; gap: clamp(1rem,2vw,2rem); min-width: 0; text-align: start; }
-.home-intro .avatar-halo { flex: none; }
-.home-copy { min-width: 0; }
+
+/* 两幅画共用一层文字，夜景覆盖在日景上。 */
+.profile .home-hero::before, .profile .home-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--cover-day) 58% center / cover no-repeat;
+  mask-image: linear-gradient(90deg, transparent, #0003 25%, black 58%);
+}
+.profile .home-hero::after {
+  background-image: var(--cover-night);
+  opacity: 0;
+}
+[data-theme="dark"] .profile .home-hero::before { opacity: 0; }
+[data-theme="dark"] .profile .home-hero::after { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  html.theme-fading .profile .home-hero::before,
+  html.theme-fading .profile .home-hero::after {
+    transition: opacity .3s ease !important;
+  }
+}
+
+.home-intro {
+  display: grid;
+  gap: 1rem;
+  width: min(46%, 27rem);
+  min-width: 0;
+}
+
+.home-copy { display: contents; }
+.home-copy .home-author {
+  color: var(--accent);
+  font: 600 .88rem Georgia, serif;
+  text-transform: uppercase;
+  letter-spacing: .2em;
+}
+
+.home-author::before {
+  content: "✦";
+  color: var(--accent-2);
+  margin-inline-end: .7rem;
+}
+
 .profile .home-copy h1, .profile .home-copy .home-hero-subtitle {
   padding: 0; margin: 0; border: 0; background: none; box-shadow: none; backdrop-filter: none;
 }
-.profile .home-copy h1 { font-size: clamp(1.7rem,3.1vw,2.75rem); line-height: 1.2; }
-.home-copy .home-hero-subtitle { display: block; margin-top: .8rem !important; line-height: 1.7; }
-.home-course-link {
-  display: inline-flex; align-items: center; gap: 1rem;
-  margin-top: 1.15rem; padding: .67rem 1.2rem;
-  border-radius: 10px; background: var(--primary); color: var(--theme); font-weight: 600;
+
+.profile .home-copy h1 {
+  color: inherit;
+  font-size: clamp(2rem, 4.2vw, 3.4rem);
+  line-height: 1.13;
+  letter-spacing: .035em;
+  text-align: start;
 }
-.home-course-link:hover { text-decoration: underline; }
-.home-feature-card { min-width: 0; display: grid; justify-items: center; }
-.profile .home-feature-card .home-deck { max-width: 100%; margin: 0; }
-.home-side { min-width: 0; align-items: stretch; }
+
+.profile .home-copy .home-hero-subtitle {
+  max-width: 22rem;
+  color: var(--content);
+  font-size: clamp(.92rem, 1.4vw, 1.05rem);
+  line-height: 1.75;
+}
+
+.home-hero-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .65rem;
+  margin-top: .4rem;
+}
+
+.home-hero-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  padding: .58rem .95rem;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  font-size: .88rem;
+  font-weight: 650;
+}
+
+.home-course-link { background: var(--theme); color: var(--primary); }
+.home-library-link { background: var(--entry); color: var(--accent); }
+.home-hero-links a:hover { text-decoration: underline; }
+.home-hero-links a:focus-visible { outline-color: var(--accent-2); }
+
+.home-side {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(16rem, 1fr);
+  align-items: stretch;
+  gap: clamp(1rem, 2vw, 1.65rem);
+}
+
+.home-side > * { min-width: 0; }
+.home-side .home-recent,
+.home-side .home-clock,
+.home-side .home-study,
+.home-feature-card {
+  margin: 0;
+  padding: clamp(1rem, 2.5vw, 1.65rem);
+  background: var(--entry);
+  border: 1px solid var(--surface-border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-card);
+}
+
 .home-side .home-recent, .home-side .home-clock { max-width: none; width: 100%; }
-.home-side .home-scale { align-self: center; }
-@media (max-width: 840px) {
-  .profile .home-hero { grid-template-columns: minmax(0,1fr); }
-  .home-intro { flex-direction: column; text-align: center; gap: .8rem; }
-  .profile .home-intro .profile-avatar { width: 76px; height: 76px; transform: none; }
-  .profile .home-feature-card .home-deck { width: min(100%,13rem); }
+
+.home-panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .25rem 1rem;
+  margin-bottom: 1.1rem;
+  text-align: start;
 }
+
+.home-panel-head a { color: var(--accent); font-size: .84rem; }
+.home-panel-head a:hover { text-decoration: underline; }
+.home-side :is(.home-recent-head, .home-panel-head, .home-study header) h2 {
+  color: var(--primary);
+  font: 700 clamp(1.25rem, 2.2vw, 1.6rem)/1.4 var(--font-heading);
+  letter-spacing: .04em;
+}
+
+.home-side .home-recent-list { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.home-side .home-recent-item {
+  padding: 0;
+  border-radius: 0;
+  border-top: 1px solid var(--rule);
+}
+.home-side .home-recent-link {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: .04rem .7rem;
+  padding: .64rem .15rem;
+}
+.home-side .home-recent-type {
+  grid-column: 1 / -1;
+  padding: 0;
+  background: none;
+  font-size: .74rem;
+  overflow-wrap: anywhere;
+}
+.home-side .home-recent-title { font-weight: 600; overflow-wrap: anywhere; }
+.home-side .home-recent-link:hover .home-recent-title { color: var(--accent); }
+
+.profile .home-feature-card .home-deck {
+  width: min(100%, 12.5rem);
+  margin: 0 auto;
+}
+
+.home-side .home-scale { grid-column: 1 / -1; justify-self: center; }
 .profile .reading-shelf[hidden] { display: none; }
-@media (max-width: 840px) {
-  .home-copy h1 { width: 100%; text-align: center; }
+
+@media (max-width: 760px) {
+  .home-side { grid-template-columns: minmax(0, 1fr); }
+}
+
+[data-theme="dark"] .profile .home-copy h1,
+[data-theme="dark"] .home-side h2 { color: var(--accent); }
+
+@media (max-width: 760px) {
+  .profile .home-hero {
+    --scene-height: clamp(9rem, 42vw, 15rem);
+    min-height: 0;
+    padding: 1rem;
+  }
+  .profile .home-hero::before, .profile .home-hero::after {
+    height: var(--scene-height);
+    background-position: 58% top;
+    mask-image: linear-gradient(black 80%, transparent);
+  }
+  .home-intro { width: 100%; gap: .8rem; }
+  .profile .home-copy h1 {
+    font-size: clamp(1.45rem, 6.1vw, 2.4rem);
+    padding-bottom: calc(var(--scene-height) - 4rem);
+    text-shadow: 0 0 .45rem var(--theme);
+  }
+  .profile .home-copy .home-hero-subtitle { max-width: none; }
+  .home-hero-links a { padding: .5rem .7rem; }
+}
+
+/* 封面已有完整场景，避免默认壁纸重复出现在外沿。 */
+:root:is([data-bg="snow-rose"], :not([data-bg])) body:has(.home-hero)::before {
+  background: var(--theme);
+}
+.home-side .home-study article {
+  border: 0;
+  border-top: 1px solid var(--rule);
+  border-radius: 0;
+  padding: .85rem 0;
+}
+.home-study h3 { font-family: var(--font-heading); }
+.home-archive {
+  text-align: start;
+  padding-top: .7rem;
+  border-top: 1px solid var(--rule);
+  font-size: .9rem;
+}
+.home-archive summary {
+  cursor: pointer;
+  color: var(--accent);
+  padding-block: .4rem;
+}
+.home-archive ul {
+  list-style: none;
+  max-height: 22rem;
+  overflow: auto;
+}
+.home-archive a {
+  display: flex;
+  gap: 1rem;
+  padding: .45rem;
+}
+.home-archive time { flex: none; color: var(--secondary); }
+.home-archive a:hover { background: var(--accent-soft); }
+
+/* 只露出花枝的中心花朵。 */
+.home-side :is(.home-recent-head, .home-panel-head, .home-study header) h2::before {
+  content: "";
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-inline-end: .42em;
+  vertical-align: -.12em;
+  background: var(--flourish) center / auto 100% no-repeat;
+  clip-path: circle(46%);
+}
+.home-side :is(.home-recent, .home-study, .home-feature-card, .home-clock) {
+  border-radius: var(--radius);
+  box-shadow: 0 3px 16px var(--rule);
+}
+.home-side .home-recent-link {
+  align-items: baseline;
+  padding: .8rem .4rem;
+}
+.home-side .home-recent-date { font-variant-numeric: tabular-nums; }
+.home-side .home-recent-link:is(:hover, :focus-visible),
+.home-side .home-study article:focus-within {
+  background-color: var(--accent-soft);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .home-side .home-recent-link { transition: background-color .18s ease; }
+  .home-hero-links a span { transition: transform .18s ease; }
+  .home-hero-links a:is(:hover, :focus-visible) span { transform: translateX(3px); }
+}
+
+@media (max-width: 760px) {
+  .home-side .home-recent-link {
+    grid-template-columns: minmax(0, 1fr);
+    padding-inline-end: 1.25rem;
+    row-gap: .18rem;
+  }
+  .home-side .home-recent-date {
+    justify-self: start;
+    font-size: .75rem;
+  }
 }

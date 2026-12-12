@@ -363,6 +363,15 @@
 
 .catalog-panels { margin-top: 1.25rem; }
 
+@media (prefers-reduced-motion: no-preference) {
+  .catalog-section[role="tabpanel"]:not([hidden]) {
+    animation: catalog-arrive .24s ease-out;
+  }
+}
+@keyframes catalog-arrive {
+  from { opacity: .55; transform: translateY(5px); }
+}
+
 .catalog-section:not([hidden]) + .catalog-section:not([hidden]) { margin-top: 2.3rem; }
 .catalog-section[hidden] { display: none; }
 
@@ -447,4 +456,37 @@
 
 @media (max-width: 760px) {
   .collection-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+.catalog-title, .catalog-section-title {
+  font-family: var(--font-heading);
+  letter-spacing: .025em;
+}
+[data-theme="dark"] .catalog-title { color: var(--accent); }
+
+/* 课程分区与当前分类 */
+.catalog-hero {
+  background: var(--flourish) right 2.25rem center / min(23%, 12rem) auto no-repeat var(--surface);
+  padding-inline-end: 30%;
+}
+.catalog-page .catalog-tab[aria-selected="true"] {
+  background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--entry);
+  box-shadow: inset 0 -3px var(--accent);
+}
+.catalog-tab[aria-selected="true"] .catalog-tab-count {
+  background: var(--accent);
+  color: var(--theme);
+}
+.catalog-section-head {
+  padding: 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius);
+}
+.catalog-section-title { text-wrap: balance; }
+.course-list .course-card { height: 100%; border-radius: var(--radius); }
+@media (max-width: 760px) {
+  .catalog-hero { background: var(--surface); padding-inline-end: 1.1rem; }
+  .catalog-tab:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .catalog-section-head { padding: 1rem; }
 }

@@ -330,7 +330,7 @@
      用 type=search 而不是 text：手机键盘给「搜索」键、浏览器自带清除叉。 */
   var searchRow = document.createElement('div');
   searchRow.className = 'deck-filter-row deck-search-row';
-  var searchCap = document.createElement('span');
+  var searchCap = document.createElement('label');
   searchCap.className = 'deck-filter-name';
   searchCap.textContent = attr('search', '搜索');
   var searchBox = document.createElement('input');
@@ -541,25 +541,11 @@
   result.appendChild(bookBtn);
   result.appendChild(pager);
 
-  // 抽卡按钮：角落那枚像素小人（图与文字都来自站点自己的导航图标语言）。
-  // **没有 JS 时它不存在**（脚本注入）—— 与「按钮由脚本注入」同一条口径。
-  // 名字（title）是按钮上那两个字，aria-label 说全动作（2026-09-27：从「今日一抽」改成抽卡，
-  // 两个名字一起换 —— 留一句「今日一抽」的 aria 会让读屏用户以为一天只能点一次）。
-  var drawIcon = attr('drawIcon');
   var draw = document.createElement('button');
   draw.type = 'button';
   draw.className = 'deck-draw';
   draw.setAttribute('aria-label', attr('drawAria', attr('draw', '抽卡')));
   draw.title = attr('draw', '');
-  if (drawIcon) {
-    var di = document.createElement('img');
-    di.src = drawIcon;
-    di.width = 26;
-    di.height = 26;
-    di.alt = '';
-    di.setAttribute('aria-hidden', 'true');
-    draw.appendChild(di);
-  }
   var drawText = document.createElement('span');
   drawText.textContent = attr('draw', '抽卡');
   draw.appendChild(drawText);
@@ -832,8 +818,8 @@
       content.querySelector('h1').textContent = single || '全部卡片';
       const count = single ? items.filter(card => card.series === single).length : items.length;
       content.querySelector('.post-description').textContent = count + ' 张收藏卡';
-      drawText.textContent = single ? '从' + single + '中抽一张' : attr('draw');
-      draw.setAttribute('aria-label', drawText.textContent + '，撕开卡包看结果');
+      draw.title = single ? attr('drawSeries').replace('{series}', single) : attr('drawAria');
+      draw.setAttribute('aria-label', draw.title);
     }
     var shown = 0;
     tiles.forEach(function (tile) {

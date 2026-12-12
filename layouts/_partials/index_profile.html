@@ -2,32 +2,27 @@
     {{- with site.Params.profileMode }}
     <div class="profile_inner">
         <section class="home-hero" aria-labelledby="home-title">
+        <div class="scene-weather" aria-hidden="true"></div>
+        <button class="scene-toggle" type="button" hidden
+                data-stop="{{ i18n "sceneStop" }}" data-start="{{ i18n "sceneStart" }}">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <path class="scene-stop" d="M4 3h3v10H4zm5 0h3v10H9z"/>
+                <path class="scene-start" d="M5 2v12l9-6z"/>
+            </svg>
+        </button>
         <div class="home-intro">
-        <span class="avatar-halo">
-        {{- if .imageUrl }}
-        {{- $img := resources.Get .imageUrl }}
-        {{- if $img }}
-        {{- $w := .imageWidth | default 150 }}
-        {{- $h := .imageHeight | default 150 }}
-        {{- $small := $img.Resize (printf "%dx%d" $w $h) }}
-        {{- $large := $small }}
-        {{- if lt $w 400 }}
-        {{- $large = $img.Resize (printf "%dx%d" (mul $w 2) (mul $h 2)) }}
-        {{- end }}
-        <img class="profile-avatar" draggable="false" src="{{ $large.RelPermalink }}" srcset="{{ $small.RelPermalink }} 1x, {{ $large.RelPermalink }} 2x"
-            width="{{ $w }}" height="{{ $h }}" alt="{{ .imageTitle | default "profile image" }}" title="{{ .imageTitle }}">
-        {{- else }}
-        <img class="profile-avatar" draggable="false" src="{{ .imageUrl | absURL }}" width="{{ .imageWidth | default 150 }}"
-            height="{{ .imageHeight | default 150 }}" alt="{{ .imageTitle | default "profile image" }}" title="{{ .imageTitle }}">
-        {{- end }}
-        {{- end }}
-        </span>
         <div class="home-copy">
+        <p class="home-author">{{ site.Params.author }}</p>
         <h1 id="home-title">{{ .title | default site.Title | markdownify }}</h1>
         <span class="home-hero-subtitle">{{ .subtitle | markdownify }}</span>
+        <div class="home-hero-links">
         {{- with site.GetPage "/courses" }}
         <a class="home-course-link" href="{{ .RelPermalink }}">{{ i18n "browseCourseNotes" }} <span aria-hidden="true">→</span></a>
         {{- end }}
+        {{- with site.GetPage "/library" }}
+        <a class="home-library-link" href="{{ .RelPermalink }}">{{ .LinkTitle }} <span aria-hidden="true">↗</span></a>
+        {{- end }}
+        </div>
         {{- partial "social_icons.html" . }}
         {{- with .buttons }}
         <div class="buttons">
@@ -51,10 +46,9 @@
         </div>
 
         </div>
-        <div class="home-feature-card">{{ partial "home-cards.html" . }}</div>
         </section>
-        <div class="home-side">
         {{- partial "reading-list.html" $ }}
+        <div class="home-side">
         {{- /* 最近更新：全站 regular page 按 Lastmod 倒序（enableGitInfo 已开，Lastmod 取 git 时间）。
                排除 searchHidden 与 archives/search 两个独立 layout 的页面。 */ -}}
         {{- $count := site.Params.home.recentCount | default 6 }}
@@ -104,10 +98,32 @@
                    文案走 i18n，样式在 09-home.css 的 .home-empty */ -}}
             <p class="home-empty">{{ i18n "homeRecentEmpty" }}</p>
             {{- end }}
+        <details class="home-archive" id="archive">
+            <summary>{{ i18n "homeArchive" }}</summary>
+            {{- range $pages.GroupByLastmod "2006" }}
+            <details>
+                <summary>{{ if eq .Key "0001" }}{{ i18n "homeUndated" }}{{ else }}{{ .Key }}{{ end }} · {{ len .Pages }}</summary>
+                <ul>
+                    {{- range .Pages }}
+                    <li><a href="{{ .RelPermalink }}">{{ if not .Lastmod.IsZero }}<time datetime="{{ .Lastmod.Format "2006-01-02" }}">{{ .Lastmod.Format "01-02" }}</time>{{ end }}{{ .LinkTitle }}</a></li>
+                    {{- end }}
+                </ul>
+            </details>
+            {{- end }}
+        </details>
         </section>
         {{- end }}
 
         {{- partial "home-study.html" . }}
+        {{- with site.GetPage "/collection" }}
+        <section class="home-feature-card" aria-labelledby="home-collection-title">
+            <header class="home-panel-head">
+                <h2 id="home-collection-title">{{ .LinkTitle }}</h2>
+                <a href="{{ .RelPermalink }}">{{ i18n "homeViewCollection" }} <span aria-hidden="true">↗</span></a>
+            </header>
+            {{ partial "home-cards.html" $ }}
+        </section>
+        {{- end }}
         {{- partial "home-clock.html" . }}
         {{- partial "home-scale.html" . }}
         </div>

@@ -1,0 +1,69 @@
+.scene-weather, .scene-toggle { display: none; }
+@media screen and (prefers-reduced-motion: no-preference) {
+  .scene-weather:not([hidden]) {
+    display: block;
+    position: absolute;
+    inset: 0 0 auto 43%;
+    height: var(--scene-height, 100%);
+    overflow: hidden;
+    pointer-events: none;
+    mask-image: linear-gradient(transparent, black 12% 78%, transparent);
+  }
+  .scene-weather span {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    animation: scene-fall var(--fall) linear var(--phase) infinite paused;
+  }
+  .scene-weather span::before {
+    content: "";
+    display: block;
+    width: var(--size);
+    height: var(--size);
+    background: radial-gradient(white 24%, #f4fbffcc 48%, transparent 73%);
+    border-radius: 50%;
+    animation: scene-turn 4.6s ease-in-out var(--phase) infinite alternate paused;
+  }
+  .scene-weather span:nth-child(3n) { opacity: .55; }
+  [data-theme="dark"] .scene-weather span:nth-child(even) { display: none; }
+  [data-theme="dark"] .scene-weather span::before {
+    width: calc(var(--size) * 2.3);
+    height: calc(var(--size) * 1.3);
+    border-radius: 95% 8% 80% 16%;
+    background: linear-gradient(145deg, #ff9293, #c52240 42%, #720822 80%);
+  }
+  html:not(.theme-sweep) .scene-weather.is-playing span,
+  html:not(.theme-sweep) .scene-weather.is-playing span::before {
+    animation-play-state: running;
+  }
+  .scene-toggle:not([hidden]) {
+    position: absolute;
+    right: .65rem;
+    top: .65rem;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    color: var(--primary);
+    background: var(--surface);
+    border: 1px solid var(--edge);
+    cursor: pointer;
+  }
+  .scene-toggle:hover { color: var(--accent); border-color: currentColor; }
+  .scene-toggle.is-paused .scene-stop, .scene-toggle:not(.is-paused) .scene-start { display: none; }
+  @media (max-width: 760px) {
+    .scene-toggle:not([hidden]) { top: calc(var(--scene-height) - 39px); right: .35rem; }
+    .scene-weather:not([hidden]) { left: 52%; }
+    .scene-weather span:nth-child(n+12) { display: none; }
+  }
+}
+@keyframes scene-fall {
+  from { transform: translate(0, -3%); }
+  to { transform: translate(-7vw, 103%); }
+}
+@keyframes scene-turn {
+  from { transform: translateX(-.6rem) rotate(-30deg) scaleY(.45); }
+  50% { transform: translateX(.7rem) rotate(32deg) scaleY(1); }
+  to { transform: translateX(-.1rem) rotate(110deg) scaleY(.28); }
+}

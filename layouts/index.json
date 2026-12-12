@@ -6,6 +6,9 @@
 {{- range $pages -}}
   {{- if and (not .Params.searchHidden) (not (in (slice "archives" "search") .Layout)) -}}
     {{- $record := dict "title" .Title "permalink" .RelPermalink -}}
+    {{- with .Parent -}}
+      {{- if not .IsHome -}}{{- $record = merge $record (dict "section" .LinkTitle) -}}{{- end -}}
+    {{- end -}}
     {{- $course := false -}}
     {{- with where $catalog "id" (.Params.courseId | default "") -}}{{- $course = index . 0 -}}{{- end -}}
     {{- $body := .Plain | truncate 300 -}}

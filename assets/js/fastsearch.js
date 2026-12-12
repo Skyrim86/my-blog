@@ -27,11 +27,28 @@ function render(pages, message = '') {
         link.className = 'entry-link';
         link.href = page.permalink;
         link.setAttribute('aria-label', page.title);
-        item.append(page.title, arrow, link);
+        const label = document.createElement('span');
+        label.className = 'search-title';
+        if (page.section) {
+            const section = document.createElement('small');
+            section.textContent = page.section;
+            label.append(section);
+            link.setAttribute('aria-label', page.title + ' · ' + page.section);
+        }
+        const term = input.value.trim();
+        const start = page.title.indexOf(term);
+        if (start >= 0 && term) {
+            const mark = document.createElement('mark');
+            mark.textContent = term;
+            label.append(page.title.slice(0, start), mark, page.title.slice(start + term.length));
+        } else {
+            label.append(page.title);
+        }
+        item.append(label, arrow, link);
         rows.append(item);
     }
     list.replaceChildren(rows);
-    feedback.className = pages.length ? 'sr-only' : 'search-empty';
+    feedback.className = pages.length ? 'search-count' : 'search-empty';
     feedback.textContent = pages.length ? config.count.replace('{count}', String(pages.length)) : message;
     feedback.hidden = !feedback.textContent;
 }

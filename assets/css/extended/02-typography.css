@@ -1,6 +1,10 @@
 /* ============================================
    中文排版优化
    ============================================ */
+:root {
+  --font-heading: Georgia, "Songti SC", "Noto Serif CJK SC", "SimSun", serif;
+}
+
 body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
                "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
@@ -12,12 +16,11 @@ body {
 
 /* 正文段落：两端对齐 + 段间距 */
 .post-content {
-  font-size: 16px;
+  font-size: 1.0625rem;
 }
 .post-content p {
-  margin: 1.2em 0;
-  text-align: justify;
-  text-justify: inter-ideograph;  /* 中文两端对齐算法 */
+  margin: 1.05em 0;
+  text-align: start;
 }
 
 /* 标题行高收紧，与正文区分 */
@@ -37,7 +40,9 @@ body {
    行高、不斜体是主题没有的。左侧内边距沿用主题的 padding-inline-start: 1rem，故不再重复声明。 */
 .post-content blockquote {
   line-height: 1.8;
-  border-left: 3px solid var(--secondary);
+  border-inline-start: 2px solid var(--accent-2);
+  background: var(--accent-2-soft);
+  padding: .65rem 1.15rem;
   color: var(--secondary);
   font-style: normal;   /* 中文不适合斜体 */
 }
@@ -60,8 +65,17 @@ body {
 .post-content :is(h1, h2, h3, h4, h5, h6),
 .post-title,
 .page-header h1,
+.entry-header h2,
+.reader-shell :is(h1, h2, h3),
 .profile .profile_inner h1 {
-  font-family: "Palatino Linotype", "Iowan Old Style", Georgia, "Songti SC",
-               "Source Han Serif SC", "Noto Serif CJK SC", "SimSun", serif;
+  font-family: var(--font-heading);
   letter-spacing: .015em;
+}
+
+[data-theme="dark"] :is(.post-title, .page-header h1, .post-content h2, .entry-header h2) {
+  color: var(--accent);
+}
+.post-content .katex-display {
+  background: linear-gradient(90deg, transparent, var(--accent-soft) 18% 82%, transparent);
+  border-radius: var(--radius);
 }

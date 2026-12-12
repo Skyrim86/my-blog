@@ -165,116 +165,18 @@ pagerSize = 10
 # ============================================
 # 外观与首页
 # ============================================
-# 站点背景：**可切换的多套**。每套两张图 —— light 给浅色主题、dark 给深色主题，两张方向相反
-# （日间偏亮、夜间偏暗），切换主题的观感是「换了个时辰」而不是「换了张壁纸」。分两张是必须的：
-# 同一张夜景图压在 84% 的浅色蒙版下不是背景，是一块脏灰（换图时实测过）。
-#
-# 唯一事实源仍是这里：extend_head.html 把每套解析成带子路径前缀的 URL，生成一张只含 CSS 变量的
-# 小外链 css/bg-image.css —— 模板里不写 <style>、CSS 里不硬编码 /my-blog/、换图只改本文件。
-# 只请求当前生效的那一张：没有被 var() 求值的 URL，浏览器不会去下载。
-#
-# presets 留空 = 关闭背景、退回纯色主题（顶栏按钮也不出现）；只列一套 = 显示那一套、不显示按钮。
-#
-# 每套的字段：
-#   id        属性选择器用的名字，只能用 [a-z0-9-]；非法会直接让构建报错（避免拼出坏选择器）
-#   name      按钮 title 与读屏播报里显示的套名。写在配置里而非 i18n，与导航菜单的 name 同一做法
-#   light     浅色主题那套用的图，assets/ 下的路径；缺一个就为该主题回退纯色
-#   dark      深色主题那套用的图
-#   position  可选，background-position，默认 center 30%
-#   maskLight / maskDark  可选，蒙版三档不透明度 [顶, 中, 底]；省略则用 extend_head.html 里的兜底值
-#             （兜底值刻意只放模板一处，CSS 那边不写第二份；见 docs/features.md ⑫）
-#
-# 蒙版数值跟着图走而不是写在 CSS 里。**2026-09-19 起蒙版的角色变了**：它不再是对比度保护层
-# （那件事已经下放给压在壁纸上的文字各自的局部玻璃面，见 00-theme.css 与 docs/features.md ⑫），
-# 只剩「透气」与兜底两件事，所以两套都降到了 0.05~0.35 一带。数值全部是量过对比度定的，
-# 不是调色调出来的。
+# 只启用「雪城与绯月」。昼夜跟随站点主题，首页飘雪和花瓣可独立暂停。
 [params.appearance]
-  # 默认套的 id：无 JS 时（含爬虫与首屏渲染前）访客看到的就是这一套
-  defaultPreset = 'girl'
-
-  # 首屏默认给哪一套动态背景：填某个动态套的 id；留空字符串 = 首屏给静态壁纸（defaultPreset 那一套）。
-  # 只在访客**什么都没选过**时生效 —— 他点过任何一个按钮之后由两个 localStorage 键说了算
-  # （pref-bg / pref-bg-dyn，后者空串 = 关动态）。
-  # **它必须写在这个位置**：TOML 里放在 [[params.appearance.presets]] 那几段之后，它就属于
-  # **最后一套 preset** 而不是 [params.appearance] 了（踩过：模板读到空串，于是动态默认静默失效，
-  # 构建不报错）。同理 shaders 那段是 [[params.appearance.shaders]]，绝对路径，不受位置影响。
-  dynamicDefault = '__dyn-aurora'
+  defaultPreset = 'snow-rose'
 
 [[params.appearance.presets]]
-  id = 'girl'
-  name = '黑长直少女'
-  light = 'images/bg-daylight-girl.webp'
-  dark = 'images/bg-night-girl.webp'
-  # 横向取 78% 是为了**窄屏**：视口比 16:9 窄时（几乎全部设备）cover 是「按高度铺满、横向裁两边」，
-  # 实测 375px 宽的手机只露出图片宽度的约 26%。两张图的人物分别在横向 66% 与 76% 处，
-  # 取 78% 时可视窗口落在 [58%, 84%]，两个人都在窗口里；取默认的 center 就会把她们裁掉。
-  position = '78% 25%'
-  # 2026-09-19 降到 .26/.06/.32（原值 .58/.70/.82，更早是 .80/.88/.93）。
-  # **中档最低是故意的**：三段渐变的停靠点是 0%/52%/100%，中档压到最低 = 画面中段基本不过滤，
-  # 人物的颜色与亮度原样露出来，这就是「背景透亮」的来源；顶/底两档留一点，给页首页尾兜底。
-  # 改这三个数（或改底衬的 --glass-tint）都要重跑 `.shots/girlbg/measure.py both`。
-  maskLight = [0.10, 0.02, 0.14]
-  maskDark = [0.08, 0.02, 0.12]
-
-[[params.appearance.presets]]
-  id = 'city'
-  name = '城市'
-  light = 'images/bg-daylight-city.webp'
-  dark = 'images/bg-night-city.webp'
-  position = 'center 30%'
-  # 实拍照片本身横向均匀（大团积云边缘 / 亮窗对暗天），比少女套还能再薄一点
-  maskLight = [0.20, 0.04, 0.26]
-  maskDark = [0.26, 0.13, 0.46]
-
-# 动态背景（WebGL shader）：**套的清单**。开着的那一套会顶掉壁纸图（--bg-image-* 置 none），
-# 蒙版（body::before）与玻璃层（body::after）照旧。
-#
-# 2026-09-22 晚起「静态壁纸」与「动态背景」是**两个按钮、两份偏好**（见 assets/js/bg-switch.js
-# 的文件头）：presets 管静态那一侧，这个区块管动态那一侧，两者不再挤在同一个循环里。
-# 多套的代价是分开算的：只有**当前生效的那一套**会编译着色器（按 kind|oct 缓存），
-# 加一套不花访客任何流量 —— 但每套的 GLSL 都得自己过对比度那一关（见 docs/features.md ⑫）。
-#
-# 开销是量过的（my-blog-lab/结果/bg-shader-contrast/ 与 docs/exp-bg.md）：RTX 5060 + 3.13 Mpx 出货分辨率下
-# 极光套 GPU 0.13 ms/帧（6.06 ms 帧预算的 2.1%）、主线程 0.007 ms/帧；真页面帧间隔 A/B 里量不到
-# 可归因于它的掉帧。对比度也量过（同一套 WCAG 口径，逐帧取最坏）：深色主题最差 6.08、浅色 5.72，
-# 都**高于**静态壁纸的 5.31 / 4.82。浅色主题是风险面（深字 + 会变暗的底），
-# 所以每套都按 data-theme 切两套配色。
-#
-# 降级链（三条都在 bg-shader.js 里，都有实测）：prefers-reduced-motion → 整支脚本不挂载、壁纸保留；
-# 无 WebGL / GLSL 编译失败 → 同样保留壁纸（摘图只发生在挂载成功之后，且会把 data-bg 换回静态套）；
-# 页面不可见 → 停 rAF。弹层打开时由 home-deck.js 停背景 rAF、关闭时恢复。
-#
-# 与切换脚本的分工：切换脚本只改 <html data-bg>，跑不跑由 shader 自己读属性决定
-# （window.__bg.refresh()）。动态套的 id 必须形如 __dyn-xxx —— 这个前缀是「要不要摘掉壁纸图」的
-# 判据（:root[data-bg^="__dyn-"] 那一条），也是静态/动态两侧分开彼此的命名空间。
-
-# 每套的字段（id 与 name 必填）：
-#   kind  shader 画法，必须与 bg-shader.js 里 KINDS 的键对上 —— 模板会校验，写错是构建期错误
-#   scale 渲染分辨率倍率。**这是第一个该拧的旋钮**：代价随 canvas 像素近似线性
-#         （1×/2×/4× = 0.13/0.52/1.37 ms），而 4×（50 Mpx）时帧间隔崩到 max 115 ms
-#         的同时 shader 自己只有 1.37 ms —— 崩的是 canvas 层，不是着色。
-#   oct   fbm 噪声层数：3 = 出厂，2 便宜约 40% 且看不出区别（原型实测 0.129 → 0.077 ms/帧）
-#   fps   重绘上限：每帧唤醒、每 33 ms 才画一次。同一 2.2 s 窗口里 draw 从 367 降到 61，
-#         而帧间隔在任何安静轮里都量不出差别（缓慢流动的东西看不出满帧与 30fps 的区别）
-
-# 抽象套：极光 + 星野。浅色主题是亮底白昼天光（亮带数值由「亮度中性提饱和」定，见 shader 里的注释）
-[[params.appearance.shaders]]
-  id = '__dyn-aurora'
-  name = '极光'
-  kind = 'aurora'
-  scale = 1.0
-  oct = 3
-  fps = 30
-
-# 二次元套：夜樱 —— 赛璐璐天空色带 + 硬边云 + 月与月晕 + 10 片飘落花瓣 + 远山剪影
-# （深色还有星与漫画网点）。浅色主题是同一构图的白昼版，同样按「浅色主题必须亮」设计。
-[[params.appearance.shaders]]
-  id = '__dyn-anime'
-  name = '夜樱'
-  kind = 'anime'
-  scale = 1.0
-  oct = 3
-  fps = 30
+  id = 'snow-rose'
+  name = '雪城与绯月'
+  light = 'images/snow-castle.webp'
+  dark = 'images/rose-moon.webp'
+  position = '72% center'
+  maskLight = [0.93, 0.88, 0.96]
+  maskDark = [0.92, 0.88, 0.96]
 
 # 首页「最近更新」条数（0 = 不显示该区块），见 layouts/_partials/index_profile.html
 [params.home]
@@ -294,8 +196,8 @@ pagerSize = 10
 # ============================================
 [params.profileMode]
   enabled = true
-  title = '你好，我是 Skyrim'
-  subtitle = '我在这里整理课程笔记、实验和项目，也收藏喜欢的角色。'
+  title = '把所学写下来'
+  subtitle = '这里是我的数学与计算机学习笔记，收录课程推导、实验记录和做过的项目。'
   imageUrl = 'images/avatar.jpg'
   imageTitle = 'avatar'
   imageWidth = 120
@@ -315,9 +217,6 @@ pagerSize = 10
 [[menu.main]]
   identifier = 'home'
   name = '首页'
-  # 图标位：像素小人（见 tools/icons/make-icons.py 与 assets/css/extended/19-nav-px.css）。
-  # 这里只放一个空 span，图片由 extend_head.html 按 identifier 生成到 css/nav-icons.css ——
-  # 不能在这里写 <img src>：src 得带 /my-blog/ 子路径，写死会在换域名/子路径时断掉。
   pre = '<span class="nav-px np-home" aria-hidden="true"></span>'
   url = '/'
   weight = 10
@@ -325,9 +224,6 @@ pagerSize = 10
 [[menu.main]]
   identifier = 'collection'
   name = '收藏库'
-  # 图标位：像素小人（见 tools/icons/make-icons.py 与 assets/css/extended/19-nav-px.css）。
-  # 这里只放一个空 span，图片由 extend_head.html 按 identifier 生成到 css/nav-icons.css ——
-  # 不能在这里写 <img src>：src 得带 /my-blog/ 子路径，写死会在换域名/子路径时断掉。
   pre = '<span class="nav-px np-collection" aria-hidden="true"></span>'
   # 63 张收藏卡的总览页（首页那副卡片组的全量版），见 docs/features.md ㊿。
   # weight 12 = 首页(10) 与数学库(15) 之间 —— 用户要求这一项排在「数学库」左边。
@@ -337,9 +233,6 @@ pagerSize = 10
 [[menu.main]]
   identifier = 'library'
   name = '数学库'
-  # 图标位：像素小人（见 tools/icons/make-icons.py 与 assets/css/extended/19-nav-px.css）。
-  # 这里只放一个空 span，图片由 extend_head.html 按 identifier 生成到 css/nav-icons.css ——
-  # 不能在这里写 <img src>：src 得带 /my-blog/ 子路径，写死会在换域名/子路径时断掉。
   pre = '<span class="nav-px np-library" aria-hidden="true"></span>'
   url = '/library/'
   weight = 15
@@ -347,9 +240,6 @@ pagerSize = 10
 [[menu.main]]
   identifier = 'cs'
   name = 'CS 库'
-  # 图标位：像素小人（见 tools/icons/make-icons.py 与 assets/css/extended/19-nav-px.css）。
-  # 这里只放一个空 span，图片由 extend_head.html 按 identifier 生成到 css/nav-icons.css ——
-  # 不能在这里写 <img src>：src 得带 /my-blog/ 子路径，写死会在换域名/子路径时断掉。
   pre = '<span class="nav-px np-cs" aria-hidden="true"></span>'
   url = '/cs/'
   weight = 16
@@ -357,9 +247,6 @@ pagerSize = 10
 [[menu.main]]
   identifier = 'courses'
   name = '课程'
-  # 图标位：像素小人（见 tools/icons/make-icons.py 与 assets/css/extended/19-nav-px.css）。
-  # 这里只放一个空 span，图片由 extend_head.html 按 identifier 生成到 css/nav-icons.css ——
-  # 不能在这里写 <img src>：src 得带 /my-blog/ 子路径，写死会在换域名/子路径时断掉。
   pre = '<span class="nav-px np-courses" aria-hidden="true"></span>'
   url = '/courses/'
   weight = 20
@@ -367,9 +254,6 @@ pagerSize = 10
 [[menu.main]]
   identifier = 'projects'
   name = '项目'
-  # 图标位：像素小人（见 tools/icons/make-icons.py 与 assets/css/extended/19-nav-px.css）。
-  # 这里只放一个空 span，图片由 extend_head.html 按 identifier 生成到 css/nav-icons.css ——
-  # 不能在这里写 <img src>：src 得带 /my-blog/ 子路径，写死会在换域名/子路径时断掉。
   pre = '<span class="nav-px np-projects" aria-hidden="true"></span>'
   url = '/projects/'
   weight = 30
@@ -377,9 +261,6 @@ pagerSize = 10
 [[menu.main]]
   identifier = 'tags'
   name = '标签'
-  # 图标位：像素小人（见 tools/icons/make-icons.py 与 assets/css/extended/19-nav-px.css）。
-  # 这里只放一个空 span，图片由 extend_head.html 按 identifier 生成到 css/nav-icons.css ——
-  # 不能在这里写 <img src>：src 得带 /my-blog/ 子路径，写死会在换域名/子路径时断掉。
   pre = '<span class="nav-px np-tags" aria-hidden="true"></span>'
   weight = 60
   url = '/tags/'
@@ -387,9 +268,6 @@ pagerSize = 10
 [[menu.main]]
   identifier = 'search'
   name = '搜索'
-  # 图标位：像素小人（见 tools/icons/make-icons.py 与 assets/css/extended/19-nav-px.css）。
-  # 这里只放一个空 span，图片由 extend_head.html 按 identifier 生成到 css/nav-icons.css ——
-  # 不能在这里写 <img src>：src 得带 /my-blog/ 子路径，写死会在换域名/子路径时断掉。
   pre = '<span class="nav-px np-search" aria-hidden="true"></span>'
   url = '/search/'
   weight = 70
@@ -397,9 +275,6 @@ pagerSize = 10
 [[menu.main]]
   identifier = 'about'
   name = '关于'
-  # 图标位：像素小人（见 tools/icons/make-icons.py 与 assets/css/extended/19-nav-px.css）。
-  # 这里只放一个空 span，图片由 extend_head.html 按 identifier 生成到 css/nav-icons.css ——
-  # 不能在这里写 <img src>：src 得带 /my-blog/ 子路径，写死会在换域名/子路径时断掉。
   pre = '<span class="nav-px np-about" aria-hidden="true"></span>'
   url = '/about/'
   weight = 80

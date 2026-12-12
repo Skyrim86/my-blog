@@ -147,3 +147,21 @@
     transform: none;
   }
 }
+
+/* 默认背景已包含人物，首页和关于页只展示场景中的人物。 */
+:root:is([data-bg="snow-rose"], :not([data-bg])) .mascot,
+body:has(.home-hero, .bento) .mascot {
+  display: none;
+}
+
+/* 没有固定人物时，翻页按钮不必向上预留人物高度。 */
+:root:is([data-bg="snow-rose"], :not([data-bg])),
+body:has(.home-hero, .bento) {
+  --float-bottom: calc(1.25rem + env(safe-area-inset-bottom));
+}
+@media (max-width: 760px) {
+  .top-link {
+    right: max(.4rem, env(safe-area-inset-right));
+    background: var(--surface-header);
+  }
+}

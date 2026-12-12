@@ -14,14 +14,6 @@
      往中间插一层就会让它落进最后一个 else —— 按钮位置会跟着变（不报错，只是跑到别处去）。
      所以本 hook 只**在外面包一层**，里面那段 HTML 原样产出。
 
-     **为什么用 `highlight` 而不是官方文档推荐的 `transform.HighlightCodeBlock`**：
-     后者会把围栏上的自定义属性**原样写到 `.highlight` 那个 div 上**（实测产出
-     `<div class=highlight filename=q3_planner.py>`）。两个后果：文件名在页面里出现两遍；
-     更要紧的是它按裸属性输出、**不加引号** —— 文件名里有空格时（`{filename="my file.py"}`）
-     属性会在空格处断掉，后面半截变成垃圾属性。`highlight .Inner .Type .Options` 不写
-     自定义属性，且与「没有 hook 时」的产出逐字一致（实测对拍过 `notes` 页那个无语言围栏：
-     标记与 `language-fallback` 的猜测结果都与加 hook 前完全相同）。
-
      属性的读法：`.Attributes` 与 `.Options` 都试（Hugo 各版本对自定义属性放进哪个 map 不一致，
      两个都读一遍最省事，且都取不到时退化成现在的样子，不会出错）。 */ -}}
 
@@ -30,16 +22,10 @@
 {{- with .Attributes }}{{ with .filename }}{{ $file = . }}{{ end }}{{ end -}}
 {{- if not $file }}{{ with .Options }}{{ with .filename }}{{ $file = . }}{{ end }}{{ end }}{{ end -}}
 
-{{- if $file -}}
 <div class="code-block">
   <div class="code-head">
-    <span class="code-file">{{ $file }}</span>
-    {{- with .Type }}<span class="code-lang">{{ . }}</span>{{ end -}}
+    {{- with $file }}<span class="code-file">{{ . }}</span>{{ end -}}
+    <span class="code-lang">{{ .Type | default (i18n "plainCodeLabel") }}</span>
   </div>
   {{ $hl.Wrapped }}
 </div>
-{{- else -}}
-{{- /* 没写 filename 就完全不包壳：站上绝大多数代码块是这种情况，
-       它们的呈现必须和加这个 hook 之前逐像素一致。 */ -}}
-{{ $hl.Wrapped }}
-{{- end -}}

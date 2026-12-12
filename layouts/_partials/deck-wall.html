@@ -70,10 +70,7 @@
      data-pack-hint-touch="{{ i18n "deckPackHintTouch" }}"
      data-pack-tear="{{ i18n "deckPackTear" }}"
      data-reveal="{{ i18n "deckRevealAnnounce" }}"
-     {{- /* 抽卡按钮上那枚像素小人：用**导航栏同一套图标**（assets/images/nav/*.png，32px 像素画），
-            取「收藏库」那一枚 —— 它是这一页自己的图标，不必另做一张。
-            路径经资源管线（换图/换文件名时 URL 跟着变）；取不到时按钮只显示文字，不报错。 */}}
-     {{- with resources.Get "images/nav/collection.png" }} data-draw-icon="{{ .RelPermalink }}"{{ end }}
+     data-draw-series="{{ i18n "deckDrawSeries" }}"
      {{- /* 下面这几条是**弹层**要的（弹层与 3D 查看器共用 home-deck.js，它从根节点的 data-* 取文案）：
             少一条不会报错，只是那一处退回英文兜底（'close' / 'credit' / 'flip'）。
             轮播那几条（deckNext/Prev/Announce/Zoom）这里不给 —— 卡片墙上没有那些按钮。 */}}

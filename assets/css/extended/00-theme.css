@@ -1,8 +1,7 @@
 /* ============================================
    设计令牌 + 站点背景（本文件靠 00- 前缀排在最前，01~13 的规则都建立在这些变量上）
 
-   风格：墨与蔷薇 —— 底色是墨（深色带一点紫，不是纯黑）、强调是蔷薇红（暗而正，
-   不刺眼的粉），次要强调是冷银紫。浅色主题也不是白纸，是冷调象牙，配墨黑字。
+   雪城与绯月：雪白、靛蓝与炭黑、浅金、蔷薇红。
    装饰层（细线、菱形、竖线之类）在 13-ornament.css，本文件只管令牌。
 
    - 只覆盖主题的 CSS 变量与少数全局选择器；组件级样式归各自编号的文件
@@ -14,12 +13,10 @@
    - 底色交给 <html>、body 设透明，负 z-index 的背景层才透得出来
    ============================================ */
 :root {
-  /* 强调色按「能当正文颜色用」定：蔷薇红对 --theme 的对比度 7.4:1，
-     银紫 5.6:1，都过 WCAG AA（正文 4.5:1）。改色时先按这条线卡。 */
-  --accent: #8c2f48;
-  --accent-soft: rgba(140, 47, 72, .10);
-  --accent-2: #6b5a8c;
-  --accent-2-soft: rgba(107, 90, 140, .10);
+  --accent: #38558e;
+  --accent-soft: rgba(56, 85, 142, .10);
+  --accent-2: #894259;
+  --accent-2-soft: rgba(137, 66, 89, .10);
 
   /* 类别色板：卡片按「定义/定理/命题/…」分色用（见 11-toolbox.css 的「类别色」一节）。
      8 个色相都压在同一条明度带上 —— 这是「与主题相符合」的具体含义：饱和度低、明度相近，
@@ -51,7 +48,7 @@
      想更「玻璃」要靠 `backdrop-filter` 的 blur（大半径模糊），不要靠降这个数 ——
      玻璃感来自「背景被抹开」，不是来自「背景透进来更多」。改它就必须复测，
      量法与实测值见 docs/features.md ⑫。 */
-  --surface: rgba(252, 251, 253, .80);
+  --surface: rgba(254, 254, 255, .92);
   --surface-border: rgba(22, 20, 27, .09);
   --rule: rgba(22, 20, 27, .10);          /* 装饰细线：比 --border 更淡，只做层级暗示 */
 
@@ -71,7 +68,7 @@
        --glass-edge  1px 亮边 —— 玻璃的高光边，纯观感，不影响对比度
        --glass-blur  抹开背景的半径 —— 玻璃感来自这里，与对比度无关
      底色写成 rgba 字面量而不是 color-mix，理由见「局部玻璃底衬」一节。 */
-  --glass-tint: rgba(247, 245, 248, .84);
+  --glass-tint: rgba(247, 248, 252, .91);
   --glass-edge: rgba(255, 255, 255, .55);
   --glass-blur: 14px;
   --glass-sat: 140%;
@@ -82,27 +79,27 @@
      **比 --surface 更实**：滚动时正文从顶栏下面穿过，要的是「面板站住」而不是「透出壁纸」。
      这是往对比度更安全的方向走（底更实 = 面板内文字更亮），所以不必重跑 ⑫ 那张对比度表；
      反过来，若哪天把它调得比 --surface 更透，就必须复测导航项压在壁纸上的对比度。 */
-  --surface-header: rgba(252, 251, 253, .92);
+  --surface-header: rgba(254, 254, 255, .96);
   --shadow-sticky: 0 6px 18px rgba(18, 14, 24, .06);
 
-  --theme: #f7f5f8;
-  --entry: #ffffff;
-  --primary: #16141b;
-  --secondary: #5f5968;
-  --tertiary: #e8e4ec;
-  --content: #2c2a33;
-  --code-bg: #f2eff5;
-  --code-block-bg: #16141b;
-  --border: #e5e1e9;
+  --theme: #f7f8fc;
+  --entry: #fefeff;
+  --primary: #192f52;
+  --secondary: #52617a;
+  --tertiary: #e4e8f3;
+  --content: #29364e;
+  --code-bg: #eceff8;
+  --code-block-bg: #1b2438;
+  --border: #d5dcec;
   /* 圆角收窄到 7px：大小姐风是硬朗的直线条，12px 那套圆角偏「卡片 App」 */
   --radius: 7px;
 }
 
 :root[data-theme="dark"] {
-  --accent: #d89aab;
-  --accent-soft: rgba(216, 154, 171, .16);
-  --accent-2: #b4a3d6;
-  --accent-2-soft: rgba(180, 163, 214, .16);
+  --accent: #f2cd9e;
+  --accent-soft: rgba(242, 205, 158, .16);
+  --accent-2: #ff91a1;
+  --accent-2-soft: rgba(255, 145, 161, .16);
 
   /* 类别色板的深色一半：与浅色同一批色相，提亮到深底上够亮（浅色是压暗、深色是提亮，
      两边都往「能当正文颜色用」那一条线上靠）。定义/定理仍走 --accent / --accent-2。 */
@@ -119,26 +116,26 @@
   --k-nature: #9d96a6;
   --k-nature-soft: rgba(157, 150, 166, .16);
 
-  --surface: rgba(20, 18, 25, .80);
+  --surface: rgba(25, 28, 35, .94);
   --surface-border: rgba(255, 255, 255, .08);
   --rule: rgba(255, 255, 255, .10);
   --edge: rgba(255, 255, 255, .18);
-  --glass-tint: rgba(11, 10, 15, .82);
+  --glass-tint: rgba(17, 20, 25, .93);
   --glass-edge: rgba(255, 255, 255, .16);
   --shadow-card: 0 2px 10px rgba(0, 0, 0, .40);
   --shadow-lift: 0 12px 30px rgba(0, 0, 0, .55);
-  --surface-header: rgba(20, 18, 25, .94);
+  --surface-header: rgba(19, 21, 27, .96);
   --shadow-sticky: 0 6px 18px rgba(0, 0, 0, .34);
 
-  --theme: #0b0a0f;
-  --entry: #141219;
-  --primary: #ece9f0;
-  --secondary: #9d96a6;
-  --tertiary: #262232;
-  --content: #c8c4d0;
-  --code-bg: #17151e;
-  --code-block-bg: #100e15;
-  --border: #262330;
+  --theme: #111419;
+  --entry: #191c23;
+  --primary: #f6ede4;
+  --secondary: #bfb6b7;
+  --tertiary: #333039;
+  --content: #e6dfe0;
+  --code-bg: #292931;
+  --code-block-bg: #101116;
+  --border: #413940;
 }
 
 html {
@@ -178,9 +175,9 @@ body::before {
   pointer-events: none;
   background-image:
     linear-gradient(180deg,
-      rgba(247, 245, 248, var(--bg-mask-light-1)) 0%,
-      rgba(247, 245, 248, var(--bg-mask-light-2)) 52%,
-      rgba(247, 245, 248, var(--bg-mask-light-3)) 100%),
+      rgb(from var(--theme) r g b / var(--bg-mask-light-1)) 0%,
+      rgb(from var(--theme) r g b / var(--bg-mask-light-2)) 52%,
+      rgb(from var(--theme) r g b / var(--bg-mask-light-3)) 100%),
     var(--bg-image-light, none);
   background-size: cover, cover;
   background-position: var(--bg-position), var(--bg-position);
@@ -190,9 +187,9 @@ body::before {
 :root[data-theme="dark"] body::before {
   background-image:
     linear-gradient(180deg,
-      rgba(11, 10, 15, var(--bg-mask-dark-1)) 0%,
-      rgba(11, 10, 15, var(--bg-mask-dark-2)) 52%,
-      rgba(11, 10, 15, var(--bg-mask-dark-3)) 100%),
+      rgb(from var(--theme) r g b / var(--bg-mask-dark-1)) 0%,
+      rgb(from var(--theme) r g b / var(--bg-mask-dark-2)) 52%,
+      rgb(from var(--theme) r g b / var(--bg-mask-dark-3)) 100%),
     var(--bg-image-dark, none);
 }
 

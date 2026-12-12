@@ -168,6 +168,9 @@ other = "快捷入口"
 [homeRecent]
 other = "最近更新"
 
+[homeViewCollection]
+other = "浏览收藏"
+
 # 「最近更新」过滤后一条都没有时的空状态
 [homeRecentEmpty]
 other = "这里还没有可显示的内容"
@@ -843,10 +846,6 @@ other = "移除"
 
 [bgPickerTitle]
 other = "选择背景"
-[bgPickerStatic]
-other = "静态壁纸"
-[bgPickerMotion]
-other = "动态场景"
 
 [browseCourseNotes]
 other = "浏览课程笔记"
@@ -1113,3 +1112,21 @@ other = "原课此讲没有单独的讲义、视频或习题。"
 other = "改编自 David Jerison 与 MIT OpenCourseWare 课程团队的 18.01SC（2010 年秋）。本读本重排讲义、习题与解答，保留原公式和图表，并加入中文导读。"
 [readerCourseSourceLink]
 other = "原课程与署名"
+
+[homeArchive]
+other = "按更新年份查看归档"
+
+[sceneStop]
+other = "暂停飘雪与花瓣"
+
+[sceneStart]
+other = "播放飘雪与花瓣"
+
+[plainCodeLabel]
+other = "纯文本"
+
+[homeUndated]
+other = "未标日期"
+
+[deckDrawSeries]
+other = "抽卡：从当前筛选的{series}收藏卡中抽一张"

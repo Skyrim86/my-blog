@@ -115,98 +115,88 @@
   background: var(--code-bg);
 }
 
-/* ---------- 代码块的窗口标题条（文件名 + 语言）----------
-
-   由 layouts/_markup/render-codeblock.html 产出，只在围栏代码块写了
-   ```python {filename="q3_planner.py"} 时才有这一层。
-
-   **颜色一律写死、不取主题令牌**：代码块这块「深色板」在明暗两套主题下都是近黑
-   （--code-block-bg 浅色 #16141b / 深色 #100e15，实测像素 (22,20,27)），
-   而主题令牌是跟着明暗翻转的 —— 比如 --accent 在浅色下是暗蔷薇 #8c2f48，
-   压在近黑板上几乎看不见。主题自己处理代码正文用的就是固定值
-   （md-content.css 的 `color: rgb(213, 213, 214)`），这里沿用同一条约定。
-   要改这块的观感请改这里的字面量，别换成 var(--accent) 之类。
-
-   圆角分上下两半拼出来（不用 overflow: hidden 剪）：.highlight 自带
-   `margin-bottom: var(--content-gap)`，父元素一旦 overflow: hidden，
-   这个外卖边距就不再和父折叠、会变成圆角盒内部的一条空白带。
-   所以改成：外层接管底边距，里层归零，两个各拿两个角。 */
+/* 标题栏与横向滚动区分开，复制按钮始终在可见范围内。 */
 .code-block {
-  margin-bottom: var(--content-gap);
+  max-width: 100%;
+  min-width: 0;
+  margin: 1.15rem 0;
+  background: var(--code-block-bg);
+  border-radius: var(--radius);
+  color: #e7eefb;
+  direction: ltr;
 }
-
 .code-head {
   display: flex;
   align-items: center;
-  gap: .5rem;
-  padding: .4rem .85rem .38rem;
-  /* **底色必须自己带上**：这一条是 .highlight 的兄弟、不是它的子元素，深色板在 .highlight
-     上；只铺一层白光的话，透出来的是**页面背景**（壁纸/面板），于是浅灰的文件名压在浅色底上
-     几乎看不见 —— 第一版就是这么错的（截图里才发现）。
-     写法是「白光叠在 --code-block-bg 上」：底层取令牌（它跟着明暗走，与代码板永远是同一个色），
-     上面一层白光只负责让标题条比代码区亮一档。
-     注意只有**底色**能用令牌：文字色不能 —— 令牌会跟着明暗翻转，而这块板子明暗两套都是深色，
-     浅色主题下的 --accent 是暗蔷薇 #8c2f48，压在近黑板上等于没有。 */
-  background: linear-gradient(rgba(255, 255, 255, .05), rgba(255, 255, 255, .05)), var(--code-block-bg);
-  border-bottom: 1px solid rgba(255, 255, 255, .09);
-  border-radius: var(--radius) var(--radius) 0 0;
-  font-family: Consolas, "Microsoft YaHei", monospace;
-  font-size: .74rem;
-  line-height: 1.35;
-  letter-spacing: .02em;
+  gap: .65rem;
+  min-height: 2.65rem;
+  padding: .25rem .55rem .25rem .9rem;
+  background: #ffffff0c;
+  border-bottom: 1px solid #ffffff20;
+  font: .84rem/1.5 Consolas, monospace;
 }
-
-/* 三个「窗口按钮」：用径向渐变画在伪元素上，不往 DOM 里塞三个空 span。
-   刻意不用 macOS 的红黄绿 —— 这套配色是「墨与蔷薇」，三个原色圆点在这块板子上是外来的。 */
-.code-head::before {
-  content: "";
-  flex: none;
-  width: 26px;
-  height: 8px;
-  background:
-    radial-gradient(circle at 4px 50%, rgba(255, 255, 255, .30) 2.6px, transparent 2.7px),
-    radial-gradient(circle at 13px 50%, rgba(255, 255, 255, .22) 2.6px, transparent 2.7px),
-    radial-gradient(circle at 22px 50%, rgba(255, 255, 255, .16) 2.6px, transparent 2.7px);
-}
-
 .code-file {
-  /* min-width: 0 是必需的：flex 项默认 min-width: auto，不配就压不下去，
-     长文件名会把语言标签挤出容器而不是显示省略号 */
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
-  color: rgb(213, 213, 214);
+  text-overflow: ellipsis;
+  overflow: hidden;
 }
-
 .code-lang {
-  /* 推到最右端 —— 语言是次要信息，位置固定在右边就不用跟着文件名长度浮动 */
-  margin-inline-start: auto;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: #b6d8ff;
+}
+[data-theme="dark"] .code-lang { color: var(--accent); }
+.code-head .copy-code {
+  display: block;
+  position: static;
   flex: none;
-  color: rgba(213, 213, 214, .5);
-  letter-spacing: .06em;
+  margin-inline-start: auto;
+  min-height: 2rem;
+  padding: .2rem .7rem;
+  font: .8rem/1.45 system-ui, sans-serif;
+  cursor: pointer;
+  color: #f5f8ff;
+  background: #ffffff12;
+  border: 1px solid #ffffff38;
+  box-shadow: none;
 }
-
+.code-head .copy-code:is(:hover,:focus-visible) { background: #ffffff29; }
+.code-head .copy-code:focus-visible { outline: 2px solid white; }
 .code-block > .highlight:not(table) {
-  margin-bottom: 0;
+  margin: 0;
   border-radius: 0 0 var(--radius) var(--radius);
+  overflow: hidden;
 }
-
-/* 窄屏：标题条的字缩一档、三个点也缩一点，免得文件名被挤掉 */
-@media (max-width: 640px) {
-  .code-head {
-    padding: .34rem .6rem .32rem;
-    font-size: .7rem;
-  }
-
-  .code-head::before {
-    width: 22px;
-    background:
-      radial-gradient(circle at 3.5px 50%, rgba(255, 255, 255, .30) 2.2px, transparent 2.3px),
-      radial-gradient(circle at 11px 50%, rgba(255, 255, 255, .22) 2.2px, transparent 2.3px),
-      radial-gradient(circle at 18.5px 50%, rgba(255, 255, 255, .16) 2.2px, transparent 2.3px);
-  }
+.code-block .highlight :is(div,pre,pre code) {
+  /* 覆盖 Hugo 写入的内联背景，保留其语法配色。 */
+  background: var(--code-block-bg) !important;
 }
+.code-block .highlight table {
+  display: block;
+  overflow-x: auto;
+  max-width: 100%;
+  scrollbar-color: #7182a2 var(--code-block-bg);
+}
+.code-block .highlight pre {
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+.code-block .highlight pre code {
+  display: block;
+  padding: .8rem;
+  font: 400 .86rem/1.7 Consolas, "Microsoft YaHei", monospace;
+  letter-spacing: normal;
+  white-space: pre;
+  overflow-x: auto;
+}
+.code-block .highlight td:first-child pre code {
+  padding-inline: .3rem 0;
+  border-inline-end: 1px solid #ffffff18;
+  border-radius: 0;
+}
+.code-block .highlight td:first-child code span { color: #9daac3 !important; }
 
 .post-content table {
   font-size: .95rem;
@@ -237,7 +227,9 @@
   overflow-x: auto;
   overflow-y: hidden;
   /* 给滚动条与公式留一点缝，免得贴着下标 */
-  padding-bottom: .2rem;
+  padding-block: .8rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--edge) transparent;
 }
 
 /* ---------- 评论区（Giscus）----------
@@ -266,3 +258,7 @@
 
 /* Keep absolutely positioned KaTeX accessibility text inside its scrolling table. */
 .post-content table { position: relative; }
+
+/* Monokai 自带注释色在靛蓝代码底上偏暗。 */
+.code-block .highlight code span[style*="#75715e"] { color: #a9b9cc !important; }
+.code-block .highlight code span[style*="#f92672"] { color: #ff729e !important; }

@@ -73,34 +73,27 @@
 
   const options = new Map();
   let version = 0;
-  function group(items, name, dynamic) {
-    if (!items.length) return;
-    const field = document.createElement('fieldset');
-    const legend = document.createElement('legend');
-    legend.textContent = name;
-    field.append(legend);
-    for (const item of items) {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.textContent = item.name;
-      options.set(item.id, button);
-      button.onclick = () => {
-        version++;
-        dropGhost(true);
-        if (dynamic) {
-          window.__bg.prepare();
-          if (!window.__bg.ok) return;
-        }
-        dialog.close();
-        go({static: dynamic ? staticId : item.id, dyn: dynamic ? item.id : ''});
-      };
-      field.append(button);
-    }
-    dialog.append(field);
-    return field;
+  const field = document.createElement('fieldset');
+  field.setAttribute('aria-label', script.dataset.title);
+  for (const item of [...presets, ...dyns]) {
+    const dynamic = dynIds.includes(item.id);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = item.name;
+    options.set(item.id, button);
+    button.onclick = () => {
+      version++;
+      dropGhost(true);
+      if (dynamic) {
+        window.__bg.prepare();
+        if (!window.__bg.ok) return;
+      }
+      dialog.close();
+      go({static: dynamic ? staticId : item.id, dyn: dynamic ? item.id : ''});
+    };
+    field.append(button);
   }
-  group(presets, script.dataset.static, false);
-  const motionGroup = group(dyns, script.dataset.motion, true);
+  dialog.append(field);
   function sync() {
     const active = options.get(root.dataset.bg);
     trigger.title = script.dataset.title + (active ? ' · ' + active.textContent : '');
@@ -124,7 +117,10 @@
   document.addEventListener('bg:dyn-unavailable', () => {
     version++;
     dropGhost(true);
-    if (motionGroup) motionGroup.remove();
+    for (const id of dynIds) {
+      options.get(id)?.remove();
+      options.delete(id);
+    }
     dynId = '';
     try { localStorage.setItem('pref-bg-dyn', ''); } catch {}
     sync();

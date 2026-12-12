@@ -1,0 +1,36 @@
+.main:has(.searchbox) .page-header {
+  background: var(--flourish) right 1.35rem center / min(36%, 10rem) auto no-repeat var(--surface);
+}
+.main:has(.searchbox) .page-header::after { display: none; }
+.searchbox input {
+  font: inherit;
+  font-size: 1rem;
+  background: var(--entry);
+  border: 1px solid var(--edge);
+  padding: .85rem 1rem;
+}
+.searchbox input:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+.searchbox :is(.search-count,.search-empty) {
+  margin: 1.25rem 0 .6rem;
+  color: var(--secondary);
+  font-size: .9rem;
+  background: var(--surface);
+  padding: .35rem .8rem;
+  border-radius: var(--radius);
+}
+.searchResults { margin-top: .6rem; }
+.searchResults li {
+  gap: 1rem;
+  padding: .85rem 1.1rem;
+  font: 600 1.16rem/1.6 var(--font-heading);
+  overflow-wrap: anywhere;
+}
+.search-title small {
+  display: block;
+  margin-bottom: .2rem;
+  font: 400 .82rem/1.5 system-ui, sans-serif;
+  color: var(--secondary);
+}
+.search-title mark { color: var(--accent); background: var(--accent-soft); border-radius: 3px; }
+.searchResults li > span[aria-hidden] { color: var(--accent); }
+.searchResults li:is(:hover,:focus-within) { border-color: var(--accent); transform: none; }

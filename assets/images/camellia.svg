@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-110 -26 220 52">
+  <defs>
+    <radialGradient id="outer" cx=".38" cy=".27" r=".73">
+      <stop stop-color="#fff" stop-opacity="0.84"/><stop offset=".25" stop-color="#ecfaff" stop-opacity="0.24"/>
+      <stop offset=".6" stop-color="#adc9ec" stop-opacity="0.32"/><stop offset=".84" stop-color="#779cd1" stop-opacity="0.65"/>
+      <stop offset="1" stop-color="#d9faff" stop-opacity="0.87"/>
+    </radialGradient>
+    <linearGradient id="inner" x2=".34" y2="1">
+      <stop stop-color="#fff" stop-opacity="0.91"/><stop offset=".25" stop-color="#e2faff" stop-opacity="0.29"/>
+      <stop offset=".7" stop-color="#88ace1" stop-opacity="0.52"/><stop offset="1" stop-color="#e8f0ff" stop-opacity="0.78"/>
+    </linearGradient>
+  </defs>
+  <g id="sprig" stroke="#687da8" stroke-width="1.25" fill="none" stroke-linecap="round">
+    <path d="M17 2C43-9 55 9 85 0M24 0Q39-13 53-12M42 1Q50 11 67 9"/>
+    <path fill="#8ca5c5" d="M29-3Q35-17 51-18Q44-7 29-3ZM39 1Q30 12 21 10Q26 2 39 1ZM59 3Q68-6 78-6Q71 2 59 3Z"/>
+    <path d="M52-12q7-6 12 0-8 4-12 0ZM54 8q5 9 17 6-10-5-17-6Z"/>
+    <path fill="#687da8" stroke="none" d="M84 0 91-2 93-8 95-2 102 0 95 2 93 8 91 2Z"/>
+    <circle cx="106" r="1.2" fill="#687da8"/>
+  </g>
+  <use href="#sprig" transform="scale(-1 1)"/>
+  <g fill="url(#outer)" stroke="#617eae" stroke-width="1.1">
+    <g id="petal"><path d="M0 1C-6-4-14-11-8-17Q-4-22 0-20Q7-23 10-15Q12-8 0 1Z"/><path stroke="none" fill="white" opacity=".86" d="M-8-12Q-9-18-3-18Q-6-17-8-12ZM8-14Q9-9 3-5Q6-9 8-14Z"/></g>
+    <use href="#petal" transform="rotate(72)"/><use href="#petal" transform="rotate(144)"/>
+    <use href="#petal" transform="rotate(216)"/><use href="#petal" transform="rotate(288)"/>
+    <g transform="rotate(36) scale(.62)" fill="url(#inner)" stroke-width="1.6">
+      <use href="#petal"/><use href="#petal" transform="rotate(72)"/><use href="#petal" transform="rotate(144)"/>
+      <use href="#petal" transform="rotate(216)"/><use href="#petal" transform="rotate(288)"/>
+    </g>
+  </g>
+  <path fill="#bd8843" d="M0-8 2-3 7-4 4 0 7 4 2 3 0 8-2 3-7 4-4 0-7-4-2-3Z"/>
+  <path d="M-16 4Q-12 11-7 11M-4-14Q-1-17 3-16" stroke="white" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+</svg>

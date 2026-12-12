@@ -49,7 +49,7 @@ my-blog/
 │   │   ├── 16-list-tools.css  #     列表排序与标签筛选条（配合 assets/js/list-tools.js）
 │   │   ├── 17-a11y.css        #     跳过导航链接 + .sr-only（见 features.md 第 4 节的第 7 处覆盖）
 │   │   ├── 18-bg-switch.css   #     顶栏背景套切换按钮（配合 assets/js/bg-switch.js，见 ⑫）
-│   │   ├── 19-nav-px.css      #     导航栏像素小人的盒子（图由 tools/icons/make-icons.py 生成，见第 6 节）
+│   │   ├── 19-nav-px.css      #     导航图标蒙版（见第 6 节）
 │   │   ├── 20-theme-fade.css  #     明暗切换的过渡（施加时机在 assets/js/theme-fade.js）
 │   │   ├── 22-reveal.css      #     滚动出现动画（配对脚本：assets/js/reveal.js）
 │   │   ├── 26-lightbox.css    #     正文图片灯箱（配对脚本：assets/js/lightbox.js）
@@ -428,7 +428,11 @@ python tools/icons/make-icons.py --check         # 比对 static/ 与 assets/ima
 | 管理页图标 | `source-ayaka-chibi.png`（Q 版神里绫华） | 保留素材自带白底 + 冷色乘算（`APP_ART_TINT`） | `tools/admin/ui/ayaka.ico` |
 | 导航小人 | **无素材，脚本自绘**（`NAV_CHARS` 里的发色 + 配饰参数） | 32×32 网格上逐像素画（复用 `Grid` / `draw_chibi` 的几何） | `assets/images/nav/*.png` |
 
-### 第三条线：导航栏的像素小人（2026-09-19）
+### 导航图标（2026-12-12）
+
+九个入口使用 `assets/images/nav/<identifier>.svg`。添加菜单时，在 `hugo.toml` 沿用同名的 `nav-px np-<identifier>` 占位符，并放入对应的 SVG。模板 `layouts/_partials/extend_head.html` 生成带指纹的图标地址，`19-nav-px.css` 通过蒙版让线条跟随文字颜色。图标缺失时仍显示文字。
+
+### 历史方案：导航栏的像素小人（2026-09-19，已停用）
 
 8 个菜单项各配一个 Q 版像素小人，角色优先取原神/Re:Zero（派蒙 / 纳西妲 / 甘雨 / 蕾姆 / 可莉 / 胡桃 / 莫娜 / 艾米莉娅），一个导航项一个角色。
 

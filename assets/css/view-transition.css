@@ -85,3 +85,39 @@
     animation: none !important;
   }
 }
+
+/* 明暗切换只合成一张完整视图，不套用跨页导航的上移动画。 */
+html.theme-sweep :is(.header, .footer) { view-transition-name: none; }
+html.theme-sweep :is(.header, .header *, .home-hero-links a, .deck-group-toggle, .album-art) { transition: none !important; }
+html.theme-sweep::view-transition { pointer-events: none; }
+html.theme-sweep::view-transition-group(root) { animation: none; }
+html.theme-sweep::view-transition-old(root),
+html.theme-sweep::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.theme-sweep::view-transition-new(root) {
+    animation: theme-appear .24s ease-out both;
+  }
+  @supports (mask-image: linear-gradient(90deg, transparent, black)) {
+    html.theme-landscape::view-transition-new(root) {
+      mask-image: linear-gradient(98deg, transparent 45%, black 55%);
+      mask-size: 300% 100%;
+      mask-repeat: no-repeat;
+      animation: theme-horizon .52s cubic-bezier(.35,.05,.24,1) both;
+    }
+    html.theme-landscape[data-theme="light"]::view-transition-new(root) {
+      mask-image: linear-gradient(98deg, black 45%, transparent 55%);
+      animation-direction: reverse;
+      animation-timing-function: cubic-bezier(.76,0,.65,.95);
+    }
+  }
+}
+@keyframes theme-appear {
+  from { opacity: 0; }
+}
+@keyframes theme-horizon {
+  from { mask-position: 0% 0%; }
+  to { mask-position: 100% 0%; }
+}

@@ -28,6 +28,10 @@
 {{- $decks := (resources.Match "css/decks/*.css") | resources.Concat "assets/css/decks.css" | resources.Minify | fingerprint }}
 <link rel="stylesheet" href="{{ $decks.RelPermalink }}" integrity="{{ $decks.Data.Integrity }}" crossorigin="anonymous">
 {{- end }}
+{{- if eq .Layout "search" }}
+{{- $searchCSS := resources.Get "css/search.css" | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $searchCSS.RelPermalink }}" integrity="{{ $searchCSS.Data.Integrity }}" crossorigin="anonymous">
+{{- end }}
 {{- if .IsHome }}
 {{- $homeCSS := (resources.Match "css/home/*.css") | resources.Concat "assets/css/home.css" | resources.Minify | fingerprint }}
 <link rel="stylesheet" href="{{ $homeCSS.RelPermalink }}" integrity="{{ $homeCSS.Data.Integrity }}" crossorigin="anonymous">
@@ -253,6 +257,10 @@
 {{- end }}
 
 {{- $presetJs = $presetJs | append (dict "id" $id "name" ($p.name | default $id) "light" $lightUrl "dark" $darkUrl) }}
+{{- if and (eq $id $defaultId) $lightUrl $darkUrl }}
+{{- /* 首页封面与壁纸共用带内容指纹的图片；切换壁纸时保留封面的日夜配对。 */ -}}
+{{- $cssBlocks = $cssBlocks | append (printf ":root{--cover-day:url('%s');--cover-night:url('%s');--home-cover:var(--cover-day)}:root[data-theme=dark]{--home-cover:var(--cover-night)}" $lightUrl $darkUrl) }}
+{{- end }}
 
 {{- $vars = $vars | append (printf "--bg-position:%s" ($p.position | default $fallbackPosition)) }}
 {{- range $side := (slice "light" "dark") }}
@@ -285,25 +293,17 @@
 <link rel="stylesheet" href="{{ $bgCss.RelPermalink }}" integrity="{{ $bgCss.Data.Integrity }}" crossorigin="anonymous">
 {{- end }}
 
-{{- /* 导航栏的像素小人：按菜单的 identifier 去 assets/images/nav/<id>.png 找图，找到才输出一条
-       .nav-px.np-<id>{display:inline-block;background-image:url(...)}。
-
-       约定「文件名 == identifier」，所以加导航项时放一张同名 PNG 就自动有图标、不放就只有文字
-       （.nav-px 的基础规则是 display:none，正是为了这种情况不留一块空白）。**图片 URL 只能在这里
-       生成**：写进 hugo.toml 的菜单 pre 字段就得钉死 /my-blog/ 子路径。
-
-       选择器带上 .nav-px 是有意的：基础规则与它的优先级都是 (0,1,0)，只写 .np-<id> 就会变成
-       「谁后加载谁赢」—— 现在这个写法不依赖两张样式表的先后。
-       图由 tools/icons/make-icons.py 生成（自绘，不依赖外部素材），16px 显示、image-rendering
-       交给 19-nav-px.css。 */ -}}
-{{- $navRules := slice }}
+{{- /* 取菜单同名的 SVG 作为蒙版，颜色由导航链接决定。 */ -}}
+{{- $dayFlower := resources.Get "images/camellia.svg" | fingerprint }}
+{{- $nightFlower := resources.Get "images/rose.svg" | fingerprint }}
+{{- $navRules := slice (printf ":root{--flourish:url('%s')}:root[data-theme=dark]{--flourish:url('%s')}" $dayFlower.RelPermalink $nightFlower.RelPermalink) }}
 {{- range site.Menus.main }}
 {{- with .Identifier }}
 {{- $id := . }}
-{{- with resources.Get (printf "images/nav/%s.png" $id) }}
-{{- $navRules = $navRules | append (printf ".nav-px.np-%s{display:inline-block;background-image:url('%s')}" $id (. | fingerprint).RelPermalink) }}
+{{- with resources.Get (printf "images/nav/%s.svg" $id) }}
+{{- $navRules = $navRules | append (printf ".nav-px.np-%s{display:inline-block;--nav-icon:url('%s')}" $id (. | fingerprint).RelPermalink) }}
 {{- else }}
-{{- warnf "导航项 %q 没有图标 assets/images/nav/%s.png：该图标位会是空的（只显示文字）。要图标就放一张同名 PNG，或从菜单的 pre 字段里去掉那个 span" $id $id }}
+{{- warnf "导航项 %q 没有图标 assets/images/nav/%s.svg：该图标位会是空的（只显示文字）。要图标就放一张同名 SVG，或从菜单的 pre 字段里去掉那个 span" $id $id }}
 {{- end }}
 {{- end }}
 {{- end }}
@@ -336,7 +336,7 @@
         data-opts="{{ $dynOpts | jsonify }}"></script>
 {{- end }}
 
-{{- /* 首屏前置脚本 + 两个切换按钮的接线。
+{{- /* 首屏前置脚本与背景选择器。
 
      这段脚本**内联**是刻意的（AGENTS 规则 6 的唯一例外，登记在 docs/traps.md）：data-bg 必须在
      首次绘制前落到 <html> 上；走 defer 外链的话会先按默认套下一张图、再换成访客存的那张 ——
@@ -358,6 +358,9 @@
      后者会变成字符串 `"[\"a\",\"b\"]"`（靠子串匹配侥幸能用，但 id 之间有包含关系时就会误判）。
      两者都不报错，所以这里用不依赖转义行为的那种写法。 */ -}}
 {{- if or $ids $dynIds }}
+{{- if and (eq (len $ids) 1) (not $dynIds) }}
+<script>document.documentElement.setAttribute("data-bg","{{ $staticDefaultId }}")</script>
+{{- else }}
 <script>(function(){var w="{{ $staticDefaultId }}",hasStatic=false,rm=false;
 try{rm=window.matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){}
 try{var p=localStorage.getItem("pref-bg");
@@ -366,6 +369,7 @@ var q=localStorage.getItem("pref-bg-dyn");
 if(q&&"|{{ delimit $dynIds "|" }}|".indexOf("|"+q+"|")>-1)w=q;else if(!q&&!hasStatic&&!rm&&"{{ $dynDefault }}")w="{{ $dynDefault }}"}
 catch(e){}
 document.documentElement.setAttribute("data-bg",w)})()</script>
+{{- end }}
 {{- /* 壁纸 preload —— 紧跟在上面那段之后：它已经算出了「这一屏是哪一套、哪个主题」，
        而壁纸的 URL 只写在生成出来的 css/bg-image.css 里（浏览器要等样式表链解析完才发现，
        线上实测 start 3719 ms / initiator=css）。这里就地补一条 preload，让请求与主样式并行。
@@ -382,12 +386,7 @@ var href=dark?(e[1]||e[0]):(e[0]||e[1]); if(!href) return;
 var l=document.createElement("link"); l.rel="preload"; l.as="image"; l.href=href;
 document.head.appendChild(l)})()</script>
 {{- end }}
-{{- /* 两个按钮由同一个文件接线（bg-switch.js）：数据同源、交叉淡入只有一份实现，
-       静态与动态两侧的 id 集合也是同一处解析的。**shader 必须排在它前面** ——
-       bg-switch.js 只在 window.__bg.ok 为真时才建动态按钮。后面这个 ok 是**乐观**语义
-       （2026-09-22 晚第四版：引擎改成惰性挂载，静态壁纸的访客不为它付一个 GL 上下文），
-       除了 reduced-motion 能在挂载前就判死，其余「跑不了」都要等挂载失败才知道 ——
-       那一刻 bg-shader.js 派发 bg:dyn-unavailable，切换脚本据此撤掉按钮。 */ -}}
+{{- /* 多套背景共用一个选择列表，只有一套时不加载选择器。 */ -}}
 {{- if or (gt (len $presets) 1) $dynIds }}
 {{- $bgSwitch := resources.Get "js/bg-switch.js" | minify | fingerprint }}
 <script defer src="{{ $bgSwitch.RelPermalink }}" integrity="{{ $bgSwitch.Data.Integrity }}" crossorigin="anonymous"
@@ -395,8 +394,6 @@ document.head.appendChild(l)})()</script>
         data-dyn="{{ $dynJs | jsonify }}"
         data-default="{{ $staticDefaultId }}"
         data-title="{{ i18n "bgPickerTitle" }}"
-        data-static="{{ i18n "bgPickerStatic" }}"
-        data-motion="{{ i18n "bgPickerMotion" }}"
         data-close="{{ i18n "lightboxClose" }}"
         data-dyn-unavailable="{{ i18n "bgDynUnavailable" }}"></script>
 {{- end }}
@@ -547,6 +544,8 @@ document.head.appendChild(l)})()</script>
        文案经 data-* 传（见 home-clock.html）。 */ -}}
 {{- if .IsHome }}
 {{- $clock := resources.Get "js/home-clock.js" | minify | fingerprint }}
+{{- $weather := resources.Get "js/home-weather.js" | minify | fingerprint }}
+<script defer src="{{ $weather.RelPermalink }}" integrity="{{ $weather.Data.Integrity }}" crossorigin="anonymous"></script>
 <script defer src="{{ $clock.RelPermalink }}" integrity="{{ $clock.Data.Integrity }}" crossorigin="anonymous"></script>
 {{- end }}
 

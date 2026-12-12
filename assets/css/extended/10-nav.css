@@ -80,7 +80,7 @@
 .menu a {
   padding: .28rem 5px;
   line-height: 1.75;
-  border-radius: 999px;
+  border-radius: 5px;
   /* 边用 box-shadow 画、不用 border：border 会占进盒尺寸，每项多 2px —— 配平就毁了
      （实测：加 border 之后菜单从 625.2 涨到 641.2，抵消掉的那 112px 只回来 96px）。
      同一个理由，00-theme.css 的玻璃底衬也是用 inset box-shadow 画那道亮边。
@@ -148,12 +148,19 @@
 
 /* 注入的 svg 是行内元素，不改成 block 会多出一条基线缝（背景套按钮原先单独写过，
    现在两个按钮一起处理） */
-:is(#theme-toggle, .bg-switch, .bg-dyn) svg {
+:where(#theme-toggle, .bg-switch, .bg-dyn) svg {
   display: block;
 }
 
 .nav-toggle {
   display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.theme-fading #theme-toggle svg { animation: sky-turn .3s ease-out; }
+}
+@keyframes sky-turn {
+  from { opacity: .45; transform: rotate(-50deg) scale(.76); }
 }
 
 @media (max-width: 640px) {

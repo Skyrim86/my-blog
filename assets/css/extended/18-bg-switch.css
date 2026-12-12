@@ -14,7 +14,6 @@
 .bg-picker h2 { font-size: 1.2rem; }
 .bg-picker header button { width: 44px; height: 44px; color: inherit; font-size: 1.5rem; }
 .bg-picker fieldset { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .5rem; margin: .75rem 0 0; padding: 0; border: 0; }
-.bg-picker legend { margin-bottom: .4rem; font-size: .85rem; color: var(--secondary); }
 .bg-picker fieldset button {
   min-height: 46px;
   padding: .5rem .75rem;

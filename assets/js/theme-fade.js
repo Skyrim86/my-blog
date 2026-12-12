@@ -1,30 +1,5 @@
-// 明暗切换的过渡（样式在 assets/css/extended/20-theme-fade.css，接线在 extend_head.html）。
-//
-// 主题的明暗由 `<html data-theme>` 决定：点 #theme-toggle 时 themes/PaperMod 的 footer.html
-// 里那段脚本直接翻转属性并写 localStorage。那是主题模板，**不能改**（AGENTS 规则 10），
-// 所以这里只做两件「观察式」的事：
-//
-//   一、颜色过渡：点一下按钮就给 <html> 加 .theme-fading（CSS 里那份 transition 只在这个类下
-//       生效），FADE_MS 后撤掉。**加类的时机是「捕获阶段，属性翻转之前」**，不是等
-//       MutationObserver 的通知 —— 理由见下面接线处那段注释（一句话：observer 回调是微任务，
-//       任何在这之前碰一次样式的代码都会让过渡来不及启动）。observer 那边只作为兜底保留，
-//       覆盖「不经过这个按钮改主题」的情况。
-//
-//   二、壁纸交叉淡入：日/夜两张壁纸是 body::before 的 background-image，离散属性、过渡不插值
-//       （理由见 bg-switch.js 的文件头）。做法照抄那边已经验证过的一整套 —— 把「当前
-//       body::before 的已解析背景栈」快照进一个 .bg-ghost 临时图层，再让它淡出，露出来的就是
-//       新图。**但快照必须在属性翻转之前取**：MutationObserver 的回调是微任务、跑在翻转之后，
-//       那时 getComputedStyle 读到的已经是新图。所以这一条走**捕获阶段**的 click 监听 ——
-//       捕获必然早于挂在按钮自身上（target 阶段）的那个主题监听器，此刻读到的确定是旧图。
-//       两条路径分开的另一个好处：万一漏掉点击，颜色照样平滑过渡，只是壁纸不做交叉淡入。
-//
-// 与 bg-switch.js 的三处同源取舍（那边各有一段更长的注释，这里不重复）：
-//   · ghost 是 body 的子节点、负 z-index，画在旧壁纸之上、玻璃质感层（body::after）之下；
-//   · 等目标图 decode 就绪再淡出，等待期间画面被 ghost 盖着，不会露底色；
-//   · afterPaint 必须「rAF 优先、定时器兜底」——后台标签页里 rAF 完全不跑。
-//
-// 降级：prefers-reduced-motion: reduce 时两条都不做（照旧硬切）；读不到背景（配置里把背景套
-// 清空了）时只做颜色过渡，不建 ghost。
+// 首页由画面右侧向左过渡，阅读页只淡入。PaperMod 仍负责切换属性和保存偏好。
+// 不支持视图过渡的浏览器使用下面的局部颜色与壁纸淡入。
 (function () {
   'use strict';
 
@@ -157,19 +132,53 @@
     else img.onload = img.onerror = fire;
   }
 
-  /* ---------- 接线 ---------- */
+  // 只对用户发起的切换截取一对视图，避免给公式的数千个节点分配动画。
+  var active = null;
+  var replay = false;
+  function swap(button) {
+    var job = { applied: false };
+    function commit() {
+      if (job.applied) return;
+      job.applied = true;
+      replay = true;
+      try { button.click(); } finally { replay = false; }
+    }
+    function finish() {
+      if (active !== job) return;
+      active = null;
+      root.classList.remove('theme-sweep', 'theme-landscape');
+    }
+    active = job;
+    root.classList.add('theme-sweep');
+    var scene = document.querySelector('.home-hero');
+    if (scene && scene.getBoundingClientRect().bottom > 0) root.classList.add('theme-landscape');
+    try {
+      job.transition = document.startViewTransition(commit);
+      job.transition.ready.catch(function () {}); // 连点或被导航打断时浏览器跳过动画
+      job.transition.finished.then(finish, finish);
+    } catch (error) {
+      finish();
+      // 捕获阶段的原生点击尚未被拦截，直接交给主题。
+      return false;
+    }
+    return true;
+  }
 
-  // 快照旧背景栈：必须赶在主题翻转属性之前，所以用捕获阶段、挂在整个 document 上。
-  //
-  // **过渡类也在这里加，而不是只在 observer 里加**：observer 的回调是微任务，正常时序下它跑在
-  // 下一次样式计算之前，类赶得上；但只要有人在这两者之间读一次样式（`getComputedStyle`、
-  // 量一次尺寸都会强制样式计算），属性翻转就会被先算掉 —— 类到时已经是「旧值 → 新值」都发生过
-  // 之后了，过渡不会启动，页面照样是硬切。实测踩到过（giscus 的主题跟随脚本、以及量尺寸的
-  // 检查脚本都可能在那个窗口里碰样式）。捕获阶段在翻转**之前**加类，时序上就不可能来不及。
   document.addEventListener('click', function (e) {
+    if (replay) return;
+    var button = e.target.closest && e.target.closest('#theme-toggle');
+    if (!button) return;
+    if (active) {
+      active.transition.skipTransition();
+      // 再次点击直接交给主题。即使上次回调还在排队，两次翻转也都会执行。
+      return;
+    }
     if (reduced()) return;
-    var t = e.target;
-    if (!t || !t.closest || !t.closest('#theme-toggle')) return;
+    if (document.startViewTransition && swap(button)) {
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      return;
+    }
     pulseFadeClass();
     var stack = bgStack();
     if (stack) makeGhost(stack);
@@ -177,6 +186,7 @@
 
   if (window.MutationObserver) {
     new MutationObserver(function () {
+      if (active) return;
       if (reduced()) {
         dropGhost(true);
         return;

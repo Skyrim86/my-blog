@@ -39,6 +39,13 @@
   apply('theme-toggle', ds.themeToggleLabel, ds.themeToggleTitle);
   apply('top-link', ds.topLinkLabel, ds.topLinkTitle);
 
+  // 复用主题已绑定的复制按钮，让触屏和键盘用户也能直接访问。
+  document.querySelectorAll('.code-block').forEach(function (block) {
+    var bar = block.querySelector('.code-head');
+    var button = block.querySelector('.highlight .copy-code');
+    if (bar && button) bar.appendChild(button);
+  });
+
   var input = document.getElementById('searchInput');
   if (input && ds.searchInputLabel) input.setAttribute('aria-label', ds.searchInputLabel);
 

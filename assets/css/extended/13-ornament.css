@@ -20,55 +20,25 @@
   background: linear-gradient(180deg, var(--accent), var(--accent-2));
 }
 
-/* ---------- 分隔线：渐隐细线 + 中心霜晶 ---------- */
-
-/* 2026-09-21 改：中心那颗菱形换成一颗六角冰晶（用户在三版对比图里圈的 v2，
-   图在 ../my-blog-lab/结果/beautify/frost/cmp-hr.png）。另外两版是被否掉的：
-   v1 = 原来的菱形；v3 = 不画线、改成一条两端渐隐的斜向碎纹带（「碎」得更彻底，
-   但那条线没了、分段感变弱，在截图里也比另两版淡）。
-
-   **形状用 mask 而不是背景图**：mask 只取 alpha，所以颜色留在 CSS 里 ——
-   冰晶跟着 --accent 走，换主题不用换素材（与 `--tex-starfield` 那张是同一手法）。
-   data URI 里的 SVG 用单引号、外面套双引号，
-   `#` 不需要转义（这里没有颜色值，描边是 black —— mask 要的就是不透明）。 */
-.post-content hr {
+/* 花枝位于线条中央的留白，普通正文与公式不铺图。 */
+.post-content hr, .footer::before {
   border: 0;
-  height: 15px;
-  margin: 2.4em 0;
-  position: relative;
-  background: linear-gradient(90deg, transparent, var(--rule) 18%, var(--rule) 82%, transparent)
-              center / 100% 1px no-repeat;
+  height: 34px;
+  background:
+    var(--flourish) center / 138px auto no-repeat,
+    linear-gradient(90deg, transparent, var(--edge) calc(50% - 75px),
+      transparent calc(50% - 74px) calc(50% + 74px), var(--edge) calc(50% + 75px), transparent)
+      center / 100% 1px no-repeat;
 }
-
-/* 26px 的冰晶压在 15px 的 hr 上、靠负外边距居中：上下各探出 5.5px，
-   而 hr 的 2.4em 外边距（约 38px）留够了余量，不会撞到正文。
-   线从冰晶背后穿过去（不像旧的菱形那样用 --theme 色的方块把线挡住）——
-   这是个有意的选择：镂空的冰晶下面有线才像「冰晶结在一条线上」，
-   挡住反而像两个独立的元素叠在一起。 */
-.post-content hr::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 26px;
-  height: 26px;
-  margin: -13px 0 0 -13px;
-  background: var(--accent);
-  /* .72：冰晶是描边图形、像素少，纯 --accent 会显得比原本那圈细线重得多 */
-  opacity: .72;
-  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><g fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round'><path d='M12 2.6v18.8M3.9 7.3l16.2 9.4M20.1 7.3L3.9 16.7'/><path d='M12 5.7l2.2-2.2M12 5.7L9.8 3.5M12 18.3l2.2 2.2M12 18.3l-2.2 2.2'/></g></svg>") center / contain no-repeat;
-  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><g fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round'><path d='M12 2.6v18.8M3.9 7.3l16.2 9.4M20.1 7.3L3.9 16.7'/><path d='M12 5.7l2.2-2.2M12 5.7L9.8 3.5M12 18.3l2.2 2.2M12 18.3l-2.2 2.2'/></g></svg>") center / contain no-repeat;
-}
+.post-content hr { margin: 2em 0; }
 
 /* ---------- 引用块：蔷薇竖线 + 极淡底 ---------- */
 
-/* 覆盖 02-typography.css 里那条（那里把竖线给了 --secondary，行高与不斜体沿用） */
 .post-content blockquote {
-  border-left-color: var(--accent);
-  background: var(--accent-soft);
-  border-radius: 0 6px 6px 0;
-  padding-inline-end: .9rem;
+  border-radius: 0 var(--radius) var(--radius) 0;
 }
+.post-content blockquote > :first-child { margin-top: 0; }
+.post-content blockquote > :last-child { margin-bottom: 0; }
 
 /* ---------- 链接：下划线细而收，hover 才实 ---------- */
 
@@ -222,19 +192,12 @@ article.post-entry:hover {
   box-shadow: inset 2px 0 0 var(--accent);
 }
 
-/* ---------- 页脚：一行小字，压一层渐隐线 ---------- */
-
-.footer {
-  position: relative;
-}
-
+/* 页脚与文章末尾保持间距。 */
 .footer::before {
   content: "";
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 1px;
-  background: linear-gradient(90deg,
-    transparent 0%, var(--accent-soft) 30%, var(--accent-2-soft) 70%, transparent 100%);
+  display: block;
+  margin: 0 auto 1rem;
+  max-width: 32rem;
 }
 
 .footer a:hover {

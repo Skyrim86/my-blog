@@ -95,3 +95,19 @@
     transform: none;
   }
 }
+
+/* 关于页用首页原画的近景。 */
+.post-content:has(.bento)::before {
+  content: "";
+  display: block;
+  aspect-ratio: 3 / 1;
+  background: var(--home-cover, none) 85% 84% / 200% auto no-repeat;
+  border-radius: var(--radius);
+}
+@media (max-width: 640px) {
+  .post-content:has(.bento)::before {
+    aspect-ratio: 2 / 1;
+    background-position: 80% 96%;
+    background-size: 270% auto;
+  }
+}

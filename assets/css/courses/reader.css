@@ -843,3 +843,21 @@ body.reader-search-open { overflow: hidden; }
   color: var(--accent);
   font-weight: 600;
 }
+
+/* 章节导航与阅读页 */
+.reader-head h1 { text-wrap: balance; line-height: 1.4; }
+[data-theme="dark"] .reader-head h1 { color: var(--accent); }
+.reader-kicker { font-size: .78rem; letter-spacing: .055em; }
+.reader-side-link { padding-block: .54rem; font-size: .84rem; }
+.reader-side-link.is-current { color: var(--accent); }
+.reader-side-num { font-size: .8rem; }
+.reader-content .katex-display { padding-block: .8rem; }
+.reader-content blockquote { padding: .85rem 1rem; }
+.reader-content .highlight table { border-radius: 0; }
+.reader-compact-controls details[open] { border-color: var(--accent); }
+.reader-compact-controls details[open] summary { background: var(--accent-soft); color: var(--accent); }
+@media (max-width: 760px) {
+  .reader-compact-controls { gap: .35rem; }
+  .reader-compact-controls summary,
+  .reader-compact-controls .reader-compact-search { padding-inline: .45rem; }
+}
