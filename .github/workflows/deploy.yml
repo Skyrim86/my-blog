@@ -84,7 +84,7 @@ jobs:
           }
 
           check_status 200 "$base"
-          for path in courses/ courses/data-structures-algorithms/yale-cpsc-223/ courses/6-042/ search/ index.json index.xml sitemap.xml robots.txt 404.html licenses/rose-clock.txt katex/LICENSE.txt katex/FONT-LICENSE.txt; do
+          for path in courses/ courses/data-structures-algorithms/yale-cpsc-223/ courses/6-042/ search/ index.json index.xml sitemap.xml robots.txt 404.html licenses/rose-clock.txt bell/import.js bell-offline.js katex/LICENSE.txt katex/FONT-LICENSE.txt; do
             check_status 200 "$base$path"
           done
           reader_html="$(curl --fail --silent --show-error --connect-timeout 5 --max-time 10 "${base}courses/6-042/")"
