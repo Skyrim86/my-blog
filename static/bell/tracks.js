@@ -64,25 +64,3 @@ window.blogTracks=[
   }
 ]
 for(const track of window.blogTracks)track.src=track.sources[0]
-
-// Both players use the same ordered sources. Keep the primary URL as the track ID.
-window.bindMusicSources=function(audio,current,link){
- let attempt=0
- function select(track){
-  attempt=0
-  link.hidden=!track.page
-  link.href=track.page||''
-  return track.src
- }
- audio.addEventListener('error',event=>{
-  const track=current()
-  if(!audio.error||!track||audio.src!==track.sources[attempt])return
-  const next=track.sources[attempt+1]
-  if(!next)return
-  event.stopImmediatePropagation()
-  attempt++
-  audio.src=next
-  audio.play().catch(()=>{})
- },true)
- return select
-}

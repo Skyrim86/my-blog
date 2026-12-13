@@ -67,4 +67,12 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,46%);column-gap:3
 .copy .actions{grid-column:1/-1;grid-row:4;display:grid;grid-template-columns:1.15fr 1fr 1fr;margin-top:20px;gap:8px}.copy .actions a{justify-content:center;padding:10px 0;font-size:14px}
 .recent,.deck{grid-column:1/-1}.recent{grid-row:5;margin-top:26px}.deck{grid-row:6}
 }
-@media(min-width:560px) and (max-width:740px){.copy h1{font-size:4vw}.copy h1 span{display:inline}.daily #change span{display:inline}.daily #change{gap:4px}.extras{display:flex;font-size:12px;gap:6px}.daily blockquote{font-size:17px}}
+@media(min-width:560px) and (max-width:740px){.copy h1{font-size:4vw}.copy h1 span{display:inline}.daily #change span{display:inline}.daily #change{gap:4px}.extras{display:flex;font-size:12px;gap:6px}.daily blockquote{font-size:17px}}.deck media-play-button#play{border-radius:50%;padding:0;--media-button-icon-width:17px;--media-button-icon-height:17px}#music-status{font-size:12px;color:var(--accent)}
+
+.deck media-play-button#play{position:relative;cursor:pointer;isolation:isolate}
+.deck #play::before,.deck #play::after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.deck #play::before{inset:1px;background:repeating-radial-gradient(circle,transparent 0 1px,#fff3 1.5px,transparent 2px),conic-gradient(#fff4,transparent 20%,#0003 34%,#fff5 50%,transparent 70%,#0003);mask:radial-gradient(transparent 47%,black 50%);animation:music-spin 12s linear infinite paused}
+.deck #play:not([mediapaused])::before{animation-play-state:running}
+.deck #play::after{inset:6px;box-shadow:inset 1px 2px 3px #fff6,inset -1px -2px 3px #0002,0 0 0 1px var(--foil)}
+@keyframes music-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.deck #play::before{animation:none}}

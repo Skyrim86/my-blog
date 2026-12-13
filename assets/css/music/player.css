@@ -94,3 +94,19 @@ article{justify-content:center}section .mini .record{display:grid}main{flex:1;wi
 :host {scroll-margin-block:120px 20px} .controls button:disabled {opacity:.4;cursor:default}
 
 .source{font-size:12px;color:var(--metal);text-decoration:none}.source:hover{text-decoration:underline}
+media-play-button.play{border-radius:50%;padding:0;--media-button-icon-width:22px;--media-button-icon-height:22px}
+@media(max-width:740px){
+  :host([data-listening]:not([hidden])){display:contents!important}
+  :host([data-listening]) section.float .mini{
+    position:fixed!important;left:14px!important;right:auto!important;top:auto!important;
+    bottom:calc(20px + env(safe-area-inset-bottom))!important;scale:1!important;
+    width:44px!important;height:44px!important;z-index:50!important
+  }
+  :host([data-listening]) .mini .record{width:36px}
+}
+
+/* Keep the dial in the header without increasing the floating panel's footprint. */
+.float article .deck{display:block;position:absolute;top:23px;left:22px;margin:0;width:232px;transform:scale(.26);transform-origin:top left;pointer-events:none}
+.float article :is(.top,h2,p){padding-left:82px}
+.float .deck .record{background-color:var(--disc)}
+@media(max-width:360px){.float article .deck{transform:scale(.21)}.float article :is(.top,h2,p){padding-left:64px}}

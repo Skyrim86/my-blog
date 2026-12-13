@@ -1400,3 +1400,14 @@ other = "上一节"
 
 [lrForward]
 other = "下一节"
+
+[musicPlay]
+other = "播放"
+[musicPause]
+other = "暂停"
+[musicError]
+other = "音源暂时不可用，请重试或切换曲目"
+[musicRetry]
+other = "点击播放继续试听"
+[musicModes]
+other = "列表循环|单曲循环|随机播放"

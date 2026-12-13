@@ -34,9 +34,9 @@
 <div class="stand"><div class="stack"><button class="turn" aria-label="查看卡背"><span class="rotor"><span id="front"></span><span class="reverse"><span class="seal"><img alt=""></span><span class="revName"></span><span class="revText"></span><span class="revNo"></span></span></span></button></div></div>
 <div class="cardline"><button class="round prev" aria-label="上一张">‹</button><button class="titlecard" aria-haspopup="dialog"><strong></strong><small></small></button><button class="round next" aria-label="下一张">›</button></div>
 <div class="extras"><button class="flip">翻至背面</button><button class="all">全部样卡</button><a href="/my-blog/collection/">收藏馆 ↗</a></div></section>
-<dialog><div class="dlg"><h2>收藏卡预览</h2><button aria-label="关闭">×</button></div><div class="tiles"></div><small>仅供预览，未入库</small><a class="to-gallery" style="float:right;color:var(--accent)" href="/my-blog/collection/">收藏馆 ↗</a></dialog><aside class="deck" aria-label="音乐播放器"><div class="player"><button id="play" aria-label="播放">▶</button><span id="song"></span><button id="next" aria-label="下一首"><svg viewBox="0 0 24 24"><path d="M6 5l10 7-10 7ZM18 5v14"/></svg></button></div><input id="bar" type="range" aria-label="播放进度" value="0" max="1000"><a id="song-page" target="_blank" rel="noopener noreferrer">原曲 ↗</a><audio preload="none"></audio></aside></div></main>
-<script src="bell/tracks.js?v=online1"></script><script src="bell/quotes.js"></script><script src="bell/translation.js"></script><script>const tracks=window.blogTracks,quotes=window.blogQuotes,$=s=>document.querySelector(s),a=$('audio'),toggle=$('.toggle');const selectSource=bindMusicSources(a,()=>tracks[idx],$('#song-page'));function localDay(){const d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000}
-let today=localDay(),q=today%quotes.length,idx=0;
+<dialog><div class="dlg"><h2>收藏卡预览</h2><button aria-label="关闭">×</button></div><div class="tiles"></div><small>仅供预览，未入库</small><a class="to-gallery" style="float:right;color:var(--accent)" href="/my-blog/collection/">收藏馆 ↗</a></dialog><aside class="deck" aria-label="音乐播放器"><div class="player"><media-play-button id="play" notooltip mediapaused></media-play-button><span id="song"></span><button id="next" aria-label="下一首"><svg viewBox="0 0 24 24"><path d="M6 5l10 7-10 7ZM18 5v14"/></svg></button></div><input id="bar" type="range" aria-label="播放进度" value="0" max="1000"><a id="song-page" target="_blank" rel="noopener noreferrer">原曲 ↗</a><span id="music-status" role="status"></span></aside></div></main>
+{{ partial "music-scripts.html" . }}<script src="bell/quotes.js"></script><script src="bell/translation.js"></script><script>const quotes=window.blogQuotes,$=s=>document.querySelector(s),toggle=$('.toggle');function localDay(){const d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000}
+let today=localDay(),q=today%quotes.length;
 $('.daily').setAttribute('aria-live','polite')
 $('.daily').setAttribute('aria-atomic','true')
 function refreshQuote(){const day=localDay();if(day!==today){today=day;q=day%quotes.length;quote()}}
@@ -47,7 +47,7 @@ function quote(){
  const x=quotes[q],line=$('.daily blockquote'),credit=$('.credit small')
  renderQuote(line,x,'daily-translation');credit.lang=x.lang;credit.textContent=blogCredit(x)
  const jump=$('.quote-index');if(jump)jump.hash='q'+q
-}quote();$('#change').onclick=()=>{q=(q+1)%quotes.length;quote()};async function playTrack(){try{await a.play()}catch(e){if(e.name!=='AbortError')$('#song').textContent='音频暂不可用'}}function song(i,play=false){idx=i;a.src=selectSource(tracks[i]);$('#song').textContent=tracks[i].title;$('#song').title=tracks[i].title;$('#bar').value=0;if(play)playTrack()}function theme(d){document.body.classList.toggle('dark',d);toggle.setAttribute('aria-label',d?'切换日间主题':'切换夜间主题')}song(0);theme(location.hash==='#night'||new URLSearchParams(location.search).get("tone")==="dark");toggle.onclick=()=>theme(!document.body.classList.contains('dark'));$('#next').onclick=()=>song((idx+1)%tracks.length,true);a.onended=$('#next').onclick;$('#play').onclick=()=>a.paused?playTrack():a.pause();$('#bar').oninput=e=>{if(a.duration)a.currentTime=e.target.value*a.duration/1000};</script><script src="bell/sample-cards.js"></script><script>const cards=window.sampleCards,turn=$('.turn'),dlg=$('dialog'),still=matchMedia('(prefers-reduced-motion: reduce)'),front=$('#front');
+}quote();$('#change').onclick=()=>{q=(q+1)%quotes.length;quote()};function theme(d){document.body.classList.toggle('dark',d);toggle.setAttribute('aria-label',d?'切换日间主题':'切换夜间主题')}theme(location.hash==='#night'||new URLSearchParams(location.search).get("tone")==="dark");toggle.onclick=()=>theme(!document.body.classList.contains('dark'));</script><script src="bell/sample-cards.js"></script><script>const cards=window.sampleCards,turn=$('.turn'),dlg=$('dialog'),still=matchMedia('(prefers-reduced-motion: reduce)'),front=$('#front');
 let index=0,back=false,down=null;
 function flip(v){back=v;turn.classList.toggle('back',v);$('.flip').textContent=v?'翻回正面':'翻至背面';turn.setAttribute('aria-label',cards[index][0]+(v?'，查看正面':'，查看背面'));$('.reverse').setAttribute('aria-hidden',!v)}
 function present(i,animate=true){
@@ -81,58 +81,10 @@ recent.insertAdjacentHTML('beforeend','<button id="more" aria-expanded="false">�
 const prevTrack=$('#next').cloneNode(true)
 prevTrack.id='last'
 prevTrack.setAttribute('aria-label','上一首')
-prevTrack.onclick=()=>song((idx+tracks.length-1)%tracks.length,true)
 $('#next').before(prevTrack)
 $('.player').insertAdjacentHTML('beforeend','<button id="queue" aria-label="曲目列表" aria-controls="playlist" aria-expanded="false">'+ico('M3 6h15M3 12h10M3 18h8M18 10v9a2 2 0 1 1-2-2h2M18 10l3 1')+'</button>')
 $('#bar').before(Object.assign(document.createElement('div'),{className:'progress',innerHTML:'<span id="elapsed"></span><span id="length"></span>'}))
 $('#length').before($('#bar'))
 $('.deck').insertAdjacentHTML('beforeend','<section class="playlist" id="playlist" aria-label="曲目列表" hidden><div class="queue-head">STEINS;GATE · TV OST<button id="repeat" aria-label="单曲循环" aria-pressed="false">列表循环</button></div></section>')
 $('#song').setAttribute('aria-live','polite')
-const queue=$('#queue'),list=$('#playlist'),repeat=$('#repeat')
-repeat.title='切换至单曲循环'
-repeat.onclick=()=>{
- a.loop=!a.loop
- repeat.textContent=a.loop?'单曲循环':'列表循环'
- repeat.setAttribute('aria-pressed',a.loop)
- repeat.title=a.loop?'切换至列表循环':'切换至单曲循环'
-}
-const choices=tracks.map((t,i)=>{
- const btn=document.createElement('button')
- btn.dataset.track=String(i+1).padStart(2,'0')
- btn.innerHTML='<span>'+t.title+'</span><small>'+t.kind+'</small>'
- btn.onclick=()=>{if(idx===i)playTrack();else song(i,true)}
- list.append(btn)
- return btn
-})
-function openList(open,focus=false){
- list.hidden=!open
- queue.setAttribute('aria-expanded',open)
- if(open){
-   const panel=matchMedia('(max-width:740px)').matches?$('.deck'):list
-   panel.scrollIntoView({block:'nearest'})
-   if(focus)choices[idx].focus({preventScroll:true})
- }else if(focus)queue.focus({preventScroll:true})
-}
-queue.onclick=e=>openList(list.hidden,e.detail===0)
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!list.hidden)openList(false,true)})
-document.addEventListener('pointerdown',e=>{if(!list.hidden&&!e.target.closest('.deck'))openList(false)})
-document.addEventListener('focusin',e=>{if(!list.hidden&&!e.target.closest('.deck'))openList(false)})
-const duration=t=>isFinite(t)?Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0'):'–:––'
-function showAudio(){
- $('#play').innerHTML=ico(a.paused?'M6 3L21 12 6 21Z':'M5 4h5v16H5zM14 4h5v16h-5z')
- $('#play').setAttribute('aria-label',a.paused?'播放':'暂停')
- choices.forEach((x,i)=>x.setAttribute('aria-pressed',i===idx))
-}
-function showTime(){
- const range=$('#bar')
- $('#length').textContent=duration(a.duration)
- $('#elapsed').textContent=duration(a.currentTime)
- range.value=1000*a.currentTime/a.duration||0
- range.style.setProperty('--pos',range.value/10+'%')
- range.setAttribute('aria-valuetext',duration(a.currentTime)+' / '+duration(a.duration))
-}
-a.onerror=()=>{$('#song').textContent='音频暂不可用';showAudio()}
-a.onpause=a.onplay=a.onloadstart=showAudio
-a.ontimeupdate=a.onloadedmetadata=a.onemptied=showTime
-showAudio();showTime()
 </script><script src="bell/tone.js"></script><script>{const n=Number(new URLSearchParams(location.search).get('card'));if(n>=1&&n<=cards.length)present(n-1,false)}</script></body></html>
