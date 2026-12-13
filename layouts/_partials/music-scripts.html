@@ -1,4 +1,4 @@
-{{ $js := resources.Get "js/music.js" | minify | fingerprint }}
+{{ $js := resources.FromString "bell/player.js" (resources.Get "js/music.js" | minify).Content }}
 <script defer src="{{ "bell/tracks.js" | relURL }}?v=mc1"></script>
 <script defer src="{{ "bell/media-chrome-4.19.5.js" | relURL }}"></script>
-<script defer src="{{ $js.RelPermalink }}" data-base="{{ site.Home.RelPermalink }}" data-play="{{ i18n "musicPlay" }}" data-pause="{{ i18n "musicPause" }}" data-error="{{ i18n "musicError" }}" data-retry="{{ i18n "musicRetry" }}" data-modes="{{ i18n "musicModes" }}"></script>
+<script defer src="{{ $js.RelPermalink }}?v={{ md5 $js.Content }}" data-base="{{ site.Home.RelPermalink }}" data-play="{{ i18n "musicPlay" }}" data-pause="{{ i18n "musicPause" }}" data-error="{{ i18n "musicError" }}" data-retry="{{ i18n "musicRetry" }}" data-modes="{{ i18n "musicModes" }}"></script>
