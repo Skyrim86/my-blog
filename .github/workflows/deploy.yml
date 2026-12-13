@@ -84,7 +84,7 @@ jobs:
           }
 
           check_status 200 "$base"
-          for path in courses/ courses/data-structures-algorithms/yale-cpsc-223/ courses/6-042/ search/ index.json index.xml sitemap.xml robots.txt 404.html licenses/rose-clock.txt bell/import.js bell-offline.js katex/LICENSE.txt katex/FONT-LICENSE.txt; do
+          for path in courses/ courses/data-structures-algorithms/yale-cpsc-223/ courses/6-042/ search/ index.json index.xml sitemap.xml robots.txt 404.html licenses/rose-clock.txt bell/offline.js bell/tracks.js bell/music/sg-22722805.mp3 bell/music/sg-4919968.mp3 bell/music/sg-22722803.mp3 bell/music/sg-4919981.mp3 bell/music/sg-26584163.mp3 bell/music/sg-647978.mp3 bell-offline.js katex/LICENSE.txt katex/FONT-LICENSE.txt; do
             check_status 200 "$base$path"
           done
           reader_html="$(curl --fail --silent --show-error --connect-timeout 5 --max-time 10 "${base}courses/6-042/")"

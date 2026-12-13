@@ -15,6 +15,7 @@ self.addEventListener('message',event=>{
 })
 self.addEventListener('fetch',event=>{
  const req=event.request,url=new URL(req.url)
+ if(url.pathname.startsWith(basePath+'bell/music/'))return
  const home=url.pathname===basePath||url.pathname===basePath+'index.html'
  if(req.method!=='GET'||url.origin!==base.origin||!(home||url.pathname.startsWith(basePath+'bell/')||url.pathname.startsWith(basePath+'assets/css/')))return
  event.respondWith(fetch(req).catch(async()=> (await (await caches.open(store)).match(home?base.href:req))||Response.error()))
