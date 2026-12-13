@@ -57,4 +57,4 @@
 .deck .playlist{max-height:min(68vh,390px);overflow:auto}
 @media(max-width:740px){.daily .credit small{display:block}.daily .quote-index{font-size:12px}.daily blockquote:not(:lang(zh)){line-height:1.5;font-size:15px}}
 
-.local-audio{display:flex;align-items:center;gap:12px;font:13px var(--ui);color:var(--quiet)}.local-audio button{color:var(--accent);padding:7px 0;white-space:nowrap}.local-audio [hidden]{display:none!important}
+#song-page{font:12px var(--ui);color:var(--quiet);text-decoration:none}#song-page:hover{color:var(--accent);text-decoration:underline}

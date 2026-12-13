@@ -92,3 +92,5 @@ aside{width:max-content;max-width:95vw;text-align:center;white-space:normal;z-in
 article{justify-content:center}section .mini .record{display:grid}main{flex:1;width:100%}
 
 :host {scroll-margin-block:120px 20px} .controls button:disabled {opacity:.4;cursor:default}
+
+.source{font-size:12px;color:var(--metal);text-decoration:none}.source:hover{text-decoration:underline}
