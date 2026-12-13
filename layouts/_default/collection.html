@@ -1,4 +1,7 @@
 {{- define "main" }}
+{{- if not (index hugo.Data "home-cards") }}
+{{ partial "bell-gallery.html" . }}
+{{- else }}
 {{- $items := partialCached "deck-manifest.html" nil }}
 {{- $albums := slice }}
 {{- $names := slice }}
@@ -38,3 +41,4 @@
 </article>
 {{- end }}
 
+{{ end }}

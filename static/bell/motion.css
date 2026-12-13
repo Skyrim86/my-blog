@@ -1,0 +1,41 @@
+/* The outgoing page is a single noninteractive layer over the new palette. */
+@keyframes room-dissolve {to{opacity:0}}
+@keyframes room-arrive {from{opacity:.78}to{opacity:1}}
+@keyframes room-glint {
+  0%,100%{filter:none}
+  42%{filter:brightness(1.58) saturate(.78) drop-shadow(0 0 3px var(--flash))}
+}
+html.room-switch::view-transition{pointer-events:none}
+html.room-switch::view-transition-group(root){animation:none}
+html.room-switch::view-transition-image-pair(root){isolation:isolate}
+html.room-switch::view-transition-old(root){
+  mix-blend-mode:normal;z-index:1;animation:room-dissolve .34s cubic-bezier(.37,0,.25,1) both
+}
+html.room-switch::view-transition-new(root){mix-blend-mode:normal;animation:none}
+@media(prefers-reduced-motion:no-preference){
+ body>main{animation:room-arrive .22s ease-out}
+ html.room-switch .art+img{transition:none}
+ .catalog-tab[aria-selected=true]::after,
+ .recent h2:is(:hover,:focus-within) .gem,
+ .reader-side-link[aria-current=page]:is(:hover,:focus-visible)::after,
+ .cr-block:hover .cr-block-title::before,
+ .kicker:hover .gem{animation:room-glint .52s ease-in-out}
+ .actions a,.study-empty a,.reader-side-search,.reader-compact-controls summary,.reader-compact-controls button,
+ .catalog-page .catalog-tab,html[data-theme] .catalog-page .course-card,.course-card .course-arrow{
+  transition:scale .15s ease,translate .2s ease,box-shadow .2s ease,border-color .2s ease,color .18s ease
+ }
+ :is(.actions a,.study-empty a,.reader-side-search,.reader-compact-controls summary,.reader-compact-controls button,.catalog-tab):active{scale:.974}
+ html[data-theme] .catalog-page .course-card:active{scale:.993}
+ @media(hover:hover) and (pointer:fine){
+  .course-card:is(:hover,:focus-visible) .course-arrow{translate:3px 0}
+  html[data-theme] .catalog-page .course-card:hover{translate:0 -2px}
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto!important}
+ .art+img,.actions a,.gem,.catalog-tab,.course-card,.reader-side-link,.catalog-tab::after,.reader-head::after,body>main{animation:none!important;transition:none!important}
+}
+html.room-switch :is(main,footer,header,#room-head){view-transition-name:none!important}
+
+
+@view-transition{navigation:none}

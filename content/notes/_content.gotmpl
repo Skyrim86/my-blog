@@ -1,0 +1,7 @@
+{{ .AddPage (dict "kind" "section" "path" "." "layout" "notebook" "title" (i18n "studyNotes") "params" (dict "searchHidden" true "hiddenInRss" true)) }}
+{{ $notes := hugo.Data.notebook }}
+{{ if and hugo.IsServer (eq (os.Getenv "HUGO_STUDY_PREVIEW") "1") }}{{ with hugo.Data.vaultpreview }}{{ $notes = .notes }}{{ end }}{{ end }}
+{{ range $notes }}
+  {{ $.AddPage (dict "path" .id "kind" "page" "layout" "study-note" "title" .title "description" .topic
+    "params" (dict "study" . "math" true "hiddenInRss" true "searchHidden" true)) }}
+{{ end }}

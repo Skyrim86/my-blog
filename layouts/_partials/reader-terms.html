@@ -1,0 +1,18 @@
+{{- /* Only embed entries already collected from notes and mentioned in this lesson. */ -}}
+{{- $text := .text -}}
+{{- range hugo.Data.concepts -}}
+  {{- $entry := . -}}
+  {{- $names := slice -}}
+  {{- range (slice . | append (.variants | default slice)) -}}
+    {{- if and .note (ge (strings.RuneCount .title) 2) (strings.Contains $text .title) -}}
+      {{- $names = $names | append .title -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if $names -}}
+    {{- with site.GetPage (printf "/library/%s" .id) -}}
+      <template data-library="{{ "library/" | relLangURL }}" data-reader-term="{{ uniq $names | jsonify }}" data-url="{{ .RelPermalink }}" data-kind="{{ $entry.kind }}">
+        {{ partialCached "concept-body.html" . .RelPermalink }}
+      </template>
+    {{- end -}}
+  {{- end -}}
+{{- end -}}

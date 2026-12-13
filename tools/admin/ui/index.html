@@ -19,7 +19,10 @@
     <button type="button" data-tab="edit">编辑</button>
     <button type="button" data-tab="publish">发布</button>
     <button type="button" data-tab="deck">收藏库</button>
-    <button type="button" data-tab="cards">卡片库</button>
+    <button type="button" data-tab="notes">笔记</button>
+    <button type="button" data-tab="concepts">知识库</button>
+    <button type="button" data-tab="cards">旧卡片库</button>
+    <button type="button" data-tab="music">音乐</button>
     <button type="button" data-tab="check">体检</button>
   </nav>
   <div id="chips" class="chips"></div>
@@ -280,6 +283,47 @@
       <div id="cards-log" class="log" hidden></div>
     </section>
 
+    <section class="panel" id="panel-notes">
+      <h2>学习笔记</h2>
+      <p>每 4 秒同步一次。已收录的笔记和词条自动更新本地版本。新词条默认勾选，推测、合并和关联需单独选择。发布前请核对全文。</p>
+      <button id="sync-notes">刷新列表</button> <label>导入 Markdown <input type="file" id="upload-note" accept=".md"></label>
+      <p id="notes-state" role="status"></p><div id="notes-list"></div>
+    </section>
+    <section class="panel" id="panel-concepts">
+      <div class="panel-head"><h2>知识库</h2><button id="concept-new">新增词条</button></div>
+      <div id="concept-empty" hidden>
+        <h3>还没有收录知识点</h3>
+        <p>在 Obsidian 的 Study 里写下定义或定理，保存后到笔记页确认收录。也可以用右上角的「新增词条」手动录入。</p>
+        <a href="#notes">去审核笔记 →</a>
+      </div>
+      <div class="concept-grid" hidden>
+        <div><input type="search" id="concept-query" placeholder="搜索词条、分类、别名" aria-label="搜索词条"><div id="concept-list"></div></div>
+        <form id="concept-edit" hidden>
+          <div class="concept-cols">
+            <label>名称<input type="text" name="title" required></label>
+            <label>网址标识<input type="text" name="id" pattern="[a-z][a-z0-9\-]{0,59}" required placeholder="如 directed-graph"></label>
+            <label>学科<select name="subject" required></select></label>
+            <label>分支<select name="branch" required></select></label>
+            <label>专题<input name="topic" type="text" list="concept-topics" required placeholder="选择或新建专题"><datalist id="concept-topics"></datalist></label>
+            <label>类型<select name="kind" required></select></label>
+            <label>来源讲义<select name="lecture"></select></label>
+          </div>
+          <details id="concept-extra"><summary>交叉索引 <span></span></summary><div id="concept-cross"></div></details>
+          <label>检索别名（空格分隔）<input type="text" name="keywords"></label>
+          <label>正文与公式<textarea rows="4" name="body" required placeholder="行内公式用 $…$，独立公式用 $…$"></textarea></label>
+          <label>例子<textarea rows="2" name="example" required></textarea></label>
+          <label>理解要点或证明<textarea rows="3" name="reason" required></textarea></label>
+          <p class="hint">先修知识会自动生成反向的「后续应用」。相关概念双向显示，已有的反向关联请在来源词条中编辑。</p>
+          <div id="concept-relations"></div>
+          <div class="concept-actions"><button class="primary" type="submit">保存到本地</button><button id="concept-delete" type="button">删除词条</button><span role="status" id="concept-state"></span></div>
+        </form>
+      </div>
+    </section>
+    <section class="panel" id="panel-music">
+      <div class="panel-head"><h2>昼夜歌单</h2><button id="music-add">添加曲目</button><button id="music-save" class="primary">保存歌单</button></div>
+      <p class="hint">音源支持 HTTPS 直链或上传 MP3、OGG、WAV，封面支持 JPG、PNG、WebP。上传即写入本地，移除曲目会保留文件。歌词每行一句，按时长均分显示。</p>
+      <div id="music-rows"></div>
+    </section>
     <section class="panel" id="panel-check">
       <div class="panel-head">
         <h2>体检</h2>
@@ -344,6 +388,8 @@
   </div>
 </div>
 
+<script src="/notes.js"></script>
+<script src="/concepts.js"></script>
 <script src="/app.js"></script>
 </body>
 </html>

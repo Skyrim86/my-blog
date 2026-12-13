@@ -104,7 +104,8 @@ raw.split(/\r?\n/).forEach((line, i) => {
   }
 });
 
-if (!entries.length) {
+// 只有显式空数组表示主动清空；空文件、解析失败仍报错。
+if (!entries.length && raw.trim() !== '[]') {
   failures.push(`✗ ${MANIFEST} 里一条卡片都没解析出来 —— 清单格式变了？`);
 }
 
@@ -1046,7 +1047,7 @@ notes.push(
 // 工艺分布：2026-09-21 做过一次重排（金边 14 / 和纸 13 → 墨 1 / 星芒全息 1 的偏态），
 // 目标写成可核的数：**每种至少 3 张**。它不阻断（内容口径、不是错），但要看得见 ——
 // 卡片墙存在的一条理由就是「一眼看出这些不是同一种卡」，分布塌回两三种时那条理由就没了。
-{
+if (entries.length) {
   const perStyle = new Map();
   for (const c of entries) perStyle.set(String(c.style), (perStyle.get(String(c.style)) || 0) + 1);
   const thin = [...perStyle.entries()].filter(([, n]) => n < 3).sort((a, b) => a[1] - b[1]);

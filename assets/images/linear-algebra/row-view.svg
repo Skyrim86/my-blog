@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="260" viewBox="0 0 320 260" role="img" aria-labelledby="row-title">
+<title id="row-title">x + y = 3, x − y = 1</title>
+<defs></defs>
+<g id="row-background"><rect width="320" height="260" fill="#f8faff" rx="12"/></g>
+<g id="row-grid" fill="none"><path d="M124 18V242M176 18V242M228 18V242M24 208H296M24 156H296M24 104H296M24 52H296" stroke="#dfe6f1"/><path d="M24 208H296 M72 18V242" stroke="#8594aa" stroke-width="1.4"/></g>
+<g id="row-labels" font-family="Georgia,serif" text-anchor="middle" font-size="14" fill="#495d79"><text x="124" y="227">1</text><text x="176" y="227">2</text><text x="228" y="227">3</text><text x="54" y="213">0</text><text x="54" y="161">1</text><text x="54" y="109">2</text><text x="54" y="57">3</text><text x="305" y="213">x</text><text x="72" y="13">y</text></g>
+<g id="row-connections" stroke-width="3" stroke-linecap="round" fill="none">
+<path stroke="#315d9a" d="M46 26L254 234"/>
+<path id="moving-line" stroke="#ab3657" d="M98 234L254 78"/>
+<circle id="solution" cx="176" cy="156" r="6" stroke="white" fill="#233753"/>
+</g></svg>

@@ -1,4 +1,5 @@
 ---
-title: "文章"
-description: "零散的技术记录与随想"
+layout: "journal"
+title: "手记"
+description: "写下学习时的疑问、做东西时的取舍，还有偶尔冒出来的念头。"
 ---

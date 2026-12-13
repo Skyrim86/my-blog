@@ -1,0 +1,93 @@
+{{ define "main" }}
+{{ $id := .Params.courseid }}
+{{ $book := index hugo.Data.courseoutlines $id }}
+{{ $home := (site.GetPage (printf "/courses/%s" $id)).RelPermalink }}
+{{ $previous := dict }}{{ $lesson := dict }}{{ $next := dict }}
+{{ range $book.units }}
+  {{ range .lessons }}
+    {{ if and $lesson (not $next) }}{{ $next = . }}{{ end }}
+    {{ if eq .key $.Params.lessonkey }}{{ $lesson = . }}{{ else if not $lesson }}{{ $previous = . }}{{ end }}
+  {{ end }}
+{{ end }}
+{{ if hugo.Data.concepts }}{{ partial "reader-terms.html" (dict "text" ($lesson.reader.sections | jsonify)) }}{{ end }}
+<div class="lr">
+  <div class="lr-grid">
+    <nav class="lr-book" aria-label="{{ i18n "lrBook" }}">
+      <details>
+        <summary>{{ i18n "lrBook" }}</summary>
+        {{ range $book.units }}
+        <details {{ if where .lessons "key" $lesson.key }}open{{ end }}>
+          <summary>{{ .title }}</summary>
+          {{ range .lessons }}
+          <a {{ if eq .key $lesson.key }}aria-current="page"{{ end }} href="{{ $home }}{{ with .reader }}{{ .slug }}/{{ else }}#lesson-{{ .key }}{{ end }}">
+            <span>{{ .key }}</span><div>{{ .title }}{{ if not .reader }} <em>{{ i18n "lrGuide" }}</em>{{ end }}</div>
+          </a>
+          {{ end }}
+        </details>
+        {{ end }}
+      </details>
+    </nav>
+    <nav class="lr-local" aria-label="{{ i18n "lrContents" }}">
+      <details>
+        <summary>{{ i18n "lrContents" }}</summary>
+        {{ range $i,$s := $lesson.reader.sections }}
+        <a href="#{{ .key }}" title="{{ .title }}"><span>{{ printf "%02d" (add 1 $i) }}</span>{{ .navTitle | default .title }}</a>
+        {{ end }}
+      </details>
+      <div class="lr-actions">
+        <a href="{{ $home }}#lesson-{{ $lesson.key }}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>{{ i18n "lrBack" }}
+        </a>
+        {{ if hugo.Data.concepts }}<a class="kb-quick" href="{{ "library/" | relLangURL }}">{{ i18n "kbQuick" }}</a>{{ end }}
+        <button hidden type="button" aria-pressed="false" data-exit="{{ i18n "lrExit" }}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5"/></svg>
+          <span>{{ i18n "lrFocus" }}</span>
+        </button>
+      </div>
+    </nav>
+    <article class="reader-content">
+      <header>
+        <small>{{ $book.course }}　/　§ {{ $lesson.key }}</small>
+        <h1>{{ .Title }}</h1>
+        <p>{{ $lesson.reader.lead }}</p>
+      </header>
+      {{ range $i,$s := $lesson.reader.sections }}
+      <section id="{{ .key }}">
+        <h2><span>{{ printf "%02d" (add 1 $i) }}</span>{{ .title }}</h2>
+        {{ with .body }}{{ $.RenderString (dict "display" "block") . }}{{ end }}
+        {{ range .blocks }}
+        <div class="lr-math lr-{{ .kind }}">
+          <h3><span>{{ i18n (printf "lrMath_%s" .kind) }}</span>{{ with .title }}{{ . }}{{ end }}</h3>
+          {{ $.RenderString (dict "display" "block") .text }}
+        </div>
+        {{ end }}
+        {{ if and (eq $id "linear-algebra") (eq $lesson.reader.slug "geometry") (eq .key "experiment") }}
+          {{ partial "geometry-lab.html" . }}
+        {{ else if and (eq $id "linear-algebra") (eq $lesson.reader.slug "overview") (eq .key "experiment") }}
+          {{ partial "height-lab.html" . }}
+        {{ end }}
+        {{ with .after }}{{ $.RenderString (dict "display" "block") . }}{{ end }}
+        {{ range .exercises }}
+        <div class="lr-task">
+          {{ if .title }}<h3><span>{{ .number }}</span>{{ .title }}</h3>{{ end }}
+          {{ $.RenderString (dict "display" "block") .question }}
+          {{ with .hint }}<details class="lr-hint"><summary>{{ i18n "lrHint" }}</summary>{{ $.RenderString (dict "display" "block") . }}</details>{{ end }}
+          <details><summary>{{ i18n "lrAnswer" }}</summary>{{ $.RenderString (dict "display" "block") .answer }}</details>
+        </div>
+        {{ end }}
+      </section>
+      {{ end }}
+      <footer>
+        {{ range where (site.GetPage "/notes").RegularPages "Params.study.course" $book.course }}
+          {{ if in (.Params.study.sections | default slice) $lesson.key }}
+            <a href="{{ .RelPermalink }}">{{ i18n "studyNotes" }} · {{ .Title }} →</a>
+          {{ end }}
+        {{ end }}
+        {{ with $previous }}{{ with .reader }}<a href="{{ $home }}{{ .slug }}/">← {{ i18n "lrPrevious" }} · {{ $previous.key }} {{ $previous.title }}</a>{{ end }}{{ end }}
+        {{ with $next }}<a href="{{ $home }}{{ with .reader }}{{ .slug }}/{{ else }}#lesson-{{ .key }}{{ end }}">{{ if .reader }}{{ i18n "lrForward" }}{{ else }}{{ i18n "lrNext" }}{{ end }} · {{ .key }} {{ .title }} →</a>{{ end }}
+      </footer>
+    </article>
+  </div>
+</div>
+{{ end }}

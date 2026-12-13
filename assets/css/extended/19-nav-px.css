@@ -3,14 +3,12 @@
   display: none;
   width: 16px;
   height: 16px;
-  margin-inline-end: .25em;
-  vertical-align: -.16em;
+  flex: none;
+  color: var(--accent);
   background: currentColor;
   -webkit-mask: var(--nav-icon) center / contain no-repeat;
   mask: var(--nav-icon) center / contain no-repeat;
 }
-.menu .active {
-  color: var(--accent);
-  border-bottom-color: var(--accent-2);
+.menu :is(a, summary):not(:hover, :focus-visible) > span:not(.active) .nav-px {
+  color: color-mix(in srgb, var(--accent) 64%, var(--primary));
 }
-.has-nav-toggle #menu.is-open .nav-px { margin-inline-end: .65em; }

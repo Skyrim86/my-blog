@@ -43,6 +43,9 @@ import {
   removedFiles,
   resolveContentPath,
 } from './lib/content.mjs';
+import { notebook } from './lib/notes.mjs';
+import { concepts, changeConcept } from './lib/concepts.mjs';
+import { playlist, savePlaylist, uploadMusic } from './lib/music.mjs';
 import { addTerm, checkTerm, readTaxonomy } from './lib/taxonomy.mjs';
 import * as gitlib from './lib/git.mjs';
 import { publishService } from './lib/publish.mjs';
@@ -831,6 +834,20 @@ const server = http.createServer(async (req, res) => {
 
     const route = `${req.method} ${pathname}`;
     switch (route) {
+      case 'GET /api/notes':
+      case 'POST /api/notes':
+        if(args.host!=='127.0.0.1') {json(res,403,{error:'仅限本机'});return}
+        json(res,200,{...await syncNotes(req.method==='GET'?{}:await readJsonBody(req)),port:preview.status().port,base:BASE_PATH});return;
+      case 'GET /api/concepts':
+        json(res,200,await concepts(REPO_ROOT));return;
+      case 'POST /api/concepts':
+        json(res,200,await changeConcept(REPO_ROOT,await readJsonBody(req)));return;
+      case 'GET /api/music':
+        json(res,200,await playlist(REPO_ROOT));return;
+      case 'POST /api/music':
+        json(res,200,await savePlaylist(REPO_ROOT,await readJsonBody(req)));return;
+      case 'POST /api/music/upload':
+        json(res,200,await uploadMusic(REPO_ROOT,await readJsonBody(req, 20*1024*1024)));return;
       case 'GET /api/state':
         json(res, 200, await handleState());
         return;
@@ -1055,6 +1072,7 @@ server.on('error', (err) => {
 
 if (args.check) process.exit(await checkStartup());
 
+const syncNotes=notebook(REPO_ROOT);
 server.listen(args.port, args.host, async () => {
   const shown = args.host === '0.0.0.0' ? '127.0.0.1' : args.host;
   console.log(`▸ 管理页：http://${shown}:${args.port}/`);
@@ -1062,6 +1080,13 @@ server.listen(args.port, args.host, async () => {
   console.log(`  站点子路径：${BASE_PATH}`);
   // 代理探测挂后台（不 await）：它只服务发布页那块 CI 状态，而同步探一次要 8 秒
   // —— 那 8 秒以前是挡在「双击启动到浏览器打开」之间的（见 lib/ci.mjs 的说明）。
+  if(args.host==='127.0.0.1'){
+    async function refreshNotes(){
+      try{await syncNotes()}catch(e){if(e.code!=='ENOENT')console.error(e.message)}
+      setTimeout(refreshNotes,4000).unref();
+    }
+    void refreshNotes();
+  }
   warmProxyProbe();
   if (!bashInfo.ok) console.error(`✗ bash 不可用：${bashInfo.error}`);
   if (args.host === '0.0.0.0') {

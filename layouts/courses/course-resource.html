@@ -27,8 +27,14 @@
 {{- else if eq $c.audit "RESOURCE_GAP" }}
 {{- $statusKey = "catalogStatusGap" }}{{ $statusClass = "is-gap" }}
 {{- end }}
-<article class="cr-page">
+{{ $book := index hugo.Data.courseoutlines $id }}
+<article class="cr-page{{ if $book }} sy-page{{ end }}">
   <header class="cr-hero">
+    {{ if $book }}
+    <a class="sy-back" href="{{ "courses/" | relLangURL }}">← {{ $data.meta.title }}</a>
+    <h1 class="cr-title">{{ $c.title_zh }}</h1>
+    <p class="sy-teacher">{{ $book.course }}　·　{{ $c.instructor }}</p>
+    {{ else }}
     {{- partial "breadcrumbs.html" . }}
     <p class="cr-kicker"><span class="cr-num" aria-hidden="true">{{ printf "%02d" $c.num }}</span>{{ $c.code }} · {{ $c.university }}</p>
     <h1 class="cr-title">{{ $c.title_zh }}</h1>
@@ -36,6 +42,13 @@
       {{- if $hasChinese }}<span class="cr-badge">{{ i18n "catalogChineseBadge" }}</span>{{ end -}}
     </p>
     <p class="cr-intro">{{ $c.intro }}</p>
+    {{ end }}
+    {{ if $book }}
+    <div class="sy-tools">
+      <a href="{{ with (index (index $book.units 0).lessons 0).reader }}{{ $.RelPermalink }}{{ .slug }}/{{ else }}#lesson-1.1{{ end }}">{{ i18n "syBegin" }} →</a>
+      {{ with $book.download }}<a href="{{ . }}" target="_blank" rel="noopener noreferrer">{{ i18n "syDownload" }} ↗</a>{{ end }}
+    </div>
+    {{ else }}
     <dl class="cr-facts">
       <div><dt>{{ i18n "courseFactSchool" }}</dt><dd>{{ $c.university }}</dd></div>
       <div><dt>{{ i18n "courseFactCode" }}</dt><dd>{{ $c.code }}</dd></div>
@@ -45,7 +58,16 @@
       <div><dt>{{ i18n "courseFactStatus" }}</dt>
         <dd><span class="cr-status {{ $statusClass }}" title="{{ $c.audit }}">{{ i18n $statusKey }}</span></dd></div>
     </dl>
+    {{ end }}
   </header>
+  {{ if $book }}
+  {{ partial "course-outline.html" (dict "course" $c "book" $book) }}
+  <details class="sy-more"><summary>{{ i18n "syMore" }}</summary>
+  {{ with $book.attribution }}
+    <p>{{ .credit }} · {{ i18n "lrEdit" }}</p>
+    <p>{{ .description }} <a href="{{ .licenseURL }}" target="_blank" rel="noopener noreferrer">{{ .license }}</a></p>
+  {{ end }}
+  {{ end }}
 
   {{- with $core }}
   <section class="cr-block" aria-labelledby="cr-core">
@@ -182,6 +204,7 @@
   {{- end }}
   {{- end }}
 
+  {{ if $book }}</details>{{ end }}
   <nav class="cr-pager" aria-label="{{ i18n "coursePagerLabel" }}">
     {{- with $prev }}
     <a class="cr-pager-link is-prev" href="{{ printf "%s%s/" ("courses/" | relLangURL) .id }}">

@@ -1,3 +1,10 @@
+{{ if or (and (eq .Layout "course-resource") (index hugo.Data.courseoutlines .Params.courseid)) (eq .Section "notes") (in (slice "reader-chapter" "course-reading" "reader-lesson" "reader-book-entry") .Layout) (hasPrefix .Layout "library") }}
+{{ $css := resources.Get "css/features/concepts.css" | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}" crossorigin="anonymous">
+{{ end }}
+{{- if eq .Layout "library-legacy" }}
+<meta http-equiv="refresh" content="0; url={{ "library/" | relLangURL }}#cs">
+{{- end }}
 {{- /* 自定义 JS 统一放 assets/js/，此处只做接线：minify + fingerprint（内容 hash 自动 cache-bust） */ -}}
 
 {{- /* 切页转场的样式表：**刻意不压缩**（其他 CSS 都在 css/extended/ 里被串进
@@ -23,7 +30,7 @@
 
        注意：这两组里的文件**不能再挪回 extended/**（挪回去就等于每页又吃一遍）；放哪一组由
        「谁会渲染出它的类」决定，不是由文件名决定。 */ -}}
-{{- $wantsDecks := or .IsHome (eq .Section "collection") }}
+{{- $wantsDecks := and (or .IsHome (eq .Section "collection")) (index hugo.Data "home-cards") }}
 {{- if $wantsDecks }}
 {{- $decks := (resources.Match "css/decks/*.css") | resources.Concat "assets/css/decks.css" | resources.Minify | fingerprint }}
 <link rel="stylesheet" href="{{ $decks.RelPermalink }}" integrity="{{ $decks.Data.Integrity }}" crossorigin="anonymous">
@@ -48,6 +55,12 @@
 {{- /* 单门课的课程主页（/courses/<id>/，layout: course-resource）：资源分块的版面与课程库
        首页完全不同，单独一张表，不并进 catalog.css（否则两个页面互相背着对方的规则）。 */ -}}
 {{- if in (slice "course-resource" "course-topic" "course-option") .Layout }}
+{{- if and (eq .Layout "course-resource") (index hugo.Data.courseoutlines .Params.courseid) }}
+  {{ $sheet := resources.Get "css/courses/outline.css" | minify | fingerprint }}
+  <link rel="stylesheet" href="{{ $sheet.RelPermalink }}" integrity="{{ $sheet.Data.Integrity }}">
+  {{ $script := resources.Get "js/course-outline.js" | minify | fingerprint }}
+  <script src="{{ $script.RelPermalink }}" integrity="{{ $script.Data.Integrity }}" defer></script>
+{{- end }}
 {{- $coursePageCSS := resources.Get "css/courses/course-page.css" | minify | fingerprint }}
 <link rel="stylesheet" href="{{ $coursePageCSS.RelPermalink }}" integrity="{{ $coursePageCSS.Data.Integrity }}" crossorigin="anonymous">
 {{- end }}
@@ -455,6 +468,7 @@ document.head.appendChild(l)})()</script>
 {{- /* 窄屏导航折叠：全站加载（很小），没有 JS 时菜单照主题原样铺开。 */ -}}
 {{- $navToggle := resources.Get "js/nav-toggle.js" | minify | fingerprint }}
 <script defer src="{{ $navToggle.RelPermalink }}" integrity="{{ $navToggle.Data.Integrity }}" crossorigin="anonymous"
+        data-more="{{ i18n "navMore" }}"
         data-label="{{ i18n "navToggleLabel" }}"></script>
 
 {{- /* 顶栏吸顶后的加深状态（<html> 加 .is-scrolled）：全站加载，脚本约 500 字节。
@@ -526,7 +540,7 @@ document.head.appendChild(l)})()</script>
          拿不到 window.homeDeck 时它**只插筛选条**（不留点不动的按钮）。
 
        两页共用同一份查看器和加载逻辑。 */ -}}
-{{- if or .IsHome (eq .Section "collection") }}
+{{- if $wantsDecks }}
 {{- $c3d := resources.Get "js/card-3d.js" | minify | fingerprint }}
 {{- $deck := resources.Get "js/home-deck.js" | minify | fingerprint }}
 <script defer src="{{ $deck.RelPermalink }}" integrity="{{ $deck.Data.Integrity }}" crossorigin="anonymous"
@@ -534,7 +548,7 @@ document.head.appendChild(l)})()</script>
 {{- end }}
 
 {{- /* 收藏库的筛选条与格子升级：只在这一页加载（别处没有 .deck-wall）。 */ -}}
-{{- if eq .Section "collection" }}
+{{- if and $wantsDecks (eq .Section "collection") }}
 {{- $wall := resources.Get "js/deck-wall.js" | minify | fingerprint }}
 <script defer src="{{ $wall.RelPermalink }}" integrity="{{ $wall.Data.Integrity }}" crossorigin="anonymous"></script>
 {{- end }}
@@ -564,3 +578,10 @@ document.head.appendChild(l)})()</script>
         data-loading="{{ i18n "searchIndexLoading" }}"
         data-index-error="{{ i18n "searchIndexError" }}"
         {{- end }}></script>
+
+{{ if eq .Layout "course-reading" }}
+{{ $style := resources.Get "css/courses/reading.css" | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $style.RelPermalink }}" integrity="{{ $style.Data.Integrity }}" crossorigin="anonymous">
+{{ $script := resources.Get "js/course-reading.js" | js.Build | minify | fingerprint }}
+<script defer src="{{ $script.RelPermalink }}" integrity="{{ $script.Data.Integrity }}" crossorigin="anonymous"></script>
+{{ end }}

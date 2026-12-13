@@ -1,0 +1,38 @@
+{{ $library := eq .Section "library" }}
+<section class="study-empty">
+  <svg aria-hidden="true" viewBox="0 0 300 150" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round">
+    <defs>
+      <linearGradient id="folio" x2="0" y2="1">
+        <stop stop-color="currentColor" stop-opacity=".03"/>
+        <stop offset="1" stop-color="currentColor" stop-opacity=".19"/>
+      </linearGradient>
+      <linearGradient id="prism" x2=".8" y2="1">
+        <stop stop-color="white" stop-opacity=".83"/>
+        <stop offset=".5" stop-color="currentColor" stop-opacity=".14"/>
+        <stop offset="1" stop-color="currentColor" stop-opacity=".65"/>
+      </linearGradient>
+      <g id="leaf">
+        <path d="M150 126 Q122 111 65 119 L80 73 L89 74 M150 121 Q117 105 72 114 L86 70 L93 71" stroke-width="1.5"/>
+        <path d="M150 119 Q126 99 80 108 L95 63 Q132 60 150 84Z" fill="url(#folio)" stroke-width="1.6"/>
+        <path d="M97 76 Q123 74 139 85 M95 84 Q119 81 136 91 M92 93 Q110 90 120 93" opacity=".46"/>
+        <path d="M39 92 Q47 41 106 39 L122 22 M57 51 L77 62 L106 39" opacity=".45" stroke-dasharray="2 4"/>
+        <circle cx="106" cy="39" r="3" fill="url(#prism)"/>
+        <path d="M56 41 Q56 51 47 51 Q56 51 56 61 Q56 51 65 51 Q56 51 56 41Z" fill="currentColor"/>
+      </g>
+    </defs>
+    <ellipse cx="150" cy="129" rx="98" ry="6" fill="currentColor" opacity=".055" stroke="none"/>
+    <use href="#leaf"/><use href="#leaf" transform="translate(300) scale(-1 1)"/>
+    <g class="study-crystal">
+      <path d="M150 12 170 40 150 69 130 40Z" fill="url(#prism)" stroke-width="1.5"/>
+      <path d="M150 12 141 40 150 69 159 40Z M130 40H170" fill="url(#prism)"/>
+      <path d="M150 69 130 40 141 40Z M150 12 170 40 159 40Z" fill="currentColor" opacity=".22"/>
+      <path d="M112 106V128L119 123 126 130V108" fill="url(#prism)"/>
+    </g>
+  </svg>
+  <h2>{{ if $library }}{{ i18n "kbAwait" }}{{ else }}{{ i18n "studyEmpty" }}{{ end }}</h2>
+  <p>{{ if $library }}{{ i18n "kbAwaitText" }}{{ else }}{{ i18n "studyAwaitText" }}{{ end }}</p>
+  <div>
+    {{ with site.GetPage "/courses" }}<a href="{{ .RelPermalink }}">{{ i18n "studyCourses" }} <span aria-hidden="true">→</span></a>{{ end }}
+    {{ if and $library hugo.Data.notebook }}<a href="{{ "notes/" | relLangURL }}">{{ i18n "studyBrowse" }}</a>{{ end }}
+  </div>
+</section>

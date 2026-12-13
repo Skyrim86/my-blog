@@ -1,0 +1,4 @@
+{{ $css := resources.Get "css/music/player.css" | minify | fingerprint }}
+<div id="music-host" data-home="false" data-base="{{ site.Home.RelPermalink }}" data-css="{{ $css.RelPermalink }}" hidden></div>
+<script defer src="{{ "bell/tracks.js" | relURL }}"></script>
+<script defer src="{{ "bell/import.js" | relURL }}"></script>

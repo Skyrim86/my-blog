@@ -22,6 +22,8 @@
             (event.key.toLowerCase() === 'k' && (event.ctrlKey || event.metaKey)) ||
             (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey);
 
+        if (event.defaultPrevented || document.querySelector('.concept-dialog[open]') ||
+            (event.key === '/' && document.querySelector('.kb-query'))) return;
         if (!wantsSearch || isTyping(event.target) || document.querySelector('#readerSearch[data-ready]')) {
             return;
         }

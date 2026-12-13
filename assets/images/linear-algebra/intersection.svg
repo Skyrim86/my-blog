@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="220" viewBox="0 0 400 220" role="img" aria-label="直线 x + y = 3 与 x − y = 1 相交于 (2, 1)。">
+  <defs/>
+  <g id="background"><rect width="400" height="220" fill="#F8FAFF" rx="12"/></g>
+  <g id="containers" fill="none"><path d="M108 24V180M156 24V180M204 24V180M252 24V180M300 24V180M348 24V180M60 132H354M60 84H354M60 36H354" stroke="#DFE7F3"/><path d="M60 16V180H367" stroke="#7A8BA5" stroke-width="1.5"/></g>
+  <g id="nodes"><circle cx="156" cy="132" r="5.5" fill="#9F3554"/></g>
+  <g id="labels" fill="#354B69" text-anchor="middle" font-family="Georgia, serif" font-size="15"><text x="108" y="202">1</text><text x="156" y="202">2</text><text x="204" y="202">3</text><text x="252" y="202">4</text><text x="300" y="202">5</text><text x="348" y="202">6</text><text x="39" y="137">1</text><text x="39" y="89">2</text><text x="39" y="41">3</text><text x="49" y="201">0</text><text x="379" y="185">x</text><text x="38" y="20">y</text>
+    <text x="158" y="108" fill="#253A5A" font-size="18">(2, 1)</text>
+    <text x="319" y="78" fill="#2B6CB0" font-size="18">x + y = 3</text>
+    <text x="319" y="115" fill="#9F3554" font-size="18">x − y = 1</text>
+  </g>
+  <g id="connections" stroke-width="2.5" fill="none"><path d="M60 36L204 180" stroke="#2B6CB0"/><path d="M108 180L252 36" stroke="#9F3554"/></g>
+</svg>

@@ -1,8 +1,10 @@
+import { followPage, reveal } from './reader-rail.mjs';
 /* 读本搜索：首次查询时读取共享章节索引。 */
 import { findReaderPages, indexLoader, normalizeQuery } from './search-rank.mjs';
 (function () {
   'use strict';
 
+  followPage(document.querySelector('.reader-side'));
   var modal = document.getElementById('readerSearch');
   var input = document.getElementById('readerSearchInput');
   var results = document.getElementById('readerSearchResults');
@@ -111,7 +113,7 @@ import { findReaderPages, indexLoader, normalizeQuery } from './search-rank.mjs'
   document.addEventListener('keydown', function (e) {
     var active = document.activeElement;
     var typing = /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName) || active.isContentEditable;
-    if (e.isComposing) return;
+    if (e.isComposing || document.querySelector('.concept-dialog[open]')) return;
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
       e.preventDefault();
       modal.hidden ? open() : close();
@@ -156,6 +158,8 @@ import { findReaderPages, indexLoader, normalizeQuery } from './search-rank.mjs'
       return document.getElementById(id);
     });
     var ticking = false;
+    var previous = -1;
+    var rail = document.querySelector('.reader-toc');
     function syncToc() {
       if (collapsedToc.matches || ticking) return;
       ticking = true;
@@ -166,7 +170,14 @@ import { findReaderPages, indexLoader, normalizeQuery } from './search-rank.mjs'
         tocHeads.forEach(function (h, i) {
           if (h && h.getBoundingClientRect().top < 130) active = i;
         });
-        tocLinks.forEach(function (a, i) { a.classList.toggle('is-active', i === active); });
+        if (previous === active) return;
+        previous = active;
+        tocLinks.forEach(function (a, i) {
+          a.classList.toggle('is-active', i === active);
+          if (i === active) a.setAttribute('aria-current','location');
+          else a.removeAttribute('aria-current');
+        });
+        reveal(rail, tocLinks[active]);
       });
     }
     window.addEventListener('scroll', syncToc, { passive: true });

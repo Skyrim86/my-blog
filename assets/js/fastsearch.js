@@ -5,6 +5,14 @@ const config = document.querySelector('[data-search-index]').dataset;
 const box = document.getElementById('searchbox');
 const input = document.getElementById('searchInput');
 const list = document.getElementById('searchResults');
+const scope = document.createElement('select');
+scope.setAttribute('aria-label','搜索范围');
+for (const [key, label] of Object.entries({all:'全部内容', courses:'课程', projects:'工坊', tags:'标签', notes:'笔记', library:'知识库'})) scope.add(new Option(label,key));
+const fields = document.createElement('div');
+fields.className='local-fields';
+input.before(fields);
+fields.append(input,scope);
+scope.addEventListener('change',()=>{search=null;schedule(0)});
 const feedback = document.createElement('p');
 feedback.setAttribute('role', 'status');
 feedback.hidden = true;
@@ -55,10 +63,14 @@ function render(pages, message = '') {
 
 async function update(query, request) {
     try {
-        if (!search) search = createSearch(await loadSite(), Fuse);
+        if (!search) {
+            const all = await loadSite();
+            if (request !== version) return;
+            search = createSearch(scope.value==='all'?all:all.filter(p=>p.permalink.includes('/'+scope.value+'/')), Fuse);
+        }
         if (request !== version) return;
         let pages = search(query);
-        if (!pages.length && loadReader && maySearchReader(query)) {
+        if (!pages.length && ['all','courses'].includes(scope.value) && loadReader && maySearchReader(query)) {
             render([], config.loading);
             pages = findReaderPages(await loadReader(), query);
         }

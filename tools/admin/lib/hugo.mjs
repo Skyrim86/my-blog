@@ -82,10 +82,10 @@ export class HugoPreview {
       // 用 HUGO_BASEURL 而不是 --baseURL：--baseURL 只在首次构建生效，watch 触发的重建会
       // 退回 hugo.toml 的 baseURL（实测：改一个文件后菜单与 favicon 又指向线上站点）。
       const baseURL = `http://127.0.0.1:${port}${this.basePath}`;
-      child = spawn('hugo', ['server', '-D', '-F', '--disableFastRender', '--port', String(port), '--bind', '127.0.0.1'], {
+      child = spawn('hugo', ['server', '-D', '-F', '--disableFastRender', '--renderToMemory', '--port', String(port), '--bind', '127.0.0.1'], {
         cwd: this.repoRoot,
         windowsHide: true,
-        env: { ...process.env, HUGO_BASEURL: baseURL },
+        env: { ...process.env, HUGO_BASEURL: baseURL, HUGO_STUDY_PREVIEW: '1' },
         stdio: ['ignore', 'pipe', 'pipe'],
       });
     } catch (err) {

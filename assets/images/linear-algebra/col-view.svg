@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="260" viewBox="0 0 320 260" role="img" aria-labelledby="col-title">
+<title id="col-title">2(1, 1) + (1, −1) = (3, 1)</title>
+<defs><marker id="tip0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#315d9a"/></marker><marker id="tip1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#ab3657"/></marker></defs>
+<g id="col-background"><rect width="320" height="260" fill="#f8faff" rx="12"/></g>
+<g id="col-grid" fill="none"><path d="M138 18V242M172 18V242M206 18V242M24 232H296M24 198H296M24 164H296M24 130H296M24 96H296M24 62H296M24 28H296" stroke="#dfe6f1"/><path d="M24 130H296 M104 18V242" stroke="#8594aa" stroke-width="1.4"/></g>
+<g id="col-labels" font-family="Georgia,serif" text-anchor="middle" font-size="14" fill="#495d79"><text x="138" y="149">1</text><text x="172" y="149">2</text><text x="206" y="149">3</text><text x="86" y="237">-3</text><text x="86" y="203">-2</text><text x="86" y="169">-1</text><text x="86" y="135">0</text><text x="86" y="101">1</text><text x="86" y="67">2</text><text x="86" y="33">3</text></g>
+<g id="col-connections" stroke-width="3" stroke-linecap="round" fill="none">
+<path d="M206 22V238" stroke="#96a5ba" stroke-width="1.5" stroke-dasharray="4 5"/>
+<path id="first-vector" d="M104 130L172 62" stroke="#315d9a" marker-end="url(#tip0)"/>
+<path id="second-vector" d="M172 62L206 96" stroke="#ab3657" marker-end="url(#tip1)"/>
+<circle id="target" cx="206" cy="96" r="5" stroke="white" stroke-width="2" fill="#233753"/>
+</g></svg>

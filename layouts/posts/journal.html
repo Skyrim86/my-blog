@@ -1,0 +1,22 @@
+{{ define "main" }}
+<section class="journal">
+  <header>
+    <h1>{{ .Title }}</h1>
+    <p>{{ .Description }}</p>
+  </header>
+  {{ range .RegularPages.ByDate.Reverse.GroupByDate "2006" "desc" }}
+  <h2>{{ .Key }}</h2>
+  {{ range .Pages }}
+  <article>
+    <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "01.02" }}</time>
+    <div>
+      <h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+      <p>{{ .Summary | plainify | truncate 100 }}</p>
+    </div>
+  </article>
+  {{ end }}
+  {{ else }}
+  <p class="journal-empty">{{ i18n "journalEmpty" }}</p>
+  {{ end }}
+</section>
+{{ end }}

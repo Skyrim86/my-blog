@@ -4,7 +4,7 @@
    数据：data/course-catalog.yaml
 
    设计约束：沿用 00-theme.css 的玻璃面、细边与蔷薇/银紫强调色；
-   不引入动画、不改全局排版。分类只借一个 --cat 色作序号与分隔线，
+   仅作用于课程目录，
    正文一律用 --primary / --secondary 保证对比度。
    ============================================ */
 
@@ -61,28 +61,6 @@
 
 .catalog-stats strong { color: var(--primary); }
 
-/* ---------- 分类区块 ---------- */
-.catalog-section {
-  scroll-margin-block-start: calc(var(--header-height) + 1rem);
-  --cat: var(--accent);
-  --cat-soft: var(--accent-soft);
-}
-
-.cat-mathematics { --cat: var(--accent); --cat-soft: var(--accent-soft); }
-.cat-computer-science { --cat: var(--accent-2); --cat-soft: var(--accent-2-soft); }
-.cat-statistics { --cat: var(--k-prop); --cat-soft: var(--k-prop-soft); }
-.cat-machine-learning { --cat: var(--k-cor); --cat-soft: var(--k-cor-soft); }
-.cat-modern-ai { --cat: var(--k-lemma); --cat-soft: var(--k-lemma-soft); }
-
-.catalog-section-head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1.2rem;
-  padding-bottom: 0.85rem;
-  border-bottom: 1px solid var(--rule);
-}
-
 .catalog-section-kicker {
   margin: 0 0 0.3rem;
   font-size: 0.7rem;
@@ -104,129 +82,53 @@
   color: var(--secondary);
 }
 
-.catalog-section-count {
-  flex: none;
-  padding: 0.18rem 0.6rem;
-  font-size: 0.74rem;
-  color: var(--cat);
-  border: 1px solid var(--cat);
-  border-radius: 999px;
-  background: var(--cat-soft);
-  white-space: nowrap;
+.catalog-page [hidden]{display:none}
+.catalog-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}
+.catalog-tab{display:inline-flex;align-items:center;gap:9px;background:var(--surface);border:1px solid var(--surface-border);border-radius:10px;font-size:.88rem;padding:8px 14px}
+.catalog-tab-count{font: .8rem Georgia,serif;opacity:.8}
+.catalog-tab[aria-current=true],.route-go{background:var(--accent);color:var(--theme);border-color:transparent}
+.catalog-panels,.course-route{background:var(--surface);border:1px solid var(--surface-border);border-radius:16px;padding:clamp(16px,2vw,26px);box-shadow:var(--shadow-card);backdrop-filter:blur(20px)}
+.catalog-filter,.route-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:var(--secondary);font-size:.84rem}
+.catalog-filter [type=search]{flex:1;min-width:145px;background:var(--entry);color:var(--primary);border:1px solid var(--edge);border-radius:9px;padding:10px 12px;font-size:.9rem}
+.catalog-filter label{cursor:pointer;display:flex;align-items:center;gap:5px}
+.catalog-filter input{accent-color:var(--accent)}
+.catalog-filter output{white-space:nowrap;font-size:.8rem}
+.catalog-section,.catalog-layout,.course-row,.course-route{scroll-margin-top:125px}
+.catalog-section,.catalog-cross{border-top:1px solid var(--edge);margin-top:23px;padding-top:18px}
+.course-branch h3,.course-route h3,.route-path summary{font-size:.9rem;color:var(--accent);margin:16px 0 8px;font-weight:600}
+.catalog-page :is(button,a,input,summary):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.route-tools{color:var(--accent);font-weight:600}
+.route-tools span{margin-right:auto}
+.course-route h2{font:600 1.55rem/1.5 var(--font-heading);margin:4px 0 10px}
+.course-route p,.catalog-empty{color:var(--secondary);margin:12px 0}
+.course-route .route-meta{font-size:.8rem;margin:15px 0 0}
+.route-go{display:inline-block;padding:7px 16px;border-radius:9px;margin:3px 0 8px}
+.route-open,.route-prep{padding:10px 12px;background:var(--accent-soft);border-left:3px solid var(--accent);border-radius:0 8px 8px 0}
+.course-route section>div{display:flex;gap:6px;flex-wrap:wrap}
+.course-route button,.catalog-empty button{font-size:.84rem;padding:4px 8px;border-radius:7px;color:var(--accent);background:var(--accent-soft)}
+.course-route button:hover,.catalog-tab:hover,.catalog-empty button:hover{box-shadow:inset 0 0 0 1px var(--accent)}
+
+.route-path summary{cursor:pointer}
+.route-path ol{padding-left:24px;color:var(--secondary)}
+.route-path button{background:none;padding:3px 6px;text-align:left}
+
+@media(max-width:850px){
+ .catalog-layout{display:block}
+
+
+
+ .catalog-tab{padding:7px 11px}
 }
+@media(max-width:590px){
+ .catalog-filter [type=search]{flex-basis:100%;font-size:1rem}
+ .catalog-filter output{margin-left:auto}
 
-/* ---------- 课程卡（通往该课自己的主页） ---------- */
-.course-list {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  align-items: start;
-  margin-top: 1rem;
+ .catalog-tabs{gap:6px;margin:14px 0}
+ .catalog-tab{font-size:.83rem;padding:7px 9px;gap:5px}
+ .catalog-panels{padding:14px}
+ .catalog-tab-count{font-size:.74rem}
 }
-
-/* 整张卡就是一个链接：卡片只给课程名与简介，资源在 /courses/<id>/ 那一页。
-   链接名用 aria-labelledby 指到 <h3>，否则读屏会把整段简介也拼进链接名里。 */
-.course-card {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  column-gap: 0.85rem;
-  align-items: start;
-  padding: 1.15rem 1.3rem 1.05rem;
-  background: var(--surface);
-  border: 1px solid var(--surface-border);
-  border-radius: 12px;
-  box-shadow: var(--shadow-card);
-  backdrop-filter: saturate(130%) blur(18px);
-  -webkit-backdrop-filter: saturate(130%) blur(18px);
-  color: var(--primary);
-  text-decoration: none;
-  transition: border-color 0.18s ease;
-}
-
-.course-card:hover,
-.course-card:focus-visible {
-  border-color: var(--accent-2);
-}
-
-.course-card:focus-visible {
-  outline: 2px solid var(--accent-2);
-  outline-offset: 2px;
-}
-
-.course-card:hover .course-arrow {
-  color: var(--accent-2);
-  transform: translateX(3px);
-}
-
-.course-num {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.35rem;
-  height: 2.35rem;
-  border-radius: 9px;
-  font-size: 0.86rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: var(--cat);
-  background: var(--cat-soft);
-  border: 1px solid var(--cat);
-}
-
-.course-heading {
-  display: block;
-  min-width: 0;
-}
-
-.course-title {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.45rem 0.65rem;
-  margin: 0;
-  font-size: 1.08rem;
-  line-height: 1.35;
-}
-
-.course-title-en { color: var(--primary); }
-
-.course-title-zh {
-  font-size: 0.84rem;
-  font-weight: 500;
-  color: var(--secondary);
-}
-
-.course-lang-badge {
-  padding: 0 0.42rem;
-  font-size: 0.64rem;
-  font-weight: 600;
-  line-height: 1.65;
-  color: var(--accent-2);
-  border: 1px solid var(--accent-2);
-  border-radius: 999px;
-  background: var(--accent-2-soft);
-  white-space: nowrap;
-}
-
-.course-intro {
-  display: block;
-  margin: 0.45rem 0 0;
-  font-size: 0.9rem;
-  line-height: 1.7;
-  color: var(--content);
-}
-
-/* 「进得去」的唯一视觉提示：箭头 + hover 时右移。 */
-.course-arrow {
-  margin-top: 0.1rem;
-  font-size: 0.95rem;
-  line-height: 1.5;
-  color: var(--secondary);
-  transition: color 0.18s ease, transform 0.18s ease;
-}
-
-
-/* ---------- 页脚说明 ---------- */
 .catalog-method {
   margin-top: 2.8rem;
   padding: 1.3rem 1.4rem;
@@ -264,125 +166,6 @@
 
 .catalog-method-meta a {
   color: var(--accent-2);
-}
-
-/* ---------- 响应式 ---------- */
-@media (max-width: 680px) {
-  .catalog-hero {
-    padding: 1.2rem 1.1rem;
-    border-radius: 12px;
-    backdrop-filter: saturate(135%) blur(12px);
-    -webkit-backdrop-filter: saturate(135%) blur(12px);
-  }
-
-  .catalog-section-head {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.6rem;
-  }
-
-  .course-card {
-    padding: 1rem 0.95rem 0.9rem;
-    column-gap: 0.65rem;
-    border-radius: 10px;
-    backdrop-filter: saturate(130%) blur(10px);
-    -webkit-backdrop-filter: saturate(130%) blur(10px);
-  }
-
-  .course-num {
-    width: 2.1rem;
-    height: 2.1rem;
-    font-size: 0.8rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  /* 卡片箭头那 3px 位移是唯一的一处动作，减少动效时一并摘掉。 */
-  .course-arrow, .course-card { transition: none; }
-}
-
-/* ---------- 分类入口 ---------- */
-.catalog-tabs {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(142px, 1fr));
-  gap: 8px;
-  margin-top: 1rem;
-}
-
-.catalog-tab {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 1px 8px;
-  align-content: center;
-  min-height: 44px;
-  padding: 0.45rem 0.65rem;
-  border: 1px solid var(--edge);
-  border-radius: var(--radius);
-  background: var(--entry);
-  color: var(--primary);
-  text-decoration: none;
-}
-
-.catalog-tab:hover,
-.catalog-tab:focus-visible {
-  border-color: var(--accent-2);
-}
-
-.catalog-tab:focus-visible,
-.catalog-section:focus-visible {
-  outline: 2px solid var(--accent-2);
-  outline-offset: 2px;
-}
-
-.catalog-tab[aria-selected="true"] {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-}
-
-.catalog-tab-zh { font-size: 0.85rem; font-weight: 600; }
-
-.catalog-tab-en {
-  grid-column: 1;
-  font-size: 0.66rem;
-  line-height: 1.3;
-  color: var(--secondary);
-}
-
-.catalog-tab-count {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-  align-self: center;
-  min-width: 1.3rem;
-  padding: 0.05rem 0.25rem;
-  border-radius: 999px;
-  background: var(--code-bg);
-  font-size: 0.7rem;
-  text-align: center;
-  color: var(--accent-2);
-}
-
-.catalog-panels { margin-top: 1.25rem; }
-
-@media (prefers-reduced-motion: no-preference) {
-  .catalog-section[role="tabpanel"]:not([hidden]) {
-    animation: catalog-arrive .24s ease-out;
-  }
-}
-@keyframes catalog-arrive {
-  from { opacity: .55; transform: translateY(5px); }
-}
-
-.catalog-section:not([hidden]) + .catalog-section:not([hidden]) { margin-top: 2.3rem; }
-.catalog-section[hidden] { display: none; }
-
-@media (max-width: 1100px) {
-  .course-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
-@media (max-width: 760px) {
-  .catalog-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .catalog-tab-en { display: none; }
-  .course-list { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* 讲义合集：与课程卡分开，强调“可连续阅读的笔记/教材” */
@@ -464,29 +247,54 @@
 }
 [data-theme="dark"] .catalog-title { color: var(--accent); }
 
-/* 课程分区与当前分类 */
-.catalog-hero {
-  background: var(--flourish) right 2.25rem center / min(23%, 12rem) auto no-repeat var(--surface);
-  padding-inline-end: 30%;
+
+.catalog-hero{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 30px;background:var(--flourish) left 210px center/130px auto no-repeat var(--surface)}
+.catalog-title{font-size:1.85rem}
+.catalog-filter{flex:1;max-width:580px}
+.catalog-filter output:empty{display:none}
+.catalog-tabs{margin:14px 0;gap:4px}
+.catalog-tab{background:transparent;border-color:transparent;gap:6px}
+.catalog-tab-count{font-variant-numeric:tabular-nums}
+.catalog-panels{padding:4px 30px 20px}
+.catalog-section:first-of-type{border:0;margin-top:0}
+.catalog-section-title{font:600 1.35rem/1.6 var(--font-heading);margin-bottom:6px}
+.course-branch{display:grid;grid-template-columns:20% minmax(0,1fr);align-items:baseline;padding:8px 0}
+.course-branch+.course-branch{border-top:1px solid var(--edge)}
+.course-branch h3{color:var(--secondary);font-size:.88rem;font-weight:400;margin:0;padding-right:10px}
+.course-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
+.course-row{display:flex;align-items:stretch;min-width:0;border-radius:9px}
+.course-row:hover,.course-row:focus-within{background:var(--accent-soft)}
+.course-card{display:flex;align-items:center;justify-content:space-between;min-width:0;flex:1;gap:10px;padding:10px 8px;line-height:1.55;font-size:1rem;overflow-wrap:anywhere}
+.course-card strong{font-weight:500}
+.course-card small{font-size:.76rem;color:var(--secondary);text-align:right;max-width:45%}
+.course-row button{width:38px;flex:none;display:grid;place-items:center;color:var(--secondary);border-radius:8px}
+.course-row button:hover{background:var(--accent-soft);color:var(--accent)}
+.course-row button svg{width:17px;height:17px}
+.course-card:hover strong{color:var(--accent)}
+.course-route{position:fixed;inset:0;margin:auto;width:min(480px,92vw);max-height:80dvh;overflow:auto;overscroll-behavior:contain;color:var(--primary);background:var(--theme);font-size:.92rem;line-height:1.8;overflow-wrap:anywhere}
+.course-route::backdrop{background:#111a3066;backdrop-filter:blur(4px)}
+.course-route .route-list{font-size:22px;line-height:1;width:34px;height:34px}
+html:has(.course-route[open]){overflow:hidden}
+.catalog-extras{margin-top:20px;padding:16px 24px;background:var(--surface);border-radius:14px}
+.catalog-extras>summary{cursor:pointer;font-size:.94rem;color:var(--secondary)}
+@media(max-width:1000px){
+ .catalog-hero{background-image:none}
+ .course-list{grid-template-columns:1fr}
+ .course-branch{grid-template-columns:30% 1fr}
 }
-.catalog-page .catalog-tab[aria-selected="true"] {
-  background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--entry);
-  box-shadow: inset 0 -3px var(--accent);
+@media(max-width:740px){
+ .catalog-hero{display:block;padding:18px;background:var(--flourish) right 20px top 15px/106px auto no-repeat var(--surface)}
+ .catalog-title{font-size:1.5rem}
+ .catalog-filter{margin-top:14px;max-width:none;gap:10px}
+ .catalog-panels{padding:0 16px 12px}
+ .catalog-tab-count{display:none}
+ .catalog-tabs{gap:2px;justify-content:space-between}
+ .catalog-tab{padding:7px 4px;font-size:clamp(11px,3.35vw,14px)}
+ .course-branch{display:block;padding:10px 0 4px}
+ .course-branch h3{font-size:.8rem;margin-bottom:4px;color:var(--accent)}
+ .course-card{padding:9px 0;font-size:.95rem}
+ .course-row button{width:32px}
+ .catalog-section-title{font-size:1.18rem}
 }
-.catalog-tab[aria-selected="true"] .catalog-tab-count {
-  background: var(--accent);
-  color: var(--theme);
-}
-.catalog-section-head {
-  padding: 1.25rem;
-  background: var(--surface);
-  border: 1px solid var(--surface-border);
-  border-radius: var(--radius);
-}
-.catalog-section-title { text-wrap: balance; }
-.course-list .course-card { height: 100%; border-radius: var(--radius); }
-@media (max-width: 760px) {
-  .catalog-hero { background: var(--surface); padding-inline-end: 1.1rem; }
-  .catalog-tab:last-child:nth-child(odd) { grid-column: 1 / -1; }
-  .catalog-section-head { padding: 1rem; }
-}
+
+@media(max-width:740px){body:has(.catalog-page) :is(#music-host,.top-link){display:none}}

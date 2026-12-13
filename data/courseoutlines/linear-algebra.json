@@ -1,0 +1,551 @@
+{
+  "course": "MIT 18.06SC",
+  "download": "https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/download/",
+  "attribution": {
+    "credit": "Gilbert Strang · MIT OpenCourseWare · 2011 秋",
+    "description": "第 1.1、1.2 节根据 MIT 18.06SC 原课改写，补充推导、交互实验与习题解析。改编内容采用以下许可。",
+    "license": "CC BY-NC-SA 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+  },
+  "units": [
+    {
+      "title": "方程组与四个基本子空间",
+      "lessons": [
+        {
+          "key": "1.1",
+          "title": "线性方程组的几何意义",
+          "prompt": "同一个方程组，怎样同时看成直线相交和向量相加？",
+          "path": "ax-b-and-the-four-subspaces/the-geometry-of-linear-equations/",
+          "example": [
+            "看两条直线 x + y = 3 和 x − y = 1。把两个方程相加，得到 2x = 4，于是 x = 2，y = 1。这个交点同时满足两行方程。",
+            "换个角度，两个未知数分别给列向量 (1, 1) 和 (1, −1) 加权。取两份第一列、一份第二列，恰好得到 (3, 1)。行图像在找交点，列图像在找组合系数。",
+            "如果把第二行换成 2x + 2y = 7，两条直线就平行了。此时两个列向量都等于 (1, 2)，无法组合出 (3, 7)。"
+          ],
+          "image": "intersection",
+          "alt": "直线 x + y = 3 与 x − y = 1 相交于 (2, 1)。",
+          "reader": {
+            "slug": "geometry",
+            "english": "The Geometry of Linear Equations",
+            "credit": "Gilbert Strang · MIT OpenCourseWare · 2011 秋",
+            "lead": "同一个方程组，按行看是找交点，按列看是拼出目标向量。矩阵乘法把这两件事连在一起。",
+            "sources": [
+              {
+                "label": "讲义摘要",
+                "url": "https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/6913aa2f37dada8fdda334168b30339b_MIT18_06SCF11_Ses1.1sum.pdf"
+              },
+              {
+                "label": "授课文字稿",
+                "url": "https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/924857f47516849941e6217c76d3b357_J7DzL2_Na80.pdf"
+              },
+              {
+                "label": "课堂视频",
+                "url": "https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/resources/the-geometry-of-linear-equations/"
+              },
+              {
+                "label": "中文习题课",
+                "url": "https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/resources/7ebf60274ee36570768451e04f558868793a/"
+              },
+              {
+                "label": "原题",
+                "url": "https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/f511d20996159f321b6704f5b2070e04_MIT18_06SCF11_Ses1.1prob.pdf"
+              },
+              {
+                "label": "官方解答",
+                "url": "https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/290a5d857d2a51bf21d4eebf05905620_MIT18_06SCF11_Ses1.1sol.pdf"
+              }
+            ],
+            "sections": [
+              {
+                "key": "rows",
+                "title": "行图像：两条约束",
+                "source": "讲义第 1 页",
+                "body": "在纸上任选一点 $(x,y)$。如果只告诉你 $2x-y=0$，能确定这个点吗？取 $x=1$ 得到 $(1,2)$，取 $x=2$ 又得到 $(2,4)$。只要沿着直线 $y=2x$ 走，就能找出无穷多个符合条件的点。\n\n现在加上第二个条件，看看两条直线在哪里相交。",
+                "navTitle": "行图像",
+                "blocks": [
+                  {
+                    "kind": "example",
+                    "title": "从交点求解",
+                    "text": "$$\\begin{cases}2x-y=0\\\\-x+2y=3\\end{cases}$$\n\n第二行画出来是 $y=(x+3)/2$。当 $x=0$ 时，这条线比第一条高 $3/2$。向右走一个单位，第一条线上升 $2$，第二条只上升 $1/2$。高度差刚好消失，两条线在 $(1,2)$ 相交。\n\n用代数核对一遍。把 $y=2x$ 代入第二行，得到 $-x+4x=3$，所以 $x=1$，进而 $y=2$。两条线斜率不同，此后不会再相交。"
+                  }
+                ],
+                "after": "**按行读，每个方程给出一个条件。解必须同时满足所有条件。**"
+              },
+              {
+                "key": "columns",
+                "title": "列图像：组合向量",
+                "source": "讲义第 2 页",
+                "body": "现在把视线从等号左边移到右边。我们想得到的两个数是 $0$ 和 $3$。改变 $x$ 会同时改变两行的结果，第一行增加 $2x$，第二行减少 $x$。沿着系数竖着读，就找到了第一列。对 $y$ 做同样的事。\n\n$$x\\begin{pmatrix}2\\\\-1\\end{pmatrix}+y\\begin{pmatrix}-1\\\\2\\end{pmatrix}=\\begin{pmatrix}0\\\\3\\end{pmatrix}$$",
+                "navTitle": "列图像",
+                "blocks": [
+                  {
+                    "kind": "definition",
+                    "title": "线性组合",
+                    "text": "给定一组维数相同的向量，给每个向量乘一个标量，再把结果相加，所得向量称为它们的**线性组合**（linear combination）。这些标量称为系数，可以是正数、负数或零。"
+                  }
+                ],
+                "after": "回到上面的式子。要让横坐标为零，一份第一列带来的向右两步，需要两份第二列来抵消。看看纵坐标会怎样。\n\n$$\\begin{pmatrix}2\\\\-1\\end{pmatrix}+\\begin{pmatrix}-2\\\\4\\end{pmatrix}=\\begin{pmatrix}0\\\\3\\end{pmatrix}$$\n\n行图里标出的 $(1,2)$ 是解。列图里走到的 $(0,3)$ 是目标。解藏在哪里？它就在刚才取的**一份**和**两份**里。"
+              },
+              {
+                "key": "matrix",
+                "title": "矩阵的两种读法",
+                "source": "讲义第 2–3 页",
+                "body": "把系数按原位置排成矩阵 $A$，把未知数排成列向量 $\\mathbf{x}$，再把右端的数排成列向量 $\\mathbf b$。整个问题就写成 $A\\mathbf{x}=\\mathbf b$。\n\n$$\\begin{pmatrix}2&-1\\\\-1&2\\end{pmatrix}\\begin{pmatrix}x\\\\y\\end{pmatrix}=\\begin{pmatrix}0\\\\3\\end{pmatrix}$$\n\n**按行乘**，第一行与未知向量做点积，得到第一个分量 $2x-y$。第二行给出第二个分量 $-x+2y$。这适合检验一个候选解。\n\n**按列乘**，若把两列记作 $\\mathbf a_1,\\mathbf a_2$，整个乘积就是 $x\\mathbf a_1+y\\mathbf a_2$。这适合判断目标能否到达。",
+                "navTitle": "矩阵读法",
+                "blocks": [
+                  {
+                    "kind": "theorem",
+                    "title": "矩阵乘向量的列表示",
+                    "text": "设矩阵 $A$ 的列依次是 $\\mathbf a_1,\\ldots,\\mathbf a_n$，向量 $\\mathbf x$ 有 $n$ 个分量。乘积 $A\\mathbf x$ 就是用这些分量作为系数，对各列作线性组合。\n\n$$A\\mathbf x=\\sum_{j=1}^{n}x_j\\mathbf a_j$$"
+                  },
+                  {
+                    "kind": "proof",
+                    "text": "只看第 $i$ 个分量。左边按行计算，得到 $\\sum_{j=1}^{n}a_{ij}x_j$。右边的第 $j$ 列贡献 $x_j a_{ij}$，各列相加得到同一个数。这个等式对每一行都成立，所以两个向量相等。"
+                  },
+                  {
+                    "kind": "corollary",
+                    "title": "取出矩阵的一列",
+                    "text": "令 $\\mathbf e_k$ 的第 $k$ 个分量为 1，其余为 0。代入上式，只有第 $k$ 项保留下来，因此 $A\\mathbf e_k=\\mathbf a_k$。"
+                  }
+                ],
+                "after": "用本节的矩阵试一试。取 $x=0$、$y=1$，按行计算得到 $(-1,2)^\\mathsf T$，恰好就是第二列。"
+              },
+              {
+                "key": "space",
+                "title": "三维中的可达性",
+                "source": "讲义第 3 页 · 授课文字稿第 15–17 页",
+                "body": "把未知数增加到三个。按行看，一个非退化的一次方程画出一个平面。两个不平行的平面相交成一条直线。第三个平面如果在一点截过这条线，就选出了唯一解。如果它包含整条线，线上的每一点都是解。如果它与这条线没有公共点，方程组就无解。\n\n按列看，先设前两列不共线。它们的所有线性组合填满一个过原点的平面。第三列若也落在这个平面里，给它再大的系数也走不出去。于是平面外的目标都无法到达。\n\n对于方阵 $A$，能否对**每一个**右端 $\\mathbf b$ 都解出 $A\\mathbf x=\\mathbf b$，正是判断它能否求逆的一个办法。哪怕只找到一个无法到达的目标，也足以说明这个矩阵是奇异的。",
+                "navTitle": "三维可达性"
+              },
+              {
+                "key": "experiment",
+                "title": "补充实验：换一组方程",
+                "source": "本站补充 · 交互实验",
+                "body": "换用一组便于心算的系数。固定 $x+y=3$，拖动滑块改变 $x-y=t$。先预测一下，当 $t$ 从 1 增加到 3，哪一支箭头会缩到零？",
+                "after": "相加得到 $2x=3+t$，相减得到 $2y=3-t$。所以\n\n$$x=\\frac{3+t}{2},\\qquad y=\\frac{3-t}{2}.$$\n\n当 $t$ 增加 1 时，第一种操作多半份，第二种少半份。两者的和没有变。行图的交点沿第一条直线移动，列图的终点则沿竖线移动。",
+                "navTitle": "交互实验"
+              },
+              {
+                "key": "practice",
+                "title": "原课习题",
+                "source": "MIT 习题 1.1–1.3 · 中文改述与本站解析",
+                "exercises": [
+                  {
+                    "number": "1.1",
+                    "title": "找出隐藏的关系",
+                    "question": "把下面的三列记作 $\\mathbf w_1,\\mathbf w_2,\\mathbf w_3$。用一组不全为零的系数把它们组合成零向量。它们线性相关吗？能张成整个三维空间吗？\n\n$$W=\\begin{pmatrix}1&4&7\\\\2&5&8\\\\3&6&9\\end{pmatrix}$$",
+                    "hint": "先分别算出 $\\mathbf w_2-\\mathbf w_1$ 和 $\\mathbf w_3-\\mathbf w_2$。把它们放在等号两边，再把所有项移到左边。",
+                    "answer": "相邻两列的差都是 $(3,3,3)^\\mathsf T$。把两个差相等的式子移项，得到 $\\mathbf w_1-2\\mathbf w_2+\\mathbf w_3=\\mathbf 0$。第三列可以由前两列表示，而前两列不成比例，所以三列线性相关，恰好张成一个平面。"
+                  },
+                  {
+                    "number": "1.2",
+                    "title": "用两种方法核对乘积",
+                    "question": "先逐行算，再按列组合。\n\n$$\\begin{pmatrix}1&2&0\\\\2&0&3\\\\4&1&1\\end{pmatrix}\\begin{pmatrix}3\\\\-2\\\\1\\end{pmatrix}$$",
+                    "hint": "把矩阵的三列记作 $\\mathbf a_1,\\mathbf a_2,\\mathbf a_3$。向量的第二个分量是 $-2$，所以要减去哪一列的两倍？",
+                    "answer": "逐行得到 $3-4=-1$、$6+3=9$、$12-2+1=11$。按列算，三份第一列减两份第二列得到 $(-1,6,10)^\\mathsf T$，再加第三列得到 $(-1,9,11)^\\mathsf T$。"
+                  },
+                  {
+                    "number": "1.3",
+                    "title": "判断形状",
+                    "question": "$A$ 有 3 行 2 列，$B$ 有 2 行 3 列。说 $AB$ 是 $3\\times3$ 矩阵，正确吗？",
+                    "hint": "先遮住 $B$ 的后两列。$A$ 乘第一列时，结果有几个分量？再想想这样的结果一共有几列。",
+                    "answer": "正确。$B$ 的每一列有两个分量，恰好能作为 $A$ 的输入。每次输出三个分量，共有三列输出。交换顺序后，$BA$ 的形状则是 $2\\times2$。"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "1.2",
+          "title": "全课概览",
+          "prompt": "从求解方程组出发，为什么还要研究向量空间与特征值？",
+          "path": "ax-b-and-the-four-subspaces/an-overview-of-key-ideas/",
+          "reader": {
+            "slug": "overview",
+            "english": "An Overview of Key Ideas",
+            "lead": "知道三段高度差，能还原每一级台阶的高度吗？答案取决于第一段从哪里量起。",
+            "sources": [
+              {
+                "url": "https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/pages/ax-b-and-the-four-subspaces/an-overview-of-key-ideas/",
+                "label": "原课"
+              },
+              {
+                "url": "https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/ca8b2f24428c3ab6c74757ae5ff5056b_MIT18_06SCF11_Ses1.13sum.pdf",
+                "label": "讲义摘要"
+              },
+              {
+                "url": "https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/203505b17cb9f1cedc1db2a2d384184f_0oBJN8F616U.pdf",
+                "label": "授课文字稿"
+              },
+              {
+                "url": "https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/0013a5b9019fc1d7da3b303c4d395b83_OZxzHcW663g.pdf",
+                "label": "习题课文字稿"
+              }
+            ],
+            "sections": [
+              {
+                "key": "difference",
+                "title": "从地面量起，差分可以还原",
+                "navTitle": "差分与累加",
+                "body": "想象三个平台，高度依次是 $2,5,4$ 米。从高度为零的地面出发，你先升高 2 米，再升高 3 米，最后下降 1 米。把这三次变化记下来，就得到了另一组数 $(2,3,-1)$。\n\n把高度写成列向量 $\\mathbf x$，把变化量写成 $\\mathbf b$。每一行只做一次减法。第一行减去的起点是零，所以只留下 $x_1$。\n\n$$A=\\begin{pmatrix}1&0&0\\\\-1&1&0\\\\0&-1&1\\end{pmatrix}$$\n\n$$A\\mathbf x=\\begin{pmatrix}x_1\\\\x_2-x_1\\\\x_3-x_2\\end{pmatrix}=\\mathbf b$$\n\n反过来，知道变化量，就能从地面逐级累加。第一级高 $b_1$，第二级高 $b_1+b_2$，第三级高 $b_1+b_2+b_3$。把三次累加写在一起，就得到了逆矩阵。",
+                "blocks": [
+                  {
+                    "kind": "example",
+                    "title": "用累加撤销差分",
+                    "text": "$$A^{-1}=\\begin{pmatrix}1&0&0\\\\1&1&0\\\\1&1&1\\end{pmatrix}$$\n\n让它作用在 $(2,3,-1)^\\mathsf T$ 上，依次得到 $2$、$2+3=5$、$2+3-1=4$。无论给出哪三个实数作为变化量，这个过程都能还原唯一的一组高度。"
+                  }
+                ]
+              },
+              {
+                "key": "cycle",
+                "title": "首尾相接，丢掉了什么？",
+                "navTitle": "循环差分",
+                "body": "现在把三座平台围成一圈。第一段从第三座走到第一座，后两段照旧。矩阵只改了右上角的一个数。\n\n$$C=\\begin{pmatrix}1&0&-1\\\\-1&1&0\\\\0&-1&1\\end{pmatrix}$$\n\n用刚才的高度再算一次，第一段变成 $2-4=-2$，整圈的变化是 $(-2,3,-1)$。把所有平台一起抬高 1 米，差值会变吗？\n\n每一段的起点和终点都升高了同样的量，相减时恰好抵消。因此 $(2,5,4)$ 和 $(3,6,5)$ 会留下完全相同的记录。**只记录相对高度，就丢失了整体的高度。**"
+              },
+              {
+                "key": "experiment",
+                "title": "补充实验：一起抬高三个平台",
+                "navTitle": "平移实验",
+                "body": "拖动滑块，让每座平台同时升高或降低 $t$ 米。对比两种测量方式的第一项。",
+                "after": "固定起点时，第一段的变化量是 $2+t$。绕圈测量时，它始终是 $(2+t)-(4+t)=-2$。把这个现象写成矩阵等式，就是\n\n$$C\\begin{pmatrix}1\\\\1\\\\1\\end{pmatrix}=\\mathbf 0.$$\n\n一个非零向量和零向量给出了相同的输出，因此 $C$ 没有逆矩阵。"
+              },
+              {
+                "key": "solve",
+                "title": "什么时候有解？有多少个解？",
+                "navTitle": "有解条件",
+                "body": "绕一圈必然回到原高度，所以三个变化量的和必须为零。如果有人给出的记录是 $(2,3,-1)$，总和为 4，再怎么调节平台也无法实现。那总和为零就一定能实现吗？",
+                "blocks": [
+                  {
+                    "kind": "theorem",
+                    "title": "循环差分的可解条件",
+                    "text": "方程 $C\\mathbf x=\\mathbf b$ 有解，当且仅当 $b_1+b_2+b_3=0$。只要有解，就有无穷多组解。"
+                  },
+                  {
+                    "kind": "proof",
+                    "text": "把三行相加，左边每个高度都出现一次正号、一次负号，合计为零。这说明条件必要。\n\n反过来，假定三项之和为零。任选一个实数 $s$ 作为第三座平台的高度。沿着圆环走两段，依次得到 $x_1=s+b_1$ 和 $x_2=s+b_1+b_2$。最后一段的变化量是 $s-x_2=-b_1-b_2=b_3$，三行全部成立。每个不同的 $s$ 都给出一组不同的解。"
+                  }
+                ]
+              },
+              {
+                "key": "spaces",
+                "title": "把所有可能的输出画出来",
+                "navTitle": "子空间与基",
+                "body": "回到上一节的列图像。矩阵乘向量就是对列作线性组合。让系数取遍所有实数，会得到哪些点？",
+                "blocks": [
+                  {
+                    "kind": "definition",
+                    "title": "子空间",
+                    "text": "一个非空向量集合，如果对其中任意两个向量 $\\mathbf u,\\mathbf v$ 和任意实数 $a,b$，组合 $a\\mathbf u+b\\mathbf v$ 仍在集合中，就称它为所在实向量空间的子空间。"
+                  },
+                  {
+                    "kind": "definition",
+                    "title": "基",
+                    "text": "一组向量如果线性无关，而且它们的线性组合能得到空间里的每个向量，就称这组向量为该空间的一组基。"
+                  }
+                ],
+                "after": "矩阵 $A$ 的三列能唯一地组合出任意三维向量，因此构成 $\\mathbb R^3$ 的一组基。\n\n矩阵 $C$ 的所有输出恰好满足 $b_1+b_2+b_3=0$。这个过原点的平面就是它的**列空间**。前两列不共线，第三列又等于前两列之和的相反数，所以只用前两列就能为这个平面选出一组基。\n\n再看输入端。满足 $C\\mathbf x=\\mathbf 0$ 的向量构成它的**零空间**。三个差值都为零，意味着三个高度相等，因此零空间是沿 $(1,1,1)$ 方向的一条直线。滑块改变的正是这个方向上的分量。"
+              },
+              {
+                "key": "practice",
+                "title": "补充练习",
+                "navTitle": "补充练习",
+                "exercises": [
+                  {
+                    "number": "01",
+                    "title": "还原平台高度",
+                    "question": "同一份变化记录 $(4,-1,-3)$，分别按固定起点和绕圈两种方式测得。两种方式各能还原出哪些高度？",
+                    "hint": "固定起点时从零开始累加。绕圈时把第三座平台的高度留作参数。",
+                    "answer": "固定起点时，三个高度是 $(4,3,0)$。绕圈时，三项之和为零，所有解是 $(4+s,3+s,s)$，其中 $s$ 为任意实数。"
+                  },
+                  {
+                    "number": "02",
+                    "title": "只补测一个数",
+                    "question": "绕圈测得 $(-2,3,-1)$，又知道三座平台的平均高度是 6 米。能唯一确定各自的高度吗？",
+                    "hint": "从实验初始高度出发，先求它们的平均值。整体抬高时，平均值也会增加同样的量。",
+                    "answer": "初始平均值为 $11/3$，还差 $7/3$。给每个高度都加上 $7/3$，得到 $(13/3,22/3,19/3)$。平均值确定了唯一的平移量。"
+                  },
+                  {
+                    "number": "03",
+                    "title": "由解反推列之间的关系",
+                    "question": "已知 $M\\mathbf x=\\mathbf b$ 的全部解是 $(1,0,1)^\\mathsf T+t(1,-1,2)^\\mathsf T$。若 $M$ 的三列依次为 $\\mathbf u,\\mathbf v,\\mathbf w$，它们之间有什么关系？",
+                    "hint": "把参数分别取为 0 和 1，写出两组列组合，再相减。",
+                    "answer": "取 $t=0$ 得 $\\mathbf u+\\mathbf w=\\mathbf b$。两组解相减得 $\\mathbf u-\\mathbf v+2\\mathbf w=\\mathbf 0$，所以 $\\mathbf v=\\mathbf u+2\\mathbf w$。又因为全部解只有一个自由方向，$\\mathbf u$ 与 $\\mathbf w$ 必须线性无关，否则还会出现第二个自由方向。"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "1.3",
+          "title": "矩阵消元",
+          "prompt": "消元矩阵如何把一次行操作写成矩阵乘法？",
+          "path": "ax-b-and-the-four-subspaces/elimination-with-matrices/"
+        },
+        {
+          "key": "1.4",
+          "title": "矩阵乘法与逆矩阵",
+          "prompt": "连续做两次变换，求逆时为什么要颠倒顺序？",
+          "path": "ax-b-and-the-four-subspaces/multiplication-and-inverse-matrices/"
+        },
+        {
+          "key": "1.5",
+          "title": "LU 分解",
+          "prompt": "如何保留消元过程中用过的倍数，方便更换右端项后再次求解？",
+          "path": "ax-b-and-the-four-subspaces/factorization-into-a-lu/"
+        },
+        {
+          "key": "1.6",
+          "title": "转置、置换与向量空间",
+          "prompt": "哪些向量集合对加法与数乘封闭？",
+          "path": "ax-b-and-the-four-subspaces/transposes-permutations-vector-spaces/"
+        },
+        {
+          "key": "1.7",
+          "title": "列空间与零空间",
+          "prompt": "哪些右端项能被矩阵的列向量表示？哪些输入会被映到零？",
+          "path": "ax-b-and-the-four-subspaces/column-space-and-nullspace/"
+        },
+        {
+          "key": "1.8",
+          "title": "齐次方程与特殊解",
+          "prompt": "选定自由变量后，怎样构造零空间的一组基？",
+          "path": "ax-b-and-the-four-subspaces/solving-ax-0-pivot-variables-special-solutions/"
+        },
+        {
+          "key": "1.9",
+          "title": "行最简形与方程组的通解",
+          "prompt": "为什么一个特解加上所有齐次解就给出全部解？",
+          "path": "ax-b-and-the-four-subspaces/solving-ax-b-row-reduced-form-r/"
+        },
+        {
+          "key": "1.10",
+          "title": "线性无关、基与维数",
+          "prompt": "怎样用尽可能少的向量张成一个空间？",
+          "path": "ax-b-and-the-four-subspaces/independence-basis-and-dimension/"
+        },
+        {
+          "key": "1.11",
+          "title": "四个基本子空间",
+          "prompt": "行空间、列空间和两个零空间各自在哪个空间里？",
+          "path": "ax-b-and-the-four-subspaces/the-four-fundamental-subspaces/"
+        },
+        {
+          "key": "1.12",
+          "title": "矩阵空间与秩一矩阵",
+          "prompt": "为什么非零列向量和非零行向量的外积只有一个独立方向？",
+          "path": "ax-b-and-the-four-subspaces/matrix-spaces-rank-1-small-world-graphs/"
+        },
+        {
+          "key": "1.13",
+          "title": "图、网络与关联矩阵",
+          "prompt": "怎样用矩阵记录节点间的连接和流量守恒？",
+          "path": "ax-b-and-the-four-subspaces/graphs-networks-incidence-matrices/"
+        },
+        {
+          "key": "1.14",
+          "title": "第一单元回顾",
+          "prompt": "用同一套消元结果解释可解性、秩和自由变量。",
+          "path": "ax-b-and-the-four-subspaces/exam-1-review/"
+        },
+        {
+          "key": "1.15",
+          "title": "第一单元测验",
+          "prompt": "试卷与参考解答。",
+          "path": "ax-b-and-the-four-subspaces/exam-1/"
+        }
+      ]
+    },
+    {
+      "title": "最小二乘、行列式与特征值",
+      "lessons": [
+        {
+          "key": "2.1",
+          "title": "正交向量与正交子空间",
+          "prompt": "为什么矩阵的每个行向量都与零空间正交？",
+          "path": "least-squares-determinants-and-eigenvalues/orthogonal-vectors-and-subspaces/"
+        },
+        {
+          "key": "2.2",
+          "title": "向子空间投影",
+          "prompt": "如何找到一条直线上离给定向量最近的点？",
+          "path": "least-squares-determinants-and-eigenvalues/projections-onto-subspaces/",
+          "example": [
+            "把 b = (3, 1) 投到方向 a = (1, 1) 所在的直线上。线上任一点都能写成 p = ta。最近点处，误差 b − p 与 a 垂直。",
+            "用点积写出条件，(3 − t) + (1 − t) = 0，所以 t = 2，投影点是 (2, 2)。误差 (1, −1) 与 (1, 1) 的点积确实为零。",
+            "把方向向量换成 (2, 2) 试试。系数变成 1，投影点却没动，因为两者张成同一条直线。"
+          ],
+          "pdf": [
+            {
+              "url": "https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/00e9c8f0eafedeab21a3d079a17ed3d8_MIT18_06SCF11_Ses2.2sum.pdf",
+              "label": "讲义"
+            },
+            {
+              "url": "https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/0f9710135b3fbcb08477ed8534c07229_MIT18_06SCF11_Ses2.2prob.pdf",
+              "label": "习题"
+            },
+            {
+              "url": "https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/6b76996d7b439496fa84345340096418_MIT18_06SCF11_Ses2.2sol.pdf",
+              "label": "解答"
+            }
+          ],
+          "image": "projection",
+          "alt": "向量 b 在直线 y = x 上的投影是 (2, 2)，残差与直线垂直。"
+        },
+        {
+          "key": "2.3",
+          "title": "投影矩阵与最小二乘",
+          "prompt": "当方程组无解时，怎样找出残差最小的解？",
+          "path": "least-squares-determinants-and-eigenvalues/projection-matrices-and-least-squares/",
+          "example": [
+            "用直线 y = mx + b 拟合三个点 (0, 1)、(1, 2)、(2, 2)。三个观测值无法同时精确满足这条直线。",
+            "预测向量是 m(0, 1, 2) + b(1, 1, 1)。最小二乘要求残差与这两个方向都正交，得到 5m + 3b = 6 和 3m + 3b = 5。",
+            "相减得到 m = 1/2，再代回得到 b = 7/6。残差为 (−1/6, 1/3, −1/6)，分别与两列做点积，结果都是零。这正是上一节的投影条件。"
+          ],
+          "pdf": [
+            {
+              "url": "https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/198bde3a6536b62989b6cc09495575c1_MIT18_06SCF11_Ses2.3sum.pdf",
+              "label": "讲义"
+            },
+            {
+              "url": "https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/33fdb9f7b7787e26752169e249def994_MIT18_06SCF11_Ses2.3prob.pdf",
+              "label": "习题"
+            },
+            {
+              "url": "https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/815ad23f78e11c1a7d282022fc2db3a9_MIT18_06SCF11_Ses2.3sol.pdf",
+              "label": "解答"
+            }
+          ],
+          "image": "least-squares",
+          "alt": "拟合直线经过 (0, 7/6)、(1, 5/3)、(2, 13/6)，虚线表示观测值与预测值之差。"
+        },
+        {
+          "key": "2.4",
+          "title": "正交矩阵与施密特正交化",
+          "prompt": "怎样换成一组互相垂直的单位基而保持张成空间不变？",
+          "path": "least-squares-determinants-and-eigenvalues/orthogonal-matrices-and-gram-schmidt/"
+        },
+        {
+          "key": "2.5",
+          "title": "行列式的性质",
+          "prompt": "交换、缩放和相加矩阵的行，分别会怎样改变行列式？",
+          "path": "least-squares-determinants-and-eigenvalues/properties-of-determinants/"
+        },
+        {
+          "key": "2.6",
+          "title": "行列式展开与余子式",
+          "prompt": "为什么沿任一行展开都能得到同一个值？",
+          "path": "least-squares-determinants-and-eigenvalues/determinant-formulas-and-cofactors/"
+        },
+        {
+          "key": "2.7",
+          "title": "克拉默法则、逆矩阵与体积",
+          "prompt": "怎样从有向体积变化理解行列式？",
+          "path": "least-squares-determinants-and-eigenvalues/cramers-rule-inverse-matrix-and-volume/"
+        },
+        {
+          "key": "2.8",
+          "title": "特征值与特征向量",
+          "prompt": "哪些非零向量的像仍是自身的数倍？",
+          "path": "least-squares-determinants-and-eigenvalues/eigenvalues-and-eigenvectors/"
+        },
+        {
+          "key": "2.9",
+          "title": "对角化与矩阵的幂",
+          "prompt": "矩阵有一组特征向量基时，如何简化高次幂？",
+          "path": "least-squares-determinants-and-eigenvalues/diagonalization-and-powers-of-a/"
+        },
+        {
+          "key": "2.10",
+          "title": "微分方程与矩阵指数",
+          "prompt": "怎样沿特征向量方向分别求解线性微分方程组？",
+          "path": "least-squares-determinants-and-eigenvalues/differential-equations-and-exp-at/"
+        },
+        {
+          "key": "2.11",
+          "title": "马尔可夫矩阵与傅里叶级数",
+          "prompt": "稳态分布与正交展开分别用到了哪些线性代数工具？",
+          "path": "least-squares-determinants-and-eigenvalues/markov-matrices-fourier-series/"
+        },
+        {
+          "key": "2.12",
+          "title": "第二单元回顾",
+          "prompt": "串联投影、行列式与对角化，比较它们各自回答的问题。",
+          "path": "least-squares-determinants-and-eigenvalues/exam-2-review/"
+        },
+        {
+          "key": "2.13",
+          "title": "第二单元测验",
+          "prompt": "试卷与参考解答。",
+          "path": "least-squares-determinants-and-eigenvalues/exam-2/"
+        }
+      ]
+    },
+    {
+      "title": "正定矩阵及其应用",
+      "lessons": [
+        {
+          "key": "3.1",
+          "title": "对称矩阵与正定性",
+          "prompt": "实对称矩阵的特征值如何决定二次型的符号？",
+          "path": "positive-definite-matrices-and-applications/symmetric-matrices-and-positive-definiteness/"
+        },
+        {
+          "key": "3.2",
+          "title": "复矩阵与快速傅里叶变换",
+          "prompt": "复数内积为什么需要共轭？如何用对称性减少运算？",
+          "path": "positive-definite-matrices-and-applications/complex-matrices-fast-fourier-transform-fft/"
+        },
+        {
+          "key": "3.3",
+          "title": "正定矩阵与极小值",
+          "prompt": "二次函数在驻点附近是向上弯曲还是向下弯曲？",
+          "path": "positive-definite-matrices-and-applications/positive-definite-matrices-and-minima/"
+        },
+        {
+          "key": "3.4",
+          "title": "相似矩阵与若尔当形",
+          "prompt": "当特征向量不足以构成基时，还能怎样简化矩阵？",
+          "path": "positive-definite-matrices-and-applications/similar-matrices-and-jordan-form/"
+        },
+        {
+          "key": "3.5",
+          "title": "奇异值分解",
+          "prompt": "如何把一个矩形矩阵的作用拆成正交变换和缩放？",
+          "path": "positive-definite-matrices-and-applications/singular-value-decomposition/"
+        },
+        {
+          "key": "3.6",
+          "title": "线性变换的矩阵表示",
+          "prompt": "知道一组基的像，能否确定整个线性变换？",
+          "path": "positive-definite-matrices-and-applications/linear-transformations-and-their-matrices/"
+        },
+        {
+          "key": "3.7",
+          "title": "换基与图像压缩",
+          "prompt": "如何选取更合适的坐标，用较少的数保留主要信息？",
+          "path": "positive-definite-matrices-and-applications/change-of-basis-image-compression/"
+        },
+        {
+          "key": "3.8",
+          "title": "左逆、右逆与伪逆",
+          "prompt": "当普通逆矩阵不存在时，哪些方向仍可以恢复？",
+          "path": "positive-definite-matrices-and-applications/left-and-right-inverses-pseudoinverse/"
+        },
+        {
+          "key": "3.9",
+          "title": "第三单元回顾",
+          "prompt": "用正定性、奇异值和伪逆重新理解最小二乘。",
+          "path": "positive-definite-matrices-and-applications/exam-3-review/"
+        },
+        {
+          "key": "3.10",
+          "title": "第三单元测验",
+          "prompt": "试卷与参考解答。",
+          "path": "positive-definite-matrices-and-applications/exam-3/"
+        }
+      ]
+    }
+  ],
+  "review": "final-course-review/"
+}

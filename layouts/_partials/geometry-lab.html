@@ -1,0 +1,19 @@
+<div class="lr-lab">
+  <div class="lr-control" hidden>
+    <label for="lr-t"><i>t</i> = <b>1</b></label>
+    <input type="range" id="lr-t" aria-label="{{ i18n "lrParam" }}" min="-3" max="3" step="0.01" value="1">
+    <button type="button">{{ i18n "lrReset" }}</button>
+  </div>
+  <div class="lr-plots">
+    <figure>
+      <figcaption>{{ i18n "lrRows" }} <output for="lr-t" id="lr-point">(2, 1)</output></figcaption>
+      {{ (resources.Get "images/linear-algebra/row-view.svg").Content | safeHTML }}
+      <div><span>x + y = 3</span>　<span>x − y = <b>1</b></span></div>
+    </figure>
+    <figure>
+      <figcaption>{{ i18n "lrCols" }} <output for="lr-t" id="lr-goal">(3, 1)</output></figcaption>
+      {{ (resources.Get "images/linear-algebra/col-view.svg").Content | safeHTML }}
+      <div><span id="lr-x">2(1, 1)</span> + <span id="lr-y">1(1, −1)</span></div>
+    </figure>
+  </div>
+</div>

@@ -1,0 +1,59 @@
+/* Local type families. Leave mathematical glyphs and verbatim text to their renderers. */
+:root{
+ --display:Georgia,"Noto Serif SC","Source Han Serif SC","Songti SC",STSong,SimSun,serif;
+ --ui:"Segoe UI","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+ --book:Cambria,"Noto Serif SC","Source Han Serif SC","Songti SC",STSong,SimSun,serif;
+}
+html[data-theme] .main,body .actions a,body .home-recent-type,body .credit{font-family:var(--ui);font-kerning:normal}
+body .copy h1,body .daily blockquote,body .recent h2,body .home-recent-title,
+html[data-theme] .main :is(h1,h2,h3,.catalog-tab-zh,.course-title-zh,.reader-side-title,.cr-title){
+ font-family:var(--display);text-wrap:balance
+}
+body .copy h1{font-weight:600;letter-spacing:.055em;line-height:1.39}
+body .daily blockquote{line-height:1.85;letter-spacing:.035em}
+body .home-recent-title{letter-spacing:.015em}
+html[data-theme] .main :is(.catalog-title,.cr-title,.reader-head h1,.knowledge>h1){font-size:clamp(1.8rem,2.7vw,2.625rem);letter-spacing:.045em;line-height:1.45;font-weight:650}
+html[data-theme] .main :is(.catalog-section-title,.cr-block-title,.course-title-zh){letter-spacing:.035em;line-height:1.5}
+html[data-theme] .main :is(.course-title-en,.cr-title-en,.catalog-tab-en){font-family:Georgia,serif;font-weight:400;line-height:1.4;letter-spacing:.01em}
+html[data-theme] .main .course-title-en{font-size:.9375rem}
+html[data-theme] .main :is(.course-intro,.catalog-section-blurb,.cr-intro,.reader-desc,.study-empty p){
+ font-family:var(--ui);line-height:1.8;letter-spacing:.012em;text-wrap:pretty
+}
+html[data-theme] .main :is(.catalog-section-kicker,.reader-kicker,.reader-side-kicker,.cr-kicker,.reader-meta,.reader-side-meta){
+ font:500 .8125rem/1.65 var(--ui);letter-spacing:.045em;color:var(--secondary)
+}
+html[data-theme] .main :is(.course-num,.catalog-tab-count,.cr-num,.reader-side-num,.catalog-section-count),body .home-recent-date{
+ font-family:Cambria,Georgia,serif;font-variant-numeric:lining-nums tabular-nums
+}
+.reader-main .post-content{font:450 clamp(1rem,1.28vw,1.125rem)/1.92 var(--book);letter-spacing:.012em;line-break:strict}
+html[data-theme] .reader-main .post-content :is(p,li,blockquote){
+ line-height:1.92;text-wrap:pretty;overflow-wrap:break-word
+}
+html[data-theme] .reader-main .post-content>p{margin-block:0 1.05em}
+html[data-theme] .reader-main .post-content :is(h2,h3){line-height:1.55;margin-block:1.65em .65em;font-weight:650;letter-spacing:.035em}
+html[data-theme] .reader-main .post-content h2{font-size:1.43em}
+html[data-theme] .reader-main .post-content h3{font-size:1.18em}
+html[data-theme] .reader-main .translator-note,html[data-theme] .reader-main .post-content .translator-note p{
+ font:400 .9375rem/1.8 var(--ui);letter-spacing:.008em
+}
+html[data-theme] .reader-main .post-content :is(code,pre,.katex,.katex-display){letter-spacing:normal}
+
+html[data-theme] .reader-main .post-content .katex-display{overflow-x:auto;overflow-y:hidden;padding-block:.4em}
+.reader-shell :is(.reader-side-link,.reader-toc a){font-family:var(--ui);font-variant-numeric:tabular-nums}
+@media(max-width:740px){
+ html[data-theme] .main .course-title{gap:3px 8px}
+ html[data-theme] .main .course-title-en{font-size:.875rem}
+ html[data-theme] .main .course-intro{font-size:.90625rem;line-height:1.78}
+ html[data-theme] .reader-main .post-content :is(p,li,blockquote){line-height:1.85}
+ html[data-theme] .reader-main .translator-note,html[data-theme] .reader-main .post-content .translator-note p{font-size:.875rem}
+ html[data-theme] .main .reader-desc{font-size:.9375rem}
+ body .copy h1{letter-spacing:.035em}
+}
+html[data-theme] .reader-main .post-content>blockquote:first-child p{
+ font:400 clamp(.875rem,1.05vw,.96rem)/1.8 var(--ui);letter-spacing:.01em
+}
+html[data-theme] .reader-main .post-content>blockquote:first-child{
+ background:var(--wash);border-left:2px solid var(--wire);color:var(--secondary)
+}
+html[data-theme=dark] .reader-main .post-content{font-weight:400}
+@media(max-width:740px){html[data-theme] .main .course-title-en{flex-basis:100%;order:2}}

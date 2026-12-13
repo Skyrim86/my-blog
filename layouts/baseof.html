@@ -38,6 +38,9 @@
 
 <head>
     {{- block "head" . }}{{ partial "head.html" . }}{{ end }}
+    <link rel="stylesheet" href="{{ "bell/study.css" | relURL }}">
+    <link rel="stylesheet" href="{{ "bell/finish.css" | relURL }}">
+    <script>document.documentElement.dataset.theme=new URLSearchParams(location.search).get("tone")==="dark"?"dark":"light"</script>
 </head>
 
 {{- if (or (ne .Kind `page` ) (eq .Layout `archives`) (eq .Layout `search`)) }}
@@ -46,6 +49,7 @@
 <body id="top">
 {{- end }}
     <a class="skip-link" href="#main-content">{{ i18n "skipToContent" }}</a>
+    <div id="room-head" data-base="{{ site.Home.RelPermalink }}" data-slug="{{ cond (eq .RelPermalink (relURL "about/")) "about" (.Section | default .Layout) }}"></div>
     {{ partialCached "header.html" . .Page -}}
     <main class="main" id="main-content" tabindex="-1">
         {{- /* 搜索页是纯客户端功能：关掉 JS 时主题那份把输入框留在 disabled 上，访客只看得到一个
@@ -54,9 +58,20 @@
         {{- if eq .Layout "search" }}
         <noscript><p class="search-noscript">{{ i18n "searchNoScript" }}</p></noscript>
         {{- end }}
-        {{- block "main" . }}{{ end }}
+        {{ if eq .RelPermalink (relURL "about/") }}{{ partial "bell-about.html" . }}{{ else }}{{ block "main" . }}{{ end }}{{ end }}
     </main>
+    {{ if and hugo.Data.concepts (or (and (eq .Layout "course-resource") (index hugo.Data.courseoutlines .Params.courseid)) (eq .Section "notes") (in (slice "reader-chapter" "course-reading" "reader-lesson" "reader-book-entry") .Layout) (hasPrefix .Layout "library-")) }}
+      {{ $lookup := resources.Get "js/lookup.js" | minify | fingerprint }}
+      <script defer src="{{ $lookup.RelPermalink }}" integrity="{{ $lookup.Data.Integrity }}"></script>
+    {{ end }}
+    {{ if and hugo.Data.concepts (eq .Layout "library-topics") }}
+      {{ $script := resources.Get "js/knowledge.js" | minify | fingerprint }}
+      <script defer src="{{ $script.RelPermalink }}" integrity="{{ $script.Data.Integrity }}"></script>
+    {{ end }}
+    {{ if not .IsHome }}{{ partial "music.html" false }}{{ end }}
     {{ partialCached "footer.html" . .Layout .Kind (.Param "hideFooter") (.Param "ShowCodeCopyButtons") -}}
+    <script src="{{ "bell/nav.js" | relURL }}"></script>
+    <script src="{{ "bell/tone.js" | relURL }}"></script>
 </body>
 
 </html>

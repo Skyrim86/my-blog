@@ -1,0 +1,88 @@
+{{ $book := .book }}
+{{ $c := .course }}
+{{ $root := printf "%spages/" $c.official.url }}
+{{ $notes := where (site.GetPage "/notes").RegularPages "Params.study.course" $book.course }}
+{{ $ids := slice }}
+{{ range $notes }}{{ $ids = $ids | append .Params.study.id }}{{ end }}
+{{ $concepts := slice }}
+{{ range hugo.Data.concepts }}
+  {{ $linked := in $ids .note }}
+  {{ range .variants }}{{ if in $ids .note }}{{ $linked = true }}{{ end }}{{ end }}
+  {{ if $linked }}{{ $concepts = $concepts | append . }}{{ end }}
+{{ end }}
+<div class="syllabus">
+
+    <nav class="sy-tabs" aria-label="{{ i18n "syUnits" }}">
+    {{ range $i,$unit := $book.units }}
+      <a href="#unit-{{ add $i 1 }}"><span>{{ printf "%02d" (add $i 1) }}</span>{{ .title }}</a>
+    {{ end }}
+    <details id="resources" class="sy-side"><summary>{{ i18n "syResources" }}</summary>
+    <section>
+      <a href="{{ $c.official.url }}" target="_blank" rel="noopener noreferrer">{{ i18n "syOfficial" }} ↗</a>
+      <a href="{{ $c.primary.url }}" target="_blank" rel="noopener noreferrer">{{ $c.primary.name }} ↗</a>
+      {{ with $c.zh }}<a href="{{ .url }}" target="_blank" rel="noopener noreferrer">{{ .name }} ↗</a>{{ end }}
+      <a href="{{ $root }}{{ $book.review }}" target="_blank" rel="noopener noreferrer">{{ i18n "syReview" }} ↗</a>
+      {{ range $c.supplements }}<a href="{{ .url }}" target="_blank" rel="noopener noreferrer">{{ .name }} ↗</a>{{ end }}
+      <p>{{ i18n "syNetwork" }}</p>
+    </section>
+    </details>
+    {{ if or $notes $concepts }}
+    <details class="sy-side"><summary>{{ i18n "syLinked" }}</summary>
+
+    <section>
+      <h2>{{ i18n "syNotes" }}</h2>
+      {{ range $notes }}<a href="{{ .RelPermalink }}">{{ .Title }} {{ if .Params.study.demo }}<small>{{ i18n "studyDemo" }}</small>{{ end }} →</a>
+      {{ else }}<p>{{ i18n "syNoNotes" }}</p>{{ end }}
+    </section>
+    <section>
+      <h2>{{ i18n "syConcepts" }}</h2>
+      {{ range $concepts }}<a data-concept href="{{ printf "library/%s/" .id | relLangURL }}">{{ .title }} · {{ .kind }}</a>
+      {{ else }}<p>{{ i18n "syNoConcepts" }}</p>{{ end }}
+    </section>
+    </details>
+    {{ end }}
+    </nav>
+  <div class="sy-main">
+    {{ range $i,$unit := $book.units }}
+    <section class="sy-unit" id="unit-{{ add $i 1 }}">
+      <h2><span>{{ printf "%02d" (add $i 1) }}</span>{{ .title }}</h2>
+      {{ range .lessons }}
+      {{ $lesson := . }}
+      {{ if .reader }}
+      <a class="sy-read" id="lesson-{{ .key }}" href="{{ printf "courses/%s/%s/" $c.id .reader.slug | relLangURL }}">
+        <span>{{ .key }}</span><strong>{{ .title }}</strong><small>{{ i18n "lrRead" }} →</small>
+      </a>
+      {{ else }}
+      <details class="sy-lesson" id="lesson-{{ .key }}">
+        <summary><span>{{ .key }}</span><strong>{{ .title }}</strong>{{ if .example }}<small>{{ i18n "syExample" }}</small>{{ end }}</summary>
+        <div class="sy-body">
+          <p class="sy-prompt">{{ .prompt }}</p>
+          {{ with .example }}
+          <div class="sy-example">
+            {{ range $j,$paragraph := . }}
+              <p>{{ $paragraph }}</p>
+              {{ if and (eq $j 0) $lesson.image }}
+                {{ with resources.Get (printf "images/%s/%s.svg" $c.id $lesson.image) }}
+                  <img loading="lazy" src="{{ .RelPermalink }}" width="400" height="220" alt="{{ $lesson.alt }}">
+                {{ end }}
+              {{ end }}
+            {{ end }}
+          </div>
+          {{ end }}
+          <div class="sy-links">
+            <a href="{{ $root }}{{ .path }}" target="_blank" rel="noopener noreferrer">{{ i18n "syOriginal" }} ↗</a>
+            {{ if not $book.download }}{{ range .pdf }}<a href="{{ .url }}" target="_blank" rel="noopener noreferrer">{{ .label }} PDF ↗</a>{{ end }}{{ end }}
+          </div>
+          {{ range $notes }}
+            {{ if in (.Params.study.sections | default slice) $lesson.key }}
+              <a class="sy-note" href="{{ .RelPermalink }}">{{ i18n "studyNotes" }} · {{ .Title }} →</a>
+            {{ end }}
+          {{ end }}
+        </div>
+      </details>
+      {{ end }}
+      {{ end }}
+    </section>
+    {{ end }}
+  </div>
+</div>

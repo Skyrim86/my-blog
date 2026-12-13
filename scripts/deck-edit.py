@@ -208,6 +208,8 @@ def scan_blocks(lines):
     注释若留在原位，就会出现「组注释挂在隔壁组的卡上面」这种读不下去的结果。文件开头那一整段
     说明性注释（第一个空行之前的部分）单列成 head，永远待在文件顶上 —— 它不属于任何一张卡。"""
     starts = [i for i, l in enumerate(lines) if ITEM_RE.match(l)]
+    if not starts and "\n".join(lines).strip() == "[]":
+        return [], [], []
     if not starts:
         fail("清单里一条 `- image:` 都没有，格式不对")
     bounds = []
@@ -244,6 +246,8 @@ class Doc(object):
         return [it["lines"] for it in self.items]
 
     def render(self):
+        if not self.items:
+            return ["[]", ""]
         out = list(self.head)
         for it in self.items:
             out.extend(it["sep"])

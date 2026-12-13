@@ -130,3 +130,19 @@
 {{- end -}}
 {{- end -}}
 {{- end -}}
+
+{{- range $id, $outline := hugo.Data.courseoutlines -}}
+  {{- range $outline.units -}}
+    {{- range $lesson := .lessons -}}
+      {{- with .reader -}}
+        {{- $.AddPage (dict
+          "path" (printf "%s/%s" $id .slug)
+          "kind" "page" "layout" "course-reading"
+          "title" $lesson.title "description" .lead
+          "params" (dict "courseId" $id "lessonKey" $lesson.key "math" true "comments" false "hiddenInRss" true)
+          "content" (dict "mediaType" "text/markdown" "value" .lead)
+        ) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}

@@ -20,19 +20,15 @@ tiles:
     href: /courses/
     color: concept
     wide: 1
-  - title: 项目
+  - title: 工坊
     desc: 做过的东西，附技术栈与源码地址
     href: /projects/
     color: prop
-  - title: 数学库
-    desc: 跨课程的概念索引，按分支归位，一卡一页
+  - title: 知识库
+    desc: 查阅数学与计算机科学的定义、定理与结论
     href: /library/
     color: lemma
-  - title: CS 库
-    desc: 计算机方向的概念卡与最短可用表述
-    href: /cs/
-    color: cor
-  - title: 文章
+  - title: 手记
     desc: 零散的技术记录与随想
     href: /posts/
     color: skill

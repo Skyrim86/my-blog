@@ -9,9 +9,15 @@
     {{- with .Parent -}}
       {{- if not .IsHome -}}{{- $record = merge $record (dict "section" .LinkTitle) -}}{{- end -}}
     {{- end -}}
+    {{- if eq .Layout "library-entry" -}}
+      {{- $term := index (where hugo.Data.concepts "id" .Params.concept) 0 -}}
+      {{- $index = $index | append (merge $record (dict "summary" .Description "content" $term.keywords)) -}}
+      {{- continue -}}
+    {{- end -}}
     {{- $course := false -}}
     {{- with where $catalog "id" (.Params.courseId | default "") -}}{{- $course = index . 0 -}}{{- end -}}
     {{- $body := .Plain | truncate 300 -}}
+    {{- if eq .Layout "reader-chapter" }}{{ $body = .Description }}{{ end }}
     {{- if $course -}}
       {{- $item := $course -}}
       {{- $materials := $course -}}

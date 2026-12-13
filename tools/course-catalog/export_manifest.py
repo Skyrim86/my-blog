@@ -97,13 +97,15 @@ def validate(data):
     categories, course_ids, numbers = set(), set(), set()
     for i, cat in enumerate(rows(data, "categories", "目录", required=True), 1):
         where = f"categories[{i}]"
-        fields(cat, "id name zh range blurb", where)
+        fields(cat, "id name zh blurb", where)
+        if cat["id"] in ("directory", "collections-title", "top", "main-content") or re.fullmatch(r"course-[0-9]+", cat["id"]):
+            raise ValueError(f"{where}.id 与课程目录保留锚点冲突")
         claim_id(cat, categories, where)
 
     courses = rows(data, "courses", "目录", required=True)
     for i, course in enumerate(courses, 1):
         where = f"courses[{i}]"
-        fields(course, "id category title title_zh intro audit audit_note missing verified", where)
+        fields(course, "id category branch title title_zh intro audit audit_note missing verified", where)
         cid = claim_id(course, course_ids, where)
         where = f"courses.{cid}"
         num = course.get("num")
@@ -151,6 +153,29 @@ def validate(data):
         if "reader" in course:
             resource(course["reader"], f"{where}.reader", "note", reader=True)
         resources(course, "supplements", where)
+
+    prerequisites = {}
+    for course in courses:
+        cid = course["id"]
+        for key, valid, own in (("needs", course_ids, cid), ("also", categories, course["category"])):
+            values = course.get(key, [] if key == "also" else None)
+            if not isinstance(values, list) or len(values) != len(set(values)) or own in values or set(values) - valid:
+                raise ValueError(f"{cid}.{key} 需要有效、无重复且不指向自身的 ID 列表")
+        prerequisites[cid] = course["needs"]
+    done, visiting = set(), set()
+
+    def visit(cid):
+        if cid in visiting:
+            raise ValueError(f"先修关系存在循环：{cid}")
+        if cid not in done:
+            visiting.add(cid)
+            for parent in prerequisites[cid]:
+                visit(parent)
+            visiting.remove(cid)
+            done.add(cid)
+
+    for cid in prerequisites:
+        visit(cid)
 
     resources(data, "collections", "目录", "type coverage language access note")
     counts = Counter(course["audit"] for course in courses)
@@ -231,14 +256,18 @@ def render(data: dict) -> str:
     lines.append("")
     for cat in data["categories"]:
         items = [c for c in data["courses"] if c["category"] == cat["id"]]
+        if not items:
+            continue
         nums = "、".join(f"{c['num']:02d}" for c in items)
-        lines.append(f"- **{cat['zh']}**（{cat['name']}，{cat['range']}）：{nums}")
+        lines.append(f"- **{cat['zh']}**（{cat['name']}）：{nums}")
     lines.append("")
     lines.append("---")
     lines.append("")
 
     for cat in data["categories"]:
         items = [c for c in data["courses"] if c["category"] == cat["id"]]
+        if not items:
+            continue
         lines.append(f"## {cat['zh']} · {cat['name']}")
         lines.append("")
         lines.append(cat["blurb"])

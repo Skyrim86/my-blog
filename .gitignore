@@ -16,3 +16,7 @@ Thumbs.db
 # Python 字节码缓存（曾误提交过 tools/icons/__pycache__）
 __pycache__/
 *.pyc
+
+/data/vaultpreview.json
+/assets/vault-preview/
+/.notes-*.tmp

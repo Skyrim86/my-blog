@@ -110,6 +110,7 @@ const decks = bundle('decks.');
 const home = bundle('home.');
 
 for (const [label, b] of [['卡片表 decks', decks], ['首页表 home', home]]) {
+  if (label === '卡片表 decks' && !needCards.length && readFileSync('data/home-cards.yaml', 'utf8').trim() === '[]') continue;
   if (!b) failures.push(`产物里找不到 ${label}（assets/css/${label.split(' ').pop()}.min.*.css）—— 构建没跑或接线被删了。`);
 }
 

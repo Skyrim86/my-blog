@@ -78,3 +78,11 @@
     {{- end -}}
   {{- end -}}
 {{- end -}}
+
+{{ range hugo.Data.concepts }}
+  {{ $.AddPage (dict
+    "path" .id "kind" "page" "layout" "library-entry"
+    "title" .title "description" (printf "%s · %s" .branch .kind)
+    "content" (dict "mediaType" "text/markdown" "value" .body)
+    "params" (dict "concept" .id "hiddenInRss" true "math" true)) }}
+{{ end }}

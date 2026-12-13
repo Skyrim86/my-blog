@@ -1,8 +1,8 @@
 # 国外名校课程资源清单
 
-> 31 个可独立自学的课程主题。核验日期：2026-12-11。
+> 按学科浏览课程，查看先修建议和后续方向。。核验日期：2026-12-11。
 
-覆盖数学、计算机、统计、机器学习与现代 AI 系统五个方向。数学基础的每个主题以一门大学课程为核心，按照原课顺序使用教材、习题和解答。阅读材料可免费公开访问。质量相当时优先选中文，11 门课附有中文读本、讲义或学习站。
+每门课程只归档一次，也可从相关学科找到。先修建议供选课参考，已掌握的部分可以跳过。
 
 - 课程总数：**31**（正式推荐 26 门，有限推荐 5 门，资源缺口 0 门，中文资源 11 门）
 - 数据源：`data/course-catalog.yaml`（页面与本清单同源）
@@ -10,17 +10,16 @@
 
 ## 分类索引
 
-- **数学基础**（Mathematics & Foundations，01–07）：01、02、03、04、05、06、07
-- **计算机科学**（Computer Science，08–12）：08、09、10、11、12
-- **统计学**（Statistics，13–21）：13、14、15、16、17、18、19、20、21
-- **机器学习**（Machine Learning，22–25）：22、23、24、25
-- **现代 AI 与系统**（Modern AI & Systems，26–31）：26、27、28、29、30、31
+- **数学**（Mathematics）：01、02、03、04、06、07
+- **计算机科学**（Computer Science）：08、09、10、11、12、25、29、30、31
+- **概率与统计**（Probability & Statistics）：05、13、14、15、16、17、18、19、20、21
+- **人工智能**（Artificial Intelligence）：22、23、24、26、27、28
 
 ---
 
-## 数学基础 · Mathematics & Foundations
+## 数学 · Mathematics
 
-从微积分、线性代数到离散数学、概率、优化与数值分析。每个主题选定一门核心课程，按原课顺序学习并完成练习。
+从微积分、代数与离散结构进入优化和数值分析。
 
 ### 01. MIT 18.01SC — Single Variable Calculus
 
@@ -256,63 +255,6 @@ ACCEPT：正式推荐。
 - 缺口：中文读本覆盖十个主题，完整图论、计数与概率内容及章末题集见原书。
 - Last Verified: 2026-12-11
 
-### 05. MIT 6.041SC — Probability Theory
-
-*概率论*
-
-#### 1. Course Information
-
-- University: MIT
-- Course Code: 6.041SC
-- Course Name: Probability Theory
-- Instructor: John Tsitsiklis
-- Course Year: Fall 2013
-- Language: 英文
-
-#### 2. Companion Reading
-
-- Name: Introduction to Probability, Statistics, and Random Processes
-- URL: https://www.probabilitycourse.com/
-- Author: Hossein Pishro-Nik
-- Type: 在线教材（2014）
-- Language: 英文
-- Access: 免费 · 免注册
-- License: © 作者 · 全书可免费在线阅读，许可以原站为准
-- Note: 按 MIT 的主题补读条件概率、连续分布和中心极限定理，课程题集使用 MIT 原题。
-
-#### 3. Core Course
-
-- Name: MIT 6.041SC · Probabilistic Systems Analysis and Applied Probability
-- URL: https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/
-- Access: 免费 · 免注册
-- Study sequence: 从第 1 讲概率模型开始，完成第 1 份题集。按离散随机变量、一般随机变量、随机过程、大数定律与推断四个单元推进。
-- Supplements:
-  - MIT 6.041SC · 逐讲材料与作业解答 — https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/pages/resource-index/（英文 · 免费 · 按同一讲次查看视频、讲义、讨论题、作业和解答。）
-  - MIT 6.041SC · 期末试卷与解答 — https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/pages/final-exam/（英文 · 免费 · 用应用概率期末卷做综合练习，附官方解答。）
-  - 中国科大 · 收敛与极限定理专题 — https://www.jieyanghu.net/probability/fourth/（中文 · 免费 · 学完 MIT 的极限定理后，可选读该节的收敛与中心极限定理证明。）
-
-#### 4. Content Coverage
-
-概率公理与条件概率、离散与连续随机变量、Bernoulli 与 Poisson 过程、Markov 链、大数定律、中心极限定理及统计推断入门。
-
-#### 5. Quality Audit
-
-核对 2013 年 OCW Scholar 版的四单元安排、作业解答和期末卷。补充阅读抽查 Pishro-Nik 的条件概率和中心极限定理。
-
-#### 6. Access Audit
-
-- 阅读材料：免费 · 免注册
-- 核心课程：免费 · 免注册
-- 账号 / 付费 / 地区限制：以本节与“缺口”字段为准
-
-#### 7. Final Decision
-
-ACCEPT_WITH_LIMITATIONS：有限制地推荐。
-
-- 理由：核对 2013 年 OCW Scholar 版的四单元安排、作业解答和期末卷。补充阅读抽查 Pishro-Nik 的条件概率和中心极限定理。
-- 缺口：MIT 指定的 Bertsekas 与 Tsitsiklis 教材第 2 版需另行获取。自学可使用开放讲义、课程题集和 Pishro-Nik 的相关章节。
-- Last Verified: 2026-12-11
-
 ### 06. Stanford EE364A — Mathematical Optimization
 
 *数学优化*
@@ -445,7 +387,7 @@ ACCEPT_WITH_LIMITATIONS：有限制地推荐。
 
 ## 计算机科学 · Computer Science
 
-算法、组成、操作系统、网络与科学计算。优先选择带完整讲义、实验与作业的课程，让阅读能落到实现。
+从程序设计和算法，到计算机系统与数据管理。
 
 ### 08. 数据结构与算法 — Data Structures and Algorithms
 
@@ -739,11 +681,278 @@ ACCEPT：正式推荐。
 - 缺口：无
 - Last Verified: 2026-12-09
 
+### 25. MIT 6.441 — Information Theory
+
+*信息论*
+
+#### 1. Course Information
+
+- University: MIT
+- Course Code: 6.441
+- Course Name: Information Theory
+- Instructor: Yury Polyanskiy
+- Course Year: Spring 2016
+- Language: 英文
+
+#### 2. Primary Study Notes
+
+- Name: Information Theory, Inference, and Learning Algorithms
+- URL: https://www.inference.org.uk/itila/book.html
+- Author: David J. C. MacKay
+- Type: 教材（免费在线版）
+- Language: 英文
+- Access: 免费 · 免注册
+- License: © Cambridge University Press · 作者站免费在线阅读
+
+#### 3. Official Course
+
+- Name: MIT OpenCourseWare · 6.441
+- URL: https://ocw.mit.edu/courses/6-441-information-theory-spring-2016/
+- Supplements:
+  - MIT 6.441 · 课程页面 — https://ocw.mit.edu/courses/6-441-information-theory-spring-2016/（英文 · 免费 · 作业与考试）
+
+#### 4. Content Coverage
+
+熵与互信息、数据压缩、信道容量、率失真、编码、推断与学习；书含大量习题与跨学科例子。
+
+#### 5. Quality Audit
+
+书页与 MIT 课程页实读；目录完整，习题丰富，版权说明明确。
+
+#### 6. Access Audit
+
+- 主讲义：免费 · 免注册
+- 官方课程：免费 · 免注册
+- 账号 / 付费 / 地区限制：以本节与“缺口”字段为准
+
+#### 7. Final Decision
+
+ACCEPT：正式推荐。
+
+- 理由：书页与 MIT 课程页实读；目录完整，习题丰富，版权说明明确。
+- 缺口：无
+- Last Verified: 2026-12-09
+
+### 29. Rutgers University CS 417 — Distributed Systems
+
+*分布式系统*
+
+#### 1. Course Information
+
+- University: Rutgers University
+- Course Code: CS 417
+- Course Name: Distributed Systems
+- Instructor: Paul Krzyzanowski
+- Course Year: Spring 2026
+- Language: 英文
+
+#### 2. Primary Study Notes
+
+- Name: CS 417 · Distributed Systems Lecture Notes
+- URL: https://people.cs.rutgers.edu/pxk/classes/417/notes/index.html
+- Author: Paul Krzyzanowski
+- Type: 课程笔记（HTML）
+- Language: 英文
+- Access: 免费 · 免注册
+- License: 未声明 · 免费在线阅读，只链接原站
+
+#### 3. Official Course
+
+- Name: Rutgers CS 417 · Distributed Systems
+- URL: https://people.cs.rutgers.edu/pxk/classes/417/index.html
+- Supplements:
+  - MIT 6.5840 · Papers + Raft Lab — https://pdos.csail.mit.edu/6.5840/（英文 · 免费 · 论文阅读与 Go 实验；与 CS 417 主题对照）
+  - Distributed Systems 4th ed. (DS4) — https://www.distributed-systems.net/index.php/books/ds4/ds4-ebook/（英文 · 免费 · 需邮箱申请个人副本（非免注册））
+
+#### 4. Content Coverage
+
+分布式抽象、RPC、命名、时钟与逻辑时间、组通信、领导者选举、互斥、共识、复制、分布式文件系统、P2P/DHT、分布式事务、MapReduce/Spark、安全与集群架构；HTML 正文 + slides + study guide。
+
+#### 5. Quality Audit
+
+课程页、Spring 2026 syllabus 与 notes 索引实读；13 周主题，HTML 正文按周连续，配 slides/study guide。
+
+#### 6. Access Audit
+
+- 主讲义：免费 · 免注册
+- 官方课程：免费 · 免注册
+- 账号 / 付费 / 地区限制：以本节与“缺口”字段为准
+
+#### 7. Final Decision
+
+ACCEPT：正式推荐。
+
+- 理由：课程页、Spring 2026 syllabus 与 notes 索引实读；13 周主题，HTML 正文按周连续，配 slides/study guide。
+- 缺口：个人课程笔记，非官方出版；许可未声明，只链接原站；实验需另找 MIT 6.5840 或其他课程。
+- Last Verified: 2026-12-09
+
+### 30. MIT 6.172 — Parallel Computing and GPU Programming
+
+*并行计算与 GPU 编程*
+
+#### 1. Course Information
+
+- University: MIT
+- Course Code: 6.172
+- Course Name: Parallel Computing and GPU Programming
+- Instructor: Charles E. Leiserson 等
+- Course Year: Fall 2018
+- Language: 英文
+
+#### 2. Primary Study Notes
+
+- Name: MIT 6.172 · Performance Engineering
+- URL: https://ocw.mit.edu/courses/6-172-performance-engineering-of-software-systems-fall-2018/
+- Author: Charles E. Leiserson 等
+- Type: 大学课程（讲义 + 作业）
+- Language: 英文
+- Access: 免费 · 免注册
+- License: CC BY-NC-SA 4.0（MIT OCW）
+
+#### 3. Official Course
+
+- Name: MIT OpenCourseWare · 6.172
+- URL: https://ocw.mit.edu/courses/6-172-performance-engineering-of-software-systems-fall-2018/
+- Supplements:
+  - NVIDIA CUDA C Programming Guide — https://docs.nvidia.com/cuda/cuda-programming-guide/index.html（英文 · 免费 · GPU 编程参考）
+
+#### 4. Content Coverage
+
+性能分析、缓存与内存、指令级并行、多线程、OpenMP、并行算法、流水线、GPU 执行模型与 CUDA；含编程作业与项目。
+
+#### 5. Quality Audit
+
+OCW 课程页实读；并行部分完整，但 6.172 不是 GPU 专课，GPU 内容依赖 NVIDIA 指南补充。
+
+#### 6. Access Audit
+
+- 主讲义：免费 · 免注册
+- 官方课程：免费 · 免注册
+- 账号 / 付费 / 地区限制：以本节与“缺口”字段为准
+
+#### 7. Final Decision
+
+ACCEPT_WITH_LIMITATIONS：有限制地推荐。
+
+- 理由：OCW 课程页实读；并行部分完整，但 6.172 不是 GPU 专课，GPU 内容依赖 NVIDIA 指南补充。
+- 缺口：没有一门免费、免注册且以 GPU 为主的完整大学课程；以 6.172 + CUDA 指南组合。
+- Last Verified: 2026-12-09
+
+### 31. University of Cape Town Database Notes — Database Systems
+
+*数据库系统*
+
+#### 1. Course Information
+
+- University: University of Cape Town
+- Course Code: Database Notes
+- Course Name: Database Systems
+- Instructor: UCT Database Notes（未署名）
+- Course Year: Undated
+- Language: 英文
+
+#### 2. Primary Study Notes
+
+- Name: Database Notes（HTML，20 章）
+- URL: https://www.cs.uct.ac.za/mit_notes/database.html
+- Author: University of Cape Town
+- Type: 课程笔记（HTML）
+- Language: 英文
+- Access: 免费 · 免注册
+- License: 未声明 · 只链接原站，不转载
+
+#### 3. Official Course
+
+- Name: University of Cape Town · Database Notes
+- URL: https://www.cs.uct.ac.za/mit_notes/database.html
+- Supplements:
+  - CMU 15-445/645 · Intro to Database Systems — https://15445.courses.cs.cmu.edu/fall2026/（英文 · 免费 · 现代数据库系统课程与 BusTub 项目）
+  - Readings in Database Systems (Red Book) — http://www.redbook.io/（英文 · 免费 · 论文选读）
+
+#### 4. Content Coverage
+
+数据库架构、关系模型、SQL、ER、规范化、文件组织与索引、安全、并发控制、备份恢复、分布式数据库、对象/时态数据库、数据仓库、DBA 与调优；20 章 HTML + PDF。
+
+#### 5. Quality Audit
+
+20 章目录、第 1/2 章与索引/并发章实读；HTML 正文连续、有习题；内容较传统，未署名且许可未声明。
+
+#### 6. Access Audit
+
+- 主讲义：免费 · 免注册
+- 官方课程：免费 · 免注册
+- 账号 / 付费 / 地区限制：以本节与“缺口”字段为准
+
+#### 7. Final Decision
+
+ACCEPT_WITH_LIMITATIONS：有限制地推荐。
+
+- 理由：20 章目录、第 1/2 章与索引/并发章实读；HTML 正文连续、有习题；内容较传统，未署名且许可未声明。
+- 缺口：无现代 MVCC、列存、云原生与查询编译细节；这些看 CMU 15-445。笔记未署名、许可未声明，只链接原站。
+- Last Verified: 2026-12-09
+
 ---
 
-## 统计学 · Statistics
+## 概率与统计 · Probability & Statistics
 
-数理统计、回归、贝叶斯、时间序列、多元、非参数、实验设计、因果推断与随机过程。以 Penn State 在线课程、Aalto 与 Harvard 的公开教材为主干。
+从概率与随机过程，到统计推断、建模和实验设计。
+
+### 05. MIT 6.041SC — Probability Theory
+
+*概率论*
+
+#### 1. Course Information
+
+- University: MIT
+- Course Code: 6.041SC
+- Course Name: Probability Theory
+- Instructor: John Tsitsiklis
+- Course Year: Fall 2013
+- Language: 英文
+
+#### 2. Companion Reading
+
+- Name: Introduction to Probability, Statistics, and Random Processes
+- URL: https://www.probabilitycourse.com/
+- Author: Hossein Pishro-Nik
+- Type: 在线教材（2014）
+- Language: 英文
+- Access: 免费 · 免注册
+- License: © 作者 · 全书可免费在线阅读，许可以原站为准
+- Note: 按 MIT 的主题补读条件概率、连续分布和中心极限定理，课程题集使用 MIT 原题。
+
+#### 3. Core Course
+
+- Name: MIT 6.041SC · Probabilistic Systems Analysis and Applied Probability
+- URL: https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/
+- Access: 免费 · 免注册
+- Study sequence: 从第 1 讲概率模型开始，完成第 1 份题集。按离散随机变量、一般随机变量、随机过程、大数定律与推断四个单元推进。
+- Supplements:
+  - MIT 6.041SC · 逐讲材料与作业解答 — https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/pages/resource-index/（英文 · 免费 · 按同一讲次查看视频、讲义、讨论题、作业和解答。）
+  - MIT 6.041SC · 期末试卷与解答 — https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/pages/final-exam/（英文 · 免费 · 用应用概率期末卷做综合练习，附官方解答。）
+  - 中国科大 · 收敛与极限定理专题 — https://www.jieyanghu.net/probability/fourth/（中文 · 免费 · 学完 MIT 的极限定理后，可选读该节的收敛与中心极限定理证明。）
+
+#### 4. Content Coverage
+
+概率公理与条件概率、离散与连续随机变量、Bernoulli 与 Poisson 过程、Markov 链、大数定律、中心极限定理及统计推断入门。
+
+#### 5. Quality Audit
+
+核对 2013 年 OCW Scholar 版的四单元安排、作业解答和期末卷。补充阅读抽查 Pishro-Nik 的条件概率和中心极限定理。
+
+#### 6. Access Audit
+
+- 阅读材料：免费 · 免注册
+- 核心课程：免费 · 免注册
+- 账号 / 付费 / 地区限制：以本节与“缺口”字段为准
+
+#### 7. Final Decision
+
+ACCEPT_WITH_LIMITATIONS：有限制地推荐。
+
+- 理由：核对 2013 年 OCW Scholar 版的四单元安排、作业解答和期末卷。补充阅读抽查 Pishro-Nik 的条件概率和中心极限定理。
+- 缺口：MIT 指定的 Bertsekas 与 Tsitsiklis 教材第 2 版需另行获取。自学可使用开放讲义、课程题集和 Pishro-Nik 的相关章节。
+- Last Verified: 2026-12-11
 
 ### 13. Penn State STAT 415 — Mathematical Statistics
 
@@ -1210,9 +1419,9 @@ ACCEPT：正式推荐。
 
 ---
 
-## 机器学习 · Machine Learning
+## 人工智能 · Artificial Intelligence
 
-机器学习、统计学习理论、深度学习与信息论。兼顾中文系统讲义、免费理论教材与课程团队笔记。
+从机器学习出发，选择学习理论、语言模型或强化学习。
 
 ### 22. Stanford CS229 — Machine Learning
 
@@ -1382,64 +1591,6 @@ ACCEPT：正式推荐。
 - 理由：CS231n 笔记 17 讲目录实读；内容覆盖现代架构，公式与代码示例齐全；个人笔记，无作业答案。
 - 缺口：笔记为个人整理，未附作业与解答；课程作业见官方页。
 - Last Verified: 2026-12-09
-
-### 25. MIT 6.441 — Information Theory
-
-*信息论*
-
-#### 1. Course Information
-
-- University: MIT
-- Course Code: 6.441
-- Course Name: Information Theory
-- Instructor: Yury Polyanskiy
-- Course Year: Spring 2016
-- Language: 英文
-
-#### 2. Primary Study Notes
-
-- Name: Information Theory, Inference, and Learning Algorithms
-- URL: https://www.inference.org.uk/itila/book.html
-- Author: David J. C. MacKay
-- Type: 教材（免费在线版）
-- Language: 英文
-- Access: 免费 · 免注册
-- License: © Cambridge University Press · 作者站免费在线阅读
-
-#### 3. Official Course
-
-- Name: MIT OpenCourseWare · 6.441
-- URL: https://ocw.mit.edu/courses/6-441-information-theory-spring-2016/
-- Supplements:
-  - MIT 6.441 · 课程页面 — https://ocw.mit.edu/courses/6-441-information-theory-spring-2016/（英文 · 免费 · 作业与考试）
-
-#### 4. Content Coverage
-
-熵与互信息、数据压缩、信道容量、率失真、编码、推断与学习；书含大量习题与跨学科例子。
-
-#### 5. Quality Audit
-
-书页与 MIT 课程页实读；目录完整，习题丰富，版权说明明确。
-
-#### 6. Access Audit
-
-- 主讲义：免费 · 免注册
-- 官方课程：免费 · 免注册
-- 账号 / 付费 / 地区限制：以本节与“缺口”字段为准
-
-#### 7. Final Decision
-
-ACCEPT：正式推荐。
-
-- 理由：书页与 MIT 课程页实读；目录完整，习题丰富，版权说明明确。
-- 缺口：无
-- Last Verified: 2026-12-09
-
----
-
-## 现代 AI 与系统 · Modern AI & Systems
-
-NLP、大语言模型、强化学习、分布式系统、并行与 GPU、数据库。重点是可从零读到系统实现的课程笔记与公开课程。
 
 ### 26. Stanford CS224n — Natural Language Processing
 
@@ -1623,164 +1774,6 @@ ACCEPT：正式推荐。
 
 - 理由：笔记 15 讲目录与课程页实读；Sutton & Barto 免费 PDF 可核，内容覆盖经典与现代 RL。
 - 缺口：笔记不含作业答案。
-- Last Verified: 2026-12-09
-
-### 29. Rutgers University CS 417 — Distributed Systems
-
-*分布式系统*
-
-#### 1. Course Information
-
-- University: Rutgers University
-- Course Code: CS 417
-- Course Name: Distributed Systems
-- Instructor: Paul Krzyzanowski
-- Course Year: Spring 2026
-- Language: 英文
-
-#### 2. Primary Study Notes
-
-- Name: CS 417 · Distributed Systems Lecture Notes
-- URL: https://people.cs.rutgers.edu/pxk/classes/417/notes/index.html
-- Author: Paul Krzyzanowski
-- Type: 课程笔记（HTML）
-- Language: 英文
-- Access: 免费 · 免注册
-- License: 未声明 · 免费在线阅读，只链接原站
-
-#### 3. Official Course
-
-- Name: Rutgers CS 417 · Distributed Systems
-- URL: https://people.cs.rutgers.edu/pxk/classes/417/index.html
-- Supplements:
-  - MIT 6.5840 · Papers + Raft Lab — https://pdos.csail.mit.edu/6.5840/（英文 · 免费 · 论文阅读与 Go 实验；与 CS 417 主题对照）
-  - Distributed Systems 4th ed. (DS4) — https://www.distributed-systems.net/index.php/books/ds4/ds4-ebook/（英文 · 免费 · 需邮箱申请个人副本（非免注册））
-
-#### 4. Content Coverage
-
-分布式抽象、RPC、命名、时钟与逻辑时间、组通信、领导者选举、互斥、共识、复制、分布式文件系统、P2P/DHT、分布式事务、MapReduce/Spark、安全与集群架构；HTML 正文 + slides + study guide。
-
-#### 5. Quality Audit
-
-课程页、Spring 2026 syllabus 与 notes 索引实读；13 周主题，HTML 正文按周连续，配 slides/study guide。
-
-#### 6. Access Audit
-
-- 主讲义：免费 · 免注册
-- 官方课程：免费 · 免注册
-- 账号 / 付费 / 地区限制：以本节与“缺口”字段为准
-
-#### 7. Final Decision
-
-ACCEPT：正式推荐。
-
-- 理由：课程页、Spring 2026 syllabus 与 notes 索引实读；13 周主题，HTML 正文按周连续，配 slides/study guide。
-- 缺口：个人课程笔记，非官方出版；许可未声明，只链接原站；实验需另找 MIT 6.5840 或其他课程。
-- Last Verified: 2026-12-09
-
-### 30. MIT 6.172 — Parallel Computing and GPU Programming
-
-*并行计算与 GPU 编程*
-
-#### 1. Course Information
-
-- University: MIT
-- Course Code: 6.172
-- Course Name: Parallel Computing and GPU Programming
-- Instructor: Charles E. Leiserson 等
-- Course Year: Fall 2018
-- Language: 英文
-
-#### 2. Primary Study Notes
-
-- Name: MIT 6.172 · Performance Engineering
-- URL: https://ocw.mit.edu/courses/6-172-performance-engineering-of-software-systems-fall-2018/
-- Author: Charles E. Leiserson 等
-- Type: 大学课程（讲义 + 作业）
-- Language: 英文
-- Access: 免费 · 免注册
-- License: CC BY-NC-SA 4.0（MIT OCW）
-
-#### 3. Official Course
-
-- Name: MIT OpenCourseWare · 6.172
-- URL: https://ocw.mit.edu/courses/6-172-performance-engineering-of-software-systems-fall-2018/
-- Supplements:
-  - NVIDIA CUDA C Programming Guide — https://docs.nvidia.com/cuda/cuda-programming-guide/index.html（英文 · 免费 · GPU 编程参考）
-
-#### 4. Content Coverage
-
-性能分析、缓存与内存、指令级并行、多线程、OpenMP、并行算法、流水线、GPU 执行模型与 CUDA；含编程作业与项目。
-
-#### 5. Quality Audit
-
-OCW 课程页实读；并行部分完整，但 6.172 不是 GPU 专课，GPU 内容依赖 NVIDIA 指南补充。
-
-#### 6. Access Audit
-
-- 主讲义：免费 · 免注册
-- 官方课程：免费 · 免注册
-- 账号 / 付费 / 地区限制：以本节与“缺口”字段为准
-
-#### 7. Final Decision
-
-ACCEPT_WITH_LIMITATIONS：有限制地推荐。
-
-- 理由：OCW 课程页实读；并行部分完整，但 6.172 不是 GPU 专课，GPU 内容依赖 NVIDIA 指南补充。
-- 缺口：没有一门免费、免注册且以 GPU 为主的完整大学课程；以 6.172 + CUDA 指南组合。
-- Last Verified: 2026-12-09
-
-### 31. University of Cape Town Database Notes — Database Systems
-
-*数据库系统*
-
-#### 1. Course Information
-
-- University: University of Cape Town
-- Course Code: Database Notes
-- Course Name: Database Systems
-- Instructor: UCT Database Notes（未署名）
-- Course Year: Undated
-- Language: 英文
-
-#### 2. Primary Study Notes
-
-- Name: Database Notes（HTML，20 章）
-- URL: https://www.cs.uct.ac.za/mit_notes/database.html
-- Author: University of Cape Town
-- Type: 课程笔记（HTML）
-- Language: 英文
-- Access: 免费 · 免注册
-- License: 未声明 · 只链接原站，不转载
-
-#### 3. Official Course
-
-- Name: University of Cape Town · Database Notes
-- URL: https://www.cs.uct.ac.za/mit_notes/database.html
-- Supplements:
-  - CMU 15-445/645 · Intro to Database Systems — https://15445.courses.cs.cmu.edu/fall2026/（英文 · 免费 · 现代数据库系统课程与 BusTub 项目）
-  - Readings in Database Systems (Red Book) — http://www.redbook.io/（英文 · 免费 · 论文选读）
-
-#### 4. Content Coverage
-
-数据库架构、关系模型、SQL、ER、规范化、文件组织与索引、安全、并发控制、备份恢复、分布式数据库、对象/时态数据库、数据仓库、DBA 与调优；20 章 HTML + PDF。
-
-#### 5. Quality Audit
-
-20 章目录、第 1/2 章与索引/并发章实读；HTML 正文连续、有习题；内容较传统，未署名且许可未声明。
-
-#### 6. Access Audit
-
-- 主讲义：免费 · 免注册
-- 官方课程：免费 · 免注册
-- 账号 / 付费 / 地区限制：以本节与“缺口”字段为准
-
-#### 7. Final Decision
-
-ACCEPT_WITH_LIMITATIONS：有限制地推荐。
-
-- 理由：20 章目录、第 1/2 章与索引/并发章实读；HTML 正文连续、有习题；内容较传统，未署名且许可未声明。
-- 缺口：无现代 MVCC、列存、云原生与查询编译细节；这些看 CMU 15-445。笔记未署名、许可未声明，只链接原站。
 - Last Verified: 2026-12-09
 
 ---

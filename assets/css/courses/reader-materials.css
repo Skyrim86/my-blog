@@ -232,12 +232,12 @@
   font-weight: 650;
 }
 
-.reader-book-topics-side { margin: 0 0 .5rem .85rem; }
+.reader-book-topics-side { margin: 0 0 .3rem .5rem; }
 .reader-book-topics-side :is(.reader-book-topic, .reader-book-final li) { background: transparent; }
-.reader-book-topics-side .reader-book-topic > summary { min-height: 33px; padding: .4rem; }
+.reader-book-topics-side .reader-book-topic > summary { min-height: 26px; padding: .2rem .3rem; }
 .reader-book-topics-side .reader-book-topic-name { font-size: .76rem; }
 .reader-book-topics-side .reader-book-topic-meta { display: none; }
-.reader-book-topics-side .reader-book-item { grid-template-columns: 1.1rem minmax(0, 1fr) auto; min-height: 30px; padding: .32rem .36rem; font-size: .74rem; }
+.reader-book-topics-side .reader-book-item { grid-template-columns: 1.1rem minmax(0, 1fr) auto; min-height: 24px; padding: .18rem .28rem; font-size: .74rem; }
 
 .reader-compact-controls nav .reader-book-item { display: grid; padding: .55rem; }
 .reader-compact-controls .reader-book-topic { flex-basis: auto; }

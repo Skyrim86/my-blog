@@ -1,0 +1,42 @@
+{{ define "main" }}
+{{ $n := .Params.study }}
+<article class="knowledge study">
+<a class="kb-return" href="{{ "notes/" | relLangURL }}">← {{ i18n "studyNotes" }}</a>
+{{ if hugo.Data.concepts }}<a href="{{ "library/" | relLangURL }}" class="kb-quick">{{ i18n "kbQuick" }}</a>{{ end }}
+<p class="concept-type">{{ $n.branch }} / {{ $n.course | default $n.topic }} {{ if $n.demo }} · {{ i18n "studyDemo" }}{{ end }}</p>
+<h1>{{ .Title }}</h1>
+{{ range $id,$book := hugo.Data.courseoutlines }}
+  {{ if eq $n.course $book.course }}
+    {{ $url := (site.GetPage (printf "/courses/%s" $id)).RelPermalink }}
+    <div class="concept-links">
+      <a href="{{ $url }}">{{ $book.course }} ↗</a>
+      {{ range $book.units }}{{ range .lessons }}
+        {{ if in ($n.sections | default slice) .key }}<a href="{{ $url }}{{ with .reader }}{{ .slug }}/{{ else }}#lesson-{{ .key }}{{ end }}">{{ .key }} · {{ .title }}</a>{{ end }}
+      {{ end }}{{ end }}
+    </div>
+  {{ end }}
+{{ end }}
+{{ with $n.lecture }}{{ with site.GetPage (printf "/courses/%s" .) }}<a class="concept-source" href="{{ .RelPermalink }}">{{ .Title }} ↗</a>{{ end }}{{ end }}
+{{ if where $n.parts "kind" "ne" nil }}
+<nav class="study-toc"><strong>{{ i18n "studyToc" }}</strong>
+{{ range $n.parts }}{{ if .kind }}<a href="#{{ .id }}">{{ .kind }} {{ .number }} · {{ .title }}</a>{{ end }}{{ end }}
+</nav>{{ end }}
+<div class="post-content">
+{{ range $n.parts }}
+{{ if .kind }}
+<section class="study-block" id="{{ .id }}" data-kind="{{ .kind }}">
+<header><small class="kb-badge" data-kind="{{ .kind }}">{{ .kind }} {{ .number }}</small> <strong>{{ .title }}</strong>
+{{ $block := .id }}
+{{ range $entry := hugo.Data.concepts }}
+  {{ $match := and (eq $entry.note $n.id) (eq ($entry.anchor | default $entry.id) $block) }}
+  {{ range $entry.variants }}{{ if and (eq .note $n.id) (eq .anchor $block) }}{{ $match = true }}{{ end }}{{ end }}
+  {{ if $match }}{{ with site.GetPage (printf "/library/%s" $entry.id) }}<a data-concept href="{{ .RelPermalink }}">{{ $entry.kind }} ↗</a>{{ end }}{{ end }}
+{{ end }}</header>
+{{ $.RenderString (dict "display" "block") .body }}
+{{ range .extra }}<details class="kb-detail"><summary>{{ .label }}</summary>{{ $.RenderString (dict "display" "block") .body }}</details>{{ end }}
+</section>
+{{ else }}<div{{ with .anchor }} id="{{ . }}"{{ end }}>{{ $.RenderString (dict "display" "block") .body }}
+{{ $anchor := .anchor }}{{ range $n.extracts }}{{ if eq .anchor $anchor }}{{ with site.GetPage (printf "/library/%s" .id) }}<a data-concept href="{{ .RelPermalink }}">{{ .Title }} ↗</a>{{ end }}{{ end }}{{ end }}</div>{{ end }}
+{{ end }}
+</div></article>
+{{ end }}

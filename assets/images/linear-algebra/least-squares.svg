@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="220" viewBox="0 0 400 220" role="img" aria-label="拟合直线经过 (0, 7/6)、(1, 5/3)、(2, 13/6)，虚线表示观测值与预测值之差。">
+  <defs/>
+  <g id="background"><rect width="400" height="220" fill="#F8FAFF" rx="12"/></g>
+  <g id="containers" fill="none"><path d="M156 24V180M252 24V180M348 24V180M60 120H354M60 60H354" stroke="#DFE7F3"/><path d="M60 16V180H367" stroke="#7A8BA5" stroke-width="1.5"/></g>
+  <g id="nodes"><circle cx="60" cy="120" r="5.5" fill="#9F3554"/><circle cx="156" cy="60" r="5.5" fill="#9F3554"/><circle cx="252" cy="60" r="5.5" fill="#9F3554"/></g>
+  <g id="labels" fill="#354B69" text-anchor="middle" font-family="Georgia, serif" font-size="15"><text x="156" y="202">1</text><text x="252" y="202">2</text><text x="348" y="202">3</text><text x="39" y="125">1</text><text x="39" y="65">2</text><text x="49" y="201">0</text><text x="379" y="185">x</text><text x="38" y="20">y</text>
+    <text x="102" y="145" fill="#253A5A" font-size="18">(0, 1)</text>
+    <text x="143" y="39" fill="#253A5A" font-size="18">(1, 2)</text>
+    <text x="289" y="78" fill="#253A5A" font-size="18">(2, 2)</text>
+    <text x="277" y="143" fill="#2B6CB0" font-size="18">y = x/2 + 7/6</text>
+  </g>
+  <g id="connections" stroke-width="2.5" fill="none"><path d="M60 110L348 20" stroke="#2B6CB0"/><path d="M60 110V120 M156 80V60 M252 50V60" stroke="#9F3554" stroke-dasharray="3 3"/></g>
+</svg>

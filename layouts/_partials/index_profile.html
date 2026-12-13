@@ -55,7 +55,7 @@
         {{- if gt $count 0 }}
         {{- $pages := where site.RegularPages "Kind" "page" }}
         {{- $pages = where $pages "Params.searchHidden" "ne" true }}
-        {{- $pages = where $pages "Layout" "not in" (slice "archives" "search") }}
+        {{- $pages = where $pages "Layout" "not in" (slice "archives" "search" "library-entry") }}
         {{- $pages = sort $pages "Lastmod" "desc" }}
         {{- $recent := first $count $pages }}
         <section class="home-recent">
@@ -114,7 +114,9 @@
         </section>
         {{- end }}
 
-        {{- partial "home-study.html" . }}
+        {{- partial "daily.html" . }}
+        {{- partial "music.html" true }}
+        {{- if index hugo.Data "home-cards" }}
         {{- with site.GetPage "/collection" }}
         <section class="home-feature-card" aria-labelledby="home-collection-title">
             <header class="home-panel-head">
@@ -123,6 +125,7 @@
             </header>
             {{ partial "home-cards.html" $ }}
         </section>
+        {{- end }}
         {{- end }}
         {{- partial "home-clock.html" . }}
         {{- partial "home-scale.html" . }}

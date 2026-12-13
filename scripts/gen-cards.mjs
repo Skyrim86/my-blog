@@ -102,8 +102,8 @@ function main() {
   const lib = readLibrary(libKey);
   const dataFile = join('data', `${lib.data}.json`);
   const json = JSON.parse(readFileSync(dataFile, 'utf8'));
-  const cards = json.cards || [];
-  if (!cards.length) throw new Error(`${dataFile} 里没有 cards`);
+  const cards = json.cards;
+  if (!Array.isArray(cards)) throw new Error(`${dataFile} 里没有 cards`);
 
   /* 每张卡都必须有名字：无名卡在卡片墙上只是一个裸类别词，卡片页 h1 也不成形。
      数学卡那侧由 import_course.py 的 require_name 用同样两条判据拦住，这里同步。 */

@@ -121,6 +121,8 @@ other = "项目"
 other = "页面"
 
 # ---------- 导航（见 assets/js/nav-toggle.js） ----------
+[navMore]
+other = "更多"
 [navToggleLabel]
 other = "展开或收起导航"
 
@@ -558,7 +560,7 @@ other = "所在分支"
 
 # 卡片页底部「返回数学库」的链接文字（卡片页同时保留返回本课程工具库）
 [libraryName]
-other = "数学库"
+other = "知识库"
 
 [toolboxAll]
 other = "全部"
@@ -1130,3 +1132,271 @@ other = "未标日期"
 
 [deckDrawSeries]
 other = "抽卡：从当前筛选的{series}收藏卡中抽一张"
+
+[journalEmpty]
+other = "还没有公开的手记。"
+
+[knowledgeSearch]
+other = "搜索知识点、别名或公式"
+[knowledgeAll]
+other = "全部"
+[knowledgeBranch]
+other = "全部分支"
+[knowledgeClear]
+other = "重置"
+[knowledgeEmpty]
+other = "没有匹配的知识点，试试其他关键词或分类。"
+[knowledgeMath]
+other = "数学"
+[knowledgeCS]
+other = "计算机科学"
+
+[dailyLine]
+other = "每日一言"
+[dailyNext]
+other = "换一句"
+[dailyCopy]
+other = "复制"
+
+[conceptExample]
+other = "例子"
+[conceptReason]
+other = "理解要点"
+[conceptRelated]
+other = "关联知识"
+[conceptLookup]
+other = "本讲速查"
+[conceptKind]
+other = "全部类型"
+
+[kbList]
+other = "学科目录"
+[kbGraph]
+other = "关系图谱"
+[kbFocus]
+other = "中心知识点"
+[kbRead]
+other = "查看词条"
+[kbHelp]
+other = "点击中心查看词条，点击相邻知识点切换中心。箭头由先修指向应用，只有标注推导依据的关系表示推导。"
+[kbBefore]
+other = "先修知识"
+[kbAfter]
+other = "后续应用"
+
+[kbTopic]
+other = "全部专题"
+[kbCross]
+other = "交叉索引"
+[kbProof]
+other = "证明"
+[kbDerive]
+other = "公式推导"
+[kbAlgorithm]
+other = "算法与正确性"
+
+[studyNotes]
+other = "笔记"
+[studyEmpty]
+other = "还没有公开的学习笔记。"
+[studyDemo]
+other = "本地样例"
+[studyToc]
+other = "本篇目录"
+
+[kbQuick]
+other = "速查知识库"
+
+[kbPrev]
+other = "返回"
+[kbChain]
+other = "学习路径"
+[kbBasis]
+other = "推导依据"
+[kbConclusions]
+other = "可推出"
+
+[kbAwait]
+other = "还没有收录知识点"
+[kbAwaitText]
+other = "这里将收录学习笔记中的定义、定理和算法。"
+[studyAwaitText]
+other = "可以先从课程目录开始，按章节阅读讲义。"
+[studyCourses]
+other = "浏览课程"
+[studyBrowse]
+other = "查看笔记"
+
+[catalogAllSubjects]
+other = "全部学科"
+
+[catalogFind]
+other = "搜索课程、分支或课程编号"
+
+[catalogOpenStart]
+other = "可直接开始"
+
+[catalogNone]
+other = "当前筛选下没有课程。"
+
+[catalogCross]
+other = "跨学科选读"
+
+[catalogPlan]
+other = "选课路线"
+
+[catalogReturn]
+other = "回到目录"
+
+[catalogEnter]
+other = "进入课程"
+
+[catalogNeeds]
+other = "建议先学"
+
+[catalogOrder]
+other = "查看完整学习顺序"
+
+[catalogNext]
+other = "接下来可以学"
+
+[catalogStartHere]
+other = "这门课可以直接开始。"
+
+[catalogRouteLabel]
+other = "查看学习路线"
+
+[syUnits]
+other = "课程单元"
+
+[syUnit]
+other = "单元 {{ . }}"
+
+[syResources]
+other = "课程资料"
+
+[syExample]
+other = "站内例题"
+
+[syOriginal]
+other = "MIT 原课"
+
+[syOfficial]
+other = "MIT 课程主页"
+
+[syReview]
+other = "期末复习"
+
+[syNetwork]
+other = "标有 ↗ 的资料需联网打开。"
+
+[syNotes]
+other = "课程笔记"
+
+[syNoNotes]
+other = "暂无关联笔记。"
+
+[syConcepts]
+other = "相关知识"
+
+[syNoConcepts]
+other = "本课笔记还没有收录词条。"
+
+[syBegin]
+other = "从第一节开始"
+
+[syExpand]
+other = "展开全部"
+
+[syClose]
+other = "收起全部"
+
+[syMore]
+other = "资料说明、来源与补充阅读"
+
+[lrRead]
+other = "阅读正文"
+
+[lrBack]
+other = "课程目录"
+
+[lrFocus]
+other = "沉浸阅读"
+
+[lrExit]
+other = "退出沉浸"
+
+[lrContents]
+other = "本节目录"
+
+[lrNext]
+other = "下一节导读"
+
+[lrRows]
+other = "行图 · 交点"
+
+[lrCols]
+other = "列图 · 目标"
+
+[lrReset]
+other = "复原"
+
+[lrHint]
+other = "提示"
+
+[lrAnswer]
+other = "解答"
+
+[lrParam]
+other = "第二个目标值"
+
+[lrBook]
+other = "全课目录"
+
+[lrGuide]
+other = "导读"
+
+[syDownload]
+other = "下载课程资料"
+
+[lrEdit]
+other = "本站 AI 中文整理"
+
+[catalogDismiss]
+other = "关闭选课路线"
+
+[catalogExtras]
+other = "讲义合集与收录说明"
+
+[syLinked]
+other = "课程笔记与相关知识"
+
+[lrMath_example]
+other = "例题"
+
+[lrMath_definition]
+other = "定义"
+
+[lrMath_theorem]
+other = "定理"
+
+[lrMath_proof]
+other = "证明"
+
+[lrMath_corollary]
+other = "推论"
+
+[lrLift]
+other = "整体升降高度（米）"
+
+[lrFixed]
+other = "固定起点"
+
+[lrLoop]
+other = "绕圈测量"
+
+[lrPrevious]
+other = "上一节"
+
+[lrForward]
+other = "下一节"

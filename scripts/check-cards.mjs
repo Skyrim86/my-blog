@@ -54,7 +54,11 @@ for (const lib of readLibraries()) {
     continue;
   }
 
-  const cards = JSON.parse(readFileSync(rel, 'utf8')).cards || [];
+  const cards = JSON.parse(readFileSync(rel, 'utf8')).cards;
+  if (!Array.isArray(cards)) {
+    failures.push(`✗ ${rel} 的 cards 必须是数组`);
+    continue;
+  }
   total += cards.length;
   const seen = new Map();
   let bad = 0;

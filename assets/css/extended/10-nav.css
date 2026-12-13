@@ -1,103 +1,59 @@
-/* ============================================
-   导航、分页与顶栏控件的交互
-
-   一、菜单项：悬停 / 当前页（2026-09-18 首版，2026-09-19 换成药丸边）
-   主题只写了 .menu .active（当前页），**从来没有 .menu a:hover** —— 实测真实鼠标移上去时
-   color / background / text-decoration / opacity 全都不变，8 项主导航点上去毫无反馈。
-   现在补的是「悬停亮出蔷薇边」：默认 border 透明（有边但不画），悬停/键盘聚焦时变 --accent。
-   当前页仍走主题那份下划线 + 500 字重 —— 下划线 = 我在哪，药丸边 = 鼠标在哪，两者不混。
-
-   **药丸形状需要左右内边距，而 features.md ㊱ 与本仓库的既有结论都写明「不要动 padding/gap」**：
-   菜单是 flex 行，加内边距会让换行点提前。首版（8 项）用一组等式把它抵消掉，让行宽**逐像素不变**：
-       原来：文字总宽 + 7 × 24px 间距
-       现在：文字总宽 + 8 × (2×7px) 内边距 + 7 × 8px 间距
-       8×14 = 112 = 7×(24-8) = 112  ✓ 两边相等（菜单项 8 个，间距 7 段）
-
-   **2026-09-21 加「收藏库」（第 9 项）后那组等式作废**：`14n = 16(n-1)` 只有 n = 8 这一个整数解，
-   9 项下无论怎么取整数内边距与间距都配不平（这也就是它当初只能配 8 的原因）。于是判据换成
-   **「1024px 视口下不换行」**，实测的三个数（都是 1024px 视口、内容区 976 下的量）：
-       · logo 292.4 + 主题 `.header-nav` 的 column-gap 24 = 316.4 是顶栏的固定开销（改不得）；
-       · 留给菜单的：976 − 316.4 = **659.6px**；
-       · 8 项时菜单行宽 625.2（余量 34.4）；9 项按旧值（内边距 7 / 间距 8）是 **717.8** ——
-         超了 58px，整条菜单会被挤到第二行（顶栏从 60 长到 96.9，实测）。
-   现在回收 87.8px，落在 **630.0**（余量 29.6，与 8 项时的 34.4 同级），三处各出一份：
-       内边距 7 → 5px（9 项 × 2px×2  = 36px）
-       项间距 8 → 5px（8 段 × 1px×2  = 24px）
-       图标后的间距 .34em → .2em（9 项 × 2.2px ≈ 20px，见 19-nav-px.css）
-   为什么不是其它改法：字号（.97rem）与 16px 图标都不动 —— 图标 16px 是 32px 主网格的一半，
-   非整数倍缩放会让像素小人糊掉（19-nav-px.css 第 3 条）；字号一改整条导航的分量就变了。
-   药丸横向内边距从 7 收到 5 是这次唯一看得见的代价（悬停时环离文字近了 2px）。
-
-   纵向不受影响：菜单项高度由 line-height 决定，而顶栏高度是 .logo 那一支撑的（同样 60px）。
-
-   二、分页按钮（2026-09-18 首版，2026-09-19 改形）
-   主题的 .pagination a 是个反色药丸（--primary 底 + --theme 字），也没有悬停态；首版只补了
-   「悬停换底色」，并注明「只换底色不换尺寸，避免翻页时按钮跳动」（那条结论现在仍然要守：
-   所以边是 inset box-shadow、不是 border，见下面那一段）。
-   2026-09-19 改成与站点其它药丸（快捷入口、首页 chip、列表筛选）同族的形态：--surface 底 +
-   1px --edge 常驻环 + 悬停换环色与字色。理由是全站「选项」类控件统一成一套边（见 00-theme.css
-   的 --edge 注释），反色实心药丸在这套语言里是唯一的例外。**代价要认清**：`--primary` 字压在
-   `--accent` 底上只有约 1.9:1（浅色），所以悬停**不能**沿用旧写法「底变 --accent、字不动」——
-   改成只换环色与字色，文字始终压在 --surface 上（--accent 压 --surface 是量过的正文级对比度）。
-
-   三、顶栏的图标按钮（明暗 / 壁纸 / 动态背景 / 窄屏菜单）：一副形状
-   四者都是「顶栏里一个 17~18px 图标的方形按钮」，而此前只有窄屏那个有边框 —— 主题的
-   #theme-toggle 被 core/reset.css 清掉了边框与底色、主题只给了 padding: 0 .4rem，
-   注入的 .bg-switch 与 .bg-dyn 复用了同一个类。这里统一成 34×34 + 圆角 8px + 1px --edge，
-   悬停换 --accent（与菜单项同一套反馈）。
-
-   四、窄屏导航折叠
-   - 起因：主题这份 PaperMod 的 #menu 在窄屏是 flex-wrap 换行，8 个菜单项折成两行，
-     顶栏被顶高、正文被往下推。
-   - 折叠逻辑在 assets/js/nav-toggle.js：它给 <html> 加 .has-nav-toggle 并插入按钮，
-     下面所有收起规则都挂在这个类下，所以禁用 JS 时菜单照主题原样显示。
-   - 断点与主题的 .header-nav 移动端断点保持一致（640px）。
-
-   五、顶栏吸顶（2026-09-21 新增）
-   - 现状改为 position: sticky。**sticky 而不是 fixed**：sticky 仍占文档流里的那 60px，
-     所以没有任何布局位移 —— 主题 main.css 里 `min-height: calc(100vh - --header-height
-     - --footer-height)` 那套算法、以及首页 hero 的高度都不受影响；fixed 会把顶栏
-     从流里摘出去，等于全站 60px 的位移，还得回头补一堆补偿。
-   - 上面「一」里那套 14n = 16(n-1) 的配平等式不受影响：吸顶不改宽度，只有菜单项数才改。
-   - 待确认的代价：首屏可视高度少 60px（顶栏一直在）。截图看过的结论写在 features.md。
-   - z-index 取 40，落在站上已有的层级之间：看板娘 6、进度条 50、卡片弹窗 80、
-     卡片组弹层 90、返回顶部 99、跳过链接 100（层级表见 17-a11y.css 的注释）。
-     低于进度条是有意的 —— 顶部那 2px 进度条压在顶栏上沿的「装订线」上，像骑在顶栏上；
-     低于弹窗也是必须的，弹层打开时要盖住顶栏。
-   - 滚动后加深由 assets/js/header-sticky.js 给 <html> 加 .is-scrolled（IntersectionObserver
-     观察页面顶部一个 1px 哨兵，不用 scroll 监听 —— reading-progress.js 的滚动路径是
-     「纯算术」量过的，别往上加东西）。
-   ============================================ */
-
-/* ---------- 菜单项：悬停亮出蔷薇边 ---------- */
+/* 顶栏与分页。折叠断点与 nav-toggle.js 同步。 */
 .menu {
-  /* 配平与实测见文件头「一」：9 项下 5px/段 与 5px 内边距把行宽收回 630.0（1024px 余量 29.6） */
-  column-gap: 5px;
-  /* 顶栏那一行是 60px 高（.header-nav 的 line-height），药丸只占 ~37px，要自己居中 */
   align-items: center;
+  column-gap: clamp(3px, calc(10vw - 95px), 11px);
+  padding-block: 4px;
 }
-
-.menu a {
-  padding: .28rem 5px;
-  line-height: 1.75;
-  border-radius: 5px;
-  /* 边用 box-shadow 画、不用 border：border 会占进盒尺寸，每项多 2px —— 配平就毁了
-     （实测：加 border 之后菜单从 625.2 涨到 641.2，抵消掉的那 112px 只回来 96px）。
-     同一个理由，00-theme.css 的玻璃底衬也是用 inset box-shadow 画那道亮边。
-     环画在盒外 1px，观感与 border 一致，宽度不算进布局。 */
-  box-shadow: 0 0 0 1px transparent;
-  transition: color .18s ease, box-shadow .18s ease;
+.menu :is(a, summary) {
+  position: relative;
+  padding: 0 6px;
+  line-height: 42px;
+  font-size: 15px;
+  letter-spacing: .025em;
+  border-radius: 7px;
 }
-
-.menu a:hover {
+.menu :is(a, summary) > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.menu :is(a, summary):is(:hover, :focus-visible), .menu .active {
   color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent);
+}
+.menu :is(a, summary):is(:hover, :focus-visible) {
+  background: var(--accent-soft);
 }
 
-/* 当前页标记（主题那份下划线 + 500 字重）保持原样，只声明优先级关系：悬停在当前页上也走
-   强调色，否则「点自己」会看起来像没反应。 */
-.menu .active:hover {
-  color: var(--accent);
+@media (960px <= width < 1024px) {
+  .menu :is(a, summary) { padding-inline: 4px; }
+}
+
+/* 两段渐隐的细线在中央留出晶石的位置。 */
+.menu .active {
+  text-decoration: none;
+}
+.menu .active::before, .menu .active::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+.menu .active::before {
+  inset: auto 2px 3px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, currentColor calc(50% - 6px),
+    transparent calc(50% - 5px) calc(50% + 5px), currentColor calc(50% + 6px), transparent);
+}
+.menu .active::after {
+  left: 50%;
+  bottom: 0;
+  width: 7px;
+  height: 7px;
+  transform: translateX(-50%) rotate(45deg);
+  background: conic-gradient(from 45deg, var(--accent) 25%, var(--accent-2) 25% 50%, currentColor 50% 75%, white 75%);
+  box-shadow: inset 0 0 0 .7px currentColor, 0 0 6px var(--accent-soft);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .menu :is(a, summary) { transition: color .18s, background-color .18s; }
 }
 
 /* ---------- 分页 ---------- */
@@ -163,7 +119,7 @@
   from { opacity: .45; transform: rotate(-50deg) scale(.76); }
 }
 
-@media (max-width: 640px) {
+@media (width < 960px) {
   .has-nav-toggle .header-nav {
     align-items: center;
   }
@@ -177,24 +133,31 @@
   }
 
   .has-nav-toggle #menu.is-open {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     flex-basis: 100%;
-    gap: 2px;
-    width: 100%;
-    padding: 4px 0 2px;
+    gap: 4px 6px;
+    padding: 4px 0 12px;
+    max-height: calc(100dvh - var(--header-height) - 8px);
+    overflow-y: auto;
   }
-
-  .has-nav-toggle #menu.is-open li {
-    width: 100%;
-  }
-
   .has-nav-toggle #menu.is-open a {
-    display: block;
-    padding: 2px 7px;
-    line-height: 1.7;
-    font-size: 0.97rem;
+    line-height: 1.5;
+    padding: 9px 0;
+  }
+  .has-nav-toggle #menu.is-open a > span { flex-direction: column; gap: 4px; }
+  .has-nav-toggle #menu.is-open .nav-px { width: 20px; height: 20px; }
+  .has-nav-toggle #menu.is-open .active::before {
+    inset: 0;
+    height: auto;
+    background: var(--accent-soft);
+    border-radius: 7px;
+  }
+  .has-nav-toggle #menu.is-open .active::after {
+    left: auto;
+    right: 6px;
+    bottom: auto;
+    top: 9px;
   }
 }
 
@@ -246,5 +209,97 @@ html.is-scrolled .header {
 @media (prefers-reduced-motion: reduce) {
   .header {
     transition: none;
+  }
+}
+
+/* 宽屏只折叠辅助入口，窄屏使用原始链接。 */
+.menu summary { cursor: pointer; list-style: none; }
+.menu summary::-webkit-details-marker { display: none; }
+.menu summary > span::after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border: solid currentColor;
+  border-width: 0 1px 1px 0;
+  transform: translateY(-2px) rotate(45deg);
+  margin-left: 2px;
+}
+.menu details[open] summary > span::after { transform: translateY(1px) rotate(225deg); }
+.menu details { position: relative; }
+.menu details[open] summary { background: var(--accent-soft); color: var(--accent); }
+.nav-panel {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 182px;
+  list-style: none;
+  padding: 9px;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  background: linear-gradient(135deg,var(--accent-soft),transparent 52%),color-mix(in srgb, var(--surface-header) 87%, transparent);
+  backdrop-filter: blur(22px) saturate(130%);
+  box-shadow: inset 0 1px var(--glass-edge),var(--shadow-lift);
+}
+.nav-panel::before {
+  content: "";
+  position: absolute;
+  inset: -1px 15% auto;
+  height: 1px;
+  background: linear-gradient(90deg,transparent,var(--accent),transparent);
+}
+.nav-panel li + li { border-top: 1px solid var(--edge); }
+.menu .nav-panel a { padding-inline: 12px; }
+.menu .nav-panel a > span { gap: 12px; }
+.nav-panel .active::before { display: none; }
+.nav-panel .active::after { left: auto; right: 8px; bottom: calc(50% - 3.5px); }
+@media (prefers-reduced-motion: no-preference) {
+  details[open] .nav-panel { animation: nav-in .18s ease-out; }
+  @keyframes nav-in { from { opacity: 0; translate: 0 -4px; } }
+}
+.has-nav-toggle .nav-search > span { font-size: 0; gap: 0; justify-content: center; }
+.nav-search .nav-px { width: 18px; height: 18px; }
+@media (width >= 960px) {
+  .has-nav-toggle .menu { overflow: visible; }
+  .menu .nav-search { width: 36px; display: grid; align-items: center; height: 42px; }
+}
+@media (width < 960px) {
+  .header-nav > .nav-search {
+    margin-left: auto;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    line-height: 1;
+  }
+  .header-nav > .nav-search > span { display: flex; }
+}
+
+.menu summary .nav-px { display: inline-block; }
+.menu .np-tags-group {
+  --nav-icon: radial-gradient(circle, black 1.4px, transparent 1.6px);
+  mask-size: 33.33% 100%;
+  mask-repeat: repeat-x;
+}
+
+/* 窄屏保留常用入口，站名可以返回首页。 */
+@media (width < 960px) {
+  .nav-quick {
+    flex: 0 0 100%;
+    justify-content: space-between;
+    padding: 0 0 4px;
+    gap: 0;
+  }
+  .nav-quick a { line-height: 38px; }
+  .has-nav-toggle #menu.is-open { max-height: calc(100dvh - var(--header-height) - 50px); }
+  html.has-nav-toggle { scroll-padding-top: 42px; }
+}
+@media (width < 560px) {
+  .menu.nav-quick .nav-px { display: none; }
+  .nav-quick a {
+    font-size: clamp(13px, 3.8vw, 15px);
+    padding-inline: clamp(2px, 1vw, 5px);
+    letter-spacing: 0;
   }
 }

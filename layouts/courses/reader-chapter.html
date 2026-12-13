@@ -7,6 +7,7 @@
 {{- $toc := .TableOfContents }}
 {{- $courseReader := .CurrentSection.Params.readerData }}
 {{- $book := index hugo.Data ($courseReader | default "reader-6042") }}
+{{ if hugo.Data.concepts }}{{ partial "reader-terms.html" (dict "text" .Plain) }}{{ end }}
 <div class="reader-shell{{ if $toc }} has-toc{{ end }}">
   {{- partial "reader-sidebar.html" . }}
 
@@ -50,6 +51,8 @@
       <button type="button" class="reader-search-open reader-compact-search js-reader-search" hidden>{{ i18n "readerSearchLabel" }}</button>
     </div>
 
+    {{ if hugo.Data.concepts }}<a href="{{ "library/" | relLangURL }}" class="kb-quick">{{ i18n "kbQuick" }}</a>{{ end }}
+{{ partial "concept-links.html" . }}
     <div class="post-content md-content reader-content">
       {{ .Content }}
     </div>

@@ -1,0 +1,7 @@
+{{ define "main" }}
+<article class="knowledge">
+  <a class="kb-return" href="{{ "library/" | relLangURL }}">← {{ (site.GetPage "/library").Title }}</a>
+  <a href="{{ "library/" | relLangURL }}" class="kb-quick">{{ i18n "kbQuick" }}</a>
+{{ partialCached "concept-body.html" . .RelPermalink }}
+</article>
+{{ end }}

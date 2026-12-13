@@ -1,4 +1,4 @@
-# 国外名校课程资源库 · 单一事实来源
+# 课程目录 · 单一事实来源
 # 页面模板：layouts/courses/catalog.html；研究记录：docs/course-collection/
 # 字段约定：
 #   audit: ACCEPT | ACCEPT_WITH_LIMITATIONS | RESOURCE_GAP
@@ -6,9 +6,9 @@
 #   license: 只写能在原站核到的许可；核不到就写“© 作者，见原站”
 #   official.start: 设定该主题的唯一核心课程，写自学起点和顺序；primary.note 写阅读材料的用途
 meta:
-  title: "国外名校课程资源库"
-  subtitle: "31 个可独立自学的课程主题"
-  intro: "覆盖数学、计算机、统计、机器学习与现代 AI 系统五个方向。数学基础的每个主题以一门大学课程为核心，按照原课顺序使用教材、习题和解答。阅读材料可免费公开访问。质量相当时优先选中文，11 门课附有中文读本、讲义或学习站。"
+  title: "课程目录"
+  subtitle: "按学科浏览课程，查看先修建议和后续方向。"
+  intro: "每门课程只归档一次，也可从相关学科找到。先修建议供选课参考，已掌握的部分可以跳过。"
   updated: "2026-12-11"
   total: 31
   accepted: 26
@@ -16,34 +16,29 @@ meta:
   zh_count: 11
 categories:
   - id: "mathematics"
-    name: "Mathematics & Foundations"
-    zh: "数学基础"
-    range: "01–07"
-    blurb: "从微积分、线性代数到离散数学、概率、优化与数值分析。每个主题选定一门核心课程，按原课顺序学习并完成练习。"
+    name: "Mathematics"
+    zh: "数学"
+    blurb: "从微积分、代数与离散结构进入优化和数值分析。"
   - id: "computer-science"
     name: "Computer Science"
     zh: "计算机科学"
-    range: "08–12"
-    blurb: "算法、组成、操作系统、网络与科学计算。优先选择带完整讲义、实验与作业的课程，让阅读能落到实现。"
+    blurb: "从程序设计和算法，到计算机系统与数据管理。"
   - id: "statistics"
-    name: "Statistics"
-    zh: "统计学"
-    range: "13–21"
-    blurb: "数理统计、回归、贝叶斯、时间序列、多元、非参数、实验设计、因果推断与随机过程。以 Penn State 在线课程、Aalto 与 Harvard 的公开教材为主干。"
-  - id: "machine-learning"
-    name: "Machine Learning"
-    zh: "机器学习"
-    range: "22–25"
-    blurb: "机器学习、统计学习理论、深度学习与信息论。兼顾中文系统讲义、免费理论教材与课程团队笔记。"
-  - id: "modern-ai"
-    name: "Modern AI & Systems"
-    zh: "现代 AI 与系统"
-    range: "26–31"
-    blurb: "NLP、大语言模型、强化学习、分布式系统、并行与 GPU、数据库。重点是可从零读到系统实现的课程笔记与公开课程。"
+    name: "Probability & Statistics"
+    zh: "概率与统计"
+    blurb: "从概率与随机过程，到统计推断、建模和实验设计。"
+  - id: "artificial-intelligence"
+    name: "Artificial Intelligence"
+    zh: "人工智能"
+    blurb: "从机器学习出发，选择学习理论、语言模型或强化学习。"
+# category 为主学科，branch 为分支，also 指向交叉学科，needs 使用课程 id（空列表表示可直接开始）。
+# 未收录为课程的准备知识写入 preparation。num 是稳定编号，不代表学习顺序。
 courses:
   - num: 1
     id: "single-variable-calculus"
     category: "mathematics"
+    branch: "微积分与分析"
+    needs: []
     title: "Single Variable Calculus"
     title_zh: "单变量微积分"
     university: "MIT"
@@ -77,6 +72,8 @@ courses:
   - num: 2
     id: "multivariable-calculus"
     category: "mathematics"
+    branch: "微积分与分析"
+    needs: ["single-variable-calculus","linear-algebra"]
     title: "Multivariable Calculus"
     title_zh: "多变量微积分"
     university: "MIT"
@@ -111,6 +108,8 @@ courses:
   - num: 3
     id: "linear-algebra"
     category: "mathematics"
+    branch: "代数与离散结构"
+    needs: []
     title: "Linear Algebra"
     title_zh: "线性代数"
     university: "MIT"
@@ -152,6 +151,9 @@ courses:
   - num: 4
     id: "discrete-mathematics"
     category: "mathematics"
+    branch: "代数与离散结构"
+    also: ["computer-science"]
+    needs: []
     title: "Discrete Mathematics"
     title_zh: "离散数学"
     university: "MIT"
@@ -189,7 +191,9 @@ courses:
     verified: "2026-12-11"
   - num: 5
     id: "probability-theory"
-    category: "mathematics"
+    category: "statistics"
+    branch: "概率与随机过程"
+    needs: ["single-variable-calculus","discrete-mathematics"]
     title: "Probability Theory"
     title_zh: "概率论"
     university: "MIT"
@@ -230,6 +234,9 @@ courses:
   - num: 6
     id: "mathematical-optimization"
     category: "mathematics"
+    branch: "方程与计算数学"
+    also: ["artificial-intelligence"]
+    needs: ["multivariable-calculus","linear-algebra"]
     title: "Mathematical Optimization"
     title_zh: "数学优化"
     university: "Stanford"
@@ -271,6 +278,9 @@ courses:
   - num: 7
     id: "numerical-analysis"
     category: "mathematics"
+    branch: "方程与计算数学"
+    also: ["computer-science"]
+    needs: ["linear-algebra","multivariable-calculus","scientific-computing"]
     title: "Numerical Analysis"
     title_zh: "数值分析"
     university: "MIT"
@@ -312,6 +322,8 @@ courses:
   - num: 8
     id: "data-structures-algorithms"
     category: "computer-science"
+    branch: "算法与计算理论"
+    needs: ["discrete-mathematics","scientific-computing"]
     title: "Data Structures and Algorithms"
     title_zh: "数据结构与算法"
     intro: "从数组、链表、哈希表、树与堆，到排序、图搜索、最短路与动态规划。类目下并列可独立学完的选项，按语言、实现与教学取向选择。"
@@ -408,6 +420,9 @@ courses:
   - num: 9
     id: "computer-organization"
     category: "computer-science"
+    branch: "计算机系统"
+    needs: []
+    preparation: "先熟悉 C 语言的指针、数组和内存布局。"
     title: "Computer Organization and Architecture"
     title_zh: "计算机组成与结构"
     university: "UC Berkeley"
@@ -439,6 +454,8 @@ courses:
   - num: 10
     id: "operating-systems"
     category: "computer-science"
+    branch: "计算机系统"
+    needs: ["computer-organization","data-structures-algorithms"]
     title: "Operating Systems"
     title_zh: "操作系统"
     university: "MIT"
@@ -474,6 +491,9 @@ courses:
   - num: 11
     id: "computer-networks"
     category: "computer-science"
+    branch: "计算机系统"
+    needs: ["data-structures-algorithms"]
+    preparation: "实验会用到 C++ 的类、容器与对象生命周期。"
     title: "Computer Networks"
     title_zh: "计算机网络"
     university: "Stanford"
@@ -512,6 +532,9 @@ courses:
   - num: 12
     id: "scientific-computing"
     category: "computer-science"
+    branch: "程序设计与软件工程"
+    also: ["mathematics"]
+    needs: []
     title: "Scientific Computing and Programming"
     title_zh: "科学计算与程序设计"
     university: "MIT"
@@ -543,6 +566,8 @@ courses:
   - num: 13
     id: "mathematical-statistics"
     category: "statistics"
+    branch: "统计推断"
+    needs: ["probability-theory","multivariable-calculus"]
     title: "Mathematical Statistics"
     title_zh: "数理统计"
     university: "Penn State"
@@ -574,6 +599,8 @@ courses:
   - num: 14
     id: "regression-analysis"
     category: "statistics"
+    branch: "统计建模"
+    needs: ["mathematical-statistics","linear-algebra"]
     title: "Regression Analysis"
     title_zh: "回归分析"
     university: "Penn State"
@@ -605,6 +632,8 @@ courses:
   - num: 15
     id: "bayesian-statistics"
     category: "statistics"
+    branch: "统计推断"
+    needs: ["mathematical-statistics"]
     title: "Bayesian Statistics"
     title_zh: "贝叶斯统计"
     university: "Aalto University"
@@ -636,6 +665,8 @@ courses:
   - num: 16
     id: "time-series-analysis"
     category: "statistics"
+    branch: "统计建模"
+    needs: ["regression-analysis"]
     title: "Time Series Analysis"
     title_zh: "时间序列分析"
     university: "Penn State"
@@ -664,6 +695,8 @@ courses:
   - num: 17
     id: "multivariate-statistics"
     category: "statistics"
+    branch: "统计建模"
+    needs: ["mathematical-statistics","linear-algebra"]
     title: "Multivariate Statistical Analysis"
     title_zh: "多元统计分析"
     university: "Penn State"
@@ -692,6 +725,8 @@ courses:
   - num: 18
     id: "nonparametric-statistics"
     category: "statistics"
+    branch: "统计推断"
+    needs: ["mathematical-statistics"]
     title: "Nonparametric Statistics"
     title_zh: "非参数统计"
     university: "University of Washington"
@@ -723,6 +758,8 @@ courses:
   - num: 19
     id: "design-of-experiments"
     category: "statistics"
+    branch: "实验与因果"
+    needs: ["regression-analysis"]
     title: "Design of Experiments"
     title_zh: "实验设计"
     university: "Penn State"
@@ -751,6 +788,8 @@ courses:
   - num: 20
     id: "causal-inference"
     category: "statistics"
+    branch: "实验与因果"
+    needs: ["regression-analysis"]
     title: "Causal Inference"
     title_zh: "因果推断"
     university: "Harvard"
@@ -783,6 +822,9 @@ courses:
   - num: 21
     id: "stochastic-processes"
     category: "statistics"
+    branch: "概率与随机过程"
+    also: ["mathematics"]
+    needs: ["probability-theory","linear-algebra"]
     title: "Stochastic Processes"
     title_zh: "随机过程"
     university: "MIT"
@@ -813,7 +855,10 @@ courses:
     verified: "2026-12-09"
   - num: 22
     id: "machine-learning"
-    category: "machine-learning"
+    category: "artificial-intelligence"
+    branch: "机器学习与理论"
+    also: ["statistics"]
+    needs: ["multivariable-calculus","linear-algebra","probability-theory","scientific-computing"]
     title: "Machine Learning"
     title_zh: "机器学习"
     university: "Stanford"
@@ -850,7 +895,11 @@ courses:
     verified: "2026-12-09"
   - num: 23
     id: "statistical-learning-theory"
-    category: "machine-learning"
+    category: "artificial-intelligence"
+    branch: "机器学习与理论"
+    also: ["statistics"]
+    needs: ["machine-learning","mathematical-statistics"]
+    preparation: "建议先掌握数学分析中的极限、连续性和基本证明方法。"
     title: "Statistical Learning Theory"
     title_zh: "统计学习理论"
     university: "CMU"
@@ -884,7 +933,9 @@ courses:
     verified: "2026-12-09"
   - num: 24
     id: "deep-learning"
-    category: "machine-learning"
+    category: "artificial-intelligence"
+    branch: "深度学习与语言模型"
+    needs: ["machine-learning"]
     title: "Deep Learning"
     title_zh: "深度学习"
     university: "Stanford"
@@ -925,7 +976,10 @@ courses:
     verified: "2026-12-09"
   - num: 25
     id: "information-theory"
-    category: "machine-learning"
+    category: "computer-science"
+    branch: "算法与计算理论"
+    also: ["mathematics","statistics"]
+    needs: ["probability-theory"]
     title: "Information Theory"
     title_zh: "信息论"
     university: "MIT"
@@ -956,7 +1010,9 @@ courses:
     verified: "2026-12-09"
   - num: 26
     id: "natural-language-processing"
-    category: "modern-ai"
+    category: "artificial-intelligence"
+    branch: "深度学习与语言模型"
+    needs: ["deep-learning"]
     title: "Natural Language Processing"
     title_zh: "自然语言处理"
     university: "Stanford"
@@ -994,7 +1050,9 @@ courses:
     verified: "2026-12-09"
   - num: 27
     id: "modern-llms"
-    category: "modern-ai"
+    category: "artificial-intelligence"
+    branch: "深度学习与语言模型"
+    needs: ["natural-language-processing"]
     title: "Modern Large Language Models"
     title_zh: "现代大语言模型"
     university: "Stanford"
@@ -1032,7 +1090,9 @@ courses:
     verified: "2026-12-09"
   - num: 28
     id: "reinforcement-learning"
-    category: "modern-ai"
+    category: "artificial-intelligence"
+    branch: "机器学习与理论"
+    needs: ["machine-learning","stochastic-processes"]
     title: "Reinforcement Learning"
     title_zh: "强化学习"
     university: "Stanford"
@@ -1073,7 +1133,9 @@ courses:
     verified: "2026-12-09"
   - num: 29
     id: "distributed-systems"
-    category: "modern-ai"
+    category: "computer-science"
+    branch: "计算机系统"
+    needs: ["operating-systems","computer-networks"]
     title: "Distributed Systems"
     title_zh: "分布式系统"
     university: "Rutgers University"
@@ -1107,7 +1169,9 @@ courses:
     verified: "2026-12-09"
   - num: 30
     id: "parallel-gpu"
-    category: "modern-ai"
+    category: "computer-science"
+    branch: "计算机系统"
+    needs: ["computer-organization","data-structures-algorithms"]
     title: "Parallel Computing and GPU Programming"
     title_zh: "并行计算与 GPU 编程"
     university: "MIT"
@@ -1138,7 +1202,9 @@ courses:
     verified: "2026-12-09"
   - num: 31
     id: "database-systems"
-    category: "modern-ai"
+    category: "computer-science"
+    branch: "数据管理"
+    needs: ["data-structures-algorithms"]
     title: "Database Systems"
     title_zh: "数据库系统"
     university: "University of Cape Town"

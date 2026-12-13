@@ -19,11 +19,8 @@
   <nav class="not-found-links" aria-label="{{ i18n "notFoundLinks" }}">
     <a href="{{ site.Home.RelPermalink }}">{{ i18n "notFoundHome" }}</a>
     <a href="{{ "search/" | relLangURL }}">{{ i18n "notFoundSearch" }}</a>
-    {{- /* 各卡片库的入口：按 data/libraries.yaml 生成，以后加库这里不用改。
-           直接用库自己的显示名（label）当链接文字：一个 key 拼不出「该不该在中西文之间留空格」
-           —— 「逛数学库」要连写、「逛 CS 库」按本站惯例要留空格。 */ -}}
-    {{- range (index hugo.Data "libraries").libraries }}
-    <a href="{{ .path | relLangURL }}">{{ .label }}</a>
+    {{- with site.GetPage "/library" }}
+    <a href="{{ .RelPermalink }}">{{ .Title }}</a>
     {{- end }}
   </nav>
 </div>

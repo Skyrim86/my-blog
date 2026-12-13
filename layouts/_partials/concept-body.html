@@ -1,0 +1,53 @@
+{{ $entry := index (where hugo.Data.concepts "id" .Params.concept) 0 }}
+<div class="concept-body">
+    {{ $subject := index (where hugo.Data.knowledge.subjects "key" $entry.subject) 0 }}
+    <p class="concept-type">{{ $subject.name }} / {{ $entry.branch }} / {{ $entry.topic }}</p>
+    <h1>{{ .Title }} <small class="kb-badge" data-kind="{{ $entry.kind }}">{{ $entry.kind }}</small></h1>
+    <div class="concept-rule">{{ .Content }}</div>
+    {{ if $entry.reason }}<details class="kb-detail">
+      <summary>{{ if in (slice "定理" "引理" "推论" "命题" "结论") $entry.kind }}{{ i18n "kbProof" }}{{ else if eq $entry.kind "公式" }}{{ i18n "kbDerive" }}{{ else if eq $entry.kind "算法" }}{{ i18n "kbAlgorithm" }}{{ else }}{{ i18n "conceptReason" }}{{ end }}</summary>
+      <div>{{ .RenderString (dict "display" "block") $entry.reason }}</div>
+    </details>{{ end }}
+    {{ if $entry.example }}<details class="kb-detail">
+      <summary>{{ i18n "conceptExample" }}</summary>
+      <div>{{ .RenderString (dict "display" "block") $entry.example }}</div>
+    </details>{{ end }}
+    {{ with $entry.cross }}
+      <div class="kb-cross">{{ i18n "kbCross" }}{{ range . }} <a href="{{ "library/" | relLangURL }}?branch={{ . }}">{{ . }}</a>{{ end }}</div>
+    {{ end }}
+    {{ $after := slice }}
+    {{ $derived := $entry.derivedFrom | default slice }}
+    {{ $conclusions := slice }}
+    {{ $peers := $entry.related }}
+    {{ range hugo.Data.concepts }}
+      {{ if in (.derivedFrom | default slice) $entry.id }}{{ $conclusions = $conclusions | append .id }}{{ else if in .requires $entry.id }}{{ $after = $after | append .id }}{{ end }}
+      {{ if in .related $entry.id }}{{ $peers = $peers | append .id }}{{ end }}
+    {{ end }}
+    {{ range slice (dict "title" "kbBasis" "ids" $derived) (dict "title" "kbBefore" "ids" (complement $derived $entry.requires)) (dict "title" "kbConclusions" "ids" $conclusions) (dict "title" "kbAfter" "ids" $after) (dict "title" "conceptRelated" "ids" $peers) }}
+      {{ if .ids }}
+      <h2>{{ i18n .title }}</h2>
+      <div class="concept-links">
+        {{ range uniq .ids }}
+          {{ with site.GetPage (printf "/library/%s" .) }}
+          <a data-concept href="{{ .RelPermalink }}">{{ .Title }}</a>
+          {{ else }}{{ errorf "Unknown concept: %s" . }}{{ end }}
+        {{ end }}
+      </div>
+      {{ end }}
+    {{ end }}
+    <a class="concept-source" href="{{ "library/" | relLangURL }}?focus={{ $entry.id }}">{{ i18n "kbGraph" }} ↗</a>
+    {{ with $entry.note }}{{ with site.GetPage (printf "/notes/%s" .) }}<a class="concept-source" href="{{ .RelPermalink }}#{{ $entry.anchor | default $entry.id }}">{{ with $entry.course }}{{ . }} · {{ end }}{{ .Title }} ↗</a>{{ end }}{{ end }}
+    {{ range $v := $entry.variants }}
+      <details class="kb-detail">
+        <summary>{{ $v.course | default $v.branch }} · {{ $v.topic }}</summary>
+        {{ range slice $v.body $v.reason $v.example }}{{ if . }}{{ $.RenderString (dict "display" "block") . }}{{ end }}{{ end }}
+        {{ with site.GetPage (printf "/notes/%s" $v.note) }}<a class="concept-source" href="{{ .RelPermalink }}#{{ $v.anchor }}">{{ .Title }} ↗</a>{{ end }}
+        {{ with $v.lecture }}{{ with site.GetPage (printf "/courses/%s" .) }}<a class="concept-source" href="{{ .RelPermalink }}#kb-{{ $entry.id }}">{{ .Title }} ↗</a>{{ end }}{{ end }}
+      </details>
+    {{ end }}
+    {{ with $entry.lecture }}
+    {{ with site.GetPage (printf "/courses/%s" $entry.lecture) }}
+      <a class="concept-source" href="{{ .RelPermalink }}#kb-{{ $entry.id }}">{{ .CurrentSection.LinkTitle }} · {{ .Title }} ↗</a>
+    {{ end }}
+    {{ end }}
+  </div>

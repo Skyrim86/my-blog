@@ -970,3 +970,78 @@ body.tb-modal-open {
   font-weight: 500;
   color: var(--secondary);
 }
+
+/* 统一知识库。按学科和分支展示知识点。 */
+.knowledge {
+  margin: 24px auto;
+  padding: clamp(16px, 3vw, 32px);
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  backdrop-filter: blur(18px);
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  box-shadow: var(--shadow-card);
+}
+.knowledge [hidden] { display: none; }
+.knowledge header {
+  background: var(--flourish) right top / min(34%, 160px) auto no-repeat;
+  margin-bottom: 20px;
+}
+.knowledge h1 {
+  font: bold 1.9rem/1.5 "Noto Serif SC", "Songti SC", SimSun, serif;
+  letter-spacing: .1em;
+}
+.knowledge p { color: var(--secondary); font-size: .9rem; }
+.kb-fields, .kb-tabs { display: flex; gap: 8px; }
+.kb-fields :is(input,select) {
+  color: var(--primary);
+  background: var(--surface);
+  font: inherit;
+  font-size: .9rem;
+  min-width: 0;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid var(--edge);
+}
+.kb-fields input { flex: 1; }
+.kb-fields select { max-width: 37%; }
+.kb-fields input::placeholder { color: var(--secondary); }
+.kb-tabs { align-items: center; margin: 12px 0; flex-wrap: wrap; }
+.kb-tabs button {
+  color: var(--secondary);
+  border-radius: 6px;
+  font-size: .88rem;
+  padding: 6px 10px;
+}
+.kb-tabs button:is([aria-pressed=true],:hover) { color: var(--accent); background: var(--accent-soft); }
+.kb-tabs button[type=reset] { margin-left: auto; }
+.kb-tools { position: relative; }
+.kb-tools output { position: absolute; right: 60px; top: 62px; font-size: .8rem; color: var(--secondary); }
+.kb-shelves { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 26px; }
+.kb-shelf { scroll-margin-top: 320px; }
+.kb-shelf:only-child, .kb-shelves:has([hidden].kb-shelf) .kb-shelf { grid-column: 1 / -1; }
+.kb-shelf h2 {
+  font-size: 1.18rem;
+  color: var(--accent);
+  border-bottom: 1px solid var(--edge);
+  padding-block: 10px;
+}
+.kb-shelf h3 { font-size: .82rem; color: var(--accent-2); margin: 18px 0 5px; }
+.kb-shelf a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding-block: 9px;
+  font-size: .9rem;
+  border-bottom: 1px solid var(--edge);
+}
+.kb-shelf small { color: var(--secondary); font-size: .72rem; text-align: right; }
+.kb-shelf a:is(:hover,:focus-visible) { color: var(--accent); background: var(--accent-soft); }
+@media (max-width: 650px) {
+  .kb-shelves { grid-template-columns: 1fr; }
+  .kb-fields { flex-direction: column; }
+  .kb-fields select { max-width: none; }
+  .kb-tools output { position: static; display: block; }
+  .kb-tabs { gap: 2px; }
+  .kb-tabs button { padding: 7px 5px; }
+}

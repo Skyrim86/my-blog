@@ -1,6 +1,7 @@
 {{- define "main" }}
 {{- $lesson := index hugo.Data "reader-1801sc-derivatives" }}
 {{- $book := index hugo.Data "reader-1801sc" }}
+{{ if hugo.Data.concepts }}{{ partial "reader-terms.html" (dict "text" ($lesson | jsonify)) }}{{ end }}
 <div class="reader-shell has-toc reader-lesson-text">
   {{- partial "reader-sidebar.html" . }}
 <article class="reader-main">

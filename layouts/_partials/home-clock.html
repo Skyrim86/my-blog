@@ -73,6 +73,7 @@
            注意那颗按钮上只有 `data-pending`（状态），**文案一律挂在 .home-clock 这个 section 上** ——
            脚本的 read() 取的是 `el.dataset`，写在按钮上会静默取到 undefined（同一个坑在
            home-deck.js 踩过一次：写成 script.dataset，全部取到 undefined、播报只剩兜底模板）。 */ -}}
+    {{- if index hugo.Data "home-cards" }}
     <button type="button" class="home-clock-daily" data-pending="1">
       <span class="home-clock-daily-face">
         <img class="home-clock-daily-art" alt="" width="272" height="381" draggable="false">
@@ -84,6 +85,7 @@
         <span class="home-clock-daily-meta"></span>
       </span>
     </button>
+    {{- end }}
   </div>
   <p class="home-clock-date">
     <span class="home-clock-date-main"></span>

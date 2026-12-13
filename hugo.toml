@@ -223,26 +223,24 @@ pagerSize = 10
 
 [[menu.main]]
   identifier = 'collection'
-  name = '收藏库'
+  name = '收藏馆'
   pre = '<span class="nav-px np-collection" aria-hidden="true"></span>'
-  # 63 张收藏卡的总览页（首页那副卡片组的全量版），见 docs/features.md ㊿。
-  # weight 12 = 首页(10) 与数学库(15) 之间 —— 用户要求这一项排在「数学库」左边。
   url = '/collection/'
-  weight = 12
+  weight = 50
 
 [[menu.main]]
   identifier = 'library'
-  name = '数学库'
+  name = '知识库'
   pre = '<span class="nav-px np-library" aria-hidden="true"></span>'
   url = '/library/'
   weight = 15
 
 [[menu.main]]
-  identifier = 'cs'
-  name = 'CS 库'
-  pre = '<span class="nav-px np-cs" aria-hidden="true"></span>'
-  url = '/cs/'
-  weight = 16
+  identifier = 'notes'
+  name = '笔记'
+  pre = '<span class="nav-px np-notes" aria-hidden="true"></span>'
+  url = '/notes/'
+  weight = 21
 
 [[menu.main]]
   identifier = 'courses'
@@ -253,14 +251,21 @@ pagerSize = 10
 
 [[menu.main]]
   identifier = 'projects'
-  name = '项目'
+  name = '工坊'
   pre = '<span class="nav-px np-projects" aria-hidden="true"></span>'
   url = '/projects/'
   weight = 30
 
 [[menu.main]]
+  identifier = 'posts'
+  name = '手记'
+  pre = '<span class="nav-px np-posts" aria-hidden="true"></span>'
+  url = '/posts/'
+  weight = 40
+
+[[menu.main]]
   identifier = 'tags'
-  name = '标签'
+  name = '标签索引'
   pre = '<span class="nav-px np-tags" aria-hidden="true"></span>'
   weight = 60
   url = '/tags/'

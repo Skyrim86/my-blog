@@ -1,0 +1,19 @@
+blockquote button.quote-original {
+  display:block; width:100%; padding:0; border:0; margin:0; background:none;
+  cursor:pointer; color:inherit; font:inherit; text-align:left; letter-spacing:inherit;
+  text-wrap:pretty; overflow-wrap:anywhere; text-decoration:none;
+}
+.quote-hint {
+  display:inline-block; margin-inline-start:.65em; padding:0 .3em;
+  font:400 12px/1.45 var(--ui); letter-spacing:0; color:var(--accent);
+  border:1px solid var(--thin,var(--border)); border-radius:4px;
+  vertical-align:.12em; white-space:nowrap;
+}
+.quote-original:is(:hover,:focus-visible,[aria-expanded=true]) .quote-hint {
+  color:var(--bg,var(--theme)); background:var(--accent); border-color:transparent;
+}
+.quote-translation:not([hidden]) {
+  display:block; margin-block:6px 2px; font:400 15px/1.8 var(--ui);
+  letter-spacing:.015em; color:var(--quiet,var(--secondary)); text-wrap:pretty;
+}
+@media(max-width:740px){.quote-translation:not([hidden]){font-size:14px}}

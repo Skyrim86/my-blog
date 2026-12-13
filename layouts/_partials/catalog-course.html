@@ -1,28 +1,15 @@
-{{- /* 课程库首页的卡片：只给课程名 + 简介，整张卡是 /courses/<id>/ 的入口。
-       资源不在这里展开 —— 单课页走 course-resource.html，类目页（有 options）走
-       course-topic.html，材料都在那一页分块陈列。
-       数据源仍是 data/course-catalog.yaml，页面链接由 id 拼出。 */ -}}
-{{- $hasChinese := false }}
-{{- if .options }}
-  {{- range .options }}
-    {{- if or .zh (in .language "中文") }}{{ $hasChinese = true }}{{ end }}
-  {{- end }}
-{{- else }}
-  {{- if or .zh .reader (in .primary.language "中文") }}{{ $hasChinese = true }}{{ end }}
-{{- end }}
 {{- $href := printf "%s%s/" ("courses/" | relLangURL) .id }}
 {{- $cardId := printf "course-%02d" .num }}
-<a class="course-card" id="{{ $cardId }}" href="{{ $href }}" aria-labelledby="{{ $cardId }}-title">
-  <span class="course-num" aria-hidden="true">{{ printf "%02d" .num }}</span>
-  <span class="course-heading">
-    <h3 class="course-title" id="{{ $cardId }}-title">
-      <span class="course-title-en">{{ .title }}</span>
-      <span class="course-title-zh">{{ .title_zh }}</span>
-      {{- if $hasChinese }}
-      <span class="course-lang-badge">{{ i18n "catalogChineseBadge" }}</span>
-      {{- end }}
-    </h3>
-    <span class="course-intro">{{ .intro }}</span>
-  </span>
-  <span class="course-arrow" aria-hidden="true">→</span>
-</a>
+<div class="course-row" id="{{ $cardId }}" data-key="{{ .id }}" data-branch="{{ .branch }}"
+     data-also="{{ delimit (.also | default slice) " " }}" data-needs="{{ delimit .needs " " }}"
+     data-prep="{{ .preparation }}" data-intro="{{ .intro }}" data-english="{{ .title }}">
+  <a class="course-card" href="{{ $href }}">
+    <strong>{{ .title_zh }}</strong>
+    <small>{{ .code }}</small>
+  </a>
+  <button type="button" aria-haspopup="dialog" hidden aria-label="{{ i18n "catalogRouteLabel" }} · {{ .title_zh }}" title="{{ i18n "catalogRouteLabel" }}">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+      <circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H16a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h7.5"/>
+    </svg>
+  </button>
+</div>

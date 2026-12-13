@@ -1,0 +1,16 @@
+<div class="lr-lab height-lab">
+  <div class="lr-control" hidden>
+    <label for="lift">t = <b>0</b></label>
+    <input type="range" id="lift" aria-label="{{ i18n "lrLift" }}" min="-2" max="3" step="0.01" value="0">
+    <button type="button">{{ i18n "lrReset" }}</button>
+  </div>
+  <div class="height-plot" aria-hidden="true">
+    {{ range $i,$h := slice 2 5 4 }}
+      <div style="height:{{ mul 11 $h }}%"><span>x<sub>{{ add $i 1 }}</sub> = <b>{{ $h }}</b></span></div>
+    {{ end }}
+  </div>
+  <div class="height-values">
+    <div>{{ i18n "lrFixed" }} <output for="lift">A x = (2, 3, −1)</output></div>
+    <div>{{ i18n "lrLoop" }} <output for="lift">C x = (−2, 3, −1)</output></div>
+  </div>
+</div>

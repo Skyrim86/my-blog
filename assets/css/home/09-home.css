@@ -1262,3 +1262,18 @@ main.main:has(.home-hero) {
     font-size: .75rem;
   }
 }
+
+.home-side:not(:has(.home-feature-card)) .home-clock { grid-column: 1 / -1; }
+
+.home-side #music-host { grid-column: 1 / -1; }
+.home-side .daily-line {
+  display:flex; flex-direction:column; gap:18px; padding:24px;
+  background:var(--entry);border:1px solid var(--edge);border-radius:12px;
+  box-shadow:var(--shadow-card);text-align:left;
+}
+.daily-line header { display:flex;align-items:center;justify-content:space-between; }
+.daily-line h2 { font: bold 1.28rem SimSun,serif; }
+.daily-line button { color:var(--accent);font-size:.82rem;align-self:flex-end;padding:6px; }
+.daily-line blockquote { font: 1.16rem/2 SimSun,serif; margin:auto 0; padding:28px 0 42px; background:var(--flourish) center bottom / 130px auto no-repeat; text-align:center; }
+.daily-line a { color:var(--secondary);font-size:.88rem;text-align:center; }
+.daily-line :is(button,a):hover { text-decoration:underline; }

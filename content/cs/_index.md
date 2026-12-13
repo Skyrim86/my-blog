@@ -17,7 +17,7 @@
 # 它们由 content/cs/_content.gotmpl（内容适配器）从 data/cs-toolbox.json 现算生成，
 # 与数学库同一套机制（见 docs/features.md ㉒）。
 title: "CS 库"
-layout: "library-topics"
+layout: "library-legacy"
 description: "按主题浏览数据结构、算法与工程实践"
 # 这一支不要 RSS：/cs/ 下的页面全是导航页（大类 / 细分），没有正文，
 # 喂进 feed 只会多出一串空条目（与 /library/ 同口径）。

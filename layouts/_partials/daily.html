@@ -1,0 +1,10 @@
+{{ with hugo.Data.sayings }}
+<section class="daily-line" data-lines="{{ . | jsonify }}">
+  <header><h2>{{ i18n "dailyLine" }}</h2><button type="button" data-swap>{{ i18n "dailyNext" }}</button></header>
+  {{ with index . 0 }}<blockquote>{{ .line }}</blockquote>
+  <a href="{{ .url }}" target="_blank" rel="noopener noreferrer">{{ .source }}</a>{{ end }}
+  <button type="button" data-copy>{{ i18n "dailyCopy" }}</button>
+</section>
+{{ $js := resources.Get "js/daily.js" | minify | fingerprint }}
+<script defer src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}"></script>
+{{ end }}

@@ -20,6 +20,7 @@
 {{- $outline := slice }}
 {{- range $groups }}{{ if .docs }}{{ $outline = $outline | append (dict "id" .id "title" .title) }}{{ end }}{{ end }}
 {{- if $entry.videos }}{{ $outline = $outline | append (dict "id" "videos" "title" "readerBookVideos") }}{{ end }}
+{{ if hugo.Data.concepts }}{{ partial "reader-terms.html" (dict "text" ((slice $entry $guide $overview) | jsonify)) }}{{ end }}
 <div class="reader-shell has-toc">
   {{- partial "reader-sidebar.html" . }}
   <article class="reader-main reader-book-entry">

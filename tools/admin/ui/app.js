@@ -206,7 +206,75 @@ async function restartPreview(quiet = false) {
 
 // ---------------- tab 切换 ----------------
 
-const TABS = ['create', 'edit', 'publish', 'deck', 'cards', 'check'];
+
+// 音乐管理，按页面顺序保存。切换标签不会覆盖未保存的输入。
+let musicData;
+async function loadMusic(){
+  if(musicData)return;
+  try{
+    musicData=await api.get('/api/music');
+    renderMusic();
+  }catch(e){toast(e.message,'error')}
+}
+function renderMusic(open=-1){
+  const box=$('music-rows');
+  box.replaceChildren();
+  const tracks=musicData.tracks;
+  tracks.forEach((track,index)=>{
+    const row=document.createElement('details');
+    row.open=index===open;
+    row.innerHTML='<summary></summary><div><label>曲名<input name="title"></label><label>歌单<select name="theme"><option value="day">雪华 · 白昼</option><option value="night">绯月 · 黑夜</option></select></label></div>'+
+      '<label>音源<input name="src"><input type="file" accept=".mp3,.ogg,.wav" data-upload="src"></label>'+
+      '<label>封面（留空使用主题图）<input name="cover"><input type="file" accept=".png,.webp,.jpg,.jpeg" data-upload="cover"></label>'+
+      '<label>歌词<textarea name="lyrics" rows="3"></textarea></label><div><button>上移</button><button>下移</button><button>移除曲目</button></div>';
+    const title=()=>row.querySelector('summary').textContent=(index+1)+' · '+(track.theme==='day'?'雪华':'绯月')+'　'+(track.title||'新曲目');
+    title();
+    row.querySelectorAll('[name]').forEach(el=>{
+      el.value=track[el.name];
+      el.oninput=()=>{track[el.name]=el.value;title()};
+    });
+    row.querySelectorAll('[data-upload]').forEach(el=>el.onchange=async()=>{
+      const file=el.files[0],kind=el.dataset.upload;
+      if(!file)return;
+      if(file.size>14*1024*1024)return toast('单个文件请控制在 14 MB 以内','error');
+      try{
+        const content=await new Promise((resolve,reject)=>{
+          const reader=new FileReader();
+          reader.onload=()=>resolve(reader.result.split(',')[1]);
+          reader.onerror=()=>reject(reader.error);
+          reader.readAsDataURL(file);
+        });
+        const result=await api.send('POST','/api/music/upload',{kind,content});
+        track[kind]=result.path;
+        row.querySelector('[name='+kind+']').value=result.path;
+        toast('已上传，保存歌单后生效');
+      }catch(e){toast(e.message,'error')}
+    });
+    const [up,down,remove]=row.querySelectorAll('button');
+    up.disabled=index===0;down.disabled=index===tracks.length-1;
+    function move(to){tracks.splice(to,0,tracks.splice(index,1)[0]);renderMusic(to)}
+    up.onclick=()=>move(index-1);
+    down.onclick=()=>move(index+1);
+    remove.onclick=()=>{tracks.splice(index,1);renderMusic()};
+    box.append(row);
+  });
+}
+$('music-add').onclick=()=>{
+  if(!musicData)return;
+  musicData.tracks.push({title:'',theme:'day',src:'',cover:'',lyrics:''});
+  renderMusic(musicData.tracks.length-1);
+  $('music-rows').lastChild.scrollIntoView({block:'nearest'});
+};
+$('music-save').onclick=async()=>{
+  if(!musicData)return;
+  try{
+    const result=await api.send('POST','/api/music',musicData);
+    musicData.version=result.version;
+    toast('歌单已保存到本地');
+  }catch(e){toast(e.message,'error')}
+};
+
+const TABS = ['create', 'edit', 'publish', 'deck', 'cards', 'notes', 'concepts', 'music', 'check'];
 
 $('tabs').addEventListener('click', (ev) => {
   const btn = ev.target.closest('button[data-tab]');
@@ -229,6 +297,9 @@ function activateTab(name, { silent = false, reuseList = false } = {}) {
     void refreshPublishTask();
   }
   if (name === 'cards') loadCards();
+  if (name === 'notes') return window.loadNotes();
+  if (name === 'concepts') return window.loadConcepts();
+  if (name === 'music') loadMusic();
   if (name === 'deck') loadDeck();
   if (name === 'check') loadCheckItems();
 }

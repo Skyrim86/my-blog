@@ -1,0 +1,24 @@
+{{ $lesson := strings.TrimPrefix "/courses/" .Path }}
+{{ $entries := slice }}
+{{ range hugo.Data.concepts }}
+  {{ $hit := eq .lecture $lesson }}
+  {{ range .variants }}{{ if eq .lecture $lesson }}{{ $hit = true }}{{ end }}{{ end }}
+  {{ if $hit }}{{ $entries = $entries | append . }}{{ end }}
+{{ end }}
+{{ with $entries }}
+<nav class="concept-links lesson-links" aria-label="{{ i18n "conceptLookup" }}">
+  <strong>{{ i18n "conceptLookup" }}</strong>
+  {{ range . }}
+  <a id="kb-{{ .id }}" data-concept data-alias="{{ .keywords }}" href="{{ printf "library/%s/" .id | relLangURL }}">{{ .title }}</a>
+  {{ end }}
+</nav>
+{{ end }}
+
+{{ with site.GetPage "/notes" }}
+  {{ with where .RegularPages "Params.study.lecture" $lesson }}
+    <nav class="concept-links lesson-links" aria-label="{{ i18n "studyNotes" }}">
+      <strong>{{ i18n "studyNotes" }}</strong>
+      {{ range . }}<a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}
+    </nav>
+  {{ end }}
+{{ end }}

@@ -1,0 +1,33 @@
+/* Two quiet card backs, using the original stack geometry. */
+.stack{
+ --rim:#849ebba6;
+ --hairline:#91a9c680;
+ --glaze:#ffffffad;
+ --depth:#233b6019;
+ --offset:4px;
+}
+.dark .stack{
+ --rim:#bc945e99;
+ --hairline:#c89e654f;
+ --glaze:#bd788219;
+ --depth:#0d06103b;
+}
+.stack::before,.stack::after{
+ pointer-events:none;
+ border-color:var(--rim);
+ background:linear-gradient(145deg,var(--glaze),transparent 45%),var(--paper);
+ box-shadow:inset 0 0 0 var(--offset) var(--paper),
+   inset 0 0 0 calc(var(--offset) + 1px) var(--hairline),
+   0 6px 16px var(--depth);
+}
+.stack::before{transform:rotate(-5.5deg)}
+.stack::after{transform:rotate(4.5deg)}
+.stack .turn{box-shadow:0 3px 7px var(--depth),0 14px 28px var(--depth)}
+.turn .home-card{--cart-inset:4px;--cart-r:14px}
+.titlecard strong{font-family:var(--display);font-weight:600;letter-spacing:.08em}
+.titlecard small{font-family:var(--ui);font-variant-numeric:tabular-nums}
+@media(max-width:740px){
+ .stack{--offset:2px}
+ .turn .home-card{--cart-inset:2px;--cart-r:8px}
+ .titlecard strong{letter-spacing:.04em}
+}
