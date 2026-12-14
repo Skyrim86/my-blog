@@ -397,22 +397,8 @@ if(q&&"|{{ delimit $dynIds "|" }}|".indexOf("|"+q+"|")>-1)w=q;else if(!q&&!hasSt
 catch(e){}
 document.documentElement.setAttribute("data-bg",w)})()</script>
 {{- end }}
-{{- /* 壁纸 preload —— 紧跟在上面那段之后：它已经算出了「这一屏是哪一套、哪个主题」，
-       而壁纸的 URL 只写在生成出来的 css/bg-image.css 里（浏览器要等样式表链解析完才发现，
-       线上实测 start 3719 ms / initiator=css）。这里就地补一条 preload，让请求与主样式并行。
-       **只对静态套做**：默认访客走动态背景（--bg-image-* = none），给他们加 preload 是白下 97 KB；
-       主题判据与 CSS 那条 `:root[data-theme="dark"] body::before` 是同一条 —— PaperMod 的首屏
-       脚本在同一批次里已经把 data-theme 定成 dark/light，这里读到的一定是结果值。
-       与 CSS 发现的那条请求是同一个 URL，浏览器会去重，不会下两次。 */ -}}
-{{- if $ids }}
-<script>(function(){var el=document.documentElement,id=el.getAttribute("data-bg");
-var M={ {{- range $i, $q := $presetJs }}{{ if $i }},{{ end }}"{{ $q.id }}":["{{ $q.light }}","{{ $q.dark }}"]{{- end }} };
-var e=M[id]; if(!e) return;
-var dark=el.getAttribute("data-theme")==="dark";
-var href=dark?(e[1]||e[0]):(e[0]||e[1]); if(!href) return;
-var l=document.createElement("link"); l.rel="preload"; l.as="image"; l.href=href;
-document.head.appendChild(l)})()</script>
-{{- end }}
+{{- /* study.css hides the PaperMod wallpaper. The player resolves its own
+       artwork via tone.js, so preloading the old preset here wastes a request. */ -}}
 {{- /* 多套背景共用一个选择列表，只有一套时不加载选择器。 */ -}}
 {{- if or (gt (len $presets) 1) $dynIds }}
 {{- $bgSwitch := resources.Get "js/bg-switch.js" | minify | fingerprint }}

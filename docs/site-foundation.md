@@ -1,0 +1,44 @@
+# 公共组件与设计规范
+
+适用于[建设顺序](blog-direction.md)的第 00 阶段及后续改版。站点使用 Hugo、仓库内的 PaperMod 和原生浏览器组件。内容、展示和本地管理分开维护。公开网站不需要后台服务。
+
+## 从页面找到源码
+
+| 入口 | 负责的内容 | 变更时一起核对 |
+| --- | --- | --- |
+| `layouts/home.html` | 独立首页，直接输出导航、语录、样卡和唱片 | `assets/bell/home.css`、`decks.css`、`layouts/_partials/home-recent.html`、`assets/js/home-recent.js`。不要从旧的 profile 模板开始改首页 |
+| `layouts/baseof.html` | 通用内页，组合 PaperMod、导航、正文和迷你播放器 | `layouts/_partials/extend_head.html`、`bell-styles.html`、`music.html`。关于页由 `bell-about.html` 输出 |
+| `layouts/_partials/room-header.html` | 品牌、图标、菜单顺序、更多菜单、主题按钮 | 首页直接渲染。内页由 `room-nav-script.html` 将同一模板与样式编成 `bell/nav.js`，用 `assets/js/room-nav.js` 挂到 `#room-head` 的 Shadow DOM |
+| `static/quotes/index.html` | 语录库独立页面，跳过 Hugo 模板 | 使用构建后的 `bell/nav.js` 固定路径和 `static/bell/` 下的样式。直接打开源码目录不能预览完整导航 |
+| `static/bell/tone.js` | 换色、主题随链接传递、搜索快捷键 | 首页看 `body.dark`，内页看 `html[data-theme=dark]`，导航内看 `.room.dark`。导航必须先于 tone.js 初始化 |
+| `layouts/_partials/music-scripts.html` | 首页与内页的播放逻辑、Media Chrome、曲目 | `assets/js/music.js`、`assets/css/music/player.css`、`static/bell/tracks.js`。保留同站导航、返回与原曲链接，不预取音频 |
+| `layouts/index.json` | 公开搜索索引 | `assets/js/fastsearch.js`、`search-rank.mjs`、`scripts/check-search.mjs`。搜索输入优先于全站快捷键 |
+| `tools/admin/` | 仅本机运行的管理页 | 界面在 ui，服务在 server.mjs，预览与发布走[现有流程](admin.md)。公开资源不得引用管理页 |
+
+## 复用与视觉
+
+1. 菜单只在共享模板改一次。链接由 Hugo 生成，保留部署子路径。可见文案与辅助名称放 `i18n/zh.toml`。品牌可返回首页，小屏也保留搜索与更多。当前项用 `aria-current` 并辅以形状和字重。
+2. 先用 `static/bell/navigation.css` 改共享导航外观。Shadow DOM 不继承页面选择器，专属基础规则放 `assets/bell/room-nav.css`。样式与结构同批加载，避免手机先画出纵向长菜单。不要手改生成文件。CSS 拼接要保留 motion.css 的转场规则。
+3. 白昼用蓝白、风铃和清透玻璃，夜晚用近黑、蔷薇红和少量暖金。人物和材质集中在展示区域。阅读区留出连续的正文底色。正文、辅助文字、线条、链接优先使用 `--primary`、`--secondary`、`--border`、`--accent`。首页对应 `--ink`、`--muted`、`--line`、`--accent`。装饰颜色见 finish.css，内页主题值见 study.css，导航颜色在自身的 `--nav-*` 中定义。
+4. 界面文字沿用 type.css 的 `--ui`，书面标题使用 `--book`。长文靠字号、行距、字重和留白区分层级。按钮、标签和边框仅用于有操作或分组意义的地方。新组件先验证长标题、无内容、加载失败与深色状态。
+5. 链接支持正常打开和浏览器返回，动作用按钮。触控不依赖悬停，键盘有清晰焦点，弹层可通过 Escape 关闭并返回触发位置。输入框、组合输入与打开的对话框优先。减少动态效果时保留完整操作。避免动画改变正文布局。
+6. 首页和内页分别加载专属样式。页面首屏只取当前会展示的图片。内页 study.css 已隐藏原主题壁纸，播放器仍使用自己的图。后续若要恢复壁纸，应同时复查预加载与播放组件。
+
+## 复测方法
+
+先生成无草稿的生产构建。在独立预览目录的上一级启动仅限本机的静态服务，保持站点路径与构建地址一致。例如在仓库根目录执行以下两条命令。
+
+```sh
+hugo --minify --gc --cleanDestinationDir --destination ../work/样张/phase00/my-blog --baseURL http://127.0.0.1:14860/my-blog/
+python -m http.server 14860 --bind 127.0.0.1 --directory ../work/样张/phase00
+```
+
+另开终端，使用能找到 playwright-core 的 Node 环境和已安装的 Edge。可将 NODE_PATH 指向仓库外已有的 node_modules，或用 BROWSER_CHANNEL 选择本机浏览器。
+
+```sh
+node tools/site-baseline.mjs http://127.0.0.1:14860/my-blog/ 3
+```
+
+每个页面和主题组合用新浏览器上下文。加载并首次绘制后再等 650 毫秒，记录请求数、响应体字节、首次内容绘制和 load 时间。shift 是采样期内无近期输入的布局偏移之和，不代表完整访问周期的 CLS。对比时固定浏览器版本、屏幕、服务端压缩与动效偏好。本地静态服务不压缩，线上结果单列。浏览器复测为可选工具，不增加正式构建依赖。
+
+第一轮另查 320、390、740、941、1080、1440 像素宽度，检查页面溢出、导航一致性、更多菜单、Escape、昼夜切换和音频请求。改版还要手动核对正常动效、键盘焦点、播放器切页和返回。发布前按仓库既有规则检查体积、链接和模板。第 01 阶段重点复测手机首页的语录、样卡与唱片初次排版，给动态区域预留空间。

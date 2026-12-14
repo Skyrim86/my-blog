@@ -1512,3 +1512,42 @@ other = "原点处的切线与经过横坐标为一的点 Q 的割线"
 other = "查看解答"
 [readSupplement]
 other = "中文补充读本"
+
+[roomNavMain]
+other = "主导航"
+
+[roomNavStart]
+other = "首页"
+
+[roomNavCourses]
+other = "课程"
+
+[roomNavLibrary]
+other = "知识库"
+
+[roomNavNotes]
+other = "笔记"
+
+[roomNavProjects]
+other = "工坊"
+
+[roomNavSearch]
+other = "搜索"
+
+[roomNavPosts]
+other = "手记"
+
+[roomNavCollection]
+other = "收藏馆"
+
+[roomNavTags]
+other = "标签索引"
+
+[roomNavAbout]
+other = "关于"
+
+[roomNavDay]
+other = "切换日间主题"
+
+[roomNavNight]
+other = "切换夜间主题"
