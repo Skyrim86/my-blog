@@ -15,6 +15,21 @@ const readerURL = searchHTML.match(/\bdata-reader-index=["']?([^"' >]+)/)?.[1];
 const resource = readerURL?.match(/search\/6-042-reader\.[a-f0-9]+\.json$/)?.[0];
 if (!resource) throw new Error('搜索页未绑定 6.042J 读本索引');
 const reader = read(out, resource);
+const calculusIndex = searchHTML.match(/\bdata-calculus-index=["']?[^"'> ]*?(search\/18-01sc-reader\.[a-f0-9]+\.json)/)?.[1];
+if (!calculusIndex) throw new Error('搜索页未绑定微积分读本');
+const calculus = read(out, calculusIndex);
+for (const query of ['Cauchy Criterion', '柯西收敛准则', '逆否命题', '一致连续性']) {
+    const matches = findReaderPages(calculus, query).filter(page => page.permalink.includes('#'));
+    if (!matches.length) throw new Error('读本缺少小节定位 ' + query);
+}
+for (const page of calculus.filter(page => page.permalink.includes('#'))) {
+    const [path, id] = page.permalink.split('#');
+    const file = join(out, path.slice(path.indexOf('courses/')), 'index.html');
+    const html = readFileSync(file, 'utf8');
+    if (!html.includes('id="' + id + '"') && !html.includes('id=' + id + '>')) {
+        throw new Error('微积分小节链接失效 ' + page.permalink);
+    }
+}
 const readerHTML = readFileSync(join(out, 'courses', '6-042', '08-number-theory', 'index.html'), 'utf8');
 if (readerHTML.match(/\bdata-index=["']?([^"' >]+)/)?.[1] !== readerURL || readerHTML.includes('readerSearchData')) {
     throw new Error('搜索页与读本应使用同一份独立索引');

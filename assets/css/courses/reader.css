@@ -861,3 +861,47 @@ body.reader-search-open { overflow: hidden; }
   .reader-compact-controls summary,
   .reader-compact-controls .reader-compact-search { padding-inline: .45rem; }
 }
+
+/* Shared reading controls stay outside the text and navigation columns. */
+.reading-controls {position:fixed;right:clamp(12px,2vw,32px);bottom:calc(8.2rem + env(safe-area-inset-bottom));z-index:8;color:var(--primary);font:15px/1.6 var(--ui)}
+.reading-controls [hidden],.reading-controls[hidden],.reading-status:empty{display:none!important}
+.reading-controls :is(.reading-open,#reading-panel,.reading-choose,.reading-status) {
+  background:var(--entry);border:1px solid var(--rule);border-radius:12px;
+  box-shadow:0 4px 20px rgb(16 30 55 / 9%)
+}
+.reading-controls button {color:inherit;min-height:40px;border-radius:8px;padding:5px 10px}
+.reading-controls .reading-open {font:600 18px Georgia,serif;width:44px;height:44px;padding:0;border-radius:50%}
+.reading-controls button:is(:hover,:focus-visible,[aria-pressed=true],[aria-expanded=true]) {background:var(--accent);color:var(--theme)}
+.reading-controls button:disabled {opacity:.4;cursor:default}
+#reading-panel,.reading-choose,.reading-status {position:absolute;bottom:54px;right:0;padding:8px;width:min(238px,85vw)}
+#reading-panel {display:grid;gap:4px;max-height:65dvh;overflow:auto}
+#reading-panel [role=group] {display:flex;justify-content:space-around;border-bottom:1px solid var(--rule);padding-bottom:5px}
+.reading-choose,.reading-status {text-align:center}
+.reading-choose button {color:var(--accent)}
+.reading-target {cursor:copy;outline:1px dashed var(--accent);outline-offset:2px}
+.reading-target:is(:hover,:focus-visible) {outline:2px solid var(--accent);background:var(--accent-soft)}
+html[data-theme] body.reading-focus :is(#room-head,.reader-side,.study-menu,.reader-toc,.reader-compact-controls,.top-link,.footer,.reader-crumb,.reader-meta){display:none!important}
+html[data-theme] body.reading-focus .main .reader-shell {display:block;max-width:790px;margin:auto}
+html[data-theme] body.reading-focus .main .reader-shell .reader-main {box-shadow:none;border:none;background:none;width:100%;margin:auto}
+html[data-theme] .main .reader-shell article.reader-main .post-content{font-size:calc(18px * var(--reader-zoom,1))}
+html[data-theme] .main .reader-shell.study-reader article.reader-main .post-content{font-size:calc(clamp(17px,2.76cqi,19px) * var(--reader-zoom,1))}
+@media(max-width:850px){
+  html[data-theme] .main .reader-shell:not(.study-reader) article.reader-main .post-content{font-size:calc(16px * var(--reader-zoom,1))}
+  }
+@media(max-width:900px){
+  .reading-controls{position:sticky;top:0;bottom:auto;right:auto;display:flex;align-items:center;justify-content:flex-end;gap:8px;background:var(--theme);border-bottom:1px solid var(--rule)}
+  .reading-controls .study-menu{position:static;flex:1;border-bottom:0}
+  #reading-panel,.reading-choose,.reading-status{top:100%;bottom:auto}
+  .reading-controls .reading-open {width:38px;height:38px;font-size:16px}
+}
+@media print {
+  html[data-theme],html[data-theme] body:has(.reader-shell) {background:white!important;color:black!important}
+  body:has(.reader-shell) :is(#room-head,.reader-side,.study-menu,.reader-toc,.reading-controls,.reader-lesson-tools,.reader-book-video,.reader-compact-controls,.reader-search,.reader-pager,.top-link,#music-host,.footer,.study-begin,.skip-link,.reader-book-secants,.reader-crumb){display:none!important}
+  html[data-theme] body:has(.reader-shell) :is(.main,.reader-shell,article.reader-main) {display:block!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;box-shadow:none!important;border:0!important;background:none!important}
+  html[data-theme] .reader-main,html[data-theme] .reader-main * {color:black!important;text-shadow:none!important;filter:none!important;box-shadow:none!important}
+  html[data-theme] .reader-main .post-content {font-size:11.5pt!important;line-height:1.7!important}
+  .reader-main :is(h1,h2,h3,h4,summary) {break-after:avoid}
+  .reader-main :is(figure,table,.katex-display,.reader-book-visual){break-inside:avoid}
+  .reader-main p{orphans:3;widows:3}
+  .reader-main .katex-display {overflow:visible}
+}

@@ -27,6 +27,14 @@
     {{- if not $files }}
     <a class="study-front" href="{{ $section.RelPermalink }}"{{ if $page.IsSection }} aria-current="page"{{ end }}>{{ i18n "readerPreface" }}</a>
     {{- end }}
+    {{- if not $files }}
+    <details class="study-unit reading-extras"{{ if $page.Params.supplement }} open{{ end }}>
+      <summary>{{ i18n "readSupplement" }}</summary>
+      {{- range (where $section.RegularPages "Params.supplement" true).ByWeight }}
+      <a class="study-guide" href="{{ .RelPermalink }}"{{ if eq .RelPermalink $page.RelPermalink }} aria-current="page"{{ end }}>{{ .Title }}</a>
+      {{- end }}
+    </details>
+    {{- end }}
     {{- range $units }}
     {{- $here := eq .RelPermalink $page.RelPermalink }}
     {{- $active := or $here (eq .Weight (int ($page.Params.bookUnit | default 0))) (and $first (eq .Weight 1)) }}

@@ -5,7 +5,18 @@
 {{- $readerText := false -}}
 {{- if eq .Params.readerData "reader-1801sc" -}}{{- $readerText = index hugo.Data "reader-1801sc-text" -}}{{- end -}}
 {{- range .RegularPages.ByWeight -}}
-  {{- if and .Params.readerBookEntry $readerText -}}
+  {{- if .Params.supplement -}}
+    {{- $page := . -}}
+    {{- $items = $items | append (dict "title" .Title "permalink" .RelPermalink "summary" .Description) -}}
+    {{- /* Use rendered heading IDs, including Goldmark's duplicate suffixes. */ -}}
+    {{- range after 1 (split (string .Content) `<h2 id="`) -}}
+      {{- $id := index (split . "\"") 0 -}}
+      {{- $parts := split . "</h2>" -}}
+      {{- $heading := replaceRE `^[^>]*>` "" (index $parts 0) | plainify -}}
+      {{- $body := index $parts 1 | replaceRE `(?s)<math\b.*?</math>|<svg\b.*?</svg>` " " | plainify | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace -}}
+      {{- $items = $items | append (dict "title" $heading "permalink" (printf "%s#%s" $page.RelPermalink $id) "content" $body) -}}
+    {{- end -}}
+  {{- else if and .Params.readerBookEntry $readerText -}}
     {{- $overview := delimit ((index $readerText.overviews .Params.bookSlug) | default slice) " " -}}
     {{- $items = $items | append (dict "title" .Title "permalink" .RelPermalink "summary" .Description "content" ($overview | truncate 600) "han" (printf "%s %s" .Title .Description)) -}}
   {{- else if not .Params.searchHidden -}}

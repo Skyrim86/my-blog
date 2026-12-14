@@ -1,0 +1,15 @@
+<div class="reading-controls" hidden data-exit="{{ i18n "readExit" }}" data-focus="{{ i18n "readFocus" }}" data-copied="{{ i18n "readCopied" }}" data-manual="{{ i18n "readManual" }}" data-loading="{{ i18n "readLoading" }}" data-retry="{{ i18n "readRetry" }}">
+  <button type="button" class="reading-open" aria-expanded="false" aria-label="{{ i18n "readTools" }}" aria-controls="reading-panel" title="{{ i18n "readTools" }}">Aa</button>
+  <div id="reading-panel" hidden>
+    <div role="group" aria-label="{{ i18n "readTextSize" }}">
+      <button type="button" data-step-size="-1" aria-label="{{ i18n "readSmaller" }}">A−</button>
+      <button type="button" data-reset-size title="{{ i18n "readReset" }}" aria-label="{{ i18n "readReset" }}"><output>100%</output></button>
+      <button type="button" data-step-size="1" aria-label="{{ i18n "readLarger" }}">A+</button>
+    </div>
+    <button type="button" data-focus-mode aria-pressed="false">{{ i18n "readFocus" }}</button>
+    <button type="button" data-copy-math hidden>{{ i18n "readTex" }}</button>
+    <button type="button" data-print-page>{{ i18n "readPrint" }}</button>
+  </div>
+  <div class="reading-choose" hidden>{{ i18n "readChoose" }} <button type="button" data-stop-copy>{{ i18n "readCancel" }}</button></div>
+  <span role="status" class="reading-status"></span>
+</div>

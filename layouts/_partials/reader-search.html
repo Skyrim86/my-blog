@@ -19,3 +19,7 @@
 
 {{- $readerJS := resources.Get "js/reader.js" | js.Build | minify | fingerprint }}
 <script src="{{ $readerJS.RelPermalink }}" integrity="{{ $readerJS.Data.Integrity }}" crossorigin="anonymous" defer></script>
+
+{{- if in (slice "reader-chapter" "reader-lesson" "reader-book-entry" "reader-supplement" "reader") .Layout }}
+  {{ partialCached "reading-controls.html" . }}
+{{- end }}

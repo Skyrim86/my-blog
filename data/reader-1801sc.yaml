@@ -100,3 +100,6 @@ front:
   original: MIT OpenCourseWare 原课
   notes: 第一讲英文原文
   further: 想从另一个角度理解变化率，可以对照阅读《Active Calculus》第一章，跟着书中的活动，从一段运动的位置数据估算瞬时速度。
+  supplement: 补充读本由本站编写。第零章介绍数学语言，第一章从原课第 1 讲的割线练习引出误差估计，结合第 4、5 讲讨论极限与连续。实分析部分参考 Casey Rodriguez 主讲、Paige Dote 整理的 MIT 18.100A（2020 年秋）讲义。
+  analysis: MIT 18.100A · Real Analysis
+  analysis_url: https://ocw.mit.edu/courses/18-100a-real-analysis-fall-2020/pages/lecture-notes-and-readings/

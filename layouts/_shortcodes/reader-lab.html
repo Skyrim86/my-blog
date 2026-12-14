@@ -1,0 +1,14 @@
+<figure class="reading-still">
+  <svg viewBox="0 0 420 190" role="img" aria-label="{{ i18n "readPlotAlt" }}">
+    <path stroke="currentColor" opacity=".35" d="M12 92H408M170 5V185"/>
+    <g fill="none" stroke-width="2">
+      <path stroke="currentColor" d="M20 110.75 C120 -126.75 220 310.75 320 73.25"/>
+      <path stroke="var(--metal)" stroke-dasharray="6 4" d="M90 12L255 177"/>
+      <path stroke="var(--accent)" d="M20 17L340 177"/>
+    </g>
+    <g fill="currentColor"><circle cx="170" cy="92" r="3"/><circle cx="270" cy="142" r="3"/><text x="147" y="115">P</text><text x="278" y="163">Q</text><text x="182" y="23">y</text><text x="394" y="84">x</text></g>
+  </svg>
+</figure>
+<details class="reading-experiment"><summary>{{ i18n "readerBookSecantExercise" }}</summary>
+  {{ partial "reader-book-secants.html" (dict "origin" true) }}
+</details>

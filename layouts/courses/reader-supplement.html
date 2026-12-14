@@ -1,0 +1,22 @@
+{{ define "main" }}
+<div class="reader-shell study-reader">
+  {{ partial "reader-study-sidebar.html" (dict "page" . "outline" .TableOfContents) }}
+  <article id="study-text" class="reader-main reader-supplement">
+    <header class="reader-head">
+      <h1>{{ .Title }}</h1>
+      <p class="reading-credit">{{ .Params.credit }}</p>
+    </header>
+    <div class="post-content md-content reader-content">{{ .Content }}</div>
+    <nav class="reader-pager" aria-label="{{ i18n "readSupplement" }}">
+      {{- $items := (where .CurrentSection.RegularPages "Params.supplement" true).ByWeight }}
+      {{- range $i,$item := $items }}
+        {{- if eq $.RelPermalink .RelPermalink }}
+          {{- if gt $i 0 }}{{ with index $items (sub $i 1) }}<a href="{{ .RelPermalink }}">← {{ .Title }}</a>{{ end }}{{ end }}
+          {{- if lt (add $i 1) (len $items) }}{{ with index $items (add $i 1) }}<a href="{{ .RelPermalink }}">{{ .Title }} →</a>{{ end }}{{ end }}
+        {{- end }}
+      {{- end }}
+    </nav>
+  </article>
+</div>
+{{ partial "reader-search.html" . }}
+{{ end }}

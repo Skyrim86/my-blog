@@ -112,6 +112,18 @@ import { findReaderPages, indexLoader, normalizeQuery } from './search-rank.mjs'
     el.addEventListener('click', close);
   });
 
+  results.addEventListener('click', function (event) {
+    var link = event.target.closest('.reader-search-hit');
+    if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (link.pathname === location.pathname && link.hash) {
+      var target = document.getElementById(decodeURIComponent(link.hash.slice(1)));
+      if (!target) return;
+      event.preventDefault();
+      close();
+      if (location.hash !== link.hash) history.pushState(null, '', link.hash);
+      target.scrollIntoView({block:'start'});
+    }
+  });
   input.addEventListener('input', function (event) { if (!event.isComposing) schedule(); });
   input.addEventListener('compositionend', schedule);
 
@@ -194,3 +206,5 @@ import { findReaderPages, indexLoader, normalizeQuery } from './search-rank.mjs'
     syncToc();
   }
 })();
+import { initReading } from './reading-controls.mjs';
+initReading();

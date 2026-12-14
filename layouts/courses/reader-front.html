@@ -19,6 +19,12 @@
     <a href="{{ $book }}">{{ i18n "courseReadPreface" }} ⟶</a>
     <a href="{{ strings.TrimPrefix "/" $reader.site.originals_url | relURL }}">{{ i18n "readerBookOriginals" }}</a>
   </div>
+  <section class="course-supplements" aria-label="{{ i18n "readSupplement" }}">
+    <span>{{ i18n "readSupplement" }}</span>
+    {{- range sort hugo.Data.reader1801 "order" }}
+    <a href="{{ $book }}{{ .slug }}/">{{ .title }}</a>
+    {{- end }}
+  </section>
   <section class="course-chapters" aria-labelledby="chapters">
     <h2 id="chapters">{{ $front.chapters }}</h2>
     <ol>
@@ -41,6 +47,8 @@
     <p>{{ $front.source }}</p>
     <a href="{{ strings.TrimPrefix "/" $reader.site.start_url | relURL }}">{{ $front.notes }} ⟶</a>
     <a href="{{ $reader.site.source_url }}">{{ $front.original }} ↗</a>
+    <p>{{ $front.supplement }}</p>
+    <a href="{{ $front.analysis_url }}">{{ $front.analysis }} ↗</a>
     <p>{{ $front.further }}</p>
     <a href="{{ $course.primary.url }}">{{ $course.primary.name }} ↗</a>
   </section>

@@ -1,0 +1,42 @@
+.reader-supplement .reading-credit {text-align:center;color:var(--secondary);font:14px/1.8 var(--ui);margin:10px 0}
+.reader-supplement .reading-block {--ink:var(--accent);margin:1.65em 0 1.2em;line-height:1.9}
+.reading-block:is([data-kind=Theorem],[data-kind=Axiom],[data-kind=Lemma],[data-kind=Proposition],[data-kind=Principle],[data-kind=Corollary]) {--ink:#914531}
+[data-theme=dark] .reading-block:is([data-kind=Theorem],[data-kind=Axiom],[data-kind=Lemma],[data-kind=Proposition],[data-kind=Principle],[data-kind=Corollary]) {--ink:#f4af96}
+.reading-block:is([data-kind=Example],[data-kind=Counterexample],[data-kind=Derivation],[data-kind=Reasoning]) {--ink:#28645e}
+[data-theme=dark] .reading-block:is([data-kind=Example],[data-kind=Counterexample],[data-kind=Derivation],[data-kind=Reasoning]) {--ink:#91d7cc}
+html[data-theme] .main .reader-supplement .reading-block h3 {
+ display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:0 0 12px;
+ color:var(--ink);font:700 1.2em/1.55 var(--display);letter-spacing:0
+}
+.reading-tag {font:700 .79em/1.5 var(--ui);padding-right:8px;border-right:1px solid currentColor}
+.reading-tag i,.reading-exercise i {font:italic .95em/1.5 Georgia,serif}
+.reading-english {width:100%;font:italic .8em/1.5 Georgia,serif}
+.reader-supplement .reading-block:is([data-kind=Definition],[data-kind=Axiom],[data-kind=Theorem],[data-kind=Lemma],[data-kind=Proposition],[data-kind=Principle],[data-kind=Corollary]) {
+ padding:16px 20px;border-inline-start:3px solid var(--ink);background:color-mix(in srgb,var(--ink) 5%,transparent);font-size:1.04em
+}
+.reader-supplement .reading-block[data-kind=Proof] {
+ margin:1em 0 2em;font-size:.94em;padding-inline-start:20px;border-inline-start:1px solid var(--metal);--ink:var(--primary)
+}
+.reading-block[data-kind=Proof] .reading-tag {border:0;font-size:.94em}
+.reader-supplement .reading-block p {margin:.65em 0}
+.reader-supplement .reading-block>:last-child {margin-bottom:0}
+.reader-supplement .reading-exercise {margin:1.6em 0;border-left:2px solid var(--metal);padding-inline-start:1em}
+.reader-supplement summary {cursor:pointer;font:600 .9em/1.8 var(--ui);color:var(--accent)}
+.reader-supplement .reading-still {max-width:460px;margin:auto}
+.reader-supplement .reading-still svg {vertical-align:middle;width:100%}
+.reader-supplement .reading-experiment {background:none;border:none}
+.reader-supplement [data-language=en],.reading-still:has(+.reading-experiment[open]) {display:none}
+.reader-supplement .katex-display{max-width:100%;overflow-x:auto;overflow-y:hidden;padding-block:.5em}
+.reader-supplement .katex {font-size:1.06em;letter-spacing:0}
+.reader-supplement p .katex {display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle;padding-block:2px}
+@media(max-width:700px){
+ .reading-tag{width:100%;border:0}
+ .reader-supplement .reader-content .reading-block {padding-inline:10px}
+ .reader-supplement .reading-block[data-kind=Proof] {padding-inline-start:12px}
+ .reader-supplement .katex-display {font-size:.9em}
+}
+@media print{
+ .reader-supplement .reading-still {display:block!important}
+ .reader-supplement .reading-experiment {display:none}
+ .reader-supplement .reading-block h3 {break-after:avoid}
+}

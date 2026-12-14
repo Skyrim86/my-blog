@@ -76,3 +76,13 @@ html[data-theme] .main .course-front h2 {
   .course-entry {gap:10px}
   .course-entry a {padding:.55rem .72rem;font-size:15px}
 }
+.course-front .course-supplements {
+  display:flex;align-items:baseline;justify-content:center;gap:6px 24px;
+  flex-wrap:wrap;margin:30px auto 0;font:500 16px/1.8 var(--book)
+}
+.course-supplements span {font:14px var(--ui);color:var(--secondary)}
+.course-supplements a {color:var(--accent);padding:4px 0}
+@media(max-width:620px){
+ .course-front .course-supplements {display:grid;justify-content:stretch;text-align:left;gap:4px}
+ .course-supplements span{padding-bottom:6px}
+}

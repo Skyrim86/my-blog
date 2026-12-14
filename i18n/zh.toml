@@ -1474,3 +1474,41 @@ other = "更多更新"
 other = "收起列表"
 [catalogShortcuts]
 other = "常用课程"
+
+[readTools]
+other = "阅读设置"
+[readTextSize]
+other = "正文字号"
+[readSmaller]
+other = "缩小字号"
+[readLarger]
+other = "放大字号"
+[readReset]
+other = "恢复默认字号"
+[readFocus]
+other = "专注阅读"
+[readExit]
+other = "退出专注"
+[readPrint]
+other = "打印本页"
+[readTex]
+other = "复制公式（LaTeX）"
+[readChoose]
+other = "请选择公式，按 Esc 取消"
+[readCopied]
+other = "已复制 LaTeX"
+[readManual]
+other = "请手动复制公式"
+[readCancel]
+other = "取消"
+[readLoading]
+other = "正在加载讲义"
+[readRetry]
+other = "部分讲义未加载，请重试"
+
+[readPlotAlt]
+other = "原点处的切线与经过横坐标为一的点 Q 的割线"
+[readAnswer]
+other = "查看解答"
+[readSupplement]
+other = "中文补充读本"

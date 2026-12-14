@@ -56,10 +56,64 @@ header .toggle:focus-visible{outline-offset:3px;border-radius:24px}
  header nav a[aria-current]::before{bottom:3px}
 }
 @media(max-width:740px){
- header nav{grid-template-columns:repeat(5,minmax(0,1fr));padding:0 0 3px}
+ header nav{grid-template-columns:repeat(6,minmax(0,1fr));padding:0 0 3px}
  header nav a{height:40px;font-size:clamp(13px,3.6vw,15px);padding-bottom:4px}
  header nav a svg{display:none}
  header nav a[aria-current]{background:none}
  header nav a::after,header nav a:is(:hover,:focus-visible,[aria-current])::after{bottom:4px;left:24%;right:24%}
  header nav a[aria-current]::before{width:5px;height:5px;left:calc(50% - 2.5px);bottom:2px}
+}
+
+/* Primary study links stay in the flow. The secondary group uses native
+   light dismissal and Escape, also inside the reading header's shadow root. */
+header nav kbd{
+ font:14px/1.35 Georgia,serif;color:var(--nav-icon);
+ border:1px solid var(--nav-edge);border-radius:4px;min-width:1.4em;
+ text-align:center;background:var(--nav-tint)
+}
+header nav .nav-more{
+ display:inline-flex;align-items:center;justify-content:center;gap:.5em;
+ color:var(--nav-ink);font-size:clamp(14px,1.07vw,17px);min-height:42px
+}
+header nav .nav-more::after{
+ content:"";width:.38em;height:.38em;border:solid currentColor;
+ border-width:0 1.5px 1.5px 0;transform:translateY(-.1em) rotate(45deg)
+}
+header nav .nav-more:hover{color:var(--nav-active)}
+header nav:has(#nav-secondary [aria-current]) .nav-more{
+ color:var(--nav-active);font-weight:600
+}
+header nav:has(:popover-open) .nav-more::after{transform:translateY(.1em) rotate(225deg)}
+header #nav-secondary{
+ position:fixed;inset:64px max(4%,calc((100vw - 1580px)/2)) auto auto;
+ margin:0;width:164px;padding:6px;max-height:calc(100dvh - 110px);
+ border:1px solid var(--nav-edge);border-radius:10px;background:var(--paper);
+ box-shadow:0 10px 26px #0d23421a
+}
+@supports (position-area:bottom span-left){
+ header #nav-secondary{inset:auto;position-area:bottom span-left;justify-self:end}
+}
+header #nav-secondary a{justify-content:flex-start;padding:0 12px;gap:10px;height:42px;border-radius:5px;font-size:15px}
+header #nav-secondary a::before,header #nav-secondary a::after{display:none}
+header #nav-secondary a svg{display:block}
+header #nav-secondary a:is(:hover,:focus-visible,[aria-current]){background:var(--nav-tint)}
+@media(min-width:941px){
+ body>header,.room>header{--nav-gap:clamp(20px,2.45vw,42px)}
+}
+@media(max-width:940px){
+ @supports not (position-area:bottom span-left){header #nav-secondary{top:85px}}
+ header nav .nav-more{padding-bottom:6px}
+}
+@media(max-width:740px){
+ header nav>a:first-child,header nav kbd{display:none}
+ header nav .nav-more{font-size:clamp(13px,3.6vw,15px);padding-bottom:4px;gap:5px}
+}
+@supports not selector(:popover-open){
+ header nav .nav-more,header nav kbd{display:none}
+ header #nav-secondary{display:contents}
+ header #nav-secondary a{padding:0;justify-content:center;font-size:14px}
+ header #nav-secondary a svg{display:none}
+ header nav{flex-wrap:wrap;justify-content:center;gap:0 12px}
+ header nav>a:first-child{display:flex}
+ @media(max-width:740px){header nav{grid-template-columns:repeat(5,minmax(0,1fr));gap:0}}
 }

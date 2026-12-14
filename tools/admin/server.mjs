@@ -801,6 +801,23 @@ async function serveStatic(res, urlPath) {
 
 // ---------------- 路由 ----------------
 
+let savingShortcuts = false;
+async function courseShortcuts(req) {
+  const save = req.method === 'POST';
+  if (save && savingShortcuts) throw Object.assign(new Error('正在保存课程入口，请稍后重试'), { status: 409 });
+  if (save) savingShortcuts = true;
+  try {
+    const input = save ? JSON.stringify(await readJsonBody(req)) : null;
+    const { code, stdout, stderr } = await runPythonScript(
+      REPO_ROOT, path.join(HERE, 'lib/course_shortcuts.py'), save ? ['--save'] : [], { input, timeoutMs: 15000 }
+    );
+    if (code) throw Object.assign(new Error(stderr.trim() || '课程入口处理失败'), { status: code === 2 ? 409 : 400 });
+    return JSON.parse(stdout);
+  } finally {
+    if (save) savingShortcuts = false;
+  }
+}
+
 const server = http.createServer(async (req, res) => {
   let url;
   try {
@@ -834,6 +851,10 @@ const server = http.createServer(async (req, res) => {
 
     const route = `${req.method} ${pathname}`;
     switch (route) {
+      case 'GET /api/course-shortcuts':
+      case 'POST /api/course-shortcuts':
+        json(res, 200, await courseShortcuts(req));
+        return;
       case 'GET /api/notes':
       case 'POST /api/notes':
         if(args.host!=='127.0.0.1') {json(res,403,{error:'仅限本机'});return}

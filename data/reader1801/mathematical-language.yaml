@@ -1,0 +1,305 @@
+slug: mathematical-language
+order: 0
+title: 第零章 · 数学语言与基础
+description: 命题、证明方法、归纳法、邻域、函数与量词。
+credit: 本站补写
+body: |
+  ## 数学陈述与证明
+
+  一个整数的平方是偶数，这个整数本身一定是偶数吗？
+
+  试几个数，$2^2=4$，$3^2=9$，$4^2=16$，$5^2=25$。在这些例子中，一个数和它的平方总是同为奇数或同为偶数。要把这条观察变成对所有整数都成立的结论，先要说清楚每个词的意思。
+
+  {{< reader-block "Definition" "定义" "奇数与偶数" "Odd and Even Integers" >}}
+
+  若存在整数 $k$ 使 $n=2k$，就称整数 $n$ 为偶数。若存在整数 $k$ 使 $n=2k+1$，就称 $n$ 为奇数。
+
+  {{< /reader-block >}}
+
+  定义（definition）约定一个术语的含义。按这个约定，$0=2\cdot0$ 是偶数，$-3=2(-2)+1$ 是奇数。任一整数除以 $2$ 的余数恰为 $0$ 或 $1$，所以它恰好属于这两类中的一类。这里用到了整数带余除法的结论。
+
+  {{< reader-block "Concept" "概念" "命题与断言" "Proposition and Assertion" >}}
+
+  命题是有确定真假的陈述。“$9$ 是偶数”是一个假命题。“$9$ 是偶数吗？”是一个问题，没有真假之分。
+
+  “$n$ 是偶数”中的 $n$ 还未指定。这样的含变量条件叫作谓词（predicate）。代入一个整数，或加上“对每个整数”“存在一个整数”等量词，就能得到命题。
+
+  当我们说“我断言，每个整数与它的平方奇偶性相同”，就是在主张这个命题成立。断言可以受到质疑，读者仍可追问依据。证明中暂时提出、随后要论证的一步，也常写作“断言”（claim）。
+
+  {{< /reader-block >}}
+
+  教材里，“命题”还有一种用法。作为标题的“命题”（Proposition）通常表示一条已有证明的结果，与逻辑中可以为真的、也可以为假的命题用法不同。
+
+  {{< reader-block "Concept" "概念" "公理与假设" "Axiom and Hypothesis" >}}
+
+  公理是一套理论选定的出发点，在这套理论中直接接受。例如，实数的加法满足交换律：对任意实数 $a,b$，都有 $a+b=b+a$。在实数的有序域公理体系中，这是加法公理之一。
+
+  假设限定一次论证讨论的情形。在“若 $n^2$ 为偶数，则 $n$ 为偶数”中，已知条件 $n^2$ 为偶数是这一命题的假设，待推出的 $n$ 为偶数是结论（conclusion）。我们没有假定所有整数的平方都是偶数。
+
+  {{< /reader-block >}}
+
+  {{< reader-exercise >}}
+
+  “若整数 $n$ 是偶数，则 $n^2$ 是偶数”与开头的问题有何不同？
+
+  <!-- solution -->
+
+  开头从平方的奇偶性推回原数，这里从原数推出平方。交换条件和结论得到逆命题（converse），需要另外论证。
+
+  {{< /reader-exercise >}}
+
+  ## 从猜想到定理
+
+  猜想（conjecture）是有理由相信成立、尚待证明的命题。对前面的奇偶性猜想，即使再验算一百万个整数，也没有处理所有整数。关键在于找到一种能同时表示整类数的写法。
+
+  {{< reader-block "Lemma" "引理" "奇数的平方仍为奇数" "The Square of an Odd Integer Is Odd" >}}
+
+  若整数 $n$ 是奇数，则 $n^2$ 是奇数。
+
+  {{< /reader-block >}}
+
+  {{< reader-block "Proof" "证明" >}}
+
+  由定义，存在整数 $k$ 使 $n=2k+1$。展开得
+
+  $$n^2=4k^2+4k+1=2(2k^2+2k)+1.$$
+
+  因为 $2k^2+2k$ 是整数，最后一式正好符合奇数的定义。∎
+
+  {{< /reader-block >}}
+
+  这种从假设出发，逐步推出结论的论证叫作直接证明（direct proof）。我们把这个结果称为引理（lemma），因为它将帮助证明下面的主要结论。引理和定理对证明的严格程度要求相同。
+
+  {{< reader-block "Theorem" "定理" "平方保持整数的奇偶性" "Parity of an Integer and Its Square" >}}
+
+  对任意整数 $n$，$n$ 是偶数当且仅当 $n^2$ 是偶数。
+
+  {{< /reader-block >}}
+
+  {{< reader-block "Proof" "证明" >}}
+
+  先证正向。若 $n$ 是偶数，写成 $n=2k$，则 $n^2=2(2k^2)$，所以 $n^2$ 是偶数。
+
+  再证反向。若 $n$ 不是偶数，它就是奇数。由引理，$n^2$ 也是奇数。因此，只要 $n^2$ 是偶数，$n$ 就必为偶数。∎
+
+  {{< /reader-block >}}
+
+  定理（theorem）是从公理和已有结果出发，经过证明（proof）建立的数学结论。证明中的每一步推理（inference）都须有依据。上面反向证明的依据是逆否命题与原命题等价。
+
+  {{< reader-block "Corollary" "推论" "平方能被二整除时也能被四整除" "Divisibility of an Even Square by Four" >}}
+
+  如果整数 $n$ 的平方是偶数，那么 $4$ 整除 $n^2$。
+
+  {{< /reader-block >}}
+
+  {{< reader-block "Proof" "证明" >}}
+
+  根据刚证明的定理，$n$ 是偶数。令 $n=2k$，其中 $k$ 为整数，于是 $n^2=4k^2$。∎
+
+  {{< /reader-block >}}
+
+  推论（corollary）是由已有结果直接或经过少量推理就能得到的结论。上面的引理、定理、推论分别承担辅助、主要、后续三个角色。同一个结论在别的问题中也可能成为引理。
+
+  {{< reader-exercise >}}
+
+  一个整数的平方除以 $4$，余数可能是 $2$ 吗？可能是 $3$ 吗？
+
+  <!-- solution -->
+
+  都不可能。若 $n$ 为偶数，推论表明余数为 $0$。若 $n=2k+1$，则 $n^2=4(k^2+k)+1$，余数为 $1$。
+
+  {{< /reader-exercise >}}
+
+  ## 条件、逆否与反例
+
+  {{< reader-block "Definition" "定义" "充分条件与必要条件" "Sufficient and Necessary Conditions" >}}
+
+  若 $P\Rightarrow Q$ 成立，就说 $P$ 是 $Q$ 的充分条件，$Q$ 是 $P$ 的必要条件。若两个方向都成立，就写作 $P\Leftrightarrow Q$，读作“$P$ 当且仅当 $Q$”（if and only if）。
+
+  {{< /reader-block >}}
+
+  取 $P$ 为“整数 $n$ 能被 $4$ 整除”，$Q$ 为“$n$ 是偶数”。若 $n=4k$，则 $n=2(2k)$。所以能被 $4$ 整除足以保证是偶数，而要被 $4$ 整除，必须先是偶数。
+
+  {{< reader-block "Counterexample" "反例" "逆命题未必成立" "A False Converse" >}}
+
+  逆命题 $Q\Rightarrow P$ 说每个偶数都能被 $4$ 整除。取 $n=6$，它是偶数，却不能被 $4$ 整除。
+
+  {{< /reader-block >}}
+
+  反例（counterexample）要满足原断言的全部假设，同时使结论失败。取 $n=5$ 就无法反驳“每个偶数都能被 $4$ 整除”，因为 $5$ 根本不满足“是偶数”这一假设。
+
+  {{< reader-block "Reasoning" "推理" "逆否命题" "Contrapositive" >}}
+
+  用 $\neg P$ 表示“$P$ 不成立”。命题 $P\Rightarrow Q$ 的逆否命题是 $\neg Q\Rightarrow\neg P$。两者只在同一种情况下为假，即 $P$ 成立而 $Q$ 不成立，所以它们等价。
+
+  {{< /reader-block >}}
+
+  要证明“若 $n^2$ 是偶数，则 $n$ 是偶数”，可以转而证明“若 $n$ 是奇数，则 $n^2$ 是奇数”。这正是前面引理所做的事。
+
+  {{< reader-block "Reasoning" "推理" "反证法" "Proof by Contradiction" >}}
+
+  反证法先假定待证结论的否定，再推出矛盾。以“没有最大的偶数”为例。假设存在最大偶数 $m$，则 $m+2$ 也是偶数，却比 $m$ 大，与最大性矛盾。故不存在最大的偶数。∎
+
+  {{< /reader-block >}}
+
+  {{< reader-exercise >}}
+
+  怎样反驳“若实数 $x$ 满足 $x^2>1$，则 $x>1$”？它的逆命题成立吗？
+
+  <!-- solution -->
+
+  取 $x=-2$，满足 $x^2>1$ 却不满足 $x>1$。逆命题成立。若 $x>1$，则 $x-1$ 与 $x+1$ 都为正，所以 $x^2-1=(x-1)(x+1)>0$。
+
+  {{< /reader-exercise >}}
+
+  ## 数学归纳法
+
+  第一天存入 $1$ 元，第二天存入 $2$ 元，以后每天比前一天多存 $1$ 元。第 $n$ 天结束时，一共存了多少钱？
+
+  {{< reader-block "Proposition" "命题" "前若干个正整数的和" "Sum of the First Positive Integers" >}}
+
+  对每个正整数 $n$，都有
+
+  $$1+2+\cdots+n=\frac{n(n+1)}2.$$
+
+  {{< /reader-block >}}
+
+  {{< reader-block "Proof" "证明" >}}
+
+  先验证起点。$n=1$ 时，等式两边都等于 $1$。
+
+  现在固定一个任意的正整数 $k$，假设等式对 $n=k$ 成立。这就是归纳假设（induction hypothesis）。在两边加上 $k+1$，得到前 $k+1$ 项之和：
+
+  $$\frac{k(k+1)}2+(k+1)=\frac{(k+1)(k+2)}2.$$
+
+  右边恰好是原公式中把 $n$ 换为 $k+1$ 的结果。于是等式对所有正整数成立。∎
+
+  {{< /reader-block >}}
+
+  {{< reader-block "Principle" "原理" "数学归纳法" "Mathematical Induction" >}}
+
+  设 $P(n)$ 是关于正整数 $n$ 的陈述。只要证明起始情形（base case）$P(1)$ 成立，并证明对每个正整数 $k$ 都有 $P(k)\Rightarrow P(k+1)$，就可断定所有正整数 $n$ 都满足 $P(n)$。
+
+  {{< /reader-block >}}
+
+  在归纳步骤（inductive step）里，我们只暂时假设第 $k$ 个情形成立，目的是建立从第 $k$ 个到第 $k+1$ 个情形的联系。再由起点出发，就能依次得到 $P(2)$、$P(3)$，直到任意指定的有限下标。
+
+  {{< reader-exercise >}}
+
+  设 $P(n)$ 为“$n>100$”。从 $k>100$ 可以推出 $k+1>100$。为什么这不能证明每个正整数都大于 $100$？
+
+  <!-- solution -->
+
+  起始情形 $P(1)$ 不成立。若改从 $101$ 开始，起点和归纳步骤都成立，结论的范围也相应变为 $n\ge101$。
+
+  {{< /reader-exercise >}}
+
+  ## 距离与邻域
+
+  把一个数写成 $1.41$，我们损失了多少精度？这要看原来的数是什么。若原数是 $\sqrt2$，就可以不用计算器给出一个可靠的估计。
+
+  $$1.41^2=1.9881<2<2.0164=1.42^2.$$
+
+  因为平方函数在非负半轴上严格递增，所以 $1.41<\sqrt2<1.42$。用 $1.41$ 代替 $\sqrt2$，误差小于 $0.01$。
+
+  {{< reader-block "Definition" "定义" "绝对值与邻域" "Absolute Value and Neighborhoods" >}}
+
+  在数轴上，点 $x$ 与点 $a$ 的距离是绝对值（absolute value）$|x-a|$。给定 $r>0$，下列两个条件等价：
+
+  $$|x-a|<r\quad\Longleftrightarrow\quad a-r<x<a+r.$$
+
+  这个开区间称为 $a$ 的一个邻域（neighborhood）。如果还要求 $x\ne a$，就得到去心邻域（punctured neighborhood），写作 $0<|x-a|<r$。
+
+  {{< /reader-block >}}
+
+  {{< reader-block "Theorem" "定理" "三角不等式" "Triangle Inequality" >}}
+
+  从 $a$ 到 $c$，经由 $b$ 中转的路程至少等于两点之间的距离：
+
+  $$|a-c|\le |a-b|+|b-c|.$$
+
+  {{< /reader-block >}}
+
+  {{< reader-block "Proof" "证明" >}}
+
+  事实上，对任意实数 $u,v$，将 $-|u|\le u\le |u|$ 与 $-|v|\le v\le |v|$ 相加，就得到 $|u+v|\le |u|+|v|$。令 $u=a-b$、$v=b-c$ 即得上式。
+
+  {{< /reader-block >}}
+
+  {{< reader-exercise >}}
+
+  若 $0<|x-2|<0.1$，允许 $x$ 取哪些值？
+
+  <!-- solution -->
+
+  允许的范围是 $(1.9,2)\cup(2,2.1)$。两个端点都不取，中心的 $2$ 也不取。
+
+  {{< /reader-exercise >}}
+
+  ## 函数与定义域
+
+  {{< reader-block "Definition" "定义" "函数与定义域" "Function and Domain" >}}
+
+  函数 $f:D\to\mathbb R$ 给集合 $D$ 中的每个数指定唯一的实数。集合 $D$ 叫作定义域。同一个公式放在不同的定义域上，可以给出不同的函数。
+
+  {{< /reader-block >}}
+
+  {{< reader-block "Example" "例 1" "约分与定义域" "Cancellation and Domain" >}}
+
+  例如，分别在各自最大的实数定义域上考虑
+
+  $$g(x)=\frac{x^2-1}{x-1},\qquad q(x)=x+1.$$
+
+  当 $x\ne1$ 时，两式取值相同。但 $q(1)=2$，而 $g(1)$ 没有定义。约分用到了 $x-1\ne0$，所以它只说明两函数在 $1$ 的去心邻域内相等。
+
+  {{< /reader-block >}}
+
+  {{< reader-exercise >}}
+
+  怎样给 $g$ 补上一个值，使它与 $q$ 在整个实轴上相同？
+
+  <!-- solution -->
+
+  保留所有 $x\ne1$ 处的值，另规定 $g(1)=2$。这样定义的新函数称为函数 $g$ 在该点的延拓。
+
+  {{< /reader-exercise >}}
+
+  ## 任意与存在
+
+  {{< reader-block "Reasoning" "推理" "量词的次序" "Order of Quantifiers" >}}
+
+  给定一个正数 $\varepsilon$，能否选出一个更小的正数 $r$？取 $r=\varepsilon/2$ 就行。这句话用量词（quantifier）写成
+
+  $$\forall\varepsilon>0,\quad\exists r>0,\quad r<\varepsilon.$$
+
+  符号 $\forall$ 读作“对任意”，$\exists$ 读作“存在”。这里先知道 $\varepsilon$，再选 $r$。交换次序，得到
+
+  $$\exists r>0,\quad\forall\varepsilon>0,\quad r<\varepsilon.$$
+
+  这个命题是假的。无论先给出哪个正数 $r$，只要取 $\varepsilon=r/2$，就有 $r>\varepsilon$。
+
+  要否定“每个正数都比 1 小”，只需找出一个大于或等于 1 的正数。类似地，否定“存在一个满足条件的数”，就要说明每个候选数都不满足条件。
+
+  {{< /reader-block >}}
+
+  {{< reader-exercise >}}
+
+  写出“对每个实数 $x$，都有 $x^2>0$”的否定，并判断原命题的真假。
+
+  <!-- solution -->
+
+  否定是“存在实数 $x$，使得 $x^2\le0$”。取 $x=0$ 即可，所以原命题为假。
+
+  {{< /reader-exercise >}}
+
+  ## 从误差倒推范围
+
+  {{< reader-block "Example" "例 2" "误差控制" "Error Bounds" >}}
+
+  设 $y=3x-2$。当 $x=2$ 时，$y=4$。若希望输出与 $4$ 的距离小于任意给定的 $\varepsilon>0$，输入应当离 $2$ 多近？
+
+  $$|y-4|=|3x-6|=3|x-2|.$$
+
+  取 $\delta=\varepsilon/3$。每当 $|x-2|<\delta$，就有 $|y-4|<3\delta=\varepsilon$。取更小的 $\delta$ 也可以。困难通常在于找到一个对整个范围都有效的选择。
+
+  {{< /reader-block >}}

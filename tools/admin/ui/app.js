@@ -304,6 +304,91 @@ function activateTab(name, { silent = false, reuseList = false } = {}) {
   if (name === 'check') loadCheckItems();
 }
 
+// 课程目录快捷入口与正文编辑各自保留未保存的内容。
+const shortcuts = $('course-shortcuts');
+let shortcutData;
+let shortcutIds = [];
+
+function renderShortcuts() {
+  const { courses, ids, limit } = shortcutData;
+  const dirty = JSON.stringify(shortcutIds) !== JSON.stringify(ids);
+  if (dirty) store.unsaved.add('hugo.toml');
+  else store.unsaved.delete('hugo.toml');
+  const available = Object.keys(courses).filter(id => !shortcutIds.includes(id));
+  $('shortcut-save').disabled = !dirty;
+  $('shortcut-add').disabled = shortcutIds.length >= limit || !available.length;
+  $('shortcut-status').textContent = `${shortcutIds.length} / ${limit} 门 · ${dirty ? '尚未保存' : '与本地一致'} · 清空后隐藏快捷入口`;
+  const list = $('shortcut-list');
+  list.replaceChildren();
+  shortcutIds.forEach((id, index) => {
+    const row = document.createElement('div');
+    row.className = 'inline';
+    const name = courses[id] || id;
+    const select = document.createElement('select');
+    select.setAttribute('aria-label', `第 ${index + 1} 门课程`);
+    select.add(new Option(name, id));
+    for (const candidate of available) select.add(new Option(courses[candidate], candidate));
+    select.onchange = () => {
+      shortcutIds[index] = select.value;
+      renderShortcuts();
+      list.children[index].querySelector('select').focus();
+    };
+    row.append(select);
+    for (const [label, delta] of [['上移', -1], ['下移', 1], ['移除', 0]]) {
+      const to = index + delta;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'ghost tiny';
+      button.textContent = label;
+      button.setAttribute('aria-label', label + name);
+      button.disabled = to < 0 || to >= shortcutIds.length;
+      button.onclick = () => {
+        shortcutIds.splice(index, 1);
+        if (delta) shortcutIds.splice(to, 0, id);
+        renderShortcuts();
+        (list.children[to]?.querySelector('select') || $('shortcut-add')).focus();
+      };
+      row.append(button);
+    }
+    list.append(row);
+  });
+}
+
+async function syncShortcuts(save = false) {
+  const reload = $('shortcut-reload');
+  if (reload.disabled) return;
+  if (!save && store.unsaved.has('hugo.toml') && !confirm('放弃未保存的课程入口调整？')) return;
+  reload.disabled = $('shortcut-fields').disabled = true;
+  $('shortcut-status').textContent = save ? '正在保存…' : '正在读取课程目录…';
+  try {
+    const url = '/api/course-shortcuts';
+    shortcutData = save ? await api.send('POST', url, { ids: shortcutIds, version: shortcutData.version }) : await api.get(url);
+    shortcutIds = shortcutData.ids.slice();
+    renderShortcuts();
+    if (save) {
+      toast('已保存课程入口，可到发布页查看改动');
+      refreshState();
+    }
+  } catch (error) {
+    $('shortcut-status').textContent = error.message;
+  } finally {
+    reload.disabled = false;
+    $('shortcut-fields').disabled = !shortcutData;
+  }
+}
+
+shortcuts.ontoggle = () => {
+  if (shortcuts.open && !shortcutData) syncShortcuts();
+};
+$('shortcut-reload').onclick = () => syncShortcuts();
+$('shortcut-add').onclick = () => {
+  shortcutIds.push(Object.keys(shortcutData.courses).find(id => !shortcutIds.includes(id)));
+  renderShortcuts();
+  $('shortcut-list').lastChild.querySelector('select').focus();
+};
+$('shortcut-save').onclick = () => syncShortcuts(true);
+$('shortcut-preview').onclick = () => setPreviewFor('content/courses/_index.md');
+
 // ---------------- 新建 ----------------
 
 // 一章可以建哪些材料页。章目录下**任何** leaf bundle 都会被章入口页列为材料卡片，
@@ -2383,6 +2468,11 @@ const PALETTE_ACTIONS = [
   { label: '去「新建」', run: () => activateTab('create') },
   { label: '新建：切到表单并聚焦第一个字段', run: () => { activateTab('create'); focusCreateForm(); } },
   { label: '去「编辑」', run: () => activateTab('edit') },
+  { label: '编辑课程快捷入口', run: () => {
+    activateTab('edit');
+    shortcuts.open = true;
+    shortcuts.querySelector('summary').focus();
+  } },
   { label: '去「发布」', run: () => activateTab('publish') },
   { label: '去「收藏库」', run: () => activateTab('deck') },
   { label: '收藏库：重新加载（重算卡面明度）', run: () => { activateTab('deck'); loadDeck(true).catch(() => {}); } },

@@ -30,6 +30,12 @@ tools/admin/
 
 **它是现有脚本的界面外壳，不是替代品**：新建一律调 `scripts/new-content.sh`（front matter 仍来自 `archetypes/`），**删除调 `new-content.sh remove`**，读词表调 `new-content.sh tags`，发布调 `scripts/push-blog.sh`，**首页收藏库（`data/home-cards.yaml`）的读写与卡面明度体检调 `scripts/deck-edit.py`**。所以分支校验、构建校验、草稿与词表警告、commit/push/CI 那条链路一条都没有被复制。
 
+### 编辑课程快捷入口
+
+在「编辑」展开「课程快捷入口」，或按 Ctrl+K 搜索同名动作。下拉框可替换课程，上移、下移改变顺序，移除只影响快捷入口。列表最多七门，清空后课程目录隐藏这一行。选择「保存到本地」后预览课程目录，在发布页核对改动。编辑中若课程库或站点配置被其他程序修改，保存会中止，重新加载后再调整。
+
+仅在展开时读取课程库。服务端用现有的 Python 3.11+ 和 PyYAML 读取 `data/course-catalog.yaml`，只更新 `hugo.toml` 中紧接 `[params.catalog]` 的单行 `shortcuts` 数组。用 `python tools/admin/test/test_course_shortcuts.py` 在临时目录测试读写和冲突保护。
+
 ## 2. 新建面板的两级类型选择
 
 第一行是**分组**，第二行是该组下的**具体类型**：

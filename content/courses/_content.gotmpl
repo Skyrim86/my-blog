@@ -147,3 +147,13 @@
     {{- end -}}
   {{- end -}}
 {{- end -}}
+
+{{- range sort hugo.Data.reader1801 "order" }}
+  {{- $.AddPage (dict
+    "path" (printf "%s/%s" $readerPath .slug)
+    "kind" "page" "layout" "reader-supplement"
+    "title" .title "description" .description "weight" (add 200 .order)
+    "params" (dict "readerLesson" true "supplement" true "credit" .credit "lab" (strings.Contains .body "reader-lab") "math" true "hiddenInRss" true "comments" false)
+    "content" (dict "mediaType" "text/markdown" "value" .body)
+  ) -}}
+{{- end }}

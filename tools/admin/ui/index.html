@@ -111,6 +111,21 @@
         <span class="hint" id="tree-count"></span>
         <button type="button" class="ghost" id="export-post-drafts">导出文章暂存</button>
       </div>
+      <details class="more-options" id="course-shortcuts">
+        <summary>课程快捷入口<span class="hint">调整课程目录顶部的常用课程</span></summary>
+        <fieldset id="shortcut-fields" disabled>
+          <div id="shortcut-list"></div>
+          <div class="actions">
+            <button type="button" class="ghost" id="shortcut-add">添加课程</button>
+            <button type="button" class="primary" id="shortcut-save">保存到本地</button>
+            <button type="button" class="ghost" id="shortcut-preview">预览课程目录</button>
+          </div>
+        </fieldset>
+        <div class="actions">
+          <span class="hint" id="shortcut-status" role="status"></span>
+          <button type="button" class="ghost tiny" id="shortcut-reload">重新加载</button>
+        </div>
+      </details>
       <div class="edit-layout">
         <aside class="tree">
           <div id="tree-recent" class="tree-recent" hidden></div>

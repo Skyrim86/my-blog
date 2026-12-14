@@ -58,3 +58,6 @@ if (video) {
     if (!video.open) player.replaceChildren();
   });
 }
+
+book.closest('article').preparePrint = () =>
+  Promise.all([...book.querySelectorAll('[data-reader-text]')].map(loadText));

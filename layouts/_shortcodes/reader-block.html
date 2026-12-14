@@ -1,0 +1,7 @@
+{{- $kind := .Get 0 -}}
+<section class="reading-block" data-kind="{{ $kind }}">
+  <h3><span class="reading-tag">{{ .Get 1 }}<i lang="en">（{{ $kind }}）</i></span>
+  {{- with .Get 2 }}{{ . }}{{ end }}
+  {{- with .Get 3 }}<i class="reading-english" lang="en">（{{ . }}）</i>{{ end }}</h3>
+  {{ .Page.RenderString (dict "display" "block") .Inner }}
+</section>

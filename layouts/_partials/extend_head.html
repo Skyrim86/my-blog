@@ -97,7 +97,11 @@
 {{- $materialsCSS := resources.Get "css/courses/reader-materials.css" | minify | fingerprint }}
 <link rel="stylesheet" href="{{ $materialsCSS.RelPermalink }}" integrity="{{ $materialsCSS.Data.Integrity }}" crossorigin="anonymous">
 {{- end }}
-{{- if or (eq .Layout "reader-lesson") (and .Params.readerBookEntry (eq .Params.bookSlug "01")) }}
+{{- if .Params.supplement }}
+{{- $extra := resources.Get "css/courses/reader-supplement.css" | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $extra.RelPermalink }}" integrity="{{ $extra.Data.Integrity }}" crossorigin="anonymous">
+{{- end }}
+{{- if or .Params.lab (eq .Layout "reader-lesson") (and .Params.readerBookEntry (eq .Params.bookSlug "01")) }}
 {{- $plot := resources.Get "css/courses/reader-secants.css" | minify | fingerprint }}
 <link rel="stylesheet" href="{{ $plot.RelPermalink }}" integrity="{{ $plot.Data.Integrity }}" crossorigin="anonymous">
 {{- $lab := resources.Get "js/reader-secants.js" | minify | fingerprint }}
@@ -582,6 +586,10 @@ document.head.appendChild(l)})()</script>
         data-search-index="{{ "index.json" | relLangURL }}"
         {{- with site.GetPage "/courses/6-042" }}
         data-reader-index="{{ partialCached "reader-search-index.html" . .Path }}"
+        {{- end }}
+        {{- with site.GetPage "/courses/18-01sc" }}
+        data-calculus-label="{{ .LinkTitle }}"
+        data-calculus-index="{{ partialCached "reader-search-index.html" . .Path }}"
         {{- end }}
         data-count="{{ i18n "searchResultCount" }}"
         data-none="{{ i18n "searchNoResult" }}"
