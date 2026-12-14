@@ -1551,3 +1551,66 @@ other = "切换日间主题"
 
 [roomNavNight]
 other = "切换夜间主题"
+
+[coverTitle]
+other = "Skyrim 的学习笔记 · 铃与蔷薇"
+
+[coverDescription]
+other = "Skyrim 的数学与计算机学习笔记、课程、手记和工坊。"
+
+[coverHeading]
+other = "的学习笔记"
+
+[coverLead]
+other = "数学与计算机的课程推导、实验记录和个人项目。"
+
+[coverBrowse]
+other = "浏览课程"
+
+[coverDaily]
+other = "每日一言"
+
+[coverChange]
+other = "换一句"
+
+[coverQuotes]
+other = "语录库"
+
+[coverPlayer]
+other = "音乐播放器"
+
+[coverOriginal]
+other = "原曲"
+
+[coverSeek]
+other = "播放进度"
+
+[coverPrev]
+other = "上一首"
+
+[coverNext]
+other = "下一首"
+
+[coverQueue]
+other = "曲目列表"
+
+[coverCards]
+other = "收藏卡"
+
+[coverClose]
+other = "关闭"
+
+[coverBack]
+other = "翻至背面"
+
+[coverFace]
+other = "翻回正面"
+
+[coverCollection]
+other = "收藏馆"
+
+[coverPreviousCard]
+other = "上一张"
+
+[coverNextCard]
+other = "下一张"

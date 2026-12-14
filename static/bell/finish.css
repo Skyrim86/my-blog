@@ -1,12 +1,16 @@
 @import url("motion.css");
 @import url("type.css");
-/* Shared finishes for the local preview */
+/* Both page shells draw from the same paper, ink and metal. */
 :root{
- --jewel:#437ab5;--flash:#b1e4ff;--cut:#173d78;--wire:#9b805b;
+ --site-ground:#fbfaf7;--site-ink:#162f52;--site-secondary:#516782;--site-accent:#315984;
+ --site-line:#385c8c35;--site-halo:#bbd6fb65;
+ --jewel:#437ab5;--flash:#b1e4ff;--cut:#173d78;--wire:#a2885b;
  --edge:rgba(255,255,255,.94);--finish-shadow:#263a5c12;--wash:#8dbff91c;
 }
 html[data-theme=dark],body.dark{
- --jewel:#ad274d;--flash:#ffb1ac;--cut:#530f27;--wire:#d4ac71;
+ --site-ground:#14131a;--site-ink:#f8eadc;--site-secondary:#c7b8bd;--site-accent:#e7c394;
+ --site-line:#ecc6a633;--site-halo:#75193754;
+ --jewel:#ad274d;--flash:#ffb1ac;--cut:#530f27;--wire:#ca9b66;
  --edge:#ffe0bd30;--finish-shadow:#07030d38;--wash:#cb52621c;
 }
 :is(.actions a,.study-empty a,.reader-side-search,.reader-compact-controls>button,.reader-compact-controls summary,header .toggle){
@@ -66,3 +70,14 @@ html[data-theme] .catalog-page .course-card .course-num{
 
 html[data-theme] .catalog-page .catalog-tabs,html[data-theme] .catalog-page .catalog-tab{overflow:visible}
 html[data-theme] .reader-main .translator-note{background:var(--wash);border-left:2px solid var(--wire);color:var(--content)}
+
+/* On inner pages the scene is reduced to pigment and a small flower. */
+html[data-theme] body{
+ --theme:var(--site-ground);--primary:var(--site-ink);--secondary:var(--site-secondary);
+ --accent:var(--site-accent);
+ --rule:var(--site-line);--glow:var(--site-halo)
+}
+html[data-theme] body.list{
+ background:radial-gradient(ellipse 70vw 66vh at 83% 5%,var(--site-halo),transparent),var(--site-ground)
+}
+html[data-theme] body.list .page-header h1{color:var(--site-ink)}

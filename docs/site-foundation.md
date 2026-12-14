@@ -6,7 +6,7 @@
 
 | 入口 | 负责的内容 | 变更时一起核对 |
 | --- | --- | --- |
-| `layouts/home.html` | 独立首页，直接输出导航、语录、样卡和唱片 | `assets/bell/home.css`、`decks.css`、`layouts/_partials/home-recent.html`、`assets/js/home-recent.js`。不要从旧的 profile 模板开始改首页 |
+| `layouts/home.html` | 独立首页，展示澪与塞莱斯特的昼夜海港、更新、唱片和语录 | `assets/bell/home.css`、`assets/js/home-tone.js`、`assets/js/home-cover.js`、`layouts/_partials/home-recent.html`、`assets/js/home-recent.js`。不要从旧的 profile 模板开始改首页 |
 | `layouts/baseof.html` | 通用内页，组合 PaperMod、导航、正文和迷你播放器 | `layouts/_partials/extend_head.html`、`bell-styles.html`、`music.html`。关于页由 `bell-about.html` 输出 |
 | `layouts/_partials/room-header.html` | 品牌、图标、菜单顺序、更多菜单、主题按钮 | 首页直接渲染。内页由 `room-nav-script.html` 将同一模板与样式编成 `bell/nav.js`，用 `assets/js/room-nav.js` 挂到 `#room-head` 的 Shadow DOM |
 | `static/quotes/index.html` | 语录库独立页面，跳过 Hugo 模板 | 使用构建后的 `bell/nav.js` 固定路径和 `static/bell/` 下的样式。直接打开源码目录不能预览完整导航 |
@@ -42,3 +42,7 @@ node tools/site-baseline.mjs http://127.0.0.1:14860/my-blog/ 3
 每个页面和主题组合用新浏览器上下文。加载并首次绘制后再等 650 毫秒，记录请求数、响应体字节、首次内容绘制和 load 时间。shift 是采样期内无近期输入的布局偏移之和，不代表完整访问周期的 CLS。对比时固定浏览器版本、屏幕、服务端压缩与动效偏好。本地静态服务不压缩，线上结果单列。浏览器复测为可选工具，不增加正式构建依赖。
 
 第一轮另查 320、390、740、941、1080、1440 像素宽度，检查页面溢出、导航一致性、更多菜单、Escape、昼夜切换和音频请求。改版还要手动核对正常动效、键盘焦点、播放器切页和返回。发布前按仓库既有规则检查体积、链接和模板。第 01 阶段重点复测手机首页的语录、样卡与唱片初次排版，给动态区域预留空间。
+
+## 首页插画与旧链接
+
+昼夜封面为 `static/bell/scene-quay-{day,night}.webp`。换图时同步检查首页预加载地址和 home.css，确保首屏只请求当前一幅。角色原画与设定在项目手册的「昼夜角色正式人设与绘制依据」。首页背景不放画集，收藏馆原有 `?card=N` 深链接仍通过 home-gallery.html 打开样卡，特效样式按需加载。

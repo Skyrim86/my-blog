@@ -1,75 +1,58 @@
 {{- (resources.Get "fonts/rose-clock.LICENSE.txt" | resources.Copy "licenses/rose-clock.txt").Publish -}}
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Skyrim 的数学与计算机学习笔记、课程、手记和工坊。"><link rel="canonical" href="{{ .Permalink }}"><link rel="alternate" type="application/rss+xml" href="{{ "index.xml" | relURL }}"><title>Skyrim 的学习笔记 · 铃与蔷薇</title>
-{{ $home := resources.Get "bell/home.css" | resources.Copy "assets/css/home.css" | minify | fingerprint }}<link rel="stylesheet" href="{{ $home.RelPermalink }}">
-{{ $decks := resources.Get "bell/decks.css" | resources.Copy "assets/css/decks.css" | minify | fingerprint }}<link rel="stylesheet" href="{{ $decks.RelPermalink }}">{{ partialCached "bell-styles.html" (slice "finish" "surround" "navigation" "widgets" "translation") "home" }}<body>
-<svg class="home-deck-filters" width="0" height="0" aria-hidden="true" focusable="false">
-    <filter id="deck-rough" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB">
-        <feTurbulence type="fractalNoise" baseFrequency="0.02 0.04" numOctaves="2" seed="7" result="n"/>
-        <feDisplacementMap in="SourceGraphic" in2="n" scale="3" xChannelSelector="R" yChannelSelector="G"/>
-    </filter>
-    <filter id="deck-rough-crack" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB">
-        <feTurbulence type="fractalNoise" baseFrequency="0.035 0.05" numOctaves="2" seed="11" result="n"/>
-        <feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G"/>
-    </filter>
-    <!-- 墨染墨团（配方 §4）：blur 融三层 + contrast 抬浓心。斜率 1.22 ≈ CSS contrast(1.22)（截距 -(s-1)/2 保中灰不动）。 -->
-    <filter id="deck-inkwash-soft" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB">
-        <feGaussianBlur stdDeviation="0.5"/>
-        <feComponentTransfer>
-            <feFuncR type="linear" slope="1.22" intercept="-0.11"/>
-            <feFuncG type="linear" slope="1.22" intercept="-0.11"/>
-            <feFuncB type="linear" slope="1.22" intercept="-0.11"/>
-        </feComponentTransfer>
-    </filter>
-</svg>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="{{ i18n "coverDescription" }}">
+<link rel="canonical" href="{{ .Permalink }}">
+<link rel="alternate" type="application/rss+xml" href="{{ "index.xml" | relURL }}">
+<title>{{ i18n "coverTitle" }}</title>
+{{ $early := resources.Get "js/home-tone.js" | minify | fingerprint }}
+<link rel="preload" href="{{ $early.RelPermalink }}" as="script" fetchpriority="high">
+{{ $home := slice (resources.Get "bell/room-nav.css") (resources.Get "bell/preview.css") (resources.Get "bell/home.css") | resources.Concat "assets/css/home.css" | minify | fingerprint }}
+{{ partialCached "bell-styles.html" (slice "finish" "surround" "navigation" "translation") "home" }}
+<link rel="stylesheet" href="{{ $home.RelPermalink }}">
+</head>
+<body class="room">
+<script src="{{ $early.RelPermalink }}" data-day="{{ "bell/scene-quay-day.webp" | relURL }}" data-night="{{ "bell/scene-quay-night.webp" | relURL }}"></script>
+<a class="skip-link" href="#main-content">{{ i18n "skipToContent" }}</a>
 {{ partial "room-header.html" true }}
-<main id="main-content"><article><div class="copy"><div class="kicker"><i class="gem"></i>SKYRIM</div><h1>把所学<span>写下来</span></h1><p>这里是我的数学与计算机学习笔记，<br>收录课程推导、实验记录和做过的项目。</p><div class="actions"><a href="{{ site.Home.RelPermalink }}courses/">浏览课程笔记<b>→</b></a><a href="{{ site.Home.RelPermalink }}library/">知识库<b>↗</b></a></div></div><section class="daily" aria-label="每日一言"><blockquote></blockquote><div class="credit"><small></small><button id="change" aria-label="换一句">换一句 ↻</button></div></section>{{ partial "home-recent.html" . }}</article><div class="shelf"><section class="exhibit" aria-label="收藏卡预览">
-<div class="stand"><div class="stack"><button class="turn" aria-label="查看卡背"><span class="rotor"><span id="front"></span><span class="reverse"><span class="seal"><img alt=""></span><span class="revName"></span><span class="revText"></span><span class="revNo"></span></span></span></button></div></div>
-<div class="cardline"><button class="round prev" aria-label="上一张">‹</button><button class="titlecard" aria-haspopup="dialog"><strong></strong><small></small></button><button class="round next" aria-label="下一张">›</button></div>
-<div class="extras"><button class="flip">翻至背面</button><button class="all">全部样卡</button><a href="{{ site.Home.RelPermalink }}collection/">收藏馆 ↗</a></div></section>
-<dialog><div class="dlg"><h2>收藏卡预览</h2><button aria-label="关闭">×</button></div><div class="tiles"></div><small>仅供预览，未入库</small><a class="to-gallery" style="float:right;color:var(--accent)" href="{{ site.Home.RelPermalink }}collection/">收藏馆 ↗</a></dialog><aside class="deck" aria-label="音乐播放器"><div class="player"><media-play-button id="play" notooltip mediapaused></media-play-button><span id="song"></span><button id="next" aria-label="下一首"><svg viewBox="0 0 24 24"><path d="M6 5l10 7-10 7ZM18 5v14"/></svg></button></div><input id="bar" type="range" aria-label="播放进度" value="0" max="1000"><a id="song-page" target="_blank" rel="noopener noreferrer">原曲 ↗</a><span id="music-status" role="status"></span></aside></div></main>
-{{ partial "music-scripts.html" . }}<script src="bell/quotes.js"></script><script src="bell/translation.js"></script><script>const quotes=window.blogQuotes,$=s=>document.querySelector(s),toggle=$('.toggle');function localDay(){const d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000}
-let today=localDay(),q=today%quotes.length;
-$('.daily').setAttribute('aria-live','polite')
-$('.daily').setAttribute('aria-atomic','true')
-function refreshQuote(){const day=localDay();if(day!==today){today=day;q=day%quotes.length;quote()}}
-document.addEventListener('visibilitychange',refreshQuote)
-function nextDay(){const d=new Date();d.setHours(24,0,0,0);setTimeout(()=>{refreshQuote();nextDay()},d.getTime()-Date.now()+100)}
-nextDay();
-function quote(){
- const x=quotes[q],line=$('.daily blockquote'),credit=$('.credit small')
- renderQuote(line,x,'daily-translation');credit.lang=x.lang;credit.textContent=blogCredit(x)
- const jump=$('.quote-index');if(jump)jump.hash='q'+q
-}quote();$('#change').onclick=()=>{q=(q+1)%quotes.length;quote()};function theme(d){document.body.classList.toggle('dark',d);toggle.setAttribute('aria-label',d?toggle.dataset.day:toggle.dataset.night)}theme(location.hash==='#night'||new URLSearchParams(location.search).get("tone")==="dark");toggle.onclick=()=>theme(!document.body.classList.contains('dark'));</script><script src="bell/sample-cards.js"></script><script>const cards=window.sampleCards,turn=$('.turn'),dlg=$('dialog'),still=matchMedia('(prefers-reduced-motion: reduce)'),front=$('#front');
-let index=0,back=false,down=null;
-function flip(v){
-if(v) $('.seal img').src=index%2?'bell/rose-emblem.webp':'bell/bell-emblem.webp';
-back=v;turn.classList.toggle('back',v);$('.flip').textContent=v?'翻回正面':'翻至背面';turn.setAttribute('aria-label',cards[index][0]+(v?'，查看正面':'，查看背面'));$('.reverse').setAttribute('aria-hidden',!v)}
-function present(i,animate=true){
-index=(i+cards.length)%cards.length;$('.to-gallery').href=$('.extras a').href=$('.extras a').pathname+'?card='+(index+1);const [name,pic,who,style,rank,text]=cards[index];flip(false);
-let no='0'+(index+1),el=document.createElement('span');el.className='home-card home-card--'+style+' home-card-rank--'+rank;el.style.setProperty('--art','url('+pic+')');
-el.innerHTML='<img draggable="false" alt="" src="'+pic+'" style="object-position:'+['50% 39%','50% 38%','78% center','74% center'][index]+'">'+['lens','mat','strip','motif','corners','rank'].map(x=>'<span class="home-card-'+x+'"></span>').join('')+'<span class="glint"></span>';front.replaceChildren(el);
-$('.reverse').style.setProperty('--base',index%2?'#481629':'#1a365e');$('.revName').textContent=name;$('.revText').textContent=text;$('.revNo').textContent='SKYRIM · '+no;
-$('.titlecard strong').textContent=name;$('.titlecard small').textContent=who+'　·　'+no+' / 04';
-if(animate&&!still.matches)front.animate([{opacity:.5,transform:'translateX(12px) rotate(2deg)'},{opacity:1,transform:'none'}],{duration:300});
-document.querySelectorAll('.tiles button').forEach((b,j)=>b.setAttribute('aria-pressed',j===index))
-}
-function fillGallery(){if(dlg.querySelector(".tiles button"))return;cards.forEach(([name,pic],j)=>{const b=document.createElement('button');b.innerHTML='<img alt="" src="'+pic+'" style="object-position:'+['center','center','78% center','74% center'][j]+'">'+name;b.onclick=()=>{dlg.close();present(j)};b.setAttribute('aria-pressed',j===index);$('.tiles').append(b)})}
-$('.all').onclick=$('.titlecard').onclick=()=>{fillGallery();dlg.showModal()};$('.dlg button').onclick=()=>dlg.close();dlg.onclick=e=>{if(e.target===dlg)dlg.close()};$('.prev').onclick=()=>present(index-1);$('.next').onclick=()=>present(index+1);$('.flip').onclick=()=>flip(!back);
-turn.onpointermove=e=>{if(e.pointerType!=='mouse'||still.matches)return;let r=$('.stack').getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;for(let [key,v] of Object.entries({ax:((x-.5)*13)+'deg',ay:((.5-y)*12)+'deg',gx:x*100+'%',gy:y*100+'%'}))turn.style.setProperty('--'+key,v)}
-turn.onpointerleave=()=>{turn.style.removeProperty('--ax');turn.style.removeProperty('--ay')};
-let dragged=false;turn.onpointerdown=e=>{dragged=false;down=e.clientX;turn.setPointerCapture(e.pointerId)};turn.onpointercancel=()=>down=null;turn.onpointerup=e=>{if(down!==null&&Math.abs(e.clientX-down)>40){dragged=true;present(index+(e.clientX<down?1:-1))}down=null};
-turn.onclick=e=>{if(!dragged||!e.detail)flip(!back);dragged=false};document.onkeydown=e=>{if(dlg.open||e.target.closest('input,.deck,.recent,.daily,header')||e.altKey||e.ctrlKey||e.metaKey)return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();present(index+(e.key==='ArrowLeft'?-1:1))}};
-let pairedDark=document.body.classList.contains('dark');new MutationObserver(()=>{const dark=document.body.classList.contains('dark');if(dark!==pairedDark){pairedDark=dark;present(index-index%2+Number(dark),false)}}).observe(document.body,{attributes:true,attributeFilter:['class']});present(Number(document.body.classList.contains('dark')),false)</script><script>const ico=d=>'<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><path d="'+d+'"/></svg>';
-$('.actions').replaceChildren(...['courses','notes','library'].map((slug,i)=>{let link=$('nav a[href$="/'+slug+'/"]').cloneNode(true);link.lastChild.textContent=['浏览课程','笔记','知识库'][i];return link}))
-$('.daily').append($('#change'));$('.credit').insertAdjacentHTML('beforeend','<a class="quote-index" href="quotes/#q'+q+'">语录库 ↗</a>');$('#change').innerHTML=ico('M20 10a8 8 0 1 0-2 8M20 4v6h-6')+'<span>换一句</span>';
-$('.daily blockquote').setAttribute('aria-live','polite')
-const prevTrack=$('#next').cloneNode(true)
-prevTrack.id='last'
-prevTrack.setAttribute('aria-label','上一首')
-$('#next').before(prevTrack)
-$('.player').insertAdjacentHTML('beforeend','<button id="queue" aria-label="曲目列表" aria-controls="playlist" aria-expanded="false">'+ico('M3 6h15M3 12h10M3 18h8M18 10v9a2 2 0 1 1-2-2h2M18 10l3 1')+'</button>')
-$('#bar').before(Object.assign(document.createElement('div'),{className:'progress',innerHTML:'<span id="elapsed"></span><span id="length"></span>'}))
-$('#length').before($('#bar'))
-$('.deck').insertAdjacentHTML('beforeend','<section class="playlist" id="playlist" aria-label="曲目列表" hidden><div class="queue-head">STEINS;GATE · TV OST<button id="repeat" aria-label="单曲循环" aria-pressed="false">列表循环</button></div></section>')
-$('#song').setAttribute('aria-live','polite')
-</script><script src="bell/tone.js"></script><script>{const n=Number(new URLSearchParams(location.search).get('card'));if(n>=1&&n<=cards.length)present(n-1,false)}</script></body></html>
+<main id="main-content" tabindex="-1">
+  <section class="hero" aria-labelledby="book-title">
+    <div class="vista" aria-hidden="true"></div>
+    <div class="copy">
+      <h1 id="book-title"><span>Skyrim</span> {{ i18n "coverHeading" }}</h1>
+      <p>{{ i18n "coverLead" }}</p>
+      <div class="actions">
+        <a href="{{ "courses/" | relURL }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5q5-2 10 1 5-3 10-1v14q-5-2-10 1-5-3-10-1zM12 6v14M5 9q2-.6 4 .3M15 9.3q2-.9 4-.3"/></svg>{{ i18n "coverBrowse" }}</a>
+        <a href="{{ "notes/" | relURL }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h14v18H6q-2 0-2-2V5q0-2 2-2M8 3v18M12 3v8l2.5-2 2.5 2V3"/></svg>{{ i18n "roomNavNotes" }}</a>
+        <a href="{{ "library/" | relURL }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h4v16H3zM3 8h4M10 3v17M10 16h2M14 5l4-1 4 15-4 1zM17 16l4-1"/></svg>{{ i18n "roomNavLibrary" }}</a>
+      </div>
+    </div>
+    <div class="seam" aria-hidden="true"><i></i></div>
+  </section>
+  <div class="folio">
+    {{ partial "home-recent.html" . }}
+    <div class="margin-notes">
+      {{ partial "home-disc.html" . }}
+      <section class="daily" aria-label="{{ i18n "coverDaily" }}">
+        <div class="quote-copy" aria-live="polite" aria-atomic="true">
+          <blockquote></blockquote>
+          <div class="credit"><small></small></div>
+        </div>
+        <div class="quote-links">
+          <button id="change"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-2 8M20 4v6h-6"/></svg>{{ i18n "coverChange" }}</button>
+          <a class="quote-index" href="{{ "quotes/" | relURL }}">{{ i18n "coverQuotes" }} ↗</a>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+{{ partial "home-gallery.html" . }}
+{{ partial "music-scripts.html" . }}
+{{ range slice "quotes" "translation" "sample-cards" }}<script defer src="{{ printf "bell/%s.js" . | relURL }}"></script>{{ end }}
+{{ $js := resources.Get "js/home-cover.js" | minify | fingerprint }}
+<script defer src="{{ $js.RelPermalink }}"></script>
+<script defer src="{{ "bell/tone.js" | relURL }}"></script>
+</body></html>

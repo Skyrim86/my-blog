@@ -1,0 +1,43 @@
+<dialog id="gallery" aria-labelledby="gallery-title" data-front="{{ i18n "coverFace" }}" data-back="{{ i18n "coverBack" }}">
+  <template id="sample-front">
+    <span class="home-card">
+      <img draggable="false" alt="">
+      <span class="home-card-lens"></span><span class="home-card-mat"></span>
+      <span class="home-card-strip"></span><span class="home-card-motif"></span>
+      <span class="home-card-corners"></span><span class="home-card-rank"></span>
+      <span class="glint"></span>
+    </span>
+  </template>
+  <template id="effects">
+    {{ $decks := resources.Get "bell/decks.css" | resources.Copy "assets/css/decks.css" | minify | fingerprint }}
+    <link rel="stylesheet" href="{{ $decks.RelPermalink }}">
+<svg class="home-deck-filters" width="0" height="0" aria-hidden="true" focusable="false">
+    <filter id="deck-rough" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.02 0.04" numOctaves="2" seed="7" result="n"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="3" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="deck-rough-crack" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.035 0.05" numOctaves="2" seed="11" result="n"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <!-- 墨染墨团（配方 §4）：blur 融三层 + contrast 抬浓心。斜率 1.22 ≈ CSS contrast(1.22)（截距 -(s-1)/2 保中灰不动）。 -->
+    <filter id="deck-inkwash-soft" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB">
+        <feGaussianBlur stdDeviation="0.5"/>
+        <feComponentTransfer>
+            <feFuncR type="linear" slope="1.22" intercept="-0.11"/>
+            <feFuncG type="linear" slope="1.22" intercept="-0.11"/>
+            <feFuncB type="linear" slope="1.22" intercept="-0.11"/>
+        </feComponentTransfer>
+    </filter>
+</svg>
+  </template>
+  <div class="dlg"><h2 id="gallery-title">{{ i18n "coverCards" }}</h2>
+    <button class="close-gallery" aria-label="{{ i18n "coverClose" }}">×</button>
+  </div>
+  <div class="exhibit">
+<div class="stand"><div class="stack"><button class="turn" aria-label="{{ i18n "coverBack" }}"><span class="rotor"><span id="front"></span><span class="reverse"><span class="seal"><img alt=""></span><span class="revName"></span><span class="revText"></span><span class="revNo"></span></span></span></button></div></div>
+<div class="cardline"><button class="round prev" aria-label="{{ i18n "coverPreviousCard" }}">‹</button><div class="titlecard" aria-live="polite"><strong></strong><small></small></div><button class="round next" aria-label="{{ i18n "coverNextCard" }}">›</button></div>
+  <div class="extras"><button class="flip">{{ i18n "coverBack" }}</button><a href="{{ "collection/" | relURL }}">{{ i18n "coverCollection" }} ↗</a></div>
+  </div>
+  <div class="tiles"></div>
+</dialog>

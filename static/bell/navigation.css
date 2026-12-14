@@ -9,7 +9,7 @@ body>header,.room>header{
  font-family:"Segoe UI","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif
 }
 body.dark>header,.room.dark>header{
- --nav-wash:#1b1720f2;--nav-edge:#dbad733d;--nav-tint:#aa34531b;--nav-shadow:#09040c21;
+ --nav-wash:#16151dfc;--nav-edge:#dbad733d;--nav-tint:#aa34531b;--nav-shadow:#09040c21;
  --nav-ink:#efe3d8;--nav-active:#ffda9f;--nav-icon:#dbb07c
 }
 header .brand{font:500 23px/1.2 Georgia,"Noto Serif SC",serif;letter-spacing:.035em;gap:8px}
