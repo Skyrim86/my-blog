@@ -36,6 +36,14 @@ tools/admin/
 
 仅在展开时读取课程库。服务端用现有的 Python 3.11+ 和 PyYAML 读取 `data/course-catalog.yaml`，只更新 `hugo.toml` 中紧接 `[params.catalog]` 的单行 `shortcuts` 数组。用 `python tools/admin/test/test_course_shortcuts.py` 在临时目录测试读写和冲突保护。
 
+### 编辑单变量微积分
+
+在「编辑」展开「单变量微积分」，或按 Ctrl+K 搜索「微积分」。选择章节后，用「跳到小节」定位正文。「插入定义」和「插入习题」会在光标处放入可以直接修改的样例。保留题目和解答之间的 `<!-- solution -->`。英文术语的括号由模板生成。
+
+章节切换会保留输入，星号表示该章尚未保存。Ctrl+S 保存当前章，保存后点「预览已保存的章节」。若文件已在别处修改，保存会停止。先复制自己的改动，再重新加载并核对。意外关闭后，可在原浏览器、同一管理页地址打开相应章节，用「恢复浏览器暂存」取回正文。暂存受浏览器存储限制。
+
+管理页只改 `data/reader1801/` 下已有补充章和综合习题的正文。修改原件、章节名称、来源或顺序见[课程档案](course-collection/single-variable-calculus.md)。发布前在发布页核对文件和改动范围。用 `python tools/admin/test/test_reader_body.py` 对临时副本执行保存、结构和冲突检查。
+
 ## 2. 新建面板的两级类型选择
 
 第一行是**分组**，第二行是该组下的**具体类型**：

@@ -389,6 +389,114 @@ $('shortcut-add').onclick = () => {
 $('shortcut-save').onclick = () => syncShortcuts(true);
 $('shortcut-preview').onclick = () => setPreviewFor('content/courses/_index.md');
 
+// 读本由 Hugo 从数据生成，没有对应的 content 文件。每一章单独保留编辑状态。
+const readerEdit = $('reader-edit');
+const readerBody = $('reader-body');
+const readerSelect = $('reader-chapter');
+const sections = $('reader-section');
+const chapterPath = page => 'data/reader1801/' + page.slug + '.yaml';
+let chapters = [];
+let chapter;
+
+function showSections() {
+  sections.replaceChildren(new Option('跳到小节', ''));
+  for (const match of readerBody.value.matchAll(/^## +(.+)$/gm)) {
+    sections.add(new Option(match[1], String(match.index)));
+  }
+}
+function showChapter() {
+  chapter = chapters[readerSelect.selectedIndex];
+  readerBody.value = chapter.edited ?? chapter.body;
+  readerBody.scrollTop = 0;
+  const draft = getDraft(chapterPath(chapter));
+  $('reader-restore').hidden = !draft || draft.body === readerBody.value;
+  $('reader-save').disabled = readerBody.value === chapter.body;
+  $('reader-status').textContent = $('reader-save').disabled ? '与本地一致' : '尚未保存';
+  showSections();
+}
+function editChapter() {
+  const key = chapterPath(chapter);
+  const dirty = readerBody.value !== chapter.body;
+  chapter.edited = readerBody.value;
+  if (dirty) {
+    store.unsaved.add(key);
+    putDraft(key, chapter.edited);
+  } else {
+    store.unsaved.delete(key);
+    dropDraft(key);
+  }
+  $('reader-restore').hidden = true;
+  $('reader-save').disabled = !dirty;
+  $('reader-status').textContent = dirty ? '尚未保存' : '与本地一致';
+  readerSelect.selectedOptions[0].text = chapter.title + (dirty ? ' *' : '');
+}
+async function syncReader(save = false) {
+  const reload = $('reader-reload');
+  if (reload.disabled || (save && (!chapter || $('reader-save').disabled))) return;
+  if (!save && chapters.some(p => store.unsaved.has(chapterPath(p))) &&
+      !confirm('重新加载所有章节？未保存的输入可从浏览器暂存恢复。')) return;
+  const { selectionStart, selectionEnd, scrollTop } = readerBody;
+  const resume = save && document.activeElement === readerBody;
+  reload.disabled = $('reader-fields').disabled = true;
+  $('reader-status').textContent = save ? '正在保存…' : '正在加载…';
+  try {
+    const url = '/api/reader-body';
+    if (save) {
+      const { slug, version } = chapter;
+      const updated = await api.send('POST', url, { slug, version, body: readerBody.value });
+      Object.assign(chapter, updated);
+      readerBody.value = updated.body;
+      editChapter();
+      $('reader-status').textContent = '已保存到本地';
+      refreshState();
+    } else {
+      const pages = await api.get(url);
+      if (!pages.length) throw new Error('没有可编辑的章节');
+      for (const page of chapters) store.unsaved.delete(chapterPath(page));
+      chapters = pages;
+      readerSelect.replaceChildren(...pages.map(p => new Option(p.title, p.slug)));
+      if (pages.some(p => p.slug === chapter?.slug)) readerSelect.value = chapter.slug;
+      showChapter();
+    }
+  } catch (err) {
+    $('reader-status').textContent = err.message;
+  } finally {
+    reload.disabled = false;
+    $('reader-fields').disabled = !chapter;
+    if (save) {
+      if (resume) readerBody.focus({ preventScroll: true });
+      readerBody.setSelectionRange(selectionStart, selectionEnd);
+      readerBody.scrollTop = scrollTop;
+    }
+  }
+}
+readerEdit.ontoggle = () => { if (readerEdit.open && !chapter) syncReader(); };
+readerSelect.onchange = showChapter;
+readerBody.oninput = editChapter;
+readerBody.onchange = showSections;
+sections.onchange = () => {
+  if (sections.value === '') return;
+  const offset = Number(sections.value);
+  readerBody.focus();
+  readerBody.setSelectionRange(offset, offset);
+  sections.selectedIndex = 0;
+};
+function insertReaderText(text) {
+  readerBody.focus();
+  readerBody.setRangeText('\n\n' + text + '\n\n', readerBody.selectionEnd, readerBody.selectionEnd, 'end');
+  editChapter();
+  showSections();
+}
+$('reader-insert-block').onclick = () => insertReaderText('{{< reader-block "Definition" "定义" "名称" "Term" >}}\n\n定义正文\n\n{{< /reader-block >}}');
+$('reader-insert-exercise').onclick = () => insertReaderText('{{< reader-exercise >}}\n\n题目\n\n<!-- solution -->\n\n解答\n\n{{< /reader-exercise >}}');
+$('reader-restore').onclick = () => {
+  const draft = getDraft(chapterPath(chapter));
+  if (draft) { readerBody.value = draft.body; editChapter(); showSections(); }
+};
+$('reader-reload').onclick = () => syncReader();
+$('reader-save').onclick = () => syncReader(true);
+$('reader-preview').onclick = () => setPreviewFor(chapterPath(chapter));
+
 // ---------------- 新建 ----------------
 
 // 一章可以建哪些材料页。章目录下**任何** leaf bundle 都会被章入口页列为材料卡片，
@@ -2289,6 +2397,7 @@ $('publish-retry').addEventListener('click', () => {
   bindEditorDropZone();
   loadKindPref();
   renderKindPicker();
+  initShortcuts();
   await Promise.all([
     loadTaxonomy().then(renderVocab).catch((err) => toast(`读取词表失败：${err.message}`, 'error')),
     loadItems(true).catch((err) => toast(`读取内容列表失败：${err.message}`, 'error')),
@@ -2468,6 +2577,11 @@ const PALETTE_ACTIONS = [
   { label: '去「新建」', run: () => activateTab('create') },
   { label: '新建：切到表单并聚焦第一个字段', run: () => { activateTab('create'); focusCreateForm(); } },
   { label: '去「编辑」', run: () => activateTab('edit') },
+  { label: '编辑单变量微积分补充章与习题', run: () => {
+    activateTab('edit');
+    readerEdit.open = true;
+    readerEdit.querySelector('summary').focus();
+  } },
   { label: '编辑课程快捷入口', run: () => {
     activateTab('edit');
     shortcuts.open = true;
@@ -2957,6 +3071,11 @@ function initShortcuts() {
       return;
     }
     if (mod && ev.key.toLowerCase() === 's') {
+      if (store.tab === 'edit' && readerEdit.contains(ev.target)) {
+        ev.preventDefault();
+        syncReader(true);
+        return;
+      }
       // 只在有打开的文件时接管：否则浏览器自己的「保存页面」不该被抢。
       // Shift 变体 = 保存并去发布，与编辑器头部那个按钮同一个动作。
       if (store.tab === 'edit' && pending) {
@@ -3768,7 +3887,6 @@ function initExtras() {
   initWikiPublish();
   initCardLib();
   initDeck();
-  initShortcuts();
   // 正文里直接粘贴截图：插图最顺手的路径，不必先存成文件再拖进来
   $('editor').addEventListener('paste', (ev) => {
     const items = [...(ev.clipboardData?.items ?? [])];

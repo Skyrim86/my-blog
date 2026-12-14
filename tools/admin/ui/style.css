@@ -648,7 +648,9 @@ button.danger.armed { background: var(--danger); border-color: var(--danger); co
 .more-options > summary .hint { margin-left: 8px; }
 .more-options[open] > summary { margin-bottom: 8px; }
 .more-options .fields { margin-top: 0; }
-#shortcut-fields { border: 0; padding: 0; margin: 0; min-width: 0; }
+#shortcut-fields, #reader-fields { border: 0; padding: 0; margin: 0; min-width: 0; }
+#reader-body { width: 100%; min-height: 46vh; resize: vertical; margin: 8px 0; line-height: 1.75; }
+#reader-fields select { max-width: 100%; }
 #shortcut-list .inline { align-items: center; margin: 6px 0; }
 #shortcut-list select { flex: 1; min-width: 0; }
 

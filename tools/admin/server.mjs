@@ -699,12 +699,16 @@ async function writeContent(abs, body) {
 async function handlePreviewUrl(query) {
   const rel = query.get('path');
   if (!rel) throw Object.assign(new Error('缺少 path 参数'), { status: 400 });
-  const abs = resolveContentPath(REPO_ROOT, rel);
-  const text = await fs.readFile(abs, 'utf8');
-  const { values } = parseFrontMatter(text);
+  const supplement = rel.match(/^data\/reader1801\/([a-z0-9-]+)\.yaml$/);
+  let computed;
+  if (supplement) {
+    computed = { exact: true, url: BASE_PATH + 'courses/18-01sc/' + supplement[1] + '/' };
+  } else {
+    const abs = resolveContentPath(REPO_ROOT, rel);
+    const { values } = parseFrontMatter(await fs.readFile(abs, 'utf8'));
+    computed = await previewUrl(REPO_ROOT, BASE_PATH, rel, values);
+  }
   const st = preview.status();
-  // 地址由 Hugo 说了算（hugo list all 的 permalink）；列不到这一页时才退回启发式。
-  const computed = await previewUrl(REPO_ROOT, BASE_PATH, rel, values);
   return {
     ...computed,
     previewRunning: st.running,
@@ -801,20 +805,20 @@ async function serveStatic(res, urlPath) {
 
 // ---------------- 路由 ----------------
 
-let savingShortcuts = false;
-async function courseShortcuts(req) {
+const courseWrites = new Set();
+async function courseData(req, script) {
   const save = req.method === 'POST';
-  if (save && savingShortcuts) throw Object.assign(new Error('正在保存课程入口，请稍后重试'), { status: 409 });
-  if (save) savingShortcuts = true;
+  if (save && courseWrites.has(script)) throw Object.assign(new Error('正在保存，请稍后重试'), { status: 409 });
+  if (save) courseWrites.add(script);
   try {
     const input = save ? JSON.stringify(await readJsonBody(req)) : null;
     const { code, stdout, stderr } = await runPythonScript(
-      REPO_ROOT, path.join(HERE, 'lib/course_shortcuts.py'), save ? ['--save'] : [], { input, timeoutMs: 15000 }
+      REPO_ROOT, path.join(HERE, 'lib', script), save ? ['--save'] : [], { input, timeoutMs: 15000 }
     );
-    if (code) throw Object.assign(new Error(stderr.trim() || '课程入口处理失败'), { status: code === 2 ? 409 : 400 });
+    if (code) throw Object.assign(new Error(stderr.trim() || '课程数据处理失败'), { status: code === 2 ? 409 : 400 });
     return JSON.parse(stdout);
   } finally {
-    if (save) savingShortcuts = false;
+    if (save) courseWrites.delete(script);
   }
 }
 
@@ -853,7 +857,11 @@ const server = http.createServer(async (req, res) => {
     switch (route) {
       case 'GET /api/course-shortcuts':
       case 'POST /api/course-shortcuts':
-        json(res, 200, await courseShortcuts(req));
+        json(res, 200, await courseData(req, 'course_shortcuts.py'));
+        return;
+      case 'GET /api/reader-body':
+      case 'POST /api/reader-body':
+        json(res, 200, await courseData(req, 'reader_body.py'));
         return;
       case 'GET /api/notes':
       case 'POST /api/notes':

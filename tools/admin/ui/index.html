@@ -126,6 +126,27 @@
           <button type="button" class="ghost tiny" id="shortcut-reload">重新加载</button>
         </div>
       </details>
+      <details class="more-options" id="reader-edit">
+        <summary>单变量微积分<span class="hint">补充章与综合习题</span></summary>
+        <fieldset id="reader-fields" disabled>
+          <div class="actions">
+            <select id="reader-chapter" aria-label="选择章节"></select>
+            <select id="reader-section" aria-label="跳到小节"></select>
+            <button type="button" class="ghost tiny" id="reader-insert-block">插入定义</button>
+            <button type="button" class="ghost tiny" id="reader-insert-exercise">插入习题</button>
+          </div>
+          <textarea id="reader-body" aria-label="章节正文" spellcheck="false"></textarea>
+          <div class="actions">
+            <button type="button" class="primary" id="reader-save">保存到本地</button>
+            <button type="button" class="ghost" id="reader-preview">预览已保存的章节</button>
+            <button type="button" class="ghost" id="reader-restore" hidden>恢复浏览器暂存</button>
+          </div>
+        </fieldset>
+        <div class="actions">
+          <span id="reader-status" role="status" class="hint"></span>
+          <button type="button" class="ghost tiny" id="reader-reload">重新加载</button>
+        </div>
+      </details>
       <div class="edit-layout">
         <aside class="tree">
           <div id="tree-recent" class="tree-recent" hidden></div>
