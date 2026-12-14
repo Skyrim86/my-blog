@@ -1,0 +1,72 @@
+.reader-book-secants {
+  --chord: #116a82;
+  --tangent: #ad403b;
+  min-width: 0;
+  margin: 1.25rem 0;
+  padding: .8rem clamp(.65rem, 3vw, 1.4rem) 1rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: color-mix(in srgb,var(--entry) 76%,transparent);
+  font-size: .92rem;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+}
+[data-theme=dark] .reader-book-secants { --chord: #81d6e6; --tangent: #ff9c87; }
+.reader-book-secants [hidden],.reader-book-secants[hidden] { display:none!important }
+.reader-book-secants legend { padding-inline: .55rem; font: 600 1.08rem var(--serif); color:var(--accent) }
+.secant-model { text-align:center; font: 1.18rem Georgia,serif; padding-bottom:.55rem }
+.secant-plot { display:block; width:100%; max-width: 640px; height:auto; margin:auto; overflow:hidden; background:var(--theme); border-radius:9px; color:var(--secondary) }
+.secant-plot text {font: 17px Georgia,serif}
+.secant-curve { stroke:var(--primary); stroke-width:2.5 }
+.secant-rise { stroke:var(--chord); stroke-dasharray:3 3 }
+.secant-line { stroke:var(--chord); stroke-width:2.1 }
+.tangent-line { stroke:var(--tangent); stroke-dasharray:8 5; stroke-width:2.4 }
+.secant-plot [data-base-point] { fill:var(--primary) }
+.secant-plot [data-moving-point] { fill:var(--chord) }
+.secant-plot circle {stroke:var(--entry);stroke-width:1.5}
+.secant-plot g[data-base-point] text,.secant-plot g[data-moving-point] text {
+  font:italic bold 20px Georgia,serif; text-anchor:middle; stroke:var(--theme); stroke-width:5; paint-order:stroke;
+}
+.secant-inputs,.secant-inputs label,.secant-toggle { display:flex; gap:.6rem; align-items:center }
+.secant-inputs { margin:.7rem 0 .35rem; gap:1.25rem; flex-wrap:wrap }
+.secant-inputs select { background:var(--entry); color:var(--primary); border:1px solid var(--border); padding:.35rem; border-radius:6px; font:inherit }
+.secant-inputs label:last-child { flex:1 1 13rem }
+.secant-inputs input { min-width:0; flex:1; width:100%; height:36px; cursor:ew-resize; accent-color:var(--chord) }
+.secant-inputs output { min-width:6ch; text-align:right }
+.secant-presets { display:grid; grid-template-columns:repeat(5,1fr); gap:.35rem }
+.secant-presets button { border:1px solid var(--border); border-radius:7px; min-height:38px; color:var(--primary); font:inherit }
+.secant-presets button:hover {border-color:var(--accent)}
+.secant-presets button[aria-pressed=true] { background:var(--accent); border-color:var(--accent); color:var(--theme) }
+.secant-toggle { width:fit-content; min-height:44px; margin:.25rem 0; cursor:pointer }
+.secant-toggle input { width:17px; height:17px; accent-color:var(--tangent) }
+.secant-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.25rem; border-top:1px solid var(--border); padding-top:.75rem; font-size:.85rem }
+.secant-stats>div:first-child { color:var(--chord) }
+.secant-stats>div:nth-child(2) { color:var(--tangent) }
+.secant-stats>div::before { content:''; display:inline-block; width:1.2rem; margin:0 .4rem .23em 0; border-top:2px solid }
+.secant-stats>div:nth-child(2)::before { border-top-style:dashed }
+.secant-stats>div:last-child::before { display:none }
+.secant-stats output { display:block; font: 1.1rem/1.7 Cambria,Georgia,serif; font-variant-numeric:tabular-nums }
+.secant-note { color:var(--secondary); margin-top:.55rem; min-height:1.55em; font-size:.88rem }
+@media(max-width:580px){
+  .secant-inputs{gap:.35rem 1rem}
+  .secant-plot text {font-size:23px}
+  .secant-presets button {font-size:.8rem}
+  .secant-plot g[data-base-point] text,.secant-plot g[data-moving-point] text { font-size:26px }
+  .secant-stats>div { display:flex; flex-direction:column; justify-content:space-between }
+  .secant-stats>div::before { display:none }
+  .secant-stats>div:nth-child(2){border-top:2px dashed var(--tangent)}
+  .secant-stats>div:first-child{border-top:2px solid var(--chord)}
+  .secant-stats>div:last-child{border-top:2px solid transparent}
+  .secant-stats { border:none; padding:0 }
+  .secant-stats>div { padding-top:.35rem }
+  .secant-stats { font-size:clamp(.65rem,2.9vw,.85rem) }
+  .secant-stats output { font-size:clamp(.78rem,3.55vw,1rem) }
+  .secant-note{min-height:3.1em}
+}
+.reader-lesson-solution table { display:table; table-layout:fixed; font-variant-numeric:tabular-nums }
+#solutions .reader-lesson-solution table :is(th,td) { min-width:0; padding:.38rem .25rem; text-align:center }
+.reader-lesson-solution tbody tr:last-child { color:var(--accent); font-weight:600 }
+@media(max-width:440px){
+  .reader-lesson-solution table { font-size:.76rem }
+  .reader-lesson-solution .katex-display { font-size:clamp(.76rem,3.75vw,1rem) }
+}

@@ -1,10 +1,12 @@
-import { followPage, reveal } from './reader-rail.mjs';
+import { followPage, reveal, setupStudyRail } from './reader-rail.mjs';
 /* 读本搜索：首次查询时读取共享章节索引。 */
 import { findReaderPages, indexLoader, normalizeQuery } from './search-rank.mjs';
 (function () {
   'use strict';
 
-  followPage(document.querySelector('.reader-side'));
+  var side = document.querySelector('.reader-side');
+  var drawer = side?.matches('.study-side') ? setupStudyRail(side) : null;
+  followPage(side);
   var modal = document.getElementById('readerSearch');
   var input = document.getElementById('readerSearchInput');
   var results = document.getElementById('readerSearchResults');
@@ -72,7 +74,10 @@ import { findReaderPages, indexLoader, normalizeQuery } from './search-rank.mjs'
   }
 
   function open(trigger) {
-    opener = trigger || document.activeElement;
+    if (drawer?.open) {
+      drawer.close();
+      opener = document.querySelector('.study-menu');
+    } else opener = trigger || document.activeElement;
     modal.hidden = false;
     document.body.classList.add('reader-search-open');
     input.value = '';
@@ -149,35 +154,39 @@ import { findReaderPages, indexLoader, normalizeQuery } from './search-rank.mjs'
   });
   modal.dataset.ready = 'true';
 
-  /* 右侧“本页目录”随滚动高亮当前节 */
-  var tocLinks = Array.prototype.slice.call(document.querySelectorAll('.reader-toc nav a'));
+  /* 本页目录随滚动高亮当前节 */
+  var tocLinks = Array.prototype.slice.call(document.querySelectorAll('.reader-toc nav a, .study-outline nav a'));
   if (tocLinks.length) {
-    var collapsedToc = window.matchMedia('(max-width: 1200px)');
+    var collapsedToc = drawer ? null : window.matchMedia('(max-width: 1200px)');
     var tocHeads = tocLinks.map(function (a) {
       var id = decodeURIComponent((a.getAttribute('href') || '').slice(1));
       return document.getElementById(id);
     });
     var ticking = false;
     var previous = -1;
-    var rail = document.querySelector('.reader-toc');
+    var rail = drawer ? side : document.querySelector('.reader-toc');
     function syncToc() {
-      if (collapsedToc.matches || ticking) return;
+      if (collapsedToc?.matches || ticking) return;
       ticking = true;
       window.requestAnimationFrame(function () {
         ticking = false;
-        if (collapsedToc.matches) return;
+        if (collapsedToc?.matches) return;
         var active = 0;
+        var threshold = drawer ? 145 : 130;
+        if (drawer && window.scrollY > 0 && window.scrollY + innerHeight >= document.documentElement.scrollHeight - 1) {
+          threshold = innerHeight;
+        }
         tocHeads.forEach(function (h, i) {
-          if (h && h.getBoundingClientRect().top < 130) active = i;
+          if (h && h.getClientRects().length && h.getBoundingClientRect().top < threshold) active = i;
         });
         if (previous === active) return;
-        previous = active;
         tocLinks.forEach(function (a, i) {
           a.classList.toggle('is-active', i === active);
           if (i === active) a.setAttribute('aria-current','location');
           else a.removeAttribute('aria-current');
         });
-        reveal(rail, tocLinks[active]);
+        if (!drawer || previous !== -1) reveal(rail, tocLinks[active]);
+        previous = active;
       });
     }
     window.addEventListener('scroll', syncToc, { passive: true });

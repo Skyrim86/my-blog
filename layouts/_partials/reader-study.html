@@ -1,0 +1,21 @@
+{{- $book := index hugo.Data .CurrentSection.Params.readerData }}
+<div class="reader-shell study-reader">
+  {{- if .IsSection }}
+    {{- partial "reader-study-sidebar.html" (dict "page" .) }}
+    <article id="study-text" class="reader-main study-preface">
+      <header class="study-title">
+        <div class="study-ornament" aria-hidden="true">✧</div>
+        <h1>{{ i18n "readerPreface" }}</h1>
+      </header>
+      <div class="post-content md-content reader-content">{{ .Content }}</div>
+      <a class="study-begin" href="{{ strings.TrimPrefix "/" $book.site.sample_url | relURL }}">{{ (index hugo.Data "reader-1801sc-derivatives").title }} <span aria-hidden="true">⟶</span></a>
+    </article>
+  {{- else }}
+    {{- partial "reader-study-sidebar.html" (dict "page" . "outline" .TableOfContents) }}
+    <article id="study-text" class="reader-main">
+      <header class="reader-head"><h1>{{ .Title }}</h1></header>
+      <div class="post-content md-content reader-content">{{ .Content }}</div>
+    </article>
+  {{- end }}
+</div>
+{{- partial "reader-search.html" . }}

@@ -1,4 +1,7 @@
 {{- define "main" }}
+{{- if .Params.readerMaterials }}
+  {{- partial "reader-study.html" . }}
+{{- else }}
 {{- $pages := (where .CurrentSection.RegularPages "Params.readerLesson" "ne" true).ByWeight }}
 {{- $idx := 0 }}
 {{- range $i, $p := $pages }}{{ if eq $p.RelPermalink $.RelPermalink }}{{ $idx = $i }}{{ end }}{{ end }}
@@ -22,17 +25,10 @@
       <p class="reader-kicker">{{ if $courseReader }}{{ i18n "readerUnitNumber" (dict "number" .Weight) }} · {{ $book.site.kicker }}{{ else }}第 {{ .Weight }} 讲 · MIT 6.042J{{ end }}</p>
       <h1>{{ .Title }}</h1>
       {{- with .Description }}<p class="reader-desc">{{ . }}</p>{{ end }}
-      {{- if $courseReader }}
-      <a class="reader-material-jump" href="#course-materials">{{ i18n "readerMaterialsHeading" }} ↓</a>
-      {{- else }}
       <p class="reader-meta">{{ partial "reader-minutes.html" . }} 分钟 · 中文翻译</p>
-      {{- end }}
     </header>
 
     <div class="reader-compact-controls">
-      {{- if .Params.readerMaterials }}
-      <a class="reader-book-contents-link" href="{{ .CurrentSection.RelPermalink }}#book-contents">{{ i18n "readerBookContents" }}</a>
-      {{- else }}
       <details class="reader-mobile-toc">
         <summary>{{ i18n "readerChapters" }}</summary>
         <nav aria-label="{{ i18n "readerChapters" }}">
@@ -41,7 +37,6 @@
           {{- end }}
         </nav>
       </details>
-      {{- end }}
       {{- with $toc }}
       <details class="reader-inline-toc">
         <summary>{{ i18n "readerSections" }}</summary>
@@ -56,12 +51,6 @@
     <div class="post-content md-content reader-content">
       {{ .Content }}
     </div>
-
-    {{- if .Params.readerMaterials }}
-    {{- $materials := index hugo.Data (printf "%s-materials" $courseReader) }}
-    {{- partial "reader-book-contents.html" (dict "materials" $materials "page" .) }}
-    <footer class="reader-course-source">{{ partial "reader-course-source.html" $book.site }}</footer>
-    {{- end }}
 
     <nav class="reader-pager" aria-label="上下讲">
       {{- with $prev }}
@@ -88,4 +77,4 @@
 </div>
 {{- partial "reader-search.html" . }}
 {{- end }}
-
+{{- end }}

@@ -1,23 +1,59 @@
-<fieldset class="reader-book-secants" data-book-secants>
-  <legend>{{ i18n "readerBookSecantExercise" }}</legend>
-  <p>{{ i18n "readerBookSecantInstructions" }} <span translate="no">f(x) = 0.5x³ − x</span></p>
-  <div class="reader-book-secants-controls">
-    <label>
-      <span>x</span>
+{{- /* Shared by the bilingual lesson and the original problem set. */ -}}
+{{- $label := partial "reader-secant-label.html" "readerBookSecantExercise" -}}
+<fieldset class="reader-book-secants" data-book-secants hidden>
+  <legend>{{ $label }}</legend>
+  <div class="secant-model"><i>f</i>(x) = ½x³ − x</div>
+  <svg class="secant-plot" viewBox="0 0 540 284" aria-hidden="true" fill="none">
+    <defs>
+      <pattern id="secant-grid" width="43" height="43" x="270" y="142" patternUnits="userSpaceOnUse">
+        <path d="M43 0H0V43" stroke="currentColor" opacity=".14"/>
+      </pattern>
+    </defs>
+    <rect width="540" height="284" fill="url(#secant-grid)"/>
+    <path stroke="currentColor" opacity=".42" d="M7 142H533m-6 -4 6 4-6 4M270 277V7m-4 6 4-6 4 6M98 138v8m344-8v8M266 56h8m-8 172h8"/>
+    <g fill="currentColor" class="secant-ticks">
+      <text x="513" y="163">x</text><text x="280" y="21">y</text>
+      <text x="75" y="162">−1</text><text x="440" y="162">1</text>
+      <text x="279" y="61">½</text><text x="279" y="234">−½</text>
+    </g>
+    {{- /* Equal units on both axes. The cubic Bézier matches f and f' at ±1.5. */}}
+    <g transform="translate(270 142) scale(172 -172)">
+      <path class="secant-curve" d="M-1.5 -.1875 C-.5 2.1875 .5 -2.1875 1.5 .1875" vector-effect="non-scaling-stroke"/>
+      <path data-rise class="secant-rise" vector-effect="non-scaling-stroke"/>
+      <path data-secant-line class="secant-line" vector-effect="non-scaling-stroke"/>
+      <path data-tangent-line class="tangent-line" vector-effect="non-scaling-stroke"/>
+    </g>
+    <g data-base-point><circle r="5"/><text>P</text></g>
+    <g data-moving-point><circle r="5"/><text>Q</text></g>
+  </svg>
+  <div class="secant-inputs">
+    <label><span>x</span>
       <select data-point>
         <option value="-0.75">−0.75</option>
         <option value="0">0</option>
         <option value="0.75">0.75</option>
       </select>
     </label>
-    <label>
-      <span>Δx</span>
-      <input type="range" min="-0.5" max="0.5" step="0.01" value="0.25" data-step>
-      <output data-distance>0.25</output>
+    <label><span id="secant-step">Δx</span>
+      <input aria-labelledby="secant-step" type="range" min="-0.5" max="0.5" step="0.001" value="0.25" data-step>
+      <output data-distance></output>
     </label>
-    <label><input type="checkbox" data-tangent> {{ i18n "readerBookSecantShowTangent" }}</label>
   </div>
-  <p>{{ i18n "readerBookSecantSlope" }} <output data-secant-slope>−0.40625</output></p>
-  <p data-tangent-result hidden>{{ i18n "readerBookTangentSlope" }} <output data-tangent-slope></output></p>
-  <p data-undefined-step hidden>{{ i18n "readerBookSecantUndefined" }}</p>
+  <div class="secant-presets">
+    {{ range slice "-0.50" "-0.25" "0" "0.25" "0.50" }}
+      <button type="button" data-h="{{ . }}" aria-pressed="false">{{ replace . "-" "−" }}</button>
+    {{ end }}
+  </div>
+  <label class="secant-toggle"><input type="checkbox" data-tangent> {{ partial "reader-secant-label.html" "readerBookSecantShowTangent" }}</label>
+  <div class="secant-stats">
+    <div>{{ partial "reader-secant-label.html" "readerBookSecantSlope" }}<output data-secant-slope></output></div>
+    <div data-comparison hidden>{{ partial "reader-secant-label.html" "readerBookTangentSlope" }}<output data-tangent-slope></output></div>
+    <div data-comparison hidden>{{ partial "reader-secant-label.html" "secantDifference" }}<output data-error></output></div>
+  </div>
+  <div class="secant-note" role="status">
+    <span data-message="zero" hidden>{{ partial "reader-secant-label.html" "readerBookSecantUndefined" }}</span>
+    <span data-message="try">{{ partial "reader-secant-label.html" "readerBookSecantInstructions" }}</span>
+    <span data-message="near" hidden>{{ partial "reader-secant-label.html" "secantNear" }}</span>
+    <span data-message="far" hidden>{{ partial "reader-secant-label.html" "secantFar" }}</span>
+  </div>
 </fieldset>

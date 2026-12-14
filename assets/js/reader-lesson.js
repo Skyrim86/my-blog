@@ -33,15 +33,6 @@
     });
   }
 
-  function revealSection() {
-    const section = document.getElementById(window.location.hash.slice(1));
-    const details = section?.querySelector('.reader-lesson-solution');
-    if (details) details.open = true;
-  }
-
-  revealSection();
-  window.addEventListener('hashchange', revealSection);
-
   const downloadStatus = lesson.querySelector('.reader-download-status');
   if (downloadStatus) {
     const fallback = downloadStatus.querySelector('[data-download-fallback]');

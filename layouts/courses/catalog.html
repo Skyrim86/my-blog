@@ -10,6 +10,18 @@
         <output aria-live="polite" data-cross="{{ i18n "catalogCross" }}"></output>
       </div>
   </header>
+  {{ with site.Params.catalog.shortcuts }}
+  <nav class="catalog-shortcuts" aria-label="{{ i18n "catalogShortcuts" }}">
+    <span>{{ i18n "catalogShortcuts" }}</span>
+    {{- range $id := . }}
+      {{- with where $courses "id" $id }}
+        <a href="{{ printf "courses/%s/" $id | relLangURL }}">{{ (index . 0).title_zh }}</a>
+      {{- else }}
+        {{- errorf "Unknown catalog shortcut %q" $id }}
+      {{- end }}
+    {{- end }}
+  </nav>
+  {{ end }}
   <nav class="catalog-tabs" aria-label="{{ i18n "catalogTocLabel" }}">
     <a href="#directory" class="catalog-tab" data-discipline="" hidden><span class="catalog-tab-zh">{{ i18n "catalogAllSubjects" }}</span><span class="catalog-tab-count">{{ len $courses }}</span></a>
     {{ range $cat := $data.categories }}

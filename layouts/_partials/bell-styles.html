@@ -1,0 +1,14 @@
+{{- /* Native static URLs remain available to the standalone quotes page. Inline
+       these sheets' single-level local imports at their original positions.
+       Keep the output in bell/ for relative URLs. As with view-transition.css,
+       avoid minify here: it drops motion.css's @view-transition rule. */ -}}
+{{- $sheets := slice -}}
+{{- range . -}}
+  {{- $css := os.ReadFile (printf "static/bell/%s.css" .) -}}
+  {{- range findRESubmatch `@import url\("([a-z-]+\.css)"\);` $css -}}
+    {{- $css = replace $css (index . 0) (os.ReadFile (printf "static/bell/%s" (index . 1))) -}}
+  {{- end -}}
+  {{- $sheets = $sheets | append $css -}}
+{{- end -}}
+{{- $bundle := resources.FromString (printf "bell/%s.css" (delimit . "-")) (delimit $sheets "\n") | fingerprint -}}
+<link rel="stylesheet" href="{{ $bundle.RelPermalink }}" integrity="{{ $bundle.Data.Integrity }}" crossorigin="anonymous">

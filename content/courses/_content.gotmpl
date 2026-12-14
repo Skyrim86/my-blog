@@ -1,5 +1,5 @@
 {{- /* 课程库的「每门课一个页面」：从 data/course-catalog.yaml 生成 31 个课程页。
-       普通课 URL 形如 /courses/single-variable-calculus/，模板 course-resource.html；
+       普通课用 course-resource.html，单变量微积分的独立主页用 reader-front.html。
        有 options 的类目页模板 course-topic.html，另给每个选项生成
        /courses/<课程>/<选项>/，模板 course-option.html。
 
@@ -14,11 +14,14 @@
        已由 content/courses/regression-analysis/_index.md 占着（数学库卡片的宿主，不能挪），
        所以那门课的页面由那个 _index.md 自己承担（layout 同为 course-resource），这里跳过。 */ -}}
 {{- $data := index hugo.Data "course-catalog" -}}
+{{- $readerKey := "reader-1801sc" -}}
+{{- $book := index hugo.Data $readerKey -}}
 {{- $updated := time.AsTime $data.meta.updated -}}
 {{- range $data.courses -}}
 {{- $course := . -}}
 {{- if ne $course.id "regression-analysis" -}}
 {{- $layout := "course-resource" -}}
+{{- if eq $course.id $book.site.catalog_id }}{{ $layout = "reader-front" }}{{ end -}}
 {{- if $course.options }}{{ $layout = "course-topic" }}{{ end -}}
 {{- $.AddPage (dict
     "path" $course.id
@@ -60,8 +63,6 @@
 {{- end -}}
 {{- end -}}
 
-{{- $readerKey := "reader-1801sc" -}}
-{{- $book := index hugo.Data $readerKey -}}
 {{- $materials := index hugo.Data "reader-1801sc-materials" -}}
 {{- $readerPath := "18-01sc" -}}
 {{- $lesson := index hugo.Data "reader-1801sc-derivatives" -}}
@@ -87,8 +88,8 @@
     "title" $book.site.title
     "description" $book.site.intro
     "layout" "reader"
-    "params" (dict "readerData" $readerKey "hiddenInRss" true "comments" false)
-    "content" (dict "mediaType" "text/markdown" "value" $book.site.intro)
+    "params" (dict "readerData" $readerKey "math" true "hiddenInRss" true "comments" false)
+    "content" (dict "mediaType" "text/markdown" "value" $book.site.body)
   ) -}}
 {{- $.AddPage (dict
     "path" (printf "%s/originals" $readerPath)

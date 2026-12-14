@@ -178,7 +178,10 @@ pagerSize = 10
   maskLight = [0.93, 0.88, 0.96]
   maskDark = [0.92, 0.88, 0.96]
 
-# 首页「最近更新」条数（0 = 不显示该区块），见 layouts/_partials/index_profile.html
+[params.catalog]
+  shortcuts = ['data-structures-algorithms', 'time-series-analysis', 'bayesian-statistics', 'regression-analysis', 'numerical-analysis', 'machine-learning', 'single-variable-calculus']
+
+# 首页「最近更新」条数（0 = 不显示该区块），见 layouts/_partials/home-recent.html
 [params.home]
   recentCount = 8
   # 首页 hero 底部的**卡片组**（一次一张，可手动切也会自己轮播）不在这里配置：

@@ -255,11 +255,11 @@
 .catalog-tabs{margin:14px 0;gap:4px}
 .catalog-tab{background:transparent;border-color:transparent;gap:6px}
 .catalog-tab-count{font-variant-numeric:tabular-nums}
-.catalog-panels{padding:4px 30px 20px}
+.catalog-panels{padding:0 0 20px;background:none;box-shadow:none;border:0;backdrop-filter:none}
 .catalog-section:first-of-type{border:0;margin-top:0}
 .catalog-section-title{font:600 1.35rem/1.6 var(--font-heading);margin-bottom:6px}
 .course-branch{display:grid;grid-template-columns:20% minmax(0,1fr);align-items:baseline;padding:8px 0}
-.course-branch+.course-branch{border-top:1px solid var(--edge)}
+.course-branch+.course-branch{border-top:1px solid var(--rule)}
 .course-branch h3{color:var(--secondary);font-size:.88rem;font-weight:400;margin:0;padding-right:10px}
 .course-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
 .course-row{display:flex;align-items:stretch;min-width:0;border-radius:9px}
@@ -286,7 +286,7 @@ html:has(.course-route[open]){overflow:hidden}
  .catalog-hero{display:block;padding:18px;background:var(--flourish) right 20px top 15px/106px auto no-repeat var(--surface)}
  .catalog-title{font-size:1.5rem}
  .catalog-filter{margin-top:14px;max-width:none;gap:10px}
- .catalog-panels{padding:0 16px 12px}
+ .catalog-panels{padding:0 0 12px}
  .catalog-tab-count{display:none}
  .catalog-tabs{gap:2px;justify-content:space-between}
  .catalog-tab{padding:7px 4px;font-size:clamp(11px,3.35vw,14px)}
@@ -298,3 +298,18 @@ html:has(.course-route[open]){overflow:hidden}
 }
 
 @media(max-width:740px){body:has(.catalog-page) :is(#music-host,.top-link){display:none}}
+
+.catalog-shortcuts {
+  display:flex;
+  flex-wrap:wrap;
+  gap:4px 1.3rem;
+  align-items:baseline;
+  margin:1rem 0;
+  font:500 1rem/1.8 var(--book);
+}
+.catalog-shortcuts span {color:var(--secondary);font: .86rem var(--ui)}
+.catalog-shortcuts a {color:var(--accent);padding:5px 0}
+.catalog-shortcuts a:is(:hover,:focus-visible) {text-decoration:underline;text-underline-offset:.3em}
+@media(max-width:740px){
+  .catalog-shortcuts {font-size:.9rem;gap:0 1rem}
+}

@@ -1,0 +1,48 @@
+{{- define "main" }}
+{{- $reader := index hugo.Data "reader-1801sc" }}
+{{- $course := index (where (index hugo.Data "course-catalog").courses "id" .Params.courseId) 0 }}
+<article class="course-front">
+  <header>
+    <div class="course-mark" aria-hidden="true">✧</div>
+    <h1>{{ $course.title_zh }}</h1>
+    <p class="course-en" lang="en">{{ $course.title }}</p>
+    <p class="course-credit" lang="en">
+      <span>{{ $course.university }} {{ $course.code }}</span>
+      <span>{{ $course.instructor }}</span>
+      <span>{{ $course.year }}</span>
+    </p>
+  </header>
+  {{- $front := $reader.front }}
+  {{- $book := strings.TrimPrefix "/" $course.study.url | relURL }}
+  <div class="course-description">{{ $reader.site.introduction | markdownify }}</div>
+  <div class="course-entry">
+    <a href="{{ $book }}">{{ i18n "courseReadPreface" }} ⟶</a>
+    <a href="{{ strings.TrimPrefix "/" $reader.site.originals_url | relURL }}">{{ i18n "readerBookOriginals" }}</a>
+  </div>
+  <section class="course-chapters" aria-labelledby="chapters">
+    <h2 id="chapters">{{ $front.chapters }}</h2>
+    <ol>
+      {{- range $index, $unit := $reader.units }}
+      <li>
+        <a href="{{ $book }}{{ $unit.id }}/">
+          <span class="chapter-number">{{ printf "%02d" (add $index 1) }}</span>
+          <span>
+            <strong>{{ $unit.title }}</strong>
+            <span class="chapter-intro">{{ $unit.description }}</span>
+          </span>
+          <span aria-hidden="true">⟶</span>
+        </a>
+      </li>
+      {{- end }}
+    </ol>
+  </section>
+  <section class="course-sources">
+    <h2>{{ $front.resources }}</h2>
+    <p>{{ $front.source }}</p>
+    <a href="{{ strings.TrimPrefix "/" $reader.site.start_url | relURL }}">{{ $front.notes }} ⟶</a>
+    <a href="{{ $reader.site.source_url }}">{{ $front.original }} ↗</a>
+    <p>{{ $front.further }}</p>
+    <a href="{{ $course.primary.url }}">{{ $course.primary.name }} ↗</a>
+  </section>
+</article>
+{{- end }}

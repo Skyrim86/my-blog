@@ -1,0 +1,47 @@
+{{- $pages := where site.RegularPages "Section" "in" (slice "courses" "notes" "posts" "projects") -}}
+{{- $pages = where $pages "Params.searchHidden" "ne" true -}}
+{{- $pages = where $pages "Draft" false -}}
+{{- $pages = where $pages "Lastmod" "gt" (time.AsTime "0001-01-01") -}}
+{{- $links := slice }}
+{{- range first 100 $pages.ByLastmod.Reverse }}{{ $links = $links | append .RelPermalink }}{{ end }}
+{{- $recent := slice }}
+{{- range $pages.GroupByLastmod "2006-01-02" }}
+  {{- range .Pages.ByWeight }}{{ $recent = $recent | append . }}{{ end }}
+{{- end }}
+{{- $recent = first site.Params.home.recentCount $recent -}}
+{{- with $recent }}
+<section class="recent">
+  <div class="recent-heading">
+    <h2><i class="gem"></i>{{ i18n "homeRecent" }}</h2>
+    {{- if gt (len $pages) 1 }}
+    <a class="random-read" hidden data-pages="{{ $links | jsonify }}">{{ i18n "homeBrowseRandom" }} ↗</a>
+    {{- end }}
+  </div>
+  {{- $latest := index . 0 }}
+  {{- $common := eq (len (where . "Parent.RelPermalink" $latest.Parent.RelPermalink)) (len .) }}
+  {{- if $common }}
+  <div class="source"><a href="{{ $latest.Parent.RelPermalink }}">{{ $latest.Parent.LinkTitle }} ↗</a><time>{{ $latest.Lastmod.Format "2006-01-02" }}</time></div>
+  {{- end }}
+  <ul id="recent-list">
+    {{- range $i, $p := . }}
+    <li class="home-recent-item">
+      <a class="home-recent-link" href="{{ .RelPermalink }}" data-no="{{ printf "%02d" (add $i 1) }}">
+        <span class="home-recent-title">{{ .LinkTitle }}</span>
+        {{- if not $common }}<time class="recent-stamp" datetime="{{ .Lastmod.Format "2006-01-02" }}">{{ .Lastmod.Format "01-02" }}</time>{{ end }}
+      </a>
+      {{- with (.Description | default .Summary | plainify | htmlUnescape | truncate 104) }}
+      <button class="expand" type="button" aria-label="{{ $p.LinkTitle }} · {{ i18n "homeEntryAbstract" }}" aria-controls="abstract-{{ $i }}" aria-expanded="false" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.7" fill="none"><path d="M5 9l7 7 7-7"/></svg>
+      </button>
+      <p id="abstract-{{ $i }}" class="summary" hidden>{{ . }}</p>
+      {{- end }}
+    </li>
+    {{- end }}
+  </ul>
+  {{- if gt (len .) 3 }}
+  <button type="button" id="more" aria-expanded="false" aria-controls="recent-list" data-show="{{ i18n "homeExpandRecent" }}" data-hide="{{ i18n "homeCollapseRecent" }}" hidden>{{ i18n "homeExpandRecent" }} ↓</button>
+  {{- end }}
+</section>
+{{- $js := resources.Get "js/home-recent.js" | minify | fingerprint }}
+<script defer src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" crossorigin="anonymous"></script>
+{{- end }}

@@ -38,8 +38,7 @@
 
 <head>
     {{- block "head" . }}{{ partial "head.html" . }}{{ end }}
-    <link rel="stylesheet" href="{{ "bell/study.css" | relURL }}">
-    <link rel="stylesheet" href="{{ "bell/finish.css" | relURL }}">
+    {{ partialCached "bell-styles.html" (slice "study" "finish") "inner" }}
     <script>document.documentElement.dataset.theme=new URLSearchParams(location.search).get("tone")==="dark"?"dark":"light"</script>
 </head>
 

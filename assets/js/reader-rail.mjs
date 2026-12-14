@@ -16,3 +16,68 @@ export function followPage(rail) {
   document.fonts.ready.then(align);
   new ResizeObserver(align).observe(rail);
 }
+
+// A single navigation tree remains in the course shell at every width.
+export function setupStudyRail(side) {
+  const menu = document.querySelector('.study-menu');
+  const compact = matchMedia('(max-width: 900px)');
+  const drawer = document.createElement('dialog');
+  drawer.className = 'study-drawer';
+  drawer.setAttribute('aria-label', side.getAttribute('aria-label'));
+  side.before(drawer);
+
+  function resize() {
+    if (compact.matches) {
+      drawer.append(side);
+    } else {
+      drawer.close();
+      drawer.after(side);
+    }
+  }
+  resize();
+  compact.addEventListener('change', resize);
+  menu.addEventListener('click', event => {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    drawer.showModal();
+    side.querySelector('.study-close').focus({ preventScroll: true });
+  }, true);
+  drawer.addEventListener('click', event => {
+    if (event.target === drawer || event.target.closest('.study-close')) {
+      event.preventDefault();
+      event.stopPropagation();
+      drawer.close();
+    }
+  }, true);
+  // Expand before the theme's anchor listener measures the scroll destination.
+  side.addEventListener('click', event => {
+    const link = event.target.closest('a[href]');
+    if (!link || link.matches('.study-close') || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (drawer.open) drawer.close();
+    if (link.getAttribute('href').startsWith('#')) {
+      const target = document.getElementById(decodeURIComponent(link.hash.slice(1)));
+      // Clicking an already selected fragment does not fire hashchange.
+      if (target) expandSection(target);
+    }
+  }, true);
+  function expandSection(target) {
+    const details = target.closest('details') || target.querySelector(':scope > details');
+    if (details) details.open = true;
+  }
+  function followFragment() {
+    const id = location.hash.slice(1);
+    if (!id) return;
+    const target = document.getElementById(id);
+    if (!target) return;
+    if (side.contains(target)) {
+      if (compact.matches && !drawer.open) drawer.showModal();
+      for (let group = target.closest('details'); group; group = group.parentElement.closest('details')) group.open = true;
+      reveal(side, target.querySelector('summary') || target);
+    } else if (target.closest('#study-text')) {
+      expandSection(target);
+    }
+  }
+  followFragment();
+  window.addEventListener('hashchange', followFragment);
+  return drawer;
+}

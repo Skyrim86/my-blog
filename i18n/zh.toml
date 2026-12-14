@@ -1057,15 +1057,15 @@ other = "原课指定题号"
 [readerBookSecantExercise]
 other = "割线斜率实验"
 [readerBookSecantInstructions]
-other = "按下方题目选定 x，再移动 Δx 观察割线斜率。所用函数为"
+other = "从左右两侧移动 Q 靠近 P，再勾选切线作比较。"
 [readerBookSecantShowTangent]
-other = "显示切线斜率"
+other = "显示切线并比较斜率"
 [readerBookSecantSlope]
 other = "割线斜率"
 [readerBookTangentSlope]
 other = "切线斜率"
 [readerBookSecantUndefined]
-other = "Δx 为零时差商无定义。请从接近零的位置观察。"
+other = "Δx 为零时，差商无定义。"
 [readerBookPagination]
 other = "正文翻页"
 [readerBookPrevious]
@@ -1111,7 +1111,7 @@ other = "查看原课指定题号"
 [readerMaterialNoAssets]
 other = "原课此讲没有单独的讲义、视频或习题。"
 [readerCourseSourceNote]
-other = "改编自 David Jerison 与 MIT OpenCourseWare 课程团队的 18.01SC（2010 年秋）。本读本重排讲义、习题与解答，保留原公式和图表，并加入中文导读。"
+other = "改编自 David Jerison 与 MIT OpenCourseWare 课程团队的 18.01SC（2010 年秋）。英文讲义、题目和解答按原课资料重新排版。第 1 讲双语版依据下列五份讲义和配套练习整理，图示取自原讲义。序言、单元导读、交互图和误差推导由本站补充。"
 [readerCourseSourceLink]
 other = "原课程与署名"
 
@@ -1411,3 +1411,66 @@ other = "音源暂时不可用，请重试或切换曲目"
 other = "点击播放继续试听"
 [musicModes]
 other = "列表循环|单曲循环|随机播放"
+[readerBookSecantExerciseEn]
+other = "Secants and tangents"
+[readerBookSecantInstructionsEn]
+other = "Move Q towards P from either side, then reveal the tangent."
+[readerBookSecantShowTangentEn]
+other = "Compare with the tangent"
+[readerBookSecantSlopeEn]
+other = "Secant slope"
+[readerBookTangentSlopeEn]
+other = "Tangent slope"
+[readerBookSecantUndefinedEn]
+other = "At Δx = 0, P and Q coincide. The quotient is undefined."
+[secantDifference]
+other = "绝对误差"
+[secantDifferenceEn]
+other = "Abs. error"
+[secantNear]
+other = "误差小于 0.1。保持步长不变，换一个基点试试。"
+[secantNearEn]
+other = "Error below 0.1. Try the same step at another base point."
+[secantFar]
+other = "误差仍 ≥ 0.1。试着把 Q 移近 P。"
+[secantFarEn]
+other = "Error at least 0.1. Move Q closer to P."
+[secantCheck]
+other = "步长与误差的精确推导"
+[secantCheckEn]
+other = "Exact error derivation"
+
+[readerCloseContents]
+other = "关闭目录"
+[readerPageSections]
+other = "本页小节"
+[readerFirstDownloads]
+other = "第 1 讲原件"
+[readerPreface]
+other = "序言"
+[readerFurtherReading]
+other = "拓展阅读"
+[readerOriginalNotes]
+other = "原讲义"
+[readerFirstPractice]
+other = "割线与切线 · 交互练习"
+[readerFirstSolution]
+other = "练习解答"
+
+[courseHomeLink]
+other = "课程主页"
+[courseHomeIntro]
+other = "课程介绍"
+[courseReadPreface]
+other = "从序言开始"
+
+[homeBrowseRandom]
+other = "随便读一篇"
+[homeEntryAbstract]
+other = "展开摘要"
+[homeExpandRecent]
+other = "更多更新"
+[homeCollapseRecent]
+other = "收起列表"
+[catalogShortcuts]
+other = "常用课程"

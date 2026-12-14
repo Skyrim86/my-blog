@@ -76,3 +76,9 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,46%);column-gap:3
 .deck #play::after{inset:6px;box-shadow:inset 1px 2px 3px #fff6,inset -1px -2px 3px #0002,0 0 0 1px var(--foil)}
 @keyframes music-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.deck #play::before{animation:none}}
+.recent-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.random-read,.recent-stamp{color:var(--quiet);font-size:14px;white-space:nowrap}
+.random-read:hover,.random-read:focus-visible{color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+.recent .home-recent-title{min-width:0;overflow-wrap:anywhere}
+.recent [hidden]{display:none!important}
+@media(max-width:740px){.recent:has(#more[hidden]) li:nth-child(n+4){display:grid}}

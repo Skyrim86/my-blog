@@ -1,33 +1,18 @@
 {{- define "main" }}
 {{- $lesson := index hugo.Data "reader-1801sc-derivatives" }}
-{{- $book := index hugo.Data "reader-1801sc" }}
 {{ if hugo.Data.concepts }}{{ partial "reader-terms.html" (dict "text" ($lesson | jsonify)) }}{{ end }}
-<div class="reader-shell has-toc reader-lesson-text">
-  {{- partial "reader-sidebar.html" . }}
-<article class="reader-main">
-  <nav class="reader-crumb" aria-label="{{ i18n "courseOptionCrumbLabel" }}">
-    <a href="{{ "courses/18-01sc/" | relURL }}">{{ $book.site.short_title }}</a>
-    <span aria-hidden="true">/</span>
-    <a href="{{ strings.TrimPrefix "/" $book.site.start_url | relURL }}">{{ i18n "readerBookFullLesson" }}</a>
-  </nav>
+<div class="reader-shell study-reader reader-lesson-text">
+  {{- partial "reader-study-sidebar.html" (dict "page" . "outline" (partial "reader-lesson-outline.html" $lesson.sections)) }}
+<article id="study-text" class="reader-main">
   <header class="reader-head">
-    <p class="reader-kicker">{{ $book.site.kicker }}</p>
     <h1>
       <span lang="zh-CN" data-language="zh">{{ .Title }}</span>
       <span lang="en" data-language="en">Lesson 1 · Definition of the derivative</span>
     </h1>
-    <p class="reader-desc"><span lang="zh-CN" data-language="zh">从割线斜率推到导数的定义，再用例题检验这个极限。</span><span lang="en" data-language="en">Derive the derivative from secant slopes, then work through a practice problem.</span></p>
     <div class="reader-lesson-tools">
       {{- partial "reader-language-switch.html" dict }}
     </div>
   </header>
-
-  <div class="reader-compact-controls">
-    <details class="reader-inline-toc">
-      <summary><span lang="zh-CN" data-language="zh">{{ i18n "readerSections" }}</span><span lang="en" data-language="en">In this lesson</span></summary>
-      {{- partial "reader-lesson-outline.html" $lesson.sections }}
-    </details>
-  </div>
 
   {{- range $lesson.sections }}
   {{- $section := . }}
@@ -45,23 +30,12 @@
     {{- end }}
     <div lang="zh-CN" data-language="zh">{{ .zh | $.RenderString }}</div>
     <div lang="en" data-language="en">{{ .en | $.RenderString }}</div>
+    {{- if eq .id "practice" }}{{ partial "reader-book-secants.html" . }}{{ end }}
     {{- if eq .id "solutions" }}</details>{{ end }}
   </section>
   {{- end }}
 
-  <footer class="reader-course-source">
-    <p lang="zh-CN" data-language="zh">改编自 David Jerison 与 MIT OpenCourseWare 课程团队的 18.01SC 第 1 讲资料。正文按主题编排，公式重新排版，图示摘自原 PDF。</p>
-    <p lang="en" data-language="en">Adapted from the MIT OpenCourseWare 18.01SC Session 1 materials by David Jerison and the course team. This edition reorganizes the text, resets the mathematics, and excerpts the original figures.</p>
-    <a href="{{ $book.site.source_url }}">MIT OpenCourseWare</a> · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>
-  </footer>
-  <nav class="reader-pager" aria-label="{{ i18n "readerBookPagination" }}">
-    <a class="reader-pager-link is-next" href="{{ strings.TrimPrefix "/" $book.site.start_url | relURL }}"><span class="reader-pager-title"><span lang="zh-CN" data-language="zh">{{ i18n "readerBookFullLesson" }}</span><span lang="en" data-language="en">Read the complete lesson</span> →</span></a>
-  </nav>
 </article>
-<aside class="reader-toc" aria-label="{{ i18n "readerSections" }}">
-  <p class="reader-toc-title"><span lang="zh-CN" data-language="zh">{{ i18n "readerSections" }}</span><span lang="en" data-language="en">In this lesson</span></p>
-  {{- partial "reader-lesson-outline.html" $lesson.sections }}
-</aside>
 </div>
 {{- partial "reader-search.html" . }}
 {{- end }}

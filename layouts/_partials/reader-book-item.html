@@ -1,19 +1,21 @@
 {{- $slug := partial "reader-book-slug.html" .entry -}}
-{{- $number := "" -}}
-{{- $kind := "" -}}
-{{- if findRE `^\d+$` $slug -}}{{ $number = $slug }}{{ end -}}
-{{- if hasPrefix $slug "pset-" -}}
-  {{- $kind = "readerBookContentsPractice" -}}
-{{- else if where .entry.docs "kind" "exam" -}}
-  {{- $kind = "readerMaterialExam" -}}
-{{- else if findRE `考试复习$` .entry.title -}}
-  {{- $kind = "readerBookContentsReview" -}}
-{{- end -}}
-{{- $active := eq $slug .current -}}
-<li{{ if and .originalAnchor (eq $slug "01") }} id="lesson-01"{{ end }}>
-  <a class="reader-book-item{{ if $kind }} is-assessment{{ end }}{{ if $active }} is-current{{ end }}" href="{{ .unitURL }}{{ $slug }}/"{{ if $active }} aria-current="page"{{ end }}>
-    {{- with $number }}<span class="reader-book-item-number">{{ . }}</span>{{ end }}
+{{- $url := printf "%s%s/" .unitURL $slug -}}
+{{- if .files }}{{ $url = printf "#files-%s" $slug }}{{ end -}}
+<li{{ if eq $slug "01" }} id="lesson-01"{{ end }}>
+  {{- if and .entry.reading (not .files) }}
+  {{- $sample := strings.TrimPrefix "/" .entry.reading | relURL }}
+  <a class="study-sample" href="{{ $sample }}"{{ if eq $sample .page.RelPermalink }} aria-current="page"{{ end }}>{{ .entry.title }}</a>
+  <div class="study-practice">
+    <a class="reader-book-item" href="{{ $url }}"{{ if eq $slug .current }} aria-current="page"{{ end }}>{{ i18n "readerOriginalNotes" }}</a>
+    {{- if .page.IsSection }}
+    <a href="{{ $sample }}#practice">{{ i18n "readerFirstPractice" }}</a>
+    <a href="{{ $sample }}#solutions">{{ i18n "readerFirstSolution" }}</a>
+    {{- end }}
+  </div>
+  {{- else }}
+  <a class="reader-book-item" href="{{ $url }}"{{ if eq $slug .current }} aria-current="page"{{ end }}>
+    {{- if findRE `^\d+$` $slug }}<span class="reader-book-item-number">{{ $slug }}</span>{{ end }}
     <span class="reader-book-item-title">{{ replaceRE `^\d+ · ` "" .entry.title }}</span>
-    {{- with $kind }}<span class="reader-book-item-kind">{{ i18n . }}</span>{{ end }}
   </a>
+  {{- end }}
 </li>

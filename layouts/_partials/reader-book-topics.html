@@ -1,36 +1,21 @@
-{{- $unitPage := .unitPage -}}
-{{- $parts := index .materials.units (string $unitPage.Weight) -}}
-{{- $current := .current | default "" -}}
-{{- $variant := .variant -}}
-<div class="reader-book-topics reader-book-topics-{{ $variant }}">
-  {{- range $index, $part := $parts }}
-  {{- $numbered := findRE `(?m)^\d+` (delimit (apply $part.lessons "index" "." "title") "\n") -}}
-  {{- $span := "" -}}
-  {{- with $numbered }}
-    {{- $span = index . 0 -}}
-    {{- if gt (len .) 1 }}{{ $span = printf "%s–%s" $span (index . (sub (len .) 1)) }}{{ end -}}
-  {{- end -}}
-  {{- $assessment := findRE `考试$` $part.title -}}
-  {{- $practice := gt (len $part.lessons) (len $numbered) -}}
-  <details class="reader-book-topic{{ if $assessment }} is-assessment{{ end }}"{{ if eq $variant "unit" }} id="topic-{{ add $index 1 }}" open{{ else if and $current (eq $index $.currentPart) }} open{{ end }}>
-    <summary>
-      <span class="reader-book-topic-name">{{ $part.title }}</span>
-      {{- if $assessment }}
-      <span class="reader-book-topic-meta">{{ i18n "readerBookContentsAssessment" }}</span>
-      {{- else if $span }}
-      <span class="reader-book-topic-meta">{{ i18n "readerBookContentsRange" (dict "range" $span) }}{{ if $practice }} · {{ i18n "readerBookContentsPractice" }}{{ end }}</span>
-      {{- end }}
-    </summary>
+{{- $unit := .unitPage -}}
+{{- $parts := index .materials.units (string $unit.Weight) -}}
+{{- $current := .page.Params.bookSlug | default "" -}}
+<div class="reader-book-topics-side"{{ if eq $unit.RelPermalink .page.RelPermalink }} id="course-materials"{{ end }}>
+  {{- range $i, $part := $parts }}
+  {{- $expanded := and $.active (or $.files $current $.page.IsSection (eq $.page.Layout "reader-lesson")) (eq $i (int ($.page.Params.bookPart | default 0))) }}
+  <details class="reader-book-topic"{{ if eq $unit.RelPermalink $.page.RelPermalink }} id="topic-{{ add $i 1 }}"{{ end }}{{ if $expanded }} open{{ end }}>
+    <summary>{{ $part.title }}</summary>
     <ul class="reader-book-list">
       {{- range $part.lessons }}
-      {{- partial "reader-book-item.html" (dict "entry" . "unitURL" $unitPage.RelPermalink "current" $current "originalAnchor" (eq $variant "unit")) }}
+      {{- partial "reader-book-item.html" (dict "entry" . "unitURL" $unit.RelPermalink "current" $current "files" $.files "page" $.page) }}
       {{- end }}
     </ul>
   </details>
   {{- end }}
-  {{- if eq $unitPage.Weight (len .materials.units) }}
+  {{- if eq $unit.Weight (len .materials.units) }}
   <ul class="reader-book-list reader-book-final">
-    {{- partial "reader-book-item.html" (dict "entry" .materials.final "unitURL" $unitPage.RelPermalink "current" $current) }}
+    {{- partial "reader-book-item.html" (dict "entry" .materials.final "unitURL" $unit.RelPermalink "current" $current "files" .files) }}
   </ul>
   {{- end }}
 </div>

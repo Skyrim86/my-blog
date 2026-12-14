@@ -3,7 +3,7 @@
 {{- if eq (printf "%T" $pages) "string" -}}{{ $pages = index .documents $pages }}{{- end -}}
 {{- if not $pages -}}{{ errorf "18.01SC book source missing: %s" $file }}{{- end -}}
 {{- $body := partial "reader-book-document-body.html" $pages -}}
-<section class="reader-book-document" lang="en" data-course-document="{{ $file }}">
+<section id="{{ .id }}" class="reader-book-document" lang="en" data-course-document="{{ $file }}">
   <h3>{{ replaceRE `\s*\(PDF\)$|^Clip \d+:\s*` "" .doc.title }}</h3>
   {{- if gt (len $body) 190000 }}
     {{- $fontURL := "course-reader/18-01sc/fonts/fonts.css" | relURL -}}

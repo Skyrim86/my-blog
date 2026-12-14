@@ -1,0 +1,42 @@
+{{- $page := .page }}
+{{- $section := $page.CurrentSection }}
+{{- $book := index hugo.Data "reader-1801sc" }}
+{{- $materials := index hugo.Data "reader-1801sc-materials" }}
+{{- $units := (where $section.RegularPages "Params.readerLesson" "ne" true).ByWeight }}
+{{- $files := eq $page.Layout "reader-originals" }}
+{{- $first := or $page.IsSection $files (eq $page.Layout "reader-lesson") (eq $page.Layout "reader-downloads") }}
+<a class="study-menu" href="#book-contents" aria-controls="book-contents" aria-haspopup="dialog">
+  <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 3h14M1 8h14M1 13h14"/></svg>
+  {{ i18n "readerBookContents" }}
+</a>
+<aside id="book-contents" class="reader-side study-side" aria-label="{{ i18n "readerBookContents" }}">
+  <div class="study-side-head">
+    <a class="reader-side-home" href="{{ printf "courses/%s/" $book.site.catalog_id | relLangURL }}" aria-label="{{ i18n "courseHomeLink" }} · {{ $book.site.short_title }}">
+      <span class="reader-side-title"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 18 18" aria-hidden="true"><path d="M1 9 9 2l8 7M4 7v9h4v-5h2v5h4V7"/></svg> {{ $book.site.short_title }}</span>
+    </a>
+    <a href="#study-text" class="study-close" aria-label="{{ i18n "readerCloseContents" }}">×</a>
+  </div>
+  <button type="button" class="reader-side-search js-reader-search" hidden>{{ i18n "readerSearchLabel" }} <kbd>/</kbd></button>
+  {{- with .outline }}
+  <details open class="study-outline">
+    <summary>{{ i18n "readerPageSections" }}</summary>
+    {{ . }}
+  </details>
+  {{- end }}
+  <nav class="study-units" aria-label="{{ i18n "readerBookContents" }}">
+    {{- if not $files }}
+    <a class="study-front" href="{{ $section.RelPermalink }}"{{ if $page.IsSection }} aria-current="page"{{ end }}>{{ i18n "readerPreface" }}</a>
+    {{- end }}
+    {{- range $units }}
+    {{- $here := eq .RelPermalink $page.RelPermalink }}
+    {{- $active := or $here (eq .Weight (int ($page.Params.bookUnit | default 0))) (and $first (eq .Weight 1)) }}
+    <details class="study-unit" id="unit-{{ .Weight }}"{{ if $active }} open{{ end }}>
+      <summary><span class="reader-side-num">{{ printf "%02d" .Weight }}</span>{{ .Title }}</summary>
+      {{- if not $files }}
+        <a class="study-guide" href="{{ .RelPermalink }}"{{ if $here }} aria-current="page"{{ end }}>{{ i18n "readerBookReadUnitGuide" }}</a>
+      {{- end }}
+      {{- partial "reader-book-topics.html" (dict "files" $files "unitPage" . "materials" $materials "page" $page "active" $active) }}
+    </details>
+    {{- end }}
+  </nav>
+</aside>

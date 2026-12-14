@@ -1,5 +1,4 @@
 const book = document.querySelector('.reader-book-content');
-const solutions = book.querySelector('.reader-book-solutions');
 
 const attachedTexts = new Map();
 
@@ -37,40 +36,6 @@ if ('IntersectionObserver' in window) {
   for (const text of deferredTexts) observer.observe(text);
 } else {
   for (const text of deferredTexts) void loadText(text);
-}
-
-function revealSolutions() {
-  if (solutions && location.hash === '#solutions') solutions.open = true;
-}
-
-revealSolutions();
-window.addEventListener('hashchange', revealSolutions);
-
-const secants = book.querySelector('[data-book-secants]');
-if (secants) {
-  const point = secants.querySelector('[data-point]');
-  const step = secants.querySelector('[data-step]');
-  const tangent = secants.querySelector('[data-tangent]');
-  const distance = secants.querySelector('[data-distance]');
-  const secantSlope = secants.querySelector('[data-secant-slope]');
-  const tangentSlope = secants.querySelector('[data-tangent-slope]');
-  const tangentResult = secants.querySelector('[data-tangent-result]');
-  const undefinedStep = secants.querySelector('[data-undefined-step]');
-
-  function updateSlopes() {
-    const x = Number(point.value);
-    const h = Number(step.value);
-    const derivative = 1.5 * x * x - 1;
-    const secant = derivative + 1.5 * x * h + 0.5 * h * h;
-    distance.value = h.toFixed(2);
-    secantSlope.value = h === 0 ? '—' : secant.toFixed(5);
-    tangentSlope.value = derivative.toFixed(5);
-    tangentResult.hidden = !tangent.checked;
-    undefinedStep.hidden = h !== 0;
-  }
-
-  secants.addEventListener('input', updateSlopes);
-  updateSlopes();
 }
 
 const video = book.querySelector('.reader-book-video');

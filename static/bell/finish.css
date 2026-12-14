@@ -39,14 +39,12 @@ html[data-theme] .catalog-page .catalog-tab[aria-selected=true]::after{
 html[data-theme] .catalog-page .catalog-tab[aria-selected=true] .catalog-tab-count{
  background:linear-gradient(150deg,var(--jewel),var(--cut));color:white;border-color:var(--wire)
 }
-html[data-theme] :is(.catalog-page .course-card,.reader-main,.cr-page .cr-block,.knowledge .study-empty){
+html[data-theme] :is(.reader-main,.cr-page .cr-block,.knowledge .study-empty){
  background:linear-gradient(140deg,var(--wash),transparent 34%),var(--entry);
  border:1px solid var(--rule);box-shadow:inset 0 1px var(--edge),0 5px 17px var(--finish-shadow);
  border-radius:11px
 }
-html[data-theme] .catalog-page .course-card:is(:hover,:focus-visible){
- border-color:var(--wire);box-shadow:inset 0 1px var(--edge),0 7px 21px var(--finish-shadow)
-}
+
 html[data-theme] .catalog-page .course-card .course-num{
  min-width:34px;text-align:center;font:italic 20px/1.65 Georgia;color:var(--accent);
  background:linear-gradient(135deg,var(--edge),transparent 53%),var(--wash);

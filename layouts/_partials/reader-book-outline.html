@@ -1,5 +1,16 @@
 <nav aria-label="{{ i18n "readerSections" }}">
   <ul>
-    {{- range . }}<li><a href="#{{ .id }}">{{ i18n .title }}</a></li>{{ end }}
+    {{- range . }}
+    <li><a href="#{{ .id }}">{{ i18n .title }}</a>
+      {{- $group := .id }}
+      {{- if and .docs (gt (len .docs) 1) }}
+      <ul>
+        {{- range $i, $doc := .docs }}
+        <li><a href="#{{ $group }}-{{ $i }}" lang="en">{{ replaceRE `\s*\(PDF\)$|^Clip \d+:\s*` "" .title }}</a></li>
+        {{- end }}
+      </ul>
+      {{- end }}
+    </li>
+    {{- end }}
   </ul>
 </nav>

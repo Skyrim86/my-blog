@@ -85,6 +85,10 @@
 <link rel="stylesheet" href="{{ $reviewCSS.RelPermalink }}" integrity="{{ $reviewCSS.Data.Integrity }}" crossorigin="anonymous">
 {{- end }}
 {{- /* 中文精读读本：首页与章节页共用一张表，只在 layout 命中时加载。 */ -}}
+{{- if eq .Layout "reader-front" }}
+{{- $frontCSS := resources.Get "css/courses/reader-front.css" | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $frontCSS.RelPermalink }}" integrity="{{ $frontCSS.Data.Integrity }}" crossorigin="anonymous">
+{{- end }}
 {{- if or (eq .Layout "reader") (eq .Layout "reader-chapter") .Params.readerLesson }}
 {{- $readerCSS := resources.Get "css/courses/reader.css" | minify | fingerprint }}
 <link rel="stylesheet" href="{{ $readerCSS.RelPermalink }}" integrity="{{ $readerCSS.Data.Integrity }}" crossorigin="anonymous">
@@ -92,6 +96,12 @@
 {{- if or .Params.readerMaterials .Params.readerLesson (eq .Params.readerData "reader-1801sc") }}
 {{- $materialsCSS := resources.Get "css/courses/reader-materials.css" | minify | fingerprint }}
 <link rel="stylesheet" href="{{ $materialsCSS.RelPermalink }}" integrity="{{ $materialsCSS.Data.Integrity }}" crossorigin="anonymous">
+{{- end }}
+{{- if or (eq .Layout "reader-lesson") (and .Params.readerBookEntry (eq .Params.bookSlug "01")) }}
+{{- $plot := resources.Get "css/courses/reader-secants.css" | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $plot.RelPermalink }}" integrity="{{ $plot.Data.Integrity }}" crossorigin="anonymous">
+{{- $lab := resources.Get "js/reader-secants.js" | minify | fingerprint }}
+<script defer src="{{ $lab.RelPermalink }}" integrity="{{ $lab.Data.Integrity }}" crossorigin="anonymous"></script>
 {{- end }}
 {{- if .Params.readerBookEntry }}
 <link rel="stylesheet" href="{{ "course-reader/18-01sc/fonts/fonts.css" | relURL }}">
