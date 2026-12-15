@@ -1,0 +1,11 @@
+{{ $page := .Page }}
+{{ range first 5 (index hugo.Data "reader-1801sc-derivatives").sections }}
+  {{ $part := . }}
+  {{ with .figure }}
+    {{ $image := resources.Get (printf "images/course-reader/%s" .) }}
+    <figure><img src="{{ $image.RelPermalink }}" width="{{ $image.Width }}" height="{{ $image.Height }}" loading="lazy" alt="{{ $part.alt_zh }}"></figure>
+  {{ end }}
+  {{ if eq .id "formula" }}<section class="reading-block" data-kind="Definition"><h3>{{ .zh_title }} <i class="reading-english" lang="en">（{{ .en_title }}）</i></h3>{{ end }}
+  {{ $page.RenderString (dict "display" "block") .zh }}
+  {{ if eq .id "formula" }}</section>{{ end }}
+{{ end }}

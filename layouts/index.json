@@ -19,7 +19,7 @@
     {{- $course := false -}}
     {{- with where $catalog "id" (.Params.courseId | default "") -}}{{- $course = index . 0 -}}{{- end -}}
     {{- $body := .Plain | truncate 300 -}}
-    {{- if eq .Layout "reader-chapter" }}{{ $body = .Description }}{{ end }}
+    {{- if in (slice "reader-chapter" "book-chapter") .Layout }}{{ $body = .Description }}{{ end }}
     {{- if $course -}}
       {{- $item := $course -}}
       {{- $materials := $course -}}
@@ -39,7 +39,7 @@
       {{- end -}}
       {{- with $keywords | uniq -}}{{- $record = merge $record (dict "keywords" .) -}}{{- end -}}
       {{- $body = (.Description | truncate 180) -}}
-    {{- else -}}
+    {{- else if ne .Layout "book-chapter" -}}
       {{- with .Summary | plainify | htmlUnescape | truncate 150 -}}
         {{- if not (in $body .) -}}{{- $record = merge $record (dict "summary" .) -}}{{- end -}}
       {{- end -}}

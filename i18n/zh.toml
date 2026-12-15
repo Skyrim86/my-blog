@@ -1720,6 +1720,14 @@ other = "同节条目"
 [termReturn]
 other = "返回索引"
 
+[bookMaterials]
+other = "课程资料"
+[bookOriginal]
+other = "原课分篇"
+[bookSource]
+other = "原课与编校"
+[bookRead]
+other = "中文读本"
 [termList]
 other = "讲义索引"
 

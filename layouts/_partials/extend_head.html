@@ -25,7 +25,7 @@
  data-close="{{ i18n "paperClose" }}" data-empty="{{ i18n "paperEmpty" }}" data-limit="{{ i18n "paperLimit" }}" data-error="{{ i18n "paperError" }}"></script>
 {{- end }}
 {{- end }}
-{{ if or (and (eq .Layout "course-resource") (index hugo.Data.courseoutlines .Params.courseid)) (eq .Section "notes") (in (slice "reader-chapter" "course-reading" "reader-lesson" "reader-book-entry" "reader-supplement") .Layout) (hasPrefix .Layout "library") }}
+{{ if or (and (eq .Layout "course-resource") (index hugo.Data.courseoutlines .Params.courseid)) (eq .Section "notes") (in (slice "reader-chapter" "course-reading" "reader-lesson" "reader-book-entry" "reader-supplement" "book-chapter") .Layout) (hasPrefix .Layout "library") }}
 {{ $css := resources.Get "css/features/concepts.css" | minify | fingerprint }}
 <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}" crossorigin="anonymous">
 {{ end }}
@@ -112,7 +112,7 @@
 <link rel="stylesheet" href="{{ $reviewCSS.RelPermalink }}" integrity="{{ $reviewCSS.Data.Integrity }}" crossorigin="anonymous">
 {{- end }}
 {{- /* 中文精读读本：首页与章节页共用一张表，只在 layout 命中时加载。 */ -}}
-{{- if eq .Layout "reader-front" }}
+{{- if in (slice "reader-front" "book-home") .Layout }}
 {{- $frontCSS := resources.Get "css/courses/reader-front.css" | minify | fingerprint }}
 <link rel="stylesheet" href="{{ $frontCSS.RelPermalink }}" integrity="{{ $frontCSS.Data.Integrity }}" crossorigin="anonymous">
 {{- end }}
@@ -124,7 +124,7 @@
 {{- $materialsCSS := resources.Get "css/courses/reader-materials.css" | minify | fingerprint }}
 <link rel="stylesheet" href="{{ $materialsCSS.RelPermalink }}" integrity="{{ $materialsCSS.Data.Integrity }}" crossorigin="anonymous">
 {{- end }}
-{{- if .Params.supplement }}
+{{- if or .Params.supplement (eq .Layout "book-chapter") }}
 {{- $extra := resources.Get "css/courses/reader-supplement.css" | minify | fingerprint }}
 <link rel="stylesheet" href="{{ $extra.RelPermalink }}" integrity="{{ $extra.Data.Integrity }}" crossorigin="anonymous">
 {{- end }}

@@ -1,5 +1,5 @@
 {{- /* 课程库的「每门课一个页面」：从 data/course-catalog.yaml 生成 31 个课程页。
-       普通课用 course-resource.html，单变量微积分的独立主页用 reader-front.html。
+       有中文读本时以 book-home 为入口，原有页面保留在 materials 下。
        有 options 的类目页模板 course-topic.html，另给每个选项生成
        /courses/<课程>/<选项>/，模板 course-option.html。
 
@@ -23,11 +23,26 @@
 {{- $layout := "course-resource" -}}
 {{- if eq $course.id $book.site.catalog_id }}{{ $layout = "reader-front" }}{{ end -}}
 {{- if $course.options }}{{ $layout = "course-topic" }}{{ end -}}
+{{- $intro := $course.intro }}
+{{- with index hugo.Data.textbooks $course.id }}
+  {{- $intro = .intro }}
+  {{- $.AddPage (dict "path" (printf "%s/materials" $course.id) "kind" "page" "layout" $layout
+      "title" (printf "%s · %s" $course.title_zh (i18n "bookMaterials"))
+      "params" (dict "courseId" $course.id "hiddenInRss" true "comments" false "searchHidden" true)
+      "content" (dict "mediaType" "text/markdown" "value" $course.intro)) }}
+  {{- $layout = "book-home" }}
+  {{- range .chapters }}
+    {{- $.AddPage (dict "path" (printf "%s/%s" $course.id .slug) "kind" "page" "layout" "book-chapter"
+        "title" .title "description" .description
+        "params" (dict "bookId" $course.id "readerLesson" true "hiddenInRss" true "math" true "comments" false)
+        "content" (dict "mediaType" "text/markdown" "value" .body)) }}
+  {{- end }}
+{{- end }}
 {{- $.AddPage (dict
     "path" $course.id
     "kind" "page"
     "title" (printf "%s · %s" $course.title_zh $course.title)
-    "description" $course.intro
+    "description" $intro
     "date" $updated
     "lastmod" (time.AsTime $course.verified)
     "layout" $layout
@@ -38,7 +53,7 @@
       "math" false
       "searchHidden" false
     )
-    "content" (dict "mediaType" "text/markdown" "value" $course.intro)
+    "content" (dict "mediaType" "text/markdown" "value" $intro)
   ) -}}
 {{- range $course.options -}}
 {{- $.AddPage (dict

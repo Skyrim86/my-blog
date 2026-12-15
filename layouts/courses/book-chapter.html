@@ -1,0 +1,35 @@
+{{ define "main" }}
+{{ $course := index (where (index hugo.Data "course-catalog").courses "id" .Params.bookId) 0 }}
+{{ $book := index hugo.Data.textbooks .Params.bookId }}
+<div class="reader-shell study-reader">
+<a class="study-menu" href="#book-contents" aria-controls="book-contents" aria-haspopup="dialog">
+  <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 3h14M1 8h14M1 13h14"/></svg>
+  {{ i18n "readerBookContents" }}
+</a>
+<aside id="book-contents" class="reader-side study-side" aria-label="{{ i18n "readerBookContents" }}">
+  <div class="study-side-head">
+    <a class="reader-side-home" href="{{ printf "courses/%s/" .Params.bookId | relLangURL }}" aria-label="{{ i18n "courseHomeLink" }} · {{ $course.title_zh }}">
+      <span class="reader-side-title"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 18 18" aria-hidden="true"><path d="M1 9 9 2l8 7M4 7v9h4v-5h2v5h4V7"/></svg> {{ $course.title_zh }}</span>
+    </a>
+    <a href="#study-text" class="study-close" aria-label="{{ i18n "readerCloseContents" }}">×</a>
+  </div>
+  <div class="book-navigation">
+    {{ range $book.chapters }}
+      {{ $path := printf "courses/%s/%s/" $course.id .slug | relLangURL }}
+      {{ if eq $path $.RelPermalink }}
+        <details open class="study-outline"><summary>{{ .title }}</summary>{{ $.TableOfContents }}</details>
+      {{ else }}<a class="study-guide" href="{{ $path }}">{{ .title }}</a>{{ end }}
+    {{ end }}
+  </div>
+</aside>
+<article id="study-text" class="reader-main reader-supplement">
+  <header class="reader-head"><h1>{{ .Title }}</h1><p class="reading-credit">{{ $book.credit }}</p></header>
+  <div class="post-content md-content reader-content">{{ .Content }}</div>
+  <nav class="reader-pager"><a href="{{ printf "courses/%s/" $course.id | relLangURL }}">← {{ $course.title_zh }}</a></nav>
+</article>
+</div>
+{{ if hugo.Data.concepts }}{{ partial "reader-terms.html" (dict "text" .Plain) }}{{ end }}
+{{ $js := resources.Get "js/reader.js" | js.Build | minify | fingerprint }}
+<script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" crossorigin="anonymous" defer></script>
+{{ partialCached "reading-controls.html" . }}
+{{ end }}

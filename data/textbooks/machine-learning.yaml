@@ -1,0 +1,186 @@
+name: Machine Learning
+byline: [Stanford CS229, Tengyu Ma · Andrew Ng, 2026 年 8 月讲义]
+credit: CS229 · 第一篇　监督学习 · 据讲义整理，算例与习题由本站补写
+intro: |
+  给你一张房屋成交表，能否估计下一套房子的价格？如果问题换成银行是否会批准贷款，模型和误差的定义又要怎样改变？
+
+  全书从监督学习出发，接着讨论深度学习、泛化与正则化、无监督学习、生成模型与基础模型，最后进入强化学习与控制。阅读时需要用到多元微分、矩阵运算和概率密度。
+source: 以 Tengyu Ma 与 Andrew Ng 的 CS229 Lecture Notes（2026-08-23）为底本。本章对应监督学习导言和第一章（原书第 6–20 页）。CycleUser 译、XiaoDong_Wang 校对的旧版中文第一章合讲回归、分类与广义线性模型，这三部分在新版分列前三章。
+links:
+  - {name: 斯坦福讲义, url: "https://cs229.stanford.edu/main_notes.pdf#page=7"}
+  - {name: 中文对照 · 监督学习, url: "https://fxt-gw-pb.github.io/CS229-notes/notes/linear-regression.html"}
+  - {name: 翻译项目, url: "https://github.com/Kivy-CN/Stanford-CS-229-CN"}
+units:
+  - {number: "01–06", title: 监督学习, url: "https://cs229.stanford.edu/main_notes.pdf#page=7"}
+  - {number: "07", title: 深度学习, url: "https://cs229.stanford.edu/main_notes.pdf#page=80"}
+  - {number: "08–09", title: 泛化与正则化, url: "https://cs229.stanford.edu/main_notes.pdf#page=115"}
+  - {number: "10–13", title: 无监督学习, url: "https://cs229.stanford.edu/main_notes.pdf#page=147"}
+  - {number: "14–18", title: 生成模型与基础模型, url: "https://cs229.stanford.edu/main_notes.pdf#page=180"}
+  - {number: "19–21", title: 强化学习与控制, url: "https://cs229.stanford.edu/main_notes.pdf#page=227"}
+chapters:
+  - slug: linear-regression
+    title: 线性回归
+    description: 从房价预测推导梯度下降与正规方程，解释平方损失的概率含义，再让每个查询点拥有自己的拟合直线。
+    body: |
+      ## 1.1　从成交价到预测函数
+
+      一套面积为 2 104 平方英尺的住宅售价 40 万美元，另一套面积达 2 400 平方英尺，却只卖了 36.9 万。面积增加，价格反而下降。现在有人拿来一套 2 000 平方英尺的房子，你会给出什么估价？
+
+      把每笔交易画成一个点，横轴是面积，纵轴是价格。我们可以穿过点群画一条直线。即使没有哪套房子的面积恰为 2 000，也能在直线上读出预测值。可这样的直线有无穷多条，凭什么选其中一条？
+
+      {{< reader-block "Definition" "定义" "监督学习" "Supervised Learning" >}}
+
+      训练集由 $n$ 对观测 $(x^{(i)},y^{(i)})$ 组成。输入 $x^{(i)}$ 是第 $i$ 个样本的特征，$y^{(i)}$ 是它的目标值。学习算法根据训练集选出预测函数 $h$，用它估计新输入对应的目标值。括号里的上标是样本编号。
+
+      {{< /reader-block >}}
+
+      如果再记下卧室数，就有两个特征。用 $x_1$ 表示面积，$x_2$ 表示卧室数，我们写成
+
+      $$h_\theta(x)=\theta_0+\theta_1x_1+\theta_2x_2.$$
+
+      增加一间卧室而面积不变时，模型的预测值改变 $\theta_2$。它描述的是拟合关系，不能据此断定把客厅隔开就会使房子增值。
+
+      约定 $x_0=1$，将截距并入参数向量。对 $d$ 个特征，$x,\theta\in\mathbb R^{d+1}$，于是 $h_\theta(x)=\theta^\top x$。价格取连续值，这类预测称为**回归（Regression）**。若只预测房子是否成交，目标变成两个类别之一，那是分类问题。
+
+      ## 1.2　最小二乘与梯度下降
+
+      对于第 $i$ 套房子，用预测值减实际值得到带符号的误差 $e_i$。高估一套一万元，低估另一套一万元，误差相加恰好为零。为了让两次偏离都算进去，先平方再相加。
+
+      {{< reader-block "Definition" "定义" "最小二乘准则" "Least Squares" >}}
+
+      选择参数使下式尽可能小。
+
+      $$J(\theta)=\frac12\sum_{i=1}^n(\theta^\top x^{(i)}-y^{(i)})^2.$$
+
+      系数 $1/2$ 用来抵消求导时出现的 $2$，不改变极小点。
+
+      {{< /reader-block >}}
+
+      先看一套房子。把 $\theta_j$ 增加一点，预测值就按 $x_j$ 倍的幅度变化。由链式法则，
+
+      $$\frac{\partial}{\partial\theta_j}\frac{e_i^2}{2}
+      =e_i\frac{\partial e_i}{\partial\theta_j}=e_i x_j^{(i)}.$$
+
+      若预测偏高且 $x_j^{(i)}>0$，适当减小 $\theta_j$ 就会减小这一项损失。所有样本一起考虑，便得到**批量梯度下降（Batch Gradient Descent）**。
+
+      $$\theta_j\gets\theta_j-\alpha\sum_{i=1}^n e_i x_j^{(i)},\qquad 0\le j\le d.$$
+
+      所有分量都用同一组旧参数计算。步长 $\alpha$ 太大可能越过谷底，甚至使误差越来越大。若改用平均损失，梯度也要除以 $n$，同一数值的步长会产生不同的更新。
+
+      {{< reader-block "Example" "补充算例" "第一次更新" "One Batch Update" >}}
+
+      取三个简化观测。$x$ 为面积相对基准的偏差，$y$ 为价格，单位为十万元。
+
+      | $x$ | $y$ | 初始误差 | 误差乘 $x$ |
+      |---:|---:|---:|---:|
+      | $-1$ | 2 | $-2$ | 2 |
+      | 0 | 2 | $-2$ | 0 |
+      | 1 | 5 | $-5$ | $-5$ |
+
+      从 $(0,0)$ 出发，梯度为 $(-9,-3)$。取 $\alpha=1/3$，一次更新得到 $(3,1)$。预测为 $(2,3,4)$，损失从 $33/2$ 降到 $1$。此时误差和为零，但误差乘 $x$ 的和是 $-1$，斜率还有调整的余地。
+
+      {{< /reader-block >}}
+
+      也可以每读一个样本就更新一次 $\theta\gets\theta-\alpha e_i x^{(i)}$。这就是随机梯度下降（Stochastic Gradient Descent）常用的逐样本形式。打乱样本后逐个处理，一次更新不必遍历整张表。不同样本可能要求相反的调整方向，因此每一步未必都使总损失下降。
+
+      ## 1.3　正规方程
+
+      能否直接算出最优参数？把每个样本转成一行，得到设计矩阵 $X\in\mathbb R^{n\times(d+1)}$，第一列全是 $1$。把实际价格排成列向量 $y$。于是
+
+      $$J(\theta)=\tfrac12(X\theta-y)^\top(X\theta-y).$$
+
+      展开后两个交叉项互为转置，又都是标量，故
+
+      $$2J=\theta^\top X^\top X\theta-2\theta^\top X^\top y+y^\top y.$$
+
+      由于 $X^\top X$ 对称，第一项对 $\theta$ 的梯度为 $2X^\top X\theta$。令梯度为零得到下式。
+
+      {{< reader-block "Theorem" "定理" "正规方程" "Normal Equations" >}}
+
+      最小二乘解恰为满足 $X^\top X\hat\theta=X^\top y$ 的向量。若 $X$ 列满秩，则解唯一，且 $\hat\theta=(X^\top X)^{-1}X^\top y$。
+
+      {{< /reader-block >}}
+
+      {{< reader-block "Proof" "证明补全" >}}
+
+      必要性来自上面的求导。反过来，记 $r=X\hat\theta-y$，则 $X^\top r=0$。任取改变量 $v$，
+
+      $$2J(\hat\theta+v)=\|r\|^2+2v^\top X^\top r+\|Xv\|^2
+      =\|r\|^2+\|Xv\|^2.$$
+
+      代价不可能更小。列满秩时，只有 $v=0$ 能取等号。若有非零 $v$ 使 $Xv=0$，沿这个方向移动不会改变任何训练预测。
+
+      {{< /reader-block >}}
+
+      回到三个观测。因为 $\sum x_i=0$，两列正交，方程直接分开为 $3\theta_0=9$ 和 $2\theta_1=3$。拟合直线是 $3+1.5x$。误差向量为 $(-0.5,1,-0.5)^\top$，与常数列及面积列都正交。最终损失为 $3/4$。
+
+      实际计算可直接求解最小二乘问题。下面的程序同时核对参数和正交条件。
+
+      ```python
+      import numpy as np
+
+      X = np.array([[1., -1.], [1., 0.], [1., 1.]])
+      y = np.array([2., 2., 5.])
+      theta, _, rank, _ = np.linalg.lstsq(X, y, rcond=None)
+      r = X @ theta - y
+      assert rank == 2 and np.allclose(theta, [3., 1.5])
+      assert np.allclose(X.T @ r, 0)
+      print(theta, r @ r / 2)
+      ```
+
+      ## 1.4　为什么取平方
+
+      假定价格由线性部分和噪声组成，$y^{(i)}=\theta^\top x^{(i)}+\varepsilon_i$。给定输入后，各噪声独立，服从同一个均值为零、方差为 $\sigma^2>0$ 的正态分布。给定 $\theta$，观测到的价格具有联合条件密度
+
+      $$L(\theta)=\prod_{i=1}^n\frac{1}{\sqrt{2\pi}\sigma}
+      \exp\left(-\frac{e_i^2}{2\sigma^2}\right).$$
+
+      把观测固定，将它看成参数的函数，便是似然（Likelihood）。对数严格递增，取对数不改变最大点。
+
+      $$\log L(\theta)=-n\log(\sqrt{2\pi}\sigma)-\frac{J(\theta)}{\sigma^2}.$$
+
+      在固定方差下，最大化似然等价于最小化平方损失。即便没有这个噪声假设，前面的最小二乘问题仍然有意义。变化的是它的概率解释。
+
+      ## 1.5　局部加权线性回归
+
+      假设小户型每增加一平方米的价格变化比大户型明显。用一条直线拟合全城的房子，可能在两端都不合适。对某个待估面积 $z$，先给附近的样本较大权重。
+
+      $$w_i(z)=\exp\left(-\frac{\|x^{(i)}-z\|^2}{2\tau^2}\right),\qquad \tau>0.$$
+
+      将权重排在对角矩阵 $W$ 上。把第 $i$ 行和对应价格同时乘以 $\sqrt{w_i}$，就能用普通最小二乘求解加权问题。
+
+      $$X^\top W X\theta(z)=X^\top Wy.$$
+
+      用 $\theta(z)^\top z$ 给出预测，查询下一套房子时再拟合。带宽 $\tau$ 很大时，权重趋近于 $1$。带宽太小，附近有效样本过少，直线的斜率可能对微小误差十分敏感。若面积与卧室数同时进入距离，先要考虑两种单位的尺度。计算权重时，查询向量和训练向量都包含相同的截距分量 $1$，因此它不影响距离。
+
+      ## 1.6　习题
+
+      {{< reader-exercise >}}
+
+      1　沿用三个观测。若从零开始取 $\alpha=1$，走一步后损失有多大？哪些正步长能让两个参数从任意初值收敛？
+
+      <!-- solution -->
+
+      新参数为 $(9,3)$，预测为 $(6,9,12)$，损失为 $(16+49+49)/2=57$。分别减去最优值，两个参数的偏差每步乘以 $1-3\alpha$ 和 $1-2\alpha$。两个乘数绝对值都要小于 $1$，所以 $0<\alpha<2/3$。
+
+      {{< /reader-exercise >}}
+
+      {{< reader-exercise >}}
+
+      2　把面积同时按平方米和平方厘米记成两列，会怎样影响回归系数和预测？
+
+      <!-- solution -->
+
+      第二列是第一列的 $10^4$ 倍。若两列的系数为 $a,b$，预测只依赖 $a+10^4 b$。给 $a$ 加上 $10^4t$ 同时给 $b$ 减去 $t$，预测不变。系数不唯一，按同样单位换算的新样本得到的预测仍唯一，前提是其余列独立且没有别的共线关系。
+
+      {{< /reader-exercise >}}
+
+      {{< reader-exercise >}}
+
+      3　在三个观测中，查询中心 $x=0$，令两侧权重均为 $1/2$，中间权重为 $1$。预测与全局模型有何不同？
+
+      <!-- solution -->
+
+      由对称性，面积偏差的加权和为零。截距是加权均值 $(1+2+2.5)/2=2.75$，斜率为 $(-1+2.5)/(0.5+0.5)=1.5$。在中心预测为 $2.75$，比原来的 $3$ 更接近中间的观测值 $2$。
+
+      {{< /reader-exercise >}}

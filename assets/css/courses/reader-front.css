@@ -59,6 +59,8 @@ html[data-theme] .main .course-front h2 {
   background:color-mix(in srgb,var(--accent) 6%,transparent);
   text-decoration:none;
 }
+.course-original.course-chapters a{grid-template-columns:5em minmax(0,1fr) auto;padding:12px 8px}
+.course-original .chapter-number{font-size:1rem;color:var(--secondary)}
 .course-chapters a:focus-visible {outline:2px solid var(--accent)}
 .chapter-number {font:italic 26px/1.3 Georgia,serif}
 .course-chapters strong {display:block;color:var(--primary);font:600 21px/1.5 var(--display)}

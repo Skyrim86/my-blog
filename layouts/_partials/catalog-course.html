@@ -2,7 +2,7 @@
 {{- $cardId := printf "course-%02d" .num }}
 <div class="course-row" id="{{ $cardId }}" data-key="{{ .id }}" data-code="{{ .code }}" data-branch="{{ .branch }}"
      data-also="{{ delimit (.also | default slice) " " }}" data-needs="{{ delimit .needs " " }}"
-     data-prep="{{ .preparation }}" data-intro="{{ .intro }}" data-english="{{ .title }}">
+     data-prep="{{ .preparation }}" data-intro="{{ with index hugo.Data.textbooks .id }}{{ .intro | strings.TrimSpace }}{{ else }}{{ .intro }}{{ end }}" data-english="{{ .title }}">
   <a class="course-card" href="{{ $href }}">
     <strong>{{ .title_zh }}</strong>
   </a>

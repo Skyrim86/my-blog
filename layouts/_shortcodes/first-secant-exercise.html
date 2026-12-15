@@ -1,0 +1,10 @@
+{{ $lesson := index hugo.Data "reader-1801sc-derivatives" }}
+<div class="reading-exercise">
+  {{ with index (where $lesson.sections "id" "practice") 0 }}
+  <strong>1　{{ .zh_title }}</strong>
+  {{ $.Page.RenderString (dict "display" "block") .zh }}
+  {{ end }}
+  <details><summary>{{ i18n "readAnswer" }}<i lang="en">（Solution）</i></summary>
+    {{ $.Page.RenderString (dict "display" "block") (index (where $lesson.sections "id" "solutions") 0).zh }}
+  </details>
+</div>
