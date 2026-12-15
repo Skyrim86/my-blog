@@ -55,11 +55,11 @@ export function maySearchReader(text) {
     return /\p{Script=Han}{3}/u.test(normalizeQuery(text));
 }
 
-// 正文索引是懒加载的：中文至少三字、英文至少四字母时再取。
-// 英文术语（Euler、heap、hash）在旧规则下永远进不了读本索引。
+// 正文索引是懒加载的：中文至少三字、英文至少三字母时再取。
+// 三字母缩写（KKT、SVM、GDA）和英文术语（Euler、heap）都要能进入读本索引。
 export function shouldLoadReader(text) {
     const query = normalizeQuery(text);
-    return maySearchReader(query) || /[a-z]{4}/i.test(query);
+    return maySearchReader(query) || /[a-z]{3}/i.test(query);
 }
 
 function excerpt(source, query) {

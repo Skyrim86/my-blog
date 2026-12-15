@@ -28,7 +28,8 @@ for (const [query, section] of [['切点在哪里', '单变量微积分'], ['Eul
     if (hit.section !== section) throw new Error(`搜索结果归属错误：${query} → ${hit.section ?? '(空)'}`);
     if (!hit.snippet?.includes(query)) throw new Error('读本搜索结果没有命中片段：' + query);
 }
-if (!shouldLoadReader('Euler') || !shouldLoadReader('导数与变化率') || shouldLoadReader('导数')) {
+if (!shouldLoadReader('Euler') || !shouldLoadReader('KKT') || !shouldLoadReader('导数与变化率') ||
+    shouldLoadReader('导数') || shouldLoadReader('ML')) {
     throw new Error('英文正文搜索的索引加载阈值不正确');
 }
 const mainIndex = read(out, 'index.json');
