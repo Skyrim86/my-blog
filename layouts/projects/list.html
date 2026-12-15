@@ -1,0 +1,24 @@
+{{ define "main" }}
+<section class="workshop">
+  {{ partial "page-head.html" (dict "page" .) }}
+  {{ with .Content }}<div class="post-content md-content">{{ . }}</div>{{ end }}
+  {{ partial "project-index.html" . }}
+  {{ with .Paginator }}
+  {{ if gt .TotalPages 1 }}
+  <nav class="pagination">
+    {{ with .Prev }}<a class="prev" href="{{ .URL }}">← {{ i18n "prev_page" }}</a>{{ end }}
+    {{ with .Next }}<a class="next" href="{{ .URL }}">{{ i18n "next_page" }} →</a>{{ end }}
+  </nav>
+  {{ end }}
+  {{ end }}
+  <nav class="work-actions work-footer">
+    {{ if eq .Parent.Kind "home" }}
+      <a href="{{ "about/" | relLangURL }}">{{ i18n "workAbout" }} →</a>
+      <a href="{{ "collection/" | relLangURL }}">{{ i18n "workGallery" }} →</a>
+    {{ else }}
+      <a href="{{ .Parent.RelPermalink }}">← {{ .Parent.Title }}</a>
+    {{ end }}
+    {{ if .Param "ShowRssButtonInSectionTermList" }}{{ with .OutputFormats.Get "rss" }}<a href="{{ .RelPermalink }}">RSS</a>{{ end }}{{ end }}
+  </nav>
+</section>
+{{ end }}

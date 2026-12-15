@@ -1,38 +1,51 @@
-{{- /* 分层项目主页（与子项目页共用）的子页目录：按 weight 列出下级子项目与文档。
-
-   调用方：layouts/projects/project-home.html。为什么要有它：section 页默认走主题的 list.html，
-   那一版只把子页排成一列卡片，层级与进度都看不出来（哪个子项目写完了、各有几篇文档）。 */ -}}
-{{- $children := union .Sections .RegularPages.ByWeight -}}
-{{- $children = $children.ByWeight -}}
-{{- with $children }}
-<nav class="project-index">
-  <h2 class="project-index-heading">{{ i18n "projectIndex" }}</h2>
+{{- /* The same index serves the workshop, project roots and nested folders.
+       Keep tags and dates on each row for list-tools.js. */ -}}
+{{- $root := .Parent.IsHome -}}
+{{- $children := (union .Sections .RegularPages).ByWeight -}}
+{{- if ne .Layout "project-home" }}
+  {{- $pager := .Paginate $children }}
+  {{- $children = $pager.Pages }}
+{{- end }}
+{{- if $children }}
+<nav class="project-index" aria-label="{{ .Title }}">
+  {{ if not $root }}<h2 class="project-index-heading">{{ i18n "projectIndex" }}</h2>{{ end }}
   <ol class="project-index-list">
-    {{- range . }}
-    {{- /* 给列表排序/筛选用的字段（assets/js/list-tools.js 读它们）：
-           日期 = 子孙页里最近一次更新；标签 = 子孙页标签的并集 —— section 自己不挂标签
-           （AGENTS 规则 3），所以只能从子孙页取，card-chips.html 用的是同一套办法。 */ -}}
-    {{- $latestDate := "" }}
-    {{- with .RegularPagesRecursive.ByLastmod }}{{ $latestDate = (index . (sub (len .) 1)).Lastmod.Format "2006-01-02" }}{{ end }}
-    {{- $tagNames := slice }}
-    {{- range .RegularPagesRecursive }}{{ range .GetTerms "tags" }}{{ $tagNames = $tagNames | append .LinkTitle }}{{ end }}{{ end }}
-    <li class="project-index-item" data-date="{{ $latestDate }}" data-tags="{{ delimit (uniq $tagNames) "," }}">
-      <a class="project-index-link" href="{{ .RelPermalink }}">
-        <span class="project-index-title">{{ .Title }}</span>
-        {{- /* description 常写成「问题一　交会定位…」，与上一行的标题重复，只在不重复时显示 */ -}}
-        {{- if and .Description (not (strings.HasPrefix .Description .Title)) }}
-        <span class="project-index-desc">{{ . }}</span>
-        {{- end }}
-      </a>
-      {{- $count := len .RegularPagesRecursive }}
-      {{- if gt $count 0 }}
-      <p class="project-index-meta">
-        {{- i18n "chipDocs" (dict "count" $count) }}
-        {{- with $latestDate }}
-        &nbsp;·&nbsp;{{ i18n "courseUpdated" (dict "date" .) }}
-        {{- end }}
-      </p>
-      {{- end }}
+    {{- range $children }}
+    {{- $docs := .RegularPagesRecursive.ByWeight }}
+    {{- $pages := $docs }}
+    {{- if .IsPage }}{{ $pages = slice . }}{{ end }}
+    {{- $latest := .Lastmod }}
+    {{- $tags := slice }}
+    {{- range $pages }}
+      {{- if .Lastmod.After $latest }}{{ $latest = .Lastmod }}{{ end }}
+      {{- range .GetTerms "tags" }}{{ $tags = $tags | append .LinkTitle }}{{ end }}
+    {{- end }}
+    <li class="project-index-item" data-date="{{ if not $latest.IsZero }}{{ $latest.Format "2006-01-02" }}{{ end }}" data-tags="{{ delimit (uniq $tags) "," }}">
+      {{ if and $root .Params.cover.image }}
+        {{ partial "cover.html" (dict "cxt" . "IsSingle" false "isHidden" (or .Params.cover.hidden .Params.cover.hiddenInList)) }}
+      {{ end }}
+      <div class="work-info">
+        <a class="project-index-link" href="{{ .RelPermalink }}">
+          <span class="project-index-title">{{ .Title }}</span>
+          {{- $desc := strings.TrimSpace (strings.TrimPrefix .Title .Description) }}
+          {{- if and (not $root) .IsSection (strings.HasPrefix .Description .Title) }}
+            {{ with $desc }}<span class="project-index-desc">{{ . }}</span>{{ end }}
+          {{- else if and .Description (ne .Description .Title) (or .IsSection $root) }}
+            <span class="project-index-desc">{{ .Description }}</span>
+          {{- end }}
+        </a>
+        {{ if $root }}
+        <div class="work-actions">
+          <a href="{{ .RelPermalink }}">{{ if .IsSection }}{{ i18n "chipDocs" (dict "count" (len $docs)) }}{{ else }}{{ i18n "workOverview" }}{{ end }} →</a>
+          {{ partial "project-actions.html" . }}
+        </div>
+        {{ else if $docs }}
+        <details>
+          <summary>{{ i18n "chipDocs" (dict "count" (len $docs)) }}</summary>
+          {{ range $docs }}<a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}
+        </details>
+        {{ end }}
+      </div>
     </li>
     {{- end }}
   </ol>

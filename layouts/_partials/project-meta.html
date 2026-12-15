@@ -22,11 +22,11 @@
   {{- end -}}
   {{- $tagList = sort $tagList "title" -}}
 {{- end -}}
-{{- if or $tagList .Params.repo }}
+{{- if or $tagList .Params.repo (index hugo.Data.workshop (strings.TrimPrefix "/" .Path)) }}
 <div class="project-meta">
   {{- with $tagList }}
   <div class="project-tech">
-    <span class="project-tech-label">{{ i18n "projectTechStack" }}</span>
+    <span class="project-tech-label">{{ if $.IsSection }}{{ i18n "workStack" }}{{ else }}{{ i18n "projectTechStack" }}{{ end }}</span>
     <ul class="project-tech-list">
       {{- range . }}
       <li class="project-tech-tag"><a href="{{ .href }}">{{ .title }}</a></li>
@@ -34,8 +34,6 @@
     </ul>
   </div>
   {{- end }}
-  {{- with .Params.repo }}
-  <a class="project-repo-link" href="{{ . }}" target="_blank" rel="noopener">{{ i18n "projectRepoLink" }} →</a>
-  {{- end }}
+  {{ partial "project-actions.html" . }}
 </div>
 {{- end }}

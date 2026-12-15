@@ -16,12 +16,12 @@
 # 放在 data/ 里与 home-cards.yaml / tag-groups.yaml 同一种做法。
 tiles:
   - title: 课程
-    desc: 成体系的课程笔记，按章组织，每章分「学习笔记」与「作业」，讲义与答案可下载
+    desc: 按章节读讲义、做习题
     href: /courses/
     color: concept
     wide: 1
   - title: 工坊
-    desc: 做过的东西，附技术栈与源码地址
+    desc: 项目文档、在线体验与源码
     href: /projects/
     color: prop
   - title: 知识库
@@ -37,3 +37,15 @@ tiles:
     href: /tags/
     color: nature
     wide: 1
+  - title: 笔记
+    desc: 阅读学习笔记，预览本地 Markdown 文件
+    href: /notes/
+    color: concept
+  - title: 收藏馆
+    desc: 翻看风铃与蔷薇的样卡
+    href: /collection/
+    color: cor
+  - title: 语录库
+    desc: 按原文、作者或作品找一句话
+    href: /quotes/
+    color: lemma

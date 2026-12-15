@@ -1,0 +1,17 @@
+{{- $links := index hugo.Data.workshop (strings.TrimPrefix "/" .Path) -}}
+{{- if or .Params.repo $links }}
+<div class="work-actions">
+  {{- with $links.demo }}
+  <a href="{{ strings.TrimPrefix "/" . | relLangURL }}">{{ i18n "workDemo" }} ↗</a>
+  {{- end }}
+  {{- with .Params.repo }}
+  <a href="{{ . }}" target="_blank" rel="noopener">{{ i18n "projectRepoLink" }} ↗</a>
+  {{- if and $links.archiveBranch (hasPrefix . "https://github.com/") }}
+  <a href="{{ strings.TrimSuffix "/" . }}/archive/refs/heads/{{ $links.archiveBranch }}.zip">{{ i18n "workZip" }} ↓</a>
+  {{- end }}
+  {{- end }}
+  {{- with $links.download }}
+  <a href="{{ strings.TrimPrefix "/" . | relLangURL }}">{{ i18n "workDownload" }} ↓</a>
+  {{- end }}
+</div>
+{{- end }}

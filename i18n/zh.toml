@@ -1669,3 +1669,27 @@ other = "返回首页"
 
 [paperTop]
 other = "回到开头"
+
+[workDemo]
+other = "在线体验"
+
+[workZip]
+other = "下载源码 ZIP"
+
+[workDownload]
+other = "下载"
+
+[workAbout]
+other = "关于本站"
+
+[workGallery]
+other = "收藏馆"
+
+[workOverview]
+other = "项目介绍"
+
+[workStack]
+other = "项目标签"
+
+[workContents]
+other = "文档目录"

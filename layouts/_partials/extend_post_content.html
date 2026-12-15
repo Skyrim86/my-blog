@@ -22,5 +22,13 @@
 {{- if and (eq .Type "projects") (eq .BundleType "leaf") }}
 {{- partial "project-meta.html" . }}
 {{- end }}
+{{- if eq .Section "projects" }}
+<nav class="work-actions work-footer">
+  <a href="{{ .Parent.RelPermalink }}">← {{ .Parent.Title }}</a>
+  {{- range .Ancestors }}{{ if and (eq .Layout "project-home") (ne .RelPermalink $.Parent.RelPermalink) }}
+  <a href="{{ .RelPermalink }}">{{ .Title }} · {{ i18n "workContents" }}</a>
+  {{- end }}{{ end }}
+</nav>
+{{- end }}
 {{- /* 相关内容：按共享标签 / 系列把文章、课程、项目互相串联（见 related-content.html） */ -}}
 {{- partial "related-content.html" . }}

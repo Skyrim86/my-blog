@@ -1,0 +1,36 @@
+.workshop, .about-room { overflow-wrap:anywhere }
+.workshop .page-header { margin-bottom:1.5rem }
+.project-index { margin:1.6rem auto 2rem }
+.project-index-heading { font:600 1.25rem/1.6 var(--display); margin-bottom:1rem }
+.project-index-list { list-style:none; padding:0; margin:0 }
+.project-index-item {
+  display:flex; gap:clamp(16px,3vw,32px); padding:1.3rem 0;
+  border-top:1px solid var(--edge);
+}
+.project-index-item .entry-cover {
+  width:clamp(150px,26%,248px); flex:none; margin:0;
+  align-self:flex-start; border-radius:10px; overflow:hidden;
+}
+.project-index-item .entry-cover img { display:block; width:100%; height:auto }
+.work-info { min-width:0; flex:1 }
+.project-index-link { display:block; color:var(--primary) }
+.project-index-title { font:600 1.28rem/1.6 var(--display) }
+.project-index-desc { display:block; margin-top:.25rem; font-size:.94rem; line-height:1.75; color:var(--secondary) }
+.project-index-link:hover .project-index-title { color:var(--accent) }
+.project-index-item details { margin-top:.4rem }
+.project-index-item :is(summary,details a) {
+  font-size:.94rem; line-height:1.7; padding:7px 0; color:var(--accent); cursor:pointer;
+}
+.project-index-item details a { display:block; border-left:2px solid var(--edge); padding-left:1rem }
+.work-actions { display:flex; gap:0 1.25rem; align-items:center; flex-wrap:wrap; font-size:.92rem }
+.work-actions a { color:var(--accent); display:inline-flex; align-items:center; min-height:42px }
+.work-actions a:hover, .project-index-item details a:hover, .about-room li a { text-decoration:underline; text-underline-offset:4px }
+.work-footer { border-top:1px solid var(--edge); margin-top:1.5rem; padding-top:.65rem }
+.about-room > h2 { font:600 1.3rem/1.6 var(--display); margin:2rem 0 1rem }
+.about-room > ul { padding-left:1.25rem; color:var(--secondary); font-size:.95rem; line-height:1.9 }
+.about-room li a { color:var(--accent) }
+@media(max-width:620px) {
+  .project-index-item { flex-direction:column; gap:12px }
+  .project-index-item .entry-cover { width:100%; max-width:340px }
+  .work-actions { column-gap:1rem }
+}

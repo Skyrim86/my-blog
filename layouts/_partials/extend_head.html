@@ -1,3 +1,7 @@
+{{- if or (eq .Section "projects") (eq .RelPermalink (relURL "about/")) }}
+{{- $work := resources.Get "css/features/workshop.css" | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $work.RelPermalink }}" integrity="{{ $work.Data.Integrity }}" crossorigin="anonymous">
+{{- end }}
 {{- if in (slice "posts" "notes") .Section }}
 {{- $paper := resources.Get "css/features/paper.css" | minify | fingerprint }}
 <link rel="stylesheet" href="{{ $paper.RelPermalink }}" integrity="{{ $paper.Data.Integrity }}" crossorigin="anonymous">

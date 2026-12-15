@@ -1,0 +1,5 @@
+# 按 Hugo 页面路径配置可选入口。站内路径相对站点根目录，外链使用完整 https 地址。
+# 仓库地址沿用项目的 repo，源码压缩包按分支生成。另可用 download 指定成品下载链接。
+projects/my-blog:
+  demo: "/"
+  archiveBranch: main
