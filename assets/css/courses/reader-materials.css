@@ -219,6 +219,18 @@ html[data-theme] .main .study-reader .post-content [lang="en"] { letter-spacing:
   border-inline-start: 2px solid var(--rule);
 }
 .study-side nav .study-guide { margin-left: .75rem; color: var(--secondary); }
+.book-navigation { display: flex; flex-direction: column; }
+.book-navigation > .study-guide {
+  display: block;
+  padding: .52rem .3rem;
+  color: var(--secondary);
+  border-bottom: 1px solid var(--rule);
+  font: 600 .98rem/1.45 var(--display);
+}
+.book-navigation > .study-guide:is(:hover, :focus-visible) {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
 .study-side nav .reader-book-item { display: flex; gap: .32rem; align-items: baseline; }
 .study-side .reader-book-item-number { font-size: .88em; font-variant-numeric: tabular-nums; }
 .study-side nav a:is(:hover, :focus-visible, [aria-current]), .study-side summary:hover {

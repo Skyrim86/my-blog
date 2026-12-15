@@ -57,7 +57,7 @@ PDF 查看器和视频仅在选择材料时请求，原文件保留在来源站�
 ## 读本的日期与搜索
 
 - `data/textbooks/<id>.yaml` 和 `data/reader-1801sc.yaml` 的 `published` 字段决定读本主页与章节页的发布日期。`_content.gotmpl` 通过 `AddPage` 的 `dates` 子表写入；**不要把 `date` 放在顶层**，Hugo 会静默忽略它，页面就变成 0001 年，进不了首页「最近更新」。
-- `reader-search-index.html` 覆盖 6.042J 的章节正文与 18-01sc 的单元正文/讲次概览；`textbook-search-index.html` 覆盖三套新读本的开篇正文。它们只在搜索页查询时按需读取，结果带课程名和命中上下文。18-01sc 的单讲全文在 `reader-1801sc-text.json`（约 20 MB），不进入搜索页索引，以免每次搜索都下载整份数据。6.042J 的手写章节另有 `date`；三套新读本统一继承 YAML 的 `published`。
+- `reader-search-index.html` 覆盖 6.042J 的章节正文与 18-01sc 的单元正文/讲次概览；`textbook-search-index.html` 覆盖三套新读本的已发布章节正文。它们只在搜索页查询时按需读取，结果带课程名和命中上下文。18-01sc 的单讲全文在 `reader-1801sc-text.json`（约 20 MB），不进入搜索页索引，以免每次搜索都下载整份数据。6.042J 的手写章节另有 `date`；三套新读本统一继承 YAML 的 `published`。
 - 改索引或日期生成后运行 `node scripts/check-search.mjs` 与 `node scripts/check-content-dates.mjs`；后者同时断言首页最近更新确实包含最新课程内容。
 
 ## 改一门课
@@ -147,7 +147,8 @@ node scripts/check-css-split.mjs
 3. **`description` 要写**：课程页正文只有一句简介（`content` 来自 YAML 的 `intro`），
    RSS / 搜索索引 / meta description 全指望它。
 4. **索引体积**：31 个页面每个约 0.5 KB 进 `index.json`（45 → 60 KB），所以
-   `scripts/report-size.sh` 的 `MAX_INDEX_KB` 同步从 56 抬到 68 —— 是条目数增长，不是某一条变胖。
+   `scripts/report-size.sh` 的 `MAX_INDEX_KB` 同步从 56 抬到 68；机器学习读本新增第一篇第 2–6 章后，
+   又按实际条目数从 68 调到 72 KB。涨的是条目数，不是某一条变胖。
 
 ## 候选资源怎么审（2026-12-09）
 

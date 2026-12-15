@@ -32,11 +32,23 @@ if (!shouldLoadReader('Euler') || !shouldLoadReader('导数与变化率') || sho
     throw new Error('英文正文搜索的索引加载阈值不正确');
 }
 const mainIndex = read(out, 'index.json');
-for (const suffix of ['single-variable-calculus/derivative/', 'data-structures-algorithms/algorithms-and-sequences/', 'machine-learning/linear-regression/']) {
+for (const suffix of ['single-variable-calculus/derivative/', 'data-structures-algorithms/algorithms-and-sequences/',
+    'machine-learning/linear-regression/', 'machine-learning/classification-and-logistic-regression/',
+    'machine-learning/generalized-linear-models/', 'machine-learning/generative-learning-algorithms/',
+    'machine-learning/kernel-methods/', 'machine-learning/support-vector-machines/']) {
     const entry = mainIndex.find((page) => page.permalink.endsWith('/courses/' + suffix));
     if (!entry || entry.section === '课程目录' || !entry.section) {
         throw new Error(`主搜索索引的课程归属缺失：${suffix}`);
     }
+}
+// 机器学习第一篇的正文进独立教材索引；这里用不在标题/摘要里的词守住全文搜索。
+for (const [query, chapter] of [['Fisher', 'classification-and-logistic-regression'],
+    ['对数配分函数', 'generalized-linear-models'], ['垃圾邮件', 'generative-learning-algorithms'],
+    ['核技巧', 'kernel-methods'], ['KKT', 'support-vector-machines']]) {
+    const hit = findReaderPages(books, query).find((page) => page.permalink.includes(`/courses/machine-learning/${chapter}/`));
+    if (!hit) throw new Error(`机器学习读本正文搜索缺失：${query} → ${chapter}`);
+    if (hit.section !== '机器学习') throw new Error(`机器学习搜索结果归属错误：${query} → ${hit.section ?? '(空)'}`);
+    if (!hit.snippet?.includes(query)) throw new Error('机器学习读本搜索结果没有命中片段：' + query);
 }
 for (const query of ['Cauchy Criterion', '柯西收敛准则', '逆否命题', '一致连续性']) {
     const matches = findReaderPages(calculus, query).filter(page => page.permalink.includes('#'));
