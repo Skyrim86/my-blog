@@ -10,7 +10,7 @@
 | `layouts/baseof.html` | 通用内页，组合 PaperMod、导航、正文和迷你播放器 | `layouts/_partials/extend_head.html`、`bell-styles.html`、`music.html`。关于页由 `bell-about.html` 输出 |
 | `layouts/_partials/room-header.html` | 品牌、图标、菜单顺序、更多菜单、主题按钮 | 首页直接渲染。内页由 `room-nav-script.html` 将同一模板与样式编成 `bell/nav.js`，用 `assets/js/room-nav.js` 挂到 `#room-head` 的 Shadow DOM |
 | `static/quotes/index.html` | 语录库独立页面，跳过 Hugo 模板 | 使用构建后的 `bell/initial-tone.js`、`bell/nav.js` 固定路径和 `static/bell/` 下的样式。直接打开源码目录不能预览完整导航 |
-| `static/bell/tone.js` | 换色、主题随链接传递、搜索快捷键 | 首页看 `body.dark`，内页看 `html[data-theme=dark]`，导航内看 `.room.dark`。导航必须先于 tone.js 初始化 |
+| `static/bell/tone.js` | 换色、主题随链接传递、搜索快捷键 | 首页和内页都以 `html[data-theme]` 为准；导航内看 `.room.dark`。首页的 `body.dark` 只给仍用旧选择器的首页样式，不能再单独作为主题判据。导航必须先于 tone.js 初始化 |
 | `layouts/_partials/music-scripts.html` | 首页与内页的播放逻辑、Media Chrome、曲目 | `assets/js/music.js`、`assets/css/music/player.css`、`static/bell/tracks.js`。保留同站导航、返回与原曲链接，不预取音频 |
 | `layouts/index.json` | 公开搜索索引 | `assets/js/fastsearch.js`、`search-rank.mjs`、`scripts/check-search.mjs`。搜索输入优先于全站快捷键 |
 | `tools/admin/` | 仅本机运行的管理页 | 界面在 ui，服务在 server.mjs，预览与发布走[现有流程](admin.md)。公开资源不得引用管理页 |
@@ -45,11 +45,11 @@ node tools/site-baseline.mjs http://127.0.0.1:14860/my-blog/ 3
 
 ## 首页插画与旧链接
 
-昼夜封面为 `static/bell/scene-quay-{day,night}.webp`。换图时同步检查首页预加载地址和 home.css，确保首屏只请求当前一幅。角色原画与设定在项目手册的「昼夜角色正式人设与绘制依据」。首页背景不放画集，收藏馆原有 `?card=N` 深链接仍通过 home-gallery.html 打开样卡，特效样式按需加载。
+昼夜封面为 `static/bell/scene-quay-{day,night}.webp`。换图时同步检查首页预加载地址和 home.css，确保首屏只请求当前一幅。角色原画与设定在项目手册的「昼夜角色正式人设与绘制依据」。首页背景不放画集，收藏馆原有 `?card=N` 深链接仍通过 home-gallery.html 打开样卡，特效样式按需加载。播放器唱片与收藏馆缩略图由 `tools/backgrounds/make-bell-rasters.py` 从原图生成 `disc-{day,night}.webp` 与 `*-grid.webp`；列表与大图分开加载，换原图后要重跑该脚本。
 
 ## 播放与本地偏好
 
-- 首页和内页共用 `assets/js/home-tone.js`，在首屏应用昼夜选择。链接的 `?tone=dark` 或 `?tone=light` 优先。只有手动切换才写入本机 `skyrim-tone-v1`。
+- 首页和内页共用 `assets/js/home-tone.js`，在首屏应用昼夜选择并把结果写到 `html[data-theme]`。链接的 `?tone=dark` 或 `?tone=light` 优先。只有手动切换才写入本机 `skyrim-tone-v1`；读取时兼容旧站的 `pref-theme`，避免访客原有选择丢失。
 - 首页喇叭控制静音，歌单内调音量与播放模式。内页点黑胶展开，电脑可拖到左右边缘，手机未播放时放在页头，播放后固定在安全区。播放期间由外层页面保留音频元素，内页共享控制。浏览器允许时可使用系统媒体键。
 - 曲目、进度、音量、静音、播放模式、浮窗位置存在浏览器的 `skyrim-music-v1`。播放意图仅保留在当前标签页。新访客不预取音频，不主动缓存歌曲。受到自动播放限制时需点播放。
 - `static/bell/tracks.js` 只登记站主选定的歌单。新增主题时在 `blogPlaylists` 添加稳定 id、title 和非空 tracks，存在多份歌单时自动显示选择框。每首保留 title、kind、page 及按优先级排列的匿名 HTTPS sources。首个 URL 兼作曲目标识。只有配置了备选地址才会在错误或持续等待时切源。改动后同步更新 music-scripts.html 中的曲目版本。

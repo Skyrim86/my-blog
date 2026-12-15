@@ -198,6 +198,16 @@ const ITEMS = [
     hint: '核对课程名、课程号、资料名、读本正文和空查询结果',
   },
   {
+    id: 'content-dates',
+    label: '内容日期与首页最近更新',
+    runtime: 'node',
+    argv: ['scripts/check-content-dates.mjs'],
+    fast: false,
+    blocking: true,
+    needsBuild: true,
+    hint: '内容适配器生成的课程页必须有有效日期，首页最近更新必须列出最新内容',
+  },
+  {
     id: 'css-split',
     label: 'CSS 拆包',
     runtime: 'node',

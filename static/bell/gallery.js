@@ -16,7 +16,11 @@
  sampleCards.forEach(([name,src,who],j)=>{
   const btn=document.createElement('button')
   btn.innerHTML='<img alt=""><strong></strong><small></small>'
-  btn.querySelector('img').src=src
+  const img=btn.querySelector('img')
+  img.src=(window.sampleCardGrid||[])[j]||src
+  img.alt=name
+  img.loading='lazy'
+  img.decoding='async'
   btn.querySelector('strong').textContent=name
   btn.querySelector('small').textContent=who+'　·　0'+(j+1)
   btn.onclick=()=>show(j)

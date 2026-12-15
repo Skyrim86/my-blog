@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { runInNewContext } from 'node:vm';
-import { createSearch, findReaderPages, maySearchReader } from '../assets/js/search-rank.mjs';
+import { createSearch, findReaderPages, maySearchReader, shouldLoadReader } from '../assets/js/search-rank.mjs';
 
 const [out = 'public', baseline] = process.argv.slice(2);
 const read = (dir, name) => JSON.parse(readFileSync(join(dir, name), 'utf8'));
@@ -18,6 +18,26 @@ const reader = read(out, resource);
 const calculusIndex = searchHTML.match(/\bdata-calculus-index=["']?[^"'> ]*?(search\/18-01sc-reader\.[a-f0-9]+\.json)/)?.[1];
 if (!calculusIndex) throw new Error('搜索页未绑定微积分读本');
 const calculus = read(out, calculusIndex);
+const booksURL = searchHTML.match(/\bdata-books-index=["']?([^"' >]+)/)?.[1];
+const booksResource = booksURL?.match(/search\/textbooks-reader\.[a-f0-9]+\.json$/)?.[0];
+if (!booksResource) throw new Error('搜索页未绑定教材读本索引');
+const books = read(out, booksResource);
+for (const [query, section] of [['切点在哪里', '单变量微积分'], ['Euler', 'MIT 6.042J 中文翻译']]) {
+    const hit = findReaderPages(query === 'Euler' ? reader : books, query)[0];
+    if (!hit) throw new Error('读本正文搜索缺失：' + query);
+    if (hit.section !== section) throw new Error(`搜索结果归属错误：${query} → ${hit.section ?? '(空)'}`);
+    if (!hit.snippet?.includes(query)) throw new Error('读本搜索结果没有命中片段：' + query);
+}
+if (!shouldLoadReader('Euler') || !shouldLoadReader('导数与变化率') || shouldLoadReader('导数')) {
+    throw new Error('英文正文搜索的索引加载阈值不正确');
+}
+const mainIndex = read(out, 'index.json');
+for (const suffix of ['single-variable-calculus/derivative/', 'data-structures-algorithms/algorithms-and-sequences/', 'machine-learning/linear-regression/']) {
+    const entry = mainIndex.find((page) => page.permalink.endsWith('/courses/' + suffix));
+    if (!entry || entry.section === '课程目录' || !entry.section) {
+        throw new Error(`主搜索索引的课程归属缺失：${suffix}`);
+    }
+}
 for (const query of ['Cauchy Criterion', '柯西收敛准则', '逆否命题', '一致连续性']) {
     const matches = findReaderPages(calculus, query).filter(page => page.permalink.includes('#'));
     if (!matches.length) throw new Error('读本缺少小节定位 ' + query);

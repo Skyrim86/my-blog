@@ -1,4 +1,7 @@
-{{- /* 每套公开读本只生成一次索引。保留正文开头供预览，中文查询另匹配全章的连续汉字段。 */ -}}
+{{- /* 每套公开读本只生成一次索引。正文保留完整可检索文本（去掉公式与
+       模板标记），这样英文术语和中文片段都能在正文任意位置命中；页面
+       的摘要仍单独保存，供搜索结果展示上下文。 */ -}}
+{{- $sectionTitle := .LinkTitle -}}
 {{- $items := slice -}}
 {{- $materials := false -}}
 {{- with .Params.readerData -}}{{- $materials = index hugo.Data (printf "%s-materials" .) -}}{{- end -}}
@@ -7,32 +10,32 @@
 {{- range .RegularPages.ByWeight -}}
   {{- if .Params.supplement -}}
     {{- $page := . -}}
-    {{- $items = $items | append (dict "title" .Title "permalink" .RelPermalink "summary" .Description) -}}
+    {{- $items = $items | append (dict "title" .Title "permalink" .RelPermalink "summary" .Description "section" $sectionTitle) -}}
     {{- /* Use rendered heading IDs, including Goldmark's duplicate suffixes. */ -}}
     {{- range after 1 (split (string .Content) `<h2 id="`) -}}
       {{- $id := index (split . "\"") 0 -}}
       {{- $parts := split . "</h2>" -}}
       {{- $heading := replaceRE `^[^>]*>` "" (index $parts 0) | plainify -}}
       {{- $body := index $parts 1 | replaceRE `(?s)<math\b.*?</math>|<svg\b.*?</svg>` " " | plainify | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace -}}
-      {{- $items = $items | append (dict "title" $heading "permalink" (printf "%s#%s" $page.RelPermalink $id) "content" $body) -}}
+      {{- $items = $items | append (dict "title" $heading "permalink" (printf "%s#%s" $page.RelPermalink $id) "content" $body "section" $sectionTitle) -}}
     {{- end -}}
   {{- else if and .Params.readerBookEntry $readerText -}}
     {{- $overview := delimit ((index $readerText.overviews .Params.bookSlug) | default slice) " " -}}
-    {{- $items = $items | append (dict "title" .Title "permalink" .RelPermalink "summary" .Description "content" ($overview | truncate 600) "han" (printf "%s %s" .Title .Description)) -}}
+    {{- $items = $items | append (dict "title" .Title "permalink" .RelPermalink "summary" .Description "content" ($overview | truncate 600) "section" $sectionTitle) -}}
   {{- else if not .Params.searchHidden -}}
-    {{- $plain := .Plain -}}
-    {{- $searchText := $plain -}}
+    {{- $searchText := .RawContent -}}
     {{- if $materials -}}
       {{- range (index $materials.units (string .Weight)) -}}
         {{- $searchText = printf "%s %s %s" $searchText .title (delimit (apply .lessons "index" "." "title") " ") -}}
       {{- end -}}
     {{- end -}}
+    {{- $clean := partial "search-text.html" $searchText -}}
     {{- $items = $items | append (dict
       "title" .Title
       "permalink" .RelPermalink
+      "section" $sectionTitle
       "summary" .Description
-      "content" ($plain | truncate 1200)
-      "han" (delimit (findRE `[\p{Han}]{2,}` $searchText | uniq) " ")
+      "content" $clean
     ) -}}
   {{- end -}}
 {{- end -}}

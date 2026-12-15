@@ -362,6 +362,15 @@ if [[ -n "$dirty" || "$validate_only" == true ]]; then
     printf '%s\n' "$search_log" | tail -1 | sed 's/^/  /'
   fi
 
+  if [ -f scripts/check-content-dates.mjs ]; then
+    echo "▸ 内容日期与首页最近更新"
+    if ! dates_log="$(node scripts/check-content-dates.mjs 2>&1)"; then
+      printf '%s\n' "$dates_log"
+      exit 1
+    fi
+    printf '%s\n' "$dates_log" | tail -1 | sed 's/^/  /'
+  fi
+
   if [ -f scripts/check-css-split.mjs ]; then
     echo "▸ CSS 按页拆包核对"
     if ! cs_log="$(node scripts/check-css-split.mjs 2>&1)"; then

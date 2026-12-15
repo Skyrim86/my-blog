@@ -1,5 +1,8 @@
-const head=document.getElementById('room-head');if(head)for(let mood of ['light','dark'])document.documentElement.style.setProperty('--bg-image-'+mood,'url("'+new URL(head.dataset.base+'bell/'+(mood==='dark'?'night':'day')+'-fine.webp',location.href).href+'")');
-const isNight = () => head ? document.documentElement.dataset.theme === 'dark' : document.body.classList.contains('dark')
+const head=document.getElementById('room-head');if(head)for(let mood of ['light','dark'])document.documentElement.style.setProperty('--disc-art-'+mood,'url("'+new URL(head.dataset.base+'bell/disc-'+(mood==='dark'?'night':'day')+'.webp',location.href).href+'")');
+const isNight = () => {
+  const theme = document.documentElement.dataset.theme
+  return theme ? theme === 'dark' : document.body.classList.contains('dark')
+}
 function withTone(url, dark) {
   if (dark) url.searchParams.set('tone','dark')
   else {

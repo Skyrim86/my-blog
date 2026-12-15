@@ -45,7 +45,9 @@ function prepareCards() {
       const button=document.createElement('button')
       const art=document.createElement('img')
       art.alt=''
-      art.src=pic
+      art.src=(window.sampleCardGrid||[])[j]||pic
+      art.loading='lazy'
+      art.decoding='async'
       art.style.objectPosition=['center','center','78% center','74% center'][j]
       button.append(art,name)
       button.onclick=()=>present(j)

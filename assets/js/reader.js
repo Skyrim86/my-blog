@@ -52,7 +52,7 @@ import { findReaderPages, indexLoader, normalizeQuery } from './search-rank.mjs'
       results.innerHTML = hits.map(function (page) {
         return '<a class="reader-search-hit" href="' + escapeHtml(page.permalink) + '">' +
           '<span class="hit-title">' + snippet(page.title, query) + '</span>' +
-          '<span class="hit-desc">' + snippet(page.summary || page.content, query) + '</span>' +
+          '<span class="hit-desc">' + snippet(page.snippet || page.summary || page.content, query) + '</span>' +
           '</a>';
       }).join('');
     } catch {

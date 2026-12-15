@@ -609,6 +609,7 @@ document.documentElement.setAttribute("data-bg",w)})()</script>
         {{- with site.GetPage "/courses/6-042" }}
         data-reader-index="{{ partialCached "reader-search-index.html" . .Path }}"
         {{- end }}
+        data-books-index="{{ partialCached "textbook-search-index.html" . "textbooks" }}"
         {{- with site.GetPage "/courses/18-01sc" }}
         data-calculus-label="{{ .LinkTitle }}"
         data-calculus-index="{{ partialCached "reader-search-index.html" . .Path }}"

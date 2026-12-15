@@ -16,7 +16,7 @@
 | `content/courses/6-042/` | 中文翻译正文：`_index.md` + 10 个章节（全译），`layout: reader` / `reader-chapter` |
 | `data/reader-6042.yaml` | 书级元数据：三部分分组、分组导语、“怎么读”三条建议 |
 | `layouts/courses/reader.html`、`reader-chapter.html`、`_partials/reader-sidebar.html` | 分组首页、章节页、侧栏、右侧本页目录 |
-| `layouts/_partials/reader-search-index.html`、`assets/js/reader.js` | 共用章节索引，输入查询后加载。搜索弹窗、Ctrl/Cmd+K 与目录滚动高亮 |
+| `layouts/_partials/reader-search-index.html`、`layouts/_partials/textbook-search-index.html`、`assets/js/reader.js` | 读本全文索引，输入查询后按需加载；搜索结果带课程名与命中片段。搜索弹窗、Ctrl/Cmd+K 与目录滚动高亮 |
 | `layouts/_partials/reader-minutes.html` | 按中文字符数估算阅读时长 |
 | `assets/css/courses/reader.css` | 读本专用样式，只在 reader layout 加载 |
 | `layouts/_shortcodes/note.html` | 注释/解读框；衔接段已改为正文普通段落 |
@@ -54,6 +54,12 @@ PDF 查看器和视频仅在选择材料时请求，原文件保留在来源站�
 
 `/courses/18-01sc/derivatives/` 是第 1 讲的中英文正文样板。它把 5 份讲义和一组例题及解答按原序编入页面，分别记录在 `data/reader-1801sc-derivatives.yaml`。公式由 KaTeX 排版，2 张图来自授权原件。读本首页和正文复用课程侧栏，正文的本讲目录在窄屏收为折叠导航。原文件链接集中在 `/courses/18-01sc/derivatives/downloads/`，从材料清单读取，按讲义、练习与解答分组。语言切换保留当前章节锚点，并支持 `?lang=en` 分享英文阅读入口。后续讲次目前沿用原件预览。
 
+## 读本的日期与搜索
+
+- `data/textbooks/<id>.yaml` 和 `data/reader-1801sc.yaml` 的 `published` 字段决定读本主页与章节页的发布日期。`_content.gotmpl` 通过 `AddPage` 的 `dates` 子表写入；**不要把 `date` 放在顶层**，Hugo 会静默忽略它，页面就变成 0001 年，进不了首页「最近更新」。
+- `reader-search-index.html` 覆盖 6.042J 的章节正文与 18-01sc 的单元正文/讲次概览；`textbook-search-index.html` 覆盖三套新读本的开篇正文。它们只在搜索页查询时按需读取，结果带课程名和命中上下文。18-01sc 的单讲全文在 `reader-1801sc-text.json`（约 20 MB），不进入搜索页索引，以免每次搜索都下载整份数据。6.042J 的手写章节另有 `date`；三套新读本统一继承 YAML 的 `published`。
+- 改索引或日期生成后运行 `node scripts/check-search.mjs` 与 `node scripts/check-content-dates.mjs`；后者同时断言首页最近更新确实包含最新课程内容。
+
 ## 改一门课
 
 1. 只改 `data/course-catalog.yaml` 对应条目；页面会自动跟随。
@@ -70,6 +76,7 @@ python tools/course-catalog/export_manifest.py --check
 ```bash
 hugo --minify --gc --cleanDestinationDir
 node scripts/check-links.mjs
+node scripts/check-content-dates.mjs
 node scripts/check-css-split.mjs
 ```
 

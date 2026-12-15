@@ -1,7 +1,7 @@
 /* 管理页主题开关。
    本文件在 <head> 里同步加载（不能加 defer），属性要在首屏绘制前就写进 <html>，否则会闪一下。
    没存过偏好时跟随系统，手动切换过就以手动选择为准。
-   偏好 key 是 admin-theme，与站点主题的 pref-theme 无关：预览走另一个端口（另一个 origin），
+   偏好 key 是 admin-theme，与站点主题的 skyrim-tone-v1 无关：预览走另一个端口（另一个 origin），
    两份 localStorage 本来就不互通。 */
 (function () {
   'use strict';

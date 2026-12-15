@@ -55,6 +55,24 @@ export function maySearchReader(text) {
     return /\p{Script=Han}{3}/u.test(normalizeQuery(text));
 }
 
+// 正文索引是懒加载的：中文至少三字、英文至少四字母时再取。
+// 英文术语（Euler、heap、hash）在旧规则下永远进不了读本索引。
+export function shouldLoadReader(text) {
+    const query = normalizeQuery(text);
+    return maySearchReader(query) || /[a-z]{4}/i.test(query);
+}
+
+function excerpt(source, query) {
+    const text = String(source ?? '').replace(/\s+/g, ' ').trim();
+    if (!text) return '';
+    const haystack = text.normalize('NFKC').toLowerCase();
+    const at = haystack.indexOf(query);
+    if (at < 0) return text.length > 120 ? text.slice(0, 120).trim() + '…' : text;
+    const start = Math.max(0, at - 40);
+    const end = Math.min(text.length, at + query.length + 80);
+    return (start > 0 ? '…' : '') + text.slice(start, end).trim() + (end < text.length ? '…' : '');
+}
+
 export function findReaderPages(data, text) {
     const query = normalizeQuery(text);
     if (!query) return [];
@@ -65,8 +83,9 @@ export function findReaderPages(data, text) {
         const match = title.includes(query) ? 0
             : summary.includes(query) ? 1
             : content.includes(query) ? 2
-            : (page.han ?? '').includes(query) ? 3 : -1;
-        return { page, match };
+            : -1;
+        const context = match === 1 ? page.summary : page.content || page.summary;
+        return { page: {...page, snippet: excerpt(context, query)}, match };
     }).filter((hit) => hit.match >= 0)
         .sort((a, b) => a.match - b.match)
         .slice(0, 20).map((hit) => hit.page);

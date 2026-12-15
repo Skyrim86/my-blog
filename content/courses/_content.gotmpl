@@ -9,6 +9,8 @@
        每个页面只带 title / description 与 courseId（选项页多一个 optionId）。资源全部由模板
        回查 YAML —— 页面参数里不复制资源链接，避免「改了 YAML 但页面还是旧的」。
        content 给简介：搜索索引与 RSS 需要正文。
+       日期必须放在 AddPage 的 dates 子表（date / lastmod）：Hugo 会静默忽略顶层 date，
+       生成页就会变成 0001 年、从首页最近更新里消失。每个读本的 published 字段是日期来源。
 
        唯一的例外是 regression-analysis：它的 URL 是 /courses/regression-analysis/，
        已由 content/courses/regression-analysis/_index.md 占着（数学库卡片的宿主，不能挪），
@@ -17,6 +19,7 @@
 {{- $readerKey := "reader-1801sc" -}}
 {{- $book := index hugo.Data $readerKey -}}
 {{- $updated := time.AsTime $data.meta.updated -}}
+{{- $readerPublished := time.AsTime $book.published -}}
 {{- range $data.courses -}}
 {{- $course := . -}}
 {{- if ne $course.id "regression-analysis" -}}
@@ -24,17 +27,26 @@
 {{- if eq $course.id $book.site.catalog_id }}{{ $layout = "reader-front" }}{{ end -}}
 {{- if $course.options }}{{ $layout = "course-topic" }}{{ end -}}
 {{- $intro := $course.intro }}
-{{- with index hugo.Data.textbooks $course.id }}
+{{- $bookData := index hugo.Data.textbooks $course.id -}}
+{{- $published := $updated -}}
+{{- $lastmod := time.AsTime $course.verified -}}
+{{- if $bookData -}}
+  {{- $published = time.AsTime $bookData.published -}}
+  {{- $lastmod = $published -}}
+{{- end -}}
+{{- with $bookData }}
   {{- $intro = .intro }}
   {{- $.AddPage (dict "path" (printf "%s/materials" $course.id) "kind" "page" "layout" $layout
       "title" (printf "%s · %s" $course.title_zh (i18n "bookMaterials"))
+      "dates" (dict "date" $published "lastmod" $published)
       "params" (dict "courseId" $course.id "hiddenInRss" true "comments" false "searchHidden" true)
       "content" (dict "mediaType" "text/markdown" "value" $course.intro)) }}
   {{- $layout = "book-home" }}
   {{- range .chapters }}
     {{- $.AddPage (dict "path" (printf "%s/%s" $course.id .slug) "kind" "page" "layout" "book-chapter"
         "title" .title "description" .description
-        "params" (dict "bookId" $course.id "readerLesson" true "hiddenInRss" true "math" true "comments" false)
+        "dates" (dict "date" $published "lastmod" $published)
+        "params" (dict "bookId" $course.id "readerLesson" true "hiddenInRss" true "math" true "comments" false "searchSection" $course.title_zh)
         "content" (dict "mediaType" "text/markdown" "value" .body)) }}
   {{- end }}
 {{- end }}
@@ -43,8 +55,7 @@
     "kind" "page"
     "title" (printf "%s · %s" $course.title_zh $course.title)
     "description" $intro
-    "date" $updated
-    "lastmod" (time.AsTime $course.verified)
+    "dates" (dict "date" $published "lastmod" $lastmod)
     "layout" $layout
     "params" (dict
       "courseId" $course.id
@@ -61,8 +72,7 @@
     "kind" "page"
     "title" (printf "%s %s · %s" .provider .code .title)
     "description" .intro
-    "date" $updated
-    "lastmod" (time.AsTime .verified)
+    "dates" (dict "date" $updated "lastmod" (time.AsTime .verified))
     "layout" "course-option"
     "params" (dict
       "courseId" $course.id
@@ -86,6 +96,7 @@
     "kind" "page"
     "title" $lesson.title
     "description" "导数的几何解释、差商、练习和解答，中英文正文。"
+    "dates" (dict "date" $readerPublished "lastmod" $readerPublished)
     "layout" "reader-lesson"
     "params" (dict "readerLesson" true "math" true "searchHidden" true "hiddenInRss" true "comments" false)
   ) -}}
@@ -94,6 +105,7 @@
     "kind" "page"
     "title" "第 1 讲 · 原件下载"
     "description" "MIT 18.01SC 第 1 讲的讲义、练习和解答原件。"
+    "dates" (dict "date" $readerPublished "lastmod" $readerPublished)
     "layout" "reader-downloads"
     "params" (dict "readerLesson" true "searchHidden" true "hiddenInRss" true "comments" false)
   ) -}}
@@ -102,6 +114,7 @@
     "kind" "section"
     "title" $book.site.title
     "description" $book.site.intro
+    "dates" (dict "date" $readerPublished "lastmod" $readerPublished)
     "layout" "reader"
     "params" (dict "readerData" $readerKey "math" true "hiddenInRss" true "comments" false)
     "content" (dict "mediaType" "text/markdown" "value" $book.site.body)
@@ -110,6 +123,7 @@
     "path" (printf "%s/originals" $readerPath)
     "kind" "page"
     "title" "原件下载与版权"
+    "dates" (dict "date" $readerPublished "lastmod" $readerPublished)
     "layout" "reader-originals"
     "params" (dict "readerLesson" true "searchHidden" true "hiddenInRss" true "comments" false)
   ) -}}
@@ -121,6 +135,7 @@
     "kind" "page"
     "title" $unit.title
     "description" $unit.description
+    "dates" (dict "date" $readerPublished "lastmod" $readerPublished)
     "layout" "reader-chapter"
     "weight" (add $i 1)
     "params" (dict "readerMaterials" true "math" true "hiddenInRss" true "comments" false)
@@ -139,6 +154,7 @@
     "kind" "page"
     "title" $entry.title
     "description" $part.title
+    "dates" (dict "date" $readerPublished "lastmod" $readerPublished)
     "layout" "reader-book-entry"
     "weight" $sequence
     "params" (dict "readerLesson" true "readerBookEntry" true "bookUnit" $unitIndex "bookPart" $partIndex "bookEntry" $lessonIndex "bookSlug" $slug "searchHidden" true "hiddenInRss" true "comments" false)
@@ -148,6 +164,7 @@
 {{- end -}}
 
 {{- range $id, $outline := hugo.Data.courseoutlines -}}
+  {{- $outlinePublished := time.AsTime $outline.published -}}
   {{- range $outline.units -}}
     {{- range $lesson := .lessons -}}
       {{- with .reader -}}
@@ -155,6 +172,7 @@
           "path" (printf "%s/%s" $id .slug)
           "kind" "page" "layout" "course-reading"
           "title" $lesson.title "description" .lead
+          "dates" (dict "date" $outlinePublished "lastmod" $outlinePublished)
           "params" (dict "courseId" $id "lessonKey" $lesson.key "math" true "comments" false "hiddenInRss" true)
           "content" (dict "mediaType" "text/markdown" "value" .lead)
         ) -}}
@@ -166,6 +184,7 @@
 {{- $.AddPage (dict
     "path" (printf "%s/glossary" $readerPath)
     "kind" "page" "layout" "reader-glossary" "title" (i18n "termList")
+    "dates" (dict "date" $readerPublished "lastmod" $readerPublished)
     "params" (dict "readerLesson" true "math" true "searchHidden" true "hiddenInRss" true "comments" false)
 ) }}
 {{- range sort hugo.Data.reader1801 "order" }}
@@ -173,6 +192,7 @@
     "path" (printf "%s/%s" $readerPath .slug)
     "kind" "page" "layout" "reader-supplement"
     "title" .title "description" .description "weight" (add 200 .order)
+    "dates" (dict "date" $readerPublished "lastmod" $readerPublished)
     "params" (dict "readerLesson" true "supplement" true "credit" .credit "lab" (strings.Contains .body "reader-lab") "math" true "hiddenInRss" true "comments" false)
     "content" (dict "mediaType" "text/markdown" "value" .body)
   ) -}}

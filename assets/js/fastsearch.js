@@ -1,5 +1,5 @@
 // PaperMod loads this project asset with its vendored Fuse.js on the search page.
-import { createSearch, findReaderPages, indexLoader, maySearchReader } from './search-rank.mjs';
+import { createSearch, findReaderPages, indexLoader, shouldLoadReader } from './search-rank.mjs';
 
 const config = document.querySelector('[data-search-index]').dataset;
 const box = document.getElementById('searchbox');
@@ -31,6 +31,7 @@ list.before(feedback);
 const loadSite = indexLoader(config.searchIndex);
 const loadTerms = indexLoader(config.termsIndex);
 const loadReader = config.readerIndex ? indexLoader(config.readerIndex) : null;
+const loadBooks = config.booksIndex ? indexLoader(config.booksIndex) : null;
 const loadCalculus = config.calculusIndex ? indexLoader(config.calculusIndex) : null;
 let search;
 let version = 0;
@@ -63,6 +64,12 @@ function render(pages, message = '', append = false) {
             label.append(page.title.slice(0, start), mark, page.title.slice(start + term.length));
         } else {
             label.append(page.title);
+        }
+        if (page.snippet) {
+            const snippet = document.createElement('span');
+            snippet.className = 'search-snippet';
+            snippet.textContent = page.snippet;
+            label.append(snippet);
         }
         item.append(label, arrow, link);
         rows.append(item);
@@ -102,15 +109,14 @@ async function update(query, request) {
         if (request !== version) return;
         const pages = search(query);
         const inCourses = ['all','courses'].includes(scope.value);
-        const deepQuery = maySearchReader(query) || /[a-z]{5}/i.test(query);
+        const deepQuery = shouldLoadReader(query);
         if (inCourses && deepQuery && pages.length < 20) {
             // Keep the primary results usable while fetching chapters, including keyboard focus.
             if (pages.length) render(pages);
+            else render([], config.loading);
             const indexes = [];
-            if (!pages.length) {
-                render([], config.loading);
-                if (loadReader && maySearchReader(query)) indexes.push(loadReader());
-            }
+            if (loadReader) indexes.push(loadReader());
+            if (loadBooks) indexes.push(loadBooks());
             if (loadCalculus) indexes.push(loadCalculus());
             const results = await Promise.allSettled(indexes);
             if (request !== version) return;
@@ -121,7 +127,7 @@ async function update(query, request) {
                 for (const hit of findReaderPages(result.value, query)) {
                     if (seen.has(hit.permalink)) continue;
                     seen.add(hit.permalink);
-                    additional.push(hit.permalink.includes('#') ? {...hit, section: config.calculusLabel} : hit);
+                    additional.push(hit.permalink.includes('#') && !hit.section ? {...hit, section: config.calculusLabel} : hit);
                 }
             }
             const empty = results.some(result => result.status === 'rejected') ? config.indexError : config.none;

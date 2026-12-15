@@ -32,5 +32,12 @@
   color: var(--secondary);
 }
 .search-title mark { color: var(--accent); background: var(--accent-soft); border-radius: 3px; }
+.search-snippet {
+  display: block;
+  margin-top: .35rem;
+  color: var(--secondary);
+  font: 400 .86rem/1.65 var(--font-body);
+  overflow-wrap: anywhere;
+}
 .searchResults li > span[aria-hidden] { color: var(--accent); }
 .searchResults li:is(:hover,:focus-within) { border-color: var(--accent); transform: none; }

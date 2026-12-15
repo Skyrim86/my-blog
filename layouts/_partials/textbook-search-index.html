@@ -1,0 +1,21 @@
+{{- /* 三套新读本的全文索引：章节由 content adapter 生成，不是课程页的子页，
+       所以不能走 reader-search-index 的 .RegularPages；这里直接从读本数据
+       生成，并带上所属课程的显示名，搜索结果不再落到“课程目录”。 */ -}}
+{{- $items := slice -}}
+{{- range (index hugo.Data "course-catalog").courses -}}
+  {{- $course := . -}}
+  {{- with index hugo.Data.textbooks $course.id -}}
+    {{- range .chapters -}}
+      {{- $clean := partial "search-text.html" .body -}}
+      {{- $items = $items | append (dict
+        "title" .title
+        "permalink" (printf "courses/%s/%s/" $course.id .slug | relLangURL)
+        "section" $course.title_zh
+        "summary" .description
+        "content" $clean
+      ) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $index := resources.FromString "search/textbooks-reader.json" ($items | jsonify) | fingerprint -}}
+{{- return $index.RelPermalink -}}

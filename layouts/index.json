@@ -11,6 +11,7 @@
     {{- with .Parent -}}
       {{- if not .IsHome -}}{{- $record = merge $record (dict "section" .LinkTitle) -}}{{- end -}}
     {{- end -}}
+    {{- with .Params.searchSection -}}{{- $record = merge $record (dict "section" .) -}}{{- end -}}
     {{- if eq .Layout "library-entry" -}}
       {{- $term := index (where hugo.Data.concepts "id" .Params.concept) 0 -}}
       {{- $index = $index | append (merge $record (dict "summary" .Description "content" $term.keywords)) -}}

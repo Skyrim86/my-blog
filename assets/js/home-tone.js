@@ -1,16 +1,17 @@
-// Both shells select the same tone before drawing. A shared URL can override
-// this visit without changing the reader's saved choice.
+// Both shells select the same tone before drawing. html[data-theme] is the
+// canonical state; the home body keeps the .dark class only for legacy home CSS.
+// A shared URL can override this visit without changing the reader's saved choice.
 (() => {
   const key = 'skyrim-tone-v1'
   const script = document.currentScript
   const home = !!script.dataset.day
   const tone = new URLSearchParams(location.search).get('tone')
   let saved
-  try { saved = localStorage.getItem(key) } catch {}
+  try { saved = localStorage.getItem(key) || localStorage.getItem('pref-theme') } catch {}
   const dark = tone === 'dark' || (tone !== 'light' && (location.hash === '#night' || saved === 'dark'))
   function apply(value, remember = false) {
+    document.documentElement.dataset.theme = value ? 'dark' : 'light'
     if (home) document.body.classList.toggle('dark', value)
-    else document.documentElement.dataset.theme = value ? 'dark' : 'light'
     const button = home && document.querySelector('header .toggle')
     if (button) button.setAttribute('aria-label', value ? button.dataset.day : button.dataset.night)
     if (remember) {
