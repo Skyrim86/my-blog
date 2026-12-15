@@ -39,7 +39,8 @@
 <head>
     {{- block "head" . }}{{ partial "head.html" . }}{{ end }}
     {{ partialCached "bell-styles.html" (slice "study" "finish") "inner" }}
-    <script>document.documentElement.dataset.theme=new URLSearchParams(location.search).get("tone")==="dark"?"dark":"light"</script>
+    {{ $early := resources.Get "js/home-tone.js" | minify | fingerprint }}
+    <script src="{{ $early.RelPermalink }}"></script>
 </head>
 
 {{- if (or (ne .Kind `page` ) (eq .Layout `archives`) (eq .Layout `search`)) }}
@@ -70,7 +71,7 @@
     {{ end }}
     {{ if not .IsHome }}{{ partial "music.html" false }}{{ end }}
     {{ partialCached "footer.html" . .Layout .Kind (.Param "hideFooter") (.Param "ShowCodeCopyButtons") -}}
-    <script src="{{ "bell/tone.js" | relURL }}"></script>
+    <script src="{{ "bell/tone.js" | relURL }}?v=02"></script>
 </body>
 
 </html>

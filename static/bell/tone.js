@@ -1,13 +1,39 @@
-const head=document.getElementById('room-head');if(head)for(let mood of ['light','dark'])document.documentElement.style.setProperty('--bg-image-'+mood,'url("'+new URL(head.dataset.base+'bell/'+(mood==='dark'?'night':'day')+'-fine.webp',location.href).href+'")');window.addEventListener('load',()=>{const s=document.querySelector('#music-host')?.shadowRoot;if(!s)return;let style=document.createElement('style');style.textContent='@media(max-width:740px){.float .mini{position:absolute!important;left:auto!important;right:106px!important;scale:.7;transform-origin:top right;top:7px!important;bottom:auto!important;width:32px!important;height:32px!important;z-index:9!important}}';s.append(style)});document.addEventListener('click',e=>{let a=e.composedPath().find(v=>v.tagName==='A');if(!a||!a.href||a.getAttribute('href').startsWith('#'))return;let u=new URL(a.href);if(u.origin!==location.origin||!u.pathname.startsWith('/my-blog/')||!u.pathname.endsWith('/'))return;let night=document.getElementById('room-head')?document.documentElement.dataset.theme==='dark':document.body.classList.contains('dark');if(night)u.searchParams.set('tone','dark');else u.searchParams.delete('tone');a.href=u.href},true)
-// Shared theme control for the preview header and home page.
+const head=document.getElementById('room-head');if(head)for(let mood of ['light','dark'])document.documentElement.style.setProperty('--bg-image-'+mood,'url("'+new URL(head.dataset.base+'bell/'+(mood==='dark'?'night':'day')+'-fine.webp',location.href).href+'")');
+const isNight = () => head ? document.documentElement.dataset.theme === 'dark' : document.body.classList.contains('dark')
+function withTone(url, dark) {
+  if (dark) url.searchParams.set('tone','dark')
+  else {
+    url.searchParams.delete('tone')
+    if (url.hash === '#night') url.hash = ''
+    try { if (localStorage.getItem('skyrim-tone-v1') === 'dark') url.searchParams.set('tone','light') } catch {}
+  }
+  return url.href
+}
+document.addEventListener('click', e => {
+  const a = e.composedPath().find(v => v.tagName === 'A')
+  if (!a?.href || a.getAttribute('href')?.startsWith('#')) return
+  const url = new URL(a.href)
+  if (url.origin !== location.origin || !url.pathname.startsWith(head?.dataset.base || location.pathname) || !url.pathname.endsWith('/')) return
+  a.href = withTone(url, isNight())
+}, true)
 ;(()=>{
  const root=document.documentElement
  const header=document.querySelector('#room-head')?.shadowRoot
  const button=(header||document).querySelector('header .toggle')
  if(!button)return
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
- const original=button.onclick
- const apply=header?()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark'}:()=>original.call(button)
+ if (!header) window.applyBlogTone(isNight())
+ function apply() {
+   const dark = !isNight()
+   window.applyBlogTone(dark, true)
+   const href = withTone(new URL(location.href), dark)
+   if (href !== location.href) history.replaceState(history.state, '', href)
+   if (parent !== window) {
+     try {
+       if (parent.blogMusic?.owns(window)) parent.blogMusic.setTone(dark, href)
+     } catch {}
+   } else window.blogMusic?.setTone(dark, href)
+ }
  let running=null
  function switchTheme(){
    if(running){running.skipTransition();apply();return}

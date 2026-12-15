@@ -11,11 +11,13 @@
       <button id="last" aria-label="{{ i18n "coverPrev" }}"><svg viewBox="0 0 24 24"><path d="M5 5v14M19 5 8 12l11 7Z"/></svg></button>
       <media-play-button id="play" notooltip mediapaused></media-play-button>
       <button id="next" aria-label="{{ i18n "coverNext" }}"><svg viewBox="0 0 24 24"><path d="M19 5v14M5 5l11 7-11 7Z"/></svg></button>
+      <button class="mute" aria-label="{{ i18n "musicMute" }}"></button>
       <button id="queue" aria-label="{{ i18n "coverQueue" }}" aria-controls="playlist" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 6h15M3 12h10M3 18h8M18 10v9a2 2 0 1 1-2-2h2M18 10l3 1"/></svg></button>
     </div>
   </div>
   <span id="music-status" role="status"></span>
   <section class="playlist" id="playlist" aria-label="{{ i18n "coverQueue" }}" hidden>
-    <div class="queue-head">STEINS;GATE · TV OST<button id="repeat"></button></div>
+    <div class="queue-head"><span>STEINS;GATE</span><button id="repeat"></button></div>
+    <div class="mix"><label for="home-volume">{{ i18n "musicVolume" }}</label><input id="home-volume" type="range" min="0" max="1" step=".01"><span class="vol"></span></div>
   </section>
 </aside>

@@ -1,5 +1,5 @@
 // sources 按播放优先级填写可匿名访问的 HTTPS 音频直链。page 为原曲分享页。
-window.blogTracks=[
+const steinsGate = [
   {
     "title": "Promise -piano-",
     "cover": "",
@@ -63,4 +63,9 @@ window.blogTracks=[
     "page": "https://music.163.com/song?id=647978"
   }
 ]
-for(const track of window.blogTracks)track.src=track.sources[0]
+// Add approved collections here. The selector is hidden for one playlist.
+window.blogPlaylists = [{ id: 'steins-gate', title: 'STEINS;GATE', tracks: steinsGate }]
+for (const list of window.blogPlaylists) {
+  for (const track of list.tracks) track.src = track.sources[0]
+}
+window.blogTracks = window.blogPlaylists[0].tracks

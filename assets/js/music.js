@@ -1,6 +1,6 @@
 (() => {
   const labels = document.currentScript.dataset
-  const tracks = window.blogTracks
+  const playlists = window.blogPlaylists
   const modes = labels.modes.split('|')
   const key = 'skyrim-music-v1'
   function read(storage) {
@@ -18,19 +18,40 @@
     controller.append(audio)
     document.body.append(controller)
     const saved = read('localStorage'), session = read('sessionStorage')
+    let playlist = playlists.find(list => list.id === (session.playlist || saved.playlist)) || playlists[0]
+    let tracks = playlist.tracks
     const state = {
       index: Math.max(0, tracks.findIndex(t => t.src === (session.src || saved.src))),
-      loop: modes[saved.loop] ? Number(saved.loop) : 0,
+      loop: Number.isInteger(saved.loop) && modes[saved.loop] ? saved.loop : 0,
       show: !!saved.show, pos: saved.pos, message: ''
     }
     const track = () => tracks[state.index]
     let resume = Number([session,saved].find(p => p.src === track().src)?.time) || 0
     audio.volume = Math.min(1, Math.max(0, Number(saved.volume ?? .5) || 0))
+    audio.muted = saved.muted === true
+    function changePlaylist(id) {
+      const list = playlists.find(p => p.id === id)
+      if (!list || list === playlist) return
+      playlist = list
+      tracks = list.tracks
+      state.index = 0
+      state.message = ''
+      attempt = resume = 0
+      generation++
+      if (wanted) {
+        audio.src = track().src
+        play()
+      } else {
+        audio.removeAttribute('src')
+        audio.load()
+      }
+      update()
+    }
     let attempt = 0, generation = 0, lastSave = 0, wanted = false
     const listeners = new Set()
     const render = () => listeners.forEach(fn => fn())
     function save() {
-      const data = {src:track().src, time:resume || audio.currentTime, volume:audio.volume,
+      const data = {playlist:playlist.id, muted:audio.muted, src:track().src, time:resume || audio.currentTime, volume:audio.volume,
         loop:state.loop, show:state.show, pos:state.pos}
       try {
         localStorage.setItem(key, JSON.stringify(data))
@@ -40,15 +61,17 @@
     }
     function update() { render(); save() }
     function request(type, detail) { controller.mediaStore.dispatch({type, detail}) }
-    function play() {
+    function play(backup = false) {
       wanted = true
-      state.message = ''
+      state.message = backup === true ? labels.backup : ''
       if (!audio.hasAttribute('src') || audio.error) {
         attempt = 0
         audio.src = track().src
       }
+      render()
       // Observe the play promise so blocked automatic resumes have a visible retry.
       const id = ++generation
+      armFallback()
       audio.play().catch(error => {
         if (id !== generation || error.name === 'AbortError' || audio.error) return
         wanted = false
@@ -63,48 +86,86 @@
         audio.src = track().src
       }
       play()
-      render()
     }
     function step(delta) {
       const count = tracks.length
       if (state.loop === 2) delta = 1 + Math.floor(Math.random() * (count - 1))
       choose((state.index + delta + count) % count)
     }
-    audio.addEventListener('error', () => {
-      if (!audio.error || !wanted) return
+    function switchSource() {
+      if (!wanted) return
       const next = track().sources[attempt + 1]
       if (next) {
         resume ||= audio.currentTime
         attempt++
         audio.src = next
-        play()
+        play(true)
       } else {
+        resume ||= audio.currentTime
         wanted = false
         state.message = labels.error
         update()
       }
-    })
+    }
+    audio.addEventListener('error', () => { if (audio.error) switchSource() })
+    // Retry a stalled connection only when the owner supplied another URL.
+    let stallTimer
+    function armFallback() {
+      clearTimeout(stallTimer)
+      if (!wanted || !track().sources[attempt + 1]) return
+      const id = generation
+      stallTimer = setTimeout(() => {
+        if (id === generation && wanted && audio.readyState < 3) switchSource()
+      }, 12000)
+    }
+    audio.addEventListener('waiting', armFallback)
+    audio.addEventListener('playing', () => clearTimeout(stallTimer))
     audio.onloadedmetadata = () => {
       if (resume && resume < audio.duration) audio.currentTime = resume
       resume = 0
       render()
     }
+    audio.onvolumechange = render
     audio.onplaying = () => { wanted = true; state.message = ''; update() }
     audio.onpause = () => {
       if (audio.paused && !audio.error && !audio.ended) { wanted = false; update() }
     }
     audio.onended = () => state.loop === 1 ? play() : step(1)
+    // System media controls follow the one audio owner, never the nested documents.
+    if ('mediaSession' in navigator) {
+      for (const [action, handler] of Object.entries({
+        play: () => play(), pause: () => audio.pause(),
+        previoustrack: () => step(-1), nexttrack: () => step(1),
+        seekto: event => { if (Number.isFinite(event.seekTime)) request('mediaseekrequest',event.seekTime) }
+      })) {
+        try { navigator.mediaSession.setActionHandler(action, handler) } catch {}
+      }
+      audio.addEventListener('playing', () => {
+        if (window.MediaMetadata) navigator.mediaSession.metadata = new MediaMetadata({
+          title:track().title, artist:track().artist || playlist.title, album:playlist.title
+        })
+      })
+    }
     controller.mediaStore.subscribe(() => {
       render()
       if (wanted && Date.now() - lastSave > 2000) save()
     })
-    addEventListener('pagehide', save)
+    // An untouched background tab must not overwrite a different tab's progress.
+    addEventListener('pagehide', () => { if (wanted || !audio.paused) save() })
     addEventListener('pageshow', event => {
       if (!event.persisted) return
       const recent = read('sessionStorage')
+      const list = playlists.find(p => p.id === recent.playlist)
+      if (list) { playlist = list; tracks = list.tracks }
       const index = tracks.findIndex(t => t.src === recent.src)
       if (index < 0) return
-      if (index !== state.index) {
+      if (Number.isInteger(recent.loop) && modes[recent.loop]) state.loop = recent.loop
+      if (Number.isFinite(recent.volume)) audio.volume = Math.min(1, Math.max(0, recent.volume))
+      audio.muted = recent.muted === true
+      state.show = !!recent.show
+      state.pos = recent.pos
+      if (index !== state.index || audio.getAttribute('src') !== tracks[index].src) {
+        attempt = 0
         state.index = index
         audio.src = track().src
       }
@@ -115,7 +176,8 @@
       render()
     })
     if (session.playing && session.src === track().src) play()
-    return {audio, state, track, play, choose, step, update, save, request,
+    return {audio, state, track, play, choose, step, update, save, request, changePlaylist,
+      get playlist() { return playlist },
       get active() { return wanted || !audio.paused },
       get time() { return resume || audio.currentTime },
       watch(fn) { listeners.add(fn); fn(); return () => listeners.delete(fn) }}
@@ -123,6 +185,11 @@
 
   // Load intact Hugo documents so each page keeps its own CSS, scripts and lifecycle.
   function navigation(player) {
+    let tone
+    function setTone(dark, href) {
+      tone = dark
+      if (frame) history.replaceState(history.state, '', href)
+    }
     let frame, originalTitle = document.title
     const host = document.createElement('div')
     const dialog = document.createElement('dialog')
@@ -147,6 +214,16 @@
       dialog.replaceChildren(frame)
     }
     addEventListener('popstate', event => {
+      if (tone !== undefined) {
+        const url = new URL(location.href)
+        if (tone) url.searchParams.set('tone','dark')
+        else {
+          url.searchParams.delete('tone')
+          if (url.hash === '#night') url.hash = ''
+        }
+        history.replaceState(event.state, '', url.href)
+        if (!event.state?.musicPage) window.applyBlogTone(tone)
+      }
       if (event.state?.musicPage) open(location.href, false)
       else if (frame) {
         dialog.close()
@@ -163,7 +240,7 @@
         history.replaceState({musicPage:true}, '', url.href)
       }
     }
-    return {player, open, sync, owns: win => frame?.contentWindow === win}
+    return {player, open, sync, setTone, owns: win => frame?.contentWindow === win}
   }
 
   let shell
@@ -177,6 +254,7 @@
   }
   const player = shell.player
   const {audio, state, update} = player
+  if (shell.owns(window)) window.blogTracks = player.playlist.tracks
   window.addEventListener('click', event => {
     if (!event.cancelable || event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
     const link = event.composedPath().find(el => el.tagName === 'A')
@@ -213,7 +291,7 @@ return '<div class="glass"></div><svg class="etch" viewBox="-116 -116 232 232" f
 '<g fill="'+metal+'" stroke="'+c[0]+'" stroke-width=".65"><circle cx="69" cy="32" r="24"/><circle cx="69" cy="32" r="20" fill="var(--base)"/><g class="rod"><rect x="61" y="3" width="16" height="29" rx="4"/><path d="M64 33V127Q64 135 58 141L39 158L46 165L66 146Q74 138 74 126V33Z"/><path d="M68 44V126Q68 136 61 143L45 158" fill="none" stroke="white" stroke-width="1.3"/><rect x="62" y="65" width="14" height="9" rx="2"/><g transform="translate(46 158) rotate(44)"><path d="M-10 -11H10L8 14L0 22L-8 14Z"/><path d="M-6 -6H6L5 10L0 16L-5 10Z" fill="'+gem+'"/><path d="M-4 -4H4L0 9Z" fill="white" opacity=".36"/></g></g><circle cx="69" cy="32" r="16"/><circle cx="69" cy="32" r="12" fill="'+gem+'"/><path d="M60 28L69 21L78 28L69 41Z" fill="white" opacity=".27" stroke="none"/><path d="M62 26L69 23L66 31Z" fill="white" stroke="none"/></g></svg>'}
 const line=d=>'<svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.65"><path d="'+d+'"/></svg>';
 
-    d.innerHTML='<article><div class="deck"><div class="record"></div></div><main><div class="top"><span>STEINS;GATE</span><div class="flower"></div></div><h2></h2><p>STEINS;GATE</p><div class="wave"><input type=range min=0 max=1000 value=0 step=.1 aria-label=进度></div><div class=time><span>00:00</span><span>--:--</span></div><div class=controls><button title="歌单" aria-label="歌单">'+line("M3 5H17M3 10H13M3 15H9M18 17V9l4 2M18 17a3 2.5 0 1 1-6 0a3 2.5 0 1 1 6 0")+'</button><button aria-label="上一曲" title="上一曲">'+icon("M4 4H7V20H4ZM20 4V20L7 12Z")+'</button><media-play-button class=play notooltip mediapaused></media-play-button><button aria-label="下一曲" title="下一曲">'+icon("M17 4H20V20H17ZM4 4V20L17 12Z")+'</button><button title="浮词" aria-pressed=false aria-label="浮词">'+line("M3 5h18v14H3zM7 10h4m3 0h3M7 14h10")+'</button></div><div class="mix"><button class="loop"></button><input type="range" min="0" max="1" step=".01" aria-label="音量"><span class="vol"></span></div><a class="source" target="_blank" rel="noopener noreferrer">原曲 ↗</a><div class="status" role="status"></div><div class="queue" hidden></div></main><button class="close" aria-label="收起" hidden>×</button></article><button class="mini" aria-label="展开音乐播放器" hidden><span class="record"></span></button><aside hidden></aside>'
+    d.innerHTML='<article><div class="deck"><div class="record"></div></div><main><div class="top"><span>STEINS;GATE</span><div class="flower"></div></div><h2></h2><p>STEINS;GATE</p><div class="wave"><input type=range min=0 max=1000 value=0 step=.1 aria-label=进度></div><div class=time><span>00:00</span><span>--:--</span></div><div class=controls><button title="歌单" aria-label="歌单">'+line("M3 5H17M3 10H13M3 15H9M18 17V9l4 2M18 17a3 2.5 0 1 1-6 0a3 2.5 0 1 1 6 0")+'</button><button aria-label="上一曲" title="上一曲">'+icon("M4 4H7V20H4ZM20 4V20L7 12Z")+'</button><media-play-button class=play notooltip mediapaused></media-play-button><button aria-label="下一曲" title="下一曲">'+icon("M17 4H20V20H17ZM4 4V20L17 12Z")+'</button><button class="mute"></button><button class="lyrics" title="浮词" aria-pressed=false aria-label="浮词">'+line("M3 5h18v14H3zM7 10h4m3 0h3M7 14h10")+'</button></div><div class="mix"><button class="loop"></button><input type="range" min="0" max="1" step=".01" aria-label="音量"><span class="vol"></span></div><a class="source" target="_blank" rel="noopener noreferrer">原曲 ↗</a><div class="status" role="status"></div><div class="queue" hidden></div></main><button class="close" aria-label="收起" hidden>×</button></article><button class="mini" aria-label="展开音乐播放器" hidden><span class="record"></span></button><aside hidden></aside>'
     root.append(css,d)
     d.classList.add('float')
     function theme() {
@@ -238,13 +316,19 @@ const line=d=>'<svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stro
       panel.style.right = pos.right ? '16px' : 'auto'
     }
     function toggle(open, focus=true) {
+      if (!open) openList(false)
       panel.hidden = !open
       mini.setAttribute('aria-expanded',open)
       if (focus) (open ? get('.play') : mini).focus({preventScroll:true})
     }
     mini.onclick = e => { if (!moved || !e.detail) toggle(panel.hidden) }
     close.onclick = () => toggle(false)
-    mini.onpointerdown = e => { start = e; moved = false; mini.setPointerCapture(e.pointerId) }
+    mini.onpointerdown = e => {
+      moved = false
+      if (innerWidth <= 740) return
+      start = e
+      mini.setPointerCapture(e.pointerId)
+    }
     mini.onpointermove = e => {
       if (!start) return
       moved ||= Math.hypot(e.clientX-start.clientX,e.clientY-start.clientY)>6
@@ -255,6 +339,7 @@ const line=d=>'<svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stro
     }
     mini.onpointercancel = () => { start = null; position() }
     mini.onpointerup = e => {
+      if (!start) return
       start = null
       if (!moved) return
       state.pos = {right:e.clientX>innerWidth/2,y:(e.clientY-28)/innerHeight}
@@ -271,28 +356,50 @@ const line=d=>'<svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stro
     position()
   }
 
-  const [queue, previous, button, next, lyrics] = home
+  const [queue, previous, button, next] = home
     ? ['#queue','#last','#play','#next'].map(get) : get('.controls').children
   const list = get(home ? '#playlist' : '.queue')
   const repeat = get(home ? '#repeat' : '.loop')
   const range = get(home ? '#bar' : '.wave input')
   const source = get(home ? '#song-page' : '.source')
   const volume = get('.mix input')
-  const choices = tracks.map((track,index) => {
-    const item = document.createElement('button')
-    item.dataset.track = String(index+1).padStart(2,'0')
-    const title = document.createElement('span'), kind = document.createElement('small')
-    title.textContent = track.title
-    kind.textContent = track.kind
-    item.append(title,kind)
-    item.onclick = () => player.choose(index)
-    list.append(item)
-    return item
-  })
+  const mute = get('.mute')
+  const lyrics = get('.lyrics')
+  const heading = get(home ? '.album span' : '.top span')
+  const chooser = document.createElement('select')
+  chooser.setAttribute('aria-label',labels.playlist)
+  if (playlists.length > 1) {
+    for (const p of playlists) chooser.add(new Option(p.title,p.id))
+    chooser.onchange = () => player.changePlaylist(chooser.value)
+    list.prepend(chooser)
+  }
+  let currentList, choices = []
+  function populate(playlist) {
+    currentList = playlist
+    window.blogTracks = playlist.tracks
+    chooser.value = playlist.id
+    heading.textContent = playlist.title
+    if (home) get('.queue-head span').textContent = playlist.title
+    choices.forEach(item => item.remove())
+    choices = playlist.tracks.map((track,index) => {
+      const item = document.createElement('button')
+      item.dataset.track = String(index+1).padStart(2,'0')
+      const title = document.createElement('span'), kind = document.createElement('small')
+      title.textContent = track.title
+      kind.textContent = track.kind
+      item.append(title,kind)
+      item.onclick = () => player.choose(index)
+      list.append(item)
+      return item
+    })
+  }
   function openList(open, focus=false) {
     list.hidden = !open
     queue.setAttribute('aria-expanded',open)
-    if (open) list.scrollIntoView({block:'nearest'})
+    if (open) {
+      list.scrollIntoView({block:'nearest'})
+      choices[state.index]?.scrollIntoView({block:'nearest'})
+    }
     if (focus) (open ? choices[state.index] : queue).focus({preventScroll:true})
   }
   queue.onclick = e => openList(list.hidden,!e.detail)
@@ -300,12 +407,25 @@ const line=d=>'<svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stro
     if (e.key === 'Escape' && !list.hidden) openList(false,true)
   })
   if (home) {
-    for (const name of ['pointerdown','focusin']) document.addEventListener(name,e => {
-      if (!list.hidden && !e.target.closest('.deck')) openList(false)
+    // Closing on pointerdown can scroll the intended link out from under the finger.
+    document.addEventListener('click', e => {
+      if (!list.hidden && !e.composedPath().includes(get('.deck'))) openList(false)
     })
   } else {
     lyrics.onclick = get('aside').onclick = () => { state.show = !state.show; update() }
-    volume.oninput = () => { player.request('mediavolumerequest',+volume.value); update() }
+  }
+  volume.setAttribute('aria-label',labels.volume)
+  volume.oninput = () => {
+    player.request('mediavolumerequest',+volume.value)
+    audio.muted = false
+    update()
+  }
+  mute.onclick = () => {
+    if (!audio.volume) {
+      player.request('mediavolumerequest',.5)
+      audio.muted = false
+    } else audio.muted = !audio.muted
+    update()
   }
   button.addEventListener('mediaplayrequest',player.play)
   button.addEventListener('mediapauserequest',() => player.request('mediapauserequest'))
@@ -324,8 +444,9 @@ const line=d=>'<svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stro
     return bar
   })
   const clock = t => Number.isFinite(t) ? [Math.floor(t/60),Math.floor(t%60)].map(n => String(n).padStart(2,'0')).join(':') : '--:--'
-  let lastTrack
+  let lastTrack, lastMuted
   function render() {
+    if (currentList !== player.playlist) populate(player.playlist)
     const track = player.track()
     if (track !== lastTrack) {
       lastTrack = track
@@ -335,15 +456,15 @@ const line=d=>'<svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stro
       source.href = track.page || ''
       choices.forEach((item,i) => item.setAttribute('aria-pressed',i===state.index))
       if (!home) {
-        get('p').textContent = track.kind+'　/　'+(state.index+1)+' · '+tracks.length
-        lyrics.disabled = !track.lyrics
+        get('p').textContent = track.kind+'　/　'+(state.index+1)+' · '+currentList.tracks.length
+        lyrics.hidden = !track.lyrics
         bars.forEach((bar,i) => bar.style.setProperty('--h',4+Math.abs(Math.sin(i*.24+state.index)*Math.cos(i*.65))*27+'px'))
       }
     }
     button.mediaPaused = audio.paused
     button.ariaLabel = button.title = audio.paused ? labels.play : labels.pause
     if (repeat.textContent !== modes[state.loop]) repeat.textContent = modes[state.loop]
-    repeat.ariaLabel = repeat.title = modes[(state.loop+1)%modes.length]
+    repeat.ariaLabel = repeat.title = modes[state.loop] + ' · ' + labels.switch + modes[(state.loop+1)%modes.length]
     repeat.removeAttribute('aria-pressed')
     const status = get(home ? '#music-status' : '.status')
     if (status.textContent !== state.message) status.textContent = state.message
@@ -353,15 +474,25 @@ const line=d=>'<svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stro
     range.setAttribute('aria-valuetext',clock(player.time)+' / '+clock(audio.duration))
     get(home ? '#elapsed' : '.time span').textContent = clock(player.time)
     get(home ? '#length' : '.time span:last-child').textContent = clock(audio.duration)
+    const muted = audio.muted || !audio.volume
+    if (muted !== lastMuted) {
+      lastMuted = muted
+      mute.ariaLabel = mute.title = muted ? labels.unmute : labels.mute
+      const speaker = 'M3 9h4l5-4v14l-5-4H3Z'
+      mute.innerHTML = icon(speaker + (muted ? ' M16 9l6 6m0-6-6 6' : ' M16 8q4 4 0 8M19 5q7 7 0 14'))
+    }
+    const percent = Math.round(audio.volume*100)+'%'
+    volume.value = audio.volume
+    volume.style.setProperty('--pos',percent)
+    get('.vol').textContent = percent
     if (home) return
     host.toggleAttribute('data-listening', audio.hasAttribute('src') || player.active || player.time > 0)
+    if (get('.mini').title !== track.title) get('.mini').title = track.title
     d.classList.toggle('on',!audio.paused)
     d.style.setProperty('--tilt',6+progress*12+'deg')
     bars.forEach((bar,i) => bar.classList.toggle('lit',i<progress*bars.length))
-    volume.value = audio.volume
-    get('.vol').textContent = Math.round(audio.volume*100)+'%'
     lyrics.setAttribute('aria-pressed',state.show)
-    const lines = track.lyrics.split('\n').filter(Boolean)
+    const lines = (track.lyrics || '').split('\n').filter(Boolean)
     get('aside').hidden = !state.show || !lines.length
     get('aside').textContent = lines[Math.min(lines.length-1,Math.floor(progress*lines.length))] || ''
   }

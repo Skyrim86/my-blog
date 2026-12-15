@@ -1,11 +1,29 @@
-// Select the cover before the hero is rendered. Preload only the active scene.
+// Both shells select the same tone before drawing. A shared URL can override
+// this visit without changing the reader's saved choice.
 (() => {
-  const dark = location.hash === '#night' || new URLSearchParams(location.search).get('tone') === 'dark'
-  document.body.classList.toggle('dark', dark)
+  const key = 'skyrim-tone-v1'
+  const script = document.currentScript
+  const home = !!script.dataset.day
+  const tone = new URLSearchParams(location.search).get('tone')
+  let saved
+  try { saved = localStorage.getItem(key) } catch {}
+  const dark = tone === 'dark' || (tone !== 'light' && (location.hash === '#night' || saved === 'dark'))
+  function apply(value, remember = false) {
+    if (home) document.body.classList.toggle('dark', value)
+    else document.documentElement.dataset.theme = value ? 'dark' : 'light'
+    const button = home && document.querySelector('header .toggle')
+    if (button) button.setAttribute('aria-label', value ? button.dataset.day : button.dataset.night)
+    if (remember) {
+      try { localStorage.setItem(key, value ? 'dark' : 'light') } catch {}
+    }
+  }
+  window.applyBlogTone = apply
+  apply(dark)
+  if (!home) return
   const link = document.createElement('link')
   link.rel = 'preload'
   link.as = 'image'
   link.fetchPriority = 'high'
-  link.href = document.currentScript.dataset[dark ? 'night' : 'day']
+  link.href = script.dataset[dark ? 'night' : 'day']
   document.head.append(link)
 })()

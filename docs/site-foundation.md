@@ -46,3 +46,10 @@ node tools/site-baseline.mjs http://127.0.0.1:14860/my-blog/ 3
 ## 首页插画与旧链接
 
 昼夜封面为 `static/bell/scene-quay-{day,night}.webp`。换图时同步检查首页预加载地址和 home.css，确保首屏只请求当前一幅。角色原画与设定在项目手册的「昼夜角色正式人设与绘制依据」。首页背景不放画集，收藏馆原有 `?card=N` 深链接仍通过 home-gallery.html 打开样卡，特效样式按需加载。
+
+## 播放与本地偏好
+
+- 首页和内页共用 `assets/js/home-tone.js`，在首屏应用昼夜选择。链接的 `?tone=dark` 或 `?tone=light` 优先。只有手动切换才写入本机 `skyrim-tone-v1`。
+- 首页喇叭控制静音，歌单内调音量与播放模式。内页点黑胶展开，电脑可拖到左右边缘，手机未播放时放在页头，播放后固定在安全区。播放期间由外层页面保留音频元素，内页共享控制。浏览器允许时可使用系统媒体键。
+- 曲目、进度、音量、静音、播放模式、浮窗位置存在浏览器的 `skyrim-music-v1`。播放意图仅保留在当前标签页。新访客不预取音频，不主动缓存歌曲。受到自动播放限制时需点播放。
+- `static/bell/tracks.js` 只登记站主选定的歌单。新增主题时在 `blogPlaylists` 添加稳定 id、title 和非空 tracks，存在多份歌单时自动显示选择框。每首保留 title、kind、page 及按优先级排列的匿名 HTTPS sources。首个 URL 兼作曲目标识。只有配置了备选地址才会在错误或持续等待时切源。改动后同步更新 music-scripts.html 中的曲目版本。

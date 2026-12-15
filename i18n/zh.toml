@@ -1614,3 +1614,16 @@ other = "上一张"
 
 [coverNextCard]
 other = "下一张"
+
+[musicMute]
+other = "静音"
+[musicUnmute]
+other = "取消静音"
+[musicVolume]
+other = "音量"
+[musicPlaylist]
+other = "切换歌单"
+[musicSwitch]
+other = "切换至"
+[musicBackup]
+other = "正在切换备用音源"

@@ -1,15 +1,5 @@
 (() => {
 const $ = selector => document.querySelector(selector)
-const toggle = $('.toggle')
-const night = () => document.body.classList.contains('dark')
-function syncLabel() {
-  toggle.setAttribute('aria-label', night() ? toggle.dataset.day : toggle.dataset.night)
-}
-syncLabel()
-toggle.onclick = () => {
-  document.body.classList.toggle('dark')
-  syncLabel()
-}
 const quotes=window.blogQuotes
 function localDay() {const d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000}
 let today=localDay(),q=today%quotes.length;

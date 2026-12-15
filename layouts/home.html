@@ -54,5 +54,5 @@
 {{ range slice "quotes" "translation" "sample-cards" }}<script defer src="{{ printf "bell/%s.js" . | relURL }}"></script>{{ end }}
 {{ $js := resources.Get "js/home-cover.js" | minify | fingerprint }}
 <script defer src="{{ $js.RelPermalink }}"></script>
-<script defer src="{{ "bell/tone.js" | relURL }}"></script>
+<script defer src="{{ "bell/tone.js" | relURL }}?v=02"></script>
 </body></html>
