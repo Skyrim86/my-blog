@@ -29,18 +29,19 @@ test('save, conflict, reference check and delete in an isolated repo',async t=>{
   await mkdir(join(root,'data'));
   await mkdir(join(root,'content/courses/a/b'),{recursive:true});
   await writeFile(join(root,'content/courses/a/b/index.md'),'---\ntitle: "讲义"\nlayout: "reader-chapter"\n---\n');
-  await writeFile(join(root,'data/concepts.json'),JSON.stringify([term('one')]));
+  await writeFile(join(root,'data/concepts.json'),JSON.stringify([term('one'),{...term('two',['one']),lecture:'a/b'}]));
   await writeFile(join(root,'data/knowledge.json'),JSON.stringify(schema));
   const first=await concepts(root);
   const item={...term('two',['one']),lecture:'a/b'};
   const create={version:first.version,action:'create',item};
-  const second=await changeConcept(root,create);
+  await assert.rejects(changeConcept(root,create),/学习笔记/);
+  const second=await changeConcept(root,{version:first.version,action:'edit',id:'two',item:{...item,title:'编辑'}});
   await assert.rejects(changeConcept(root,create),{status:409});
   await assert.rejects(changeConcept(root,{version:second.version,action:'remove',id:'one'}),/仍引用/);
   const edit=await changeConcept(root,{version:second.version,action:'edit',id:'two',item:{...item,title:'改名'}});
   assert.equal(edit.items[1].title,'改名');
   const last=await changeConcept(root,{version:edit.version,action:'remove',id:'two'});
-  assert.deepEqual(first.items,last.items);
+  assert.deepEqual(first.items.slice(0,1),last.items);
 });
 
 test('推导依据必须属于先修关系，不能重复或成环',()=>{

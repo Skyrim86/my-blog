@@ -6,6 +6,12 @@ import {join} from 'node:path';
 import {parseNote,notebook} from '../lib/notes.mjs';
 
 const source='---\ntitle: 章节\nchapter: 3\n---\n# 导言\n\n> [!definition] 映射\n> 正文\n> > [!example]- 例子\n> > 示例\n\n> [!theorem] 3.8 命题一\n> 条件\n\n> [!proof]- 证明\n> 过程\n\n## 引理 辅助\n说明\n';
+test('补充保留标识，只附在原词条下',()=>{
+  const n=parseNote('a.md','> [!theorem] 定理甲\n> 原文\n\n> [!supplement] 条件\n> 补充内容');
+  assert.equal(n.parts.length,1);
+  assert.equal(n.parts[0].body,'原文');
+  assert.equal(n.parts[0].extra[0].label,'整理补充 · 条件');
+});
 test('编号、折叠、推测与代码围栏',()=>{
   const n=parseNote('a.md',source+'\n```md\n> [!definition] 不应识别\n```');
   assert.deepEqual(n.parts.filter(p=>p.kind).map(p=>p.number),['3.1','3.8','3.1']);

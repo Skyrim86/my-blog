@@ -87,7 +87,7 @@ async function update(query, request) {
     try {
         if (!search) {
             const field = scope.value;
-            const includeTerms = field === 'library' || field === 'all';
+            const includeTerms = field === 'courses' || field === 'all';
             const [all, terms] = await Promise.all([
                 loadSite(), includeTerms ? loadTerms().catch(() => null) : []
             ]);

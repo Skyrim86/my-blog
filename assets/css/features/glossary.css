@@ -1,7 +1,7 @@
 #lecture-terms, .root-lab {
   max-width:760px; text-align:start; margin:1.8rem auto; line-height:1.75; color:var(--content)
 }
-#lecture-terms h2 { font:600 1.25rem/1.6 var(--display) }
+#lecture-terms h1 { font:600 1.25rem/1.6 var(--display) }
 #lecture-terms h3 { font:600 1.1rem/1.6 var(--display); margin:1.6rem 0 .5rem }
 #lecture-terms input { width:100%; color:inherit; background:var(--entry); padding:12px; border:1px solid var(--edge); border-radius:8px; font-size:16px; margin:14px 0 }
 #lecture-terms > a:not([hidden]) { display:grid; grid-template-columns:4.5em 1fr; padding:10px 0; border-bottom:1px solid var(--edge); overflow-wrap:anywhere }

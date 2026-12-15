@@ -1,6 +1,6 @@
 {{- $index := slice -}}
 {{- range partialCached "glossary-data.html" . }}
-  {{- $index = $index | append (dict "title" .title "permalink" .url "scope" "library" "section" .group "keywords" (slice .en .kind)) }}
+  {{- $index = $index | append (dict "title" .title "permalink" .url "scope" "courses" "section" .group "keywords" (slice .en .kind)) }}
 {{- end }}
 {{- $terms := resources.FromString "search/lecture-terms.json" ($index | jsonify) | fingerprint -}}
 {{- return $terms.RelPermalink -}}

@@ -177,12 +177,78 @@
     }
     route.append(steps);
   }
+  const overview=graph.querySelector('.kb-overview');
+  const viewport=overview.querySelector('.kb-scroll');
+  let overviewKey;
+  function drawOverview(){
+    if(!overview.open || graph.hidden)return;
+    const key=JSON.stringify([...visibleIds]);
+    if(key===overviewKey)return;
+    overviewKey=key;
+    const depth=new Map(), counts=[], points=new Map();
+    // The note validator rejects prerequisite cycles. Only draw recorded edges.
+    function level(id){
+      if(!depth.has(id)){
+        let col=0;
+        for(const pre of nodes.get(id).before){
+          if(visibleIds.has(pre))col=Math.max(col,level(pre)+1);
+        }
+        depth.set(id,col);
+      }
+      return depth.get(id);
+    }
+    const chart=element('div','','kb-chart');
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('aria-hidden','true');
+    chart.append(svg);
+    for(const id of visibleIds){
+      const col=level(id), row=counts[col]||0;
+      counts[col]=row+1;
+      const x=24+col*230, y=12+row*68;
+      points.set(id,{x,y:y+24});
+      const node=nodes.get(id);
+      const btn=element('button',node.name,'');
+      btn.title=node.name+' · '+node.link.dataset.path;
+      btn.style.left=x+'px';
+      btn.style.top=y+'px';
+      btn.onclick=()=>{
+        overview.open=false;
+        tracing=false;
+        focus=id;
+        trail.length=0;
+        renderGraph();
+        map.querySelector('.kb-center').focus();
+      };
+      chart.append(btn);
+    }
+    chart.style.width=(counts.length*230)+'px';
+    chart.style.height=(Math.max(...counts)*68+12)+'px';
+    for(const [id,p] of points){
+      function connect(target,peer){
+        const q=points.get(target);
+        if(!q)return;
+        const edge=document.createElementNS(svg.namespaceURI,'path');
+        const same=q.x===p.x;
+        const x=p.x+(same?0:174), bend=same?x-26:(x+q.x)/2;
+        edge.setAttribute('d',`M${x},${p.y} C${bend},${p.y} ${bend},${q.y} ${q.x},${q.y}`);
+        if(peer)edge.setAttribute('stroke-dasharray','4 4');
+        svg.append(edge);
+      }
+      const n=nodes.get(id);
+      for(const target of n.after)connect(target,false);
+      for(const target of n.peers)if(id<target)connect(target,true);
+    }
+    viewport.replaceChildren(chart);
+  }
+  overview.ontoggle=drawOverview;
+
   function renderGraph(){
     list.hidden=graphMode||!!search.value.trim();
     for(const btn of modes.children)btn.setAttribute('aria-pressed',String(graphMode===(btn.dataset.view==='graph')));
     const visible=[...nodes.values()].filter(n=>visibleIds.has(n.id));
     graph.hidden=!graphMode||!visible.length;
     if(graph.hidden){remember();return}
+    drawOverview();
     if(!visibleIds.has(focus)){
       const q=normalize(search.value.trim());
       focus=(visible.find(n=>normalize(n.name)===q)||visible.reduce((best,n)=>n.before.length+n.after.length+n.peers.size>best.before.length+best.after.length+best.peers.size?n:best)||visible[0]).id;

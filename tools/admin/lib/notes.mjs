@@ -7,7 +7,7 @@ const hash=x=>createHash('sha256').update(x).digest('hex').slice(0,20);
 const fail=message=>{throw Object.assign(new Error(message),{status:400})};
 const norm=s=>s.normalize('NFKC').trim().toLowerCase();
 const kinds={definition:'定义',axiom:'公理',theorem:'定理',lemma:'引理',corollary:'推论',proposition:'命题',property:'性质',formula:'公式',algorithm:'算法',method:'方法',concept:'概念',structure:'数据结构',model:'模型',result:'结论'};
-const extras={proof:'证明',example:'例子',counterexample:'反例',warning:'注意'};
+const extras={proof:'证明',example:'例子',counterexample:'反例',warning:'注意',supplement:'整理补充'};
 const guess=new RegExp('^(?:#{2,6} +|\\*\\*)('+Object.values(kinds).join('|')+')(?:\\*\\*|[：: ]+)\\s*(.+)$');
 function metadata(raw){
   const text=raw.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
@@ -49,6 +49,7 @@ export function parseNote(path,raw){
     if(hint){
       while(i+1<lines.length&&!/^(?:#|>|\x60{3}|~~~)/.test(lines[i+1])&&!guess.test(lines[i+1])&&lines[i+1].trim())body.push(lines[++i]);
     }else while(/^>/.test(lines[i+1]||''))body.push(lines[++i].replace(/^> ?/,''));
+    if(type==='supplement'&&label)label=extras.supplement+' · '+label;
     if(Object.hasOwn(extras,type)){
       const last=parts.at(-1);
       if(last?.kind)last.extra.push({type,label:label||extras[type],body:body.join('\n')});
@@ -62,8 +63,8 @@ export function parseNote(path,raw){
       id:'k-'+hash(id+':'+norm(label)),body:''};
     let dest=part;
     for(const s of body){
-      const sub=s.match(/^> *\[!(proof|example|counterexample|warning)\][+-]?\s*(.*)$/);
-      if(sub){dest={type:sub[1],label:sub[2]||extras[sub[1]],body:''};part.extra.push(dest);continue}
+      const sub=s.match(/^> *\[!(proof|example|counterexample|warning|supplement)\][+-]?\s*(.*)$/);
+      if(sub){dest={type:sub[1],label:sub[1]==='supplement'&&sub[2]?extras.supplement+' · '+sub[2]:sub[2]||extras[sub[1]],body:''};part.extra.push(dest);continue}
       if(!s.startsWith('>'))dest=part;
       dest.body+=(dest===part?s:s.replace(/^> ?/,''))+'\n';
     }

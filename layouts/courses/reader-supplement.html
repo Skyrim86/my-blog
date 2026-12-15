@@ -20,4 +20,5 @@
 </div>
 {{ partial "reader-search.html" . }}
 {{ partial "term-dialog.html" . }}
+{{ if hugo.Data.concepts }}{{ partial "reader-terms.html" (dict "text" .Plain) }}{{ end }}
 {{ end }}

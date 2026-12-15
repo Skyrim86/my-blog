@@ -1,0 +1,9 @@
+{{ define "main" }}
+<div class="reader-shell study-reader">
+  {{ partial "reader-study-sidebar.html" (dict "page" .) }}
+  <article id="study-text" class="reader-main">
+    {{ partial "glossary.html" . }}
+  </article>
+</div>
+{{ partial "reader-search.html" . }}
+{{ end }}

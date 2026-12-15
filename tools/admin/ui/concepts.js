@@ -117,9 +117,8 @@
   form.oninput=()=>{dirty=true;state('尚未保存')};
   fields.subject.onchange=()=>{branches();fields.topic.value='';topics(refreshCross())};
   fields.branch.onchange=()=>{fields.topic.value='';topics(refreshCross())};
-  form.onsubmit=e=>{e.preventDefault();save(selected?'edit':'create')};
+  form.onsubmit=e=>{e.preventDefault();if(selected)save('edit')};
   get('delete').onclick=()=>save('remove');
-  get('new').onclick=()=>{if(data){edit();fields.namedItem('title').focus()}};
   get('query').oninput=()=>{if(data)list()};
   window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
   window.loadConcepts=async()=>{

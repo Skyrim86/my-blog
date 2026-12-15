@@ -1,6 +1,6 @@
 {{ with partialCached "glossary-data.html" . }}
 <section id="lecture-terms">
-  <h2>{{ i18n "termList" }} · {{ len . }}</h2>
+  <h1>{{ i18n "termList" }} · {{ len . }}</h1>
   <input type="search" aria-label="{{ i18n "termSearch" }}" placeholder="{{ i18n "termSearch" }}" hidden>
   <p role="status" hidden>{{ i18n "searchNoResult" }}</p>
   <details data-map hidden><summary>{{ i18n "termMap" }}</summary></details>

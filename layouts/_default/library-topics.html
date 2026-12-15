@@ -46,6 +46,11 @@
   <div class="kb-recent" hidden></div>
   <div class="kb-matches" hidden></div>
   <section class="kb-graph" hidden>
+    <details class="kb-overview">
+      <summary>{{ i18n "kbOverview" }}</summary>
+      <p>{{ i18n "kbOverviewHelp" }}</p>
+      <div class="kb-scroll" tabindex="0" role="region" aria-label="{{ i18n "kbOverview" }}"></div>
+    </details>
     <div class="kb-focus">
       <button type="button" class="kb-prev" hidden>← {{ i18n "kbPrev" }}</button>
       <select aria-label="{{ i18n "kbFocus" }}"></select>
@@ -92,8 +97,7 @@
   </div>
   {{ else }}
     {{ range $subjects }}<span id="{{ .key }}" class="kb-anchor" aria-hidden="true"></span>{{ end }}
-    {{ if not (partialCached "glossary-data.html" .) }}{{ partial "study-empty.html" . }}{{ end }}
+    {{ partial "study-empty.html" . }}
   {{ end }}
-  {{ partial "glossary.html" . }}
 </article>
 {{ end }}

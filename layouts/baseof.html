@@ -62,7 +62,7 @@
         {{- end }}
         {{ if eq .RelPermalink (relURL "about/") }}{{ partial "bell-about.html" . }}{{ else }}{{ block "main" . }}{{ end }}{{ end }}
     </main>
-    {{ if and hugo.Data.concepts (or (and (eq .Layout "course-resource") (index hugo.Data.courseoutlines .Params.courseid)) (eq .Section "notes") (in (slice "reader-chapter" "course-reading" "reader-lesson" "reader-book-entry") .Layout) (hasPrefix .Layout "library-")) }}
+    {{ if and hugo.Data.concepts (or (and (eq .Layout "course-resource") (index hugo.Data.courseoutlines .Params.courseid)) (eq .Section "notes") (in (slice "reader-chapter" "course-reading" "reader-lesson" "reader-book-entry" "reader-supplement") .Layout) (hasPrefix .Layout "library-")) }}
       {{ $lookup := resources.Get "js/lookup.js" | minify | fingerprint }}
       <script defer src="{{ $lookup.RelPermalink }}" integrity="{{ $lookup.Data.Integrity }}"></script>
     {{ end }}

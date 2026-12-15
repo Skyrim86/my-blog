@@ -1,4 +1,4 @@
-{{ if or (eq .Layout "library-topics") .Params.supplement }}
+{{ if or (eq .Layout "reader-glossary") .Params.supplement }}
 {{ $css := resources.Get "css/features/glossary.css" | minify | fingerprint }}
 <link rel="stylesheet" href="{{ $css.RelPermalink }}">
 {{ $js := resources.Get "js/glossary.js" | minify | fingerprint }}
@@ -25,7 +25,7 @@
  data-close="{{ i18n "paperClose" }}" data-empty="{{ i18n "paperEmpty" }}" data-limit="{{ i18n "paperLimit" }}" data-error="{{ i18n "paperError" }}"></script>
 {{- end }}
 {{- end }}
-{{ if or (and (eq .Layout "course-resource") (index hugo.Data.courseoutlines .Params.courseid)) (eq .Section "notes") (in (slice "reader-chapter" "course-reading" "reader-lesson" "reader-book-entry") .Layout) (hasPrefix .Layout "library") }}
+{{ if or (and (eq .Layout "course-resource") (index hugo.Data.courseoutlines .Params.courseid)) (eq .Section "notes") (in (slice "reader-chapter" "course-reading" "reader-lesson" "reader-book-entry" "reader-supplement") .Layout) (hasPrefix .Layout "library") }}
 {{ $css := resources.Get "css/features/concepts.css" | minify | fingerprint }}
 <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}" crossorigin="anonymous">
 {{ end }}

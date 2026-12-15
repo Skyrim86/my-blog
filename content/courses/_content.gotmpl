@@ -148,6 +148,11 @@
   {{- end -}}
 {{- end -}}
 
+{{- $.AddPage (dict
+    "path" (printf "%s/glossary" $readerPath)
+    "kind" "page" "layout" "reader-glossary" "title" (i18n "termList")
+    "params" (dict "readerLesson" true "math" true "searchHidden" true "hiddenInRss" true "comments" false)
+) }}
 {{- range sort hugo.Data.reader1801 "order" }}
   {{- $.AddPage (dict
     "path" (printf "%s/%s" $readerPath .slug)

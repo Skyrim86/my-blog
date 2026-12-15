@@ -1216,6 +1216,10 @@ other = "推导依据"
 [kbConclusions]
 other = "可推出"
 
+[kbOverview]
+other = "学科全图"
+[kbOverviewHelp]
+other = "从左到右为先修关系，虚线连接相关词条。选择词条查看局部关系。"
 [kbAwait]
 other = "还没有收录知识点"
 [kbAwaitText]
@@ -1726,7 +1730,7 @@ other = "搜索中文或英文术语"
 other = "关闭"
 
 [termMap]
-other = "按小节查看关联"
+other = "按小节浏览"
 
 [termLab]
 other = "二分法 · 计算与绘图"

@@ -80,6 +80,11 @@
 {{- end -}}
 
 {{ range hugo.Data.concepts }}
+  {{ range (slice . | append (.variants | default slice)) }}
+    {{ if or (not .note) (not (where hugo.Data.notebook "id" .note)) }}
+      {{ errorf "Knowledge entry %q has no approved note" .id }}
+    {{ end }}
+  {{ end }}
   {{ $.AddPage (dict
     "path" .id "kind" "page" "layout" "library-entry"
     "title" .title "description" (printf "%s · %s" .branch .kind)

@@ -77,7 +77,7 @@ export async function changeConcept(root,{version,action,id,item}){
     const data=await concepts(root);
     if(version!==data.version)fail('词条已在其他窗口更新，请刷新后再编辑',409);
     const index=data.items.findIndex(x=>x.id===id);
-    if(action==='create'&&item)data.items.push(item);
+    if(action==='create')fail('请从学习笔记收录词条');
     else if(index<0)fail('词条不存在');
     else if(action==='remove')data.items.splice(index,1);
     else if(action==='edit'&&item?.id===id)data.items[index]={...data.items[index],...item,note:data.items[index].note,variants:data.items[index].variants};
