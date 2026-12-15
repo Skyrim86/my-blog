@@ -3,9 +3,11 @@
 {{- $catalog := index (index hugo.Data "course-catalog") "courses" -}}
 {{- $pages := site.RegularPages -}}
 {{- with site.GetPage "/courses" -}}{{- $pages = union $pages .Sections -}}{{- end -}}
+{{- with site.GetPage "/projects" }}{{ $pages = union $pages .Sections }}{{ end -}}
+{{- with site.GetPage "/tags" }}{{ $pages = union $pages .Pages }}{{ end -}}
 {{- range $pages -}}
   {{- if and (not .Params.searchHidden) (not (in (slice "archives" "search") .Layout)) -}}
-    {{- $record := dict "title" .Title "permalink" .RelPermalink -}}
+    {{- $record := dict "title" .Title "permalink" .RelPermalink "scope" .Section -}}
     {{- with .Parent -}}
       {{- if not .IsHome -}}{{- $record = merge $record (dict "section" .LinkTitle) -}}{{- end -}}
     {{- end -}}
@@ -58,5 +60,10 @@
     {{- $index = $index | append $record -}}
   {{- end -}}
 {{- end -}}
+{{- range hugo.Data.notebook }}
+  {{- $note := . }}
+  {{- with site.GetPage (printf "/notes/%s" .id) }}
+    {{- $index = $index | append (dict "title" $note.title "permalink" .RelPermalink "scope" "notes" "section" (i18n "studyNotes") "summary" $note.topic) }}
+  {{- end }}
+{{- end }}
 {{- $index | jsonify -}}
-

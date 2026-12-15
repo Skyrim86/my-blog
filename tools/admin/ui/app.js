@@ -1376,6 +1376,13 @@ function renderEditor() {
     ${futureNotice}
     <div id="ed-delete-notice"></div>
     <div id="ed-draft-notice"></div>
+    <details id="ed-versions">
+      <summary>查看与恢复旧版正文</summary>
+      <p class="hint" role="status"></p>
+      <select aria-label="选择历史版本" hidden></select>
+      <textarea aria-label="旧版正文" rows="9" readonly hidden></textarea>
+      <button type="button" hidden>将此版本填入正文</button>
+    </details>
     <div class="fields">${fieldHtml}</div>
     ${foldedHtml}
     ${coverHtml}
@@ -1397,6 +1404,7 @@ function renderEditor() {
     <div id="ed-import-notice"></div>`;
 
   $('ed-body').value = p.body;
+  bindVersions($('ed-versions'), $('ed-body'), p.path);
   $('ed-lint').innerHTML = lintHtml(p.body);
   $('ed-repair')?.addEventListener('click', repairFrontMatter);
 
@@ -1457,6 +1465,52 @@ function chipsHtml(options, selected, filter) {
   const shown = list.concat([...selected].filter((s) => !list.includes(s)));
   if (shown.length === 0) return '<span class="hint">词表是空的</span>';
   return shown.map((o) => `<span class="chip ${selected.has(o) ? 'on' : ''}" data-value="${esc(o)}">${esc(o)}</span>`).join('');
+}
+
+function bindVersions(panel, editor, path) {
+  const info = panel.querySelector('p');
+  const select = panel.querySelector('select');
+  const preview = panel.querySelector('textarea');
+  const apply = panel.querySelector('button');
+  const url = '/api/content/history?path=' + encodeURIComponent(path);
+  let loading = false;
+  panel.ontoggle = async () => {
+    if (!panel.open || loading || select.length) return;
+    loading = true;
+    info.textContent = '正在读取版本…';
+    try {
+      const {versions} = await api.get(url);
+      if (!versions.length) {
+        info.textContent = '这个路径还没有已提交的版本。';
+        return;
+      }
+      select.add(new Option('选择最近的版本', ''));
+      for (const v of versions) select.add(new Option([v.date, v.id.slice(0,7), v.title].join(' · '), v.id));
+      select.hidden = false;
+      info.textContent = '只替换正文，标题、标签与发布状态保持不变。保存后才会写入文件。';
+    } catch (err) { info.textContent = err.message; }
+    finally { loading = false; }
+  };
+  select.onchange = async () => {
+    preview.hidden = apply.hidden = true;
+    if (!select.value) return;
+    select.disabled = true;
+    try {
+      const version = await api.get(url + '&revision=' + encodeURIComponent(select.value));
+      preview.value = version.body;
+      preview.hidden = apply.hidden = false;
+    } catch (err) { toast(err.message, 'error'); }
+    finally { select.disabled = false; }
+  };
+  apply.onclick = () => {
+    if (!editor.isConnected || preview.hidden || editor.value === preview.value) return;
+    if (pending.bodyDirty && !confirm('当前正文有未保存的修改。要用所选版本替换这些修改吗？')) return;
+    editor.value = preview.value;
+    editor.dispatchEvent(new Event('input', {bubbles:true}));
+    panel.open = false;
+    editor.focus();
+    toast('已填入旧版正文，请核对后保存。', 'ok');
+  };
 }
 
 function onEditorInput(ev) {
@@ -2269,6 +2323,8 @@ function renderChanges() {
 function renderPublishControls() {
   const busy = store.publishing || publishRequest;
   const canReview = store.state?.branch === 'main' && store.state?.bash.ok;
+  const total = store.state?.entries?.length || 0;
+  $('publish-count').textContent = '已选 ' + publishSelection.size + ' / ' + total;
   $('publish-review').disabled = busy || !canReview || !publishSelection.size;
   $('publish-btn').disabled = busy || !publishReview;
   $('publish-retry').hidden = !publishJob?.canRetry;
@@ -2299,6 +2355,7 @@ $('publish-review').addEventListener('click', async () => {
     publishReview = review;
     $('publish-scope').textContent =
       `基于 ${review.base.slice(0, 7)}，共 ${review.paths.length} 个路径。差异包含所选文件暂存和未暂存改动的最终结果。`;
+    $('publish-scope').textContent += '\n' + review.paths.join('\n');
     $('diff-view').textContent = review.diff;
     $('preview-diff-wrap').hidden = false;
     $('preview-diff-wrap').querySelector('h3').scrollIntoView({ block: 'nearest' });
@@ -3898,5 +3955,3 @@ function initExtras() {
   restoreFromHash({ reuseList: true }).catch(() => {});
   loadCheckItems().catch(() => {});
 }
-
-

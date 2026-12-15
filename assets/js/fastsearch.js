@@ -6,8 +6,18 @@ const box = document.getElementById('searchbox');
 const input = document.getElementById('searchInput');
 const list = document.getElementById('searchResults');
 const scope = document.createElement('select');
-scope.setAttribute('aria-label','搜索范围');
-for (const [key, label] of Object.entries({all:'全部内容', courses:'课程', projects:'工坊', tags:'标签', notes:'笔记', library:'知识库'})) scope.add(new Option(label,key));
+const routes = JSON.parse(config.routes);
+const params = new URLSearchParams(location.search);
+let resume = history.state?.searchHit;
+scope.setAttribute('aria-label',config.scope);
+scope.add(new Option(config.all,'all'));
+for (const route of routes) {
+    if (['courses','projects','tags','notes','library','posts'].includes(route.key)) {
+        scope.add(new Option(route.title,route.key));
+    }
+}
+scope.value = params.get('scope') || 'all';
+if (scope.selectedIndex < 0) scope.value = 'all';
 const fields = document.createElement('div');
 fields.className='local-fields';
 input.before(fields);
@@ -62,6 +72,14 @@ function render(pages, message = '', append = false) {
     feedback.className = count ? 'search-count' : 'search-empty';
     feedback.textContent = count ? config.count.replace('{count}', String(count)) : message;
     feedback.hidden = !feedback.textContent;
+    if (resume) {
+        const hit = Array.from(list.querySelectorAll('a')).find(a => a.pathname + a.hash === resume);
+        if (hit) {
+            hit.focus({preventScroll:true});
+            hit.scrollIntoView({block:'center',behavior:'instant'});
+            resume = null;
+        }
+    }
 }
 
 async function update(query, request) {
@@ -69,7 +87,7 @@ async function update(query, request) {
         if (!search) {
             const all = await loadSite();
             if (request !== version) return;
-            search = createSearch(scope.value==='all'?all:all.filter(p=>p.permalink.includes('/'+scope.value+'/')), Fuse);
+            search = createSearch(scope.value==='all'?all:all.filter(p=>p.scope === scope.value), Fuse);
         }
         if (request !== version) return;
         const pages = search(query);
@@ -111,8 +129,28 @@ function schedule(delay = 110) {
     const query = input.value.trim();
     render([], query && !search ? config.loading : '');
     if (query) timer = setTimeout(() => update(query, request), delay);
+    else {
+        render(routes.filter(r => scope.value === 'all' || scope.value === r.key));
+        feedback.textContent = config.quick;
+    }
 }
 
+// Keep the search in this history entry. Never store queries in local storage.
+function save(hit) {
+    const url = new URL(location.href);
+    const q = input.value.trim();
+    if (q) url.searchParams.set('q', q);
+    else url.searchParams.delete('q');
+    if (scope.value === 'all') url.searchParams.delete('scope');
+    else url.searchParams.set('scope', scope.value);
+    history.replaceState({...history.state, searchHit:hit}, '', url);
+}
+list.addEventListener('click', event => {
+    const link = event.target.closest('a');
+    if (link) save(link.pathname + link.hash);
+}, true);
+input.addEventListener('change', () => save(null));
+scope.addEventListener('change', () => save(null));
 input.disabled = false;
 input.value = (new URLSearchParams(location.search).get('q') ?? '').slice(0, input.maxLength);
 if (matchMedia('(pointer: fine)').matches) input.focus({ preventScroll: true });
@@ -126,11 +164,12 @@ input.addEventListener('compositionend', () => schedule());
 input.addEventListener('search', () => { if (!input.value) schedule(0); });
 
 box.addEventListener('keydown', (event) => {
-    if (event.isComposing) return;
+    if (event.isComposing || event.target === scope) return;
     const active = document.activeElement;
     if (event.key === 'Escape') {
         event.preventDefault();
         input.value = '';
+        save(null);
         input.focus();
         schedule(0);
         return;
@@ -138,7 +177,10 @@ box.addEventListener('keydown', (event) => {
     const links = Array.from(list.querySelectorAll('a'));
     if (!links.length) return;
     const index = links.indexOf(active);
-    if (event.key === 'ArrowDown') {
+    if (event.key === 'Enter' && active === input && input.value.trim()) {
+        event.preventDefault();
+        links[0].click();
+    } else if (event.key === 'ArrowDown') {
         event.preventDefault();
         links[Math.min(index + 1, links.length - 1)].focus();
     } else if (event.key === 'ArrowUp' && index >= 0) {

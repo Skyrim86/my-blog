@@ -588,6 +588,14 @@ document.documentElement.setAttribute("data-bg",w)})()</script>
 <script defer src="{{ $searchKey.RelPermalink }}" integrity="{{ $searchKey.Data.Integrity }}" crossorigin="anonymous"
         data-search-url="{{ "search/" | relLangURL }}"
         {{- if eq .Layout "search" }}
+        {{- $routes := slice }}
+        {{- range site.Menus.main }}
+          {{- if ne .Identifier "search" }}
+            {{- $routes = $routes | append (dict "title" .Name "permalink" .URL "key" .Identifier) }}
+          {{- end }}
+        {{- end }}
+        data-routes="{{ $routes | jsonify }}"
+        data-scope="{{ i18n "findScope" }}" data-all="{{ i18n "findAll" }}" data-quick="{{ i18n "findQuick" }}"
         data-search-index="{{ "index.json" | relLangURL }}"
         {{- with site.GetPage "/courses/6-042" }}
         data-reader-index="{{ partialCached "reader-search-index.html" . .Path }}"

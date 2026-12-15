@@ -1,6 +1,7 @@
 // 改动查看与发布。发布完全交给 scripts/push-blog.sh：分支校验、构建校验、
 // 草稿与词表警告、add/commit/push、CI 状态那条链路一行都不复制到这里。
 
+import { resolveContentPath, relFromRoot, parseFrontMatter } from './content.mjs';
 import { git } from './exec.mjs';
 
 export async function status(repoRoot) {
@@ -66,4 +67,23 @@ export async function untrackedDiff(repoRoot, relPath, maxLines = 400) {
 export async function recentCommits(repoRoot, limit = 5) {
   const { stdout, code } = await git(repoRoot, ['log', `-${limit}`, '--pretty=%h %s']);
   return code === 0 ? stdout.trim().split(/\r?\n/).filter(Boolean) : [];
+}
+
+// Read only commits that touched this exact Markdown path on the current branch.
+export async function contentHistory(root, path, revision = '') {
+  const file = relFromRoot(root, resolveContentPath(root, path));
+  const log = await git(root, ['--literal-pathspecs', 'log', '-20', '--diff-filter=AM',
+    '--format=%H%x09%cs%x09%s', 'HEAD', '--', file]);
+  if (log.code) throw new Error('无法读取提交记录');
+  const versions = log.stdout.trimEnd().split(/\r?\n/).filter(Boolean).map(line => {
+    const [id, date, ...title] = line.split('\t');
+    return { id, date, title: title.join(' ') };
+  });
+  if (!revision) return { versions };
+  if (!versions.some(v => v.id === revision)) {
+    throw Object.assign(new Error('版本不在当前文件的记录内，请重新打开'), {status:400});
+  }
+  const result = await git(root, ['cat-file', 'blob', revision + ':' + file]);
+  if (result.code) throw new Error('无法读取该版本正文');
+  return { body: parseFrontMatter(result.stdout).body };
 }

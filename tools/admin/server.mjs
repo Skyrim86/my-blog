@@ -905,6 +905,9 @@ const server = http.createServer(async (req, res) => {
         });
         return;
       }
+      case 'GET /api/content/history':
+        json(res, 200, await gitlib.contentHistory(REPO_ROOT, searchParams.get('path'), searchParams.get('revision')));
+        return;
       case 'GET /api/content/file': {
         const rel = searchParams.get('path');
         const data = await readContentFile(REPO_ROOT, rel);

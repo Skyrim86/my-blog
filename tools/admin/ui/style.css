@@ -954,3 +954,9 @@ button.list-row:hover { background: var(--code-bg); }
 #concept-empty{padding:32px 20px;text-align:center;border:1px dashed var(--border);border-radius:12px}
 #concept-empty p{max-width:34em;margin:12px auto 20px;line-height:1.85}
 #concept-empty a{color:var(--accent)}
+
+#ed-versions { margin: .75rem 0; min-width: 0; }
+#ed-versions summary { cursor: pointer; }
+#ed-versions :is(select, textarea) { width: 100%; max-width: 100%; margin-block: .4rem; }
+#ed-versions textarea { font-family: monospace; }
+#publish-scope { white-space: pre-line; overflow-wrap: anywhere; }

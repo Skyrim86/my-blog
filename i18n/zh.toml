@@ -1693,3 +1693,10 @@ other = "项目标签"
 
 [workContents]
 other = "文档目录"
+
+[findScope]
+other = "搜索范围"
+[findAll]
+other = "全部内容"
+[findQuick]
+other = "快速前往"
