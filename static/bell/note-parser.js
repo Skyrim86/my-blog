@@ -18,7 +18,7 @@ function parseNote(path,raw){
   const {meta:m,text}=metadata(raw);
   if(m.publish!==undefined&&!/^true$/i.test(m.publish))return;
   if(!text.trim())return;
-  const title=m.title||basename(path,'.md');
+  const title=m.title||path.replace(/\.(?:md|markdown)$/i,'');
   const id=m.slug||'note-'+hash(path);
   if(!/^[a-z][a-z0-9-]{0,59}$/.test(id)||['index','page'].includes(id))fail('slug 请用小写英文、数字和短横线');
   const subject=m.subject||'math',branch=m.branch||(subject==='cs'?'程序设计基础':'数学基础');

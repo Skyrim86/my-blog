@@ -4,10 +4,12 @@
     <h1>{{ .Title }}</h1>
     <p>{{ .Description }}</p>
   </header>
+  {{ partial "paper-filter.html" . }}
   {{ range .RegularPages.ByDate.Reverse.GroupByDate "2006" "desc" }}
+  <section class="journal-year">
   <h2>{{ .Key }}</h2>
   {{ range .Pages }}
-  <article>
+  <article id="entry-{{ md5 .RelPermalink }}">
     <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "01.02" }}</time>
     <div>
       <h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
@@ -15,8 +17,10 @@
     </div>
   </article>
   {{ end }}
+  </section>
   {{ else }}
   <p class="journal-empty">{{ i18n "journalEmpty" }}</p>
+  <a class="paper-home" href="{{ site.Home.RelPermalink }}">← {{ i18n "paperHome" }}</a>
   {{ end }}
 </section>
 {{ end }}

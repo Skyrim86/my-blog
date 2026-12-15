@@ -1,18 +1,21 @@
 {{ define "main" }}
 <section class="knowledge study">
+<div id="paper-list">
 <h1>{{ .Title }}</h1>
-<div class="kb-ui" id="preview-local"></div>
-<link rel="stylesheet" href="{{ "bell/lookup.css" | relURL }}">
-<link rel="stylesheet" href="{{ "katex/katex.min.css" | relURL }}">
-<script defer src="{{ "bell/note-parser.js" | relURL }}"></script>
-<script defer src="{{ "bell/katex.min.js" | relURL }}"></script>
-<script defer src="{{ "bell/notebook.js" | relURL }}"></script>
+<div id="preview-local" hidden>
+  <button type="button">{{ i18n "paperChoose" }}</button>
+  <input type="file" accept=".md,.markdown" hidden>
+  <small>{{ i18n "paperLocal" }}</small>
+  <p role="status"></p>
+</div>
+{{ partial "paper-filter.html" . }}
 {{ range .RegularPages.ByTitle }}
   {{ $n := .Params.study }}
-  <a class="study-row" href="{{ .RelPermalink }}">
+  <a class="study-row" id="entry-{{ md5 .RelPermalink }}" href="{{ .RelPermalink }}">
     <span class="concept-type">{{ $n.branch }} · {{ $n.course | default $n.topic }} {{ if $n.demo }} · {{ i18n "studyDemo" }}{{ end }}</span>
-    <strong>{{ .Title }} ↗</strong>
+    <strong>{{ .Title }}</strong>
   </a>
 {{ else }}{{ partial "study-empty.html" . }}{{ end }}
+</div>
 </section>
 {{ end }}

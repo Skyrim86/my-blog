@@ -1,7 +1,7 @@
 {{ define "main" }}
 {{ $n := .Params.study }}
 <article class="knowledge study">
-<a class="kb-return" href="{{ "notes/" | relLangURL }}">← {{ i18n "studyNotes" }}</a>
+<a class="kb-return" href="{{ "notes/" | relLangURL }}#entry-{{ md5 .RelPermalink }}">← {{ i18n "studyNotes" }}</a>
 {{ if hugo.Data.concepts }}<a href="{{ "library/" | relLangURL }}" class="kb-quick">{{ i18n "kbQuick" }}</a>{{ end }}
 <p class="concept-type">{{ $n.branch }} / {{ $n.course | default $n.topic }} {{ if $n.demo }} · {{ i18n "studyDemo" }}{{ end }}</p>
 <h1>{{ .Title }}</h1>

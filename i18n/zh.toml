@@ -1627,3 +1627,45 @@ other = "切换歌单"
 other = "切换至"
 [musicBackup]
 other = "正在切换备用音源"
+
+[paperSmaller]
+other = "缩小字号"
+
+[paperLarger]
+other = "放大字号"
+
+[paperFocus]
+other = "专注"
+
+[paperExit]
+other = "退出"
+
+[paperClose]
+other = "关闭预览"
+
+[paperChoose]
+other = "预览 Markdown"
+
+[paperLocal]
+other = "文件只在当前页面读取。"
+
+[paperLimit]
+other = "请选择 3 MB 以内的笔记。"
+
+[paperEmpty]
+other = "文件为空或已标记为不公开。"
+
+[paperError]
+other = "无法打开文件，请重试。"
+
+[paperFind]
+other = "筛选标题或关键词"
+
+[paperNone]
+other = "未找到匹配的文章。"
+
+[paperHome]
+other = "返回首页"
+
+[paperTop]
+other = "回到开头"

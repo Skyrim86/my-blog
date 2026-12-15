@@ -1,0 +1,6 @@
+{{ if ge (len .RegularPages) 5 }}
+<div class="paper-filter" hidden>
+  <input type="search" placeholder="{{ i18n "paperFind" }}" aria-label="{{ i18n "paperFind" }}">
+  <p role="status" hidden>{{ i18n "paperNone" }}</p>
+</div>
+{{ end }}

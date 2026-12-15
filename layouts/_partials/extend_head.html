@@ -1,3 +1,18 @@
+{{- if in (slice "posts" "notes") .Section }}
+{{- $paper := resources.Get "css/features/paper.css" | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $paper.RelPermalink }}" integrity="{{ $paper.Data.Integrity }}" crossorigin="anonymous">
+{{- $tools := resources.Get "js/paper.js" | minify | fingerprint }}
+<script defer src="{{ $tools.RelPermalink }}" integrity="{{ $tools.Data.Integrity }}" crossorigin="anonymous"
+ data-smaller="{{ i18n "paperSmaller" }}" data-larger="{{ i18n "paperLarger" }}" data-focus="{{ i18n "paperFocus" }}"
+ data-exit="{{ i18n "paperExit" }}" data-top="{{ i18n "paperTop" }}" data-toc="{{ i18n "studyToc" }}"
+ {{ if .IsPage }}data-back="{{ .CurrentSection.RelPermalink }}#entry-{{ md5 .RelPermalink }}" data-label="{{ .CurrentSection.Title }}"{{ end }}></script>
+{{- if eq .Layout "notebook" }}
+{{- $local := resources.Get "js/notebook.js" | minify | fingerprint }}
+<script defer src="{{ $local.RelPermalink }}" integrity="{{ $local.Data.Integrity }}" crossorigin="anonymous"
+ data-parser="{{ "bell/note-parser.js" | relURL }}?v=03" data-math="{{ "bell/katex.min.js" | relURL }}" data-style="{{ "katex/katex.min.css" | relURL }}"
+ data-close="{{ i18n "paperClose" }}" data-empty="{{ i18n "paperEmpty" }}" data-limit="{{ i18n "paperLimit" }}" data-error="{{ i18n "paperError" }}"></script>
+{{- end }}
+{{- end }}
 {{ if or (and (eq .Layout "course-resource") (index hugo.Data.courseoutlines .Params.courseid)) (eq .Section "notes") (in (slice "reader-chapter" "course-reading" "reader-lesson" "reader-book-entry") .Layout) (hasPrefix .Layout "library") }}
 {{ $css := resources.Get "css/features/concepts.css" | minify | fingerprint }}
 <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}" crossorigin="anonymous">

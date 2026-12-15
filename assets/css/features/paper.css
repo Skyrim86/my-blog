@@ -1,0 +1,49 @@
+/* Loaded only for notes and the journal. */
+:is(.journal,.study) [hidden] { display:none !important }
+.paper-home, #preview-local button { color:var(--accent); padding:8px 0 }
+#preview-local { margin:1rem auto; font-size:15px }
+#preview-local small { display:block; color:var(--secondary); font-size:14px }
+#preview-local button { border-bottom:1px solid; margin-bottom:6px }
+#preview-local p:empty { display:none }
+.paper-filter input {
+  width:100%; margin:1rem auto; padding:12px;
+  border-bottom:1px solid var(--edge); color:var(--primary); background:transparent;
+}
+#paper-list .study-row {
+  text-align:start; margin:0; padding:1.25rem 0; border:0;
+  border-bottom:1px solid var(--edge); background:none; border-radius:0;
+}
+#paper-list .study-row:hover strong, :is(.study,.journal) [id^="entry-"]:target { color:var(--accent) }
+:is(.study,.journal) [id^="entry-"] { scroll-margin-top:22vh }
+html[data-theme] .study.paper, html[data-theme] .study .paper { text-align:start; overflow-wrap:anywhere }
+.paper .post-content { font-size:var(--paper-size,18px); line-height:1.9; overflow-wrap:anywhere }
+.paper[data-close] .post-content p { white-space:pre-line }
+.paper[data-close] :is(pre,.katex-display) { overflow:auto; max-width:100% }
+.paper[data-close] details { margin-block:1em }
+.paper[data-close] summary { cursor:pointer; color:var(--accent) }
+.paper :is(h2,h3,.study-block,.study-block>header) { scroll-margin-top:76px }
+.paper-tools {
+  position:sticky; top:0; z-index:4; margin:14px 0 24px;
+  display:flex; align-items:center; gap:4px; padding:4px 0;
+  background:var(--entry); border-block:1px solid var(--edge);
+  color:var(--primary); font-size:14px; line-height:1.4;
+}
+.paper-tools > * {
+  color:inherit; background:transparent; font:inherit; cursor:pointer;
+  padding:0 8px; min-height:40px; display:flex; align-items:center; white-space:nowrap;
+}
+.paper-tools > :first-child { margin-right:auto; color:var(--accent) }
+.paper-tools select { width:7em; min-width:0; border:0; background:var(--entry) }
+.paper-tools :is(button,a):hover, .paper-tools [aria-pressed=true] { color:var(--accent); background:var(--accent-soft) }
+.paper-tools button:disabled { opacity:.45; cursor:default }
+html.paper-focus :is(#room-head,.toc-rail,.study-toc,.kb-quick,.concept-links,.toc,body>footer) { display:none !important }
+html.paper-focus .paper { box-shadow:none; border-color:transparent; background:var(--entry) }
+@media(max-width:520px) {
+  .paper-tools { gap:0; font-size:13px }
+  .paper-tools > * { padding-inline:5px }
+  .paper-tools select { width:6em }
+}
+@media(max-width:365px) {
+  .paper-tools { flex-wrap:wrap }
+  .paper-tools select { flex:1; min-width:5em }
+}
