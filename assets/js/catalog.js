@@ -15,7 +15,7 @@
     const section=row.closest('.catalog-section');
     const name=row.querySelector('strong').textContent;
     const others=split(also);
-    const terms=norm([name,row.querySelector('small').textContent,english,branch,section.dataset.subject,
+    const terms=norm([name,row.dataset.code,english,branch,section.dataset.subject,
       ...sections.filter(x=>others.includes(x.id)).map(x=>x.dataset.subject)].join(' '));
     courses.set(key,{row,key,branch,name,others,needs:split(needs),intro,prep,section,terms,next:[]});
     row.querySelector('button').hidden=false;
@@ -77,7 +77,7 @@
       c.row.hidden=!match||!!subject&&c.section.id!==subject;
       if(match&&subject&&c.others.includes(subject)){
         const copy=c.row.cloneNode(true);copy.hidden=false;copy.removeAttribute('id');
-        copy.querySelector('small').textContent=c.section.dataset.subject+' · '+c.branch;
+        copy.querySelector('a').title=c.section.dataset.subject+' · '+c.branch;
         extras.append(copy);
       }
     }
