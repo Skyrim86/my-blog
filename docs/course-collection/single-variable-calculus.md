@@ -31,7 +31,9 @@
 | 1.4 | 第一讲 ex01prb 第 2 题的原点情形。由固定误差推广到任意正误差是本站推导 | 保留题目出处，推广处标「推导补充」 |
 | 1.5 至 1.8 | Ses4a、Ses4b 及 Ses5a 至 Ses5d 提供极限、连续和间断的主题。严格定义、海涅判据、反例与证明分别核对 | 可追溯的原段落与新增论证分别处理，不能整节署为翻译 |
 | 1.9 至 1.10 | 介值、最值及一致连续性的证明参照 18.100A，二分法算例另核 | 标「补充」并保留分析讲义来源 |
-| 第二章待编 | 对照 Ses1b 至 Ses1e 恢复导数原讲义的几何叙事。Ses5e 的可导推出连续在导数定义后处理 | 先核原文，再决定缺口 |
+| 2.1、2.2 | Ses1b、Ses1c、Ses1d、Ses1e 各第 1 页。保留画线、求斜率、固定 P 移动 Q、写出差商的顺序。插图复用本站割线实验 | 有限双侧极限。立方函数穿过切线为本站补例 |
+| 2.3 | ex01prb、ex01sol 第 1–4 题合并，保留三个基点、四个步长和读图比较。展开式和精确数表为本站推导 | 原解的 0.46、±0.10 为读图近似，严格误差分别达 0.1058、0.1075，正文说明 |
+| 2.4 | Ses5e 第 1 页调至导数定义后，保留除零疑问。绝对值函数为补充练习 | 乘积极限用导数有限，差商只在去心邻域使用 |
 | 习题 | 原题、改题和自编题按题号区分。基点 3/4 的步长估计由第 1 讲 ex01prb 第 3(c) 题改编 | 改题注明原题，新增解法单列 |
 
 ## 排版与阅读
@@ -43,7 +45,11 @@
 ## 交接路径
 
 - 仓库的原件清单在 `data/reader-1801sc-materials.json`，提取正文在 `data/reader-1801sc-text.json`。用清单中的文件名定位原件。旧双语导数稿 `data/reader-1801sc-derivatives.yaml` 与新中文样稿分开管理。
-- 在 `data/reader1801/` 修改相应的 YAML。第零章用 `mathematical-language.yaml`，第一章用 `limits.yaml`，综合习题用 `practice.yaml`。保留已公开的 `slug`，用 `order` 排序。`credit` 标明来源，`body: |` 下缩进两个空格写 Markdown。原件和本站补写分别维护。
+- 在 `data/reader1801/` 修改相应的 YAML。第零章用 `mathematical-language.yaml`，第一章用 `limits.yaml`，第二章用 `derivative-at-a-point.yaml`，综合习题用 `practice.yaml`。保留已公开的 `slug`，用 `order` 排序。`credit` 标明来源，`body: |` 下缩进两个空格写 Markdown。原件和本站补写分别维护。
 - `##` 小节标题同时生成侧栏和搜索定位链接。改标题前检查已公开的锚点。用 `reader-block` 短代码标注类别和中英文名称，英文括号由模板添加。`reader-exercise` 内题目与解答之间放一行 `<!-- solution -->`。图示用 `reader-lab`，只在需要时加入。
 - `content/courses/_content.gotmpl` 生成读本页面。样式见 `assets/css/courses/reader-supplement.css`。仓库已包含本节全部源稿与模板，不依赖本机样张、临时脚本或外部生成服务。
 - 通过 `bash scripts/preview.sh` 检查课程主页、目录和上下章。用 `hugo --minify --gc --cleanDestinationDir` 构建，再运行 `node scripts/check-search.mjs` 检查小节链接。发布前抽查公式、题解、窄屏、深色模式与打印，并按编校规范复核改动过的数学内容。
+
+## 术语与原文定位
+
+带中英文标题的 reader-block 在二级标题下生成可查阅条目。名称和类型共同决定锚点，已有标题改名会影响旧链接。同章的同类条目名称要能区分。无标题的证明留在原文。知识库与站内搜索共用 layouts/_partials/glossary-data.html，直接从公开读本生成，按小节分组。搜索时仅在全部内容或知识库范围下加载独立的术语索引。未发布笔记和私人知识库不参与此过程。二分法实验使用第一章例 7 的函数与初始区间，改例题时同步核对 assets/js/bisection.js。

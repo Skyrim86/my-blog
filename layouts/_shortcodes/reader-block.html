@@ -1,5 +1,6 @@
 {{- $kind := .Get 0 -}}
-<section class="reading-block" data-kind="{{ $kind }}">
+{{- $title := .Get 2 -}}
+<section class="reading-block" data-kind="{{ $kind }}"{{ if $title }} id="term-{{ md5 (printf "%s/%s" $kind $title) }}" data-term="{{ $title }}" data-en="{{ .Get 3 }}" data-label="{{ .Get 1 }}"{{ end }}>
   <h3><span class="reading-tag">{{ .Get 1 }}<i lang="en">（{{ $kind }}）</i></span>
   {{- with .Get 2 }}{{ . }}{{ end }}
   {{- with .Get 3 }}<i class="reading-english" lang="en">（{{ . }}）</i>{{ end }}</h3>

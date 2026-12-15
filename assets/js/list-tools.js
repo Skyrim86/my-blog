@@ -218,6 +218,8 @@
         if (list.dataset.ltReady) return;
         var items = Array.prototype.slice.call(list.querySelectorAll(info.item));
         if (!items.length) return;
+        // A pair of projects fits on screen. Avoid shifting both down with a sort bar.
+        if (list.matches('.project-index-list') && items.length < 3) return;
         list.dataset.ltReady = '1';
         buildBar(list, items, info);
         found = true;

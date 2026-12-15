@@ -29,6 +29,7 @@ feedback.hidden = true;
 list.before(feedback);
 
 const loadSite = indexLoader(config.searchIndex);
+const loadTerms = indexLoader(config.termsIndex);
 const loadReader = config.readerIndex ? indexLoader(config.readerIndex) : null;
 const loadCalculus = config.calculusIndex ? indexLoader(config.calculusIndex) : null;
 let search;
@@ -85,9 +86,18 @@ function render(pages, message = '', append = false) {
 async function update(query, request) {
     try {
         if (!search) {
-            const all = await loadSite();
+            const field = scope.value;
+            const includeTerms = field === 'library' || field === 'all';
+            const [all, terms] = await Promise.all([
+                loadSite(), includeTerms ? loadTerms().catch(() => null) : []
+            ]);
             if (request !== version) return;
-            search = createSearch(scope.value==='all'?all:all.filter(p=>p.scope === scope.value), Fuse);
+            const selected = field === 'all' ? all : all.filter(p => p.scope === field);
+            if (!terms) {
+                render(createSearch(selected, Fuse)(query), config.indexError);
+                return;
+            }
+            search = createSearch(selected.concat(terms), Fuse);
         }
         if (request !== version) return;
         const pages = search(query);

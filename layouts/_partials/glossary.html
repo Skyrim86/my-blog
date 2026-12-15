@@ -1,0 +1,29 @@
+{{ with partialCached "glossary-data.html" . }}
+<section id="lecture-terms">
+  <h2>{{ i18n "termList" }} · {{ len . }}</h2>
+  <input type="search" aria-label="{{ i18n "termSearch" }}" placeholder="{{ i18n "termSearch" }}" hidden>
+  <p role="status" hidden>{{ i18n "searchNoResult" }}</p>
+  <details data-map hidden><summary>{{ i18n "termMap" }}</summary></details>
+  {{ $chapter := "" }}
+  {{ range . }}
+    {{ if ne $chapter .chapter }}{{ $chapter = .chapter }}<h3>{{ $chapter }}</h3>{{ end }}
+    <a data-group="{{ .group }}" href="{{ .url }}"><small>{{ .kind }}</small><span>{{ .title }} <i lang="en">（{{ .en }}）</i></span></a>
+  {{ end }}
+</section>
+{{ partial "term-dialog.html" $ }}
+{{ $lab := resources.Get "js/bisection.js" | minify | fingerprint }}
+<details class="root-lab" data-lab="{{ $lab.RelPermalink }}">
+  <summary>{{ i18n "termLab" }}</summary>
+  <p>p(x) = x³ + x − 1</p>
+  <label>{{ i18n "termStep" }} <input type="range" min="0" max="16" value="2"> <output>2</output></label>
+  <svg viewBox="0 0 360 200" role="img" aria-label="{{ i18n "termPlot" }}">
+    <path d="M20 100H340 M20 10V190" stroke="currentColor" opacity=".5"/>
+    <rect y="10" height="180" fill="currentColor" opacity=".14"/>
+    <path data-curve stroke="currentColor" stroke-width="2" fill="none"/>
+    <circle r="4" fill="currentColor"/>
+    <g fill="currentColor" font-size="13"><text x="5" y="105">0</text><text x="335" y="116">1</text></g>
+  </svg>
+  <dl aria-live="polite"><dt>{{ i18n "termInterval" }}</dt><dd></dd><dt>{{ i18n "termMiddle" }}</dt><dd></dd><dt>p(x)</dt><dd></dd><dt>{{ i18n "termBound" }}</dt><dd></dd></dl>
+  {{ range where . "en" "Existence and Uniqueness of a Root" }}<a href="{{ .url }}">{{ .title }} ↗</a>{{ end }}
+</details>
+{{ end }}

@@ -130,7 +130,7 @@ import { findReaderPages, indexLoader, normalizeQuery } from './search-rank.mjs'
   document.addEventListener('keydown', function (e) {
     var active = document.activeElement;
     var typing = /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName) || active.isContentEditable;
-    if (e.isComposing || document.querySelector('.concept-dialog[open]')) return;
+    if (e.isComposing || document.querySelector('dialog[open]')) return;
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
       e.preventDefault();
       modal.hidden ? open() : close();

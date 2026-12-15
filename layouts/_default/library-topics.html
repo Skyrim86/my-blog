@@ -92,7 +92,8 @@
   </div>
   {{ else }}
     {{ range $subjects }}<span id="{{ .key }}" class="kb-anchor" aria-hidden="true"></span>{{ end }}
-    {{ partial "study-empty.html" . }}
+    {{ if not (partialCached "glossary-data.html" .) }}{{ partial "study-empty.html" . }}{{ end }}
   {{ end }}
+  {{ partial "glossary.html" . }}
 </article>
 {{ end }}

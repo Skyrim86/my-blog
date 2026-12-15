@@ -17,6 +17,9 @@
     <a href="#study-text" class="study-close" aria-label="{{ i18n "readerCloseContents" }}">×</a>
   </div>
   <button type="button" class="reader-side-search js-reader-search" hidden>{{ i18n "readerSearchLabel" }} <kbd>/</kbd></button>
+  {{ if $page.Params.supplement }}
+  <a class="reader-side-search" data-glossary-open href="{{ "library/" | relLangURL }}#lecture-terms">{{ i18n "termList" }}</a>
+  {{ end }}
   {{- with .outline }}
   <details open class="study-outline">
     <summary>{{ i18n "readerPageSections" }}</summary>

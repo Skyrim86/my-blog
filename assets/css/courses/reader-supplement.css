@@ -40,3 +40,7 @@ html[data-theme] .main .reader-supplement .reading-block h3 {
  .reader-supplement .reading-experiment {display:none}
  .reader-supplement .reading-block h3 {break-after:avoid}
 }
+
+.reader-supplement .reading-exercise table {display:block;overflow-x:auto;max-width:100%;font-variant-numeric:tabular-nums}
+.reader-supplement .reading-exercise :is(th,td) {white-space:nowrap;padding:.45em .7em}
+@media print {.reader-supplement .reading-exercise table {font-size:9pt;overflow:visible}}

@@ -1,0 +1,35 @@
+#lecture-terms, .root-lab {
+  max-width:760px; text-align:start; margin:1.8rem auto; line-height:1.75; color:var(--content)
+}
+#lecture-terms h2 { font:600 1.25rem/1.6 var(--display) }
+#lecture-terms h3 { font:600 1.1rem/1.6 var(--display); margin:1.6rem 0 .5rem }
+#lecture-terms input { width:100%; color:inherit; background:var(--entry); padding:12px; border:1px solid var(--edge); border-radius:8px; font-size:16px; margin:14px 0 }
+#lecture-terms > a:not([hidden]) { display:grid; grid-template-columns:4.5em 1fr; padding:10px 0; border-bottom:1px solid var(--edge); overflow-wrap:anywhere }
+#lecture-terms small, #lecture-terms i { color:var(--secondary); font:normal .88em/1.9 var(--ui) }
+#lecture-terms :is(summary,a:hover), .root-lab :is(summary,a), #term-dialog :is(button,a) { color:var(--accent); cursor:pointer }
+#lecture-terms ul { list-style:none; padding:0 0 0 1rem; border-left:1px solid var(--edge) }
+#lecture-terms li { margin:.8rem 0 }
+#lecture-terms li a, #term-dialog [data-preview] > a { display:inline-block; margin:0 .5rem; text-decoration:underline; text-underline-offset:4px; padding:.3rem 0 }
+#term-dialog {
+  margin:auto; background:var(--entry); color:var(--content); width:min(720px,94vw);
+  max-height:80dvh; padding:0 clamp(14px,3vw,30px) 24px; border:1px solid var(--edge);
+  border-radius:14px; overflow:auto; overscroll-behavior:contain; line-height:1.9; text-align:start;
+}
+#term-dialog::backdrop { background:rgb(9 12 22 / .58) }
+#term-dialog header { display:flex; position:sticky; top:0; background:var(--entry); gap:12px; align-items:center; border-bottom:1px solid var(--edge); margin-bottom:16px; z-index:2 }
+#term-dialog [data-close] { margin-left:auto }
+#term-dialog button, #term-dialog header a { font:500 14px/1.6 var(--ui); padding:12px 0 }
+#term-dialog [data-preview] button { margin-right:1.2rem }
+#term-dialog .reading-tag { display:block; color:var(--accent); font-size:.85em }
+#term-dialog h3 { font:600 1.25rem/1.7 var(--display); margin:.6rem 0 }
+#term-dialog i[lang] { font:normal .8em/1.6 var(--ui) }
+#term-dialog p { margin:.7em 0 }
+#term-dialog .katex-display { overflow:auto; padding-block:5px }
+#term-dialog [data-preview] { overflow-wrap:anywhere }
+#term-dialog [hidden], #lecture-terms [hidden] {display:none!important}
+.reading-block[id] {scroll-margin-top:72px}
+.root-lab svg { display:block; margin:auto; width:min(100%,440px); color:var(--accent) }
+.root-lab label { display:flex; align-items:center; gap:10px }
+.root-lab dl { display:grid; grid-template-columns:auto 1fr; gap:4px 18px; overflow-wrap:anywhere; font-variant-numeric:tabular-nums }
+.root-lab p, .root-lab dl { margin:1em 0 }
+html:has(#term-dialog[open]) {overflow:hidden}

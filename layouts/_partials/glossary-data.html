@@ -1,0 +1,15 @@
+{{- /* Read the rendered public blocks, so one source drives the lesson, index and search. */ -}}
+{{- $rows := slice -}}
+{{- range (where site.RegularPages "Params.supplement" true).ByWeight }}
+  {{- $page := . }}
+  {{- $ids := slice }}
+  {{- range after 1 (split (string .Content) "<h2 ") }}
+    {{- $heading := index (split . "</h2>") 0 | replaceRE "^[^>]*>" "" | plainify | htmlUnescape }}
+    {{- range findRESubmatch `id="(term-[a-f0-9]+)" data-term="([^"]+)" data-en="([^"]*)" data-label="([^"]+)"` . }}
+      {{- if in $ids (index . 1) }}{{ errorf "Duplicate reader term in %s: %s" $page.Path (index . 2) }}{{ end }}
+      {{- $ids = $ids | append (index . 1) }}
+      {{- $rows = $rows | append (dict "url" (printf "%s#%s" $page.RelPermalink (index . 1)) "title" (index . 2 | htmlUnescape) "en" (index . 3 | htmlUnescape) "kind" (index . 4) "group" $heading "chapter" $page.LinkTitle) }}
+    {{- end }}
+  {{- end }}
+{{- end }}
+{{- return $rows -}}

@@ -9,7 +9,7 @@
 | `layouts/home.html` | 独立首页，展示澪与塞莱斯特的昼夜海港、更新、唱片和语录 | `assets/bell/home.css`、`assets/js/home-tone.js`、`assets/js/home-cover.js`、`layouts/_partials/home-recent.html`、`assets/js/home-recent.js`。不要从旧的 profile 模板开始改首页 |
 | `layouts/baseof.html` | 通用内页，组合 PaperMod、导航、正文和迷你播放器 | `layouts/_partials/extend_head.html`、`bell-styles.html`、`music.html`。关于页由 `bell-about.html` 输出 |
 | `layouts/_partials/room-header.html` | 品牌、图标、菜单顺序、更多菜单、主题按钮 | 首页直接渲染。内页由 `room-nav-script.html` 将同一模板与样式编成 `bell/nav.js`，用 `assets/js/room-nav.js` 挂到 `#room-head` 的 Shadow DOM |
-| `static/quotes/index.html` | 语录库独立页面，跳过 Hugo 模板 | 使用构建后的 `bell/nav.js` 固定路径和 `static/bell/` 下的样式。直接打开源码目录不能预览完整导航 |
+| `static/quotes/index.html` | 语录库独立页面，跳过 Hugo 模板 | 使用构建后的 `bell/initial-tone.js`、`bell/nav.js` 固定路径和 `static/bell/` 下的样式。直接打开源码目录不能预览完整导航 |
 | `static/bell/tone.js` | 换色、主题随链接传递、搜索快捷键 | 首页看 `body.dark`，内页看 `html[data-theme=dark]`，导航内看 `.room.dark`。导航必须先于 tone.js 初始化 |
 | `layouts/_partials/music-scripts.html` | 首页与内页的播放逻辑、Media Chrome、曲目 | `assets/js/music.js`、`assets/css/music/player.css`、`static/bell/tracks.js`。保留同站导航、返回与原曲链接，不预取音频 |
 | `layouts/index.json` | 公开搜索索引 | `assets/js/fastsearch.js`、`search-rank.mjs`、`scripts/check-search.mjs`。搜索输入优先于全站快捷键 |
@@ -53,3 +53,31 @@ node tools/site-baseline.mjs http://127.0.0.1:14860/my-blog/ 3
 - 首页喇叭控制静音，歌单内调音量与播放模式。内页点黑胶展开，电脑可拖到左右边缘，手机未播放时放在页头，播放后固定在安全区。播放期间由外层页面保留音频元素，内页共享控制。浏览器允许时可使用系统媒体键。
 - 曲目、进度、音量、静音、播放模式、浮窗位置存在浏览器的 `skyrim-music-v1`。播放意图仅保留在当前标签页。新访客不预取音频，不主动缓存歌曲。受到自动播放限制时需点播放。
 - `static/bell/tracks.js` 只登记站主选定的歌单。新增主题时在 `blogPlaylists` 添加稳定 id、title 和非空 tracks，存在多份歌单时自动显示选择框。每首保留 title、kind、page 及按优先级排列的匿名 HTTPS sources。首个 URL 兼作曲目标识。只有配置了备选地址才会在错误或持续等待时切源。改动后同步更新 music-scripts.html 中的曲目版本。
+
+## 后续维护与恢复
+
+| 任务 | 入口 | 改动后核对 |
+| --- | --- | --- |
+| 工坊链接与关于页 | 项目 repo、data/workshop.yaml、data/about-bento.yaml | 演示指向实际页面，源码包指向正确分支。工坊条目来自公开项目，目录摘要只读取 Description |
+| 搜索 | layouts/index.json、assets/js/fastsearch.js、assets/js/search-rank.mjs | 用键盘选范围，打开结果，后退恢复所选条目。公开笔记取 data/notebook.json，文件预览独立于搜索 |
+| 恢复正文 | 本地管理页 → 编辑 → 查看与恢复旧版正文 | 仅替换正文。保存后校对预览，再核对发布路径。详见 [管理手册](admin.md) |
+| 知识库与课程 | [单变量微积分档案](course-collection/single-variable-calculus.md) | 讲义索引与私人知识卡片分开。检查术语锚点、侧栏、题解、公式、手机与打印 |
+| 语录与主题 | static/quotes/index.html 和 assets/js/home-tone.js | 检查独立打开语录页、手动切换以及返回时的偏好 |
+
+### 建立可复原的已发布版本
+
+在仓库根目录运行以下 PowerShell 命令，归档中仅含已提交的文件。使用独立目录解压并构建，避免覆盖工作区。恢复时先检验哈希，再按需从解压目录取回目标文件。完整历史仍由 Git 保存，源码包不包括私人草稿、浏览器暂存、外部知识库与在线音源。
+
+```powershell
+$rev = git rev-parse --short=12 HEAD
+$dir = New-Item -ItemType Directory -Path "../work/备份/site-$rev"
+if (!$dir) { throw "备份目录已存在或无法创建" }
+git archive --format=zip --output="$dir/site.zip" HEAD
+if ($LASTEXITCODE) { throw "归档失败" }
+Get-FileHash "$dir/site.zip" -Algorithm SHA256 | Select-Object -ExpandProperty Hash | Set-Content "$dir/site.sha256"
+Expand-Archive -LiteralPath "$dir/site.zip" -DestinationPath "$dir/source"
+hugo --source "$dir/source" --destination "$dir/web" --minify
+if ($LASTEXITCODE) { throw "恢复构建失败" }
+```
+
+每阶段结束时集中检查。外链与 GitHub Actions 更新沿用现有周检，报告中的重复资源和失效链接需人工判断，勿自动删除。生成归档后宜在另一存储设备另存一份。

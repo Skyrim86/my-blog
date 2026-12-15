@@ -1700,3 +1700,54 @@ other = "搜索范围"
 other = "全部内容"
 [findQuick]
 other = "快速前往"
+
+[termCopy]
+other = "复制 LaTeX"
+
+[termDone]
+other = "已复制"
+
+[termSource]
+other = "查看原文"
+
+[termRelated]
+other = "同节条目"
+
+[termReturn]
+other = "返回索引"
+
+[termList]
+other = "讲义索引"
+
+[termSearch]
+other = "搜索中文或英文术语"
+
+[termClose]
+other = "关闭"
+
+[termMap]
+other = "按小节查看关联"
+
+[termLab]
+other = "二分法 · 计算与绘图"
+
+[termStep]
+other = "平分次数"
+
+[termBound]
+other = "误差上界"
+
+[termMiddle]
+other = "中点"
+
+[termInterval]
+other = "区间"
+
+[termPlot]
+other = "函数曲线及当前根所在区间"
+
+[termLink]
+other = "复制原文链接"
+
+[termFailed]
+other = "复制失败，请手动选择"

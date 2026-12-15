@@ -39,8 +39,9 @@
 <head>
     {{- block "head" . }}{{ partial "head.html" . }}{{ end }}
     {{ partialCached "bell-styles.html" (slice "study" "finish") "inner" }}
-    {{ $early := resources.Get "js/home-tone.js" | minify | fingerprint }}
-    <script src="{{ $early.RelPermalink }}"></script>
+    {{- /* Publish a stable name for the static quotes page as well. */}}
+    {{ $early := resources.FromString "bell/initial-tone.js" (resources.Get "js/home-tone.js" | minify).Content }}
+    <script src="{{ $early.RelPermalink }}?v={{ md5 $early.Content }}"></script>
 </head>
 
 {{- if (or (ne .Kind `page` ) (eq .Layout `archives`) (eq .Layout `search`)) }}

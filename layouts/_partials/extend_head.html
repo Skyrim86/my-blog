@@ -1,3 +1,11 @@
+{{ if or (eq .Layout "library-topics") .Params.supplement }}
+{{ $css := resources.Get "css/features/glossary.css" | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $css.RelPermalink }}">
+{{ $js := resources.Get "js/glossary.js" | minify | fingerprint }}
+<script defer src="{{ $js.RelPermalink }}" data-loading="{{ i18n "searchIndexLoading" }}" data-error="{{ i18n "searchIndexError" }}"
+ data-copy="{{ i18n "termCopy" }}" data-done="{{ i18n "termDone" }}" data-source="{{ i18n "termSource" }}"
+ data-related="{{ i18n "termRelated" }}" data-link="{{ i18n "termLink" }}" data-fail="{{ i18n "termFailed" }}"></script>
+{{ end }}
 {{- if or (eq .Section "projects") (eq .RelPermalink (relURL "about/")) }}
 {{- $work := resources.Get "css/features/workshop.css" | minify | fingerprint }}
 <link rel="stylesheet" href="{{ $work.RelPermalink }}" integrity="{{ $work.Data.Integrity }}" crossorigin="anonymous">
@@ -596,6 +604,7 @@ document.documentElement.setAttribute("data-bg",w)})()</script>
         {{- end }}
         data-routes="{{ $routes | jsonify }}"
         data-scope="{{ i18n "findScope" }}" data-all="{{ i18n "findAll" }}" data-quick="{{ i18n "findQuick" }}"
+        data-terms-index="{{ partialCached "term-search-index.html" . }}"
         data-search-index="{{ "index.json" | relLangURL }}"
         {{- with site.GetPage "/courses/6-042" }}
         data-reader-index="{{ partialCached "reader-search-index.html" . .Path }}"
