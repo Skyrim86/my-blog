@@ -9,6 +9,7 @@ Hugo 静态博客（中文）。本文件只放**每次动手都要遵守的规�
 - 本体：`D:/projects/blog/my-blog/`（本目录，Git 根，远端 `Skyrim86/my-blog`）。过程区：`D:/projects/blog/my-blog-lab/`（**不在版本库里**，也不随站点发布）。
 - 搭建、计划、交接、结果的唯一入口：[`../my-blog-lab/docs/项目手册.md`](../my-blog-lab/docs/项目手册.md)。过程区的目录表与量测口径以 [`../my-blog-lab/README.md`](../my-blog-lab/README.md) 为准。
 - 运行 / 检查 / 发布入口：`bash scripts/preview.sh`（预览）、`hugo --minify --gc --cleanDestinationDir`（生产构建）、`bash scripts/push-blog.sh "…"`（校验 → 构建 → 提交 → 推送，固定入口）。校验清单的唯一事实源是 `.github/actions/validate/action.yml`。
+- 课程资料生产：唯一课程 Skill 为 [`.agents/skills/course-authoring/SKILL.md`](.agents/skills/course-authoring/SKILL.md)；内容标准为 [课程资料生产规范](docs/course-collection/authoring.md)。所有来源、章节和审核状态记入 `docs/course-collection/manifests/` 与课程档案；不得自行补写、重排、编题，未独立复核或未过发布门禁的内容不写入公开正文和搜索索引。
 - 项目专项例外（偏离哪条 / 原因 / 何时复查）：
   - 过程区一级目录用**中文类目**（工具 / 结果 / 素材 / 记录 / 转储 / 备份 / 站点副本 / 工作树 / 样张），只在规范要求的位置另加 `docs/` —— 偏离母规范 §2.1 的默认类目名（`docs` / `results` / `references` / `backups` / `scratch`）。原因：类目按「东西的用处」分、中文更好认，这是 2026-09 建区时定的约定，一条通道不铺第二套。复查：母规范若改默认类目名，复查一次。
   - 仓库内 `docs/*.md`（含 `pending.md`、`exp-*.md`）**留在本体**、不迁入过程区 —— 偏离母规范 §2.2（工作记录、调研资料、审查报告属过程区）。原因：它们与代码版本同步变化，被本文件第 7 节索引、`docs/` 之间互引、`my-blog-lab/工具/` 的脚本交叉引用，拆出去会切断「文档 ↔ 提交」的对应。复查：某份文档出现与代码版本无关的独立生命周期（例如纯属会话交接），再单篇迁走。
@@ -140,7 +141,7 @@ python tools/course-import/import_course.py --check   # 只比对：博客是否
 | 全站建设、视觉、维护、优先级与发布授权 | [长期方向与验收标准](docs/blog-direction.md) |
 | 目录布局、`hugo.toml` 任一项、CI / 部署 / 新增校验 | [`docs/architecture.md`](docs/architecture.md) |
 | 要不要换框架 / 前后端分离（**已否决，别再提议**） | [`docs/architecture.md`](docs/architecture.md) 第 7 节 |
-| 课程读本翻译、补写、审校与交接 | [编校规范](docs/course-collection/authoring.md) · [单变量微积分档案](docs/course-collection/single-variable-calculus.md) |
+| 课程资料的来源发现、忠实翻译、独立复核与发布 | [课程资料生产规范](docs/course-collection/authoring.md) · [唯一课程 Skill](.agents/skills/course-authoring/SKILL.md) · [课程档案与清单](docs/course-collection/manifests/README.md) |
 | 内容结构、front matter、`cascade`、标签词表、脚手架参数、附件 | [`docs/content.md`](docs/content.md) |
 | 评论 / 系列 / 筛选框 / 相关内容 / 搜索索引 / 项目面板等具体功能 | [`docs/features.md`](docs/features.md) |
 | 公式渲染、passthrough 定界符、升级 Hugo、公式显示错乱 | [`docs/formulas.md`](docs/formulas.md) |

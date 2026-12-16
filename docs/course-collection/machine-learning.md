@@ -1,5 +1,7 @@
 # 机器学习
 
+> **状态（2026-12-16）：旧标准课程档案，页面已下架，待按新规范重做。** 本文保留历史记录，其中合并讲次、原创习题、补充算例、扩展推导和“独立复核”等旧做法不再作为现行依据。现行规范见[课程资料生产规范](authoring.md)。旧稿和归档位置见工作区 `../work/课程制作/machine-learning/`。
+
 以 [Stanford CS229](https://cs229.stanford.edu/) 为主课，按 Tengyu Ma 与 Andrew Ng 的 [CS229 Lecture Notes](https://cs229.stanford.edu/main_notes.pdf) 2026-08-23 版次定位。教师与讲义作者分开记录，2026 暑期官网列出 Jehangir Amjad 与 Anand Avati。没有把该学期大纲与合订本逐讲等同。预备知识为多元微分、线代与概率。
 
 [旧版中文讲义](https://fxt-gw-pb.github.io/CS229-notes/notes/linear-regression.html)第一章覆盖新版第 1–3 章的多个主题，适合核对术语。[上游翻译项目](https://github.com/Kivy-CN/Stanford-CS-229-CN)标明 GPL-3.0，整理站另有权属说明。本次只链接译文，未复制网站代码或译文。本站按官方讲义组织，用自己的表述和推导写作，未认定斯坦福讲义允许全文转载。

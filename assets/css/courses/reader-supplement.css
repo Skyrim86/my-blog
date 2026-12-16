@@ -18,6 +18,7 @@ html[data-theme] .main .reader-supplement .reading-block h3 {
  margin:1em 0 2em;font-size:.94em;padding-inline-start:20px;border-inline-start:1px solid var(--metal);--ink:var(--primary)
 }
 .reading-block[data-kind=Proof] .reading-tag {border:0;font-size:.94em}
+.reader-supplement .reading-source {margin:0 0 .8em;color:var(--secondary);font:600 .82em/1.7 var(--ui)}
 .reader-supplement .reading-block p {margin:.65em 0}
 .reader-supplement .reading-block>:last-child {margin-bottom:0}
 .reader-supplement .reading-exercise {margin:1.6em 0;border-left:2px solid var(--metal);padding-inline-start:1em}

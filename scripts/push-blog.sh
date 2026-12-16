@@ -371,6 +371,18 @@ if [[ -n "$dirty" || "$validate_only" == true ]]; then
     printf '%s\n' "$dates_log" | tail -1 | sed 's/^/  /'
   fi
 
+  # 课程读本的发布门禁（构建后）：manifest、data/textbooks、页面与搜索索引相互核对；
+  # 同时用现有数学检查覆盖教材正文。阻断规则与 action.yml / 体检面板一致。
+  if [ -f scripts/check-textbooks.mjs ]; then
+    echo "▸ 课程读本清单与发布门禁"
+    if ! textbooks_log="$(node scripts/check-textbooks.mjs 2>&1)"; then
+      printf '%s\n' "$textbooks_log" | sed 's/^/  /'
+      echo "✗ 课程读本清单、内容或站点不一致，已中止（未提交、未推送）。"
+      exit 1
+    fi
+    printf '%s\n' "$textbooks_log" | tail -2 | sed 's/^/  /'
+  fi
+
   if [ -f scripts/check-css-split.mjs ]; then
     echo "▸ CSS 按页拆包核对"
     if ! cs_log="$(node scripts/check-css-split.mjs 2>&1)"; then

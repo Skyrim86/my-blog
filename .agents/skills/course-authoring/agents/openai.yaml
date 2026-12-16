@@ -1,4 +1,4 @@
 interface:
-  display_name: "课程读本编校"
-  short_description: "按原教材与课程档案整理中文讲义，核对风格、补充内容和出处"
-  default_prompt: "请使用 $course-authoring 按课程档案编校一个教学单元，并交付来源对照与本地预览。"
+  display_name: "课程资料生产"
+  short_description: "寻找与核验大学课程来源，按忠实翻译和独立复核标准制作中文读本"
+  default_prompt: "请使用 $course-authoring 先读取课程来源与当前 manifest，按忠实翻译、最小编辑和独立复核开展当前阶段的工作。"

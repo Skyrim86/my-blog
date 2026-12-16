@@ -1,0 +1,437 @@
+# course-manifest-v1 — 来源与章节清单。字段与状态含义见 README.md。
+schema: course-manifest-v1
+course_id: data-structures-algorithms
+course:
+  title: Introduction to Algorithms
+  title_zh: 数据结构与算法（MIT 6.006 选项）
+  institution: Massachusetts Institute of Technology
+  code: '6.006'
+  term: Spring 2020
+  instructors:
+  - Erik Demaine
+  - Jason Ku
+  - Justin Solomon
+  source_authors:
+  - Erik Demaine
+  - Jason Ku
+  - Justin Solomon
+edition: MIT 6.006 · Spring 2020
+sources:
+- id: mit-6-006-spring-2020-archive
+  title: 6.006 Introduction to Algorithms (Spring 2020) course archive
+  authors:
+  - Erik Demaine
+  - Jason Ku
+  - Justin Solomon
+  - MIT OpenCourseWare
+  edition: Spring 2020
+  publication_date: '2020'
+  accessed_at: '2026-12-16'
+  official_url: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/
+  download_url: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/6.006-spring-2020.zip
+  local_archive: ../work/课程制作/data-structures-algorithms/原始资料/6.006-spring-2020.zip
+  file_name: 6.006-spring-2020.zip
+  sha256: a740b5a2e4cf0afddd4fa3d2621da342054379b6bd9c442430fd10160246198b
+  bytes: 42713767
+  pdf_pages: null
+  printed_pages: null
+  page_note: 归档内含多份 PDF，没有单一页码范围；每讲以 OCW 资源页与 parent_title 定位。
+  rights:
+    license: CC BY-NC-SA 4.0
+    license_url: https://creativecommons.org/licenses/by-nc-sa/4.0/
+    evidence_url: https://creativecommons.org/licenses/by-nc-sa/4.0/
+    evidence_note: 2026-12-16 下载的归档中，资源 data.json 的 license 字段为 CC BY-NC-SA 4.0；署名为 MIT OpenCourseWare / 2020 课程团队。
+    private_use: ALLOWED
+    translation: ALLOWED
+    public_distribution: ALLOWED
+    reviewed_by: user
+    reviewed_at: '2026-12-16'
+legacy:
+  withdrawn_at: '2026-12-16'
+  scope: 旧标准读本第一章（合并第 1–2 讲及第 2 次习题课，并增补代码与原创习题）
+  evidence: ../work/课程制作/data-structures-algorithms/旧标准稿/2026-12-16-data-structures-algorithms.yaml
+  sha256: cbeff4abdf481c67b52263c69b591ac0d21b7c73433b3fd79581af0bc03beadd
+  paths:
+  - /courses/data-structures-algorithms/algorithms-and-sequences/
+coverage_note: 官方 Lecture Notes 表共 21 个 Session；第 21 行没有讲义或习题课，书面讲义的映射为第 1–20 讲（每讲含对应习题课）。视频目录另有 21 讲，不改写为书面正文。
+chapters:
+- id: session-01
+  kind: session
+  original_number: Session 1
+  original_title: 'Lecture 1: Introduction'
+  source_id: mit-6-006-spring-2020-archive
+  lecture_url: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/mit6_006s20_lec1/
+  recitation_title: Recitation 1
+  recitation_url: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/mit6_006s20_r01/
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-02
+  kind: session
+  original_number: Session 2
+  original_title: 'Lecture 2: Data Structures'
+  source_id: mit-6-006-spring-2020-archive
+  lecture_url: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/mit6_006s20_lec2/
+  recitation_title: Recitation 2
+  recitation_url: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/mit6_006s20_r02/
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-03
+  kind: session
+  original_number: Session 3
+  original_title: 'Lecture 3: Sorting'
+  source_id: mit-6-006-spring-2020-archive
+  lecture_url: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/mit6_006s20_lec3/
+  recitation_title: Recitation 3
+  recitation_url: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/mit6_006s20_r03/
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-04
+  kind: session
+  original_number: Session 4
+  original_title: 'Lecture 4: Hashing'
+  source_id: mit-6-006-spring-2020-archive
+  lecture_url: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/mit6_006s20_lec4/
+  recitation_title: Recitation 4
+  recitation_url: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/mit6_006s20_r04/
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-05
+  kind: session
+  original_number: Session 5
+  original_title: 'Lecture 5: Linear Sorting'
+  source_id: mit-6-006-spring-2020-archive
+  lecture_url: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/mit6_006s20_lec5/
+  recitation_title: Recitation 5
+  recitation_url: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/mit6_006s20_r05/
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-06
+  kind: session
+  original_number: Session 6
+  original_title: 'Lecture 6: Binary Trees, Part 1'
+  source_id: mit-6-006-spring-2020-archive
+  lecture_url: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/mit6_006s20_lec6/
+  recitation_title: Recitation 6
+  recitation_url: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/mit6_006s20_r06/
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-07
+  kind: session
+  original_number: Session 7
+  original_title: 'Lecture 7: Binary Trees, Part 2: AVL'
+  source_id: mit-6-006-spring-2020-archive
+  lecture_url: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/mit6_006s20_lec7/
+  recitation_title: Recitation 7
+  recitation_url: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/mit6_006s20_r07/
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-08
+  kind: session
+  original_number: Session 8
+  original_title: 'Lecture 8: Binary Heaps'
+  source_id: mit-6-006-spring-2020-archive
+  lecture_url: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/mit6_006s20_lec8/
+  recitation_title: Recitation 8
+  recitation_url: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/mit6_006s20_r08/
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-09
+  kind: session
+  original_number: Session 9
+  original_title: 'Lecture 9: Breadth-First Search'
+  source_id: mit-6-006-spring-2020-archive
+  lecture_url: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/mit6_006s20_lec9/
+  recitation_title: Recitation 9
+  recitation_url: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/mit6_006s20_r09/
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-10
+  kind: session
+  original_number: Session 10
+  original_title: 'Lecture 10: Depth-First Search'
+  source_id: mit-6-006-spring-2020-archive
+  lecture_url: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/mit6_006s20_lec10/
+  recitation_title: Recitation 10
+  recitation_url: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/mit6_006s20_r10/
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-11
+  kind: session
+  original_number: Session 11
+  original_title: 'Lecture 11: Weighted Shortest Paths'
+  source_id: mit-6-006-spring-2020-archive
+  lecture_url: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/mit6_006s20_lec11/
+  recitation_title: Recitation 11
+  recitation_url: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/mit6_006s20_r11/
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-12
+  kind: session
+  original_number: Session 12
+  original_title: 'Lecture 12: Bellman-Ford'
+  source_id: mit-6-006-spring-2020-archive
+  lecture_url: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/mit6_006s20_lec12/
+  recitation_title: Recitation 12
+  recitation_url: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/mit6_006s20_r12/
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-13
+  kind: session
+  original_number: Session 13
+  original_title: 'Lecture 13: Dijkstra’s Algorithm'
+  source_id: mit-6-006-spring-2020-archive
+  lecture_url: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/mit6_006s20_lec13/
+  recitation_title: Recitation 13
+  recitation_url: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/mit6_006s20_r13/
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-14
+  kind: session
+  original_number: Session 14
+  original_title: 'Lecture 14: ASP & Johnson’s Algorithm'
+  source_id: mit-6-006-spring-2020-archive
+  lecture_url: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/mit6_006s20_lec14/
+  recitation_title: Recitation 14
+  recitation_url: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/mit6_006s20_r14/
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-15
+  kind: session
+  original_number: Session 15
+  original_title: 'Lecture 15: Dynamic Programming, Part 1: SRBOT, Fib, DAGs, Bowling'
+  source_id: mit-6-006-spring-2020-archive
+  lecture_url: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/mit6_006s20_lec15/
+  recitation_title: Recitation 15
+  recitation_url: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/mit6_006s20_r15/
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-16
+  kind: session
+  original_number: Session 16
+  original_title: 'Lecture 16: Dynamic Programming, Part 2: LCS, LIS, Coins'
+  source_id: mit-6-006-spring-2020-archive
+  lecture_url: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/mit6_006s20_lec16/
+  recitation_title: Recitation 16
+  recitation_url: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/mit6_006s20_r16/
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-17
+  kind: session
+  original_number: Session 17
+  original_title: 'Lecture 17: Dynamic Programming, Part 3'
+  source_id: mit-6-006-spring-2020-archive
+  lecture_url: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/mit6_006s20_lec17/
+  recitation_title: Recitation 17
+  recitation_url: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/mit6_006s20_r17/
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-18
+  kind: session
+  original_number: Session 18
+  original_title: 'Lecture 18: Dynamic Programming, Part 4: Rods, Subsetsums, Pseudopolynomial'
+  source_id: mit-6-006-spring-2020-archive
+  lecture_url: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/mit6_006s20_lec18_pdf/
+  recitation_title: Recitation 18
+  recitation_url: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/mit6_006s20_r18/
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-19
+  kind: session
+  original_number: Session 19
+  original_title: 'Lecture 19: Complexity'
+  source_id: mit-6-006-spring-2020-archive
+  lecture_url: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/mit6_006s20_lec19/
+  recitation_title: Recitation 19
+  recitation_url: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/mit6_006s20_r19/
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-20
+  kind: session
+  original_number: Session 20
+  original_title: 'Lecture 20: Course Review'
+  source_id: mit-6-006-spring-2020-archive
+  lecture_url: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/mit6_006s20_lec20/
+  recitation_title: null
+  recitation_url: null
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published

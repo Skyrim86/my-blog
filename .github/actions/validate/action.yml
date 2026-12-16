@@ -152,6 +152,13 @@ runs:
       shell: bash
       run: hugo --minify --gc --cleanDestinationDir
 
+    # 课程读本的发布门禁，构建后运行。来源/章节清单与 data/textbooks 互相核对：
+    # 未批准的旧稿、无来源的原创习题、未授权公开、坏标签都阻断；再核对正式页面、
+    # 主搜索索引与教材全文索引一致，并复用同一套 KaTeX 检查覆盖公开教材正文。
+    - name: 课程读本清单、内容与站点索引（阻断）
+      shell: bash
+      run: node scripts/check-textbooks.mjs
+
     # 公式本体的排版正确性只取决于「CSS 与 Hugo 内嵌 KaTeX 是否同套类名」，
     # 而这件事只有拿真实 Hugo 构建完才知道 —— 所以这条只能在构建后跑。
     - name: KaTeX 与 Hugo 版本配对校验（阻断）

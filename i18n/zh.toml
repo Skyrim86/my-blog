@@ -1514,6 +1514,8 @@ other = "部分讲义未加载，请重试"
 other = "原点处的切线与经过横坐标为一的点 Q 的割线"
 [readAnswer]
 other = "查看解答"
+[exerciseSource]
+other = "来源"
 [readSupplement]
 other = "中文补充读本"
 

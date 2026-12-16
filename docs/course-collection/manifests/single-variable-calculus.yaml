@@ -1,0 +1,1979 @@
+# course-manifest-v1 — 来源与章节清单。字段与状态含义见 README.md。
+schema: course-manifest-v1
+course_id: single-variable-calculus
+course:
+  title: Single Variable Calculus
+  title_zh: 单变量微积分
+  institution: Massachusetts Institute of Technology
+  code: 18.01SC
+  term: Fall 2010
+  instructors:
+  - David Jerison
+  source_authors:
+  - MIT 18.01SC course team
+edition: MIT 18.01SC · Fall 2010
+sources:
+- id: mit-18-01sc-fall-2010-archive
+  title: 18.01SC Single Variable Calculus (Fall 2010) course archive
+  authors:
+  - David Jerison et al.
+  - MIT OpenCourseWare
+  edition: Fall 2010
+  publication_date: '2010'
+  accessed_at: '2026-12-16'
+  official_url: https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/
+  download_url: https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/18.01sc-fall-2010.zip
+  local_archive: ../work/课程制作/single-variable-calculus/原始资料/18.01sc-fall-2010.zip
+  file_name: 18.01sc-fall-2010.zip
+  sha256: 28928d200c609168daca4f73dc3ab08483c532d4a26280bf1c18470ea0c7fc39
+  bytes: 144257022
+  pdf_pages: null
+  printed_pages: null
+  page_note: 归档内含多份 PDF，没有单一页码范围；每讲以资源包内 parent_title 定位。
+  rights:
+    license: CC BY-NC-SA 4.0
+    license_url: https://creativecommons.org/licenses/by-nc-sa/4.0/
+    evidence_url: https://creativecommons.org/licenses/by-nc-sa/4.0/
+    evidence_note: 2026-12-16 下载的归档中，资源 data.json 的 license 字段为 CC BY-NC-SA 4.0；署名为 MIT OpenCourseWare / 18.01SC
+      课程团队。
+    private_use: ALLOWED
+    translation: ALLOWED
+    public_distribution: ALLOWED
+    reviewed_by: user
+    reviewed_at: '2026-12-16'
+legacy:
+  withdrawn_at: '2026-12-16'
+  scope: 旧标准读本第一章（合并第 1–3 讲并增补）
+  evidence: ../work/课程制作/single-variable-calculus/旧标准稿/2026-12-16-single-variable-calculus.yaml
+  sha256: b5aafdf95f38f0402049d545431329d4a49b44e5e630474e1e1cbed0fe09a9c7
+  paths:
+  - /courses/single-variable-calculus/derivative/
+coverage_note: 按官方归档的 102 个 Session 和 11 个 Problem Set 建立映射；每项均可通过 parent_title 回查。旧 18.01SC 原始资料整理系统不在下架范围内，仍作为原始资料使用。
+chapters:
+- id: session-001
+  kind: session
+  original_number: Session 1
+  original_title: 'Session 1: Introduction to Derivatives'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 1: Introduction to Derivatives'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-002
+  kind: session
+  original_number: Session 2
+  original_title: 'Session 2: Examples of Derivatives'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 2: Examples of Derivatives'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-003
+  kind: session
+  original_number: Session 3
+  original_title: 'Session 3: Derivative as Rate of Change'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 3: Derivative as Rate of Change'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-004
+  kind: session
+  original_number: Session 4
+  original_title: 'Session 4: Limits and Continuity'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 4: Limits and Continuity'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-005
+  kind: session
+  original_number: Session 5
+  original_title: 'Session 5: Discontinuity'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 5: Discontinuity'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-006
+  kind: session
+  original_number: Session 6
+  original_title: 'Session 6: Calculating Derivatives'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 6: Calculating Derivatives'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-007
+  kind: session
+  original_number: Session 7
+  original_title: 'Session 7: Derivatives of Sine and Cosine'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 7: Derivatives of Sine and Cosine'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-008
+  kind: session
+  original_number: Session 8
+  original_title: 'Session 8: Limits of Sine and Cosine'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 8: Limits of Sine and Cosine'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-009
+  kind: session
+  original_number: Session 9
+  original_title: 'Session 9: Product Rule'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 9: Product Rule'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-010
+  kind: session
+  original_number: Session 10
+  original_title: 'Session 10: Quotient Rule'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 10: Quotient Rule'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-011
+  kind: session
+  original_number: Session 11
+  original_title: 'Session 11: Chain Rule'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 11: Chain Rule'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-012
+  kind: session
+  original_number: Session 12
+  original_title: 'Session 12: Higher Derivatives'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 12: Higher Derivatives'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-013
+  kind: session
+  original_number: Session 13
+  original_title: 'Session 13: Implicit Differentiation'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 13: Implicit Differentiation'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-014
+  kind: session
+  original_number: Session 14
+  original_title: 'Session 14: Examples of Implicit Differentiation'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 14: Examples of Implicit Differentiation'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-015
+  kind: session
+  original_number: Session 15
+  original_title: 'Session 15: Implicit Differentiation and Inverse Functions'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 15: Implicit Differentiation and Inverse Functions'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-016
+  kind: session
+  original_number: Session 16
+  original_title: 'Session 16: The Derivative of a^x'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 16: The Derivative of a^x'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-017
+  kind: session
+  original_number: Session 17
+  original_title: 'Session 17: The Exponential Function, its Derivative, and its Inverse'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 17: The Exponential Function, its Derivative, and
+    its Inverse'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-018
+  kind: session
+  original_number: Session 18
+  original_title: 'Session 18: Derivatives of other Exponential Functions'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 18: Derivatives of other Exponential Functions'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-019
+  kind: session
+  original_number: Session 19
+  original_title: 'Session 19: An Interesting Limit Involving e'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 19: An Interesting Limit Involving e'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-020
+  kind: session
+  original_number: Session 20
+  original_title: 'Session 20: Hyperbolic Trig Functions'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 20: Hyperbolic Trig Functions'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-021
+  kind: session
+  original_number: Session 21
+  original_title: 'Session 21: Review for Exam 1'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 21: Review for Exam 1'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-022
+  kind: session
+  original_number: Session 22
+  original_title: 'Session 22: Materials for Exam 1'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 22: Materials for Exam 1'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-023
+  kind: session
+  original_number: Session 23
+  original_title: 'Session 23: Linear Approximation'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 23: Linear Approximation'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-024
+  kind: session
+  original_number: Session 24
+  original_title: 'Session 24: Examples of Linear Approximation'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 24: Examples of Linear Approximation'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-025
+  kind: session
+  original_number: Session 25
+  original_title: 'Session 25: Introduction to Quadratic Approximation'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 25: Introduction to Quadratic Approximation'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-026
+  kind: session
+  original_number: Session 26
+  original_title: 'Session 26: Using Quadratic Approximations'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 26: Using Quadratic Approximations'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-027
+  kind: session
+  original_number: Session 27
+  original_title: 'Session 27: Sketching Graphs I - Polynomials and Rational Functions'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 27: Sketching Graphs I - Polynomials and Rational
+    Functions'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-028
+  kind: session
+  original_number: Session 28
+  original_title: 'Session 28: Sketching Graphs II - General Strategies'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 28: Sketching Graphs II - General Strategies'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-029
+  kind: session
+  original_number: Session 29
+  original_title: 'Session 29: Optimization Problems'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 29: Optimization Problems'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-030
+  kind: session
+  original_number: Session 30
+  original_title: 'Session 30: Optimization Problems II'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 30: Optimization Problems II'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-031
+  kind: session
+  original_number: Session 31
+  original_title: 'Session 31: Related Rates'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 31: Related Rates'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-032
+  kind: session
+  original_number: Session 32
+  original_title: 'Session 32: Ring on a String'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 32: Ring on a String'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-033
+  kind: session
+  original_number: Session 33
+  original_title: 'Session 33: Newton''s Method'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 33: Newton''s Method'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-034
+  kind: session
+  original_number: Session 34
+  original_title: 'Session 34: Introduction to the Mean Value Theorem'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 34: Introduction to the Mean Value Theorem'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-035
+  kind: session
+  original_number: Session 35
+  original_title: 'Session 35: Using the Mean Value Theorem'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 35: Using the Mean Value Theorem'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-036
+  kind: session
+  original_number: Session 36
+  original_title: 'Session 36: Differentials'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 36: Differentials'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-037
+  kind: session
+  original_number: Session 37
+  original_title: 'Session 37: Antiderivatives'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 37: Antiderivatives'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-038
+  kind: session
+  original_number: Session 38
+  original_title: 'Session 38: Integration by Substitution'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 38: Integration by Substitution'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-039
+  kind: session
+  original_number: Session 39
+  original_title: 'Session 39: Introduction to Differential Equations'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 39: Introduction to Differential Equations'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-040
+  kind: session
+  original_number: Session 40
+  original_title: 'Session 40: Separation of Variables'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 40: Separation of Variables'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-041
+  kind: session
+  original_number: Session 41
+  original_title: 'Session 41: Review for Exam 2'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 41: Review for Exam 2'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-042
+  kind: session
+  original_number: Session 42
+  original_title: 'Session 42: Materials for Exam 2'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 42: Materials for Exam 2'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-043
+  kind: session
+  original_number: Session 43
+  original_title: 'Session 43: Definite Integrals'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 43: Definite Integrals'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-044
+  kind: session
+  original_number: Session 44
+  original_title: 'Session 44: Adding Areas of Rectangles'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 44: Adding Areas of Rectangles'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-045
+  kind: session
+  original_number: Session 45
+  original_title: 'Session 45: Some Easy Integrals'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 45: Some Easy Integrals'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-046
+  kind: session
+  original_number: Session 46
+  original_title: 'Session 46: Riemann Sums'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 46: Riemann Sums'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-047
+  kind: session
+  original_number: Session 47
+  original_title: 'Session 47: Introduction of the Fundamental Theorem of Calculus'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 47: Introduction of the Fundamental Theorem of
+    Calculus'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-048
+  kind: session
+  original_number: Session 48
+  original_title: 'Session 48: The Fundamental Theorem of Calculus'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 48: The Fundamental Theorem of Calculus'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-049
+  kind: session
+  original_number: Session 49
+  original_title: 'Session 49: Applications of the Fundamental Theorem of Calculus'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 49: Applications of the Fundamental Theorem of
+    Calculus'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-050
+  kind: session
+  original_number: Session 50
+  original_title: 'Session 50: Combining the Fundamental Theorem and the Mean Value Theorem'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 50: Combining the Fundamental Theorem and the Mean
+    Value Theorem'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-051
+  kind: session
+  original_number: Session 51
+  original_title: 'Session 51: The Second Fundamental Theorem of Calculus'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 51: The Second Fundamental Theorem of Calculus'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-052
+  kind: session
+  original_number: Session 52
+  original_title: 'Session 52: Proving the Fundamental Theorem of Calculus'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 52: Proving the Fundamental Theorem of Calculus'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-053
+  kind: session
+  original_number: Session 53
+  original_title: 'Session 53: New Functions From Old'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 53: New Functions From Old'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-054
+  kind: session
+  original_number: Session 54
+  original_title: 'Session 54: The Second Fundamental Theorem and ln(x)'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 54: The Second Fundamental Theorem and ln(x)'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-055
+  kind: session
+  original_number: Session 55
+  original_title: 'Session 55: Creating New Functions Using the Second Fundamental Theorem'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 55: Creating New Functions Using the Second Fundamental
+    Theorem'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-056
+  kind: session
+  original_number: Session 56
+  original_title: 'Session 56: Geometric Interpretation of Definite Integrals'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 56: Geometric Interpretation of Definite Integrals'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-057
+  kind: session
+  original_number: Session 57
+  original_title: 'Session 57: How to Calculate Volumes'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 57: How to Calculate Volumes'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-058
+  kind: session
+  original_number: Session 58
+  original_title: 'Session 58: Volume of a Sphere, Revolving About x-axis'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 58: Volume of a Sphere, Revolving About x-axis'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-059
+  kind: session
+  original_number: Session 59
+  original_title: 'Session 59: Volume of a Parabaloid, Revolving About y-axis'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 59: Volume of a Parabaloid, Revolving About y-axis'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-060
+  kind: session
+  original_number: Session 60
+  original_title: 'Session 60: Integrals and Averages'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 60: Integrals and Averages'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-061
+  kind: session
+  original_number: Session 61
+  original_title: 'Session 61: Integrals and Weighted Averages'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 61: Integrals and Weighted Averages'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-062
+  kind: session
+  original_number: Session 62
+  original_title: 'Session 62: Integrals and Probability'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 62: Integrals and Probability'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-063
+  kind: session
+  original_number: Session 63
+  original_title: 'Session 63: Numerical Integration'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 63: Numerical Integration'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-064
+  kind: session
+  original_number: Session 64
+  original_title: 'Session 64: Numerical Integration, Continued'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 64: Numerical Integration, Continued'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-065
+  kind: session
+  original_number: Session 65
+  original_title: 'Session 65: Bell Curve, Conclusion'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 65: Bell Curve, Conclusion'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-066
+  kind: session
+  original_number: Session 66
+  original_title: 'Session 66: Review for Exam 3'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 66: Review for Exam 3'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-067
+  kind: session
+  original_number: Session 67
+  original_title: 'Session 67: Materials for Exam 3'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 67: Materials for Exam 3'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-068
+  kind: session
+  original_number: Session 68
+  original_title: 'Session 68: Integral of sin^n(x) cos^m(x), Odd Exponents'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 68: Integral of sin^n(x) cos^m(x), Odd Exponents'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-069
+  kind: session
+  original_number: Session 69
+  original_title: 'Session 69: Integral of sin^n(x) cos^m(x), Even Exponents'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 69: Integral of sin^n(x) cos^m(x), Even Exponents'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-070
+  kind: session
+  original_number: Session 70
+  original_title: 'Session 70: Preview of Trig Substitution and Polar Coordinates'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 70: Preview of Trig Substitution and Polar Coordinates'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-071
+  kind: session
+  original_number: Session 71
+  original_title: 'Session 71: Integrals Involving secant, cosecant and cotangent'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 71: Integrals Involving secant, cosecant and cotangent'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-072
+  kind: session
+  original_number: Session 72
+  original_title: 'Session 72: Trig Substitution'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 72: Trig Substitution'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-073
+  kind: session
+  original_number: Session 73
+  original_title: 'Session 73: Completing the Square'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 73: Completing the Square'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-074
+  kind: session
+  original_number: Session 74
+  original_title: 'Session 74: Integration by Partial Fractions'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 74: Integration by Partial Fractions'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-075
+  kind: session
+  original_number: Session 75
+  original_title: 'Session 75: Advanced Partial Fractions'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 75: Advanced Partial Fractions'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-076
+  kind: session
+  original_number: Session 76
+  original_title: 'Session 76: Integration by Parts'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 76: Integration by Parts'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-077
+  kind: session
+  original_number: Session 77
+  original_title: 'Session 77: Volume of a Wine Glass'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 77: Volume of a Wine Glass'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-078
+  kind: session
+  original_number: Session 78
+  original_title: 'Session 78: Computing the Length of a Curve'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 78: Computing the Length of a Curve'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-079
+  kind: session
+  original_number: Session 79
+  original_title: 'Session 79: Surface Area'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 79: Surface Area'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-080
+  kind: session
+  original_number: Session 80
+  original_title: 'Session 80: Parametric Curves'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 80: Parametric Curves'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-081
+  kind: session
+  original_number: Session 81
+  original_title: 'Session 81: Examples Using Parametrized Curves'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 81: Examples Using Parametrized Curves'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-082
+  kind: session
+  original_number: Session 82
+  original_title: 'Session 82: Polar Coordinates'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 82: Polar Coordinates'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-083
+  kind: session
+  original_number: Session 83
+  original_title: 'Session 83: Polar Coordinates, Continued'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 83: Polar Coordinates, Continued'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-084
+  kind: session
+  original_number: Session 84
+  original_title: 'Session 84: Polar Coordinates and Graphing'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 84: Polar Coordinates and Graphing'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-085
+  kind: session
+  original_number: Session 85
+  original_title: 'Session 85: Review for Exam 4'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 85: Review for Exam 4'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-086
+  kind: session
+  original_number: Session 86
+  original_title: 'Session 86: Materials for Exam 4'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 86: Materials for Exam 4'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-087
+  kind: session
+  original_number: Session 87
+  original_title: 'Session 87: L''Hospital''s Rule'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 87: L''Hospital''s Rule'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-088
+  kind: session
+  original_number: Session 88
+  original_title: 'Session 88: Examples of L''Hospital''s Rule'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 88: Examples of L''Hospital''s Rule'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-089
+  kind: session
+  original_number: Session 89
+  original_title: 'Session 89: L''Hospital''s Rule and Rates of Growth'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 89: L''Hospital''s Rule and Rates of Growth'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-090
+  kind: session
+  original_number: Session 90
+  original_title: 'Session 90: Advanced Examples of L''Hospital''s Rule'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 90: Advanced Examples of L''Hospital''s Rule'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-091
+  kind: session
+  original_number: Session 91
+  original_title: 'Session 91: Improper Integrals'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 91: Improper Integrals'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-092
+  kind: session
+  original_number: Session 92
+  original_title: 'Session 92: Integral Comparison'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 92: Integral Comparison'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-093
+  kind: session
+  original_number: Session 93
+  original_title: 'Session 93: Indefinite Integrals and Singularities'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 93: Indefinite Integrals and Singularities'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-094
+  kind: session
+  original_number: Session 94
+  original_title: 'Session 94: Infinite Series'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 94: Infinite Series'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-095
+  kind: session
+  original_number: Session 95
+  original_title: 'Session 95: Series Comparison'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 95: Series Comparison'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-096
+  kind: session
+  original_number: Session 96
+  original_title: 'Session 96: Stacking Blocks'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 96: Stacking Blocks'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-097
+  kind: session
+  original_number: Session 97
+  original_title: 'Session 97: Power Series'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 97: Power Series'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-098
+  kind: session
+  original_number: Session 98
+  original_title: 'Session 98: Taylor''s Series'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 98: Taylor''s Series'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-099
+  kind: session
+  original_number: Session 99
+  original_title: 'Session 99: Taylor''s Series, Continued'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 99: Taylor''s Series, Continued'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-100
+  kind: session
+  original_number: Session 100
+  original_title: 'Session 100: Operations on Power Series'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 100: Operations on Power Series'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-101
+  kind: session
+  original_number: Session 101
+  original_title: 'Session 101: Conclusion'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 101: Conclusion'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: session-102
+  kind: session
+  original_number: Session 102
+  original_title: 'Session 102: Materials for Final Exam'
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Session 102: Materials for Final Exam'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: problem-set-01
+  kind: problem_set
+  original_number: Problem Set 1
+  original_title: Problem Set 1
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Problem Set 1'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: problem-set-02
+  kind: problem_set
+  original_number: Problem Set 2
+  original_title: Problem Set 2
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Problem Set 2'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: problem-set-03
+  kind: problem_set
+  original_number: Problem Set 3
+  original_title: Problem Set 3
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Problem Set 3'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: problem-set-04
+  kind: problem_set
+  original_number: Problem Set 4
+  original_title: Problem Set 4
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Problem Set 4'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: problem-set-05
+  kind: problem_set
+  original_number: Problem Set 5
+  original_title: Problem Set 5
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Problem Set 5'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: problem-set-06
+  kind: problem_set
+  original_number: Problem Set 6
+  original_title: Problem Set 6
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Problem Set 6'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: problem-set-07
+  kind: problem_set
+  original_number: Problem Set 7
+  original_title: Problem Set 7
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Problem Set 7'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: problem-set-08
+  kind: problem_set
+  original_number: Problem Set 8
+  original_title: Problem Set 8
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Problem Set 8'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: problem-set-09
+  kind: problem_set
+  original_number: Problem Set 9
+  original_title: Problem Set 9
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Problem Set 9'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: problem-set-10
+  kind: problem_set
+  original_number: Problem Set 10
+  original_title: Problem Set 10
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Problem Set 10'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: problem-set-11
+  kind: problem_set
+  original_number: Problem Set 11
+  original_title: Problem Set 11
+  source_id: mit-18-01sc-fall-2010-archive
+  source_locator: '18.01sc-fall-2010.zip → parent_title: Problem Set 11'
+  pdf_pages: null
+  printed_pages: null
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published

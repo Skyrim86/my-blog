@@ -208,6 +208,16 @@ const ITEMS = [
     hint: '内容适配器生成的课程页必须有有效日期，首页最近更新必须列出最新内容',
   },
   {
+    id: 'textbooks',
+    label: '课程读本清单与发布门禁',
+    runtime: 'node',
+    argv: ['scripts/check-textbooks.mjs'],
+    fast: false,
+    blocking: true,
+    needsBuild: true,
+    hint: 'manifest 来源/章节/许可与公开教材一致，无禁用补充标签或无来源习题；公开页面与两种搜索索引一致，教材公式已过 KaTeX',
+  },
+  {
     id: 'css-split',
     label: 'CSS 拆包',
     runtime: 'node',

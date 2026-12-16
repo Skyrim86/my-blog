@@ -1,6 +1,7 @@
 {{- $parts := split .Inner "<!-- solution -->" }}
 {{- if ne (len $parts) 2 }}{{ errorf "Expected one solution separator in %s" .Position }}{{ end }}
 <div class="reading-exercise">
+  {{- with .Get "source" }}<p class="reading-source">{{ i18n "exerciseSource" }}：{{ . }}</p>{{ end }}
   {{ .Page.RenderString (dict "display" "block") (index $parts 0) }}
   <details><summary>{{ i18n "readAnswer" }}<i lang="en">（Solution）</i></summary>
     {{ .Page.RenderString (dict "display" "block") (index $parts 1) }}

@@ -22,35 +22,18 @@ const booksURL = searchHTML.match(/\bdata-books-index=["']?([^"' >]+)/)?.[1];
 const booksResource = booksURL?.match(/search\/textbooks-reader\.[a-f0-9]+\.json$/)?.[0];
 if (!booksResource) throw new Error('搜索页未绑定教材读本索引');
 const books = read(out, booksResource);
-for (const [query, section] of [['切点在哪里', '单变量微积分'], ['Euler', 'MIT 6.042J 中文翻译']]) {
-    const hit = findReaderPages(query === 'Euler' ? reader : books, query)[0];
-    if (!hit) throw new Error('读本正文搜索缺失：' + query);
-    if (hit.section !== section) throw new Error(`搜索结果归属错误：${query} → ${hit.section ?? '(空)'}`);
-    if (!hit.snippet?.includes(query)) throw new Error('读本搜索结果没有命中片段：' + query);
-}
+if (!Array.isArray(books)) throw new Error('教材读本索引不是数组');
+// 教材正文与索引、公开页面、manifest 的对应关系由 scripts/check-textbooks.mjs 专门核对；
+// 旧标准三门读本下架后的残留也由那里统一检查。这里只守通用搜索排序与独立索引接线。
+const euler = findReaderPages(reader, 'Euler')[0];
+if (!euler) throw new Error('读本正文搜索缺失：Euler');
+if (euler.section !== 'MIT 6.042J 中文翻译') throw new Error(`搜索结果归属错误：Euler → ${euler.section ?? '(空)'}`);
+if (!euler.snippet?.includes('Euler')) throw new Error('读本搜索结果没有命中片段：Euler');
 if (!shouldLoadReader('Euler') || !shouldLoadReader('KKT') || !shouldLoadReader('导数与变化率') ||
     shouldLoadReader('导数') || shouldLoadReader('ML')) {
     throw new Error('英文正文搜索的索引加载阈值不正确');
 }
 const mainIndex = read(out, 'index.json');
-for (const suffix of ['single-variable-calculus/derivative/', 'data-structures-algorithms/algorithms-and-sequences/',
-    'machine-learning/linear-regression/', 'machine-learning/classification-and-logistic-regression/',
-    'machine-learning/generalized-linear-models/', 'machine-learning/generative-learning-algorithms/',
-    'machine-learning/kernel-methods/', 'machine-learning/support-vector-machines/']) {
-    const entry = mainIndex.find((page) => page.permalink.endsWith('/courses/' + suffix));
-    if (!entry || entry.section === '课程目录' || !entry.section) {
-        throw new Error(`主搜索索引的课程归属缺失：${suffix}`);
-    }
-}
-// 机器学习第一篇的正文进独立教材索引；这里用不在标题/摘要里的词守住全文搜索。
-for (const [query, chapter] of [['Fisher', 'classification-and-logistic-regression'],
-    ['对数配分函数', 'generalized-linear-models'], ['垃圾邮件', 'generative-learning-algorithms'],
-    ['核技巧', 'kernel-methods'], ['KKT', 'support-vector-machines']]) {
-    const hit = findReaderPages(books, query).find((page) => page.permalink.includes(`/courses/machine-learning/${chapter}/`));
-    if (!hit) throw new Error(`机器学习读本正文搜索缺失：${query} → ${chapter}`);
-    if (hit.section !== '机器学习') throw new Error(`机器学习搜索结果归属错误：${query} → ${hit.section ?? '(空)'}`);
-    if (!hit.snippet?.includes(query)) throw new Error('机器学习读本搜索结果没有命中片段：' + query);
-}
 for (const query of ['Cauchy Criterion', '柯西收敛准则', '逆否命题', '一致连续性']) {
     const matches = findReaderPages(calculus, query).filter(page => page.permalink.includes('#'));
     if (!matches.length) throw new Error('读本缺少小节定位 ' + query);
