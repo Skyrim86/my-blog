@@ -1,0 +1,345 @@
+# course-manifest-v1 — 来源与章节清单。字段与状态含义见 README.md。
+schema: course-manifest-v1
+course_id: regression-analysis
+course:
+  title: Regression Analysis
+  title_zh: 回归分析
+  institution: Pennsylvania State University
+  code: STAT 501
+  term: 现行在线版（2026-12-16 访问）
+  instructors:
+  - Iain Pardoe
+  source_authors:
+  - Pennsylvania State University Department of Statistics
+  - Iain Pardoe
+  - Laura Simon
+  - Derek Young
+edition: STAT 501 Regression Methods 在线课程笔记 · 2026-12-16 快照
+sources:
+- id: stat501-online-2026-12-16
+  title: 'STAT 501: Regression Methods — course notes'
+  authors:
+  - Pennsylvania State University Department of Statistics
+  - Iain Pardoe
+  - Laura Simon
+  - Derek Young
+  edition: 现行在线版（2026-12-16 快照）
+  publication_date: '2026-12-16'
+  publication_date_note: 该日期是访问/锁定日期；官网是持续更新的在线笔记，无统一出版日期。主页介绍各课有效学习日期为 2026-01 至 2026-08，首页最新更新标注 2026-08-19。不要当作统一定版日。
+  accessed_at: '2026-12-16'
+  official_url: https://online.stat.psu.edu/stat501/
+  file_name: stat501-2026-12-16.zip
+  local_archive: ../work/课程制作/regression-analysis/原始资料/stat501-2026-12-16.zip
+  sha256: 9497a0ffe0b25968578551dabeba6610b58d8c5e3a796195f96d4246bdbdd725
+  bytes: 1076034
+  page_note: 非 PDF。zip 内含 19 个官方 HTML（index.html、Lesson01–13.html、3 个 optional topic、Minitab_procedures.html、notationused.html），条目前缀
+    stat501/；逐文件 SHA-256 见 ../work/课程制作/regression-analysis/原始资料/stat501/sha256.index.json。
+  rights:
+    license: CC BY-NC 4.0
+    license_url: https://creativecommons.org/licenses/by-nc/4.0/
+    evidence_url: https://online.stat.psu.edu/stat501/
+    evidence_note: 官网主页 “About this course” 写明：“These notes are free to use under Creative Commons license CC BY-NC 4.0.”
+      课程页底部写明站内内容除另有标注外为 CC BY-NC 4.0。归档快照 index.html、Lesson01.html 等保留原文及链接。署名：Penn State Department of Statistics；现行笔记由
+      Iain Pardoe 基于 Laura Simon、Derek Young 原稿整理补充。非商业使用、翻译/改编与公开传播按 CC BY-NC 4.0 允许；本项目译本按 CC BY-NC-SA 4.0 共享。软件截图、商标等第三方内容逐项另核。
+    private_use: ALLOWED
+    translation: ALLOWED
+    public_distribution: ALLOWED
+    reviewed_by: lead
+    reviewed_at: '2026-12-16'
+legacy:
+  withdrawn_at: '2026-12-08'
+  scope: 旧课程库中的回归分析学习包在 2026-12-08 已从站点撤下，不属于新标准稿件；旧学习包不是本读本的翻译来源。
+  evidence: ../work/备份/courses-2026-12-08/regression-analysis/
+  paths: []
+coverage_note: 2026-12-16：首次按新标准锁定 STAT 501 官方现行在线课程。范围含 13 个核心 lesson、官网标为 Optional Content 的 3 个专题、Notation 与 Minitab Procedures
+  两个参考附录，共 18 个翻译单元；主页 index.html 仅作来源与目录依据，不单独翻译。全部 not_started；尚无公开正文或审校。课程名为用户确认的“回归分析”，内容不仅限简单/多元线性回归，还包含第 13 课的 WLS 与
+  Logistic、以及可选专题。
+chapters:
+- id: lesson-01
+  kind: lesson
+  original_number: '1'
+  original_title: Simple Linear Regression
+  source_id: stat501-online-2026-12-16
+  source_locator: stat501/Lesson01.html
+  source_url: https://online.stat.psu.edu/stat501/Lesson01.html
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: lesson-02
+  kind: lesson
+  original_number: '2'
+  original_title: SLR Model Evaluation
+  source_id: stat501-online-2026-12-16
+  source_locator: stat501/Lesson02.html
+  source_url: https://online.stat.psu.edu/stat501/Lesson02.html
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: lesson-03
+  kind: lesson
+  original_number: '3'
+  original_title: SLR Estimation & Prediction
+  source_id: stat501-online-2026-12-16
+  source_locator: stat501/Lesson03.html
+  source_url: https://online.stat.psu.edu/stat501/Lesson03.html
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: lesson-04
+  kind: lesson
+  original_number: '4'
+  original_title: SLR Model Assumptions
+  source_id: stat501-online-2026-12-16
+  source_locator: stat501/Lesson04.html
+  source_url: https://online.stat.psu.edu/stat501/Lesson04.html
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: lesson-05
+  kind: lesson
+  original_number: '5'
+  original_title: Multiple Linear Regression
+  source_id: stat501-online-2026-12-16
+  source_locator: stat501/Lesson05.html
+  source_url: https://online.stat.psu.edu/stat501/Lesson05.html
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: lesson-06
+  kind: lesson
+  original_number: '6'
+  original_title: MLR Model Evaluation
+  source_id: stat501-online-2026-12-16
+  source_locator: stat501/Lesson06.html
+  source_url: https://online.stat.psu.edu/stat501/Lesson06.html
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: lesson-07
+  kind: lesson
+  original_number: '7'
+  original_title: MLR Estimation, Prediction & Model Assumptions
+  source_id: stat501-online-2026-12-16
+  source_locator: stat501/Lesson07.html
+  source_url: https://online.stat.psu.edu/stat501/Lesson07.html
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: lesson-08
+  kind: lesson
+  original_number: '8'
+  original_title: Categorical Predictors
+  source_id: stat501-online-2026-12-16
+  source_locator: stat501/Lesson08.html
+  source_url: https://online.stat.psu.edu/stat501/Lesson08.html
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: lesson-09
+  kind: lesson
+  original_number: '9'
+  original_title: Data Transformations
+  source_id: stat501-online-2026-12-16
+  source_locator: stat501/Lesson09.html
+  source_url: https://online.stat.psu.edu/stat501/Lesson09.html
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: lesson-10
+  kind: lesson
+  original_number: '10'
+  original_title: Model Building
+  source_id: stat501-online-2026-12-16
+  source_locator: stat501/Lesson10.html
+  source_url: https://online.stat.psu.edu/stat501/Lesson10.html
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: lesson-11
+  kind: lesson
+  original_number: '11'
+  original_title: Influential Points
+  source_id: stat501-online-2026-12-16
+  source_locator: stat501/Lesson11.html
+  source_url: https://online.stat.psu.edu/stat501/Lesson11.html
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: lesson-12
+  kind: lesson
+  original_number: '12'
+  original_title: Multicollinearity & Other Regression Pitfalls
+  source_id: stat501-online-2026-12-16
+  source_locator: stat501/Lesson12.html
+  source_url: https://online.stat.psu.edu/stat501/Lesson12.html
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: lesson-13
+  kind: lesson
+  original_number: '13'
+  original_title: Weighted Least Squares & Logistic Regressions
+  source_id: stat501-online-2026-12-16
+  source_locator: stat501/Lesson13.html
+  source_url: https://online.stat.psu.edu/stat501/Lesson13.html
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: optional-topic-01
+  kind: optional_topic
+  original_number: '1'
+  original_title: Robust Regression
+  source_id: stat501-online-2026-12-16
+  source_locator: stat501/Topic1Robustregression.html
+  source_url: https://online.stat.psu.edu/stat501/Topic1Robustregression.html
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: optional-topic-02
+  kind: optional_topic
+  original_number: '2'
+  original_title: Time Series & Autocorrelation
+  source_id: stat501-online-2026-12-16
+  source_locator: stat501/Topic2TSandAutocorr.html
+  source_url: https://online.stat.psu.edu/stat501/Topic2TSandAutocorr.html
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: optional-topic-03
+  kind: optional_topic
+  original_number: '3'
+  original_title: Poisson & Nonlinear Regression
+  source_id: stat501-online-2026-12-16
+  source_locator: stat501/Topic3Poissonnonlinear.html
+  source_url: https://online.stat.psu.edu/stat501/Topic3Poissonnonlinear.html
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: appendix-notation
+  kind: appendix
+  original_number: A
+  original_title: Notation used in the course
+  source_id: stat501-online-2026-12-16
+  source_locator: stat501/notationused.html
+  source_url: https://online.stat.psu.edu/stat501/notationused.html
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
+- id: appendix-minitab
+  kind: appendix
+  original_number: B
+  original_title: Minitab Procedures
+  source_id: stat501-online-2026-12-16
+  source_locator: stat501/Minitab_procedures.html
+  source_url: https://online.stat.psu.edu/stat501/Minitab_procedures.html
+  translation:
+    status: not_started
+    manuscript_sha256: null
+  review:
+    fidelity: not_reviewed
+    mathematics: not_reviewed
+    language: not_reviewed
+  publication:
+    status: not_published
