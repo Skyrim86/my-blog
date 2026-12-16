@@ -25,6 +25,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import unicodedata
 from pathlib import Path
 
 import yaml
@@ -42,6 +43,13 @@ BANNED_ADDITION_WORDS = ('补充', '拓展', '扩展', '原创', '自编', '课�
 BANNED_PHRASES = (
     '补充算例', '补充例题', '补充推导', '原创习题', '自编习题',
     '本站原创', '本站补写', '本站补充', '课堂补充', '另一种证法',
+)
+# Goldmark 默认 renderer.unsafe=false：YAML 正文里的原始 HTML 会被静默丢弃，
+# 连 <sup> 脚注标记都不会出现在页面。脚注/强调等一律用 Markdown 语法。
+RAW_HTML_TAG_RE = re.compile(
+    r'</?(?:sup|sub|span|div|table|thead|tbody|tr|td|th|br|p|details|summary|'
+    r'img|ul|ol|li|section|figure|figcaption|strong|em|a)\b[^>]*>',
+    re.IGNORECASE,
 )
 class UniqueKeyLoader(yaml.SafeLoader):
     """PyYAML 默认静默覆盖重复键；清单里重复键必须当成损坏。"""
@@ -114,6 +122,24 @@ def scan_provenance(body: str) -> list[str]:
             errs.append('reader-exercise 缺少来源（需要 source="…"）')
         elif any(w in source for w in ('原创', '自编', '本站')):
             errs.append(f'习题来源不能是本站原创/自编：{source!r}')
+    # 原始 HTML 在 Goldmark 安全模式下会被丢掉（例如脚注 <sup> 消失）；只扫正文，
+    # 跳过 fenced code 与行内 code，避免把代码里的泛型/比较写法误报为 HTML。
+    outside_code = re.sub(r'(?ms)^(```|~~~).*?^\1\s*$', '', body)
+    outside_code = re.sub(r'`[^`\n]*`', '', outside_code)
+    for m in RAW_HTML_TAG_RE.finditer(outside_code):
+        errs.append(f'公开正文含原始 HTML 标签 {m.group(0)!r}，Goldmark 会丢弃；请改用 Markdown')
+    # CommonMark 的右翼定界规则：闭 ** 前是标点（如中文冒号、右括号、感叹号）且后接
+    # 汉字/字母时不会解析成粗体，页面会显示字面 **（数学/代码区之外的粗体片段检查）。
+    for line in outside_code.splitlines():
+        for m in re.finditer(r'\*\*([^\n*]+?)\*\*', line):
+            inner = m.group(1)
+            nxt = line[m.end():m.end() + 1]
+            if not inner or not nxt or nxt.isspace():
+                continue
+            if (unicodedata.category(inner[-1])[0] in 'PS'
+                    and unicodedata.category(nxt)[0] not in 'PS'):
+                sample = line[max(0, m.start() - 8):m.end() + 4]
+                errs.append(f'公开正文粗体闭标记后紧跟文字，Goldmark 会按字面输出：…{sample}…')
     return errs
 
 
@@ -563,6 +589,16 @@ def run_self_tests() -> bool:
     run_case('旧补充标签阻断', m, d, '补充标签')
     m, d = mk(); d['chapters'][0]['body'] = '{{< reader-exercise >}}\n题目\n<!-- solution -->\n答案\n{{< /reader-exercise >}}\n'
     run_case('无来源习题阻断', m, d, '缺少来源')
+    m, d = mk(); d['chapters'][0]['body'] += '\n<sup>1</sup>原始 HTML 脚注标记。\n'
+    m['chapters'][0]['translation']['manuscript_sha256'] = hashlib.sha256(
+        d['chapters'][0]['body'].encode('utf-8')
+    ).hexdigest()
+    run_case('原始 HTML 会被 Goldmark 丢弃阻断', m, d, '原始 HTML')
+    m, d = mk(); d['chapters'][0]['body'] += '\n**例：**紧跟汉字会让粗体退化成字面星号。\n'
+    m['chapters'][0]['translation']['manuscript_sha256'] = hashlib.sha256(
+        d['chapters'][0]['body'].encode('utf-8')
+    ).hexdigest()
+    run_case('紧跟汉字的闭粗体标记阻断', m, d, '粗体闭标记')
     ok = all(ok for _, ok, _ in cases)
     for name, ok, errs in cases:
         print(f"  {'✓' if ok else '✗'} 自检：{name}" + ('' if ok else f' — {errs[:2]}'))

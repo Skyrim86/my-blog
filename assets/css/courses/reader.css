@@ -901,7 +901,8 @@ html[data-theme] .main .reader-shell.study-reader article.reader-main .post-cont
   html[data-theme] .reader-main,html[data-theme] .reader-main * {color:black!important;text-shadow:none!important;filter:none!important;box-shadow:none!important}
   html[data-theme] .reader-main .post-content {font-size:11.5pt!important;line-height:1.7!important}
   .reader-main :is(h1,h2,h3,h4,summary) {break-after:avoid}
-  .reader-main :is(figure,table,.katex-display,.reader-book-visual){break-inside:avoid}
+  .reader-main :is(figure,table,.katex-display,.reader-book-visual,.code-block){break-inside:avoid}
+  .reader-main .code-head{break-after:avoid}
   .reader-main p{orphans:3;widows:3}
   .reader-main .katex-display {overflow:visible}
 }

@@ -51,12 +51,13 @@ chapters: [...]
 - `data/textbooks/<course-id>.yaml` 的每一章必须带 `manifest_id`，对应 manifest 中 `approved` + 三方向复核通过 + `published` 的章节；反过来 manifest 里 `published` 的章节必须出现在公开数据里。课程名、slug、标题等沿用现有读本生成器的字段，新增字段不改变页面模板。
 - 原文习题只用 `{{< reader-exercise source="…" >}}`，`source` 写原书/原课位置；不能写“本站原创”“自编”。没有 `source` 的习题会阻断。只有在用户要求并复核后另行制作的独立内容才可离开 `data/textbooks/`，不混入原文习题。
 - 补充内容只能放在 `reader-block` 中，中文标签用 `证明补全`、`推导补充`、`译者注`；禁止“补充算例”“原创习题”“拓展”“另一种证法”“课堂补充”“本站补写”等旧标签。正文里出现这些旧词也会阻断。
+- 公开正文不能依赖原始 HTML（站点 Goldmark 安全模式会丢弃，包括 `<sup>` 脚注和手工表格）；脚注用 Markdown `[^n]` 并在文末定义，代码用 fenced code。中文标点结尾的粗体若紧跟汉字，闭 `**` 后要留一个半角空格。`check_textbooks.py` 会拒绝公开正文中的原始 HTML 标签和这类不会解析的粗体边界，避免“源稿里有、页面上消失”。
 - 已下架的旧页面路径记在 `legacy.paths`；构建后检查它们不得回到 `public/` 或主搜索索引。
 
 ## 当前范围（2026-12-16）
 
-- `machine-learning.yaml`：CS229 2026-08-23 合订本，21 章；第 1–6 章旧整理稿为 `withdrawn`，第 7–21 章 `not_started`。
+- `machine-learning.yaml`：CS229 2026-08-23 合订本，21 章；2026-12-16 第 1 章经三方向独立复核与统稿后 `approved` / `published`，第 2–6 章旧整理稿仍为 `withdrawn`，第 7–21 章 `not_started`。
 - `single-variable-calculus.yaml`：MIT 18.01SC Fall 2010，102 个 Session + 11 个 Problem Set；2026-12-16 第 1 个 Session 经独立复核与统稿后 `approved` / `published`，其余 `not_started`。旧 18.01SC 原始资料整理系统仍是来源/对照入口，不在此次下架的三门旧读本之列。
-- `data-structures-algorithms.yaml`：MIT 6.006 Spring 2020，书面讲义 20 个 Session（每讲含对应习题课）；第 21 行无书面讲义，另在 `coverage_note` 说明。旧读本为 `withdrawn`。
+- `data-structures-algorithms.yaml`：MIT 6.006 Spring 2020，书面讲义 20 个 Session（每讲含对应习题课）；2026-12-16 Session 1 经三方向独立复核与统稿后 `approved` / `published`，其余 19 个 `not_started`；第 21 行无书面讲义，另在 `coverage_note` 说明。旧读本为 `withdrawn`。
 
 旧标准读本的归档清单和哈希见过程区 `../work/课程制作/README.md`；旧稿不在正式索引范围内。检查脚本 `tools/course-catalog/check_textbooks.py` 会读取本目录并对照 `data/textbooks/`、课程数据和公开索引；具体清单登记在 CI、`scripts/push-blog.sh` 和体检面板三处。

@@ -19,6 +19,7 @@
       </a></li>
     {{ end }}</ol>
   </section>
+  {{- if or $book.units (eq $course.id "single-variable-calculus") }}
   <section class="course-chapters course-original">
     <h2>{{ i18n "bookOriginal" }}</h2>
     <ol>
@@ -34,6 +35,7 @@
       {{ end }}
     </ol>
   </section>
+  {{- end }}
   <section class="course-sources" id="sources">
     <h2>{{ i18n "bookSource" }}</h2>
     <p>{{ $book.source }}</p>

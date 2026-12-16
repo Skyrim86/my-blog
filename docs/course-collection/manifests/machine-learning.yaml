@@ -52,7 +52,8 @@ legacy:
   - /courses/machine-learning/generative-learning-algorithms/
   - /courses/machine-learning/kernel-methods/
   - /courses/machine-learning/support-vector-machines/
-coverage_note: 21 章按官方合订本目录排列。第 1–6 章的旧整理稿已下架，须按新规范重译；第 7–21 章尚未开始。
+coverage_note: 2026-12-16：第 1 章 Linear regression 已按新规范重译，经三方向独立复核、统稿与视觉验收后 approved / published（公开数据 `data/textbooks/machine-learning.yaml`，slug
+  `ch01`）。第 2–6 章旧整理稿仍为 withdrawn，待逐章重做；第 7–21 章 not_started。旧标准稿归档在工作区。
 chapters:
 - id: ch01
   kind: chapter
@@ -62,14 +63,14 @@ chapters:
   pdf_pages: 10–21
   printed_pages: 9–20
   translation:
-    status: withdrawn
-    manuscript_sha256: null
+    status: approved
+    manuscript_sha256: 78858c1ea0ff1b009cda62a23450725a3ab9fd26ce4495eb564e4b5562b57537
   review:
-    fidelity: withdrawn
-    mathematics: withdrawn
-    language: withdrawn
+    fidelity: passed
+    mathematics: passed
+    language: passed
   publication:
-    status: withdrawn
+    status: published
 - id: ch02
   kind: chapter
   original_number: '2'

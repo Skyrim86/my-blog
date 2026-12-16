@@ -53,7 +53,9 @@ legacy:
   sha256: cbeff4abdf481c67b52263c69b591ac0d21b7c73433b3fd79581af0bc03beadd
   paths:
   - /courses/data-structures-algorithms/algorithms-and-sequences/
-coverage_note: 官方 Lecture Notes 表共 21 个 Session；第 21 行没有讲义或习题课，书面讲义的映射为第 1–20 讲（每讲含对应习题课）。视频目录另有 21 讲，不改写为书面正文。
+coverage_note: '2026-12-16：Session 1（Lecture 1: Introduction 与 Recitation 1: Algorithms，保留代码、渐近表与 7 道官方练习及答案）已按新规范重译，经三方向独立复核、统稿与视觉验收后
+  approved / published（公开数据 `data/textbooks/data-structures-algorithms.yaml`，slug `session-01`）。其余 19 个 Session
+  仍 not_started；第 21 行无书面讲义。'
 chapters:
 - id: session-01
   kind: session
@@ -66,14 +68,14 @@ chapters:
   pdf_pages: null
   printed_pages: null
   translation:
-    status: not_started
-    manuscript_sha256: null
+    status: approved
+    manuscript_sha256: 5a10d7e351fb7a3144bad9ef0f76595882b368740bef11b855cdc494fe76014e
   review:
-    fidelity: not_reviewed
-    mathematics: not_reviewed
-    language: not_reviewed
+    fidelity: passed
+    mathematics: passed
+    language: passed
   publication:
-    status: not_published
+    status: published
 - id: session-02
   kind: session
   original_number: Session 2
