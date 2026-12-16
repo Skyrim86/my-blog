@@ -59,6 +59,6 @@ chapters: [...]
 - `machine-learning.yaml`：CS229 2026-08-23 合订本，21 章；2026-12-16 第 1 章经三方向独立复核与统稿后 `approved` / `published`，第 2–6 章旧整理稿仍为 `withdrawn`，第 7–21 章 `not_started`。
 - `single-variable-calculus.yaml`：MIT 18.01SC Fall 2010，102 个 Session + 11 个 Problem Set；2026-12-16 第 1 个 Session 经独立复核与统稿后 `approved` / `published`，其余 `not_started`。旧 18.01SC 原始资料整理系统仍是来源/对照入口，不在此次下架的三门旧读本之列。
 - `data-structures-algorithms.yaml`：MIT 6.006 Spring 2020，书面讲义 20 个 Session（每讲含对应习题课）；2026-12-16 Session 1 经三方向独立复核与统稿后 `approved` / `published`，其余 19 个 `not_started`；第 21 行无书面讲义，另在 `coverage_note` 说明。旧读本为 `withdrawn`。
-- `regression-analysis.yaml`：Penn State STAT 501 官方现行在线笔记，2026-12-16 锁定 19 个 HTML 快照（CC BY-NC 4.0，不是 CC BY-NC-SA）；登记 13 个 core lesson、3 个可选专题、Notation 与 Minitab Procedures 两个附录，共 18 个单元，全部 `not_started`；尚无公开数据。
+- `regression-analysis.yaml`：Penn State STAT 501 官方现行在线笔记，2026-12-16 锁定 19 个 HTML 快照（CC BY-NC 4.0，不是 CC BY-NC-SA）；登记 13 个 core lesson、3 个可选专题、Notation 与 Minitab Procedures 两个附录，共 18 个单元。第 1 课 `lesson-01` 已三方向独立复核并公开（`approved/published`，正文绑定 `data/textbooks/regression-analysis.yaml`），其余 17 个单元 `not_started`；当前公开 1 课、无旧路径复用。
 
 旧标准读本的归档清单和哈希见过程区 `../work/课程制作/README.md`；旧稿不在正式索引范围内。检查脚本 `tools/course-catalog/check_textbooks.py` 会读取本目录并对照 `data/textbooks/`、课程数据和公开索引；具体清单登记在 CI、`scripts/push-blog.sh` 和体检面板三处。

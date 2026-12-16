@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_1" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" width="1200" height="762.05" viewBox="0 0 1200 762.05">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: #111;
+      }
+
+      .cls-2 {
+        fill: #c2151b;
+      }
+
+      .cls-2, .cls-3 {
+        font-size: 43.52px;
+      }
+
+      .cls-2, .cls-4, .cls-5 {
+        font-family: Arial-BoldMT, Arial;
+        font-weight: 700;
+        isolation: isolate;
+      }
+
+      .cls-6 {
+        stroke: #777;
+        stroke-dasharray: 11.61 11.61;
+        stroke-width: 2.9px;
+      }
+
+      .cls-6, .cls-7, .cls-8, .cls-9 {
+        fill: none;
+      }
+
+      .cls-7 {
+        stroke: #000;
+        stroke-miterlimit: 10;
+      }
+
+      .cls-7, .cls-8 {
+        stroke-width: 1.45px;
+      }
+
+      .cls-3 {
+        font-family: MyriadPro-Regular, 'Myriad Pro';
+      }
+
+      .cls-8 {
+        stroke: #242424;
+      }
+
+      .cls-9 {
+        stroke: #9462aa;
+        stroke-width: 6.53px;
+      }
+
+      .cls-4 {
+        font-size: 27.56px;
+      }
+
+      .cls-4, .cls-5 {
+        fill: #222;
+      }
+
+      .cls-5 {
+        font-size: 52.23px;
+      }
+    </style>
+  </defs>
+  <g id="axes-and-border">
+    <rect id="plot-border" class="cls-8" x="179.73" y="46.02" width="871.91" height="591.91"/>
+    <g id="x-axis-ticks">
+      <line id="x-tick-1" class="cls-8" x1="282.73" y1="637.93" x2="282.73" y2="664.05"/>
+      <line id="x-tick-2" class="cls-8" x1="361.07" y1="637.93" x2="361.07" y2="664.05"/>
+      <line id="x-tick-3" class="cls-8" x1="440.87" y1="637.93" x2="440.87" y2="664.05"/>
+      <line id="x-tick-4" class="cls-8" x1="520.66" y1="637.93" x2="520.66" y2="664.05"/>
+      <line id="x-tick-5" class="cls-8" x1="606.25" y1="637.93" x2="606.25" y2="664.05"/>
+      <line id="x-tick-6" class="cls-8" x1="686.05" y1="637.93" x2="686.05" y2="664.05"/>
+      <line id="x-tick-7" class="cls-8" x1="765.84" y1="637.93" x2="765.84" y2="664.05"/>
+      <line id="x-tick-8" class="cls-8" x1="851.43" y1="637.93" x2="851.43" y2="664.05"/>
+      <line id="x-tick-9" class="cls-8" x1="931.23" y1="637.93" x2="931.23" y2="664.05"/>
+      <line id="x-tick-10" class="cls-8" x1="1016.82" y1="637.93" x2="1016.82" y2="664.05"/>
+    </g>
+    <g id="y-axis-ticks">
+      <line id="y-tick-5" class="cls-8" x1="153.61" y1="610.37" x2="179.73" y2="610.37"/>
+      <line id="y-tick-15" class="cls-8" x1="153.61" y1="308.61" x2="179.73" y2="308.61"/>
+      <line id="y-tick-25" class="cls-8" x1="153.61" y1="59.08" x2="179.73" y2="59.08"/>
+    </g>
+  </g>
+  <g id="tick-labels">
+    <g id="x-tick-labels">
+      <text class="cls-4" transform="translate(275.07 690.16)"><tspan x="0" y="0">1</tspan></text>
+      <text class="cls-4" transform="translate(353.41 690.16)"><tspan x="0" y="0">2</tspan></text>
+      <text class="cls-4" transform="translate(433.2 690.16)"><tspan x="0" y="0">3</tspan></text>
+      <text class="cls-4" transform="translate(512.99 690.16)"><tspan x="0" y="0">4</tspan></text>
+      <text class="cls-4" transform="translate(598.59 690.16)"><tspan x="0" y="0">5</tspan></text>
+      <text class="cls-4" transform="translate(678.38 690.16)"><tspan x="0" y="0">6</tspan></text>
+      <text class="cls-4" transform="translate(758.17 690.16)"><tspan x="0" y="0">7</tspan></text>
+      <text class="cls-4" transform="translate(843.77 690.16)"><tspan x="0" y="0">8</tspan></text>
+      <text class="cls-4" transform="translate(923.56 690.16)"><tspan x="0" y="0">9</tspan></text>
+      <text class="cls-4" transform="translate(1001.49 690.16)"><tspan x="0" y="0">10</tspan></text>
+    </g>
+    <g id="y-tick-labels">
+      <text class="cls-4" transform="translate(119.42 620.52)"><tspan x="0" y="0">5</tspan></text>
+      <text class="cls-4" transform="translate(104.09 318.77)"><tspan x="0" y="0">15</tspan></text>
+      <text class="cls-4" transform="translate(104.09 69.23)"><tspan x="0" y="0">25</tspan></text>
+    </g>
+  </g>
+  <g id="axis-titles">
+    <text id="x-axis-title" class="cls-5" transform="translate(605.44 742.39)"><tspan x="0" y="0">x</tspan></text>
+    <text id="y-axis-title" class="cls-5" transform="translate(44.81 364.55) rotate(-90)"><tspan x="0" y="0">y</tspan></text>
+  </g>
+  <g id="mean-lines">
+    <line id="x-mean-line" class="cls-6" x1="645.42" y1="47.47" x2="645.42" y2="636.48"/>
+    <line id="y-mean-line" class="cls-6" x1="181.18" y1="327.47" x2="1050.19" y2="327.47"/>
+  </g>
+  <g id="data-points">
+    <circle id="point-01a" class="cls-1" cx="284.18" cy="529.13" r="9.28"/>
+    <circle id="point-01b" class="cls-1" cx="284.18" cy="587.16" r="9.28"/>
+    <circle id="point-02a" class="cls-1" cx="361.07" cy="507.37" r="9.28"/>
+    <circle id="point-02b" class="cls-1" cx="361.07" cy="552.34" r="9.28"/>
+    <circle id="point-03a" class="cls-1" cx="445.22" cy="481.25" r="9.28"/>
+    <circle id="point-03b" class="cls-1" cx="445.22" cy="498.66" r="9.28"/>
+    <circle id="point-04a" class="cls-1" cx="526.46" cy="401.46" r="9.28"/>
+    <circle id="point-04b" class="cls-1" cx="526.46" cy="420.32" r="9.28"/>
+    <circle id="point-05" class="cls-1" cx="607.7" cy="381.15" r="9.72"/>
+    <circle id="point-06a" class="cls-1" cx="688.95" cy="275.24" r="9.28"/>
+    <circle id="point-06b" class="cls-1" cx="688.95" cy="302.81" r="9.28"/>
+    <circle id="point-07" class="cls-1" cx="765.84" cy="249.13" r="9.28"/>
+    <circle id="point-08a" class="cls-1" cx="851.43" cy="237.52" r="9.28"/>
+    <circle id="point-08b" class="cls-1" cx="851.43" cy="257.83" r="9.28"/>
+    <circle id="point-09a" class="cls-1" cx="929.77" cy="172.24" r="9.28"/>
+    <circle id="point-09b" class="cls-1" cx="929.77" cy="109.86" r="9.28"/>
+    <circle id="point-10a" class="cls-1" cx="1016.82" cy="66.33" r="9.28"/>
+    <circle id="point-10b" class="cls-1" cx="1016.82" cy="102.6" r="9.28"/>
+  </g>
+  <g id="purple-distances">
+    <line id="horizontal-distance" class="cls-9" x1="361.07" y1="507.37" x2="645.42" y2="507.37"/>
+    <line id="vertical-distance" class="cls-9" x1="361.07" y1="327.47" x2="361.07" y2="507.37"/>
+  </g>
+  <g>
+    <text class="cls-3" transform="translate(587.39 36.43)"><tspan x="0" y="0" xml:space="preserve"> x̄ = 5.5</tspan></text>
+    <line class="cls-7" x1="596.04" y1="10.76" x2="616.41" y2="10.76"/>
+  </g>
+  <g>
+    <text class="cls-3" transform="translate(1068.35 340.24)"><tspan x="0" y="0">y =14.7</tspan></text>
+    <line class="cls-7" x1="1068.35" y1="314.7" x2="1088.72" y2="314.7"/>
+  </g>
+  <text id="point-a-label" class="cls-2" transform="translate(316.73 528.26)"><tspan x="0" y="0">B</tspan></text>
+</svg>

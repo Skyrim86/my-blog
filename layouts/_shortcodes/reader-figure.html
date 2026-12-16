@@ -5,7 +5,16 @@
 {{- if not $src -}}{{ errorf "reader-figure 需要 src: %s" .Position }}{{ end -}}
 {{- $img := resources.Get (printf "images/course-reader/%s" $src) -}}
 {{- if not $img -}}{{ errorf "reader-figure 找不到图片 images/course-reader/%s: %s" $src .Position }}{{ end -}}
+{{- /* SVG 是矢量，没有像素尺寸，直接取 .Width 会让构建失败；栅格图按真实尺寸输出，
+       SVG 则由调用方显式给出 width / height。 */ -}}
+{{- $width := .Get "width" -}}
+{{- $height := .Get "height" -}}
+{{- if reflect.IsImageResourceWithMeta $img -}}
+  {{- $width = printf "%d" $img.Width -}}
+  {{- $height = printf "%d" $img.Height -}}
+{{- end -}}
+{{- if or (not $width) (not $height) -}}{{ errorf "reader-figure 的 SVG 需要显式 width / height：images/course-reader/%s: %s" $src .Position }}{{ end -}}
 <figure class="reader-figure">
-  <img src="{{ $img.RelPermalink }}" width="{{ $img.Width }}" height="{{ $img.Height }}" alt="{{ $alt }}" loading="lazy" decoding="async">
+  <img src="{{ $img.RelPermalink }}" width="{{ $width }}" height="{{ $height }}" alt="{{ $alt }}" loading="lazy" decoding="async">
   {{- with $caption }}<figcaption>{{ . }}</figcaption>{{ end -}}
 </figure>

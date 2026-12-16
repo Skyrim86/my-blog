@@ -1,6 +1,6 @@
 # 回归分析 · 课程档案
 
-状态：2026-12-16 建立来源档案；**STAT 501 官方现行在线版已锁定为唯一主来源，尚未开始翻译或审校，尚无公开读本数据**。课程名按用户确认用“回归分析”（不只讲线性回归，也含 WLS、Logistic 与官网标注的可选专题）。
+状态：2026-12-16 建立来源档案；**STAT 501 官方现行在线版已锁定为唯一主来源；第 1 课 Lesson 1 已三方向独立复核并公开上线，其余 17 个单元尚未开始**。课程名按用户确认用“回归分析”（不只讲线性回归，也含 WLS、Logistic 与官网标注的可选专题）。
 
 ## 范围与原课
 
@@ -27,7 +27,7 @@
 
 - 官网 `index.html` 是目录/说明页，不单独作翻译单元，但其范围内的学习目标、专题导航、来源与许可说明必须在 manifest/dossier 留存。
 - 第 1–13 课正文各自含大量小节、例子、表格、R/Minitab 输出、软件帮助段；各课实际边界在主代理提取并核对后再进入翻译。不得把“小节标题”当成已审结构，也不得把 R 代码/输出改写成自编代码。
-- 全部 18 单元目前 `translation.status: not_started`、三方向 `not_reviewed`、`publication.status: not_published`、`manuscript_sha256: null`。
+- 截至 2026-12-16：`lesson-01` 为 `translation.status: approved`、`review` 三方向 `passed`、`publication.status: published`，`manuscript_sha256` 绑定公开正文 `b8419c29…16798`；其余 17 单元仍 `translation.status: not_started`、三方向 `not_reviewed`、`publication.status: not_published`、`manuscript_sha256: null`。
 
 ## 编辑与技术注意（待逐课落实）
 
@@ -39,5 +39,7 @@
 
 ## 当前进度与下一步
 
-- **已完成**：来源定位、许可核对（CC BY-NC 4.0）、19 个 HTML 归档、逐文件哈希、manifest 4→18 单元登记、课程档案建立。教材门禁：4 份清单/4 个来源/172 条章节，其他三本公开读本保持；本课 0 公开数据。
-- **下一步**：① 对 Lesson 1 做主内容清理、公式与图像清单、官方结构映射；② 写译者任务单并独立翻译；③ 三方向复核（忠实度、专业/数学与统计、中文）→ 技术/视觉 → 才可 `approved`/`published`。以后按 Lesson 2–13、可选专题、附录推进。未独立复核前不得进入 `data/textbooks/` 或公开页面。
+- **来源与清单（已完成）**：来源定位、许可核对（CC BY-NC 4.0）、19 个 HTML 归档、逐文件哈希、manifest 4→18 单元登记、课程档案建立。
+- **Lesson 1（已三方向独立复核、已公开）**：官方 HTML 忠实提取（42 个源图对象含 R 标志、7 个嵌入、380 个数学区、11 张表、11 段 R 代码）→ 五片独立翻译并整合 → fidelity-a、fidelity-b、statistics、language 四名独立复核者首轮提出 P2/P3 → 主代理修订 R2（`6FC2E038…b550`）→ 四份 addendum 全 PASS → 发布转换 P1（`b8419c29e86b7939e40a3b53ee5b381b4a062d3af5e92e56273f525bdc116798`，96,436 bytes / 1,276 行；8 个标题改等价 Unicode 后正文 371 个数学区）→ 数据与页面接线。公开读本：`data/textbooks/regression-analysis.yaml`；页面 `/courses/regression-analysis/`（`layout: book-home`）与 `/courses/regression-analysis/lesson-01/`；43 个 `reader-figure`、42 个 `figcaption`。公开资产 `assets/images/course-reader/stat501-l01-*`：41 个官方原图 + 图 1.4 的官网 Plotly 交互图实际渲染截图，共 42 个文件；4 个 SVG 原样保留。图 1.4 的静态截图不是原矢量图（原文为 htmlwidget），已在过程区记录来源、sha256 与局限。
+- **复核记录（过程区）**：`../work/课程制作/regression-analysis/审校/lesson-01/` 有首轮四份报告、四份修订 addendum、四份发布转换 addendum、`修订记录-01.md`、`复核结论-01.md`、`发布转换记录-01.md`、视觉 QA 记录、冻结 R2/P1 稿与资产映射。发现并修复的实质问题：提取导致的表 1.2/1.3 合计值错列（STAT-001/FIDA-01/02）、Try It 子题字母/罗马编号被 Pandoc 压成数字（FIDB-001）、1.6/1.9 Minitab Correlation 显示语言不一致（LANG-02/FIDB-002）、Caution #6 回指歧义（FIDB-003）、11 处句内公式尾标点（LANG-01）；发布转换期另修 4 个 SVG 的 width/height 支持、7 处 `\mbox`→`\text`、4 处 `%`→`\%`、字面方括号转义、1 处 Goldmark 粗体右翼边界（加源文逗号）、8 个标题的等价 Unicode（修 TOC 显示 raw TeX）与 36 个相对链接改为官网绝对 URL（15 数据 + 21 Minitab 帮助，链接文字不变，R 代码路径不改）。这些技术规范化不改数学/数值与自然语言，详见转换记录。
+- **已知限制与未完成**：源文自身疑点（statistics 的 OBS-01–OBS-13、fidelity-a 的 S-01–S-10 等，例如 6679.3/8487.8 不成立、FEV 正文/图/链接数据系数不一致、`C value`、点 B 坐标源文互换、示例 1.7 缺右括号、旧 Minitab help 锚点大小写）按源保留，未静默订正，也尚未加编者注；如后续加勘误必须另审。其余 Lesson 2–13、3 个可选专题与 2 个附录仍按顺序推进：先做来源/内容提取与核对，分片翻译，三方向独立复核，再发布转换、门禁、视觉 QA、发布；未复核不得写入公开数据。其他三本公开读本保持。

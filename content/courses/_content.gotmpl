@@ -14,7 +14,8 @@
 
        唯一的例外是 regression-analysis：它的 URL 是 /courses/regression-analysis/，
        已由 content/courses/regression-analysis/_index.md 占着（数学库卡片的宿主，不能挪），
-       所以那门课的页面由那个 _index.md 自己承担（layout 同为 course-resource），这里跳过。 */ -}}
+       所以主页面由那个 _index.md 自己承担；这里仍为有中文读本的它生成 materials 与章节页，
+       但不再生成主页面（避免同路径冲突）。 */ -}}
 {{- $data := index hugo.Data "course-catalog" -}}
 {{- $readerKey := "reader-1801sc" -}}
 {{- $book := index hugo.Data $readerKey -}}
@@ -22,7 +23,7 @@
 {{- $readerPublished := time.AsTime $book.published -}}
 {{- range $data.courses -}}
 {{- $course := . -}}
-{{- if ne $course.id "regression-analysis" -}}
+{{- $manualHome := eq $course.id "regression-analysis" -}}
 {{- $layout := "course-resource" -}}
 {{- if eq $course.id $book.site.catalog_id }}{{ $layout = "reader-front" }}{{ end -}}
 {{- if $course.options }}{{ $layout = "course-topic" }}{{ end -}}
@@ -50,6 +51,7 @@
         "content" (dict "mediaType" "text/markdown" "value" .body)) }}
   {{- end }}
 {{- end }}
+{{- if not $manualHome -}}
 {{- $.AddPage (dict
     "path" $course.id
     "kind" "page"
@@ -66,6 +68,7 @@
     )
     "content" (dict "mediaType" "text/markdown" "value" $intro)
   ) -}}
+{{- end -}}
 {{- range $course.options -}}
 {{- $.AddPage (dict
     "path" (printf "%s/%s" $course.id .id)
@@ -84,7 +87,6 @@
     )
     "content" (dict "mediaType" "text/markdown" "value" .intro)
   ) -}}
-{{- end -}}
 {{- end -}}
 {{- end -}}
 

@@ -1,6 +1,6 @@
 # 课程资源库维护说明
 
-> **2026-12-16 生产规范迁移中。** 现行课程内容标准是 [课程资料生产规范](authoring.md)；旧版“整理、补写、融合、原创习题”规则废止。按用户决定，数据/算法、单变量微积分、机器学习三门旧标准读本已下架并归档到 `../work/课程制作/`；新的 MIT 18.01SC Session 1、CS229 第 1 章与 MIT 6.006 Session 1 已按新规范重译、三方向独立复核并公开（在 `data/textbooks/` 的三份新读本中）。第四门“回归分析”（Penn State STAT 501）已锁定官方来源并建立清单与[课程档案](regression-analysis.md)，尚未开始翻译或公开。下列涉及三门旧读本的历史说明仅作为代码结构参考，新课程以 manifest 和 authoring.md 为准。
+> **2026-12-16 生产规范迁移中。** 现行课程内容标准是 [课程资料生产规范](authoring.md)；旧版“整理、补写、融合、原创习题”规则废止。按用户决定，数据/算法、单变量微积分、机器学习三门旧标准读本已下架并归档到 `../work/课程制作/`；新的 MIT 18.01SC Session 1、CS229 第 1 章、MIT 6.006 Session 1 与回归分析 STAT 501 第 1 课已按新规范译出、三方向独立复核并公开（在 `data/textbooks/` 的四份新读本中）。第四门“回归分析”（Penn State STAT 501）官方现行在线来源已锁定，共 18 个翻译单元，第 1 课已公开，其余 17 个单元与其余新课程尚未开始；课程边界见[课程档案](regression-analysis.md)。下列涉及三门旧读本的历史说明仅作为代码结构参考，新课程以 manifest 和 authoring.md 为准。
 
 `/courses/` 是数据驱动的课程库：总览页只列**课程名 + 简介**，每门课都有自己的主页
 （`/courses/<id>/`），主讲义、中文资料、官方课程、补充材料、课程说明分块陈列。
@@ -33,7 +33,7 @@
 | `layouts/courses/course-option.html` | **选项页模板**：`/courses/<课程>/<选项>/`，写课程介绍、适合、覆盖与材料 |
 | `assets/css/courses/course-option.css` | 选项页专用样式，只叠加在 `course-page.css` 之上 |
 | `assets/css/courses/course-page.css` | 课程主页样式（只在 `layout: course-resource` 时加载） |
-| `content/courses/regression-analysis/_index.md` | 例外：第 14 门课的主页由这个 section 页承担（URL 与 toolbox 目录绑定，无法生成） |
+| `content/courses/regression-analysis/_index.md` | 例外：第 14 门课的主页由这个 section 页承担（URL 与 toolbox 目录绑定，无法生成）；有读本时 `layout: book-home`，章节与 materials 页仍由 `_content.gotmpl` 生成，只跳过同路径主页面 |
 | `data/course-candidates.yaml` | **候选池**：新查到、尚未并入课程库的资料（kind / 作者 / 访问 / 理由 / 核验记录） |
 | `content/courses/review/_index.md`、`layouts/courses/review.html` | 审核页 `/courses/review/`：按课程列出全部候选 |
 | `layouts/_partials/course-candidate-items.html` | 候选列表的渲染件（审核页与课程主页共用） |
@@ -143,9 +143,11 @@ node scripts/check-css-split.mjs
 
 1. **页面参数里不放资源链接**：生成器只给 `courseId`，模板按它在 YAML 里查 —— 否则改 YAML
    会出现「页面还是旧的」，正是本目录最怕的那类失败。
-2. **`regression-analysis` 不能生成**：`/courses/regression-analysis/` 被 toolbox 目录占着
-   （`/library/` 卡片固定链接），所以第 14 门课的主页由那个 `_index.md` 自己承担
-   （`layout: course-resource` + `courseId`）。新增课程时先确认 URL 没被 content/ 下的目录占用。
+2. **`regression-analysis` 主页面不能由适配器生成**：`/courses/regression-analysis/` 被 toolbox 目录占着
+   （`/library/` 卡片固定链接），所以第 14 门课的主页面由那个 `_index.md` 自己承担
+   （有读本时 `layout: book-home`，无读本时 `layout: course-resource`，均带 `courseId`）。
+   `_content.gotmpl` 检测 `$manualHome`：仍生成 `materials/` 与书章节页，只跳过同路径主页面。
+   新增课程时先确认 URL 没被 content/ 下的目录占用。
 3. **`description` 要写**：课程页正文只有一句简介（`content` 来自 YAML 的 `intro`），
    RSS / 搜索索引 / meta description 全指望它。
 4. **索引体积**：31 个页面每个约 0.5 KB 进 `index.json`（45 → 60 KB），所以

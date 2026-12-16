@@ -52,8 +52,8 @@ legacy:
   evidence: ../work/备份/courses-2026-12-08/regression-analysis/
   paths: []
 coverage_note: 2026-12-16：首次按新标准锁定 STAT 501 官方现行在线课程。范围含 13 个核心 lesson、官网标为 Optional Content 的 3 个专题、Notation 与 Minitab Procedures
-  两个参考附录，共 18 个翻译单元；主页 index.html 仅作来源与目录依据，不单独翻译。全部 not_started；尚无公开正文或审校。课程名为用户确认的“回归分析”，内容不仅限简单/多元线性回归，还包含第 13 课的 WLS 与
-  Logistic、以及可选专题。
+  两个参考附录，共 18 个翻译单元；主页 index.html 仅作来源与目录依据，不单独翻译。截至 2026-12-16，第 1 课 Simple Linear Regression 已忠实译出、三方向独立复核通过并公开上线；其余 17 个单元
+  not_started。课程名为用户确认的“回归分析”，内容不仅限简单/多元线性回归，还包含第 13 课的 WLS 与 Logistic、以及可选专题。
 chapters:
 - id: lesson-01
   kind: lesson
@@ -63,14 +63,14 @@ chapters:
   source_locator: stat501/Lesson01.html
   source_url: https://online.stat.psu.edu/stat501/Lesson01.html
   translation:
-    status: not_started
-    manuscript_sha256: null
+    status: approved
+    manuscript_sha256: b8419c29e86b7939e40a3b53ee5b381b4a062d3af5e92e56273f525bdc116798
   review:
-    fidelity: not_reviewed
-    mathematics: not_reviewed
-    language: not_reviewed
+    fidelity: passed
+    mathematics: passed
+    language: passed
   publication:
-    status: not_published
+    status: published
 - id: lesson-02
   kind: lesson
   original_number: '2'
