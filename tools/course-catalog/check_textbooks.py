@@ -355,6 +355,12 @@ def audit(root: Path, *, check_site: bool = True, check_math: bool = True):
                 if isinstance(body, str):
                     for x in scan_provenance(body):
                         errors.append(f'{label}: {x}')
+                    body_sha = hashlib.sha256(body.encode('utf-8')).hexdigest()
+                    if tr.get('manuscript_sha256') != body_sha:
+                        errors.append(
+                            f'{label}: 公开正文 SHA-256 与 manifest 绑定的审校稿不一致'
+                            f'（当前 {body_sha[:12]}…，manifest {str(tr.get("manuscript_sha256"))[:12]}…）'
+                        )
                 data_chapters.append({
                     'course_id': cid, 'slug': slug, 'title': ch.get('title'),
                     'manifest_id': mid, 'body': body,
@@ -513,6 +519,9 @@ def _fixture():
             ),
         }],
     }
+    manifest['chapters'][0]['translation']['manuscript_sha256'] = hashlib.sha256(
+        data['chapters'][0]['body'].encode('utf-8')
+    ).hexdigest()
     return manifest, data
 
 
@@ -548,6 +557,8 @@ def run_self_tests() -> bool:
     run_case('草稿不能公开', m, d, 'approved/published')
     m, d = mk(); d['chapters'][0]['manifest_id'] = ''
     run_case('缺少 manifest_id 阻断', m, d, 'manifest_id')
+    m, d = mk(); d['chapters'][0]['body'] += '\n未重新审校的改动。\n'
+    run_case('正文改动未重新绑定审校阻断', m, d, 'SHA-256')
     m, d = mk(); d['chapters'][0]['body'] += '\n{{< reader-block "Reasoning" "补充" "旧算例" >}}\n旧内容\n{{< /reader-block >}}\n'
     run_case('旧补充标签阻断', m, d, '补充标签')
     m, d = mk(); d['chapters'][0]['body'] = '{{< reader-exercise >}}\n题目\n<!-- solution -->\n答案\n{{< /reader-exercise >}}\n'

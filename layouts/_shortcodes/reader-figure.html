@@ -1,0 +1,11 @@
+{{- /* 读本正文图：只接受 assets/images/course-reader/ 下的授权原图，保留注与出处语义。 */ -}}
+{{- $src := .Get "src" -}}
+{{- $alt := .Get "alt" -}}
+{{- $caption := .Get "caption" -}}
+{{- if not $src -}}{{ errorf "reader-figure 需要 src: %s" .Position }}{{ end -}}
+{{- $img := resources.Get (printf "images/course-reader/%s" $src) -}}
+{{- if not $img -}}{{ errorf "reader-figure 找不到图片 images/course-reader/%s: %s" $src .Position }}{{ end -}}
+<figure class="reader-figure">
+  <img src="{{ $img.RelPermalink }}" width="{{ $img.Width }}" height="{{ $img.Height }}" alt="{{ $alt }}" loading="lazy" decoding="async">
+  {{- with $caption }}<figcaption>{{ . }}</figcaption>{{ end -}}
+</figure>

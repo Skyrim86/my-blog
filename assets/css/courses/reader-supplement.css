@@ -19,6 +19,9 @@ html[data-theme] .main .reader-supplement .reading-block h3 {
 }
 .reading-block[data-kind=Proof] .reading-tag {border:0;font-size:.94em}
 .reader-supplement .reading-source {margin:0 0 .8em;color:var(--secondary);font:600 .82em/1.7 var(--ui)}
+.reader-supplement .reader-figure {margin:1.6em auto;text-align:center}
+.reader-supplement .reader-figure img {max-width:100%;height:auto}
+.reader-supplement .reader-figure figcaption {margin:.55em auto 0;color:var(--secondary);font:400 .86em/1.7 var(--ui);max-width:42em}
 .reader-supplement .reading-block p {margin:.65em 0}
 .reader-supplement .reading-block>:last-child {margin-bottom:0}
 .reader-supplement .reading-exercise {margin:1.6em 0;border-left:2px solid var(--metal);padding-inline-start:1em}

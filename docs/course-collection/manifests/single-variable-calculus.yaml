@@ -48,7 +48,8 @@ legacy:
   sha256: b5aafdf95f38f0402049d545431329d4a49b44e5e630474e1e1cbed0fe09a9c7
   paths:
   - /courses/single-variable-calculus/derivative/
-coverage_note: 按官方归档的 102 个 Session 和 11 个 Problem Set 建立映射；每项均可通过 parent_title 回查。旧 18.01SC 原始资料整理系统不在下架范围内，仍作为原始资料使用。
+coverage_note: 2026-12-16：第 1 个 Session 的试译稿经三方向独立复核、主代理统稿修订并发布（session-001）。其余 101 个 Session、11 个 Problem Set 尚未开始；旧
+  18.01SC 原始资料整理系统仍作为原件入口保留。
 chapters:
 - id: session-001
   kind: session
@@ -59,14 +60,14 @@ chapters:
   pdf_pages: null
   printed_pages: null
   translation:
-    status: not_started
-    manuscript_sha256: null
+    status: approved
+    manuscript_sha256: 6cd45ef8a469d7e6b730bbf8b2b964c50ea7858a8b853ce186112b310912db09
   review:
-    fidelity: not_reviewed
-    mathematics: not_reviewed
-    language: not_reviewed
+    fidelity: passed
+    mathematics: passed
+    language: passed
   publication:
-    status: not_published
+    status: published
 - id: session-002
   kind: session
   original_number: Session 2

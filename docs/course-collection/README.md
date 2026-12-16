@@ -1,6 +1,6 @@
 # 课程资源库维护说明
 
-> **2026-12-16 生产规范迁移中。** 现行课程内容标准是 [课程资料生产规范](authoring.md)；旧版“整理、补写、融合、原创习题”规则废止。按用户决定，数据/算法、单变量微积分、机器学习三门旧标准读本已下架并归档到 `../work/课程制作/`，对应页面和章节不再由 `data/textbooks/` 生成。下列涉及这三本旧读本的历史说明仅作为代码结构参考，新课程以 manifest 和 authoring.md 为准。
+> **2026-12-16 生产规范迁移中。** 现行课程内容标准是 [课程资料生产规范](authoring.md)；旧版“整理、补写、融合、原创习题”规则废止。按用户决定，数据/算法、单变量微积分、机器学习三门旧标准读本已下架并归档到 `../work/课程制作/`；新的单变量微积分 Session 1 已按新规范重译、独立复核并公开（`data/textbooks/single-variable-calculus.yaml`）。下列涉及三门旧读本的历史说明仅作为代码结构参考，新课程以 manifest 和 authoring.md 为准。
 
 `/courses/` 是数据驱动的课程库：总览页只列**课程名 + 简介**，每门课都有自己的主页
 （`/courses/<id>/`），主讲义、中文资料、官方课程、补充材料、课程说明分块陈列。
@@ -59,7 +59,7 @@ PDF 查看器和视频仅在选择材料时请求，原文件保留在来源站�
 ## 读本的日期与搜索
 
 - `data/textbooks/<id>.yaml` 和 `data/reader-1801sc.yaml` 的 `published` 字段决定读本主页与章节页的发布日期。`_content.gotmpl` 通过 `AddPage` 的 `dates` 子表写入；**不要把 `date` 放在顶层**，Hugo 会静默忽略它，页面就变成 0001 年，进不了首页「最近更新」。
-- `reader-search-index.html` 覆盖 6.042J 的章节正文与 18-01sc 的单元正文/讲次概览；`textbook-search-index.html` 只覆盖 `data/textbooks/` 中、且通过 `scripts/check-textbooks.mjs` 发布门禁的章节正文（2026-12-16 旧标准三门读本下架后为空，直到新标准译稿上架）。它们只在搜索页查询时按需读取，结果带课程名和命中上下文。18-01sc 的单讲全文在 `reader-1801sc-text.json`（约 20 MB），不进入搜索页索引，以免每次搜索都下载整份数据。6.042J 的手写章节另有 `date`；教材读本统一继承 YAML 的 `published`。
+- `reader-search-index.html` 覆盖 6.042J 的章节正文与 18-01sc 的单元正文/讲次概览；`textbook-search-index.html` 只覆盖 `data/textbooks/` 中、且通过 `scripts/check-textbooks.mjs` 发布门禁的章节正文（当前为单变量微积分 Session 1；旧标准三门读本仍下架）。它们只在搜索页查询时按需读取，结果带课程名和命中上下文。18-01sc 的单讲全文在 `reader-1801sc-text.json`（约 20 MB），不进入搜索页索引，以免每次搜索都下载整份数据。6.042J 的手写章节另有 `date`；教材读本统一继承 YAML 的 `published`。
 - 改索引或日期生成后运行 `node scripts/check-search.mjs` 与 `node scripts/check-content-dates.mjs`；后者同时断言首页最近更新确实包含最新课程内容。
 
 ## 改一门课
@@ -150,8 +150,9 @@ node scripts/check-css-split.mjs
    RSS / 搜索索引 / meta description 全指望它。
 4. **索引体积**：31 个页面每个约 0.5 KB 进 `index.json`（45 → 60 KB），所以
    `scripts/report-size.sh` 的 `MAX_INDEX_KB` 同步从 56 抬到 68；机器学习读本新增第一篇第 2–6 章后，
-   又按实际条目数从 68 调到 72 KB。2026-12-16 三套旧读本下架后暂时保留 72 KB 上限，等新标准
-   教材上架时再按实测重新核定。涨的是条目数，不是某一条变胖。
+   又按实际条目数从 68 调到 72 KB。2026-12-16 三套旧读本下架、新标准单变量微积分 Session 1
+   上架后，主索引实测约 67 KB，仍保留 72 KB 上限；后续新增章节再按实测复核。涨的是条目数，
+   不是某一条变胖。
 
 ## 候选资源怎么审（2026-12-09）
 
@@ -201,7 +202,5 @@ python tools/course-catalog/import_1801sc.py <18.01sc-fall-2010.zip>
 `../work/备份/courses-2026-12-08/`
 
 数学库（`/library/`）的卡片页固定链接在 `/courses/regression-analysis/toolbox/<id>/`，因此保留了 `content/courses/regression-analysis/toolbox/`；那个父页现在是第 14 门课「回归分析」的课程主页（同时兼任 toolbox 的 section 父级），原课程笔记已移入上述备份。
-
-
 
 

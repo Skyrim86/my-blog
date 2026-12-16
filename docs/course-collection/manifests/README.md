@@ -40,7 +40,7 @@ chapters: [...]
 | `original_number`、`original_title` | 原件编号和标题；不要写成中译标题 |
 | `source_locator` | PDF 文件内条目/资源标题/页码定位；必要时写连续范围 |
 | `translation.status` | `not_started` → `draft` → `in_review` → `reviewed` → `approved`；下架旧稿为 `withdrawn` |
-| `translation.manuscript_sha256` | 被复核的那份译稿正文的 SHA-256；没有定稿时为 `null`，修改正文后必须更新并重新复核 |
+| `translation.manuscript_sha256` | 被复核的那份译稿正文的 SHA-256：对最终 `data/textbooks` 的 `body` 字符串取 UTF-8 字节哈希（YAML 读入后的换行；空值为 `null`）。修改正文后必须更新并重新复核；`check_textbooks.py` 会从公开正文重算，不一致即失败 |
 | `review.fidelity`、`review.mathematics`、`review.language` | `not_reviewed`、`in_review`、`passed`、`failed`、`withdrawn`（数学中的纯文字章节可用 `not_applicable`） |
 | `publication.status` | `not_published`、`published`、`withdrawn`；发布前翻译必须 `approved`，三方向复核 `passed`，且来源权利 `public_distribution == ALLOWED` |
 
@@ -56,7 +56,7 @@ chapters: [...]
 ## 当前范围（2026-12-16）
 
 - `machine-learning.yaml`：CS229 2026-08-23 合订本，21 章；第 1–6 章旧整理稿为 `withdrawn`，第 7–21 章 `not_started`。
-- `single-variable-calculus.yaml`：MIT 18.01SC Fall 2010，102 个 Session + 11 个 Problem Set；全为 `not_started`。旧 18.01SC 原始资料整理系统仍是来源/对照入口，不在此次下架的三门旧读本之列。
+- `single-variable-calculus.yaml`：MIT 18.01SC Fall 2010，102 个 Session + 11 个 Problem Set；2026-12-16 第 1 个 Session 经独立复核与统稿后 `approved` / `published`，其余 `not_started`。旧 18.01SC 原始资料整理系统仍是来源/对照入口，不在此次下架的三门旧读本之列。
 - `data-structures-algorithms.yaml`：MIT 6.006 Spring 2020，书面讲义 20 个 Session（每讲含对应习题课）；第 21 行无书面讲义，另在 `coverage_note` 说明。旧读本为 `withdrawn`。
 
 旧标准读本的归档清单和哈希见过程区 `../work/课程制作/README.md`；旧稿不在正式索引范围内。检查脚本 `tools/course-catalog/check_textbooks.py` 会读取本目录并对照 `data/textbooks/`、课程数据和公开索引；具体清单登记在 CI、`scripts/push-blog.sh` 和体检面板三处。
