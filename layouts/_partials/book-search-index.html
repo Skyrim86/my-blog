@@ -1,0 +1,17 @@
+{{- /* 单本公开读本的分章全文索引。输入为任一 book-chapter 页面；同一本书共用一份。 */ -}}
+{{- $id := .Params.bookId -}}
+{{- $course := index (where (index hugo.Data "course-catalog").courses "id" $id) 0 -}}
+{{- $book := index hugo.Data.textbooks $id -}}
+{{- $items := slice -}}
+{{- range $book.chapters -}}
+  {{- $clean := partial "search-text.html" .body -}}
+  {{- $items = $items | append (dict
+      "title" .title
+      "permalink" (printf "courses/%s/%s/" $id .slug | relLangURL)
+      "section" $course.title_zh
+      "summary" .description
+      "content" $clean
+    ) -}}
+{{- end -}}
+{{- $index := resources.FromString (printf "search/%s-book.json" $id) ($items | jsonify) | fingerprint -}}
+{{- return $index.RelPermalink -}}

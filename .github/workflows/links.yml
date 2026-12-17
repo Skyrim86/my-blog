@@ -30,7 +30,7 @@ jobs:
 
       - name: 记录检查范围
         run: |
-          for page in index.html courses/index.html courses/data-structures-algorithms/yale-cpsc-223/index.html courses/6-042/08-number-theory/index.html projects/index.html; do
+          for page in index.html courses/index.html courses/regression-analysis/index.html courses/regression-analysis/lesson-01/index.html courses/regression-analysis/lesson-02/index.html projects/index.html; do
             if [[ ! -s "public/$page" ]]; then
               echo "::error file=public/$page::外链检查缺少预期页面"
               exit 1

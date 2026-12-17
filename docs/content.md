@@ -4,6 +4,8 @@
 
 知识文章、研究和项目的写作与发表要求见 [Blog 内容标准](blog-content-standard.md)。
 
+> **课程模块现状（2026-12-17）**：课程库只保留回归分析；公开读本、目录、材料页与搜索由 `data/textbooks/regression-analysis.yaml` 和同名 manifest 驱动。下面关于旧 `course/chapter` 三层课程与材料页的说明只保留作历史实现参考；现行维护方式见 [课程模块维护说明](course-collection/README.md)。
+
 ## 1. 三种内容形态
 
 | 形态 | 结构 | 层级 | 有附件下载区 | 有技术栈面板 |

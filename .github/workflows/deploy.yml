@@ -84,12 +84,15 @@ jobs:
           }
 
           check_status 200 "$base"
-          for path in courses/ courses/data-structures-algorithms/yale-cpsc-223/ courses/6-042/ search/ index.json index.xml sitemap.xml robots.txt 404.html licenses/rose-clock.txt bell/tracks.js bell/player.js bell-offline.js katex/LICENSE.txt katex/FONT-LICENSE.txt; do
+          for path in courses/ courses/regression-analysis/ courses/regression-analysis/lesson-01/ courses/regression-analysis/lesson-02/ courses/regression-analysis/materials/ search/ index.json index.xml sitemap.xml robots.txt 404.html licenses/rose-clock.txt bell/tracks.js bell/player.js bell-offline.js katex/LICENSE.txt katex/FONT-LICENSE.txt; do
             check_status 200 "$base$path"
           done
-          reader_html="$(curl --fail --silent --show-error --connect-timeout 5 --max-time 10 "${base}courses/6-042/")"
-          if [[ "$reader_html" != *'Eric Lehman'* || "$reader_html" != *'https://creativecommons.org/licenses/by-nc-sa/3.0/'* ]]; then
-            echo "::error::6.042J 读本缺少公开署名或许可链接"
+          course_html="$(curl --fail --silent --show-error --connect-timeout 5 --max-time 10 "${base}courses/regression-analysis/")"
+          if [[ "$course_html" != *'STAT 501'* || "$course_html" != *'https://creativecommons.org/licenses/by-nc-sa/4.0/'* ]]; then
+            echo "::error::回归分析读本缺少公开署名或许可链接"
             exit 1
           fi
+          for path in courses/6-042/ courses/18-01sc/ courses/machine-learning/ courses/single-variable-calculus/ courses/data-structures-algorithms/ courses/review/; do
+            check_status 404 "$base$path"
+          done
           check_status 404 "${base}__pages_smoke_${GITHUB_RUN_ID}/"

@@ -1,161 +1,48 @@
-{{- /* 单门课的课程主页（layout: course-resource）。
-       页面本身由 content/courses/_content.gotmpl 从 data/course-catalog.yaml 生成；
-       模板只带 courseId，资源一律回查 YAML —— 页面参数里不复制链接。
-
-       有自学顺序的课程先显示核心课程入口，再列对应的阅读与练习。
-       每块只在有内容时出现，所以「只有一门主讲义」的课不会留下空标题。
-
-       样式见 assets/css/courses/course-page.css，只在 .Layout 命中本模板时加载。 */ -}}
+{{- /* 在架课程的“课程资料”页（layout: course-resource）。
+       2026-12-17 起课程库只保留回归分析：这里只呈现来源、许可与官方入口，
+       不再承担旧版课程资源目录或候选审核列表。 */ -}}
 {{- define "main" }}
 {{- $data := index hugo.Data "course-catalog" }}
-{{- $all := $data.courses }}
 {{- $id := .Params.courseId }}
-{{- $matches := where $all "id" $id }}
-{{- if not $matches }}{{ errorf "课程页 %q 的 courseId=%q 在 data/course-catalog.yaml 里找不到" .RelPermalink $id }}{{ end }}
+{{- $matches := where $data.courses "id" $id }}
+{{- if not $matches }}{{ errorf "课程资料页 %q 的 courseId=%q 不在 data/course-catalog.yaml 里" .RelPermalink $id }}{{ end }}
 {{- $c := index $matches 0 }}
-{{- $core := $c.official.start }}
-{{- $idx := 0 }}
-{{- range $i, $x := $all }}{{ if eq $x.id $id }}{{ $idx = $i }}{{ end }}{{ end }}
-{{- $prev := false }}{{ if ge $idx 1 }}{{ $prev = index $all (sub $idx 1) }}{{ end }}
-{{- $next := false }}{{ if lt $idx (sub (len $all) 1) }}{{ $next = index $all (add $idx 1) }}{{ end }}
-{{- $hasZhBlock := or $c.reader $c.zh }}
-{{- $hasChinese := or $hasZhBlock (in $c.primary.language "中文") }}
-{{- $statusKey := "catalogStatusAccept" }}
-{{- $statusClass := "is-accept" }}
-{{- if eq $c.audit "ACCEPT_WITH_LIMITATIONS" }}
-{{- $statusKey = "catalogStatusLimited" }}{{ $statusClass = "is-limited" }}
-{{- else if eq $c.audit "RESOURCE_GAP" }}
-{{- $statusKey = "catalogStatusGap" }}{{ $statusClass = "is-gap" }}
-{{- end }}
-{{ $book := index hugo.Data.courseoutlines $id }}
-<article class="cr-page{{ if $book }} sy-page{{ end }}">
+{{- $book := index hugo.Data.textbooks $id }}
+{{- $home := printf "courses/%s/" $id | relLangURL }}
+<article class="cr-page">
   <header class="cr-hero">
-    {{ if $book }}
-    <a class="sy-back" href="{{ "courses/" | relLangURL }}">← {{ $data.meta.title }}</a>
-    <h1 class="cr-title">{{ $c.title_zh }}</h1>
-    <p class="sy-teacher">{{ $book.course }}　·　{{ $c.instructor }}</p>
-    {{ else }}
     {{- partial "breadcrumbs.html" . }}
     <p class="cr-kicker"><span class="cr-num" aria-hidden="true">{{ printf "%02d" $c.num }}</span>{{ $c.code }} · {{ $c.university }}</p>
     <h1 class="cr-title">{{ $c.title_zh }}</h1>
-    <p class="cr-title-en">{{ $c.title }}
-      {{- if $hasChinese }}<span class="cr-badge">{{ i18n "catalogChineseBadge" }}</span>{{ end -}}
-    </p>
-    <p class="cr-intro">{{ $c.intro }}</p>
-    {{ end }}
-    {{ if $book }}
-    <div class="sy-tools">
-      <a href="{{ with (index (index $book.units 0).lessons 0).reader }}{{ $.RelPermalink }}{{ .slug }}/{{ else }}#lesson-1.1{{ end }}">{{ i18n "syBegin" }} →</a>
-      {{ with $book.download }}<a href="{{ . }}" target="_blank" rel="noopener noreferrer">{{ i18n "syDownload" }} ↗</a>{{ end }}
-    </div>
-    {{ else }}
-    <dl class="cr-facts">
-      <div><dt>{{ i18n "courseFactSchool" }}</dt><dd>{{ $c.university }}</dd></div>
-      <div><dt>{{ i18n "courseFactCode" }}</dt><dd>{{ $c.code }}</dd></div>
-      <div><dt>{{ i18n "courseFactInstructor" }}</dt><dd>{{ $c.instructor }}</dd></div>
-      <div><dt>{{ i18n "courseFactTerm" }}</dt><dd>{{ $c.year }}</dd></div>
-      <div><dt>{{ i18n "courseFactLanguage" }}</dt><dd>{{ $c.language }}</dd></div>
-      <div><dt>{{ i18n "courseFactStatus" }}</dt>
-        <dd><span class="cr-status {{ $statusClass }}" title="{{ $c.audit }}">{{ i18n $statusKey }}</span></dd></div>
-    </dl>
-    {{ end }}
+    <p class="cr-title-en">{{ $c.title }}</p>
+    <p class="cr-intro">{{ with $book }}{{ .intro }}{{ else }}{{ $c.intro }}{{ end }}</p>
   </header>
-  {{ if $book }}
-  {{ partial "course-outline.html" (dict "course" $c "book" $book) }}
-  <details class="sy-more"><summary>{{ i18n "syMore" }}</summary>
-  {{ with $book.attribution }}
-    <p>{{ .credit }} · {{ i18n "lrEdit" }}</p>
-    <p>{{ .description }} <a href="{{ .licenseURL }}" target="_blank" rel="noopener noreferrer">{{ .license }}</a></p>
-  {{ end }}
-  {{ end }}
 
-  {{- with $core }}
-  <section class="cr-block" aria-labelledby="cr-core">
-    <h2 class="cr-block-title" id="cr-core">{{ i18n "courseSectionCore" }}</h2>
-    {{- with $c.study }}
-    <a class="cr-primary" href="{{ strings.TrimPrefix "/" .url | relURL }}">
-      <span class="cr-primary-name">{{ .name }}<span class="cr-primary-go" aria-hidden="true">→</span></span>
-      <span class="cr-primary-meta">{{ $c.official.name }}</span>
-      <span class="cr-primary-note">{{ $core }}</span>
-    </a>
-    {{- else }}
-    <a class="cr-primary" href="{{ $c.official.url }}" target="_blank" rel="noopener noreferrer">
-      <span class="cr-primary-name">{{ $c.official.name }}<span class="cr-primary-go" aria-hidden="true">↗</span></span>
-      {{- with $c.official.access }}<span class="cr-primary-meta">{{ . }}</span>{{ end }}
-      <span class="cr-primary-note">{{ $core }}</span>
-    </a>
-    {{- end }}
-  </section>
-
-  <section class="cr-block" aria-labelledby="cr-reading">
-    <h2 class="cr-block-title" id="cr-reading">{{ i18n "courseSectionReading" }}</h2>
+  <section class="cr-block" aria-labelledby="cr-source">
+    <h2 class="cr-block-title" id="cr-source">{{ i18n "bookSource" }}</h2>
+    {{ with $book }}
+    <p>{{ .source }}</p>
     <div class="cr-list">
-      <div class="cr-item">
-        <span class="cr-item-label">{{ $c.primary.type }}</span>
-        <div class="cr-item-body">
-          <a class="cr-item-link" href="{{ $c.primary.url }}" target="_blank" rel="noopener noreferrer">{{ $c.primary.name }}</a>
-          <span class="cr-item-meta">{{ $c.primary.author }} · {{ $c.primary.language }} · {{ $c.primary.access }}</span>
-          <span class="cr-item-note">{{ $c.primary.note }} {{ $c.primary.license }}</span>
-        </div>
-      </div>
-    </div>
-  </section>
-  {{- else }}
-  <section class="cr-block" aria-labelledby="cr-primary">
-    <h2 class="cr-block-title" id="cr-primary">{{ i18n "courseSectionPrimary" }}</h2>
-    <a class="cr-primary" href="{{ $c.primary.url }}" target="_blank" rel="noopener noreferrer">
-      <span class="cr-primary-name">{{ $c.primary.name }}<span class="cr-primary-go" aria-hidden="true">↗</span></span>
-      <span class="cr-primary-meta">{{ $c.primary.author }} · {{ $c.primary.language }} · {{ $c.primary.access }}</span>
-      <span class="cr-primary-note">{{ $c.primary.type }} · {{ $c.primary.license }}</span>
-    </a>
-  </section>
-  {{- end }}
-
-  {{- if $hasZhBlock }}
-  <section class="cr-block" aria-labelledby="cr-zh">
-    <h2 class="cr-block-title" id="cr-zh">{{ i18n "courseSectionChinese" }}</h2>
-    <div class="cr-list">
-      {{- with $c.reader }}
-      {{- $readerHref := .url }}
-      {{- if hasPrefix $readerHref "/" }}{{ $readerHref = strings.TrimPrefix "/" $readerHref | relURL }}{{ end }}
-      <div class="cr-item is-reader">
-        <span class="cr-item-label">{{ i18n "catalogReader" }}</span>
-        <div class="cr-item-body">
-          <a class="cr-item-link" href="{{ $readerHref }}">{{ .name }}<span class="cr-cta">{{ i18n "courseReaderCta" }} →</span></a>
-          <span class="cr-item-meta">{{ i18n "catalogReaderMeta" }}</span>
-          <span class="cr-item-note">{{ .note }}</span>
-        </div>
-      </div>
-      {{- end }}
-      {{- with $c.zh }}
-      <div class="cr-item">
-        <span class="cr-item-label">{{ if $core }}{{ i18n "courseChineseReading" }}{{ else }}{{ i18n "catalogChinese" }}{{ end }}</span>
-        <div class="cr-item-body">
-          <a class="cr-item-link" href="{{ .url }}" target="_blank" rel="noopener noreferrer">{{ .name }}</a>
-          <span class="cr-item-meta">{{ .author }} · {{ .type }} · {{ .access }}</span>
-          <span class="cr-item-note">{{ .note }}</span>
-        </div>
-      </div>
-      {{- end }}
-    </div>
-  </section>
-  {{- end }}
-
-  {{- if not $core }}
-  <section class="cr-block" aria-labelledby="cr-official">
-    <h2 class="cr-block-title" id="cr-official">{{ i18n "courseSectionOfficial" }}</h2>
-    <div class="cr-list">
+      {{ range .links }}
       <div class="cr-item">
         <span class="cr-item-label">{{ $c.code }}</span>
         <div class="cr-item-body">
-          <a class="cr-item-link" href="{{ $c.official.url }}" target="_blank" rel="noopener noreferrer">{{ $c.official.name }}</a>
-          {{- with $c.official.access }}<span class="cr-item-meta">{{ . }}</span>{{ end }}
-          <span class="cr-item-note">{{ i18n "courseOfficialNote" }}</span>
+          <a class="cr-item-link" href="{{ .url | relURL }}" target="_blank" rel="noopener noreferrer">{{ .name }} ↗</a>
         </div>
       </div>
+      {{ end }}
     </div>
+    {{ end }}
   </section>
-  {{- end }}
+
+  <section class="cr-block" aria-labelledby="cr-official">
+    <h2 class="cr-block-title" id="cr-official">{{ i18n "courseSectionOfficial" }}</h2>
+    <a class="cr-primary" href="{{ $c.official.url }}" target="_blank" rel="noopener noreferrer">
+      <span class="cr-primary-name">{{ $c.official.name }}<span class="cr-primary-go" aria-hidden="true">↗</span></span>
+      {{ with $c.official.access }}<span class="cr-primary-meta">{{ . }}</span>{{ end }}
+      <span class="cr-primary-note">{{ i18n "courseOfficialEntry" }}</span>
+    </a>
+  </section>
 
   {{- with $c.supplements }}
   <section class="cr-block" aria-labelledby="cr-supp">
@@ -183,42 +70,12 @@
       <div class="is-gap"><dt>{{ i18n "catalogGap" }}</dt><dd>{{ $c.missing }}</dd></div>
       {{- end }}
     </dl>
-    <p class="cr-verified">{{ i18n "catalogVerified" }} {{ $c.verified }} · {{ $c.language }}</p>
+    <p class="cr-verified">{{ i18n "catalogVerified" }} {{ $c.verified }}</p>
   </section>
 
-  {{- /* 本课的候选资源（待审）：来自 data/course-candidates.yaml，按 courseId 取。
-         没有候选的课不渲染这一块。 */ -}}
-  {{- $candData := index hugo.Data "course-candidates" }}
-  {{- $mine := where $candData.courses "course" $id }}
-  {{- with $mine }}
-  {{- $items := (index . 0).items }}
-  {{- with $items }}
-  <section class="cr-block is-cand" aria-labelledby="cr-cand">
-    <h2 class="cr-block-title" id="cr-cand">
-      {{ i18n "courseCandidatesTitle" }}
-      <span class="cand-count">{{ i18n "courseCandidatesCount" (dict "count" (len .)) }}</span>
-    </h2>
-    <p class="cand-lead">{{ i18n "courseCandidatesNote" }}</p>
-    {{ partial "course-candidate-items.html" . }}
-  </section>
-  {{- end }}
-  {{- end }}
-
-  {{ if $book }}</details>{{ end }}
-  <nav class="cr-pager" aria-label="{{ i18n "coursePagerLabel" }}">
-    {{- with $prev }}
-    <a class="cr-pager-link is-prev" href="{{ printf "%s%s/" ("courses/" | relLangURL) .id }}">
-      <span class="cr-pager-dir">{{ i18n "coursePagerPrev" }}</span>
-      <span class="cr-pager-name">{{ .title_zh }}</span>
-    </a>
-    {{- end }}
+  <nav class="cr-pager" aria-label="{{ i18n "courseViewHome" }}">
+    <a class="cr-pager-back" href="{{ $home }}">← {{ i18n "courseBackReader" }}</a>
     <a class="cr-pager-back" href="{{ "courses/" | relLangURL }}">{{ i18n "courseBackCatalog" }}</a>
-    {{- with $next }}
-    <a class="cr-pager-link is-next" href="{{ printf "%s%s/" ("courses/" | relLangURL) .id }}">
-      <span class="cr-pager-dir">{{ i18n "coursePagerNext" }}</span>
-      <span class="cr-pager-name">{{ .title_zh }}</span>
-    </a>
-    {{- end }}
   </nav>
 </article>
 {{- end }}

@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// 用生产索引和浏览器同一份排序实现验证常用入口。可选第二个产物目录用于旧版对照。
-import { readFileSync } from 'node:fs';
+// 用生产索引和浏览器同一份排序实现验证：全站搜索只保留回归分析，读本内搜索只覆盖已发布单元。
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { runInNewContext } from 'node:vm';
-import { createSearch, findReaderPages, maySearchReader, shouldLoadReader } from '../assets/js/search-rank.mjs';
+import { createSearch, findReaderPages, shouldLoadReader } from '../assets/js/search-rank.mjs';
 
 const [out = 'public', baseline] = process.argv.slice(2);
 const read = (dir, name) => JSON.parse(readFileSync(join(dir, name), 'utf8'));
@@ -11,107 +11,80 @@ const context = {};
 runInNewContext(readFileSync('themes/PaperMod/assets/js/fuse.basic.min.js', 'utf8'), context);
 const Fuse = context.Fuse;
 const searchHTML = readFileSync(join(out, 'search', 'index.html'), 'utf8');
-const readerURL = searchHTML.match(/\bdata-reader-index=["']?([^"' >]+)/)?.[1];
-const resource = readerURL?.match(/search\/6-042-reader\.[a-f0-9]+\.json$/)?.[0];
-if (!resource) throw new Error('搜索页未绑定 6.042J 读本索引');
-const reader = read(out, resource);
-const calculusIndex = searchHTML.match(/\bdata-calculus-index=["']?[^"'> ]*?(search\/18-01sc-reader\.[a-f0-9]+\.json)/)?.[1];
-if (!calculusIndex) throw new Error('搜索页未绑定微积分读本');
-const calculus = read(out, calculusIndex);
 const booksURL = searchHTML.match(/\bdata-books-index=["']?([^"' >]+)/)?.[1];
 const booksResource = booksURL?.match(/search\/textbooks-reader\.[a-f0-9]+\.json$/)?.[0];
 if (!booksResource) throw new Error('搜索页未绑定教材读本索引');
+if (/\bdata-reader-index=|\bdata-calculus-index=/.test(searchHTML)) {
+  throw new Error('搜索页仍绑定已下架读本的索引');
+}
 const books = read(out, booksResource);
-if (!Array.isArray(books)) throw new Error('教材读本索引不是数组');
-// 教材正文与索引、公开页面、manifest 的对应关系由 scripts/check-textbooks.mjs 专门核对；
-// 旧标准三门读本下架后的残留也由那里统一检查。这里只守通用搜索排序与独立索引接线。
-const euler = findReaderPages(reader, 'Euler')[0];
-if (!euler) throw new Error('读本正文搜索缺失：Euler');
-if (euler.section !== 'MIT 6.042J 中文翻译') throw new Error(`搜索结果归属错误：Euler → ${euler.section ?? '(空)'}`);
-if (!euler.snippet?.includes('Euler')) throw new Error('读本搜索结果没有命中片段：Euler');
-if (!shouldLoadReader('Euler') || !shouldLoadReader('KKT') || !shouldLoadReader('导数与变化率') ||
-    shouldLoadReader('导数') || shouldLoadReader('ML')) {
-    throw new Error('英文正文搜索的索引加载阈值不正确');
-}
-const mainIndex = read(out, 'index.json');
-for (const query of ['Cauchy Criterion', '柯西收敛准则', '逆否命题', '一致连续性']) {
-    const matches = findReaderPages(calculus, query).filter(page => page.permalink.includes('#'));
-    if (!matches.length) throw new Error('读本缺少小节定位 ' + query);
-}
-for (const page of calculus.filter(page => page.permalink.includes('#'))) {
-    const [path, id] = page.permalink.split('#');
-    const file = join(out, path.slice(path.indexOf('courses/')), 'index.html');
-    const html = readFileSync(file, 'utf8');
-    if (!html.includes('id="' + id + '"') && !html.includes('id=' + id + '>')) {
-        throw new Error('微积分小节链接失效 ' + page.permalink);
-    }
-}
-const readerHTML = readFileSync(join(out, 'courses', '6-042', '08-number-theory', 'index.html'), 'utf8');
-if (readerHTML.match(/\bdata-index=["']?([^"' >]+)/)?.[1] !== readerURL || readerHTML.includes('readerSearchData')) {
-    throw new Error('搜索页与读本应使用同一份独立索引');
-}
-const primary = createSearch(read(out, 'index.json'), Fuse);
-const old = baseline ? new Fuse(read(baseline, 'index.json'), {
-    isCaseSensitive: false, shouldSort: true, location: 0, distance: 1000, threshold: 0.4,
-    minMatchCharLength: 1, ignoreLocation: true,
-    keys: ['title', 'permalink', 'summary', 'headings', 'tags', 'content'],
-}) : null;
+if (!Array.isArray(books) || books.length !== 2) throw new Error(`读本索引应为 2 个已发布单元，实际 ${books?.length ?? '非数组'}`);
 
+const installed = readdirSync(join(out, 'search'))
+  .filter((name) => /^regression-analysis-book\.[a-f0-9]+\.json$/.test(name));
+if (installed.length !== 1) throw new Error(`本读本索引应恰好 1 份，实际 ${installed.length} 份`);
+const scoped = read(out, `search/${installed[0]}`);
+if (JSON.stringify(scoped) !== JSON.stringify(books)) throw new Error('本读本索引与全站教材索引不一致');
+const readerPage = readFileSync(join(out, 'courses', 'regression-analysis', 'lesson-01', 'index.html'), 'utf8');
+const readerIndex = readerPage.match(/\bdata-index=["']?([^"' >]+)/)?.[1];
+if (!readerIndex?.endsWith(`/search/${installed[0]}`)) throw new Error('读本正文页未绑定本读本搜索索引');
+if (!readerPage.includes('js-reader-search')) throw new Error('读本正文页没有本读本搜索入口');
+
+for (const page of books) {
+  if (!/\/courses\/regression-analysis\/(lesson-01|lesson-02)\/$/.test(page.permalink)) {
+    throw new Error('全文索引含非回归分析或未发布页面：' + page.permalink);
+  }
+  if (!page.content || !page.section?.includes('回归分析')) throw new Error('全文索引条目缺少归属或正文：' + page.permalink);
+}
+if (!shouldLoadReader('最小二乘') || shouldLoadReader('ML')) throw new Error('英文/中文正文搜索的索引加载阈值不正确');
+const hits = findReaderPages(books, '最小二乘');
+if (hits.length !== 2 || hits.some((hit) => !hit.permalink.includes('/courses/regression-analysis/'))) {
+  throw new Error('回归分析全文搜索没有命中两个已发布单元');
+}
+if (findReaderPages(books, 'zzqqxx').length) throw new Error('不存在的词不应命中读本搜索');
+
+const main = read(out, 'index.json');
+const oldCourses = ['6-042', '18-01sc', 'single-variable-calculus', 'machine-learning', 'data-structures-algorithms', 'linear-algebra', 'review'];
+for (const id of oldCourses) {
+  if (existsSync(join(out, 'courses', id))) throw new Error(`已下架课程仍可达：${id}`);
+}
+for (const item of main) {
+  if (String(item.permalink).includes('/courses/') && !String(item.permalink).includes('/courses/regression-analysis/')) {
+    throw new Error('主搜索索引仍含已下架课程：' + item.permalink);
+  }
+}
+
+const primary = createSearch(main, Fuse);
+const old = baseline ? new Fuse(read(baseline, 'index.json'), {
+  isCaseSensitive: false, shouldSort: true, location: 0, distance: 1000, threshold: 0.4,
+  minMatchCharLength: 1, ignoreLocation: true,
+  keys: ['title', 'permalink', 'summary', 'headings', 'tags', 'content'],
+}) : null;
 const cases = [
-    ['数据结构', 'data-structures-algorithms'],
-    ['数据结构与算法', 'data-structures-algorithms'],
-    ['6.006', 'data-structures-algorithms/mit-6-006'],
-    ['MIT 6.006', 'data-structures-algorithms/mit-6-006'],
-    ['CPSC223', 'data-structures-algorithms/yale-cpsc-223'],
-    ['Yale CPSC 223', 'data-structures-algorithms/yale-cpsc-223'],
-    ['Hello 算法', 'data-structures-algorithms'],
-    ['Open Data Structures', 'data-structures-algorithms'],
-    ['VisuAlgo', 'data-structures-algorithms'],
-    ['代码随想录', 'data-structures-algorithms'],
-    ['CS 229', 'machine-learning'],
-    ['CS224N', 'natural-language-processing'],
-    ['CS336', 'modern-llms'],
-    ['18.06SC', 'linear-algebra'],
-    ['Interactive Linear Algebra', 'linear-algebra'],
-    ['Stanford CS144', 'computer-networks'],
-    ['OSTEP 中文阅读', 'operating-systems'],
-    ['6.042J', 'discrete-mathematics'],
-    ['Mathematics for Computer Science', 'discrete-mathematics'],
-    ['MIT 6.042J 中文翻译', '6-042'],
-    ['CS 61C', 'computer-organization'],
-    ['STAT 501', 'regression-analysis'],
-    ['BDA', 'bayesian-statistics'],
-    ['Convex Optimization', 'mathematical-optimization'],
-    ['归纳法', '6-042/05-induction'],
-    ['数论与模运算', '6-042/08-number-theory'],
-    ['中国剩余定理', '6-042/08-number-theory', true],
-    ['同余于两个互素模数', '6-042/08-number-theory', true],
-    ['玻璃鲸鱼谱系', null],
-    ['zzqqxx', null],
+  ['STAT 501', 'regression-analysis'],
+  ['回归分析', 'regression-analysis'],
+  ['简单线性回归', 'regression-analysis/lesson-01'],
+  ['简单线性回归模型评估', 'regression-analysis/lesson-02'],
+  ['最小二乘', 'regression-analysis/lesson-01'],
+  ['zzqqxx', null],
 ];
 const order = (items, expected) => items.findIndex((p) => p.permalink.endsWith('/courses/' + expected + '/')) + 1;
 let failed = 0;
 let oldTop = 0;
 let newTop = 0;
 let primaryCases = 0;
-for (const [query, expected, fallback] of cases) {
-    const site = primary(query);
-    const didFallback = !site.length && maySearchReader(query);
-    const found = didFallback ? findReaderPages(reader, query) : site;
-    const rank = expected ? order(found, expected) : 0;
-    const before = expected && old ? order(old.search(query).map((hit) => hit.item), expected) : 0;
-    if (expected && !fallback) {
-        primaryCases++;
-        if (before && before <= 3) oldTop++;
-        if (rank && rank <= 3) newTop++;
-    }
-    const pass = expected ? rank > 0 && rank <= 3 && (!fallback || didFallback) : found.length === 0;
-    if (!pass) failed++;
-    console.log(`${pass ? '✓' : '✗'} ${query} · ${expected ? '第 ' + (rank || '–') + ' 位' : found.length + ' 条'}${old && expected ? '（旧版 ' + (before || '–') + '）' : ''}${fallback ? ' · 读本正文' : ''}`);
-}
-if (primary('数据结构')[0]?.permalink.endsWith('/courses/data-structures-algorithms/') !== true) {
-    console.error('✗ 类目名应将课程总览排在课程选项前面');
-    failed++;
+for (const [query, expected] of cases) {
+  const site = primary(query);
+  const rank = expected ? order(site, expected) : 0;
+  const before = expected && old ? order(old.search(query).map((hit) => hit.item), expected) : 0;
+  if (expected) {
+    primaryCases++;
+    if (before && before <= 3) oldTop++;
+    if (rank && rank <= 3) newTop++;
+  }
+  const pass = expected ? rank > 0 && rank <= 3 : site.length === 0;
+  if (!pass) failed++;
+  console.log(`${pass ? '✓' : '✗'} ${query} · ${expected ? '第 ' + (rank || '–') + ' 位' : site.length + ' 条'}${old && expected ? '（旧版 ' + (before || '–') + '）' : ''}`);
 }
 console.log(`▸ 常用查询 Top 3：${newTop}/${primaryCases}${old ? '，旧版 ' + oldTop + '/' + primaryCases : ''}`);
 process.exitCode = failed ? 1 : 0;

@@ -250,7 +250,7 @@ def render(data: dict) -> str:
         f"资源缺口 {meta['total'] - meta['accepted'] - meta['limited']} 门，中文资源 {meta.get('zh_count', 0)} 门）"
     )
     lines.append("- 数据源：`data/course-catalog.yaml`（页面与本清单同源）")
-    lines.append("- 审查记录：`docs/course-collection/course-resource-audit.md`")
+    lines.append("- 审查记录：各课程条目的 Quality Audit 字段与 `docs/course-collection/regression-analysis.md`")
     lines.append("")
     lines.append("## 分类索引")
     lines.append("")
@@ -411,5 +411,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-
 

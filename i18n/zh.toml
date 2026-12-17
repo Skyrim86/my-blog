@@ -1765,3 +1765,35 @@ other = "复制原文链接"
 
 [termFailed]
 other = "复制失败，请手动选择"
+
+# ---------- 在架课程读本（2026-12-17） ----------
+[courseEyebrow]
+other = "COURSE · 课程"
+[courseFormatLabel]
+other = "形式"
+[coursePublishedLabel]
+other = "已上线"
+[courseUpdatedLabel]
+other = "最近发布"
+[courseAvailableBadge]
+other = "站内中文读本"
+[courseProgressValue]
+other = "{{ .published }} / {{ .total }} 个单元"
+[courseResume]
+other = "继续上次阅读"
+[courseChapterPosition]
+other = "第 {{ .current }} / {{ .total }} 个已发布单元"
+[courseReaderSearchHint]
+other = "试试「最小二乘」「决定系数」「残差」…"
+[courseMaterialsLead]
+other = "本读本的来源、许可与课程说明。"
+[courseViewHome]
+other = "查看课程目录"
+[courseStart]
+other = "从第 1 课开始"
+[courseCheckedAt]
+other = "核验于 {{ .date }}"
+[courseBackReader]
+other = "返回中文读本"
+[courseOfficialEntry]
+other = "官方课程入口"

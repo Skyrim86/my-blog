@@ -39,7 +39,11 @@
         {{- with .name -}}{{- $keywords = $keywords | append . -}}{{- end -}}
       {{- end -}}
       {{- with $keywords | uniq -}}{{- $record = merge $record (dict "keywords" .) -}}{{- end -}}
-      {{- $body = (.Description | truncate 180) -}}
+      {{- with index hugo.Data.textbooks $course.id -}}
+        {{- $body = .intro | truncate 180 -}}
+      {{- else -}}
+        {{- $body = $course.intro | truncate 180 -}}
+      {{- end -}}
     {{- else if ne .Layout "book-chapter" -}}
       {{- with .Summary | plainify | htmlUnescape | truncate 150 -}}
         {{- if not (in $body .) -}}{{- $record = merge $record (dict "summary" .) -}}{{- end -}}

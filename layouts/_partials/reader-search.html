@@ -1,7 +1,6 @@
-{{- $section := .CurrentSection -}}
-{{- $book := index hugo.Data ($section.Params.readerData | default "reader-6042") -}}
+{{- $book := index hugo.Data.textbooks .Params.bookId -}}
 <div class="reader-search" id="readerSearch" hidden
-  data-index="{{ partialCached "reader-search-index.html" $section $section.Path }}"
+  data-index="{{ partialCached "book-search-index.html" . .Params.bookId }}"
   data-loading="{{ i18n "searchIndexLoading" }}"
   data-index-error="{{ i18n "searchIndexError" }}">
   <div class="reader-search-backdrop" data-reader-search-close></div>
@@ -10,7 +9,7 @@
       <h2 id="readerSearchTitle">{{ i18n "readerSearchLabel" }}</h2>
       <button type="button" class="reader-search-close" data-reader-search-close aria-label="关闭搜索">Esc</button>
     </div>
-    <input type="search" id="readerSearchInput" class="reader-search-input" aria-label="{{ i18n "readerSearchLabel" }}" placeholder="{{ $book.site.search_hint | default "试试「良序」「归纳」「反证」「期望」…" }}" autocomplete="off" spellcheck="false">
+    <input type="search" id="readerSearchInput" class="reader-search-input" aria-label="{{ i18n "readerSearchLabel" }}" placeholder="{{ i18n "courseReaderSearchHint" }}" autocomplete="off" spellcheck="false">
     <div class="reader-search-results" id="readerSearchResults" aria-live="polite">
       <p class="reader-search-hint">输入关键词开始搜索；Esc 关闭。</p>
     </div>
@@ -19,7 +18,4 @@
 
 {{- $readerJS := resources.Get "js/reader.js" | js.Build | minify | fingerprint }}
 <script src="{{ $readerJS.RelPermalink }}" integrity="{{ $readerJS.Data.Integrity }}" crossorigin="anonymous" defer></script>
-
-{{- if in (slice "reader-chapter" "reader-lesson" "reader-book-entry" "reader-supplement" "reader") .Layout }}
-  {{ partialCached "reading-controls.html" . }}
-{{- end }}
+{{- partialCached "reading-controls.html" . }}

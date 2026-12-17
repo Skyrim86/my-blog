@@ -27,7 +27,7 @@ chapters: [...]
 | `pdf_pages`、`printed_pages`、`page_note` | PDF 页数/印刷页码，或说明归档内多份 PDF 的定位方式；两者不混用 |
 | `rights` | `license`、`license_url`、`evidence_url`、`evidence_note`、`private_use`、`translation`、`public_distribution`、`reviewed_by`、`reviewed_at` |
 
-`rights` 的通用状态：`UNKNOWN`（待确认，不应进入公开）、`PENDING`、`ALLOWED`、`RESTRICTED`、`DENIED`。许可按用途分别记录，不因一种用途允许就推定其他用途。当前三门课程按用户 2026-12-16 确认的 **CC BY-NC-SA 4.0** 记录为 `ALLOWED`；MIT 归档中逐资源的 `license` 字段是官方证据，ML 记录用户确认。图片、代码、习题和第三方材料仍分别注明来源；授权邮件等私人证据只在过程区，不进仓库。
+`rights` 的通用状态：`UNKNOWN`（待确认，不应进入公开）、`PENDING`、`ALLOWED`、`RESTRICTED`、`DENIED`。许可按用途分别记录，不因一种用途允许就推定其他用途。当前在架课程按来源记录 **CC BY-NC 4.0**（原文）与 **CC BY-NC-SA 4.0**（译本）；其他课程已下架，其清单随 2026-12-17 归档保留在过程区。图片、代码、习题和第三方材料仍分别注明来源；授权邮件等私人证据只在过程区，不进仓库。
 
 ### `chapters[]`
 
@@ -54,11 +54,8 @@ chapters: [...]
 - 公开正文不能依赖原始 HTML（站点 Goldmark 安全模式会丢弃，包括 `<sup>` 脚注和手工表格）；脚注用 Markdown `[^n]` 并在文末定义，代码用 fenced code。中文标点结尾的粗体若紧跟汉字，闭 `**` 后要留一个半角空格。`check_textbooks.py` 会拒绝公开正文中的原始 HTML 标签和这类不会解析的粗体边界，避免“源稿里有、页面上消失”。
 - 已下架的旧页面路径记在 `legacy.paths`；构建后检查它们不得回到 `public/` 或主搜索索引。
 
-## 当前范围（2026-12-16）
+## 当前范围（2026-12-17）
 
-- `machine-learning.yaml`：CS229 2026-08-23 合订本，21 章；2026-12-16 第 1 章经三方向独立复核与统稿后 `approved` / `published`，第 2–6 章旧整理稿仍为 `withdrawn`，第 7–21 章 `not_started`。
-- `single-variable-calculus.yaml`：MIT 18.01SC Fall 2010，102 个 Session + 11 个 Problem Set；2026-12-16 第 1 个 Session 经独立复核与统稿后 `approved` / `published`，其余 `not_started`。旧 18.01SC 原始资料整理系统仍是来源/对照入口，不在此次下架的三门旧读本之列。
-- `data-structures-algorithms.yaml`：MIT 6.006 Spring 2020，书面讲义 20 个 Session（每讲含对应习题课）；2026-12-16 Session 1 经三方向独立复核与统稿后 `approved` / `published`，其余 19 个 `not_started`；第 21 行无书面讲义，另在 `coverage_note` 说明。旧读本为 `withdrawn`。
-- `regression-analysis.yaml`：Penn State STAT 501 官方现行在线笔记，2026-12-16 锁定 19 个 HTML 快照（CC BY-NC 4.0，不是 CC BY-NC-SA）；登记 13 个 core lesson、3 个可选专题、Notation 与 Minitab Procedures 两个附录，共 18 个单元。第 1–2 课 `lesson-01`、`lesson-02` 已三方向独立复核并公开（`approved/published`，正文绑定 `data/textbooks/regression-analysis.yaml`）；其余 16 个单元 `not_started`，当前公开 2 课、无旧路径复用。
+课程模块按用户决定只保留 `regression-analysis.yaml`。Penn State STAT 501 官方现行在线笔记，2026-12-16 锁定 19 个 HTML 快照（CC BY-NC 4.0，不是 CC BY-NC-SA）；登记 13 个 core lesson、3 个可选专题、Notation 与 Minitab Procedures 两个附录，共 18 个单元。第 1–2 课 `lesson-01`、`lesson-02` 已三方向独立复核并公开（`approved/published`，正文绑定 `data/textbooks/regression-analysis.yaml`）；其余 16 个单元 `not_started`，当前公开 2 课、无旧路径复用。
 
-旧标准读本的归档清单和哈希见过程区 `../work/课程制作/README.md`；旧稿不在正式索引范围内。检查脚本 `tools/course-catalog/check_textbooks.py` 会读取本目录并对照 `data/textbooks/`、课程数据和公开索引；具体清单登记在 CI、`scripts/push-blog.sh` 和体检面板三处。
+机器学习、单变量微积分、数据结构与算法的 manifest 以及旧 6.042J / 18.01SC 材料已随 2026-12-17 下架归档到过程区，不再是现行范围。检查脚本 `tools/course-catalog/check_textbooks.py` 读取本目录并对照 `data/textbooks/`、课程数据和公开索引；具体清单登记在 CI、`scripts/push-blog.sh` 和体检面板三处。

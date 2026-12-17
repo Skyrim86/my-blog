@@ -1,124 +1,62 @@
 {{ define "main" }}
 {{ $data := index hugo.Data "course-catalog" }}
-{{ $courses := $data.courses }}
-<article class="catalog-page">
-  <header class="catalog-hero">
-    <h1 class="catalog-title">{{ $data.meta.title }}</h1>
-      <div class="catalog-filter" hidden>
-        <input type="search" aria-label="{{ i18n "catalogFind" }}" placeholder="{{ i18n "catalogFind" }}">
-        <label><input type="checkbox"> {{ i18n "catalogOpenStart" }}</label>
-        <output aria-live="polite" data-cross="{{ i18n "catalogCross" }}"></output>
-      </div>
-  </header>
-  {{ with site.Params.catalog.shortcuts }}
-  <nav class="catalog-shortcuts" aria-label="{{ i18n "catalogShortcuts" }}">
-    <span>{{ i18n "catalogShortcuts" }}</span>
-    {{- range $id := . }}
-      {{- with where $courses "id" $id }}
-        <a href="{{ printf "courses/%s/" $id | relLangURL }}">{{ (index . 0).title_zh }}</a>
-      {{- else }}
-        {{- errorf "Unknown catalog shortcut %q" $id }}
-      {{- end }}
-    {{- end }}
-  </nav>
-  {{ end }}
-  <nav class="catalog-tabs" aria-label="{{ i18n "catalogTocLabel" }}">
-    <a href="#directory" class="catalog-tab" data-discipline="" hidden><span class="catalog-tab-zh">{{ i18n "catalogAllSubjects" }}</span><span class="catalog-tab-count">{{ len $courses }}</span></a>
-    {{ range $cat := $data.categories }}
-      {{ with where $courses "category" $cat.id }}
-        <a class="catalog-tab" href="#{{ $cat.id }}" data-discipline="{{ $cat.id }}">
-          <span class="catalog-tab-zh">{{ $cat.zh }}</span>
-          <span class="catalog-tab-count">{{ len . }}</span>
-        </a>
-      {{ end }}
-    {{ end }}
-  </nav>
-  <div class="catalog-layout" id="directory">
-    <div class="catalog-panels">
-      <p class="catalog-empty" hidden>{{ i18n "catalogNone" }} <button type="button">{{ i18n "knowledgeClear" }}</button></p>
-      {{ range $cat := $data.categories }}
-        {{ $items := where $courses "category" $cat.id }}
-        {{ if $items }}
-          <section class="catalog-section" id="{{ $cat.id }}" data-subject="{{ $cat.zh }}">
-            <h2 class="catalog-section-title">{{ $cat.zh }}</h2>
-            {{ range uniq (collections.Apply $items "index" "." "branch") }}
-              <div class="course-branch">
-                <h3>{{ . }}</h3>
-                <div class="course-list">
-                  {{ range where $items "branch" . }}{{ partial "catalog-course.html" . }}{{ end }}
-                </div>
-              </div>
-            {{ end }}
-          </section>
-        {{ end }}
-      {{ end }}
-      <section class="course-branch catalog-cross" hidden>
-        <h3>{{ i18n "catalogCross" }}</h3>
-        <div class="course-list"></div>
-      </section>
+<article class="catalog-page catalog-solo">
+  <header class="catalog-hero catalog-hero-single">
+    <div>
+      <p class="catalog-eyebrow">{{ i18n "courseEyebrow" }}</p>
+      <h1 class="catalog-title">{{ $data.meta.title }}</h1>
     </div>
-    <dialog class="course-route" aria-label="{{ i18n "catalogPlan" }}">
-      <div class="route-tools">
-        <span>{{ i18n "catalogPlan" }}</span>
-        <button type="button" class="route-back" hidden>← {{ i18n "kbPrev" }}</button>
-        <button type="button" class="route-list" aria-label="{{ i18n "catalogDismiss" }}">×</button>
-      </div>
-      <div aria-live="polite">
-        <p class="route-meta"></p>
-        <h2></h2>
-        <p class="route-description"></p>
-        <a class="route-go">{{ i18n "catalogEnter" }} →</a>
-        <p class="route-prep" hidden></p>
-        <section class="route-before"><h3>{{ i18n "catalogNeeds" }}</h3><div></div></section>
-        <p class="route-open">{{ i18n "catalogStartHere" }}</p>
-        <details class="route-path"><summary>{{ i18n "catalogOrder" }}</summary><ol></ol></details>
-        <section class="route-after"><h3>{{ i18n "catalogNext" }}</h3><div></div></section>
-      </div>
-    </dialog>
+    <p class="catalog-subtitle">{{ $data.meta.subtitle }}</p>
+  </header>
+
+  <div class="catalog-features">
+    {{ range $data.courses }}
+      {{ $book := index hugo.Data.textbooks .id }}
+      {{ $progress := partial "course-progress.html" .id }}
+      {{ $home := printf "courses/%s/" .id | relLangURL }}
+      <section class="catalog-feature" aria-labelledby="course-{{ .id }}-title">
+        <div class="catalog-feature-head">
+          <span class="catalog-feature-index" aria-hidden="true">{{ printf "%02d" .num }}</span>
+          <div>
+            <p class="catalog-feature-code">{{ .university }} · {{ .code }}</p>
+            <h2 id="course-{{ .id }}-title"><a href="{{ $home }}">{{ .title_zh }}</a></h2>
+            <p class="catalog-feature-en" lang="en">{{ with $book }}{{ .name }}{{ else }}{{ .title }}{{ end }}</p>
+          </div>
+        </div>
+
+        <p class="catalog-feature-intro">{{ with $book }}{{ .intro }}{{ else }}{{ .intro }}{{ end }}</p>
+
+        <dl class="catalog-facts" aria-label="{{ i18n "courseAvailableBadge" }}">
+          <div class="catalog-fact">
+            <dt>{{ i18n "courseFormatLabel" }}</dt>
+            <dd><span class="catalog-pill">{{ i18n "courseAvailableBadge" }}</span></dd>
+          </div>
+          <div class="catalog-fact">
+            <dt>{{ i18n "coursePublishedLabel" }}</dt>
+            <dd>{{ i18n "courseProgressValue" (dict "published" $progress.published "total" $progress.total) }}</dd>
+          </div>
+          <div class="catalog-fact">
+            <dt>{{ i18n "courseUpdatedLabel" }}</dt>
+            <dd>{{ $progress.updated }}</dd>
+          </div>
+        </dl>
+
+        <div class="catalog-feature-actions">
+          {{ with $progress.first }}
+          <a class="catalog-primary" href="{{ printf "courses/%s/%s/" $progress.id .slug | relLangURL }}">{{ i18n "courseStart" }} <span aria-hidden="true">→</span></a>
+          {{ end }}
+          <a class="catalog-secondary course-resume" href="{{ $home }}" data-course-resume
+             data-course-id="{{ .id }}" data-course-paths="{{ $progress.chapterPaths | jsonify }}"
+             data-label="{{ i18n "courseResume" }}" hidden>{{ i18n "courseResume" }}</a>
+          <a class="catalog-secondary" href="{{ $home }}">{{ i18n "courseViewHome" }}</a>
+        </div>
+      </section>
+    {{ end }}
   </div>
 
-  <details class="catalog-extras"><summary>{{ i18n "catalogExtras" }}</summary>
-  {{- with $data.collections }}
-  <section class="catalog-collections" aria-labelledby="collections-title">
-    <header class="catalog-collections-head">
-      <p class="catalog-section-kicker">Lecture Notes Collections</p>
-      <h2 class="catalog-section-title" id="collections-title">讲义合集</h2>
-      <p class="catalog-section-blurb">不是课程目录，而是可以连续阅读的大学课程笔记与在线教材合集。适合按一门课从头读到尾，也适合当找资料的索引。</p>
-    </header>
-    <div class="collection-grid">
-      {{- range . }}
-      <a class="collection-card" href="{{ .url }}" target="_blank" rel="noopener noreferrer">
-        <span class="collection-type">{{ .type }}</span>
-        <strong class="collection-name">{{ .name }}</strong>
-        <span class="collection-coverage">{{ .coverage }}</span>
-        <span class="collection-meta">{{ .language }} · {{ .access }}</span>
-        <span class="collection-note">{{ .note }}</span>
-      </a>
-      {{- end }}
-    </div>
-  </section>
-  {{- end }}
-
-  <footer class="catalog-method">
-    <h2>{{ i18n "catalogMethodTitle" }}</h2>
+  <footer class="catalog-method catalog-method-single">
     <p>{{ $data.meta.intro }}</p>
-    <ul class="catalog-stats" aria-label="{{ i18n "catalogStatsLabel" }}">
-      <li><strong>{{ $data.meta.accepted }}</strong> {{ i18n "catalogStatAccepted" }}</li>
-      <li><strong>{{ $data.meta.limited }}</strong> {{ i18n "catalogStatLimited" }}</li>
-    </ul>
-    <p>{{ i18n "catalogMethodBody" }}</p>
-    {{- $cand := index hugo.Data "course-candidates" }}
-    {{- with $cand }}
-    <p class="catalog-cand-line">
-      {{ i18n "catalogCandidatesLine" (dict "count" .meta.candidates) }}
-      <a href="{{ "courses/review/" | relLangURL }}">{{ i18n "catalogCandidatesLink" }} →</a>
-    </p>
-    {{- end }}
-    <p class="catalog-method-meta">
-      {{ i18n "catalogMethodMeta" (dict "date" $data.meta.updated) }}
-      · <a href="#top">{{ i18n "catalogBackTop" }}</a>
-    </p>
+    <p class="catalog-method-meta">{{ i18n "courseCheckedAt" (dict "date" $data.meta.updated) }} · <a href="#top">{{ i18n "catalogBackTop" }}</a></p>
   </footer>
-  </details>
 </article>
-{{- end }}
+{{ end }}

@@ -11,6 +11,7 @@ SCRIPT = Path(__file__).resolve().parents[1] / "lib/reader_body.py"
 SOURCE = SCRIPT.parents[3] / "data/reader1801"
 
 
+@unittest.skipUnless(SOURCE.is_dir(), "旧 18-01SC 读本已于 2026-12-17 下架，只有恢复归档后才运行")
 class ReaderBodyTest(unittest.TestCase):
     def setUp(self):
         work = tempfile.TemporaryDirectory()

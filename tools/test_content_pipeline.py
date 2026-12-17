@@ -23,7 +23,7 @@ class CatalogTest(unittest.TestCase):
             generator = "tools/course-catalog/export_manifest.py"
             source = "data/course-catalog.yaml"
             manifest = "docs/course-collection/course-resource-manifest"
-            paths = [generator, source, f"{manifest}.json", f"{manifest}.md", "content/courses/6-042/_index.md"]
+            paths = [generator, source, f"{manifest}.json", f"{manifest}.md", "content/courses/regression-analysis/_index.md"]
             for name in paths:
                 target = repo / name
                 target.parent.mkdir(parents=True, exist_ok=True)
@@ -45,12 +45,11 @@ class CatalogTest(unittest.TestCase):
             self.assertEqual(run("--check").returncode, 0)
 
             catalog = yaml.safe_load((repo / source).read_text(encoding="utf-8"))
-            options = next(course["options"] for course in catalog["courses"] if "options" in course)
-            options[1]["id"] = options[0]["id"]
+            catalog["meta"]["total"] = 99
             (repo / source).write_text(yaml.safe_dump(catalog, allow_unicode=True), encoding="utf-8")
             failed = run()
             self.assertEqual(failed.returncode, 1)
-            self.assertIn("options[2].id", failed.stderr)
+            self.assertIn("meta.total", failed.stderr)
             for suffix in (".json", ".md"):
                 name = manifest + suffix
                 self.assertEqual((repo / name).read_text(encoding="utf-8"), (ROOT / name).read_text(encoding="utf-8"))

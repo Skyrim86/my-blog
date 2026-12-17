@@ -76,8 +76,11 @@
 {{- if eq .Layout "catalog" }}
 {{- $catalogCSS := resources.Get "css/courses/catalog.css" | minify | fingerprint }}
 <link rel="stylesheet" href="{{ $catalogCSS.RelPermalink }}" integrity="{{ $catalogCSS.Data.Integrity }}" crossorigin="anonymous">
-{{- $catalogJS := resources.Get "js/catalog.js" | minify | fingerprint }}
-<script src="{{ $catalogJS.RelPermalink }}" integrity="{{ $catalogJS.Data.Integrity }}" crossorigin="anonymous" defer></script>
+{{- end }}
+{{- /* 课程续读只在课程目录、读本首页和读本正文加载；位置只写 localStorage。 */ -}}
+{{- if in (slice "catalog" "book-home" "book-chapter") .Layout }}
+{{- $progressJS := resources.Get "js/course-progress.js" | minify | fingerprint }}
+<script defer src="{{ $progressJS.RelPermalink }}" integrity="{{ $progressJS.Data.Integrity }}" crossorigin="anonymous"></script>
 {{- end }}
 {{- /* 单门课的课程主页（/courses/<id>/，layout: course-resource）：资源分块的版面与课程库
        首页完全不同，单独一张表，不并进 catalog.css（否则两个页面互相背着对方的规则）。 */ -}}

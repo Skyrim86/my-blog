@@ -1,14 +1,33 @@
 {{ define "main" }}
 {{ $course := index (where (index hugo.Data "course-catalog").courses "id" .Params.courseId) 0 }}
 {{ $book := index hugo.Data.textbooks $course.id }}
-<article class="course-front">
+{{ $progress := partial "course-progress.html" $course.id }}
+{{ $home := printf "courses/%s/" $course.id | relLangURL }}
+<article class="course-front" data-course-home>
   <header>
     <div class="course-mark" aria-hidden="true">✧</div>
     <h1>{{ $course.title_zh }}</h1>
     <p class="course-en" lang="en">{{ $book.name }}</p>
     <p class="course-credit">{{ range $book.byline }}<span>{{ . }}</span>{{ end }}</p>
   </header>
+
   <div class="course-description">{{ $book.intro | markdownify }}</div>
+
+  <div class="course-entry">
+    {{ with $progress.first }}
+    <a class="course-start" href="{{ printf "courses/%s/%s/" $progress.id .slug | relLangURL }}">{{ i18n "courseStart" }} <span aria-hidden="true">→</span></a>
+    {{ end }}
+    <a class="course-resume" href="{{ $home }}" data-course-resume
+       data-course-id="{{ $course.id }}" data-course-paths="{{ $progress.chapterPaths | jsonify }}"
+       data-label="{{ i18n "courseResume" }}" hidden>{{ i18n "courseResume" }}</a>
+  </div>
+
+  <p class="course-status">
+    <span class="course-status-badge">{{ i18n "courseAvailableBadge" }}</span>
+    <span>{{ i18n "courseProgressValue" (dict "published" $progress.published "total" $progress.total) }}</span>
+    <span>{{ i18n "courseUpdatedLabel" }} {{ $progress.updated }}</span>
+  </p>
+
   <section class="course-chapters" id="chapters">
     <h2>{{ i18n "bookRead" }}</h2>
     <ol>{{ range $i,$ch := $book.chapters }}
@@ -19,23 +38,7 @@
       </a></li>
     {{ end }}</ol>
   </section>
-  {{- if or $book.units (eq $course.id "single-variable-calculus") }}
-  <section class="course-chapters course-original">
-    <h2>{{ i18n "bookOriginal" }}</h2>
-    <ol>
-      {{ if $book.units }}
-        {{ range $book.units }}
-          <li><a href="{{ .url | relURL }}"><span class="chapter-number">{{ .number }}</span><span>{{ .title }}</span><span aria-hidden="true">↗</span></a></li>
-        {{ end }}
-      {{ else if eq $course.id "single-variable-calculus" }}
-        {{ $reader := index hugo.Data "reader-1801sc" }}
-        {{ range $i,$unit := $reader.units }}
-          <li><a href="{{ printf "courses/18-01sc/%s/" .id | relLangURL }}"><span class="chapter-number">{{ printf "%02d" (add $i 1) }}</span><span>{{ .title }}</span><span aria-hidden="true">⟶</span></a></li>
-        {{ end }}
-      {{ end }}
-    </ol>
-  </section>
-  {{- end }}
+
   <section class="course-sources" id="sources">
     <h2>{{ i18n "bookSource" }}</h2>
     <p>{{ $book.source }}</p>

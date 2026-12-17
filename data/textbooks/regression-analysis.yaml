@@ -5,12 +5,10 @@ byline:
 - Penn State STAT 501
 - Pennsylvania State University Department of Statistics
 - Iain Pardoe（基于 Laura Simon、Derek Young 原稿）
-credit: STAT 501 · 据 Penn State 官方现行在线笔记（2026-12-16 快照）译 · 当前第 1–2 课
-intro: 本读本是 Penn State STAT 501《Regression Methods》官方现行在线笔记的中文翻译。当前发布第 1–2 课：第 1 课「简单线性回归」介绍最小二乘最佳拟合线、斜率与截距的估计公式、回归模型与四个假定、公共误差方差与标准误、决定系数与相关系数及总体相关系数的假设检验；第
-  2 课「简单线性回归模型评估」讲解截距与斜率的 t 检验与置信区间、平方和、方差分析表、F 检验与 t 检验的等价性，以及失拟检验、纯误差和失拟平方和。两课均附官网 Minitab/R 帮助、Try It 练习与解答、全部图表及视频/互动链接。后续
-  11 课、3 个可选专题与两个附录尚未开始。
+credit: STAT 501 · 据 Penn State 官方现行在线笔记（2026-12-16 快照）译
+intro: 本读本是 Penn State STAT 501《Regression Methods》官方现行在线笔记的中文翻译，按原文顺序忠实翻译。读本从简单线性回归出发，涵盖最小二乘最佳拟合线、回归模型与假定、参数估计与假设检验、方差分析和失拟检验；附官网 Minitab/R 帮助、Try It 练习与解答、全部图表及视频/互动链接。已公开的单元、总范围与最近更新以页面状态和目录为准。
 source: '据 Penn State Department of Statistics 的 STAT 501: Regression Methods 官方现行在线笔记（2026-12-16 快照）译出；现行笔记由 Iain
-  Pardoe 在 Laura Simon、Derek Young 原稿基础上整理补充。来源笔记采用 CC BY-NC 4.0 许可；本项目中文译本以 CC BY-NC-SA 4.0 共享。当前收录 Lesson 1–2。'
+  Pardoe 在 Laura Simon、Derek Young 原稿基础上整理补充。来源笔记采用 CC BY-NC 4.0 许可；本项目中文译本以 CC BY-NC-SA 4.0 共享。'
 links:
 - name: 官方课程主页
   url: https://online.stat.psu.edu/stat501/
