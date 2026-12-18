@@ -56,6 +56,16 @@ node tools/site-baseline.mjs http://127.0.0.1:14860/my-blog/ 3
 - 插图与星盘同放在 `.hero-backdrop` 里裁切；`.hero` 本身不设 `overflow:hidden`，否则底部接缝的宝石星徽会被削成半颗。
 - 题签名必须以 `alm-` 开头。`assets/js/music.js` 用全局 `.vol` 写音量；2026-12-18 首版曾因此把 `VOL. I · 晨汐` 写成 `50%`，`verify-home.cjs` 保留这一条断言。改图、改标题字号或断点后，按 `../../work/样张/background-rework-20261218/` 的截图与脚本重跑 320–1920px 的昼夜两态。
 
+### 组件层的几处收整（2026-12-18）
+
+- **搜索页**（`assets/css/search.css`）：「快速前往」与结果不再是一张张独立白卡；提示变成带尾线的目录小标题，条目标题共用上下细线，悬停时整行淡底、箭头右移一点。保留整行 `.entry-link` 点击范围与 `:focus-visible` 焦点环，有查询/空查询只由同一条 `.searchResults` 规则承接。
+- **标签分组**（`00-theme.css` + `static/bell/sections.css`）：把 `.terms-group-title` 从旧的全局玻璃底衬名单里移出，分组标题改成素面宋体 + 一条渐隐细线。隐藏组的 `[hidden]` 仍由原规则控制；`display:flex` 只写在 `:not([hidden])` 上。
+- **读本左栏**（`assets/css/courses/reader-materials.css`）：侧栏桌面列从 184–200px 放宽到 204–232px（1440px 实得 230px），目录 summary 行高 1.45 并 `text-wrap: balance`，单元标题不再剩一个孤字。≤900px 的抽屉形态不变。
+- **工坊总览**（`static/bell/sections.css`）：只补 `.main:has(>section.workshop)` 的 1050px 卷首；**不要写成 `>.workshop`**，否则也会命中单项目的 `.project-home.workshop` 并改坏它的纸页。页头的面板底、边、阴影与旧伪元素在 `section.workshop>.page-header` 上清掉，重新接回花枝题首。
+- **首页最近更新**（`assets/bell/home.css`）：行有悬停淡底与题名变色；展开摘要时整行保持淡底。底色只用已有 `--wash`，不新增色值；减少动态时去掉过渡，不改变高度或展开逻辑。
+
+四处的复测脚本、截图与指标在 [`../../work/样张/component-polish-20261218/`](../../work/样张/component-polish-20261218/)。
+
 ## 播放与本地偏好
 
 - 首页和内页共用 `assets/js/home-tone.js`，在首屏应用昼夜选择并把结果写到 `html[data-theme]`。链接的 `?tone=dark` 或 `?tone=light` 优先。只有手动切换才写入本机 `skyrim-tone-v1`；读取时兼容旧站的 `pref-theme`，避免访客原有选择丢失。

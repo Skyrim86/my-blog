@@ -8,6 +8,8 @@ body .page-header .breadcrumbs,body .page-header h1 svg,body .page-header h1 a[a
 .main .post-entry{border:1px solid var(--rule);border-radius:12px;background:var(--entry);padding:21px;box-shadow:0 5px 16px var(--finish-shadow)}
 .main .entry-header h2{font:600 22px/1.6 var(--display)}
 .main .terms-group-title{font:600 20px var(--display);margin:30px 0 14px}
+.main .terms-group-title:not([hidden]){display:flex;align-items:center;gap:14px}
+.main .terms-group-title:not([hidden])::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--rule),transparent)}
 .main .terms-tags a{border:1px solid var(--rule);background:var(--entry);color:var(--primary);border-radius:8px}
 .main .terms-tags a:hover{border-color:var(--metal)}
 .local-fields{display:flex;gap:10px;margin:16px 0}
@@ -54,3 +56,12 @@ html[data-theme] .main .about-room{background:none;box-shadow:none;padding:0;bor
 @media(max-width:790px){.samples{grid-template-columns:repeat(2,minmax(0,1fr))}html[data-theme] .main:has(>.post-entry>.entry-cover),.about-room .bento{grid-template-columns:1fr}.samples strong{font-size:16px}}
 
 .journal>header:after,.journal>header:before{display:none!important}
+
+/* 工坊总览的 section.workshop 不在 .main 的直接子级里，之前漏掉了卷首样式；
+   只补列表这一层，不动 .project-home.workshop 的单项目纸页。 */
+.main:has(>section.workshop){width:min(91%,1050px);max-width:1050px;margin:32px auto 70px}
+.main>section.workshop>.page-header{padding:0;background:none;border:0;border-radius:0;box-shadow:none;margin:0 0 25px;overflow:visible;backdrop-filter:none;-webkit-backdrop-filter:none}
+.main>section.workshop>.page-header:before,.main>section.workshop>.page-header:after{display:none}
+.main>section.workshop>.page-header h1{font:600 clamp(29px,3vw,42px)/1.5 var(--display);letter-spacing:.05em;margin:0 0 6px}
+.main>section.workshop>.page-header h1:before{content:'';display:block;width:128px;height:32px;background:var(--ornament) center/contain no-repeat;margin-bottom:10px}
+@media(max-width:620px){.main:has(>section.workshop){margin-top:16px;padding-inline:0}}
