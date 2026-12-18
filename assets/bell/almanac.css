@@ -1,0 +1,233 @@
+/* 潮汐帖：首页封面的小历书层。
+   不是另一张壁纸，也不单独请求图片：一枚按时辰转动的星盘、一枚册页题签和一面拱窗画片，
+   把昼夜两幅封面装进同一册书里。装饰都在本文件的变量与 assets/js/home-almanac.js 里；
+   改图时只要保留 scene-quay-{day,night}.webp 的 3:1 宽幅与右侧人物构图即可。 */
+.hero {
+  --alm-ink: #173c68;
+  --alm-wire: #866638;
+  --alm-edge: #a68b5c8c;
+  --alm-edge-soft: #a68b5c38;
+  --alm-shadow: rgba(23, 45, 72, .14);
+  --alm-grain: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http://www.w3.org/2000/svg'%20width%3D'160'%20height%3D'160'%3E%3Cfilter%20id%3D'g'%20color-interpolation-filters%3D'sRGB'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'0.9'%20numOctaves%3D'2'%20stitchTiles%3D'stitch'/%3E%3CfeColorMatrix%20type%3D'saturate'%20values%3D'0'/%3E%3CfeGaussianBlur%20stdDeviation%3D'0.4'/%3E%3CfeComponentTransfer%3E%3CfeFuncA%20type%3D'linear'%20slope%3D'0.07'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect%20width%3D'100%25'%20height%3D'100%25'%20filter%3D'url(%23g)'/%3E%3C/svg%3E");
+}
+html[data-theme="dark"] .hero {
+  --alm-ink: #f2d5a7;
+  --alm-wire: #c49a6c;
+  --alm-edge: #c49a6c8c;
+  --alm-edge-soft: #c49a6c3d;
+  --alm-shadow: rgba(0, 0, 0, .42);
+}
+
+/* 插图与星盘一起装进这面裁切层；.hero 本身不裁，接缝处的星徽才不会被切掉。 */
+.hero-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* 这层画在插图下方、正文之下。只有细线，没有文字或交互目标。
+   JS 会按题签的实际位置把圆心放到题签上方（圆盘不压标题）；
+   这里的 left/top 只是 JS 未执行时的兜底。 */
+.alm {
+  position: absolute;
+  z-index: -1;
+  left: -395px;
+  top: -465px;
+  width: 900px;
+  height: 900px;
+  color: var(--alm-ink);
+  opacity: .27;
+  pointer-events: none;
+  transition: color .55s ease;
+}
+html[data-theme="dark"] .alm { opacity: .23; }
+.alm svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform: rotate(var(--tilt, 0deg));
+  transition: transform .65s cubic-bezier(.2, .7, .2, 1);
+}
+.alm .line,
+.alm .tick,
+.alm .orbit {
+  fill: none;
+  stroke: currentColor;
+  vector-effect: non-scaling-stroke;
+}
+.alm .line { stroke-width: .9; }
+.alm .line-soft { opacity: .48; }
+.alm .line-faint { opacity: .3; }
+.alm .tick { stroke-width: .85; opacity: .7; }
+.alm .tick-major { stroke-width: 1.1; opacity: .95; }
+.alm .orbit { stroke-width: .8; opacity: .32; }
+.alm .star { fill: currentColor; opacity: .72; }
+.alm .star-bright { fill: var(--alm-wire); opacity: 1; }
+.alm .roman {
+  fill: currentColor;
+  opacity: .7;
+  font: 13px/1 Georgia, serif;
+  letter-spacing: .12em;
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+.alm .sun-only { display: inline; }
+.alm .moon-only { display: none; }
+html[data-theme="dark"] .alm .sun-only { display: none; }
+html[data-theme="dark"] .alm .moon-only { display: inline; }
+.alm .disc-sun {
+  fill: var(--alm-wire);
+  opacity: .2;
+  stroke: currentColor;
+  stroke-width: 1.1;
+}
+.alm .ray { stroke: currentColor; stroke-width: 1.1; opacity: .78; }
+.alm .moon { fill: currentColor; opacity: .86; }
+.alm .hour-arm {
+  transform-origin: 360px 360px;
+  transform-box: view-box;
+  transition: transform .9s cubic-bezier(.2, .65, .2, 1);
+}
+.alm .hour-line { stroke: var(--alm-wire); stroke-width: 1.25; }
+.alm .hour-star { fill: var(--alm-wire); }
+.alm .pulse {
+  fill: none;
+  stroke: var(--alm-wire);
+  stroke-width: 1px;
+  opacity: .55;
+}
+@keyframes alm-twinkle {
+  0%, 100% { opacity: .25; }
+  50% { opacity: .95; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .alm .star-breathe { animation: alm-twinkle 8s ease-in-out infinite; }
+  .alm .twinkle-b { animation-delay: -2.7s; }
+  .alm .twinkle-c { animation-delay: -5.1s; }
+}
+
+/* 册页题签：放在 h1 之上，像书页的卷首小字。 */
+.alm-kicker {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 4px;
+  color: var(--muted);
+  font: 12px/1.5 Georgia, "Songti SC", serif;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+.alm-kicker .alm-seal {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  color: var(--accent);
+}
+.alm-kicker .alm-cjk {
+  color: var(--ink);
+  font: 500 13px/1.45 var(--display);
+  letter-spacing: .22em;
+}
+.alm-kicker .alm-rule {
+  width: 48px;
+  height: 1px;
+  opacity: .8;
+  background: linear-gradient(90deg, var(--wire), transparent);
+}
+.alm-kicker .alm-vol {
+  color: var(--alm-wire);
+  font: italic 14px/1.4 Georgia, serif;
+  letter-spacing: .06em;
+  white-space: nowrap;
+}
+.alm-kicker .alm-vol-night { display: none; }
+html[data-theme="dark"] .alm-kicker .alm-vol-day { display: none; }
+html[data-theme="dark"] .alm-kicker .alm-vol-night { display: inline; }
+
+.hero .copy { position: relative; z-index: 2; }
+.hero .vista::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: var(--alm-grain);
+  background-size: 160px 160px;
+  opacity: .55;
+  mix-blend-mode: soft-light;
+}
+
+/* 741–1239：仍是整幅插图，只在画面里加一道细框，与宽屏的画片框同宗。 */
+@media (min-width: 741px) and (max-width: 1239px) {
+  .hero::after {
+    content: "";
+    position: absolute;
+    inset: 13px;
+    z-index: 1;
+    border: 1px solid var(--alm-edge-soft);
+    border-radius: 96px 96px 3px 3px / 30px 30px 3px 3px;
+    pointer-events: none;
+  }
+}
+
+/* 1240 起：把插图收进一面拱窗里，左侧留给文字与星盘。 */
+@media (min-width: 1240px) {
+  .hero {
+    --alm-arch-left: max(43%, calc((100vw - 1344px) / 2 + 540px));
+    min-height: clamp(520px, 36vw, 720px);
+    background-color: var(--bg);
+    background-image: var(--alm-grain),
+      radial-gradient(ellipse 60% 110% at 10% 0%, var(--wash), transparent 70%);
+    background-size: 160px 160px, auto;
+    background-repeat: repeat, no-repeat;
+  }
+  .hero .vista {
+    inset: 22px 30px 22px var(--alm-arch-left);
+    width: auto;
+    height: auto;
+    border-radius: 420px 420px 10px 10px / 250px 250px 10px 10px;
+    background-position: 79% center;
+    background-size: cover;
+    box-shadow:
+      0 0 0 1px var(--alm-edge),
+      0 0 0 6px var(--bg),
+      0 0 0 7px var(--alm-edge-soft),
+      0 20px 46px var(--alm-shadow);
+  }
+  .hero .vista::before { display: none; }
+  .hero .copy h1 { font-size: clamp(38px, 3.25vw, 54px); }
+  .hero .seam { left: var(--alm-arch-left); right: 30px; }
+  .hero::after { display: none; }
+}
+@media (min-width: 1440px) {
+  .hero .vista { background-position: 83% center; }
+}
+
+@media (max-width: 740px) {
+  .alm {
+    width: 640px;
+    height: 640px;
+    opacity: .21;
+  }
+  html[data-theme="dark"] .alm { opacity: .19; }
+  .alm .roman { display: none; }
+  .alm-kicker {
+    gap: 6px;
+    margin-bottom: 2px;
+    font-size: 10px;
+    letter-spacing: .11em;
+  }
+  .alm-kicker .alm-seal { width: 12px; height: 12px; }
+  .alm-kicker .alm-rule { display: none; }
+  .alm-kicker .alm-cjk { font-size: 12px; letter-spacing: .18em; }
+  .alm-kicker .alm-vol { font-size: 11.5px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .alm,
+  .alm svg,
+  .alm .hour-arm { transition: none; }
+}

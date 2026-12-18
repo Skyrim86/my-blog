@@ -10,7 +10,7 @@
 <title>{{ i18n "coverTitle" }}</title>
 {{ $early := resources.Get "js/home-tone.js" | minify | fingerprint }}
 <link rel="preload" href="{{ $early.RelPermalink }}" as="script" fetchpriority="high">
-{{ $home := slice (resources.Get "bell/room-nav.css") (resources.Get "bell/preview.css") (resources.Get "bell/home.css") | resources.Concat "assets/css/home.css" | minify | fingerprint }}
+{{ $home := slice (resources.Get "bell/room-nav.css") (resources.Get "bell/preview.css") (resources.Get "bell/home.css") (resources.Get "bell/almanac.css") | resources.Concat "assets/css/home.css" | minify | fingerprint }}
 {{ partialCached "bell-styles.html" (slice "finish" "surround" "navigation" "translation") "home" }}
 <link rel="stylesheet" href="{{ $home.RelPermalink }}">
 </head>
@@ -20,8 +20,19 @@
 {{ partial "room-header.html" true }}
 <main id="main-content" tabindex="-1">
   <section class="hero" aria-labelledby="book-title">
-    <div class="vista" aria-hidden="true"></div>
+    <div class="hero-backdrop" aria-hidden="true">
+      <div class="vista"></div>
+      <div class="alm" aria-hidden="true"></div>
+    </div>
     <div class="copy">
+      <div class="alm-kicker">
+        <svg class="alm-seal" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.2" fill="none" stroke="currentColor" stroke-width=".8"/><path d="M10 2.8v14.4M2.8 10h14.4M4.9 4.9l10.2 10.2M15.1 4.9 4.9 15.1" fill="none" stroke="currentColor" stroke-width=".7" opacity=".55"/><path d="M10 5.6 11.3 8.7 14.4 10l-3.1 1.3L10 14.4 8.7 11.3 5.6 10l3.1-1.3Z" fill="currentColor"/></svg>
+        <span class="alm-cjk">{{ i18n "homeAlmanacTitle" }}</span>
+        <span class="alm-rule" aria-hidden="true"></span>
+        <span class="alm-latin" lang="en">{{ i18n "homeAlmanacLatin" }}</span>
+        <span class="alm-vol alm-vol-day">VOL. I · {{ i18n "homeAlmanacDay" }}</span>
+        <span class="alm-vol alm-vol-night">VOL. II · {{ i18n "homeAlmanacNight" }}</span>
+      </div>
       <h1 id="book-title"><span>Skyrim</span> {{ i18n "coverHeading" }}</h1>
       <p>{{ i18n "coverLead" }}</p>
       <div class="actions">
@@ -54,5 +65,7 @@
 {{ range slice "quotes" "translation" "sample-cards" }}<script defer src="{{ printf "bell/%s.js" . | relURL }}"></script>{{ end }}
 {{ $js := resources.Get "js/home-cover.js" | minify | fingerprint }}
 <script defer src="{{ $js.RelPermalink }}"></script>
+{{ $alm := resources.Get "js/home-almanac.js" | minify | fingerprint }}
+<script defer src="{{ $alm.RelPermalink }}"></script>
 <script defer src="{{ "bell/tone.js" | relURL }}?v=02"></script>
 </body></html>

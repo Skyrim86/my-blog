@@ -47,6 +47,15 @@ node tools/site-baseline.mjs http://127.0.0.1:14860/my-blog/ 3
 
 昼夜封面为 `static/bell/scene-quay-{day,night}.webp`。换图时同步检查首页预加载地址和 home.css，确保首屏只请求当前一幅。角色原画与设定在项目手册的「昼夜角色正式人设与绘制依据」。首页背景不放画集，收藏馆原有 `?card=N` 深链接仍通过 home-gallery.html 打开样卡，特效样式按需加载。播放器唱片与收藏馆缩略图由 `tools/backgrounds/make-bell-rasters.py` 从原图生成 `disc-{day,night}.webp` 与 `*-grid.webp`；列表与大图分开加载，换原图后要重跑该脚本。
 
+### 潮汐帖：首页的历书层（2026-12-18）
+
+首页 `hero` 的背景叫「潮汐帖」：不是第二套壁纸，也不是新入口，只用一枚按本地时辰转动的星盘、一条册页题签和一面拱窗画片，把已有的昼／夜封面装进同一册书。新增样式 `assets/bell/almanac.css` 由 `layouts/home.html` 拼进首页表，星盘由 `assets/js/home-almanac.js` 在浏览器内生成 SVG，不请求新图片。
+
+- 宽屏（≥1240px）把 `scene-quay-{day,night}.webp` 收进拱窗画片，左栏留题签；741–1239px 仍是整幅插图，只加细框；≤740px 沿用原图在上、文案在下的堆叠。标题字号和 `--alm-arch-left` 一起处理 1240px 断点及 1920px 以上的宽屏留白。
+- 星盘按读者的本地时钟每分钟走一格，不读定位、不请求时间服务；JS 按题签的实测位置把圆心锚在题签上方（圆盘下缘距文字 11px，缩放与字体就绪后重算），圆盘不压标题。日轮与月牙、题签的「晨汐／夜航」只看 `html[data-theme]`，仍由站点的主题按钮两态切换，没有新增背景偏好或切换入口。`prefers-reduced-motion: reduce` 下无过渡、无星屑呼吸、无指针偏转；只有精细指针才启用那不到 2° 的倾斜。
+- 插图与星盘同放在 `.hero-backdrop` 里裁切；`.hero` 本身不设 `overflow:hidden`，否则底部接缝的宝石星徽会被削成半颗。
+- 题签名必须以 `alm-` 开头。`assets/js/music.js` 用全局 `.vol` 写音量；2026-12-18 首版曾因此把 `VOL. I · 晨汐` 写成 `50%`，`verify-home.cjs` 保留这一条断言。改图、改标题字号或断点后，按 `../../work/样张/background-rework-20261218/` 的截图与脚本重跑 320–1920px 的昼夜两态。
+
 ## 播放与本地偏好
 
 - 首页和内页共用 `assets/js/home-tone.js`，在首屏应用昼夜选择并把结果写到 `html[data-theme]`。链接的 `?tone=dark` 或 `?tone=light` 优先。只有手动切换才写入本机 `skyrim-tone-v1`；读取时兼容旧站的 `pref-theme`，避免访客原有选择丢失。

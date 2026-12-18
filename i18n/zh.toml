@@ -1573,6 +1573,18 @@ other = "数学与计算机的课程推导、实验记录和个人项目。"
 [coverBrowse]
 other = "浏览课程"
 
+[homeAlmanacTitle]
+other = "潮汐帖"
+
+[homeAlmanacLatin]
+other = "THE TIDAL FOLIO"
+
+[homeAlmanacDay]
+other = "晨汐"
+
+[homeAlmanacNight]
+other = "夜航"
+
 [coverDaily]
 other = "每日一言"
 
