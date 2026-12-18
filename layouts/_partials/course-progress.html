@@ -28,6 +28,7 @@
     "total" $total
     "first" $first
     "chapterPaths" $chapterPaths
+    "unpublished" (where $manifest.chapters "publication.status" "ne" "published")
     "updated" ($book.published | time.Format "2006-01-02")
     "title" $course.title_zh
   ) -}}

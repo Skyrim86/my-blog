@@ -38,30 +38,44 @@
   <header class="reader-head">
     <h1>{{ .Title }}</h1>
     <p class="reading-credit">{{ $book.credit }}</p>
-    <p class="reader-meta">{{ i18n "courseChapterPosition" (dict "current" $position "total" $progress.published) }}</p>
+    <p class="reader-meta">{{ i18n "courseChapterPosition" (dict "published" $progress.published "total" $progress.total) }}</p>
   </header>
   <div class="reader-compact-controls">
     <button type="button" class="reader-search-open reader-compact-search js-reader-search" hidden>{{ i18n "readerSearchLabel" }}</button>
   </div>
+  <div class="mode-bar" hidden>
+    <div class="mode-switch" role="group" aria-label="{{ i18n "courseMode" }}">
+      <a id="whole">{{ i18n "courseWhole" }}</a>
+      <a id="single">{{ i18n "courseSingle" }}</a>
+    </div>
+    <select aria-label="{{ i18n "courseChoose" }}"></select>
+  </div>
   <div class="post-content md-content reader-content">{{ .Content }}</div>
-  {{- if or $prev $next }}
-  <nav class="reader-pager" aria-label="上下讲">
+  <nav class="part-links" hidden aria-label="{{ i18n "courseChoose" }}">
+    <a>← {{ i18n "coursePrev" }}<strong></strong></a>
+    <a>{{ i18n "courseNext" }} →<strong></strong></a>
+  </nav>
+  <nav class="reader-pager" aria-label="{{ i18n "courseUnitNav" }}">
     {{- with $prev }}
     <a class="reader-pager-link is-prev" href="{{ printf "courses/%s/%s/" $course.id .slug | relLangURL }}">
       <span class="reader-pager-label">{{ i18n "readerPrevUnit" }}</span>
       <span class="reader-pager-title">{{ .title }}</span>
     </a>
+    {{- else with $next }}
+    <a class="reader-pager-link is-prev" href="{{ $home }}#chapters">← {{ i18n "courseViewHome" }}</a>
     {{- end }}
+    {{- if and $prev $next }}<a href="{{ $home }}#chapters">{{ i18n "courseViewHome" }}</a>{{ end }}
     {{- with $next }}
     <a class="reader-pager-link is-next" href="{{ printf "courses/%s/%s/" $course.id .slug | relLangURL }}">
       <span class="reader-pager-label">{{ i18n "readerNextUnit" }}</span>
       <span class="reader-pager-title">{{ .title }}</span>
     </a>
+    {{- else }}
+    <a class="reader-pager-link is-next" href="{{ $home }}#chapters">
+      <span class="reader-pager-label">{{ i18n "courseLatestUnit" }}</span>
+      <span class="reader-pager-title">{{ i18n "courseViewHome" }}</span>
+    </a>
     {{- end }}
-  </nav>
-  {{- end }}
-  <nav class="reader-pager" aria-label="{{ i18n "courseViewHome" }}">
-    <a class="reader-pager-link is-prev" href="{{ $home }}">← {{ $course.title_zh }} · {{ i18n "bookRead" }}</a>
   </nav>
 </article>
 </div>

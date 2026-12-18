@@ -1,9 +1,11 @@
+import { initCourseMode } from './course-mode.mjs';
 import { followPage, reveal, setupStudyRail } from './reader-rail.mjs';
 /* 读本搜索：首次查询时读取共享章节索引。 */
 import { findReaderPages, indexLoader, normalizeQuery } from './search-rank.mjs';
 (function () {
   'use strict';
 
+  initCourseMode();
   var side = document.querySelector('.reader-side');
   var drawer = side?.matches('.study-side') ? setupStudyRail(side) : null;
   followPage(side);
@@ -183,7 +185,7 @@ import { findReaderPages, indexLoader, normalizeQuery } from './search-rank.mjs'
       window.requestAnimationFrame(function () {
         ticking = false;
         if (collapsedToc?.matches) return;
-        var active = 0;
+        var active = Math.max(0, tocHeads.findIndex(h => h && h.getClientRects().length));
         var threshold = drawer ? 145 : 130;
         if (drawer && window.scrollY > 0 && window.scrollY + innerHeight >= document.documentElement.scrollHeight - 1) {
           threshold = innerHeight;
@@ -198,11 +200,17 @@ import { findReaderPages, indexLoader, normalizeQuery } from './search-rank.mjs'
           else a.removeAttribute('aria-current');
         });
         if (!drawer || previous !== -1) reveal(rail, tocLinks[active]);
+        if (drawer && tocHeads[active]) {
+          document.dispatchEvent(new CustomEvent('course-section', {
+            detail: { id: tocHeads[active].id, label: tocLinks[active].textContent.trim() }
+          }));
+        }
         previous = active;
       });
     }
     window.addEventListener('scroll', syncToc, { passive: true });
     window.addEventListener('resize', syncToc);
+    document.addEventListener('course-part-change', syncToc);
     syncToc();
   }
 })();

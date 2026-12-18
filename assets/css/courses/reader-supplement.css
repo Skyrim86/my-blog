@@ -48,3 +48,20 @@ html[data-theme] .main .reader-supplement .reading-block h3 {
 .reader-supplement .reading-exercise table {display:block;overflow-x:auto;max-width:100%;font-variant-numeric:tabular-nums}
 .reader-supplement .reading-exercise :is(th,td) {white-space:nowrap;padding:.45em .7em}
 @media print {.reader-supplement .reading-exercise table {font-size:9pt;overflow:visible}}
+.part-links:not([hidden]) { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:1.25rem auto; padding-block:1rem; border-block:1px solid var(--rule); font:500 .95rem/1.6 var(--ui); }
+.mode-bar { display:none; }
+.mode-switch a { padding:.55em .25em; white-space:nowrap; border-radius:6px; text-align:center; flex:1; color:var(--secondary); }
+.mode-switch [aria-current] { color:var(--theme); background:var(--accent); }
+.mode-bar select { min-width:0; max-width:100%; border:1px solid var(--edge); color:var(--primary); border-radius:6px; padding:.55em; font:inherit; background:var(--theme); }
+.part-links a { color:var(--accent); max-width:48%; }
+.part-links a:last-child { margin-left:auto; text-align:right; }
+.part-links strong { display:block; color:var(--primary); font:600 1rem/1.7 var(--book); }
+.mode-switch a:focus-visible, .mode-bar :focus-visible,.part-links a:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+@media screen and (max-width:900px) {
+  .mode-bar:not([hidden]) { display:grid; margin-block:1rem; }
+}
+@media screen {
+  .reader-content > .part-off, .part-links:not([hidden]) + .reader-pager:not(.at-end) { display:none!important; }
+}
+@media print { .mode-bar,.part-links { display:none!important; } }
+.reading-controls .reading-open[aria-expanded=true] { background:var(--accent); color:var(--theme); }

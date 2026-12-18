@@ -11,20 +11,20 @@
     <p class="course-credit">{{ range $book.byline }}<span>{{ . }}</span>{{ end }}</p>
   </header>
 
-  <div class="course-description">{{ $book.intro | markdownify }}</div>
+  <div class="course-description">{{ i18n "courseReadingGuide" }}</div>
 
   <div class="course-entry">
+    <a class="course-resume" href="{{ $home }}" data-course-resume data-position="{{ i18n "courseLocalPosition" }}"
+       data-course-id="{{ $course.id }}" data-course-paths="{{ $progress.chapterPaths | jsonify }}"
+       data-label="{{ i18n "courseResume" }}" hidden>{{ i18n "courseResume" }}</a>
     {{ with $progress.first }}
     <a class="course-start" href="{{ printf "courses/%s/%s/" $progress.id .slug | relLangURL }}">{{ i18n "courseStart" }} <span aria-hidden="true">→</span></a>
     {{ end }}
-    <a class="course-resume" href="{{ $home }}" data-course-resume
-       data-course-id="{{ $course.id }}" data-course-paths="{{ $progress.chapterPaths | jsonify }}"
-       data-label="{{ i18n "courseResume" }}" hidden>{{ i18n "courseResume" }}</a>
   </div>
 
   <p class="course-status">
     <span class="course-status-badge">{{ i18n "courseAvailableBadge" }}</span>
-    <span>{{ i18n "courseProgressValue" (dict "published" $progress.published "total" $progress.total) }}</span>
+    <span>{{ i18n "coursePublishedLabel" }} {{ i18n "courseProgressValue" (dict "published" $progress.published "total" $progress.total) }}</span>
     <span>{{ i18n "courseUpdatedLabel" }} {{ $progress.updated }}</span>
   </p>
 
@@ -37,6 +37,20 @@
         <span aria-hidden="true">⟶</span>
       </a></li>
     {{ end }}</ol>
+    {{ with $progress.unpublished }}
+    <details class="scope">
+      <summary>{{ i18n "courseScope" (len .) }}</summary>
+      {{ range $group := slice (slice "lesson-" "courseLessons") (slice "optional-topic-" "courseOptional") (slice "appendix-" "courseAppendix") }}
+        {{ $units := where $progress.unpublished "id" "like" (printf "^%s" (index $group 0)) }}
+        {{ with $units }}
+          <h3>{{ i18n (index $group 1) }}</h3>
+          {{ range . }}
+            <div><span>{{ .original_number }}</span><span lang="en">{{ .original_title }}</span></div>
+          {{ end }}
+        {{ end }}
+      {{ end }}
+    </details>
+    {{ end }}
   </section>
 
   <section class="course-sources" id="sources">

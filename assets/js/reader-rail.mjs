@@ -41,6 +41,10 @@ export function setupStudyRail(side) {
     event.stopImmediatePropagation();
     drawer.showModal();
     side.querySelector('.study-close').focus({ preventScroll: true });
+    const active = side.querySelector('[aria-current="location"]');
+    if (active?.getClientRects().length) {
+      side.scrollTop += active.getBoundingClientRect().top - side.getBoundingClientRect().top - side.clientHeight / 2;
+    }
   }, true);
   drawer.addEventListener('click', event => {
     if (event.target === drawer || event.target.closest('.study-close')) {
@@ -57,7 +61,11 @@ export function setupStudyRail(side) {
     if (link.getAttribute('href').startsWith('#')) {
       const target = document.getElementById(decodeURIComponent(link.hash.slice(1)));
       // Clicking an already selected fragment does not fire hashchange.
-      if (target) expandSection(target);
+      if (target) {
+        expandSection(target);
+        target.tabIndex = -1;
+        target.focus({ preventScroll: true });
+      }
     }
   }, true);
   function expandSection(target) {

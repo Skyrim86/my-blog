@@ -6,7 +6,6 @@
       <p class="catalog-eyebrow">{{ i18n "courseEyebrow" }}</p>
       <h1 class="catalog-title">{{ $data.meta.title }}</h1>
     </div>
-    <p class="catalog-subtitle">{{ $data.meta.subtitle }}</p>
   </header>
 
   <div class="catalog-features">
@@ -24,7 +23,11 @@
           </div>
         </div>
 
-        <p class="catalog-feature-intro">{{ with $book }}{{ .intro }}{{ else }}{{ .intro }}{{ end }}</p>
+        <p class="catalog-feature-intro">
+          {{ range $book.chapters }}
+          <a href="{{ printf "courses/%s/%s/" $progress.id .slug | relLangURL }}">{{ .title }}</a>
+          {{ end }}
+        </p>
 
         <dl class="catalog-facts" aria-label="{{ i18n "courseAvailableBadge" }}">
           <div class="catalog-fact">
@@ -42,12 +45,12 @@
         </dl>
 
         <div class="catalog-feature-actions">
+          <a class="catalog-secondary course-resume" href="{{ $home }}" data-course-resume data-position="{{ i18n "courseLocalPosition" }}"
+             data-course-id="{{ .id }}" data-course-paths="{{ $progress.chapterPaths | jsonify }}"
+             data-label="{{ i18n "courseResume" }}" hidden>{{ i18n "courseResume" }}</a>
           {{ with $progress.first }}
           <a class="catalog-primary" href="{{ printf "courses/%s/%s/" $progress.id .slug | relLangURL }}">{{ i18n "courseStart" }} <span aria-hidden="true">→</span></a>
           {{ end }}
-          <a class="catalog-secondary course-resume" href="{{ $home }}" data-course-resume
-             data-course-id="{{ .id }}" data-course-paths="{{ $progress.chapterPaths | jsonify }}"
-             data-label="{{ i18n "courseResume" }}" hidden>{{ i18n "courseResume" }}</a>
           <a class="catalog-secondary" href="{{ $home }}">{{ i18n "courseViewHome" }}</a>
         </div>
       </section>
@@ -55,7 +58,6 @@
   </div>
 
   <footer class="catalog-method catalog-method-single">
-    <p>{{ $data.meta.intro }}</p>
     <p class="catalog-method-meta">{{ i18n "courseCheckedAt" (dict "date" $data.meta.updated) }} · <a href="#top">{{ i18n "catalogBackTop" }}</a></p>
   </footer>
 </article>

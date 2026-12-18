@@ -1779,10 +1779,38 @@ other = "最近发布"
 other = "站内中文读本"
 [courseProgressValue]
 other = "{{ .published }} / {{ .total }} 个单元"
+[courseMode]
+other = "阅读方式"
+[courseWhole]
+other = "整课阅读"
+[courseSingle]
+other = "分节阅读"
+[courseChoose]
+other = "选择小节"
+[coursePrev]
+other = "上一节"
+[courseNext]
+other = "下一节"
+[courseScope]
+other = "其余 {{ . }} 个单元 · 中文读本未发布"
+[courseLessons]
+other = "正课"
+[courseOptional]
+other = "选读专题"
+[courseAppendix]
+other = "附录"
+[courseReadingGuide]
+other = "按 STAT 501 官方笔记的原文顺序翻译。先看每课的概述和学习目标，再随正文阅读例题、练习与解答。"
+[courseLocalPosition]
+other = "仅保存在此浏览器"
+[courseLatestUnit]
+other = "已到最新发布单元"
+[courseUnitNav]
+other = "单元导航"
 [courseResume]
 other = "继续上次阅读"
 [courseChapterPosition]
-other = "第 {{ .current }} / {{ .total }} 个已发布单元"
+other = "已上线 {{ .published }} / {{ .total }} 个单元"
 [courseReaderSearchHint]
 other = "试试「最小二乘」「决定系数」「残差」…"
 [courseMaterialsLead]

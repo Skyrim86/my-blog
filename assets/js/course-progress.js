@@ -17,70 +17,69 @@
   if (track) {
     const courseId = track.dataset.courseId || '';
     const chapterTitle = track.dataset.chapterTitle || '';
-    const headings = Array.from(document.querySelectorAll(
-      '.reader-content h2[id], .reader-content h3[id], .reader-content h4[id]'
-    ));
-    let pending = 0;
-    let lastSaved = '';
-
-    const save = () => {
-      pending = 0;
-      let heading = '';
-      for (const item of headings) {
-        if (!item.getClientRects().length) continue;
-        const top = item.getBoundingClientRect().top;
-        if (top <= 150) heading = item.id;
-        else break;
-      }
-      const payload = JSON.stringify({
-        version: 1,
-        courseId,
-        path: location.pathname,
-        heading,
-        title: chapterTitle,
-      });
-      if (payload === lastSaved) return;
-      lastSaved = payload;
+    // 直接使用目录选中的小节，避免再次测量整篇长文。
+    let current;
+    function save() {
+      if (!current || document.visibilityState === 'hidden') return;
       try {
-        localStorage.setItem(STORAGE_KEY, payload);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          version: 1,
+          courseId,
+          path: location.pathname,
+          title: chapterTitle,
+          heading: current.id,
+          section: current.label,
+          part: track.querySelector('.reader-content')?.dataset.part,
+        }));
       } catch {
         /* 隐私模式或存储已满时不影响阅读。 */
       }
-    };
-    const scheduleSave = () => {
-      if (!pending) pending = requestAnimationFrame(save);
-    };
-
-    window.addEventListener('scroll', scheduleSave, { passive: true });
-    window.addEventListener('pagehide', save);
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden') save();
+    }
+    document.addEventListener('course-section', event => {
+      current = event.detail;
+      save();
     });
-    save();
+    document.addEventListener('visibilitychange', save);
+    window.addEventListener('pageshow', save);
   }
 
-  for (const button of document.querySelectorAll('[data-course-resume]')) {
+  function refresh(button) {
+    button.hidden = true;
     const saved = readProgress();
-    if (!saved || saved.courseId !== button.dataset.courseId) continue;
+    if (!saved || saved.courseId !== button.dataset.courseId) return;
     let paths = [];
     try {
       paths = JSON.parse(button.dataset.coursePaths || '[]');
     } catch {
-      continue;
+      return;
     }
-    if (!Array.isArray(paths) || !paths.includes(saved.path)) continue;
+    if (!Array.isArray(paths) || !paths.includes(saved.path)) return;
 
     let href = saved.path;
     if (saved.heading) href += '#' + saved.heading;
     try {
       const target = new URL(href, location.origin);
-      if (target.origin !== location.origin) continue;
+      if (target.origin !== location.origin) return;
+      if (typeof saved.part === 'string') target.searchParams.set('part', saved.part);
       button.href = target.pathname + target.search + target.hash;
     } catch {
-      continue;
+      return;
     }
-    button.textContent = (button.dataset.label || '继续上次阅读') +
-      (saved.title ? ' · ' + saved.title : '');
+    button.textContent = button.dataset.label;
+    const position = document.createElement('small');
+    const parts = [saved.title, saved.section].filter(Boolean);
+    position.textContent = parts.join(' · ');
+    const note = document.createElement('small');
+    note.textContent = button.dataset.position;
+    button.append(position, note);
     button.hidden = false;
+  }
+
+  const buttons = document.querySelectorAll('[data-course-resume]');
+  if (buttons.length) {
+    const update = () => buttons.forEach(refresh);
+    update();
+    window.addEventListener('pageshow', update);
+    window.addEventListener('storage', update);
   }
 })();

@@ -360,7 +360,11 @@ html:has(.course-route[open]){overflow:hidden}
 .catalog-feature-actions .catalog-primary { background: var(--accent); color: var(--theme); }
 .catalog-feature-actions .catalog-secondary { border: 1px solid var(--edge); color: var(--accent); }
 .catalog-feature-actions a:hover { text-decoration: none; filter: brightness(1.04); }
-.catalog-feature-actions .course-resume { border-color: color-mix(in srgb, var(--accent) 45%, transparent); background: color-mix(in srgb, var(--accent) 7%, transparent); }
+.catalog-feature-intro a { display: inline-block; margin-right: 1em; color: var(--primary); text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: .25em; }
+.catalog-feature-intro a:hover { text-decoration-color: currentColor; }
+.catalog-feature-actions .course-resume { flex-direction: column; gap: 0; background: var(--accent); color: var(--theme); text-align: center; }
+.course-resume:not([hidden]) + .catalog-primary { background: transparent; border: 1px solid var(--edge); color: var(--accent); }
+.catalog-feature a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .catalog-feature-actions [hidden] { display: none !important; }
 .catalog-method.catalog-method-single { max-width: 780px; margin: 28px auto 0; text-align: center; }
 .catalog-method-single .catalog-method-meta { margin-bottom: 0; }
@@ -368,7 +372,10 @@ html:has(.course-route[open]){overflow:hidden}
   .catalog-hero.catalog-hero-single { align-items: flex-start; padding: 21px 20px; }
   .catalog-feature { padding: 23px 19px 24px; }
   .catalog-feature-index { font-size: 23px; }
-  .catalog-feature-intro { line-height: 1.9; }
-  .catalog-facts { gap: 12px 22px; }
-  .catalog-feature-actions a { flex: 1 1 170px; }
+  .catalog-feature-intro { display: grid; }
+  .catalog-feature-intro a { display: block; font: 1rem/2.4 var(--book); }
+  .catalog-feature-actions a { flex: 1 1 auto; padding-inline: 8px; }
+  .catalog-feature-actions .course-resume { flex-basis: 100%; }
+  .catalog-facts { gap: 12px; justify-content: space-between; }
+  .catalog-fact dd { font-size: .85rem; }
 }
