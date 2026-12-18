@@ -120,6 +120,10 @@ def snapshot(body, inventory, out):
     def norm(text):
         return re.sub(r'\s+', '', text).replace('−','-').replace('×',r'\times').replace('aligned','align').rstrip('.,')
     original = [norm(x[2:-2] if x.startswith((r'\(',r'\[')) else x) for x in inventory['math']]
+    # Quarto prints literal numeric percentages. KaTeX requires an escaped percent sign.
+    original = [re.sub(r'(?<=\d)%(?=\)?$)', r'\\%', x) for x in original]
+    # The source uses mbox for the upright expectation symbol, unsupported in KaTeX.
+    original = [x.replace(r'\mbox{E}(', r'\text{E}(') for x in original]
     translated = [norm(x[1]) for x in re.findall(r'(\$\$?)(.*?)\1',normalized,re.S)]
     report['formula_diff'] = [list((a-b).elements()) for a,b in [
         (Counter(original),Counter(translated)), (Counter(translated),Counter(original))]]

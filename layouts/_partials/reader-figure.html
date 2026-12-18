@@ -1,0 +1,4 @@
+<figure class="reader-figure">
+  <img src="{{ .img.RelPermalink }}" width="{{ .width }}" height="{{ .height }}" alt="{{ .alt }}" loading="lazy" decoding="async">
+  {{- with .caption }}<figcaption>{{ . }}</figcaption>{{ end -}}
+</figure>

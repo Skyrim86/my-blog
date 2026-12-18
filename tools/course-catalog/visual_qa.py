@@ -56,8 +56,17 @@ def inspect(page, url, width, theme, out, snapshot):
     for name, sel in [('math','.katex-display'), ('table','table'), ('code','.highlight'), ('figure','figure')]:
         item = text.locator(sel).first
         if item.count():
+            item.evaluate("x=>{const d=x.closest('details'); if(d) d.open=true}")
+            expect(item).to_be_visible()
             item.evaluate("x=>x.scrollIntoView({block:'center',behavior:'instant'})")
             page.screenshot(path=out/f'{prefix}-{name}.png')
+            item.evaluate("x=>{const d=x.closest('details'); if(d) d.open=false}")
+    for answer in text.locator('.reading-exercise details:has(figure)').all():
+        answer.locator('summary').click()
+        for img in answer.locator('figure img').all():
+            expect(img).to_be_visible()
+            require(img.evaluate("el=>el.naturalWidth>0 && el.getBoundingClientRect().width<=el.closest('details').clientWidth"), '解答图件')
+        answer.locator('summary').click()
     if text.locator('.reading-exercise').count():
         text.locator('.reading-exercise summary').first.click()
         require(text.locator('.reading-exercise details[open]').count()==1,'解答折叠')

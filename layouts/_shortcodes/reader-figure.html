@@ -14,7 +14,12 @@
   {{- $height = printf "%d" $img.Height -}}
 {{- end -}}
 {{- if or (not $width) (not $height) -}}{{ errorf "reader-figure 的 SVG 需要显式 width / height：images/course-reader/%s: %s" $src .Position }}{{ end -}}
-<figure class="reader-figure">
-  <img src="{{ $img.RelPermalink }}" width="{{ $width }}" height="{{ $height }}" alt="{{ $alt }}" loading="lazy" decoding="async">
-  {{- with $caption }}<figcaption>{{ . }}</figcaption>{{ end -}}
-</figure>
+{{- /* 练习会再次渲染 Markdown。通过页面内的键传递已转义图件，避免原始 HTML 被过滤。 */ -}}
+{{- $figure := partial "reader-figure.html" (dict "img" $img "width" $width "height" $height "alt" $alt "caption" $caption) -}}
+{{- if and .Parent (eq .Parent.Name "reader-exercise") -}}
+  {{- $key := printf "reader-figure-%s" (crypto.SHA256 $figure) -}}
+  {{- .Page.Store.Set $key $figure -}}
+  {{- printf "@@course-figure@@%s@@course-figure@@" $key -}}
+{{- else -}}
+  {{- $figure -}}
+{{- end -}}

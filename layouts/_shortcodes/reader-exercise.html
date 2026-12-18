@@ -2,8 +2,18 @@
 {{- if ne (len $parts) 2 }}{{ errorf "Expected one solution separator in %s" .Position }}{{ end }}
 <div class="reading-exercise">
   {{- with .Get "source" }}<p class="reading-source">{{ i18n "exerciseSource" }}：{{ . }}</p>{{ end }}
-  {{ .Page.RenderString (dict "display" "block") (index $parts 0) }}
+  {{ template "course-exercise-part" (dict "page" .Page "body" (index $parts 0)) }}
   <details><summary>{{ i18n "readAnswer" }}<i lang="en">（Solution）</i></summary>
-    {{ .Page.RenderString (dict "display" "block") (index $parts 1) }}
+    {{ template "course-exercise-part" (dict "page" .Page "body" (index $parts 1)) }}
   </details>
 </div>
+
+{{- define "course-exercise-part" -}}
+  {{- range $i, $part := split .body "@@course-figure@@" -}}
+    {{- if modBool $i 2 -}}
+      {{- $.page.RenderString (dict "display" "block") $part -}}
+    {{- else -}}
+      {{- with $.page.Store.Get $part -}}{{ . }}{{- else -}}{{ errorf "找不到练习图件 %s" $part }}{{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
