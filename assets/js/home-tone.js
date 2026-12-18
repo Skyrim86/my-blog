@@ -20,6 +20,16 @@
   }
   window.applyBlogTone = apply
   apply(dark)
+  // 2026-12-18：阅读清单、课程续读与最近查阅已不再提供。顺带清掉旧版本
+  // 在访客浏览器里留下的这些记录；明暗、音乐等设置偏好不动。
+  try {
+    localStorage.removeItem('skyrim-course-progress-v1')
+    localStorage.removeItem('study.recent.v1')
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const oldKey = localStorage.key(i)
+      if (oldKey && oldKey.startsWith('reading-list:')) localStorage.removeItem(oldKey)
+    }
+  } catch {}
   if (!home) return
   const link = document.createElement('link')
   link.rel = 'preload'

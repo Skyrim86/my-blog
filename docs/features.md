@@ -822,7 +822,7 @@ PingFang/雅黑字体栈、行高 1.85、两端对齐、标题行高收紧、中
 **行间公式会撑宽整页**（2026-09-18 修）。`.katex-display` 是 `overflow-x: visible`，而它内部 `white-space: nowrap`，公式不折行：实测 380px 视口下一行 924px 的公式把整个文档撑到 **957px**，右侧内容被裁掉、得左右拖动整页才能读完。修法是给 `.post-content .katex-display` 加滚动容器（`08-reader.css`，**不加媒体查询** —— 正文栏 720px 也小于 924px，桌面同样会中招）。修完实测视口 370px 时文档宽度也是 370px，22 个行间公式里 17 个变成独立滚动容器。
 
 - **`overflow-y` 必须显式写 `hidden`**：只写 `overflow-x: auto` 时另一轴会从 `visible` 变成 `auto`，而公式的上下标、根号常常溢出内容盒一两像素，那一轴就会冒出纵向滚动条。
-- **宽表格不用管**：主题 `reset.css` 把 `table` 放进了 `display: block` 那一组并给了 `overflow-x: auto`，实测 380px 下 table 的 `scrollWidth` 大于 `clientWidth`，是表内滚动、不撑页面。（第一次排查时用「元素宽度 > 视口宽度」当判据，把 `thead`/`td` 也算成了溢出源 —— **判据必须带上「祖先是否有裁剪」**：祖先有 `overflow` 非 `visible` 的元素是被包住的，不撑页面。按这个判据重测，真正的溢出源只有 KaTeX。）
+- **宽表格本身能横向滚动，但表格里的 KaTeX 仍会把整页撑宽**（2026-12-18 改正旧结论）：主题 `reset.css` 给 `table` 的 `display: block` + `overflow-x: auto` 让 `table.scrollWidth` 大于 `clientWidth`，但没有拦住 390px 下 CMC `problem-01/02/03` 把 `documentElement.scrollWidth` 多撑出 194 / 130 / 3px，窗口真的能横移到右侧空白。修法是 `.post-content:has(table){overflow-x:clip}`（`08-reader.css`）；表格自己保留横滑区，实测 `table.scrollLeft=100` 可滚、`scrollX` 保持 0。**不能只把 clip 加在 table 上**（实测无效）。（第一次排查时用「元素宽度 > 视口宽度」当判据，把 `thead`/`td` 也算成了溢出源 —— **判据必须带上「祖先是否有裁剪」**：祖先有 `overflow` 非 `visible` 的元素是被包住的，不撑页面。按这个判据重测，KaTeX 经表格单元格流出的宽度仍会算进文档，故再加正文列裁切。）
 
 **桌面导航此前没有任何悬停反馈**：主题只写了 `.menu .active`，**从来没有 `.menu a:hover`** —— 实测真实鼠标移上去时 color / background / text-decoration / opacity 全都不变。`10-nav.css` 里补了一套，2026-09-18 的形态是「沿用 `.active` 的视觉语言（2px 下划线 + 同样偏移）但换成 `--accent`」，2026-09-19 改成**悬停亮出一圈蔷薇边**（`box-shadow: 0 0 0 1px var(--accent)`）：当前页仍走主题那份下划线 + 500 字重，于是「下划线 = 我在哪、药丸边 = 鼠标在哪」不再混为一谈。分页按钮（主题的反色药丸）同期也改了形，见下。
 
@@ -846,6 +846,8 @@ PingFang/雅黑字体栈、行高 1.85、两端对齐、标题行高收紧、中
 **三个自定义列表卡片缺 `:focus-within`**：主题的 `.post-entry` 自带（`post-entry.css:58`），而 `.course-index-item` / `.project-index-item` / `.home-recent-item` 原先只有 `:hover`，键盘用户 Tab 进去拿不到鼠标那样的反馈。三处的 `:focus-within` 都写在各自 `:hover` 规则旁边（`04` / `05` / `09`）。
 
 **阅读进度条补了 `prefers-reduced-motion`**（2026-09-19）：`#reading-progress` 的 `transition: opacity .25s ease` 是仓库里唯一没做减少动效处理的过渡（看板娘与底部按钮都做了），加了 `@media (prefers-reduced-motion: reduce)` 后变成直接显隐 —— 条的位置变化本来就来自 scroll 事件驱动，去掉过渡不损失任何信息。
+
+**2026-12-18 的交互补充**：项目详情的排序／标签筛选由胶囊改成有可见标签的细线索引（`16-list-tools.css`），按钮加 `aria-pressed`，激活项是 accent + 下划线；`.project-meta` 的标签、关于页站点索引、核验页脚副作用统一为细线并补 `--wash` / accent / 焦点环。`pointer:coarse` 下 `.lt-btn`/`.lt-chip`、项目标签、核验页脚与分页药丸为 44px 高；这些过渡都在 `prefers-reduced-motion: reduce` 下去掉。触屏与键盘的真实测量值见 `work/样张/component-polish-r3-20261218/`。
 
 ### ㊲ 内容图的 WebP 与尺寸属性 — `layouts/_markup/render-image.html` + `00-theme.css`
 
@@ -1438,19 +1440,19 @@ frostcrack」在注释里写着是普通，两档的清单里却漏了它 ——
 
 最后那条值得单独记：它的 `getBoundingClientRect().top` 在吸顶开与关两种状态下**完全相同**（443.5469），行墨量剖面显示字形与墨量几乎一致、只是整体差一行 —— 也就是说**几何没变，变的是绘制时对小数坐标的取整**（`.5469` 往哪边取整受合成层影响）。和目录栏那条是同一类现象。
 
-### ㊺ 关于页的拼贴（Bento）（2026-09-21）
+### ㊺ 关于页的站点索引（原 Bento）（2026-09-21；2026-12-18 改索引）
 
-`data/about-bento.yaml`（瓦片清单，**单一事实源**）+ `layouts/_shortcodes/bento.html` + `27-bento.css`；正文里只有一句 `{{< bento >}}`（放在「本站有什么」标题下，原来那三条项目符号由它接管）。
+`data/about-bento.yaml`（站点入口清单，**单一事实源**）+ `layouts/_shortcodes/bento.html` + `27-bento.css`；正文里只有一句 `{{< bento >}}`（放在「本站有什么」标题下）。
 
 **为什么用短代码而不是给 about.md 加 `layout:`**：后者要动 front matter（AGENTS 规则 1 的禁区），还会把单页模板的评论区、目录、面包屑一起丢掉、得在新 layout 里各自补一遍。短代码只占正文里的一处位置，其余一切照旧，加一块瓦片只改 YAML。
 
-**拼贴**待在正文列里、**不突破宽度** —— 这一点是试过突破再退回来的。「720px 正文列装不下拼贴」当初是估的，实测**内容宽只有 640px**（面板 717px 减两侧各 2.4rem 内边距）。铺到 `min(960px, 100vw - 2rem)` 的那版在 1440px 视口下落进 x∈[240,1200]，而玻璃面板只有 x∈[361,1078]：两侧各探出约 120px，边缘两格直接压在壁纸上、和上方正文的左边界对不齐 —— 看着像没对齐，不像设计。收回列内还有两个连带好处：拼贴与代码块/表格/卡片一样待在面板里（与全站「内容都在玻璃卡内」的语言一致）；**并且不需要再动跟随目录** —— 突破版为了不与 toc-rail（≥1240px 时固定在 x∈[36,236]）重叠，得写 `body:has(.bento) .toc-rail { display: none }`，那条依赖 `:has()` 的权重、比现在这版脆。
+**2026-12-18：从拼贴卡改成细线索引。** 关于页现在由 `bell-about.html` 渲染成 `.journal.about-room` 的 1050px 卷首，`27-bento.css` 不再设「突破正文列」或 `.post-single` 面板假设：八格排成两列目录，题名 + 说明共用底边细线，行尾一个箭号；悬停与键盘焦点共用 `--wash` 淡底和 accent 题名。原来的 `wide` 字段、`bento-tile--wide` 类和 sections.css 里那套白卡覆盖一起删了，八格等宽。色板仍用 `data/about-bento.yaml` 的 color 驱动题名下的短线（六个 `--k-*` 类别色）。
 
-**格的构成靠 `wide: 1` 而不是 CSS 里的序号**：`repeat(auto-fill, minmax(240px, 1fr))` 在 640px 下自然落成两列，`wide` 的格子跨两列。首尾两格都是 wide（课程 / 标签），拼出来是「通栏 / 两列 / 两列 / 通栏」——**末格特意也是 wide**：只给首格 wide 的话最后一行会只剩半格，看着像缺了一块。色板用既有的六个类别色（`--k-*`），每格只声明一个 `--bento`，标题、短横、悬停边都读它。
+**关于「不突破宽度」的历史**：2026-09-21 的拼贴曾试过铺到 960px，当时它还在 `.post-single` 的居中玻璃面板里（内容宽约 640px），两侧探出会不齐，才收回。现在的 about 已不在那张玻璃面板里，而是和其它总览页同宽的卷首；页面布局的归 `.about-room`，栅格与索引样式只在 `27-bento.css` 一处。旧的 `.post-content:has(.bento)::before` 近景题图仍在文件末尾，但只给仍由 post-single 承载 `.bento` 的页面，关于页不会命中。
 
 **踩到一个 baseURL 的坑**：`relURL "/courses/"` **原样返回** `/courses/` —— 以斜杠开头的参数不加 baseURL 子路径（对比：`relLangURL` 吃 `library/algebra/` 这种不带前导斜杠的才补成 `/my-blog/library/algebra/`）。所以短代码里先 `strings.TrimPrefix "/"` 再 `relLangURL`，YAML 那边就能照常写 `/courses/`。写错的后果是**部署后才 404**（本地 serve 时 `/courses/` 恰好也通），由 `check-links.mjs` 那条「站内绝对链接但没带 baseURL 子路径」兜住 —— 实测它确实会报（第一版就是这么被抓出来的）。见 traps 的「深度模型的补丁网格」一节。
 
-**实测**（五档宽度 × 明暗）：拼贴在每一档都完整落在 `.post-single` 面板内（`insidePanel` 全为 true），无横向溢出；1440/1240 两列各 315px、首尾通栏 641px，跟随目录正常显示且不与拼贴重叠（1440 下目录栏 x∈[136,336]、拼贴从 399 起；1240 下 36~236 对 299）；640 落两列、380 落一列且 `wide` 自动退回一格（`max-width: 560px` 那一档）。
+**实测**（2026-12-18）：1440 / 390 两态昼间截图与对照见 `work/样张/component-polish-r3-20261218/`；390 一列、无横向溢出，1440 两列与卷首左边界对齐；新增的悬停与焦点回执都由 `verify-polish-r3.cjs` 断言。
 
 ### ㊼ 首页右栏改版：时钟取代按类浏览、最近更新压底、背景提亮（2026-09-21，用户要求）
 

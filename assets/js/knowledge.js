@@ -5,7 +5,7 @@
   const [category, topic, kind] = form.querySelectorAll('select');
   const tabs = [...form.querySelectorAll('[data-field]')];
   const shelves = [...document.querySelectorAll('.kb-shelf')];
-  const {normalize,results,recent}=window.kbSearch;
+  const {normalize,results}=window.kbSearch;
   const links = [...document.querySelectorAll('.kb-shelf a:not([data-cross])')];
   const visibleIds = new Set();
   const primary = new Map(links.map(link => [link.dataset.id,link]));
@@ -15,7 +15,6 @@
   search.value=params.get('q')||'';
   for(const [key,el] of [['topic',topic],['kind',kind]])if(params.has(key))el.value=params.get(key);
   const matches=document.querySelector('.kb-matches');
-  const historyBox=document.querySelector('.kb-recent');
   let field = '';
 
   const modes = document.querySelector('.kb-mode');
@@ -354,7 +353,6 @@
     for(const shelf of shelves)shelf.querySelector('h2 small').textContent=shelf.querySelectorAll('[data-branch]:not([hidden]) a:not([hidden])').length;
     matches.hidden=graphMode||!tokens.length||!count;
     if(!matches.hidden)results(matches,[...visibleIds].map(id=>primary.get(id)),search.value);
-    recent(historyBox,links,graphMode||!!tokens.length||!!field||!!category.value||!!topic.value||!!kind.value);
     renderGraph();
     form.querySelector('output').textContent = count + ' / ' + links.length;
     form.querySelector('p').hidden = count > 0;
@@ -373,7 +371,6 @@
     event.preventDefault();
     if(!matches.hidden)matches.querySelector('a')?.click();
   });
-  document.addEventListener('kb-recent',()=>recent(historyBox,links,graphMode||!!search.value.trim()||!!field||!!category.value||!!topic.value||!!kind.value));
   document.addEventListener('keydown',e=>{
     if(e.key!=='/'||e.ctrlKey||e.metaKey||e.altKey||document.querySelector('dialog[open]')||
       e.target.closest('input,textarea,select,[contenteditable]'))return;

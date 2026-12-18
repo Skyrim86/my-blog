@@ -10,7 +10,7 @@ Hugo 静态博客（中文）。本文件只放**每次动手都要遵守的规�
 - 搭建、计划、交接、结果的唯一入口：[`../my-blog-lab/docs/项目手册.md`](../my-blog-lab/docs/项目手册.md)。过程区的目录表与量测口径以 [`../my-blog-lab/README.md`](../my-blog-lab/README.md) 为准。
 - 运行 / 检查 / 发布入口：`bash scripts/preview.sh`（预览）、`hugo --minify --gc --cleanDestinationDir`（生产构建）、`bash scripts/push-blog.sh "…"`（校验 → 构建 → 提交 → 推送，固定入口）。校验清单的唯一事实源是 `.github/actions/validate/action.yml`。
 - 课程资料生产：唯一课程 Skill 为 [`.agents/skills/course-authoring/SKILL.md`](.agents/skills/course-authoring/SKILL.md)；内容标准为 [课程资料生产规范](docs/course-collection/authoring.md)。所有来源、章节和审核状态记入 `docs/course-collection/manifests/` 与课程档案；不得自行补写、重排、编题，未独立复核或未过发布门禁的内容不写入公开正文和搜索索引。
-- **课程模块在架范围（2026-12-17）**：只保留回归分析。公开正文唯一来源是 `data/textbooks/regression-analysis.yaml`，发布范围由同名 manifest 门禁，目录、课程页、搜索摘要与“继续阅读”以 [课程模块维护说明](docs/course-collection/README.md) 为准；其余课程与旧读本已归档，未经用户明确授权不得恢复入口。
+- **课程模块在架范围（2026-12-17）**：只保留回归分析。公开正文唯一来源是 `data/textbooks/regression-analysis.yaml`，发布范围由同名 manifest 门禁，目录、课程页与搜索摘要以 [课程模块维护说明](docs/course-collection/README.md) 为准；其余课程与旧读本已归档，未经用户明确授权不得恢复入口。
 - 项目专项例外（偏离哪条 / 原因 / 何时复查）：
   - 过程区一级目录用**中文类目**（工具 / 结果 / 素材 / 记录 / 转储 / 备份 / 站点副本 / 工作树 / 样张），只在规范要求的位置另加 `docs/` —— 偏离母规范 §2.1 的默认类目名（`docs` / `results` / `references` / `backups` / `scratch`）。原因：类目按「东西的用处」分、中文更好认，这是 2026-09 建区时定的约定，一条通道不铺第二套。复查：母规范若改默认类目名，复查一次。
   - 仓库内 `docs/*.md`（含 `pending.md`、`exp-*.md`）**留在本体**、不迁入过程区 —— 偏离母规范 §2.2（工作记录、调研资料、审查报告属过程区）。原因：它们与代码版本同步变化，被本文件第 7 节索引、`docs/` 之间互引、`my-blog-lab/工具/` 的脚本交叉引用，拆出去会切断「文档 ↔ 提交」的对应。复查：某份文档出现与代码版本无关的独立生命周期（例如纯属会话交接），再单篇迁走。

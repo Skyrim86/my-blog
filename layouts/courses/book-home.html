@@ -2,7 +2,6 @@
 {{ $course := index (where (index hugo.Data "course-catalog").courses "id" .Params.courseId) 0 }}
 {{ $book := index hugo.Data.textbooks $course.id }}
 {{ $progress := partial "course-progress.html" $course.id }}
-{{ $home := printf "courses/%s/" $course.id | relLangURL }}
 <article class="course-front" data-course-home>
   <header>
     <div class="course-mark" aria-hidden="true">✧</div>
@@ -14,9 +13,6 @@
   <div class="course-description">{{ i18n "courseReadingGuide" }}</div>
 
   <div class="course-entry">
-    <a class="course-resume" href="{{ $home }}" data-course-resume data-position="{{ i18n "courseLocalPosition" }}"
-       data-course-id="{{ $course.id }}" data-course-paths="{{ $progress.chapterPaths | jsonify }}"
-       data-label="{{ i18n "courseResume" }}" hidden>{{ i18n "courseResume" }}</a>
     {{ with $progress.first }}
     <a class="course-start" href="{{ printf "courses/%s/%s/" $progress.id .slug | relLangURL }}">{{ i18n "courseStart" }} <span aria-hidden="true">→</span></a>
     {{ end }}

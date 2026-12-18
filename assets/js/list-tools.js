@@ -79,9 +79,13 @@
       b.className = 'lt-btn';
       b.textContent = text;
       b.dataset.key = key;
+      b.setAttribute('aria-pressed', 'false');
       b.addEventListener('click', function () {
         current.order = key === 'default' ? null : key;
-        buttons.forEach(function (other) { other.classList.toggle('is-active', other === b); });
+        buttons.forEach(function (other) {
+          other.classList.toggle('is-active', other === b);
+          other.setAttribute('aria-pressed', String(other === b));
+        });
         apply();
         onClick && onClick();
       });
@@ -93,6 +97,10 @@
     sortWrap.className = 'lt-group';
     sortWrap.setAttribute('role', 'group');
     sortWrap.setAttribute('aria-label', label('sort', 'Sort'));
+    var sortLabel = document.createElement('span');
+    sortLabel.className = 'lt-label';
+    sortLabel.textContent = label('sort', 'Sort');
+    sortWrap.appendChild(sortLabel);
     var defBtn = makeButton(label('default', 'Default'), 'default');
     buttons.push(defBtn);
     sortWrap.appendChild(defBtn);
@@ -102,6 +110,7 @@
       for (var i = 1; i < buttons.length; i++) sortWrap.appendChild(buttons[i]);
     }
     defBtn.classList.add('is-active');
+    defBtn.setAttribute('aria-pressed', 'true');
     bar.appendChild(sortWrap);
 
     /* 标签 chips：所有条目标签的并集，选中任意一个即显示（OR） */
@@ -151,13 +160,21 @@
       tagWrap.className = 'lt-group';
       tagWrap.setAttribute('role', 'group');
       tagWrap.setAttribute('aria-label', label('tagsLabel', 'Filter by tag'));
+      var tagLabel = document.createElement('span');
+      tagLabel.className = 'lt-label';
+      tagLabel.textContent = label('tagsLabel', 'Filter by tag');
+      tagWrap.appendChild(tagLabel);
       var allBtn = document.createElement('button');
       allBtn.type = 'button';
       allBtn.className = 'lt-chip is-active';
       allBtn.textContent = label('all', 'All');
+      allBtn.setAttribute('aria-pressed', 'true');
       allBtn.addEventListener('click', function () {
         current.tags = [];
-        tagButtons.forEach(function (b) { b.classList.toggle('is-active', b === allBtn); });
+        tagButtons.forEach(function (b) {
+          b.classList.toggle('is-active', b === allBtn);
+          b.setAttribute('aria-pressed', String(b === allBtn));
+        });
         apply();
       });
       tagButtons.push(allBtn);
@@ -167,11 +184,14 @@
         chip.type = 'button';
         chip.className = 'lt-chip';
         chip.textContent = name;
+        chip.setAttribute('aria-pressed', 'false');
         chip.addEventListener('click', function () {
           var at = current.tags.indexOf(name);
           if (at === -1) current.tags.push(name); else current.tags.splice(at, 1);
           chip.classList.toggle('is-active', at === -1);
+          chip.setAttribute('aria-pressed', String(at === -1));
           allBtn.classList.toggle('is-active', current.tags.length === 0);
+          allBtn.setAttribute('aria-pressed', String(current.tags.length === 0));
           apply();
         });
         tagButtons.push(chip);

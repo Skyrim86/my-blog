@@ -48,12 +48,8 @@ html[data-theme] .journal{background:none;box-shadow:none;border:none;padding:0}
 .sample-controls{display:flex;justify-content:space-between;align-items:center}
 html:has(.sample-view[open]){overflow:hidden}
 html[data-theme] .main .about-room{background:none;box-shadow:none;padding:0;border:none}
-.about-room .bento{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.about-room .bento a.bento-tile{grid-column:auto;background:var(--entry);border:1px solid var(--rule);padding:16px;border-radius:9px;text-decoration:none}
-.about-room .bento .bento-title{font:600 17px var(--display);color:var(--accent);text-decoration:none}
-.about-room .bento .bento-desc{font:14px/1.75 var(--ui);margin-top:6px;color:var(--secondary)}
 @media(prefers-reduced-motion:no-preference){.samples img{transition:translate .2s}.samples button:is(:hover,:focus-visible) img{translate:0 -4px}}
-@media(max-width:790px){.samples{grid-template-columns:repeat(2,minmax(0,1fr))}html[data-theme] .main:has(>.post-entry>.entry-cover),.about-room .bento{grid-template-columns:1fr}.samples strong{font-size:16px}}
+@media(max-width:790px){.samples{grid-template-columns:repeat(2,minmax(0,1fr))}html[data-theme] .main:has(>.post-entry>.entry-cover){grid-template-columns:1fr}.samples strong{font-size:16px}}
 
 .journal>header:after,.journal>header:before{display:none!important}
 

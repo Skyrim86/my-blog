@@ -73,6 +73,11 @@
   box-shadow: inset 0 0 0 1px var(--accent);
 }
 
+/* 触屏上把唯一的翻页药丸从 36 撑到 44（--edge 边仍是 inset box-shadow，不涨宽）。 */
+@media (pointer: coarse) {
+  .pagination a { line-height: 44px; border-radius: 22px; }
+}
+
 /* ---------- 顶栏图标按钮：明暗 / 壁纸 / 动态背景 / 窄屏菜单 ----------
    2026-09-22 晚：壁纸与动态背景拆成两个按钮（原来是一个循环），形状与悬停共用这一块 ——
    所以加一个按钮**不必**写新样式，把它的类名（或 id）加进下面几条 :is() 的选择器清单即可

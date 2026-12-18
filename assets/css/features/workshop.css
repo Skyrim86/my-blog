@@ -6,7 +6,9 @@
 .project-index-item {
   display:flex; gap:clamp(16px,3vw,32px); padding:1.3rem 0;
   border-top:1px solid var(--edge);
+  transition:background-color .18s ease;
 }
+.project-index-item:is(:hover,:focus-within){background-color:var(--wash)}
 .project-index-item .entry-cover {
   width:clamp(150px,26%,248px); flex:none; margin:0;
   align-self:flex-start; border-radius:10px; overflow:hidden;
@@ -34,3 +36,5 @@
   .project-index-item .entry-cover { width:100%; max-width:340px }
   .work-actions { column-gap:1rem }
 }
+@media(prefers-reduced-motion:reduce){.project-index-item{transition:none}}
+@media(pointer:coarse){.work-actions a{min-height:44px}}

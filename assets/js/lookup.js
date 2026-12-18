@@ -64,37 +64,11 @@
   }
 
   const normalize=text=>text.normalize('NFKC').toLowerCase().replaceAll('\\mid','|').replaceAll('$','').replace(/\s*\|\s*/g,'|');
-  const historyKey='study.recent.v1';
-  function readRecent(){
-    try{
-      const values=JSON.parse(localStorage.getItem(historyKey));
-      return Array.isArray(values)?values.slice(0,6):[];
-    }catch{return []}
-  }
-  function saveRecent(url){
-    const path=new URL(url,location.href).pathname;
-    try{localStorage.setItem(historyKey,JSON.stringify([path,...readRecent().filter(p=>p!==path)].slice(0,6)))}catch{}
-  }
   function node(tag,text,cls){
     const el=document.createElement(tag);
     if(cls)el.className=cls;
     el.textContent=text;
     return el;
-  }
-  function recent(box,links,hide=false){
-    const latest=readRecent().map(path=>links.find(a=>a.pathname===path)).filter(Boolean);
-    box.hidden=hide||!latest.length;
-    if(box.hidden)return;
-    box.replaceChildren(node('span','最近查阅'));
-    for(const item of latest){
-      const a=node('a',item.dataset.name);
-      a.href=item.href;a.dataset.concept='';
-      box.append(a);
-    }
-    const clear=node('button','清空');
-    clear.type='button';
-    clear.onclick=()=>{try{localStorage.removeItem(historyKey)}catch{}box.hidden=true};
-    box.append(clear);
   }
   function results(box,links,query){
     const q=normalize(query.trim());
@@ -130,7 +104,7 @@
       box.append(item);
     }
   }
-  window.kbSearch={normalize,results,recent};
+  window.kbSearch={normalize,results};
   function tools(body,url){
     const details=[...body.querySelectorAll('details')];
     const bar=node('div','','kb-actions');
@@ -156,7 +130,7 @@
     if(bar.children.length)body.querySelector('.concept-rule').after(bar);
   }
   const standalone=document.querySelector('main .concept-body');
-  if(standalone){saveRecent(location.href);tools(standalone,location.href)}
+  if(standalone){tools(standalone,location.href)}
   if(!window.HTMLDialogElement)return;
   const dialog=document.createElement('dialog');
   dialog.className='concept-dialog';
@@ -200,10 +174,9 @@
         const input=node('input','');
         input.type='search';input.placeholder='查名称、别名、公式或证明';
         input.setAttribute('aria-label','搜索全库');
-        const latest=node('div','','kb-recent'),list=node('div','','kb-matches');
+        const list=node('div','','kb-matches');
         input.value=frame.query||'';
         const refresh=()=>{
-          recent(latest,catalog,!!input.value.trim());
           results(list,catalog,input.value);
           dialog.scrollTop=0;
         };
@@ -211,11 +184,10 @@
         input.onkeydown=e=>{
           if(e.key==='Enter'&&!e.isComposing){e.preventDefault();list.querySelector('a')?.click()}
         };
-        panel.append(input,latest,list);refresh();
+        panel.append(input,list);refresh();
         frame.content=panel;
       }
       if(request!==seq)return;
-      if(frame.url && !document.querySelector('.reader-content'))saveRecent(frame.url);
       view.replaceChildren(frame.content);
       dialog.scrollTop=frame.scroll||0;
       (frame.focus||frame.content.querySelector('input[type=search]')||close).focus({preventScroll:true});
@@ -252,7 +224,6 @@
   back.onclick=()=>{if(stack.length>1){stack.pop();show(stack.at(-1))}};
   dialog.addEventListener('close',()=>{
     stack.length=0;seq++;view.replaceChildren();
-    document.dispatchEvent(new Event('kb-recent'));
   });
   dialog.onclick=e=>{
     if(e.target.closest('.concept-source'))dialog.close();

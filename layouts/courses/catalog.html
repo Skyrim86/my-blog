@@ -45,9 +45,6 @@
         </dl>
 
         <div class="catalog-feature-actions">
-          <a class="catalog-secondary course-resume" href="{{ $home }}" data-course-resume data-position="{{ i18n "courseLocalPosition" }}"
-             data-course-id="{{ .id }}" data-course-paths="{{ $progress.chapterPaths | jsonify }}"
-             data-label="{{ i18n "courseResume" }}" hidden>{{ i18n "courseResume" }}</a>
           {{ with $progress.first }}
           <a class="catalog-primary" href="{{ printf "courses/%s/%s/" $progress.id .slug | relLangURL }}">{{ i18n "courseStart" }} <span aria-hidden="true">→</span></a>
           {{ end }}

@@ -837,15 +837,6 @@ other = "今日一卡：{label}，{series}，{rank}，点开看这张卡"
 [clockDailyReveal]
 other = "今日一卡抽到奇迹 · {label}"
 
-[readingShelf]
-other = "继续阅读"
-[readingSave]
-other = "加入阅读清单"
-[readingSaved]
-other = "已加入阅读清单"
-[readingRemove]
-other = "移除"
-
 [bgPickerTitle]
 other = "选择背景"
 
@@ -1813,14 +1804,10 @@ other = "选读专题"
 other = "附录"
 [courseReadingGuide]
 other = "按 STAT 501 官方笔记的原文顺序翻译。先看每课的概述和学习目标，再随正文阅读例题、练习与解答。"
-[courseLocalPosition]
-other = "仅保存在此浏览器"
 [courseLatestUnit]
 other = "已到最新发布单元"
 [courseUnitNav]
 other = "单元导航"
-[courseResume]
-other = "继续上次阅读"
 [courseChapterPosition]
 other = "已上线 {{ .published }} / {{ .total }} 个单元"
 [courseReaderSearchHint]

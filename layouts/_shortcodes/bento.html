@@ -21,7 +21,7 @@
 <div class="bento">
   {{- range . }}
   {{- $color := .color | default "nature" }}
-    <a class="bento-tile bento-tile--{{ $color }}{{ if .wide }} bento-tile--wide{{ end }}"
+    <a class="bento-tile bento-tile--{{ $color }}"
        href="{{ strings.TrimPrefix "/" .href | relLangURL }}">
     <span class="bento-title">{{ .title }}</span>
     <span class="bento-desc">{{ .desc }}</span>

@@ -18,16 +18,11 @@
 {{- if ne $published $marked -}}{{- errorf "course-progress: %s 公开读本 %d 章，但清单标记 published %d 章" $id $published $marked -}}{{- end -}}
 {{- $first := false -}}
 {{- if gt $published 0 -}}{{- $first = index $book.chapters 0 -}}{{- end -}}
-{{- $chapterPaths := slice -}}
-{{- range $book.chapters -}}
-  {{- $chapterPaths = $chapterPaths | append (printf "courses/%s/%s/" $id .slug | relLangURL) -}}
-{{- end -}}
 {{- return (dict
     "id" $id
     "published" $published
     "total" $total
     "first" $first
-    "chapterPaths" $chapterPaths
     "unpublished" (where $manifest.chapters "publication.status" "ne" "published")
     "updated" ($book.published | time.Format "2006-01-02")
     "title" $course.title_zh

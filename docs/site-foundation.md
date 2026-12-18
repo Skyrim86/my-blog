@@ -66,6 +66,17 @@ node tools/site-baseline.mjs http://127.0.0.1:14860/my-blog/ 3
 
 四处的复测脚本、截图与指标在 [`../../work/样张/component-polish-20261218/`](../../work/样张/component-polish-20261218/)。
 
+### 组件层第三轮：正文容错、剩余索引与阅读记忆清理（2026-12-18）
+
+- **窄屏宽表**（`assets/css/extended/08-reader.css`）：390px 下 CMC 的 `problem-01/02/03` 被表格里的 KaTeX 撑出 194 / 130 / 3px。主题虽让 `table` 自己 `overflow-x:auto`，表格内的厚度仍让 `documentElement` 变宽；加 `.post-content:has(table){overflow-x:clip}` 把页面截回正文列，表格保留独立横滑区（实测 `table.scrollLeft=100` 可滚、窗口 `scrollX=0`）。旧的“宽表格不用管”结论已在 `docs/features.md` ㊱ 改正。
+- **关于页站点索引**（`27-bento.css` + `bento.html` + `data/about-bento.yaml`）：八格白卡收成两列细线目录，题名、说明、箭号同页；类别色只留在题名下的短线。`wide` 字段与 sections.css 的白卡覆盖一起删掉；390 一列、1440 两列。
+- **项目详情索引栏**（`05-project.css` + `16-list-tools.css` + `list-tools.js`）：项目标签从白面板改成细线文本行；排序与标签筛选不再是一整排胶囊按钮，改成有可见小标签（排序／按标签筛选）的文字索引，激活项用 accent + 下划线，并补上 `aria-pressed`。
+- **课程总览核验页脚**（`courses/catalog.css`）：`.catalog-method-single` 的白卡改成细线下的页尾注，课程卡里的主按钮仍是实底。
+- **交互态**：列表工具、项目索引行、关于页索引、项目标签、核验页脚统一 `--wash` / accent / 2px 焦点环；触屏（`pointer:coarse`）下筛选按钮、项目标签、核验页脚链接与分页药丸扩到 44px；新过渡都覆盖 `prefers-reduced-motion`。
+- **去掉本地阅读记忆**：删除阅读清单（`reading-list.{js,css,html}`）、课程续读（`course-progress.js` 与 `data-course-resume`）、知识速查的“最近查阅”（`study.recent.v1`）及其文案、样式与接线；`home-tone.js` 首绘时顺手移除访客旧版本留下的三类键（`reading-list:*`、`skyrim-course-progress-v1`、`study.recent.v1`）。明暗、音乐、字号、读本语言等设置偏好不动；阅读进度条也不含存储，保留。
+
+本轮的脚本、截图与量测数字在 [`../../work/样张/component-polish-r3-20261218/`](../../work/样张/component-polish-r3-20261218/)。
+
 ## 播放与本地偏好
 
 - 首页和内页共用 `assets/js/home-tone.js`，在首屏应用昼夜选择并把结果写到 `html[data-theme]`。链接的 `?tone=dark` 或 `?tone=light` 优先。只有手动切换才写入本机 `skyrim-tone-v1`；读取时兼容旧站的 `pref-theme`，避免访客原有选择丢失。

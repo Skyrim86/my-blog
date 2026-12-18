@@ -165,7 +165,26 @@
 }
 
 .catalog-method-meta a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding-inline: .2rem;
+  margin-inline: -.2rem;
   color: var(--accent-2);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: .25em;
+  transition: text-decoration-color .18s ease;
+}
+.catalog-method-meta a:is(:hover, :focus-visible) {
+  text-decoration-color: currentColor;
+}
+@media (pointer: coarse) {
+  .catalog-method-meta a { min-height: 44px; }
+  .catalog-feature-actions a { min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .catalog-method-meta a { transition: none; }
 }
 
 /* 讲义合集：与课程卡分开，强调“可连续阅读的笔记/教材” */
@@ -362,11 +381,18 @@ html:has(.course-route[open]){overflow:hidden}
 .catalog-feature-actions a:hover { text-decoration: none; filter: brightness(1.04); }
 .catalog-feature-intro a { display: inline-block; margin-right: 1em; color: var(--primary); text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: .25em; }
 .catalog-feature-intro a:hover { text-decoration-color: currentColor; }
-.catalog-feature-actions .course-resume { flex-direction: column; gap: 0; background: var(--accent); color: var(--theme); text-align: center; }
-.course-resume:not([hidden]) + .catalog-primary { background: transparent; border: 1px solid var(--edge); color: var(--accent); }
 .catalog-feature a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .catalog-feature-actions [hidden] { display: none !important; }
-.catalog-method.catalog-method-single { max-width: 780px; margin: 28px auto 0; text-align: center; }
+.catalog-method.catalog-method-single {
+  max-width: 780px;
+  margin: 34px auto 0;
+  padding: 14px 0 0;
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--rule);
+  border-radius: 0;
+  text-align: center;
+}
 .catalog-method-single .catalog-method-meta { margin-bottom: 0; }
 @media (max-width: 640px) {
   .catalog-hero.catalog-hero-single { align-items: flex-start; padding: 21px 20px; }
@@ -375,7 +401,6 @@ html:has(.course-route[open]){overflow:hidden}
   .catalog-feature-intro { display: grid; }
   .catalog-feature-intro a { display: block; font: 1rem/2.4 var(--book); }
   .catalog-feature-actions a { flex: 1 1 auto; padding-inline: 8px; }
-  .catalog-feature-actions .course-resume { flex-basis: 100%; }
   .catalog-facts { gap: 12px; justify-content: space-between; }
   .catalog-fact dd { font-size: .85rem; }
 }
