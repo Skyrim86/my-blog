@@ -13,7 +13,7 @@ courseId: "regression-analysis"
 math: false
 hiddenInRss: true
 date: 2026-12-16
-lastmod: 2026-12-16
+lastmod: 2026-12-18
 cascade:
   - target:
       path: "/courses/regression-analysis/toolbox/**"

@@ -24,13 +24,14 @@
     ) -}}
 
   {{- range $book.chapters -}}
+      {{- $unitDate := time.AsTime (.published | default $book.published) -}}
     {{- $.AddPage (dict
         "path" (printf "%s/%s" $course.id .slug)
         "kind" "page"
         "layout" "book-chapter"
         "title" .title
         "description" .description
-        "dates" (dict "date" $published "lastmod" $published)
+        "dates" (dict "date" $unitDate "lastmod" $unitDate)
         "params" (dict
           "bookId" $course.id
           "readerLesson" true

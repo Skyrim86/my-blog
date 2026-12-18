@@ -1,0 +1,90 @@
+- english: response variable
+  preferred: 响应变量
+  context: 模型中的 Y
+  example: lesson-01 · 1.1 什么是简单线性回归？
+  status: 已核对前两课用例
+- english: predictor variable
+  preferred: 预测变量
+  context: 模型中的 x
+  example: lesson-01 · 1.1 什么是简单线性回归？
+  status: 已核对前两课用例
+- english: mean response
+  preferred: 平均响应
+  context: 给定预测变量取值时的响应均值
+  example: lesson-01 · 1.2 什么是“最佳拟合线”？
+  status: 已核对前两课用例
+- english: confidence interval
+  preferred: 置信区间
+  context: 估计参数或平均响应
+  example: lesson-01 · 1.8 R² 的注意事项
+  status: 已核对前两课用例
+- english: prediction interval
+  preferred: 预测区间
+  context: 单个新观测
+  example: lesson-01 · 1.8 R² 的注意事项
+  status: 已核对前两课用例
+- english: residual
+  preferred: 残差
+  context: 样本观测与拟合值之差
+  example: lesson-01 · 1.2 什么是“最佳拟合线”？
+  status: 已核对前两课用例
+- english: fitted value
+  preferred: 拟合值
+  context: 样本预测变量对应的拟合结果
+  example: lesson-01 · 1.2 什么是“最佳拟合线”？
+  status: 已核对前两课用例
+- english: mean square error
+  preferred: 均方误差
+  context: MSE，表头保留原文，前两课另见误差均方
+  example: lesson-01 · 概述
+  status: 已核对前两课用例
+- english: standard error
+  preferred: 标准误
+  context: 估计量的标准误，区别于标准差
+  example: lesson-01 · 1.4 什么是公共误差方差？
+  status: 已核对前两课用例
+- english: slope
+  preferred: 斜率
+  context: 回归线
+  example: lesson-01 · 概述
+  status: 已核对前两课用例
+- english: intercept
+  preferred: 截距
+  context: 回归方程
+  example: lesson-01 · 概述
+  status: 已核对前两课用例
+- english: coefficient of determination
+  preferred: 决定系数
+  context: R²
+  example: lesson-01 · 概述
+  status: 已核对前两课用例
+- english: lack of fit
+  preferred: 失拟
+  context: 失拟检验
+  example: lesson-02 · 概述
+  status: 已核对前两课用例
+- english: linear regression
+  preferred: 线性回归
+  context: 保留 simple 或 multiple 的限定
+  example: lesson-01 · 概述
+  status: 已核对前两课用例
+- english: null hypothesis
+  preferred: 原假设
+  context: 检验中的 H₀
+  example: lesson-01 · 1.8 R² 的注意事项
+  status: 已核对前两课用例
+- english: variance
+  preferred: 方差
+  context: 注意总体与样本之别
+  example: lesson-01 · 概述
+  status: 已核对前两课用例
+- english: degrees of freedom
+  preferred: 自由度
+  context: 软件输出保留 DF
+  example: lesson-01 · 1.4 什么是公共误差方差？
+  status: 已核对前两课用例
+- english: least squares
+  preferred: 最小二乘
+  context: 拟合方法
+  example: lesson-01 · 概述
+  status: 已核对前两课用例

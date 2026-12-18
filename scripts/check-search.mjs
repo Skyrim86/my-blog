@@ -18,7 +18,15 @@ if (/\bdata-reader-index=|\bdata-calculus-index=/.test(searchHTML)) {
   throw new Error('搜索页仍绑定已下架读本的索引');
 }
 const books = read(out, booksResource);
-if (!Array.isArray(books) || books.length !== 2) throw new Error(`读本索引应为 2 个已发布单元，实际 ${books?.length ?? '非数组'}`);
+// The course gate also checks these URLs against the signed-off manifest.
+const main = read(out, 'index.json');
+const coursePath = (url) => url.slice(url.indexOf('/courses/'));
+const expectedBooks = main.filter(p => /\/courses\/regression-analysis\/(?:lesson-|optional-topic-|appendix-)[^/]+\/$/.test(p.permalink))
+  .map(p => coursePath(p.permalink)).sort();
+if (!Array.isArray(books) || !expectedBooks.length ||
+    JSON.stringify(books.map(p => coursePath(p.permalink)).sort()) !== JSON.stringify(expectedBooks)) {
+  throw new Error('读本索引与主索引中的已发布单元不一致');
+}
 
 const installed = readdirSync(join(out, 'search'))
   .filter((name) => /^regression-analysis-book\.[a-f0-9]+\.json$/.test(name));
@@ -31,19 +39,18 @@ if (!readerIndex?.endsWith(`/search/${installed[0]}`)) throw new Error('读本�
 if (!readerPage.includes('js-reader-search')) throw new Error('读本正文页没有本读本搜索入口');
 
 for (const page of books) {
-  if (!/\/courses\/regression-analysis\/(lesson-01|lesson-02)\/$/.test(page.permalink)) {
+  if (!expectedBooks.includes(coursePath(page.permalink))) {
     throw new Error('全文索引含非回归分析或未发布页面：' + page.permalink);
   }
   if (!page.content || !page.section?.includes('回归分析')) throw new Error('全文索引条目缺少归属或正文：' + page.permalink);
 }
 if (!shouldLoadReader('最小二乘') || shouldLoadReader('ML')) throw new Error('英文/中文正文搜索的索引加载阈值不正确');
 const hits = findReaderPages(books, '最小二乘');
-if (hits.length !== 2 || hits.some((hit) => !hit.permalink.includes('/courses/regression-analysis/'))) {
-  throw new Error('回归分析全文搜索没有命中两个已发布单元');
+if (![1, 2].every(n => hits.some(h => h.permalink.endsWith('/lesson-0' + n + '/'))) || hits.some((hit) => !hit.permalink.includes('/courses/regression-analysis/'))) {
+  throw new Error('回归分析全文搜索没有同时命中前两课');
 }
 if (findReaderPages(books, 'zzqqxx').length) throw new Error('不存在的词不应命中读本搜索');
 
-const main = read(out, 'index.json');
 const oldCourses = ['6-042', '18-01sc', 'single-variable-calculus', 'machine-learning', 'data-structures-algorithms', 'linear-algebra', 'review'];
 for (const id of oldCourses) {
   if (existsSync(join(out, 'courses', id))) throw new Error(`已下架课程仍可达：${id}`);
@@ -66,6 +73,7 @@ const cases = [
   ['简单线性回归', 'regression-analysis/lesson-01'],
   ['简单线性回归模型评估', 'regression-analysis/lesson-02'],
   ['最小二乘', 'regression-analysis/lesson-01'],
+  ['简单线性回归中的估计与预测', 'regression-analysis/lesson-03'],
   ['zzqqxx', null],
 ];
 const order = (items, expected) => items.findIndex((p) => p.permalink.endsWith('/courses/' + expected + '/')) + 1;

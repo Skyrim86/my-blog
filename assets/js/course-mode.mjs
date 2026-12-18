@@ -3,6 +3,16 @@ export function initCourseMode() {
   const bar = document.querySelector('.mode-bar');
   if (!bar) return;
   const content = document.querySelector('.reader-content');
+  // Print the complete lesson and restore the reader's disclosure choices.
+  let closed = [];
+  window.addEventListener('beforeprint', () => {
+    closed = [...content.querySelectorAll('.reading-exercise details:not([open])')];
+    for (const answer of closed) answer.open = true;
+  });
+  window.addEventListener('afterprint', () => {
+    for (const answer of closed) answer.open = false;
+    closed = [];
+  });
   const heads = [...content.querySelectorAll(':scope > h2[id]')];
   if (!heads.length) return;
   const select = bar.querySelector('select');
