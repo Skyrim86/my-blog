@@ -2197,3 +2197,27 @@ other = "月下遗页"
 
 [ixCabinetSampleLabel]
 other = "样张"
+
+[ixCoverProjectsKicker]
+other = "THE WORKSHOP / PRIVATE FILES"
+
+[ixCoverOpenProject]
+other = "打开项目档案"
+
+[ixCoverJournalKicker]
+other = "JOURNAL / UNFOLDED QUIRE"
+
+[ixCoverReadEssay]
+other = "阅读手记"
+
+[ixJournalEmptyCoverTitle]
+other = "留白，待刊"
+
+[ixJournalEmptyCoverDeck]
+other = "留一册给真正写完的那一篇。"
+
+[ixJournalEmptyCoverEdition]
+other = "待刊"
+
+[ixJournalEmptySpecimenNote]
+other = "空版样张 · 非文章"

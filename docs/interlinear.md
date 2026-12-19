@@ -71,3 +71,18 @@
 - 首页首屏只取当前主题的桌面（或手机）主视觉；`img` 于学社别册才加载，另有 `loading="lazy" decoding="async"` 与明确宽高。不要把 `hero-*` 再挂到每个内页。
 - 改公开装帧后至少：生产构建 → `node scripts/check-css-split.mjs` → `node scripts/check-content-dates.mjs` → `node scripts/check-links.mjs` → `node scripts/check-search.mjs` → `bash scripts/report-size.sh`。课程正文、公式与搜索契约仍由各自原脚本负责，不用视觉检查替代它们。
 - 新脚本或门禁改动沿用三处登记规则（CI `.github/actions/validate/action.yml`、`scripts/push-blog.sh`、`tools/admin/lib/checks.mjs`），并跑 `node scripts/check-consistency.mjs`。`push-blog.sh` 2026-12-19 起默认拒绝替人全收工作区；要全收须显式 `--all`，日常优先走校勘台的已审阅发布。
+
+## 7. 通用封面：线刻图解与纸本排印（2026-12-19）
+
+项目、课程和手记不靠逐项生图，也不使用缺路径的旧位图做封面；共用一套矢量书衣与 HTML 真排印。
+
+- **入口与数据**：`layouts/_partials/ix-cover.html` 渲染统一 `<figure class="ix-sheet">`，数据源 `data/interlinear-covers.yaml` 只登记栏目默认与条目母题（`motif`）、色签（`tone`）、刊物小签/卷号/落款/短记。标题、摘要、日期、课程进度、项目技术栈等可见事实仍从页面或现有真实数据读取；不改正文、不把标题烧进 SVG，也不虚构数据点。未登记的新项目/课程/文章命中栏目 `defaults`，无需临时找图或显示空框。
+- **五种母题**：`triangulation`（CMC2026：三站测距/交会辐射与干燥波纹的抽象线图，只作方法意象）、`folio`（本博客：叠页、订线、版心与结构箭头）、`curve`（课程：网格上的回归线、散点、残差/置信轮廓与量角器，纯示意不标伪数值）、`quire`（手记：折帖、版心与朱印）、`seal`（未登记项目的“新册”封缄）。同一母题贯穿 `card` 卡片、`book` 小书衣、`masthead` 宽幅详页；SVG `aria-hidden`，题名是可访问标题。
+- **色签与主题**：`slate` 冷灰绿纸、`clay` 暖米纸、`indigo` 深靛书衣、`mist` 雾青纸；墨线/纸底/朱或桃色强调全用 CSS 局部变量 `--s-*`，`html[data-theme="dark"]` 切换为暗纸浅线；不调用旧 `--f-*` 作为新规则。没有位图封面，2× 屏与打印仍由矢量边线保持清楚；打印保留纸色。
+- **接线范围**（`layouts/_partials/folio-styles.html` 只在真正使用封面的页面加载 `assets/css/interlinear-covers.min.*.css`，首页把同一源 CSS 合进 home bundle）：
+  - 首页 03 工坊与 `/projects/` 总览共用 `layouts/_partials/ix-project-card.html`，两卡都直接读页面标题/摘要/标签；`layouts/projects/project-home.html`（分层项目主页）与 `layouts/projects/single.html`（一级 leaf 项目）共用 `masthead`，保留技术栈、仓库/演示动作、项目文档索引、正文与底链。`layouts/projects/list.html`、`project-home.html`、`single.html` 的非根/嵌套分支保留项目读本文档原骨架，不重复套项目书衣；嵌套问题、附录、证明不加载封面样式。
+  - `/courses/` 目录的 `layouts/courses/catalog.html` 用 `book`，`layouts/courses/book-home.html` 的课程主页页头用 `masthead`；保留 `courseId` 派生标题、STAT 501、实际 `$progress` 的已上线/总单元/最近发布、开始按钮、章节目录与来源链接。正文与搜索门禁不改。
+  - `layouts/posts/journal.html` 对**非草稿**手记使用 `card`；空手记只显示明确标为“待刊 / 空版样张 · 非文章”的 `quire` 留白，不虚构已发表条目。`layouts/posts/single.html` 是未来正式文章的单篇书衣；当前 `between-day-and-night` 保持 `draft: true`，普通生产构建不产出其页面，仅 `hugo --buildDrafts` 的临时验证构建命中单篇模板。
+- **行为**：卡片可用于整卡链接；封面 `ix-sheet` 在悬停/键盘聚焦时轻微上移，`prefers-reduced-motion: reduce` 禁用；`/projects/`、`/posts/` 页头保留真实 h1，封面内部标题按层级使用 h1/h2/h3。`scripts/check-css-split.mjs` 同时守卫：首页共用封面规则、需要书衣的内页只加载一份 `interlinear-covers.min`、无封面的页不加载、项目嵌套文档不得出现 `data-cover`。
+- **维护**：新增项目/课程/文章只需保留现有内容结构；若要专属母题/色签，在登记表 `items` 添加条目即可，不要求逐项图片。新课程改 `catalog-feature` 的书衣数据走 `courseId`；不要往 SVG 里手写可见标题或伪统计。
+- **实装记录（2026-12-19）**：首页 bundle 73.3 KB raw / 14.4 KB gzip（含封面层）；封面层单独 17.9 KB raw / 4.1 KB gzip，仅 6 个内页命中，其余页不下载。`--validate-only` 全量通过（82 页、3,100 条站内链接、公式/搜索/课程门禁与体积预算均过）；卡片/书衣/宽幅/空手记在 1440 与 390 日夜实拍无横向溢出，全站 60 次浏览器审计 0 失败。浅纸三套的 soft 小字对纸底约 4.8–5.3:1、accent 约 4.8–5.2:1，墨色 ≥11:1；深色/靛蓝主题 soft ≥4.7:1、accent ≥6.5:1。

@@ -75,7 +75,7 @@ my-blog/
 │   │   ├── cards/             #   卡面生成物：57 张 <角色>-<编号>.webp（tools/cards/make-cards.py）
 │   │   │   └── depth/         #   同一批卡的浮雕高度图（tools/cards/make-depth.py，3D 查看器读它）
 │   │   ├── nav/               #   导航栏像素小人 ×8（生成产物：tools/icons/make-icons.py，见第 6 节）
-│   │   └── covers/            #   列表卡片封面（生成产物：tools/covers/make-covers.py）
+│   │   └── covers/            #   历史位图封面目录名（2026-12-19 已退役；现用矢量书衣见 docs/interlinear.md §7）
 │   └── js/                    #   自定义 JS 源码，经 extend_head.html minify+fingerprint 后外链
 │       ├── fastsearch.js        # 搜索页交互、预填、索引加载和状态播报
 │       ├── a11y-controls.js      # 主题硬编码英文可访问名的本地化（全站加载，见 features.md ㉞）
@@ -208,7 +208,7 @@ my-blog/
 │   ├── make-icons.py          #   生成 static/ 下的全部图标 + 管理页图标
 │   ├── source-ojou-chibi.png  #   站点图标素材（Q 版黑长直少女，出处见第 6 节）
 │   └── source-ayaka-chibi.png #   管理页图标素材（Q 版神里绫华，两条线互不影响）
-├── tools/covers/              # 列表卡片封面生成（不参与 Hugo 构建）
+├── tools/covers/              # 历史位图封面生成（已退役，不参与 Hugo 构建；新封面用 ix-cover.html）
 │   └── make-covers.py         #   渐变 + 底纹 + 标题字，写 assets/images/covers/*.webp
 ├── tools/backgrounds/         # 背景图与看板娘生成（不参与 Hugo 构建）
 │   ├── make-backgrounds.py    #   站点背景：日间城市照片 + 夜景城市照片 + 两张程序生成备选（`--frost` 时额外生成管理页霜雪备选）

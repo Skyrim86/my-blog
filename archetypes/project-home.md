@@ -10,7 +10,8 @@
 # layout: "project-home" 命中 layouts/projects/project-home.html：
 #   技术栈/仓库面板 + 子页目录（各子项目文档数 + 更新时间）+ 正文。
 #   删掉这一行会退回主题 list.html（只有一列卡片，看不到层级与进度）。
-# 列表卡片封面可选：tools/covers/make-covers.py 生成后写 cover.image。
+# 卡片与详情书衣由 data/interlinear-covers.yaml 的线刻纸本系统自动生成；
+# 需要专属母题/色签时在登记表 items.projects 下加条目，不写 cover.image 位图路径。
 layout: "project-home"
 title: "{{ replace .Name "-" " " | title }}"
 date: {{ now.Format "2006-01-02" }}

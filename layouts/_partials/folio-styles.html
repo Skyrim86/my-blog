@@ -10,4 +10,14 @@
   <link rel="stylesheet" href="{{ $family.RelPermalink }}" integrity="{{ $family.Data.Integrity }}" crossorigin="anonymous">
   {{- $interlinear := resources.Get "css/interlinear.css" | minify | fingerprint -}}
   <link rel="stylesheet" href="{{ $interlinear.RelPermalink }}" integrity="{{ $interlinear.Data.Integrity }}" crossorigin="anonymous">
+  {{- /* 线刻纸本封面只给真正渲染书衣的栏目：项目、正式课程书衣/目录、手记。
+         和首页 bundle 共用同一份源 CSS；普通读本与资料页不下载这一层。 */ -}}
+  {{- $projectsRoot := site.GetPage "/projects" -}}
+  {{- $isProjectCover := and (eq .Section "projects") (or .Parent.IsHome (eq .Parent.RelPermalink $projectsRoot.RelPermalink)) -}}
+  {{- $isPostCover := and (eq .Section "posts") (or .Parent.IsHome (eq .Parent.RelPermalink (site.GetPage "/posts").RelPermalink)) -}}
+  {{- $coverPages := or $isProjectCover $isPostCover (in (slice "catalog" "book-home") .Layout) -}}
+  {{- if $coverPages -}}
+    {{- $covers := resources.Get "css/interlinear-covers.css" | minify | fingerprint -}}
+    <link rel="stylesheet" href="{{ $covers.RelPermalink }}" integrity="{{ $covers.Data.Integrity }}" crossorigin="anonymous">
+  {{- end -}}
 {{- end -}}

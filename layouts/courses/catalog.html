@@ -16,7 +16,19 @@
       {{ $book := index hugo.Data.textbooks .id }}
       {{ $progress := partial "course-progress.html" .id }}
       {{ $home := printf "courses/%s/" .id | relLangURL }}
-      <section class="catalog-feature" aria-labelledby="course-{{ .id }}-title">
+      <section class="catalog-feature ix-catalog-ticket" aria-labelledby="course-{{ .id }}-title">
+        <div class="ix-catalog-book">
+          {{- partial "ix-cover.html" (dict
+            "page" .
+            "variant" "book"
+            "section" "courses"
+            "key" .id
+            "heading" "h3"
+            "title" .title_zh
+            "deck" $book.name
+          ) -}}
+        </div>
+        <div class="ix-catalog-copy">
         <div class="catalog-feature-head">
           <span class="catalog-feature-index" aria-hidden="true">{{ printf "%02d" .num }}</span>
           <div>
@@ -52,6 +64,7 @@
           <a class="catalog-primary" href="{{ printf "courses/%s/%s/" $progress.id .slug | relLangURL }}">{{ i18n "courseStart" }} <span aria-hidden="true">→</span></a>
           {{ end }}
           <a class="catalog-secondary" href="{{ $home }}">{{ i18n "courseViewHome" }}</a>
+        </div>
         </div>
       </section>
     {{ end }}

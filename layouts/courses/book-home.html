@@ -2,27 +2,34 @@
 {{ $course := index (where (index hugo.Data "course-catalog").courses "id" .Params.courseId) 0 }}
 {{ $book := index hugo.Data.textbooks $course.id }}
 {{ $progress := partial "course-progress.html" $course.id }}
-<article class="course-front" data-course-home>
-  <header>
-    <div class="course-mark" aria-hidden="true">✧</div>
-    <h1>{{ $course.title_zh }}</h1>
-    <p class="course-en" lang="en">{{ $book.name }}</p>
-    <p class="course-credit">{{ range $book.byline }}<span>{{ . }}</span>{{ end }}</p>
-  </header>
+<article class="course-front ix-course-front" data-course-home>
+  {{- partial "ix-cover.html" (dict
+    "page" .
+    "variant" "masthead"
+    "section" "courses"
+    "key" $course.id
+    "heading" "h1"
+    "title" $course.title_zh
+    "deck" $book.name
+    "note" (i18n "ixCurriculumStatus" (dict "published" $progress.published "total" $progress.total "updated" $progress.updated))
+  ) -}}
 
-  <div class="course-description">{{ i18n "courseReadingGuide" }}</div>
-
-  <div class="course-entry">
-    {{ with $progress.first }}
-    <a class="course-start" href="{{ printf "courses/%s/%s/" $progress.id .slug | relLangURL }}">{{ i18n "courseStart" }} <span aria-hidden="true">→</span></a>
-    {{ end }}
+  <div class="ix-book-intro">
+    <div class="course-description">{{ i18n "courseReadingGuide" }}</div>
+    <div>
+      <p class="course-credit">{{ range $book.byline }}<span>{{ . }}</span>{{ end }}</p>
+      <p class="course-status">
+        <span class="course-status-badge">{{ i18n "courseAvailableBadge" }}</span>
+        <span>{{ i18n "coursePublishedLabel" }} {{ i18n "courseProgressValue" (dict "published" $progress.published "total" $progress.total) }}</span>
+        <span>{{ i18n "courseUpdatedLabel" }} {{ $progress.updated }}</span>
+      </p>
+      <div class="course-entry">
+        {{ with $progress.first }}
+        <a class="course-start" href="{{ printf "courses/%s/%s/" $progress.id .slug | relLangURL }}">{{ i18n "courseStart" }} <span aria-hidden="true">→</span></a>
+        {{ end }}
+      </div>
+    </div>
   </div>
-
-  <p class="course-status">
-    <span class="course-status-badge">{{ i18n "courseAvailableBadge" }}</span>
-    <span>{{ i18n "coursePublishedLabel" }} {{ i18n "courseProgressValue" (dict "published" $progress.published "total" $progress.total) }}</span>
-    <span>{{ i18n "courseUpdatedLabel" }} {{ $progress.updated }}</span>
-  </p>
 
   <section class="course-chapters" id="chapters">
     <h2>{{ i18n "bookRead" }}</h2>

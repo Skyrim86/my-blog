@@ -1,4 +1,27 @@
 {{ define "main" }}
+{{- if .Parent.IsHome }}
+<article class="ix-cover-page ix-projects-ledger">
+  <header class="ix-cover-page-head">
+    <p class="ix-kicker" lang="en">{{ i18n "ixCoverProjectsKicker" }}</p>
+    <h1>{{ .Title }}</h1>
+    {{- with .Description }}<p>{{ . }}</p>{{ end }}
+  </header>
+  {{- $children := union .Sections .RegularPages -}}
+  {{- with $children }}
+  <div class="ix-project-grid">
+    {{- range .ByWeight }}
+      {{ partial "ix-project-card.html" (dict "page" . "heading" "h2") }}
+    {{- end }}
+  </div>
+  {{- end }}
+  {{- with .Content }}<div class="ix-cover-page-intro">{{ . }}</div>{{ end }}
+  <footer class="ix-cover-page-foot">
+    <a class="ix-link" href="{{ site.Home.RelPermalink }}"><span aria-hidden="true">←</span> {{ i18n "paperHome" }}</a>
+    <small lang="en">PALIMPSEST · WORKSHOP ARCHIVE</small>
+  </footer>
+</article>
+{{- else }}
+{{- /* 项目内部的章节/目录层沿用原结构：它们是读本树，不再重复套项目书衣。 */ -}}
 <section class="workshop folio-page folio-projects">
   <header class="folio-masthead">
     <span class="folio-signet" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.6" r="1.7"/><path d="M12 6.3 4.6 20.2M12 6.3l7.4 13.9M6.6 15.8h10.8"/></svg></span>
@@ -19,13 +42,9 @@
   {{ end }}
   {{ end }}
   <nav class="work-actions work-footer">
-    {{ if eq .Parent.Kind "home" }}
-      <a href="{{ "about/" | relLangURL }}">{{ i18n "workAbout" }} <span aria-hidden="true">→</span></a>
-      <a href="{{ "collection/" | relLangURL }}">{{ i18n "workGallery" }} <span aria-hidden="true">→</span></a>
-    {{ else }}
-      <a href="{{ .Parent.RelPermalink }}"><span aria-hidden="true">←</span> {{ .Parent.Title }}</a>
-    {{ end }}
+    <a href="{{ .Parent.RelPermalink }}"><span aria-hidden="true">←</span> {{ .Parent.Title }}</a>
     {{ if .Param "ShowRssButtonInSectionTermList" }}{{ with .OutputFormats.Get "rss" }}<a href="{{ .RelPermalink }}">RSS</a>{{ end }}{{ end }}
   </nav>
 </section>
+{{- end }}
 {{ end }}

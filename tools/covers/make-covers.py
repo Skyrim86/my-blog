@@ -1,6 +1,8 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""生成列表卡片用的封面图（assets/images/covers/*.webp）。
+"""【2026-12-19 已退役】历史列表卡片位图封面生成器（不参与站点构建）。
+现行封面是 data/interlinear-covers.yaml + layouts/_partials/ix-cover.html 的
+矢量线刻与纸本排印；不要再把下面旧提示写进 front matter。此文件仅留作历史复现。
 
 为什么要有这个脚本：封面是**生成产物**（渐变 + 网格底纹 + 标题字），
 手改一张就没人知道它从哪来、配色是不是还和站点一致。这里把封面定义成可复现的输入：
@@ -161,7 +163,7 @@ def main():
         tmp.replace(path)
         print(f"wrote {path} ({path.stat().st_size // 1024} KB)")
     if not a.preview:
-        print("提示：front matter 里写 cover.image = 'images/covers/<name>.webp' 即可生效")
+        print("提示：该位图封面管线已于 2026-12-19 退役；现行封面由 ix-cover.html 统一生成。")
     return 0
 
 

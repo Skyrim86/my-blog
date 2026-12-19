@@ -490,7 +490,9 @@ PingFang/雅黑字体栈、行高 1.85、两端对齐、标题行高收紧、中
 
 **纯渐进增强**：脚本跑起来才给 `<html>` 加 `.has-nav-toggle`，CSS 里的收起规则全挂在它下面——禁用 JS 时菜单照主题原样铺开，不会变成点不开的死菜单。
 
-### ⑳ 列表卡片封面 — `tools/covers/make-covers.py`
+### ⑳ 列表卡片封面（历史）— `tools/covers/make-covers.py`
+
+> 2026-12-19 退役：项目/课程/手记已统一为 `data/interlinear-covers.yaml` + `layouts/_partials/ix-cover.html` 的线刻图解纸本排印，标题、摘要、标签与进度从页面读取，不再写 `cover.image` 位图路径。现行规范见 [interlinear.md](interlinear.md) 第 7 节；下文只记录旧生成器的历史口径。
 
 封面是生成产物（渐变 + 细网格底纹 + 标签/标题/副标题），脚本是可复现的事实源：改标题配色只改脚本里的 `COVERS`，输出到 `assets/images/covers/*.webp`，front matter 里写 `cover.image: "images/covers/<名字>.webp"` 即生效。**不用外部图片**的原因和图标不同：封面只承担「卡片有视觉锚点」，自绘没有许可问题。
 

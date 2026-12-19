@@ -1,0 +1,52 @@
+# 行间学社 · 线刻纸本封面登记（2026-12-19）
+# 只登记“怎样画这张书衣”，不存可见正文：标题、摘要、日期与技术栈仍从页面读取。
+# 新增条目未登记时落到 defaults[栏目]；同一组件自动产出封面，不需要临时找图。
+# motif: triangulation | folio | curve | quire | seal
+# tone:  slate | clay | indigo | mist
+defaults:
+  projects:
+    motif: seal
+    tone: slate
+    label: WORKSHOP FILE / NEW FASCICLE
+    edition: ARCHIVE
+    imprint: PALIMPSEST EDITIONS
+    note: 工坊新册
+  courses:
+    motif: curve
+    tone: indigo
+    label: CURRICULUM / TEXTBOOK
+    edition: TEXTBOOK
+    imprint: PALIMPSEST EDITIONS
+    note: 课程读本
+  posts:
+    motif: quire
+    tone: mist
+    label: JOURNAL / UNFOLDED QUIRE
+    edition: FOLIO
+    imprint: PALIMPSEST EDITIONS
+    note: 手记卷宗
+items:
+  projects:
+    cmc2026:
+      motif: triangulation
+      tone: slate
+      label: CMC 2026 / FIELD PLATE
+      edition: FILE 01
+      imprint: WORKSHOP ARCHIVE
+      note: 数学建模 · 选题与分析
+    my-blog:
+      motif: folio
+      tone: clay
+      label: HUGO / SIGNATURE DIAGRAM
+      edition: FILE 02
+      imprint: WORKSHOP ARCHIVE
+      note: 模板、样式与发布流水
+  courses:
+    regression-analysis:
+      motif: curve
+      tone: indigo
+      label: STAT 501 / PENN STATE
+      edition: BOOK 01
+      imprint: CURRICULUM ARCHIVE
+      note: 回归分析 · 中文编校读本
+  posts: {}

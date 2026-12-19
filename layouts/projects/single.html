@@ -1,0 +1,64 @@
+{{- /* 工坊单页。只有直接位于 /projects/ 下的一级项目（如「本博客」）启用
+       新线刻书衣；CMC2026 的嵌套问题/附录走进度文档仍逐字保留主题单页。
+       旧 front matter 的 cover.image 不再驱动一级项目版式，避免历史空路径破图。 */ -}}
+{{ define "main" }}
+{{- $isTopProject := eq .Parent.RelPermalink (site.GetPage "/projects").RelPermalink -}}
+{{- if $isTopProject }}
+<article class="work-single ix-project-detail">
+  <div class="ix-detail-shell">
+    <div class="ix-detail-crumb">{{ partial "breadcrumbs.html" . }}</div>
+    {{- partial "ix-cover.html" (dict "page" . "variant" "masthead" "section" "projects" "heading" "h1") }}
+    <div class="ix-detail-after">
+      {{- if not .Date.IsZero }}
+      <p class="ix-detail-dateline"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time><span aria-hidden="true">／</span><span lang="en">WORKSHOP FILE</span></p>
+      {{- end }}
+      {{- partial "project-meta.html" . }}
+    </div>
+    {{- if .Content }}
+    <div class="post-content md-content ix-detail-body">
+      {{- partial "anchored_headings.html" .Content }}
+    </div>
+    {{- end }}
+    {{- partial "related-content.html" . }}
+    <nav class="work-actions work-footer ix-detail-back">
+      <a href="{{ .Parent.RelPermalink }}"><span aria-hidden="true">←</span> {{ .Parent.Title }}</a>
+    </nav>
+  </div>
+</article>
+{{- else }}
+{{- /* 与 themes/PaperMod/layouts/single.html 一致的重文档骨架（不复制主题文件本体）。 */ -}}
+<article class="post-single">
+  <header class="post-header">
+    {{ partial "breadcrumbs.html" . }}
+    <h1 class="post-title entry-hint-parent">{{ .Title }}</h1>
+    {{- if .Description }}
+    <div class="post-description">{{ .Description }}</div>
+    {{- end }}
+    {{- if not (.Param "hideMeta") }}
+    <div class="post-meta">
+      {{- partial "post_meta.html" . -}}
+      {{- partial "translation_list.html" . -}}
+      {{- partial "edit_post.html" . -}}
+      {{- partial "post_canonical.html" . -}}
+    </div>
+    {{- end }}
+  </header>
+  {{- $isHidden := (.Param "cover.hiddenInSingle") | default (.Param "cover.hidden") | default false }}
+  {{- partial "cover.html" (dict "cxt" . "IsSingle" true "isHidden" $isHidden) }}
+  {{- if (.Param "ShowToc") }}{{- partial "toc.html" . }}{{- end }}
+  {{- if .Content }}
+  <div class="post-content md-content">
+    {{- if not (.Param "disableAnchoredHeadings") }}{{- partial "anchored_headings.html" .Content -}}{{- else }}{{ .Content }}{{ end }}
+  </div>
+  {{- end }}
+  {{- partial "extend_post_content.html" . }}
+  <footer class="post-footer">
+    {{- $tags := .Language.Params.Taxonomies.tag | default "tags" }}
+    <ul class="post-tags">
+      {{- range ($.GetTerms $tags) }}<li><a href="{{ .Permalink }}">{{ .LinkTitle }}</a></li>{{ end }}
+    </ul>
+    {{- if (.Param "ShowPostNavLinks") }}{{- partial "post_nav_links.html" . }}{{- end }}
+  </footer>
+</article>
+{{- end }}
+{{ end }}

@@ -1,18 +1,29 @@
 {{ define "main" }}
-
-
+{{- $isTopProject := eq .Parent.RelPermalink (site.GetPage "/projects").RelPermalink -}}
+{{- if $isTopProject }}
+<article class="project-home workshop ix-project-detail">
+  <div class="ix-detail-shell">
+    <div class="ix-detail-crumb">{{ partial "breadcrumbs.html" . }}</div>
+    {{- partial "ix-cover.html" (dict "page" . "variant" "masthead" "section" "projects" "heading" "h1") }}
+    <div class="ix-detail-after">{{ partial "project-meta.html" . }}</div>
+    {{- partial "project-index.html" . }}
+    {{- if .Content }}
+    <div class="post-content md-content ix-detail-body">
+      {{- partial "anchored_headings.html" .Content }}
+    </div>
+    {{- end }}
+  </div>
+</article>
+{{- else }}
 <article class="project-home workshop">
   {{- partial "page-head.html" (dict "page" .) }}
-
   {{- partial "project-meta.html" . }}
-
   {{- partial "project-index.html" . }}
-
   {{- if .Content }}
   <div class="post-content md-content">
     {{- partial "anchored_headings.html" .Content }}
   </div>
   {{- end }}
 </article>
-
+{{- end }}
 {{- end }}{{/* end main */}}
