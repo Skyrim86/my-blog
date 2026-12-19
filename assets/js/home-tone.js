@@ -35,8 +35,9 @@
   link.rel = 'preload'
   link.as = 'image'
   link.fetchPriority = 'high'
-  // 只在手机断点取竖幅，桌面取横幅；避免手机白下载 170 KB 看不到的桌面图。
-  const mobile = window.matchMedia('(max-width: 880px)').matches
+  // 只在校勘后的手机断点（与 interlinear-home.css 的 560px 同界）取竖幅；
+  // 平板用 3:2 横幅、桌面用全幅，避免预取与实际渲染不是同一张。
+  const mobile = window.matchMedia('(max-width: 560px)').matches
   link.href = script.dataset[dark ? (mobile ? 'nightMobile' : 'night') : (mobile ? 'dayMobile' : 'day')]
   document.head.append(link)
 })()

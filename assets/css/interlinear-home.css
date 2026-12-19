@@ -8,7 +8,7 @@ body.ix-home { background: var(--ix-paper) !important; overflow-x: clip; }
   isolation: isolate;
   display: flex;
   align-items: stretch;
-  min-height: min(900px, calc(100svh - var(--ix-header-h)));
+  min-height: clamp(720px, min(66.6667vw, calc(100svh - var(--ix-header-h))), 1100px);
   overflow: hidden;
   border-bottom: 1px solid var(--ix-rule);
   background: var(--ix-paper);
@@ -18,28 +18,28 @@ body.ix-home { background: var(--ix-paper) !important; overflow-x: clip; }
   position: absolute;
   inset: 0;
   background-image: var(--ix-art-day);
-  background-position: center 42%;
+  background-position: center top;
   background-repeat: no-repeat;
   background-size: cover;
   animation: ix-art-in 1.7s var(--ix-ease) both;
-  transform-origin: 68% 48%;
+  transform-origin: 76% 38%;
 }
-html[data-theme="dark"] .ix-cover-art-image { background-image: var(--ix-art-night); background-position: center 44%; }
+html[data-theme="dark"] .ix-cover-art-image { background-image: var(--ix-art-night); background-position: center top; }
 .ix-cover-art::before {
   content: "";
   position: absolute;
   z-index: 1;
   inset: 0;
   background:
-    linear-gradient(90deg, var(--ix-paper) 0%, color-mix(in srgb, var(--ix-paper) 98%, transparent) 24%, color-mix(in srgb, var(--ix-paper) 79%, transparent) 39%, color-mix(in srgb, var(--ix-paper) 24%, transparent) 56%, transparent 69%),
-    linear-gradient(0deg, color-mix(in srgb, var(--ix-paper) 68%, transparent) 0%, transparent 22%),
-    linear-gradient(180deg, color-mix(in srgb, var(--ix-paper) 45%, transparent) 0%, transparent 17%);
+    linear-gradient(90deg, color-mix(in srgb, var(--ix-paper) 82%, transparent) 0%, color-mix(in srgb, var(--ix-paper) 76%, transparent) 22%, color-mix(in srgb, var(--ix-paper) 62%, transparent) 35%, color-mix(in srgb, var(--ix-paper) 38%, transparent) 45%, transparent 57%),
+    linear-gradient(0deg, color-mix(in srgb, var(--ix-paper) 50%, transparent) 0%, transparent 20%),
+    linear-gradient(180deg, color-mix(in srgb, var(--ix-paper) 28%, transparent) 0%, transparent 15%);
 }
 html[data-theme="dark"] .ix-cover-art::before {
   background:
-    linear-gradient(90deg, var(--ix-paper) 0%, color-mix(in srgb, var(--ix-paper) 98%, transparent) 25%, color-mix(in srgb, var(--ix-paper) 82%, transparent) 41%, color-mix(in srgb, var(--ix-paper) 26%, transparent) 57%, transparent 70%),
-    linear-gradient(0deg, color-mix(in srgb, var(--ix-paper) 76%, transparent) 0%, transparent 24%),
-    linear-gradient(180deg, color-mix(in srgb, var(--ix-paper) 35%, transparent) 0%, transparent 18%);
+    linear-gradient(90deg, color-mix(in srgb, var(--ix-paper) 68%, transparent) 0%, color-mix(in srgb, var(--ix-paper) 52%, transparent) 24%, color-mix(in srgb, var(--ix-paper) 32%, transparent) 38%, color-mix(in srgb, var(--ix-paper) 14%, transparent) 46%, transparent 57%),
+    linear-gradient(0deg, color-mix(in srgb, var(--ix-paper) 38%, transparent) 0%, transparent 20%),
+    linear-gradient(180deg, color-mix(in srgb, var(--ix-paper) 26%, transparent) 0%, transparent 15%);
 }
 .ix-cover::before {
   content: "";
@@ -75,7 +75,7 @@ html[data-theme="dark"] .ix-cover-art::before {
 .ix-cover h1 {
   display: flex;
   align-items: flex-end;
-  gap: clamp(13px, 1.9vw, 28px);
+  gap: clamp(12px, 1.75vw, 26px);
   margin: 0 0 clamp(24px, 4vh, 42px);
   color: var(--ix-ink);
   font-family: var(--ix-serif);
@@ -84,9 +84,9 @@ html[data-theme="dark"] .ix-cover-art::before {
   letter-spacing: -.075em;
   text-wrap: nowrap;
 }
-.ix-title-cn { display: block; font-size: clamp(132px, 16.9vw, 258px); }
+.ix-title-cn { display: block; font-size: clamp(120px, 13.2vw, 200px); }
 .ix-title-tail { display: flex; flex-direction: column; align-items: flex-start; gap: 13px; padding-bottom: clamp(8px, 1.7vw, 24px); letter-spacing: .12em; }
-.ix-title-tail > span { font-size: clamp(23px, 2.7vw, 42px); line-height: 1.15; font-weight: 500; }
+.ix-title-tail > span { font-size: clamp(21px, 2.2vw, 33px); line-height: 1.15; font-weight: 500; }
 .ix-title-tail small { color: var(--ix-muted); font: 500 clamp(7px, .62vw, 9px)/1.6 var(--ix-mono); letter-spacing: .16em; max-width: 9em; }
 .ix-cover-lead {
   margin: 0 0 22px;
@@ -313,8 +313,8 @@ html[data-theme="dark"] .ix-course-poster { border: 1px solid var(--ix-rule); }
   .ix-cover { display: flex; flex-direction: column; min-height: 0; }
   .ix-cover-inner { order: 1; min-height: 0; padding-top: 56px; padding-bottom: 33px; }
   .ix-cover-copy { width: 100%; }
-  .ix-cover-art { position: relative; order: 2; inset: auto; width: 100%; height: min(76svh, 690px); min-height: 480px; background-image: var(--ix-art-day-mobile); background-size: cover; background-position: center 28%; }
-  html[data-theme="dark"] .ix-cover-art { background-image: var(--ix-art-night-mobile); background-position: center 30%; }
+  .ix-cover-art { position: relative; order: 2; inset: auto; width: 100%; height: auto; aspect-ratio: 3 / 2; min-height: 0; background-image: var(--ix-art-day); background-size: cover; background-position: center top; }
+  html[data-theme="dark"] .ix-cover-art { background-image: var(--ix-art-night); background-position: center top; }
   .ix-cover-art-image { display: none; }
   .ix-cover-art::before { background: linear-gradient(180deg, var(--ix-paper) 0%, transparent 9%, transparent 100%); }
   html[data-theme="dark"] .ix-cover-art::before { background: linear-gradient(180deg, var(--ix-paper) 0%, transparent 9%, transparent 100%); }
@@ -352,7 +352,8 @@ html[data-theme="dark"] .ix-course-poster { border: 1px solid var(--ix-rule); }
   .ix-cover-intro { font-size: 13.5px; line-height: 1.95; margin-bottom: 27px; }
   .ix-cover-actions { gap: 9px 20px; }
   .ix-button { min-height: 43px; padding-inline: 16px; font-size: 11px; gap: 10px; }
-  .ix-cover-art { height: 66svh; min-height: 420px; max-height: 570px; }
+  .ix-cover-art { aspect-ratio: auto; height: 66svh; min-height: 420px; max-height: 570px; background-image: var(--ix-art-day-mobile); background-position: center 24%; }
+  html[data-theme="dark"] .ix-cover-art { background-image: var(--ix-art-night-mobile); background-position: center 24%; }
   .ix-cover-foot { font-size: 8px; letter-spacing: .1em; }
   .ix-cover-foot a { font-size: 10px; }
   .ix-chapter { padding-top: 72px; }

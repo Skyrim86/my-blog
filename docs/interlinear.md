@@ -44,26 +44,30 @@
 
 - 所有链接与按钮可键盘到达；焦点是 2px 朱红描边加偏移。`.ix-skip-link` / `.ix-sr` 供跳过与播报；菜单用原生 popover，Escape / 点外由浏览器关闭。
 - 主题切换沿用 `window.applyBlogTone` 与 View Transitions，不支持时才立即提交。减少动态时禁用绘景入场、滚动显影与位移动画，并恢复即时滚动。
-- 390px 下不能有横向滚动；标题允许以 `word-break` / 稳定列宽断行但不能切掉字。首页 hero 在 ≤880px 改为文字优先、其后独立竖幅绘景；内页读本在 ≤900px 保留 18px 正文左右内边距（`30-courses.css` 的旧 2px 规则被收口），读本工具条 `Aa` 与目录仍可操作。
+- 390px 下不能有横向滚动；标题允许以 `word-break` / 稳定列宽断行但不能切掉字。首页 hero 在 ≤880px 改为文字优先、其后独立绘景：561–880px 用 3:2 横幅完整展示，≤560px 才用同源竖幅裁切；`home-tone.js` 的预取断点与 CSS 一致，均为 560px。内页读本在 ≤900px 保留 18px 正文左右内边距（`30-courses.css` 的旧 2px 规则被收口），读本工具条 `Aa` 与目录仍可操作。
 - 打印时隐藏题签、卷尾、音乐与主题按钮；正文只留黑字纸面。
 
 ## 5. 视觉资产与出处
 
-本轮沿用已确认的原创双主角正典绘景，不把旧看板娘、神里绫华或既有商业作品素材带进新品牌。首页与关于页所需的裁切 / 压缩产物由 Pillow 从下列原件生成：
+2026-12-19 v2 返工后，首页主视觉是订阅生图插件实际新生成的原创绘景，不再用旧 `static/bell` 绘景兜底。两张原始 PNG 保留在过程区 `work/interlinear/art-v2/raw/`，由 `work/interlinear/art-v2/derive_art_v2.py` 用 Pillow 定向生成六份公开 WebP（清单 `processed-manifest.json`）；原始生成、参考图、实际回执与审图记录见 `work/interlinear/art-v2/GENERATION_LOG.md`。角色身份仍以既有正典为准，不把旧看板娘、神里绫华或既有商业作品素材带进新品牌：
+
+新主视觉由 `image_studio` 新任务 `0f1bf324-bf4` 生成，两张各一次即通过审图，共用 2 次、无修正：请求 `gpt-image-2`，服务回执实际模型 `gpt-image-2-codex`，均为 1536×1024 opaque；日间请求 high、回执 medium（80.3 秒），夜间请求 high、回执 high（145.0 秒）。日间用正典设定裁片 `refs/mio-front.png` 与既有日间角色图 `refs/mio-winter-ref.webp` 锁定人物；夜间用正典设定裁片 `refs/celeste-front.png` 锁定人物。**两个场景、动作与构图都是新绘**：司昼在右侧霜昼阅览长厅提蓝书签抬眼看读者，塞莱斯特在右侧绯月雪夜观测阅览廊按书回望；都不再出现旧水阁白鹭或旋梯。原图未在公开目录分发，只有压缩 WebP 进入站点。
 
 | 现行产物（`static/interlinear/`） | 来源 | 尺寸 / 大小 |
 | --- | --- | --- |
-| `hero-day.webp` / `hero-day-960.webp` | `static/bell/day-fine.webp`（朝凪澪 · 雪檐水阁） | 1600×800，约 172 KB / 960×480，约 73 KB |
-| `hero-night.webp` / `hero-night-960.webp` | `static/bell/night-fine.webp`（塞莱斯特 · 蔷薇窗影与旋梯） | 1600×800，约 114 KB / 960×480，约 49 KB |
-| `hero-day-mobile.webp` | `static/bell/day-desk.webp`（同一朝凪澪原案） | 720×1080，约 109 KB |
-| `hero-night-mobile.webp` | `static/bell/night-fine.webp` 右半竖裁 | 710×887，约 73 KB |
+| `hero-day.webp` / `hero-day-960.webp` | `raw/interlinear-v2-day-original.png`（司昼 · 霜昼长厅，新生成 q82 / q80） | 1600×1067，约 209 KiB / 960×640，约 93 KiB |
+| `hero-night.webp` / `hero-night-960.webp` | `raw/interlinear-v2-night-original.png`（塞莱斯特 · 绯月观测廊，新生成 q82 / q80） | 1600×1067，约 139 KiB / 960×640，约 60 KiB |
+| `hero-day-mobile.webp` | 新日间原图 x=790–1536 的主角侧竖裁（q80） | 720×988，约 120 KiB |
+| `hero-night-mobile.webp` | 新夜间原图 x=760–1536 的月与主角侧竖裁（q80） | 720×950，约 69 KiB |
 | `mio-sheet.webp` / `celeste-sheet.webp` | `work/样张/character-sheets-20261217/preview_Mio.webp` / `preview_Celeste.webp` | 1100×733，约 125 KB / 106 KB |
+
+版式随新图重校：桌面绘景保持完整 3:2 并从顶部取景，首屏高度在 720–1100px 间随视口与宽高比收放；题头由旧的 258px 级缩到 200px 级并收窄 `学社` 尾签，使日间标题、英文小签与摘要都落在纸白墙或经校过的罩染上，不再压住花瓶、台灯与窗格细节。平板在文字之后直接展示 3:2 横幅；手机才加载同源竖幅主角裁切。旧 `static/bell` 素材留作历史正典，不再是首页引用或 OG 图。
 
 人物原案、正式设定与历史生成记录在 `work/素材/昼夜角色/README.md`、`work/样张/character-sheets-20261217/README.md` 与 `work/样张/character-chibi-20261217/`。如果以后追加模型生成的新绘景：先读生图工作流并做角色参考 / 审图；不把提示词文字、界面或水印烧进图；底图存过程区，只把审过的响应式 WebP/AVIF 放入公开目录，同时在本文更新来源、模型、日期和用途。不相干的旧素材直接改名复用前必须确认授权。
 
 ## 6. 体积与检查
 
-- 2026-12-19 构建：首页装帧约 55 KB raw / 11 KB gzip，内页约 32 KB raw / 7 KB gzip；整站约 24.3 MB raw / 11.9 MB gzip，低于 `report-size.sh` 的现行硬上限（未调宽上限）。
+- 2026-12-19 v2 构建（新主视觉后）：首页装帧约 55.4 KB raw / 11.2 KB gzip，内页约 32.1 KB raw / 7.0 KB gzip；整站约 24,386 KB raw / 12,038 KB gzip（此前 24,273 / 11,925，新六件 WebP 净增约 113 KB），单页最大仍 846 KB raw / 77 KB gzip，搜索首包 176 KB gzip；均低于 `report-size.sh` 的现行硬上限（未调宽上限）。
 - 首页首屏只取当前主题的桌面（或手机）主视觉；`img` 于学社别册才加载，另有 `loading="lazy" decoding="async"` 与明确宽高。不要把 `hero-*` 再挂到每个内页。
 - 改公开装帧后至少：生产构建 → `node scripts/check-css-split.mjs` → `node scripts/check-content-dates.mjs` → `node scripts/check-links.mjs` → `node scripts/check-search.mjs` → `bash scripts/report-size.sh`。课程正文、公式与搜索契约仍由各自原脚本负责，不用视觉检查替代它们。
 - 新脚本或门禁改动沿用三处登记规则（CI `.github/actions/validate/action.yml`、`scripts/push-blog.sh`、`tools/admin/lib/checks.mjs`），并跑 `node scripts/check-consistency.mjs`。`push-blog.sh` 2026-12-19 起默认拒绝替人全收工作区；要全收须显式 `--all`，日常优先走校勘台的已审阅发布。
