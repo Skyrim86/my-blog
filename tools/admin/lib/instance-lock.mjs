@@ -83,7 +83,8 @@ export async function acquireInstanceLock({
       }
       const sameHost = !existing || existing.hostname === hostname || process.platform === 'win32'
       const alive = !existing || (sameHost ? processAlive(existing.pid) : true)
-      const age = Date.now() - Math.max(stat.mtimeMs, Number(existing?.heartbeatAt) || 0)
+      // 写 owner.json 会刷新目录 mtime，不能拿它当心跳；有 owner 时以属主自己记的心跳为准。
+      const age = Date.now() - (Number(existing?.heartbeatAt) || stat.mtimeMs)
       if (alive && age <= staleMs) {
         const detail = existing?.pid ? `（PID ${existing.pid}${existing.port ? `，端口 ${existing.port}` : ''}）` : '（正在启动）'
         throw Object.assign(new Error(`另一个管理页正在占用这个仓库${detail}；请在这个窗口关闭后再启动。`), {
