@@ -62,6 +62,14 @@
         {{- end }}
         {{ if eq .RelPermalink (relURL "about/") }}{{ partial "bell-about.html" . }}{{ else }}{{ block "main" . }}{{ end }}{{ end }}
     </main>
+    {{- /* 从全站搜索进入具体段落：只在这一页真的带有 find 参数时执行。
+           查询与定位片段是公开网址的一部分，不写本地存储。 */ -}}
+    {{- if ne .Layout "search" }}
+    {{- $landingCSS := resources.Get "css/search-landing.css" | minify | fingerprint }}
+    <link rel="stylesheet" href="{{ $landingCSS.RelPermalink }}" integrity="{{ $landingCSS.Data.Integrity }}" crossorigin="anonymous">
+    {{- $landing := resources.Get "js/search-landing.js" | js.Build (dict "format" "iife") | minify | fingerprint }}
+    <script defer src="{{ $landing.RelPermalink }}" integrity="{{ $landing.Data.Integrity }}" crossorigin="anonymous"></script>
+    {{- end }}
     {{ if and hugo.Data.concepts (or (and (eq .Layout "course-resource") (index hugo.Data.courseoutlines .Params.courseid)) (eq .Section "notes") (in (slice "reader-chapter" "course-reading" "reader-lesson" "reader-book-entry" "reader-supplement" "book-chapter") .Layout) (hasPrefix .Layout "library-")) }}
       {{ $lookup := resources.Get "js/lookup.js" | minify | fingerprint }}
       <script defer src="{{ $lookup.RelPermalink }}" integrity="{{ $lookup.Data.Integrity }}"></script>

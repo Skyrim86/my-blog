@@ -30,7 +30,10 @@ MAX_TOTAL_KB="${MAX_TOTAL_KB:-55296}" # 整站输出上限 54 MiB
 # 2026-12-09 抬到 68：课程库改成「每门课一个主页」后多了 31 个页面（/courses/<id>/），
 # 每页在索引里约 0.48 KB（正文就是那句简介，没有正文堆料）—— 45 → 60 KB，这条是**条目数**
 # 的线性增长，与上一条同一性质。压缩后 60 → 17 KB，仍只在打开搜索时下载一次。
-MAX_INDEX_KB="${MAX_INDEX_KB:-72}"   # 搜索索引上限 72 KB（2026-12-16 三门新课样章上架后实测约 68 KB；余量很小，下一章前务必按实测重核）
+# 2026-12-19 起搜索改为全文：普通页首包前 12000 字，长尾是独立指纹资源，只有首包没有完整
+# 命中时才补取。index.json 的旧 72 KB 单文件上限不再描述真实取用；这里量“搜索页首包”
+# = 主索引 + 术语 + 实际绑定的读本索引 的 gzip 合计（不含按需尾部，也不重复计同内容读本别名）。
+MAX_SEARCH_GZIP_KB="${MAX_SEARCH_GZIP_KB:-180}"
 # 压缩后的预算（2026-09-18 加）。**这两条才是「访客实际下载多少」**：raw 那条量的是磁盘上的字节，
 # 而公式页的 raw 里绝大部分是 KaTeX 逐符号生成的 <span>，压缩比极高 —— 实测最重一页
 # raw 913 KB → gzip 108 KB（8.5×），整站 19037 KB → 3260 KB（5.8×）。线上由 Pages 的
@@ -209,7 +212,18 @@ check "整站输出（raw）" "$((total_b / 1024))" "$MAX_TOTAL_KB"
 check "单页最大（gzip）" "$comp_page" "$MAX_COMP_PAGE_KB"
 check "整站输出（gzip）" "$comp_total" "$MAX_COMP_TOTAL_KB"
 if [ -f "$DIR/index.json" ]; then
-  check "搜索索引" "$(($(wc -c < "$DIR/index.json") / 1024))" "$MAX_INDEX_KB"
+  search_gzip="$(node -e '
+const fs = require("fs"), path = require("path"), { gzipSync } = require("zlib");
+const root = process.argv[1], files = [path.join(root, "index.json")];
+const search = path.join(root, "search");
+if (fs.existsSync(search)) for (const name of fs.readdirSync(search)) {
+  if (/^(?:textbooks-reader|lecture-terms)\..*\.json$/.test(name)) files.push(path.join(search, name));
+}
+let bytes = 0;
+for (const file of files) bytes += gzipSync(fs.readFileSync(file)).length;
+console.log(Math.ceil(bytes / 1024));
+' "$NODE_ROOT")" || { echo "✗ 搜索首包测不出来（node 不可用？）" >&2; exit 1; }
+  check "搜索首包（gzip）" "$search_gzip" "$MAX_SEARCH_GZIP_KB"
 fi
 
 echo

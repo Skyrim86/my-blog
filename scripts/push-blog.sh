@@ -152,7 +152,7 @@ if [[ -n "$dirty" || "$validate_only" == true ]]; then
 
   if [ -f tools/admin/test/publish.test.mjs ]; then
     echo "▸ 管理页发布回归测试"
-    if ! publish_test_log="$(node --test tools/admin/test/git.test.mjs tools/admin/test/publish.test.mjs 2>&1)"; then
+    if ! publish_test_log="$(node --test tools/admin/test/git.test.mjs tools/admin/test/publish.test.mjs tools/admin/test/durability.test.mjs tools/admin/test/server-http.test.mjs 2>&1)"; then
       printf '%s\n' "$publish_test_log"
       exit 1
     fi

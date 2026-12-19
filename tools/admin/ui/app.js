@@ -1219,6 +1219,7 @@ async function selectFile(relPath) {
     flushDraftNow();
     pending = {
       path: data.path,
+      version: data.version,
       type: data.type,
       typeLabel: data.typeLabel,
       // 材料页在章节入口页上属于哪一组（服务端按目录名算；非材料页是 null）
@@ -1718,6 +1719,7 @@ async function saveEditor({ goPublish = false } = {}) {
   try {
     const res = await api.send('PUT', '/api/content/file', {
       path: p.path,
+      version: p.version,
       changed,
       coverChanges,
       body: p.body,
@@ -1735,6 +1737,7 @@ async function saveEditor({ goPublish = false } = {}) {
     }
     p.bodyOriginal = p.body;
     p.bodyDirty = false;
+    if (res.version) p.version = res.version;
     markDirty(); // 不脏了 → 顺便把本地暂存条目清掉
     if (fixedCount > 0) toast(`已保存，并自动修正 ${fixedCount} 处公式写法（\\* / § / 圈号）`, 'ok');
     else toast(res.changed ? '已保存' : '没有变化，未写盘', 'ok');
@@ -2374,8 +2377,10 @@ function showPublishTask(job) {
   renderPublishControls();
   if (!job) return;
 
-  const phase = { validate: '校验快照', push: '推送提交', verify: '等待 Pages 部署验收' }[job.stage];
-  const label = job.running ? `${phase}…`
+  const phase = { validate: '校验快照', push: '推送提交', verify: '等待 Pages 部署验收' }[job.stage] || '核对发布状态';
+  const label = job.reconciliation === 'awaiting-ci' ? '已推送到远端，线上验收待确认'
+    : job.reconciliation === 'needs-confirmation' ? '重启后状态待核对，未自动重推或新建提交'
+    : job.running ? `${phase}…`
     : job.code === 0 ? '已通过线上验收'
     : job.code === 3 ? '已推送，线上状态待确认'
     : `${phase}未完成，请查看日志`;
@@ -2440,6 +2445,67 @@ $('publish-retry').addEventListener('click', () => {
   if (publishJob?.canRetry) void startPublishTask('/api/publish/retry', { id: publishJob.id });
 });
 
+// ---------------- 本机源码快照 ----------------
+let backupItems = [];
+function renderBackups() {
+  const box = $('backup-list');
+  if (!box) return;
+  if (!backupItems.length) {
+    box.innerHTML = '<div class="list-empty">还没有本机快照。</div>';
+    return;
+  }
+  box.innerHTML = backupItems.map((item) => {
+    const id = esc(item.id || '');
+    const when = item.createdAt ? new Date(item.createdAt).toLocaleString() : '时间未知';
+    const size = Number(item.totalBytes || 0);
+    return `<div class="draft-row"><span class="t"><strong>${esc(when)}</strong> · ${Number(item.fileCount || 0)} 个文件 · ${(size / 1024).toFixed(1)} KiB${item.invalid ? ' · 清单损坏' : ''}<br><small>${esc(item.directory || '')}</small></span>
+      <button type="button" class="ghost tiny" data-backup-verify="${id}">校验</button>
+      <button type="button" class="ghost tiny" data-backup-restore="${id}">试恢复</button></div>`;
+  }).join('');
+}
+async function loadBackups() {
+  try {
+    const result = await api.get('/api/backup/list');
+    backupItems = result.snapshots || [];
+    renderBackups();
+  } catch (err) {
+    $('backup-status').textContent = `读不到快照：${err.message}`;
+  }
+}
+$('backup-refresh').addEventListener('click', (event) => { event.preventDefault(); void loadBackups(); });
+$('backup-create').addEventListener('click', async () => {
+  const button = $('backup-create');
+  button.disabled = true;
+  $('backup-status').textContent = '正在创建并核对快照…';
+  try {
+    const snapshot = await api.send('POST', '/api/backup/create', {});
+    $('backup-status').textContent = `已创建 ${snapshot.id}：${snapshot.fileCount} 个文件，${(snapshot.totalBytes / 1024).toFixed(1)} KiB`;
+    await loadBackups();
+  } catch (err) {
+    $('backup-status').textContent = `创建失败：${err.message}`;
+  } finally { button.disabled = false; }
+});
+$('backup-list').addEventListener('click', async (event) => {
+  const verify = event.target.closest('[data-backup-verify]');
+  const restore = event.target.closest('[data-backup-restore]');
+  if (!verify && !restore) return;
+  const button = verify || restore;
+  button.disabled = true;
+  try {
+    if (verify) {
+      $('backup-status').textContent = '正在校验每个文件的哈希…';
+      const result = await api.send('POST', '/api/backup/verify', { id: verify.dataset.backupVerify });
+      $('backup-status').textContent = result.ok ? `✓ ${result.manifest.fileCount} 个文件完整` : `✗ ${result.errors.slice(0, 3).join('；')}`;
+    } else {
+      $('backup-status').textContent = '正在复制到独立目录并构建，不会改动当前工作区…';
+      const result = await api.send('POST', '/api/backup/restore-preview', { id: restore.dataset.backupRestore });
+      $('backup-status').textContent = result.ok ? `✓ 隔离恢复构建通过：${result.source}` : `✗ 恢复副本构建失败：${result.log.slice(-240)}`;
+    }
+  } catch (err) {
+    $('backup-status').textContent = `操作失败：${err.message}`;
+  } finally { button.disabled = false; }
+});
+
 // ---------------- 启动 ----------------
 
 (async function init() {
@@ -2459,6 +2525,7 @@ $('publish-retry').addEventListener('click', () => {
     loadTaxonomy().then(renderVocab).catch((err) => toast(`读取词表失败：${err.message}`, 'error')),
     loadItems(true).catch((err) => toast(`读取内容列表失败：${err.message}`, 'error')),
     refreshState(),
+    loadBackups(),
   ]);
   renderCreateFields();
   setInterval(pollState, 6000);
@@ -3014,7 +3081,10 @@ function draftRow(item, kind) {
 // 正文原样不动。
 async function publishDraft(path) {
   try {
-    await api.send('PUT', '/api/content/file', { path, changed: [{ key: 'draft', kind: 'bool', value: false }] });
+    const latest = await api.get(`/api/content/file?path=${encodeURIComponent(path)}`);
+    await api.send('PUT', '/api/content/file', {
+      path, version: latest.version, changed: [{ key: 'draft', kind: 'bool', value: false }],
+    });
     toast(`已取消草稿：${path}（提交仍在发布页）`, 'ok');
     await refreshState();
     await loadItems(true);

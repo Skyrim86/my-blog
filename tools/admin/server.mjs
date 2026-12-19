@@ -16,6 +16,7 @@
 import http from 'node:http';
 import { randomUUID } from 'node:crypto';
 import fs from 'node:fs/promises';
+import fsSync from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
@@ -42,6 +43,7 @@ import {
   relFromRoot,
   removedFiles,
   resolveContentPath,
+  versionOf,
 } from './lib/content.mjs';
 import { notebook } from './lib/notes.mjs';
 import { concepts, changeConcept } from './lib/concepts.mjs';
@@ -59,6 +61,8 @@ import { splitFrontMatter, setField, setChildField, yamlList, yamlStr } from './
 // 公式里的 `\*` 不是 KaTeX 命令，一处就能让整站构建失败（见 docs/formulas.md 第 3 节）。
 // 扫描与修法只有 scripts/fix-math-escapes.mjs 那一份实现，这里与 CLI、push-blog.sh 共用。
 import { fixMathEscapes } from '../../scripts/fix-math-escapes.mjs';
+import { acquireInstanceLock, stateDirectory } from './lib/instance-lock.mjs';
+import { createSnapshot, listSnapshots, restoreSnapshot, verifySnapshot } from './lib/backup.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const UI_DIR = path.join(HERE, 'ui');
@@ -152,6 +156,8 @@ function isFutureDate(dateValue, today) {
 }
 
 const REPO_ROOT = args.repo ? path.resolve(args.repo) : path.resolve(HERE, '..', '..');
+const STATE_DIR = stateDirectory(REPO_ROOT);
+const BACKUP_DIR = path.resolve(process.env.ADMIN_BACKUP_DIR || path.join(STATE_DIR, 'snapshots'));
 const BASE_PATH = await readBasePath(REPO_ROOT);
 const SITE_TZ = await readSiteTimeZone(REPO_ROOT);
 const preview = new HugoPreview(REPO_ROOT, BASE_PATH);
@@ -606,6 +612,9 @@ async function handleDelete(body) {
 // 同一文件的保存顺序执行，让每次字段更新都基于上一份已保存的内容。
 const pendingSaves = new Map();
 async function handleSave(body) {
+  if (typeof body.version !== 'string' || !/^[a-f0-9]{64}$/.test(body.version)) {
+    throw Object.assign(new Error('保存正文需要携带打开文件时的版本（version），请重新打开这个文件后再保存。'), { status: 428 });
+  }
   const abs = resolveContentPath(REPO_ROOT, body.path);
   const key = process.platform === 'win32' ? abs.toLowerCase() : abs;
   const previous = pendingSaves.get(key);
@@ -621,6 +630,14 @@ async function handleSave(body) {
 // 只写客户端声明改过的字段，保留其余内容与排版。
 async function writeContent(abs, body) {
   const before = await fs.readFile(abs, 'utf8');
+  const beforeVersion = versionOf(before);
+  if (body.version !== beforeVersion) {
+    throw Object.assign(new Error('文件已被其他编辑器或标签页修改，请重新打开后再保存；当前修改尚未写盘。'), {
+      status: 409,
+      code: 'content-changed',
+      currentVersion: beforeVersion,
+    });
+  }
   const rel = relFromRoot(REPO_ROOT, abs);
   const type = classify(rel);
   const schema = editorSchema(type);
@@ -674,6 +691,11 @@ async function writeContent(abs, body) {
   }
 
   if (text !== before) {
+    // 计算字段与数学修法期间磁盘也可能被外部编辑器改动；提交前再核对一次。
+    const latest = await fs.readFile(abs, 'utf8');
+    if (latest !== before) {
+      throw Object.assign(new Error('保存过程中文件被其他程序改写，已取消写入；请重新打开后再保存。'), { status: 409 });
+    }
     const tmp = path.join(path.dirname(abs), `.admin-save-${randomUUID()}.tmp`);
     try {
       const { mode } = await fs.stat(abs);
@@ -688,6 +710,7 @@ async function writeContent(abs, body) {
   return {
     ok: true,
     path: rel,
+    version: versionOf(text),
     changed: text !== before,
     hasFrontMatter: finalDoc.hasFm,
     mathFix: { count: mathFix.count, fixes: mathFix.fixes },
@@ -767,10 +790,33 @@ async function handleCheck(req, res, body) {
 
 // ---------------- 发布任务 ----------------
 // 发布任务的生命周期独立于浏览器连接。
-const publishing = publishService(REPO_ROOT, () => {
-  invalidateList();
-  invalidateActionsCache();
-});
+let publishing = null;
+
+async function backupSnapshot(id) {
+  if (typeof id !== 'string' || !/^[A-Za-z0-9_-]+$/.test(id)) {
+    throw Object.assign(new Error('快照标识无效'), { status: 400 });
+  }
+  const found = (await listSnapshots(BACKUP_DIR)).find((snapshot) => snapshot.id === id);
+  if (!found) throw Object.assign(new Error('找不到这份本机快照'), { status: 404 });
+  return found;
+}
+
+async function backupRestorePreview(id) {
+  const snapshot = await backupSnapshot(id);
+  const verification = await verifySnapshot(snapshot.directory);
+  if (!verification.ok) throw Object.assign(new Error('快照校验失败：' + verification.errors.slice(0, 3).join('；')), { status: 409 });
+  const target = path.join(STATE_DIR, 'restores', `${id}-${randomUUID().slice(0, 8)}`);
+  const source = path.join(target, 'source');
+  const web = path.join(target, 'web');
+  await restoreSnapshot(snapshot.directory, source);
+  const build = await run('hugo', ['--source', source, '--destination', web, '--minify', '--gc', '--cleanDestinationDir'], {
+    cwd: source, timeoutMs: 900000, maxBuffer: 8 * 1024 * 1024,
+  });
+  return {
+    id, source, web, code: build.code, ok: build.code === 0,
+    log: ((build.stdout || '') + '\n' + (build.stderr || '')).trim().slice(-4000),
+  };
+}
 
 // ---------------- 静态资源 ----------------
 
@@ -972,6 +1018,22 @@ const server = http.createServer(async (req, res) => {
       case 'GET /api/publish':
         json(res, 200, { job: publishing.current() });
         return;
+      case 'GET /api/backup/list':
+        json(res, 200, { backupDir: BACKUP_DIR, snapshots: await listSnapshots(BACKUP_DIR) });
+        return;
+      case 'POST /api/backup/create': {
+        const snapshot = await createSnapshot(REPO_ROOT, { storeDir: BACKUP_DIR });
+        json(res, 200, snapshot);
+        return;
+      }
+      case 'POST /api/backup/verify': {
+        const snapshot = await backupSnapshot((await readJsonBody(req)).id);
+        json(res, 200, await verifySnapshot(snapshot.directory));
+        return;
+      }
+      case 'POST /api/backup/restore-preview':
+        json(res, 200, await backupRestorePreview((await readJsonBody(req)).id));
+        return;
       case 'POST /api/publish/preview':
         json(res, 200, await publishing.review((await readJsonBody(req)).paths));
         return;
@@ -1105,6 +1167,19 @@ server.on('error', (err) => {
 if (args.check) process.exit(await checkStartup());
 
 const syncNotes=notebook(REPO_ROOT);
+let instanceLock = null;
+try {
+  instanceLock = await acquireInstanceLock({ stateDir: STATE_DIR, repoRoot: REPO_ROOT, port: args.port, pid: process.pid });
+  console.log(`▸ 管理实例锁：${STATE_DIR}`);
+} catch (err) {
+  console.error(`✗ ${err.message}`);
+  process.exit(1);
+}
+publishing = publishService(REPO_ROOT, () => {
+  invalidateList();
+  invalidateActionsCache();
+}, { stateDir: STATE_DIR });
+await publishing.ready;
 server.listen(args.port, args.host, async () => {
   const shown = args.host === '0.0.0.0' ? '127.0.0.1' : args.host;
   console.log(`▸ 管理页：http://${shown}:${args.port}/`);
@@ -1139,8 +1214,18 @@ server.listen(args.port, args.host, async () => {
 async function shutdown() {
   console.log('\n▸ 正在关闭…');
   await preview.stop().catch(() => {});
+  await instanceLock?.release().catch(() => {});
   server.close(() => process.exit(0));
   setTimeout(() => process.exit(0), 2000).unref();
 }
 process.on('SIGINT', shutdown);
 process.on('SIGTERM', shutdown);
+process.on('exit', () => {
+  // 正常路径已在 shutdown 中异步释放；这里只能做同进程锁的同步兜底，崩溃时靠 PID/心跳恢复。
+  if (instanceLock) {
+    try {
+      const current = fsSync.readFileSync(path.join(instanceLock.lockDir, 'owner.json'), 'utf8');
+      if (JSON.parse(current).token === instanceLock.owner.token) fsSync.rmSync(instanceLock.lockDir, { recursive: true, force: true });
+    } catch { /* 进程退出，不能 await */ }
+  }
+});

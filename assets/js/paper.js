@@ -1,5 +1,15 @@
 (() => {
   const labels = document.currentScript.dataset;
+  // Native print and the toolbar share this path: open folded proofs, then restore the reader's choices.
+  let closedForPrint = [];
+  window.addEventListener('beforeprint', () => {
+    closedForPrint = Array.from(document.querySelectorAll('.paper .post-content details:not([open])'));
+    for (const details of closedForPrint) details.open = true;
+  });
+  window.addEventListener('afterprint', () => {
+    for (const details of closedForPrint) details.open = false;
+    closedForPrint = [];
+  });
   const filter = document.querySelector('.paper-filter');
   if (filter) {
     const input = filter.querySelector('input');
@@ -98,6 +108,13 @@
       window.scrollBy({top: body.getBoundingClientRect().top - y, behavior:'instant'});
     }
     if (close) bar.firstChild.focus();
+    button(labels.print, labels.print, async () => {
+      const images = Array.from(body.querySelectorAll('img'));
+      for (const image of images) image.loading = 'eager';
+      await Promise.allSettled(images.map((image) => image.decode()));
+      await document.fonts.ready;
+      window.print();
+    });
   }
   if (labels.back) enhance(document.querySelector('article.post-single,article.study'));
   document.addEventListener('paper-open', e => enhance(e.target));

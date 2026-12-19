@@ -340,6 +340,10 @@ CI 这块走 `curl` 而不是 Node 的 `fetch`：这台机器上 `fetch` 直连 
 | `POST /api/publish` | 接收预览标识与提交说明，启动后台发布任务 |
 | `GET /api/publish` | 读取最近任务、阶段与日志 |
 | `POST /api/publish/retry` | 接收失败任务标识，继续推送或复核已生成的提交 |
+| `GET /api/backup/list` | 列出仓库外状态目录里的本机源码快照（不含已删除的任何内容） |
+| `POST /api/backup/create` | 复制当前已提交与未提交的站点源文件到仓库外，生成逐文件 SHA-256 清单 |
+| `POST /api/backup/verify` | 按快照标识重新校验全部文件大小与哈希 |
+| `POST /api/backup/restore-preview` | 将快照复制到新的独立目录并生产构建，不动当前工作区 |
 | `GET /api/deck/list` | 收藏库清单 + 卡面明度体检（`scripts/deck-edit.py list --json`，见第 21 节） |
 | `GET /api/deck/face?image=` | 卡面缩略图（`assets/images/cards/` 下的产物，只接受平铺文件名） |
 | `POST /api/deck/plan` | 改动预演：脚本 `--dry-run`，回 unified diff，**不写盘** |
@@ -352,12 +356,23 @@ CI 这块走 `curl` 而不是 Node 的 `fetch`：这台机器上 `fetch` 直连 
 ## 19. 已知限制
 
 - 只在本机可用（不做在线后台）
-- 幂等性没做文件锁，**不要同时开两个管理页改同一批文件**
+- 2026-12-19 起同仓库只允许一个管理服务：获得状态目录里的实例锁；正常退出释放，崩溃后凭 PID 与心跳回收。多个标签页共用同一服务即可，不要再手动开第二个实例
 - 体检的**全检会重建 `public/`**（数分钟）。期间预览照常，但别同时点发布——`push-blog.sh` 自己还会再构建一遍，白等一次
 - CI 状态要有能连 `api.github.com` 的通道（本机得靠代理，见第 17 节）。拿不到时那块只显示「读不到」，**不影响发布本身**
 - 拖入 .md 的客户端上限 **4MB**（更大会被拒；服务端 JSON 请求体上限是 8MB）
 - **不能改目录名**：材料页的分组、以及所有页面的 URL 都由目录名决定，而管理页只写 front matter 与正文。改名要在外面 `git mv`（提示语里就是这么写的，见 3.1）
 - `start.sh` 的 `usage()` 用 `sed -n '2,14p' "$0"` 打印文件头注释——**改文件头时行号要一起调**（注释块是第 2–14 行）
+
+## 22. 并发写入、发布恢复与源码快照（2026-12-19）
+
+- **状态目录**：默认是 `%LOCALAPPDATA%/SkyrimBlogAdmin/<仓库路径摘要>`（其他系统是 XDG state 或 `~/.skyrim-blog-admin/<摘要>`）；可用 `ADMIN_STATE_DIR` 指定。里面只有实例锁、发布任务日志／已审阅快照与恢复副本，绝不放进公开站或 Git。`ADMIN_BACKUP_DIR` 可单独指定快照仓库，默认是其下 `snapshots/`，必须在工作仓库外。
+- **编辑版本**：`GET /api/content/file` 返回内容 SHA-256 `version`。`PUT /api/content/file` 必须带回打开时的版本：不匹配返回 `409`（文件已被外部编辑器或其他标签页改动），缺版本返回 `428`。服务在计算字段与数学修法后会再次读盘核对后，才用同目录临时文件替换原文件；成功响应返回新 `version`，编辑器据此更新。没有版本信息的旧客户端不再允许写正文。草稿快捷“转正式”会先重新 GET 再带版本保存。
+- **单实例锁**：服务在监听端口前原子取得 `instance.lock`，记录 PID、端口与心跳；第二个同仓库实例退出并说明占用者。空目录在启动窗口内不当作陈旧锁；已退出 PID 或超时心跳的锁会被原子替换。正常 SIGINT／SIGTERM 释放锁，进程退出再同步兜底。
+- **发布任务**：`publish-job.json` 随 `review`/`start`/阶段行/完成同步写入状态目录。重启读到 `running:true` 时不会把它当作成功：先核对本地 `HEAD`、远端 `refs/heads/main` 与落盘快照（提交树和父提交都可确认）—— 尚未提交且本地远端仍为基准，则从原已审阅快照重新校验再提交；本地已提交但远端仍在基准，只推同一 SHA；远端已是该 SHA，只标为“已推送、线上验收待确认”并禁止重试再次推送；三方对不上则停为 `needs-confirmation`，不自动强推或新建第二个提交。`GET /api/publish` 的 `reconciliation` 与 `recovered` 给界面说明当前是哪种状态，“重试”按钮不会出现在待对账状态。
+- **已审阅快照**：预览 token 仍只在本进程内存里（最多八个）；只有已开始任务保存发布脚本必需的已审阅清单（不含展示用 diff）。中断前尚未开始的预览过期就重新生成。
+- **备份/恢复**：`createSnapshot` 用 `git ls-files --cached --others --exclude-standard -z` 列文件，收录已提交和未提交源码，跳过忽略项、`public/`、`resources/`、依赖缓存、`.env*`、常见私钥、符号链接；清单记录基准提交、脏状态、逐文件大小／哈希和总摘要。`verifySnapshot` 能指出缺失、大小不符、哈希不符或清单被改；`restoreSnapshot` 只有校验通过且目标不存在或为空时才复制，绝不覆盖。管理页“本机源码快照”与 `python` 无关的零依赖命令 `node tools/admin/backup.mjs create|list|verify|restore` 共用同一模块。**本机快照不等于异地备份**，导出到其他设备前不能抵御整机丢失。
+
+回归位置：`tools/admin/test/durability.test.mjs`（锁、快照、恢复）、`server-http.test.mjs`（真实 HTTP 保存冲突与备份、第二实例拒绝）、`publish.test.mjs`（落盘与三种重启对账）。三者已登记到 CI、本地 push 和管理页体检的原有测试步骤中。
 
 ## 20. 外观：霜雪背景、配色与图标
 

@@ -210,6 +210,16 @@
         </details>
       </div>
 
+      <details class="pub-col" id="backup-box">
+        <summary>本机源码快照 <button type="button" class="ghost tiny" id="backup-refresh">刷新</button></summary>
+        <p class="hint">快照保存已提交和未提交的站点源文件，排除生成物、缓存、凭据与管理状态。创建只读复制；试恢复先写入新的独立目录并生产构建，不改当前工作区。需要另存到其他设备才算独立备份。</p>
+        <div class="actions">
+          <button type="button" id="backup-create">创建快照</button>
+          <span class="muted" id="backup-status" role="status"></span>
+        </div>
+        <div id="backup-list" class="list"></div>
+      </details>
+
       <div id="publish-log" class="log" hidden></div>
     </section>
 

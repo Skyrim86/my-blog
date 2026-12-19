@@ -16,7 +16,7 @@
 {{- $tools := resources.Get "js/paper.js" | minify | fingerprint }}
 <script defer src="{{ $tools.RelPermalink }}" integrity="{{ $tools.Data.Integrity }}" crossorigin="anonymous"
  data-smaller="{{ i18n "paperSmaller" }}" data-larger="{{ i18n "paperLarger" }}" data-focus="{{ i18n "paperFocus" }}"
- data-exit="{{ i18n "paperExit" }}" data-top="{{ i18n "paperTop" }}" data-toc="{{ i18n "studyToc" }}"
+ data-exit="{{ i18n "paperExit" }}" data-top="{{ i18n "paperTop" }}" data-toc="{{ i18n "studyToc" }}" data-print="{{ i18n "readPrint" }}"
  {{ if .IsPage }}data-back="{{ .CurrentSection.RelPermalink }}#entry-{{ md5 .RelPermalink }}" data-label="{{ .CurrentSection.Title }}"{{ end }}></script>
 {{- if eq .Layout "notebook" }}
 {{- $local := resources.Get "js/notebook.js" | minify | fingerprint }}
@@ -616,6 +616,8 @@ document.documentElement.setAttribute("data-bg",w)})()</script>
         data-none="{{ i18n "searchNoResult" }}"
         data-loading="{{ i18n "searchIndexLoading" }}"
         data-index-error="{{ i18n "searchIndexError" }}"
+        data-retry="{{ i18n "searchRetry" }}"
+        data-partial="{{ i18n "searchIndexPartial" }}"
         {{- end }}></script>
 
 {{ if eq .Layout "course-reading" }}

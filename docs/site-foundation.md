@@ -77,6 +77,12 @@ node tools/site-baseline.mjs http://127.0.0.1:14860/my-blog/ 3
 
 本轮的脚本、截图与量测数字在 [`../../work/样张/component-polish-r3-20261218/`](../../work/样张/component-polish-r3-20261218/)。
 
+### 搜索、打印与本地发布加固（2026-12-19）
+
+- **搜索**：`assets/js/search-rank.mjs` 是中文多词、摘录与排序的唯一实现；`fastsearch.js` 把主索引、读本、术语与按需长尾合并后再取前 20。`layouts/index.json` 只带每页前 12000 字，长尾按内容指纹写入 `search/deep/`；首包预算为 180 KiB gzip（实际约 175 KiB），不再是旧的 `/index.json` 72 KiB 单文件口径。结果链接的 `find` 是查询、`hit` 是上下文定位片段，`search-landing.js` 在落地页只处理这两个参数：滚动对应块、聚焦、用 `mark` 标出词项，公式内部不改。正常阅读页正文由 `baseof.html` 延迟加载这个不超过 2 KiB gzip 的落地样式与脚本；搜索索引不在非搜索页下载。搜索引擎先做的无构建回归是 `scripts/check-search-engine.mjs`，生产检查是 `scripts/check-search.mjs`，两者口径见[架构](architecture.md)第 3 节。
+- **打印**：课程读本的“打印本页”和 A4 样式延续原实现；文章／笔记的 `paper-tools` 新增同名按钮，`paper.js` 与 `course-mode.mjs` 在原生 `beforeprint` 时展开折叠内容、`afterprint` 还原。`assets/css/features/paper.css` 新增打印规则，隐藏站点壳与工具栏，正文独占纸面；实际 PDF 用 Chromium 生成并抽查公式、图、表与最后一页。打印不存储额外状态，也不依赖服务端。
+- **管理后端**：编辑写盘必须携带 GET 文件时返回的 `version`，不匹配返回 409、缺版本返回 428；同仓库同时只允许一个管理服务，发布任务、已审阅快照、对账状态落盘到管理状态目录；源码快照在独立目录校验并试恢复构建。具体 API、环境变量和失败口径见[管理手册](admin.md)，快照命令见[维护手册](maintenance.md)。
+
 ## 播放与本地偏好
 
 - 首页和内页共用 `assets/js/home-tone.js`，在首屏应用昼夜选择并把结果写到 `html[data-theme]`。链接的 `?tone=dark` 或 `?tone=light` 优先。只有手动切换才写入本机 `skyrim-tone-v1`；读取时兼容旧站的 `pref-theme`，避免访客原有选择丢失。
@@ -89,7 +95,7 @@ node tools/site-baseline.mjs http://127.0.0.1:14860/my-blog/ 3
 | 任务 | 入口 | 改动后核对 |
 | --- | --- | --- |
 | 工坊链接与关于页 | 项目 repo、data/workshop.yaml、data/about-bento.yaml | 演示指向实际页面，源码包指向正确分支。工坊条目来自公开项目，目录摘要只读取 Description |
-| 搜索 | layouts/index.json、assets/js/fastsearch.js、assets/js/search-rank.mjs | 用键盘选范围，打开结果，后退恢复所选条目。公开笔记取 data/notebook.json，文件预览独立于搜索 |
+| 搜索 | layouts/index.json、assets/js/fastsearch.js、assets/js/search-rank.mjs、assets/js/search-landing.js | 中文多词、上下文、范围和落地都要用键盘与触屏测；首包预算与长尾按需读取见架构文档。公开笔记取 data/notebook.json，文件预览独立于搜索 |
 | 恢复正文 | 本地管理页 → 编辑 → 查看与恢复旧版正文 | 仅替换正文。保存后校对预览，再核对发布路径。详见 [管理手册](admin.md) |
 | 知识库与课程 | [单变量微积分档案](course-collection/single-variable-calculus.md) | 讲义索引与私人知识卡片分开。检查术语锚点、侧栏、题解、公式、手机与打印 |
 | 语录与主题 | static/quotes/index.html 和 assets/js/home-tone.js | 检查独立打开语录页、手动切换以及返回时的偏好 |

@@ -1,9 +1,14 @@
 #!/usr/bin/env node
 // 用生产索引和浏览器同一份排序实现验证：全站搜索只保留回归分析，读本内搜索只覆盖已发布单元。
+import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { runInNewContext } from 'node:vm';
-import { createSearch, findReaderPages, shouldLoadReader } from '../assets/js/search-rank.mjs';
+import { gzipSync } from 'node:zlib';
+import { createSearch, createSearchEngine, findReaderPages, shouldLoadReader } from '../assets/js/search-rank.mjs';
+
+// 排序、摘录与旧索引兼容先跑不依赖构建的测试；构建产物成立后再核对真实数据。
+execFileSync(process.execPath, ['scripts/check-search-engine.mjs'], { stdio: 'inherit' });
 
 const [out = 'public', baseline] = process.argv.slice(2);
 const read = (dir, name) => JSON.parse(readFileSync(join(dir, name), 'utf8'));
@@ -20,6 +25,15 @@ if (/\bdata-reader-index=|\bdata-calculus-index=/.test(searchHTML)) {
 const books = read(out, booksResource);
 // The course gate also checks these URLs against the signed-off manifest.
 const main = read(out, 'index.json');
+const resourcePath = (url) => {
+  const pathname = decodeURIComponent(new URL(url, 'https://local.invalid/').pathname);
+  const at = pathname.indexOf('/search/');
+  if (at < 0) throw new Error('搜索资源不在 /search/ 下：' + url);
+  return join(out, ...pathname.slice(at + 1).split('/'));
+};
+const termsURL = searchHTML.match(/\bdata-terms-index=["']?([^"' >]+)/)?.[1];
+if (!termsURL) throw new Error('搜索页未绑定术语索引');
+const terms = JSON.parse(readFileSync(resourcePath(termsURL), 'utf8'));
 const coursePath = (url) => url.slice(url.indexOf('/courses/'));
 const expectedBooks = main.filter(p => /\/courses\/regression-analysis\/(?:lesson-|optional-topic-|appendix-)[^/]+\/$/.test(p.permalink))
   .map(p => coursePath(p.permalink)).sort();
@@ -50,6 +64,54 @@ if (![1, 2].every(n => hits.some(h => h.permalink.endsWith('/lesson-0' + n + '/'
   throw new Error('回归分析全文搜索没有同时命中前两课');
 }
 if (findReaderPages(books, 'zzqqxx').length) throw new Error('不存在的词不应命中读本搜索');
+if (!findReaderPages(books, '最小 二乘').length) throw new Error('读本内搜索仍不支持空格分开的中文词');
+
+// 首包只计页面会实际取的那一份术语与读本索引；内容尾部按需另取，不混入首包预算。
+const firstPayload = gzipSync(readFileSync(join(out, 'index.json'))).length +
+  gzipSync(readFileSync(resourcePath(termsURL))).length +
+  gzipSync(readFileSync(resourcePath(booksURL))).length;
+if (firstPayload > 180 * 1024) throw new Error(`搜索首包 ${firstPayload} B gzip 超出 180 KiB`);
+if (!main.some((page) => page.tail)) throw new Error('长文没有生成按需尾部索引');
+const fullMain = JSON.parse(JSON.stringify(main));
+let deepQuery = '';
+let deepTarget = '';
+for (const page of fullMain.filter((item) => item.tail)) {
+  const tail = JSON.parse(readFileSync(resourcePath(page.tail), 'utf8'));
+  if (!tail.content) throw new Error('长文尾部索引为空：' + page.permalink);
+  page.content += ' ' + tail.content;
+  if (deepQuery) continue;
+  const visible = main.map((item) => [item.title, item.content, item.summary].filter(Boolean).join(' ')).join(' ');
+  for (const match of tail.content.matchAll(/[\p{Script=Han}]{12,}/gu)) {
+    const candidate = match[0].slice(0, 12);
+    if (!visible.includes(candidate)) {
+      deepQuery = candidate;
+      deepTarget = page.permalink;
+      break;
+    }
+  }
+}
+if (!deepQuery) throw new Error('没有找到可用于验证长文尾部的查询');
+const baseEngine = createSearchEngine([...main, ...terms, ...books], Fuse);
+const fullEngine = createSearchEngine([...fullMain, ...terms, ...books], Fuse);
+if (baseEngine.searchDetailed(deepQuery)[0]?.page.permalink === deepTarget) {
+  throw new Error('尚未补入长文尾部时，目标页不应已经排在第一');
+}
+if (fullEngine.searchDetailed(deepQuery)[0]?.page.permalink !== deepTarget) {
+  throw new Error('补入长文尾部后仍没有命中对应页面：' + deepQuery);
+}
+for (const [query, target, label] of [
+  ['最小 二乘', 'regression-analysis/lesson-01', '空格词·最小二乘'],
+  ['估计 预测', 'regression-analysis/lesson-03', '空格词·估计预测'],
+  ['线性 回归 假设', 'regression-analysis/lesson-04', '三词·线性回归假设'],
+  ['回归 假设', 'regression-analysis/lesson-04', '两词·回归假设'],
+]) {
+  const hit = fullEngine.searchDetailed(query)[0];
+  if (!hit?.page.permalink.endsWith('/courses/' + target + '/') || hit.coverage !== 1 || !hit.snippets.length) {
+    throw new Error(`${label} 未完整命中目标：${hit?.page.permalink || '无结果'}`);
+  }
+  console.log(`✓ ${label} · ${hit.page.title} · ${hit.snippets[0].slice(0, 36)}`);
+}
+console.log(`▸ 搜索首包 ${(firstPayload / 1024).toFixed(1)} KiB gzip；长文尾部 ${fullMain.filter((page) => page.tail).length} 份按需取`);
 
 const oldCourses = ['6-042', '18-01sc', 'single-variable-calculus', 'machine-learning', 'data-structures-algorithms', 'linear-algebra', 'review'];
 for (const id of oldCourses) {

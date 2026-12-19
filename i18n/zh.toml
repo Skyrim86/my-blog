@@ -724,6 +724,12 @@ other = "正在读取搜索索引…"
 [searchIndexError]
 other = "搜索索引暂时无法读取，请重新输入或刷新页面。"
 
+[searchRetry]
+other = "重试"
+
+[searchIndexPartial]
+other = "部分正文暂未取到，当前只显示已读取的结果。"
+
 # ---------- 正文图片灯箱（见 assets/js/lightbox.js） ----------
 # dialog 的 aria-label 与关闭按钮的可访问名。文案在这里，由 extend_head.html 经 data-* 传给脚本。
 [lightboxLabel]

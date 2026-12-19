@@ -10,7 +10,10 @@ function mountRoomHeader(markup, css) {
   root.append(style, room)
   const slug = host.dataset.slug
   for (const link of room.querySelectorAll('nav a')) {
-    if (slug && link.pathname === host.dataset.base + slug + '/') link.setAttribute('aria-current', 'page')
+    if (slug && link.pathname === host.dataset.base + slug + '/') {
+      // 只有地址就是这一页时才叫 page；课程/工坊等子页仍高亮所属栏目，语义是 location。
+      link.setAttribute('aria-current', link.pathname === location.pathname ? 'page' : 'location')
+    }
   }
   const toggle = room.querySelector('.toggle')
   function sync() {

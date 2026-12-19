@@ -7,6 +7,7 @@
 
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { run } from './exec.mjs';
 import {
   splitFrontMatter,
@@ -19,6 +20,7 @@ import {
 } from './frontmatter.mjs';
 
 export const CONTENT_DIR = 'content';
+export const versionOf = (text) => createHash('sha256').update(text).digest('hex');
 
 // ---------- 路径 ----------
 
@@ -405,6 +407,7 @@ export async function readContentFile(repoRoot, relPath) {
   }
   return {
     path: rel,
+    version: versionOf(text),
     type,
     typeLabel: typeLabel(type),
     // 材料页在章节入口页上的分组（非材料页为 null）：界面上显示它，好让「目录名决定分组」可见

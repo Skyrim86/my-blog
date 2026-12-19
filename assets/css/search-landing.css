@@ -1,0 +1,18 @@
+/* 搜索落地：只标具体命中的词，沿用本页强调色；不改其它正文外观。 */
+.search-landing-mark {
+  color: inherit;
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--accent) 65%, transparent);
+  border-radius: 2px;
+  padding: 0 .08em;
+}
+.search-landing-target {
+  scroll-margin-block: 5rem;
+}
+.search-landing-target:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+@media print {
+  .search-landing-mark { background: none; border: 0; padding: 0; }
+}

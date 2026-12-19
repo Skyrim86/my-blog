@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { copyFile, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -100,4 +100,79 @@ test('accepts only one running job and exposes its result after the request has 
   assert.equal(service.current().code, 1);
   assert.equal(service.current().canRetry, false);
   assert.match(service.current().log, /review rejected/);
+});
+
+test('完成的发布任务落盘，重启服务后仍能读出同一任务与结论', async (t) => {
+  const { root, write } = await fixture(t);
+  const stateDir = await mkdtemp(path.join(tmpdir(), 'blog-publish-state-'));
+  t.after(() => rm(stateDir, { recursive: true, force: true }));
+  await write('selected.txt', 'reviewed with saved state\n');
+  await write('scripts/push-blog.sh', "echo 'BLOG_PUBLISH_STAGE push'\necho 'BLOG_PUBLISH_STAGE verify'\nexit 0\n");
+  let finish;
+  const finished = new Promise((resolve) => { finish = resolve; });
+  const service = publishService(root, finish, { stateDir });
+  const review = await service.review(['selected.txt']);
+  const task = service.start(review.token, 'persist me');
+  await finished;
+  const saved = JSON.parse(await readFile(path.join(stateDir, 'publish-job.json'), 'utf8'));
+  assert.equal(saved.version, 1);
+  assert.equal(saved.job.id, task.id);
+  assert.equal(saved.job.code, 0);
+  assert.equal(saved.job.running, false);
+
+  const again = publishService(root, () => {}, { stateDir });
+  await again.ready;
+  assert.equal(again.current().id, task.id);
+  assert.equal(again.current().code, 0);
+  assert.equal(again.current().running, false);
+});
+
+test('中断在提交之前且工作区与远端都未动时，重启会自动从已审阅快照继续', async (t) => {
+  const { root, base, write } = await fixture(t);
+  const stateDir = await mkdtemp(path.join(tmpdir(), 'blog-publish-resume-'));
+  t.after(() => rm(stateDir, { recursive: true, force: true }));
+  await write('selected.txt', 'resume this snapshot\n');
+  const reviewed = await previewRelease(root, ['selected.txt']);
+  await writeFile(path.join(stateDir, 'publish-job.json'), JSON.stringify({
+    version: 1,
+    job: {
+      id: 'interrupted-before-commit', base, revision: null, stage: 'validate', running: true, code: null, log: '',
+      input: { ...reviewed, message: 'reviewed resume' },
+    },
+  }));
+  await write('scripts/push-blog.sh', "echo 'BLOG_PUBLISH_STAGE push'\necho 'BLOG_PUBLISH_STAGE verify'\nexit 0\n");
+  let finish;
+  const finished = new Promise((resolve) => { finish = resolve; });
+  const service = publishService(root, finish, { stateDir });
+  await service.ready;
+  await finished;
+  assert.equal(service.current().code, 0);
+  assert.equal(service.current().recovered, true);
+  assert.match(service.current().log, /已从已审阅快照继续|重启后继续/);
+});
+
+test('中断时提交已经到达远端，重启只确认状态而不再次推送', async (t) => {
+  const { root, base, git, write } = await fixture(t);
+  const stateDir = await mkdtemp(path.join(tmpdir(), 'blog-publish-verify-'));
+  t.after(() => rm(stateDir, { recursive: true, force: true }));
+  await write('selected.txt', 'already pushed\n');
+  await write('scripts/push-blog.sh', "touch should-not-run\nexit 0\n");
+  git('add', 'selected.txt');
+  git('commit', '-qm', 'already pushed');
+  const revision = git('rev-parse', 'HEAD');
+  git('push', '-q', 'origin', 'main');
+  await writeFile(path.join(stateDir, 'publish-job.json'), JSON.stringify({
+    version: 1,
+    job: { id: 'interrupted-after-push', base, revision, stage: 'push', running: true, code: null, log: '' },
+  }));
+  let completed = false;
+  const service = publishService(root, () => { completed = true; }, { stateDir });
+  await service.ready;
+  assert.equal(service.current().running, false);
+  assert.equal(service.current().reconciliation, 'awaiting-ci');
+  assert.equal(service.current().code, 3);
+  assert.equal(service.current().canRetry, false);
+  await assert.rejects(readFile(path.join(root, 'should-not-run')), /ENOENT/);
+  assert.equal(git('rev-parse', 'HEAD'), revision);
+  assert.equal(completed, false);
 });

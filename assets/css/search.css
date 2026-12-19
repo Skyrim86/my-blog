@@ -53,7 +53,15 @@
   font: 400 .82rem/1.5 system-ui, sans-serif;
   color: var(--secondary);
 }
-.search-title mark { color: var(--accent); background: var(--accent-soft); border-radius: 3px; }
+.search-title mark,
+.search-snippet mark {
+  color: inherit;
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--accent) 60%, transparent);
+  border-radius: 2px;
+  padding: 0 .06em;
+}
+.search-title > mark { color: var(--accent); }
 .search-snippet {
   display: block;
   margin-top: .35rem;
@@ -78,6 +86,20 @@
   outline: 2px solid var(--accent);
   outline-offset: -3px;
 }
+.search-retry {
+  min-height: 40px;
+  margin: .25rem 0 1rem;
+  padding: 6px 18px;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  color: var(--accent);
+  background: transparent;
+  font: 600 .88rem/1.4 var(--ui);
+  cursor: pointer;
+}
+.search-retry:hover { background: var(--accent-soft); }
+.search-retry:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (pointer: coarse) { .search-retry { min-height: 44px; } }
 @media (prefers-reduced-motion: reduce) {
   .main:has(.searchbox) #searchResults li,
   .main:has(.searchbox) #searchResults li > span[aria-hidden] { transition: none; }

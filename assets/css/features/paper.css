@@ -47,3 +47,25 @@ html.paper-focus .paper { box-shadow:none; border-color:transparent; background:
   .paper-tools { flex-wrap:wrap }
   .paper-tools select { flex:1; min-width:5em }
 }
+/* 长文打印：去掉站点壳和工具栏，正文独占纸面；折叠内容由 beforeprint 展开后恢复。 */
+@media print {
+  html[data-theme],
+  body:has(.paper) { background:#fff!important; color:#111!important }
+  body:has(.paper) :is(#room-head,.toc-rail,.study-toc,.study-row,.paper-tools,.paper-filter,.kb-quick,.kb-return,
+    .concept-links,.paper-home,body>footer,#music-host,.top-link,.skip-link,.giscus-wrapper,.post-tags,.series-posts,
+    .work-actions,.mount,.reading-controls) { display:none!important }
+  html[data-theme] body:has(.paper) :is(.main,.post-single,.study,.journal,.paper) {
+    display:block!important; width:100%!important; max-width:none!important; margin:0!important; padding:0!important;
+    border:0!important; border-radius:0!important; background:none!important; box-shadow:none!important;
+  }
+  html[data-theme] .paper, html[data-theme] .paper * { color:#111!important; text-shadow:none!important; filter:none!important; box-shadow:none!important }
+  .paper .post-content { font-size:11.5pt!important; line-height:1.75!important; overflow:visible!important }
+  .paper :is(h1,h2,h3,h4,summary) { break-after:avoid-page }
+  .paper :is(figure,table,.katex-display,pre,.study-block) { break-inside:avoid-page; max-width:100%!important }
+  .paper :is(table,pre,katex-display) { overflow:visible!important; white-space:normal }
+  .paper table { width:100%; font-size:9.5pt }
+  .paper td, .paper th { overflow-wrap:anywhere }
+  .paper a { text-decoration:underline; overflow-wrap:anywhere }
+  .paper p, .paper li { orphans:3; widows:3 }
+  .paper hr { border-color:#999 }
+}

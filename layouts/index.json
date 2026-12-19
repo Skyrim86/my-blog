@@ -19,7 +19,12 @@
     {{- end -}}
     {{- $course := false -}}
     {{- with where $catalog "id" (.Params.courseId | default "") -}}{{- $course = index . 0 -}}{{- end -}}
-    {{- $body := .Plain | truncate 300 -}}
+    {{- /* 只有开头 300 字时，正文后半段的提问永远搜不到。这里从源 Markdown 去公式后收全文，
+           与 search-text 同一规则，避免把 KaTeX 的三份文字塞进索引。 */ -}}
+    {{- $body := partial "search-text.html" .RawContent -}}
+    {{- if not $body -}}
+      {{- $body = .Plain | truncate 300 -}}
+    {{- end -}}
     {{- if in (slice "reader-chapter" "book-chapter") .Layout }}{{ $body = .Description }}{{ end }}
     {{- if $course -}}
       {{- $item := $course -}}
@@ -49,7 +54,19 @@
         {{- if not (in $body .) -}}{{- $record = merge $record (dict "summary" .) -}}{{- end -}}
       {{- end -}}
     {{- end -}}
+    {{- /* 首包只带前 12000 字，尾部放独立指纹资源。常见查询的首包有上限；
+           搜索结果不足或范围扩大时再按需取尾部，不能用截断冒充全文。 */ -}}
+    {{- $tail := "" -}}
+    {{- if gt (strings.RuneCount $body) 12000 -}}
+      {{- $tail = substr $body 12000 -}}
+      {{- $body = substr $body 0 12000 -}}
+    {{- end -}}
     {{- with $body -}}{{- $record = merge $record (dict "content" .) -}}{{- end -}}
+    {{- with $tail -}}
+      {{- $deep := resources.FromString (printf "search/deep/%s.json" (md5 $.RelPermalink)) (jsonify (dict "content" .)) | fingerprint -}}
+      {{- $_ := $deep.Publish -}}
+      {{- $record = merge $record (dict "tail" $deep.RelPermalink) -}}
+    {{- end -}}
     {{- with .Params.tags -}}{{- $record = merge $record (dict "tags" .) -}}{{- end -}}
     {{- $heads := slice -}}
     {{- range .Fragments.Headings -}}

@@ -13,6 +13,9 @@
 {{- $text = replaceRE `(?m)^\s{0,3}#{1,6}\s+` "" $text -}}
 {{- $text = replaceRE `(?m)^\s{0,3}>\s?` "" $text -}}
 {{- $text = replaceRE `(?m)^\s{0,3}([-+*]|\d+\.)\s+` "" $text -}}
+{{- /* Markdown 表格的竖线和分隔行不是正文；留在摘录里只会得到一排井号。 */ -}}
+{{- $text = replaceRE `(?m)^\s*\|?(?:\s*:?-{3,}:?\s*\|)+\s*:?-*:?\s*$` " " $text -}}
+{{- $text = replaceRE `\|` " " $text -}}
 {{- $text = replaceRE "[*`]" " " $text -}}
 {{- $text = replaceRE `\s+` " " $text -}}
 {{- $text = replaceRE `\s+([，。；：！？、）】》])` "${1}" $text -}}
