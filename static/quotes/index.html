@@ -1,6 +1,7 @@
 <!doctype html><html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>语录库 · Skyrim</title>
+<link rel="icon" href="/my-blog/favicon-32x32.png" type="image/png" sizes="32x32">
 <script src="/my-blog/bell/initial-tone.js"></script>
 <link rel="stylesheet" href="/my-blog/bell/study.css"><link rel="stylesheet" href="/my-blog/bell/finish.css">
 <style>
@@ -20,13 +21,30 @@ button{border:none;background:none;color:var(--accent);font:14px var(--ui);paddi
 button:hover{text-decoration:underline}
 li.current{background:var(--faded);box-shadow:inset 2px 0 var(--metal)}li.current small{padding-left:5px}.bar{position:sticky;top:0;z-index:1;padding:10px 0;background:var(--theme)}li{scroll-margin-top:150px}.bar button{padding:8px}
 @media(max-width:550px){li{grid-template-columns:23px minmax(0,1fr) auto;gap:6px;padding:16px 0}button{padding:8px 3px}p{font-size:13px}}
+/* Standalone quotes page: one row of navigation, no shadow DOM, no extra request. */
+.folio-header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:22px;min-height:68px;padding:0 max(4%,calc((100% - 1280px)/2));color:var(--primary);background:var(--theme);border-bottom:1px solid var(--border);font:500 14px/1.4 var(--ui)}
+.folio-header a{color:inherit;text-decoration:none}.folio-header a:hover,.folio-header a:focus-visible{color:var(--accent)}
+.folio-brand{display:inline-flex!important;align-items:center;gap:8px;font:500 23px/1 Georgia,var(--serif);letter-spacing:.04em}
+.folio-brand span:first-child{color:var(--accent);font-size:21px;line-height:1}
+.folio-header nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px 19px;margin-left:auto}
+.folio-header .toggle{display:inline-flex;align-items:center;gap:5px;padding:6px 10px;color:var(--secondary);background:var(--entry);border:1px solid var(--border);border-radius:20px;font:500 13px var(--ui);cursor:pointer}
+@media(max-width:740px){.folio-header{flex-wrap:wrap;gap:6px 12px;padding:10px 4%}.folio-header nav{order:3;width:100%;justify-content:space-between;gap:4px 10px;font-size:13px}.folio-header .toggle{margin-left:auto}}
+.quote-footer{width:min(90%,940px);margin:44px auto 0;padding:20px 0 30px;border-top:1px solid var(--border);display:flex;align-items:center;flex-wrap:wrap;gap:8px 20px;color:var(--secondary);font:13px/1.7 var(--ui);letter-spacing:.02em}
+.quote-footer a{color:inherit;text-decoration:none}.quote-footer a:last-child{margin-left:auto}.quote-footer a:hover,.quote-footer a:focus-visible{color:var(--accent)}
 </style></head><link rel="stylesheet" href="/my-blog/bell/translation.css"><body>
-<div id="room-head" data-base="/my-blog/" data-slug="quotes"></div><script src="/my-blog/bell/nav.js"></script>
+<header class="folio-header" data-folio-header>
+  <a class="folio-brand" href="/my-blog/" aria-label="Skyrim 的学习笔记"><span aria-hidden="true">✧</span><span>Skyrim</span></a>
+  <nav aria-label="主导航">
+    <a href="/my-blog/">首页</a><a href="/my-blog/courses/">课程</a><a href="/my-blog/library/">知识库</a><a href="/my-blog/notes/">笔记</a><a href="/my-blog/projects/">工坊</a><a href="/my-blog/posts/">手记</a><a href="/my-blog/about/">关于</a>
+  </nav>
+  <button class="toggle" type="button" data-day="切换日间主题" data-night="切换夜间主题" aria-label="切换夜间主题">昼夜</button>
+</header>
 <main><h1>语录库</h1>
 <div class="bar"><input type="search" placeholder="搜索原句、作者或作品" aria-label="搜索语录"><select aria-label="原文语言"><option value="">全部语言</option></select><button id="jump" hidden>当前句</button><output aria-live="polite"></output></div>
 <ol></ol><p id="none" hidden>没有匹配的语录，试试其他关键词或语言。</p>
 </main>
-<script src="/my-blog/bell/tone.js"></script><script src="/my-blog/bell/quotes.js"></script><script src="/my-blog/bell/translation.js"></script>
+<footer class="quote-footer folio-footer"><span>© 2026 Skyrim</span><span>Hugo · PaperMod</span><a href="/my-blog/about/">关于</a><a href="/my-blog/">回到卷首 ↑</a></footer>
+<script src="/my-blog/bell/tone.js?v=03"></script><script src="/my-blog/bell/quotes.js"></script><script src="/my-blog/bell/translation.js"></script>
 <script>
 const names={zh:'中文',en:'English',ja:'日本語',de:'Deutsch',fr:'Français',la:'Latina'}
 const list=document.querySelector('ol'),field=document.querySelector('input'),lang=document.querySelector('select')

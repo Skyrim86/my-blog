@@ -1,10 +1,18 @@
-<section class="journal about-room">
-  <header><h1>{{ .Title }}</h1></header>
+<section class="journal about-room folio-page folio-about">
+  <header class="folio-masthead">
+    <span class="folio-signet" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5c2.6 3 2.6 6.1 0 8.5-2.6-2.4-2.6-5.5 0-8.5ZM12 20.5c-2.6-3-2.6-6.1 0-8.5 2.6 2.4 2.6 5.5 0 8.5ZM3.5 12c3-2.6 6.1-2.6 8.5 0-2.4 2.6-5.5 2.6-8.5 0ZM20.5 12c-3 2.6-6.1 2.6-8.5 0 2.4-2.6 5.5-2.6 8.5 0Z"/><circle cx="12" cy="12" r="1.7"/></svg></span>
+    <div class="folio-masthead-body">
+      <h1>{{ .Title }}</h1>
+    </div>
+    <span class="folio-folio" aria-hidden="true">IX</span>
+  </header>
   {{ .Content }}
   {{ with site.GetPage "/projects/my-blog" }}
-  <div class="work-actions work-footer">
-    <a href="{{ .RelPermalink }}">{{ .Title }} · {{ i18n "workOverview" }} →</a>
-    {{ partial "project-actions.html" . }}
-  </div>
+  <footer class="folio-colophon">
+    <div class="work-actions work-footer">
+      <a class="folio-exit-primary" href="{{ .RelPermalink }}">{{ .Title }} · {{ i18n "workOverview" }} <span aria-hidden="true">→</span></a>
+      {{ partial "project-actions.html" . }}
+    </div>
+  </footer>
   {{ end }}
 </section>

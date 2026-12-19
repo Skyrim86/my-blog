@@ -1,0 +1,26 @@
+{{- /* One colophon for both shells. Keep only real destinations here; no new
+       visitor preference or tracking. */ -}}
+<footer class="folio-footer">
+  <div class="folio-footer-main">
+    <div class="folio-footer-mark">
+      <span class="folio-footer-seal" aria-hidden="true"><i></i></span>
+      <div>
+        <p class="folio-footer-title">{{ i18n "coverTitle" }}</p>
+        <p class="folio-footer-lead">{{ i18n "coverLead" }}</p>
+      </div>
+    </div>
+    <nav class="folio-footer-nav" aria-label="{{ i18n "folioFooterNav" }}">
+      <a href="{{ site.Home.RelPermalink }}">{{ i18n "roomNavStart" }}</a>
+      <a href="{{ "courses/" | relURL }}">{{ i18n "roomNavCourses" }}</a>
+      <a href="{{ "library/" | relURL }}">{{ i18n "roomNavLibrary" }}</a>
+      <a href="{{ "projects/" | relURL }}">{{ i18n "roomNavProjects" }}</a>
+      <a href="{{ "about/" | relURL }}">{{ i18n "roomNavAbout" }}</a>
+      <a href="{{ "index.xml" | relLangURL }}">RSS</a>
+    </nav>
+  </div>
+  <div class="folio-footer-base">
+    <span>© {{ now.Year }} Skyrim</span>
+    <span>Hugo · PaperMod</span>
+    <a href="#top" class="folio-top-link">{{ i18n "topLinkLabel" }} <span aria-hidden="true">↑</span></a>
+  </div>
+</footer>

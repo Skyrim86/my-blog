@@ -1,38 +1,92 @@
 {{ $library := eq .Section "library" }}
-<section class="study-empty">
-  <svg aria-hidden="true" viewBox="0 0 300 150" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round">
-    <defs>
-      <linearGradient id="folio" x2="0" y2="1">
-        <stop stop-color="currentColor" stop-opacity=".03"/>
-        <stop offset="1" stop-color="currentColor" stop-opacity=".19"/>
-      </linearGradient>
-      <linearGradient id="prism" x2=".8" y2="1">
-        <stop stop-color="white" stop-opacity=".83"/>
-        <stop offset=".5" stop-color="currentColor" stop-opacity=".14"/>
-        <stop offset="1" stop-color="currentColor" stop-opacity=".65"/>
-      </linearGradient>
-      <g id="leaf">
-        <path d="M150 126 Q122 111 65 119 L80 73 L89 74 M150 121 Q117 105 72 114 L86 70 L93 71" stroke-width="1.5"/>
-        <path d="M150 119 Q126 99 80 108 L95 63 Q132 60 150 84Z" fill="url(#folio)" stroke-width="1.6"/>
-        <path d="M97 76 Q123 74 139 85 M95 84 Q119 81 136 91 M92 93 Q110 90 120 93" opacity=".46"/>
-        <path d="M39 92 Q47 41 106 39 L122 22 M57 51 L77 62 L106 39" opacity=".45" stroke-dasharray="2 4"/>
-        <circle cx="106" cy="39" r="3" fill="url(#prism)"/>
-        <path d="M56 41 Q56 51 47 51 Q56 51 56 61 Q56 51 65 51 Q56 51 56 41Z" fill="currentColor"/>
-      </g>
-    </defs>
-    <ellipse cx="150" cy="129" rx="98" ry="6" fill="currentColor" opacity=".055" stroke="none"/>
-    <use href="#leaf"/><use href="#leaf" transform="translate(300) scale(-1 1)"/>
-    <g class="study-crystal">
-      <path d="M150 12 170 40 150 69 130 40Z" fill="url(#prism)" stroke-width="1.5"/>
-      <path d="M150 12 141 40 150 69 159 40Z M130 40H170" fill="url(#prism)"/>
-      <path d="M150 69 130 40 141 40Z M150 12 170 40 159 40Z" fill="currentColor" opacity=".22"/>
-      <path d="M112 106V128L119 123 126 130V108" fill="url(#prism)"/>
-    </g>
-  </svg>
-  <h2>{{ if $library }}{{ i18n "kbAwait" }}{{ else }}{{ i18n "studyEmpty" }}{{ end }}</h2>
-  <p>{{ if $library }}{{ i18n "kbAwaitText" }}{{ else }}{{ i18n "studyAwaitText" }}{{ end }}</p>
-  <div>
-    {{ with site.GetPage "/courses" }}<a href="{{ .RelPermalink }}">{{ i18n "studyCourses" }} <span aria-hidden="true">→</span></a>{{ end }}
-    {{ if and $library hugo.Data.notebook }}<a href="{{ "notes/" | relLangURL }}">{{ i18n "studyBrowse" }}</a>{{ end }}
+<section class="study-empty folio-blank{{ if $library }} folio-blank--library{{ else }} folio-blank--notes{{ end }}">
+  <div class="folio-blank-copy">
+    <h2>{{ if $library }}{{ i18n "kbAwait" }}{{ else }}{{ i18n "studyEmpty" }}{{ end }}</h2>
+    <p>{{ if $library }}{{ i18n "kbAwaitText" }}{{ else }}{{ i18n "studyAwaitText" }}{{ end }}</p>
+    <div class="folio-blank-exits">
+      {{ with site.GetPage "/courses" }}<a class="folio-exit-primary" href="{{ .RelPermalink }}">{{ i18n "studyCourses" }} <span aria-hidden="true">→</span></a>{{ end }}
+      {{ if and $library hugo.Data.notebook }}<a class="folio-exit-primary" href="{{ "notes/" | relLangURL }}">{{ i18n "studyBrowse" }} <span aria-hidden="true">→</span></a>{{ end }}
+    </div>
+    <nav class="folio-blank-elsewhere" aria-label="{{ i18n "roomNavMenuLabel" }}">
+      <a href="{{ "projects/" | relURL }}">{{ i18n "roomNavProjects" }}</a>
+      <a href="{{ "collection/" | relURL }}">{{ i18n "roomNavCollection" }}</a>
+      <a href="{{ "search/" | relURL }}">{{ i18n "roomNavSearch" }}</a>
+    </nav>
   </div>
+  {{ if $library }}
+  <div class="folio-tide" data-folio-tide><canvas class="folio-tide-canvas" aria-hidden="true"></canvas><div class="folio-tide-poster" aria-hidden="true"><svg viewBox="0 0 720 400" preserveAspectRatio="xMidYMid slice" role="presentation" focusable="false">
+    <defs>
+      <pattern id="tideHatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><line class="tide-hatch-line" x1="0" y1="0" x2="0" y2="5"/></pattern>
+      <linearGradient id="tideMoon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--f-sheet-strong)" stop-opacity=".95"/><stop offset="1" stop-color="var(--f-sea)" stop-opacity=".55"/></linearGradient>
+    </defs>
+    <g class="tide-frame">
+      <path d="M44 34H676"/><path class="tide-tick" d="M60 34v10M80 38v6M100 38v6M120 38v6M140 38v6M160 34v10M180 38v6M200 38v6M220 38v6M240 38v6M260 34v10M280 38v6M300 38v6M320 38v6M340 38v6M360 34v10M380 38v6M400 38v6M420 38v6M440 38v6M460 34v10M480 38v6M500 38v6M520 38v6M540 38v6M560 34v10M580 38v6M600 38v6M620 38v6M640 38v6M660 34v10"/>
+      <path d="M46 228V360"/><path class="tide-tick" d="M46 228h12M46 240h6M46 252h6M46 264h6M46 276h12M46 288h6M46 300h6M46 312h6M46 324h12M46 336h6M46 348h6M46 360h6"/>
+      <path d="M80 386H640"/><path class="tide-tick" d="M94 386v-5M108 386v-5M122 386v-5M136 386v-5M150 386v-8M164 386v-5M178 386v-5M192 386v-5M206 386v-5M220 386v-8M234 386v-5M248 386v-5M262 386v-5M276 386v-5M290 386v-8M304 386v-5M318 386v-5M332 386v-5M346 386v-5M374 386v-5M388 386v-5M402 386v-5M416 386v-5M430 386v-8M444 386v-5M458 386v-5M472 386v-5M486 386v-5M500 386v-8M514 386v-5M528 386v-5M542 386v-5M556 386v-5M570 386v-8M584 386v-5M598 386v-5M612 386v-5M626 386v-5"/>
+      <path class="tide-tick" d="M80 386v-8M150 386v-8M220 386v-8M290 386v-8M430 386v-8M500 386v-8M570 386v-8M640 386v-8"/>
+    </g>
+    <g class="tide-sky">
+      <circle class="tide-disc" cx="524" cy="128" r="46" fill="url(#tideMoon)"/>
+      <circle class="tide-disc-inner" cx="524" cy="128" r="36"/>
+      <circle class="tide-disc-faint" cx="524" cy="128" r="26"/>
+      <path class="tide-ring" d="M575 128L583 128M576.2 142L581 143.3M570.8 155L575.1 157.5M562.2 166.2L565.7 169.7M551 174.8L553.5 179.1M538 180.2L539.3 185M524 179L524 187M510 180.2L508.7 185M497 174.8L494.5 179.1M485.8 166.2L482.3 169.7M477.2 155L472.9 157.5M471.8 142L467 143.3M473 128L465 128M471.8 114L467 112.7M477.2 101L472.9 98.5M485.8 89.8L482.3 86.3M497 81.2L494.5 76.9M510 75.8L508.7 71M524 77L524 69M538 75.8L539.3 71M551 81.2L553.5 76.9M562.2 89.8L565.7 86.3M570.8 101L575.1 98.5M576.2 114L581 112.7"/>
+      <path class="tide-bird" d="M292 98q7-9 14-1q6-8 14-2M322 84q6-8 12-1q6-7 13-2M352 102q5-7 11-1q5-6 11-1"/>
+    </g>
+    <g class="tide-headland">
+      <path class="tide-land" d="M24 214C56 208 86 196 112 184C130 176 146 172 160 174L160 214Z"/>
+      <path class="tide-contour" d="M38 210C68 204 92 194 116 184M62 210C86 204 106 196 126 186M92 208C108 202 122 194 134 184M118 204C128 199 136 193 142 186"/>
+      <path class="tide-tower" d="M157 176L161 134H171L175 176ZM160 134V126H172V134ZM157 126L166 115L175 126Z"/>
+      <circle class="tide-lamp" cx="166" cy="131" r="2.4"/>
+      <path class="tide-beam" d="M179 124L204 112M181 131H210M179 138L204 150"/>
+      <path class="tide-horizon" d="M24 214H696"/>
+      <path class="tide-ripple" d="M42 220h14M86 220h26M250 219h16M280 219h10M552 219h28M600 220h18M236 209h12M286 209h18M620 209h20"/>
+    </g>
+    <g class="tide-reflect">
+      <path d="M496 232h56M503 241h42M492 250h64M508 259h32M500 268h48M512 277h24M506 287h36M516 297h16M510 307h28"/>
+    </g>
+    <g class="tide-sea">
+      <path class="tide-wave tide-wave--faint" d="M24 246.7C36.5 246.5 74 245.3 99 245.3C124 245.3 149 246.7 174 246.7C199 246.7 224 245.3 249 245.3C274 245.3 299 246.7 324 246.7C349 246.7 374 245.3 399 245.3C424 245.3 449 246.7 474 246.7C499 246.7 524 245.3 549 245.3C574 245.3 599 246.7 624 246.7C649 246.7 674 245.3 699 245.3"/>
+      <path class="tide-wave" d="M24 264.4C35.5 263.6 70 259.6 93 259.6C116 259.6 139 264.4 162 264.4C185 264.4 208 259.6 231 259.6C254 259.6 277 264.4 300 264.4C323 264.4 346 259.6 369 259.6C392 259.6 415 264.4 438 264.4C461 264.4 484 259.6 507 259.6C530 259.6 553 264.4 576 264.4C599 264.4 622 259.6 645 259.6C668 259.6 690 264.4 714 264.4"/>
+      <path class="tide-wave tide-wave--ink" d="M24 276.3C37.8 277.2 79.3 281.7 107 281.7C134.7 281.7 162.3 276.3 190 276.3C217.7 276.3 245.3 281.7 273 281.7C300.7 281.7 328.3 276.3 356 276.3C383.7 276.3 411.3 281.7 439 281.7C466.7 281.7 494.3 276.3 522 276.3C549.7 276.3 577.3 281.7 605 281.7C632.7 281.7 660.3 276.3 688 276.3"/>
+      <path class="tide-wave tide-wave--brass" d="M24 301.3C34.3 299.9 65.3 292.7 86 292.7C106.7 292.7 127.3 301.3 148 301.3C168.7 301.3 189.3 292.7 210 292.7C230.7 292.7 251.3 301.3 272 301.3C292.7 301.3 313.3 292.7 334 292.7C354.7 292.7 375.3 301.3 396 301.3C416.7 301.3 437.3 292.7 458 292.7C478.7 292.7 499.3 301.3 520 301.3C540.7 301.3 561.3 292.7 582 292.7C602.7 292.7 623.3 301.3 644 301.3C664.7 301.3 685.3 292.7 706 292.7"/>
+      <path class="tide-wave" d="M24 316.2C36.3 316.1 73.3 315.8 98 315.8C122.7 315.8 147.3 316.2 172 316.2C196.7 316.2 221.3 315.8 246 315.8C270.7 315.8 295.3 316.2 320 316.2C344.7 316.2 369.3 315.8 394 315.8C418.7 315.8 443.3 316.2 468 316.2C492.7 316.2 517.3 315.8 542 315.8C566.7 315.8 591.3 316.2 616 316.2C640.7 316.2 665.3 315.8 690 315.8"/>
+      <path class="tide-wave tide-wave--ink" d="M24 330.5C33.3 332.3 61.3 341.5 80 341.5C98.7 341.5 117.3 330.5 136 330.5C154.7 330.5 173.3 341.5 192 341.5C210.7 341.5 229.3 330.5 248 330.5C266.7 330.5 285.3 341.5 304 341.5C322.7 341.5 341.3 330.5 360 330.5C378.7 330.5 397.3 341.5 416 341.5C434.7 341.5 453.3 330.5 472 330.5C490.7 330.5 509.3 341.5 528 341.5C546.7 341.5 565.3 330.5 584 330.5C602.7 330.5 621.3 341.5 640 341.5C658.7 341.5 677.3 330.5 696 330.5"/>
+      <path class="tide-wave tide-wave--faint" d="M24 358.4C35.2 358 68.7 355.6 91 355.6C113.3 355.6 135.7 358.4 158 358.4C180.3 358.4 202.7 355.6 225 355.6C247.3 355.6 269.7 358.4 292 358.4C314.3 358.4 336.7 355.6 359 355.6C381.3 355.6 403.7 358.4 426 358.4C448.3 358.4 470.7 355.6 493 355.6C515.3 355.6 537.7 358.4 560 358.4C582.3 358.4 604.7 355.6 627 355.6C649.3 355.6 671.7 358.4 694 358.4"/>
+      <path class="tide-glint" d="M126 260q9-4 18 0M368 260q9-4 18 0M608 260q9-4 18 0M84 293q8-4 16 0M332 293q8-4 16 0M572 293q8-4 16 0M207 331q7-3 14 0M446 331q7-3 14 0M664 331q7-3 14 0"/>
+    </g>
+    <g class="tide-boat">
+      <path d="M330 212h28l-5 7h-18ZM345 212V190M347 193l14 16h-14Z"/>
+      <path class="tide-beam" d="M330 223h10M560 226h16"/>
+    </g>
+    <g class="tide-frame tide-frame--foot">
+      <path class="tide-lozenge" d="M360 378l8 8-8 8-8-8Z"/>
+      <circle class="tide-dot" cx="336" cy="386" r="1.6"/><circle class="tide-dot" cx="384" cy="386" r="1.6"/>
+    </g>
+  </svg></div></div>
+  {{ else }}
+  <div class="folio-blank-art" aria-hidden="true">
+    <svg viewBox="0 0 420 340" role="presentation" focusable="false">
+      <defs>
+        <linearGradient id="noteSheet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--f-sheet-strong)"/><stop offset="1" stop-color="var(--f-sheet)"/></linearGradient>
+        <pattern id="noteRule" width="24" height="22" patternUnits="userSpaceOnUse"><path d="M0 21.5H24" stroke="var(--f-rule)" stroke-width="1"/></pattern>
+      </defs>
+      <g transform="rotate(-5 210 170)">
+        <rect x="70" y="34" width="236" height="286" rx="3" fill="url(#noteSheet)" stroke="var(--f-rule-strong)"/>
+        <rect x="58" y="42" width="236" height="286" rx="3" fill="url(#noteSheet)" stroke="var(--f-rule-strong)"/>
+        <path d="M90 42V328" stroke="var(--f-metal)" stroke-opacity=".5"/>
+        <rect x="106" y="62" width="170" height="212" fill="url(#noteRule)" opacity=".85"/>
+        <path d="M106 62H276M122 86h88M122 108h118M122 130h72M122 152h108M122 174h92M122 196h120M122 218h58M122 240h96" stroke="var(--f-ink)" stroke-opacity=".32" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+        <path d="M282 42l24 24h-24Z" fill="var(--f-wash-strong)" stroke="var(--f-rule-strong)"/>
+      </g>
+      <g transform="translate(300 250) rotate(32)">
+        <path d="M0 0C-14-24-16-66-6-98L8-150L22-98C32-66 30-24 16 0Z" fill="var(--f-sheet-strong)" stroke="var(--f-ink)" stroke-width="1.6"/>
+        <path d="M6 0L8-150" stroke="var(--f-ink)" stroke-width="1.2"/>
+        <path d="M8-150L8-124M-6-98C2-92 14-92 22-98M-2-108C3-104 12-104 17-108" stroke="var(--f-ink)" stroke-width="1.1" fill="none"/>
+        <path d="M8-78C12-70 16-66 17-60C12-62 8-66 8-78Z" fill="var(--f-jewel)" stroke="var(--f-jewel)" stroke-width=".8"/>
+        <circle cx="8" cy="-30" r="3.4" fill="var(--f-metal)"/>
+      </g>
+      <path d="M320 292q18 10 12 24t-26 8" fill="none" stroke="var(--f-metal)" stroke-width="1.4" stroke-linecap="round" opacity=".7"/>
+    </svg>
+  </div>
+  {{ end }}
 </section>

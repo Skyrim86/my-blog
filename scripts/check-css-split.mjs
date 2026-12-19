@@ -114,6 +114,59 @@ for (const [label, b] of [['卡片表 decks', decks], ['首页表 home', home]])
   if (!b) failures.push(`产物里找不到 ${label}（assets/css/${label.split(' ').pop()}.min.*.css）—— 构建没跑或接线被删了。`);
 }
 
+// ---- 2026-12-19：活页本三层样式 & 三个按页效果 ---------------------------------
+// core 每页必须有；页面皮肤按路由只取 home / courses / directories 中一张，
+// 不许把 30-courses 或 40-directories 串给别的页族。效果表只有在同页接了效果脚本
+// （或首页自带的换场）时才出现。别名跳转页与独立自包含的 static/quotes 豁免。
+{
+  const CORE = /\/css\/folio-core(?:\.min)?\.[0-9a-f]+\.css|\/css\/folio-core\.min\.[0-9a-f]+\.css/;
+  const FAMILIES = [
+    ['home', /\/css\/folio-home(?:-effects)?(?:\.min)?\.[0-9a-f]+\.css/],
+    ['courses', /\/css\/folio-courses(?:-effects)?(?:\.min)?\.[0-9a-f]+\.css/],
+    ['directories', /\/css\/folio-directories(?:-effects)?(?:\.min)?\.[0-9a-f]+\.css/],
+  ];
+  const has = (t, s) => t.includes(s);
+  const counts = { checked: 0, home: 0, courses: 0, directories: 0, effects: 0 };
+  for (const p of pages) {
+    const rel = relative(OUT, p).split(sep).join('/');
+    const t = readFileSync(p, 'utf8');
+    if (/http-equiv=["']?refresh/i.test(t) || rel === 'quotes/index.html' || /^google[0-9a-f]+\.html$/i.test(rel)) continue;
+    counts.checked++;
+    if (!CORE.test(t)) {
+      failures.push(`${rel} 没有加载 assets/css/folio-core.*.css —— 静态顶栏/卷尾/base 令牌缺失。`);
+      continue;
+    }
+    const present = FAMILIES.filter(([, re]) => re.test(t)).map(([name]) => name);
+    const isHome = rel === 'index.html';
+    const isTools = /^courses\/.+\/(?:toolbox|tools)\/index\.html$/.test(rel);
+    const expected = isHome ? 'home' : (rel.startsWith('courses/') && !isTools ? 'courses' : 'directories');
+    counts[expected]++;
+    if (present.length !== 1 || present[0] !== expected) {
+      failures.push(`${rel} 的页面皮肤应为 ${expected} 且仅一张，实际 [${present.join(', ') || '无'}] —— 别把课程/目录/首页皮串页。`);
+    }
+    const effectsCSS = /\/css\/folio-[a-z]+-effects(?:\.min)?\.[0-9a-f]+\.css/.test(t);
+    const ritual = /\/js\/folio-ritual(?:\.min)?\.[0-9a-f]+\.js/.test(t);
+    const tide = /\/js\/folio-tide(?:\.min)?\.[0-9a-f]+\.js/.test(t);
+    const garden = /\/js\/folio-garden(?:\.min)?\.[0-9a-f]+\.js/.test(t);
+    const tideMount = /data-folio-tide(?:\s|>)/.test(t);
+    if (ritual !== isHome) failures.push(`${rel} 的鱼鸟换场脚本只该在首页出现（实际 ${ritual}）。`);
+    if (isHome && !effectsCSS) failures.push('首页有换场脚本却没有加载 50-effects 样式表。');
+    if (!isHome && garden && /class="reader-main/.test(t) === false) failures.push(`${rel} 没有读本正文却加载了页边花信脚本。`);
+    if (!isHome && (tide || tideMount) && (tide !== tideMount)) failures.push(`${rel} 水月挂载点与 folio-tide.js 加载必须同进同退（script=${tide}, mount=${tideMount}）。`);
+    if (!isHome && (garden || tide) !== effectsCSS) failures.push(`${rel} 效果脚本与效果样式表要一起出现（scripts=${garden || tide}, css=${effectsCSS}）。`);
+    if (garden && tide) failures.push(`${rel} 同时加载了页边花信和水月，按页型应只取一件。`);
+    if (/^notes\//.test(rel) && tideMount) failures.push(`${rel} 是笔记页却带着知识库水月挂载。`);
+    if (/^library\//.test(rel) && !tideMount && !tide) {
+      // Current data/concepts.json is empty; keep the empty library's signature wired.
+      if (rel === 'library/index.html' && readFileSync('data/concepts.json', 'utf8').trim() === '[]') {
+        failures.push(`${rel} 知识库为空时没有水月挂载/脚本 —— 空态的卷首画片丢了。`);
+      }
+    }
+    if (effectsCSS) counts.effects++;
+  }
+  console.log(`  · folio：${counts.checked} 个页面（home ${counts.home} / courses ${counts.courses} / directories ${counts.directories}），效果表 ${counts.effects} 页`);
+}
+
 // 主表里不该再有卡片/首页的选择器：防的是「有人把文件挪回 extended/」这个动作。
 // 判据挑了三个**只在被移出文件里定义**的选择器（`.home-card`、`.deck-`、`.home-course-link`），
 // 每个都先验证过「留下的 extended/*.css 里一个都没有」—— 别加 `.home-hero` 这类：它虽然

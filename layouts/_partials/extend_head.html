@@ -518,7 +518,9 @@ document.documentElement.setAttribute("data-bg",w)})()</script>
         data-top-link-label="{{ i18n "topLinkLabel" }}"
         data-top-link-title="{{ i18n "topLinkTitle" }}"
         data-search-input-label="{{ i18n "searchInputLabel" }}"
-        data-search-results-label="{{ i18n "searchResultsLabel" }}"></script>
+        data-search-results-label="{{ i18n "searchResultsLabel" }}"
+        data-code-copy="{{ i18n "code_copy" }}"
+        data-code-copied="{{ i18n "code_copied" }}"></script>
 
 {{- /* 明暗切换的过渡：主题的属性翻转是瞬时的，这里补颜色过渡 + 壁纸交叉淡入。
        判据与主题自己用的一致（themes/PaperMod/layouts/_partials/footer.html 与 header.html
@@ -626,3 +628,17 @@ document.documentElement.setAttribute("data-bg",w)})()</script>
 {{ $script := resources.Get "js/course-reading.js" | js.Build | minify | fingerprint }}
 <script defer src="{{ $script.RelPermalink }}" integrity="{{ $script.Data.Integrity }}" crossorigin="anonymous"></script>
 {{ end }}
+
+{{- /* 水月卷首只在知识库还没有卡片时领取它自己的 WebGL2 画布；无能力时
+       模板里的 .folio-tide-poster 静态水纹仍在。 */ -}}
+{{- if and (eq .Layout "library-topics") (not hugo.Data.concepts) }}
+{{- $tide := resources.Get "js/folio-tide.js" | minify | fingerprint }}
+<script defer src="{{ $tide.RelPermalink }}" integrity="{{ $tide.Data.Integrity }}" crossorigin="anonymous"></script>
+{{- end }}
+
+{{- /* 页边花信只给长正文页型机会；脚本自己再检查 h2 数量、1280px 宽度
+       与减少动态偏好，不够条件时不创建 canvas。 */ -}}
+{{- if in (slice "book-chapter" "reader-chapter" "reader-lesson" "reader-book-entry" "reader-supplement" "reader") .Layout }}
+{{- $garden := resources.Get "js/folio-garden.js" | minify | fingerprint }}
+<script defer src="{{ $garden.RelPermalink }}" integrity="{{ $garden.Data.Integrity }}" crossorigin="anonymous"></script>
+{{- end }}

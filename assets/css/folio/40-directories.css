@@ -1,0 +1,3995 @@
+/* ==========================================================================
+   《潮汐帖 · 活页本》卷内目录 · 留白页 · 图录
+   Owns only the directory / empty-state surfaces: library, notes, journal,
+   workshop, gallery, about, search, tags, 404 and the toolbox empty state.
+   Tokens come from 00-tokens.css; chrome comes from 10-chrome.css.
+   ========================================================================== */
+
+/* ---------- 1. 卷内画幅 ---------- */
+html[data-theme] body .main:has(> .folio-page),
+html[data-theme] body .main:has(> .not-found-page),
+html[data-theme] body .main:has(> section.workshop) {
+  width: 100%;
+  max-width: none;
+  margin: 0 auto;
+  padding: 0;
+}
+
+html[data-theme] .main .folio-page {
+  width: min(86%, var(--f-measure));
+  max-width: none;
+  margin: 0 auto;
+  padding: clamp(34px, 4.8vw, 64px) 0 8px;
+}
+
+html[data-theme] .main:has(> .project-home),
+html[data-theme] .main:has(.post-single .project-meta) {
+  width: min(86%, var(--f-measure));
+  max-width: none;
+  margin: 0 auto;
+  padding: clamp(34px, 4.8vw, 64px) 0 8px;
+}
+
+html[data-theme] .main > section.workshop:not(.folio-page) {
+  width: min(86%, var(--f-measure));
+  margin: 0 auto;
+  padding: clamp(34px, 4.8vw, 64px) 0 8px;
+}
+
+html[data-theme] .main:has(> #searchbox) {
+  width: min(86%, 1080px);
+  max-width: none;
+  margin: 0 auto;
+  padding: clamp(34px, 4.8vw, 64px) 0 8px;
+}
+
+html[data-theme] .main:has(> .terms-tags) {
+  width: min(86%, 1120px);
+  max-width: none;
+  margin: 0 auto;
+  padding: clamp(34px, 4.8vw, 64px) 0 8px;
+}
+
+html[data-theme] .main:has(> .post-entry) {
+  display: block;
+  width: min(86%, 1120px);
+  max-width: none;
+  margin: 0 auto;
+  padding: clamp(34px, 4.8vw, 64px) 0 8px;
+}
+
+/* 旧组件的舞台性样式在卷内页一律让位给纸面排版 */
+html[data-theme] .main .knowledge.folio-page,
+html[data-theme] .main .journal.folio-page,
+html[data-theme] .main .post-single.folio-page {
+  text-align: start;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+html[data-theme] .main .knowledge.folio-page::before {
+  display: none;
+}
+
+/* ---------- 2. 卷首题额：印记 + 标题 + 导语 + 叶码 ---------- */
+.folio-masthead {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: clamp(14px, 1.7vw, 22px);
+  margin: 0 0 clamp(24px, 3vw, 40px);
+  padding: 0 0 clamp(18px, 2.2vw, 28px);
+  border-bottom: 1px solid var(--f-rule-strong);
+}
+
+html[data-theme] .main .folio-masthead {
+  background: none;
+}
+
+.folio-masthead::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -5px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--f-metal), color-mix(in srgb, var(--f-metal) 55%, transparent) 20%, transparent 64%);
+  opacity: .55;
+  pointer-events: none;
+}
+
+.folio-signet {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  flex: none;
+  margin-top: 6px;
+  color: var(--f-accent);
+  background: radial-gradient(circle at 32% 26%, color-mix(in srgb, var(--f-sheet-strong) 94%, white), var(--f-sheet) 62%, color-mix(in srgb, var(--f-metal) 18%, var(--f-sheet)));
+  border: 1px solid var(--f-metal);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 4px var(--f-sheet), inset 0 0 0 5px var(--f-rule-strong), 0 2px 5px color-mix(in srgb, var(--f-ink) 12%, transparent);
+}
+
+.folio-signet svg {
+  display: block;
+  width: 24px;
+  height: 24px;
+}
+
+.folio-masthead-body {
+  min-width: 0;
+}
+
+html[data-theme] .main .folio-masthead h1::before,
+html[data-theme] .main .folio-masthead h1::after {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+}
+
+html[data-theme] .main .knowledge .folio-masthead,
+html[data-theme] .main .journal .folio-masthead {
+  background: none !important;
+}
+
+.folio-masthead h1 {
+  margin: 0;
+  color: var(--f-ink);
+  font: 600 clamp(34px, 3.8vw, 52px)/1.22 var(--f-serif);
+  letter-spacing: .075em;
+  text-wrap: balance;
+}
+
+.folio-deck {
+  margin: 9px 0 0;
+  max-width: 42em;
+  color: var(--f-ink-soft);
+  font: 400 clamp(15px, 1.15vw, 16.5px)/1.85 var(--f-book);
+  letter-spacing: .03em;
+  text-wrap: pretty;
+}
+
+.folio-folio {
+  align-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 15px;
+  color: var(--f-metal);
+  font: italic 400 14px/1 Georgia, "Times New Roman", serif;
+  letter-spacing: .28em;
+  white-space: nowrap;
+}
+
+.folio-folio::before {
+  content: "";
+  width: 26px;
+  height: 1px;
+  background: var(--f-metal);
+  opacity: .7;
+}
+
+/* 只有 CSS 入口的页头（搜索 / 标签 / 词条页 / 工坊内页）：同一套卷首题额 */
+html[data-theme] .main:has(> #searchbox) > .page-header,
+html[data-theme] .main:has(> .terms-tags) > .page-header,
+html[data-theme] .main:has(> .post-entry) > .page-header,
+html[data-theme] .main .workshop > .page-header {
+  position: relative;
+  min-height: 56px;
+  margin: 0 0 clamp(24px, 3vw, 40px);
+  padding: 0 0 clamp(18px, 2.2vw, 28px) clamp(58px, 5.4vw, 76px);
+  color: var(--f-ink);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--f-rule-strong);
+  border-radius: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  text-align: start;
+}
+
+html[data-theme] .main:has(> #searchbox) > .page-header::before,
+html[data-theme] .main:has(> .terms-tags) > .page-header::before,
+html[data-theme] .main:has(> .post-entry) > .page-header::before,
+html[data-theme] .main .workshop > .page-header::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 2px;
+  display: inline-grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin: 0;
+  color: var(--f-accent);
+  background: radial-gradient(circle at 32% 26%, color-mix(in srgb, var(--f-sheet-strong) 94%, white), var(--f-sheet) 62%, color-mix(in srgb, var(--f-metal) 18%, var(--f-sheet)));
+  border: 1px solid var(--f-metal);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 4px var(--f-sheet), inset 0 0 0 5px var(--f-rule-strong), 0 2px 5px color-mix(in srgb, var(--f-ink) 12%, transparent);
+}
+
+html[data-theme] .main:has(> #searchbox) > .page-header::after,
+html[data-theme] .main:has(> .terms-tags) > .page-header::after,
+html[data-theme] .main:has(> .post-entry) > .page-header::after,
+html[data-theme] .main .workshop > .page-header::after {
+  position: absolute;
+  display: block;
+  left: auto;
+  right: 0;
+  top: 14px;
+  bottom: auto;
+  width: auto;
+  height: auto;
+  transform: none;
+  color: var(--f-metal);
+  background: none;
+  opacity: 1;
+  font: italic 400 14px/1 Georgia, "Times New Roman", serif;
+  letter-spacing: .28em;
+}
+
+html[data-theme] .main:has(> #searchbox) > .page-header::after { content: "VIII"; }
+html[data-theme] .main:has(> .terms-tags) > .page-header::after { content: "VII"; }
+html[data-theme] .main:has(> .post-entry) > .page-header::after { content: "VII"; }
+html[data-theme] .main .workshop > .page-header::after { content: "IV"; }
+
+html[data-theme] .main:has(> #searchbox) > .page-header h1,
+html[data-theme] .main:has(> .terms-tags) > .page-header h1,
+html[data-theme] .main:has(> .post-entry) > .page-header h1,
+html[data-theme] .main .workshop > .page-header h1 {
+  margin: 0;
+  padding: 0;
+  color: var(--f-ink);
+  font: 600 clamp(34px, 3.8vw, 52px)/1.22 var(--f-serif);
+  letter-spacing: .075em;
+  text-wrap: balance;
+}
+
+html[data-theme] .main:has(> #searchbox) > .page-header h1 svg,
+html[data-theme] .main:has(> #searchbox) > .page-header h1 a,
+html[data-theme] .main:has(> .terms-tags) > .page-header h1 svg,
+html[data-theme] .main:has(> .terms-tags) > .page-header h1 a,
+html[data-theme] .main:has(> .post-entry) > .page-header h1 svg,
+html[data-theme] .main:has(> .post-entry) > .page-header h1 a,
+html[data-theme] .main .workshop > .page-header h1 svg,
+html[data-theme] .main .workshop > .page-header h1 a,
+html[data-theme] .main :is(.main:has(> #searchbox) > .page-header, .main:has(> .terms-tags) > .page-header, .main:has(> .post-entry) > .page-header, .workshop > .page-header) .breadcrumbs {
+  display: none !important;
+}
+
+html[data-theme] .main :is(.main:has(> #searchbox) > .page-header, .main:has(> .terms-tags) > .page-header, .main:has(> .post-entry) > .page-header, .workshop > .page-header) .post-description {
+  margin: 9px 0 0;
+  max-width: 42em;
+  color: var(--f-ink-soft);
+  font: 400 clamp(15px, 1.15vw, 16.5px)/1.85 var(--f-book);
+  letter-spacing: .03em;
+  text-wrap: pretty;
+}
+
+html[data-theme] .main :is(.main:has(> #searchbox) > .page-header, .main:has(> .terms-tags) > .page-header, .main:has(> .post-entry) > .page-header, .workshop > .page-header) .post-meta:empty {
+  display: none;
+}
+
+/* 星印：给不能改模板的页头补上与手写 SVG 印记同构的图案 */
+html[data-theme] .main:has(> #searchbox) > .page-header h1::before,
+html[data-theme] .main:has(> .terms-tags) > .page-header h1::before,
+html[data-theme] .main:has(> .post-entry) > .page-header h1::before,
+html[data-theme] .main .workshop > .page-header h1::before {
+  content: "";
+  position: absolute;
+  left: 15px;
+  top: 17px;
+  display: block;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  background: var(--f-accent);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.4l2.1 7.5 7.5 2.1-7.5 2.1L12 21.6l-2.1-7.5L2.4 12l7.5-2.1z'/%3E%3Ccircle cx='12' cy='12' r='9.2' fill='none' stroke='%23000' stroke-width='1'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.4l2.1 7.5 7.5 2.1-7.5 2.1L12 21.6l-2.1-7.5L2.4 12l7.5-2.1z'/%3E%3Ccircle cx='12' cy='12' r='9.2' fill='none' stroke='%23000' stroke-width='1'/%3E%3C/svg%3E") center / contain no-repeat;
+  opacity: .92;
+}
+
+/* ---------- 3. 留白页（知识库 / 笔记 / 手记 / 工具库） ---------- */
+html[data-theme] .main .study-empty.folio-blank,
+html[data-theme] .main .folio-blank {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+  align-items: center;
+  column-gap: clamp(28px, 4.4vw, 68px);
+  margin: 0;
+  padding: clamp(26px, 3.4vw, 46px) clamp(24px, 3.6vw, 52px);
+  color: var(--f-ink-soft);
+  text-align: start;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--f-sheet-strong) 94%, transparent), var(--f-sheet) 58%, color-mix(in srgb, var(--f-sheet) 88%, var(--f-wash-strong)));
+  border: 1px solid var(--f-rule-strong);
+  border-radius: 2px;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--f-sheet-strong) 80%, transparent), 0 24px 48px -38px color-mix(in srgb, var(--f-ink) 46%, transparent);
+  overflow: hidden;
+}
+
+html[data-theme] .main .study-empty.folio-blank::after,
+html[data-theme] .main .folio-blank::after {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 1px solid var(--f-rule);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.folio-blank-copy {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+}
+
+html[data-theme] .main .folio-blank h2 {
+  margin: 0 0 12px;
+  color: var(--f-ink);
+  font: 600 clamp(24px, 2.25vw, 33px)/1.45 var(--f-serif);
+  letter-spacing: .075em;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+
+html[data-theme] .main .study-empty.folio-blank > .folio-blank-copy {
+  display: block;
+  width: auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  text-align: start;
+}
+
+html[data-theme] .main .study-empty.folio-blank > .folio-tide {
+  display: block;
+  width: 100%;
+  margin: 0;
+  gap: 0;
+}
+
+html[data-theme] .main .study-empty.folio-blank > .folio-blank-art {
+  display: flex;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  gap: 0;
+}
+
+.folio-blank .folio-exit-primary > span {
+  margin-left: 0;
+}
+
+html[data-theme] .main .folio-blank p {
+  margin: 0;
+  max-width: 30em;
+  color: var(--f-ink-soft);
+  font: 400 clamp(15px, 1.15vw, 16px)/1.95 var(--f-book);
+  letter-spacing: .035em;
+  text-wrap: pretty;
+}
+
+.folio-blank-exits {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 26px;
+  margin-top: clamp(20px, 2.4vw, 30px);
+}
+
+html[data-theme] .main .folio-blank .folio-exit-primary,
+html[data-theme] .main .folio-blank .folio-exit-primary.paper-home {
+  display: inline-flex;
+  align-items: center;
+  gap: .5em;
+  min-height: 44px;
+  margin: 0;
+  padding: 6px 0;
+  color: var(--f-accent-deep);
+  background: none;
+  background-image: none;
+  border: 0;
+  border-bottom: 1px solid var(--f-metal);
+  border-radius: 0;
+  box-shadow: none;
+  font: 600 17px/1.5 var(--f-serif);
+  letter-spacing: .06em;
+  text-decoration: none;
+  transition: color .18s ease, border-color .18s ease;
+}
+
+html[data-theme] .main .folio-blank .folio-exit-primary :is(span, svg) {
+  transition: transform .2s var(--f-ease);
+}
+
+html[data-theme] .main .folio-blank .folio-exit-primary:hover,
+html[data-theme] .main .folio-blank .folio-exit-primary:focus-visible {
+  color: var(--f-accent);
+  border-bottom-color: var(--f-accent);
+  box-shadow: none;
+}
+
+html[data-theme] .main .folio-blank .folio-exit-primary:hover span[aria-hidden] {
+  transform: translateX(3px);
+}
+
+.folio-blank-elsewhere {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 20px;
+  margin-top: clamp(18px, 2vw, 24px);
+  padding-top: 11px;
+  border-top: 1px solid var(--f-rule);
+  font: 400 13.5px/1.8 var(--f-ui);
+}
+
+html[data-theme] .main .folio-blank .folio-blank-elsewhere a {
+  flex: none;
+  display: inline-block;
+  min-height: 0;
+  width: auto;
+  margin: 0;
+  padding: 5px 0;
+  color: var(--f-muted);
+  background: none;
+  background-image: none;
+  border-bottom: 1px solid transparent;
+  border-top: 0;
+  border-left: 0;
+  border-right: 0;
+  border-radius: 0;
+  box-shadow: none;
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  transition: color .18s ease, border-color .18s ease;
+}
+
+html[data-theme] .main .folio-blank .folio-blank-elsewhere a + a {
+  position: relative;
+}
+
+html[data-theme] .main .folio-blank .folio-blank-elsewhere a + a::before {
+  content: "·";
+  position: absolute;
+  left: -12px;
+  color: var(--f-metal);
+  opacity: .7;
+}
+
+html[data-theme] .main .folio-blank .folio-blank-elsewhere a:hover,
+html[data-theme] .main .folio-blank .folio-blank-elsewhere a:focus-visible {
+  color: var(--f-accent);
+  border-bottom-color: var(--f-metal);
+}
+
+/* 留白页的副图（笔记 / 手记）与潮汐图版的容器 */
+.folio-blank-art {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+
+.folio-blank-art svg {
+  display: block;
+  width: 100%;
+  max-width: 400px;
+  height: auto;
+  max-height: 290px;
+  margin: 0;
+}
+
+.folio-blank--notes .folio-blank-art svg {
+  max-width: 380px;
+}
+
+/* 潮汐图版的挂载：JS 接管 canvas 时盖在海报上；没有 WebGL / 减少动态时只显示静态水纹 */
+.folio-tide {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  aspect-ratio: 720 / 400;
+  margin: 0;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse 62% 52% at 73% 32%, color-mix(in srgb, var(--f-metal) 22%, transparent), transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, var(--f-sheet-strong) 88%, var(--f-sea) 12%) 0%, color-mix(in srgb, var(--f-sheet) 80%, var(--f-sea) 20%) 46%, color-mix(in srgb, var(--f-sheet) 68%, var(--f-sea) 32%) 100%);
+  border: 1px solid var(--f-rule-strong);
+  border-radius: 1px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--f-sheet-strong) 55%, transparent), 0 16px 32px -26px color-mix(in srgb, var(--f-ink) 48%, transparent);
+}
+
+html[data-theme="dark"] .folio-tide {
+  background:
+    radial-gradient(ellipse 62% 52% at 73% 32%, color-mix(in srgb, var(--f-metal) 16%, transparent), transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, var(--f-sheet) 82%, var(--f-sea) 18%) 0%, color-mix(in srgb, var(--f-sheet) 74%, var(--f-sea) 26%) 48%, color-mix(in srgb, var(--f-sheet) 64%, var(--f-sea) 36%) 100%);
+}
+
+.folio-tide::after {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  z-index: 3;
+  border: 1px solid color-mix(in srgb, var(--f-metal) 55%, transparent);
+  pointer-events: none;
+}
+
+.folio-tide-poster,
+.folio-tide-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+
+.folio-tide-poster {
+  z-index: 0;
+}
+
+.folio-tide-canvas {
+  z-index: 2;
+}
+
+.folio-tide-poster svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+/* 潮汐图版的线刻语言（内联 SVG 的颜色全走令牌，昼夜自动换） */
+.folio-tide-poster :is(path, circle, rect) {
+  vector-effect: non-scaling-stroke;
+}
+
+.folio-tide-poster .tide-frame path {
+  fill: none;
+  stroke: var(--f-metal);
+  stroke-width: 1;
+  stroke-opacity: .6;
+}
+
+.folio-tide-poster .tide-frame .tide-tick {
+  stroke-opacity: .5;
+  stroke-width: .9;
+}
+
+.folio-tide-poster #tideMoon stop:first-child {
+  stop-color: var(--f-sheet-strong);
+  stop-opacity: .96;
+}
+
+.folio-tide-poster #tideMoon stop:last-child {
+  stop-color: var(--f-sea);
+  stop-opacity: .46;
+}
+
+.folio-tide-poster .tide-disc {
+  stroke: var(--f-metal);
+  stroke-width: 1.3;
+}
+
+.folio-tide-poster .tide-disc-inner {
+  fill: none;
+  stroke: var(--f-accent);
+  stroke-width: .9;
+  stroke-opacity: .55;
+}
+
+.folio-tide-poster .tide-disc-faint {
+  fill: none;
+  stroke: var(--f-ink);
+  stroke-width: .7;
+  stroke-opacity: .28;
+  stroke-dasharray: 1.5 4;
+}
+
+.folio-tide-poster .tide-ring {
+  fill: none;
+  stroke: var(--f-metal);
+  stroke-width: 1;
+  stroke-opacity: .68;
+}
+
+.folio-tide-poster .tide-bird {
+  fill: none;
+  stroke: var(--f-ink-soft);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-opacity: .62;
+}
+
+.folio-tide-poster .tide-land {
+  fill: url("#tideHatch");
+  stroke: var(--f-ink);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+
+.folio-tide-poster .tide-hatch-line {
+  stroke: var(--f-ink);
+  stroke-width: 1;
+  stroke-opacity: .38;
+}
+
+.folio-tide-poster .tide-contour {
+  fill: none;
+  stroke: var(--f-ink);
+  stroke-width: .8;
+  stroke-opacity: .35;
+}
+
+.folio-tide-poster .tide-tower {
+  fill: var(--f-sheet-strong);
+  stroke: var(--f-ink);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+
+.folio-tide-poster .tide-lamp {
+  fill: var(--f-metal);
+  stroke: var(--f-ink);
+  stroke-width: .8;
+}
+
+.folio-tide-poster .tide-beam {
+  fill: none;
+  stroke: var(--f-metal);
+  stroke-width: 1;
+  stroke-opacity: .62;
+  stroke-dasharray: 3 4;
+  stroke-linecap: round;
+}
+
+.folio-tide-poster .tide-horizon {
+  fill: none;
+  stroke: var(--f-ink);
+  stroke-width: 1.1;
+  stroke-opacity: .66;
+}
+
+.folio-tide-poster .tide-ripple {
+  fill: none;
+  stroke: var(--f-ink);
+  stroke-width: .9;
+  stroke-opacity: .4;
+  stroke-linecap: round;
+}
+
+.folio-tide-poster .tide-reflect path {
+  fill: none;
+  stroke: var(--f-metal);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-opacity: .68;
+}
+
+.folio-tide-poster .tide-wave {
+  fill: none;
+  stroke: var(--f-sea);
+  stroke-width: 1.45;
+  stroke-linecap: round;
+  stroke-opacity: .95;
+}
+
+.folio-tide-poster .tide-wave--ink {
+  stroke: var(--f-ink);
+  stroke-opacity: .58;
+  stroke-width: 1.15;
+}
+
+.folio-tide-poster .tide-wave--brass {
+  stroke: var(--f-metal);
+  stroke-opacity: .82;
+  stroke-width: 1.2;
+}
+
+.folio-tide-poster .tide-wave--faint {
+  stroke: var(--f-accent);
+  stroke-opacity: .4;
+  stroke-width: 1;
+}
+
+.folio-tide-poster .tide-glint {
+  fill: none;
+  stroke: var(--f-metal);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-opacity: .72;
+}
+
+.folio-tide-poster .tide-boat path {
+  fill: var(--f-sheet-strong);
+  stroke: var(--f-ink);
+  stroke-width: 1.15;
+  stroke-linejoin: round;
+}
+
+.folio-tide-poster .tide-boat .tide-beam {
+  fill: none;
+  stroke-dasharray: none;
+  stroke: var(--f-metal);
+  stroke-width: 1;
+  stroke-opacity: .55;
+}
+
+.folio-tide-poster .tide-lozenge {
+  fill: var(--f-sheet-strong);
+  stroke: var(--f-metal);
+  stroke-width: 1.1;
+}
+
+.folio-tide-poster .tide-dot {
+  fill: var(--f-metal);
+}
+
+/* ---------- 4. 笔记：本地 Markdown 预览条 ---------- */
+#preview-local.folio-preview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  margin: 0 0 clamp(20px, 2.6vw, 30px);
+  padding: 11px 18px 11px 14px;
+  color: var(--f-muted);
+  text-align: start;
+  background: color-mix(in srgb, var(--f-sheet) 74%, transparent);
+  border: 1px solid var(--f-rule);
+  border-left: 2px solid var(--f-metal);
+  border-radius: 1px;
+  box-shadow: 0 10px 24px -24px color-mix(in srgb, var(--f-ink) 40%, transparent);
+  font-size: 14px;
+}
+
+.folio-preview-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  color: var(--f-metal);
+  border: 1px solid var(--f-rule-strong);
+  border-radius: 50%;
+}
+
+.folio-preview-mark svg {
+  display: block;
+  width: 15px;
+  height: 15px;
+}
+
+#preview-local.folio-preview > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  margin: 0;
+  padding: 4px 2px;
+  color: var(--f-accent-deep);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--f-metal);
+  border-radius: 0;
+  font: 600 16px/1.4 var(--f-serif);
+  letter-spacing: .055em;
+  cursor: pointer;
+  transition: color .18s ease, border-color .18s ease;
+}
+
+#preview-local.folio-preview > button:hover,
+#preview-local.folio-preview > button:focus-visible {
+  color: var(--f-accent);
+  border-bottom-color: var(--f-accent);
+}
+
+#preview-local.folio-preview > button:disabled {
+  opacity: .55;
+  cursor: default;
+}
+
+#preview-local.folio-preview > small {
+  display: inline;
+  margin: 0;
+  color: var(--f-muted);
+  font: 400 13px/1.7 var(--f-ui);
+  letter-spacing: .02em;
+}
+
+#preview-local.folio-preview > p {
+  flex-basis: 100%;
+  margin: 2px 0 0;
+  color: var(--f-jewel);
+  font: 400 13.5px/1.7 var(--f-ui);
+}
+
+#preview-local.folio-preview > p:empty {
+  display: none;
+}
+
+/* 笔记可能存在的已发布条目（目前为空；保留纸面索引样式） */
+html[data-theme] .main .folio-notebook .study-row {
+  display: block;
+  margin: 0;
+  padding: 17px 4px;
+  color: var(--f-ink);
+  text-align: start;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--f-rule);
+  border-radius: 0;
+  text-decoration: none;
+  transition: background-color .18s ease;
+}
+
+html[data-theme] .main .folio-notebook .study-row:first-of-type {
+  border-top: 1px solid var(--f-rule-strong);
+}
+
+html[data-theme] .main .folio-notebook .study-row:hover,
+html[data-theme] .main .folio-notebook .study-row:focus-visible {
+  background: var(--f-wash);
+  border-color: var(--f-rule);
+}
+
+html[data-theme] .main .folio-notebook .study-row .concept-type {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--f-metal);
+  font: italic 400 13px/1.7 Georgia, "Noto Serif SC", serif;
+  letter-spacing: .06em;
+}
+
+html[data-theme] .main .folio-notebook .study-row strong {
+  display: block;
+  color: var(--f-ink);
+  font: 600 clamp(19px, 1.6vw, 23px)/1.55 var(--f-serif);
+  letter-spacing: .04em;
+}
+
+html[data-theme] .main .folio-notebook .study-row:hover strong {
+  color: var(--f-accent);
+}
+
+/* 手记 / 笔记列表的筛选条（条目足够多时才由模板渲染） */
+html[data-theme] .main .folio-journal .paper-filter input,
+html[data-theme] .main .folio-notebook .paper-filter input {
+  width: 100%;
+  max-width: 460px;
+  margin: 0 0 14px;
+  padding: 10px 2px;
+  color: var(--f-ink);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--f-rule-strong);
+  border-radius: 0;
+  font: 400 15px/1.6 var(--f-book);
+}
+
+/* ---------- 5. 手记（/posts/）：空卷与年表 ---------- */
+.folio-journal .folio-blank--journal {
+  grid-template-columns: minmax(0, 1fr) minmax(0, .82fr);
+}
+
+html[data-theme] .main .folio-journal .folio-blank .journal-empty {
+  margin: 0 0 10px;
+  padding: 0;
+  color: var(--f-ink);
+  text-align: start;
+  background: none;
+  border: 0;
+  font: 600 clamp(24px, 2.25vw, 33px)/1.45 var(--f-serif);
+  letter-spacing: .075em;
+}
+
+.folio-journal .journal-year {
+  margin-top: clamp(22px, 2.6vw, 34px);
+}
+
+html[data-theme] .main .folio-journal .journal-year h2 {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 0;
+  padding: 0 0 10px;
+  color: var(--f-ink);
+  border-bottom: 1px solid var(--f-rule-strong);
+  font: 600 clamp(24px, 2vw, 30px)/1.4 var(--f-serif);
+  letter-spacing: .12em;
+}
+
+html[data-theme] .main .folio-journal .journal-year h2::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--f-rule-strong), transparent 80%);
+}
+
+html[data-theme] .main .folio-journal .journal-year article {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 4px 22px;
+  margin: 0;
+  padding: 18px 4px;
+  border: 0;
+  border-bottom: 1px solid var(--f-rule);
+  background: none;
+  transition: background-color .18s ease;
+}
+
+html[data-theme] .main .folio-journal .journal-year article:hover,
+html[data-theme] .main .folio-journal .journal-year article:focus-within {
+  background: var(--f-wash);
+}
+
+html[data-theme] .main .folio-journal .journal-year time {
+  color: var(--f-metal);
+  font: italic 400 15px/1.9 Georgia, "Times New Roman", serif;
+  letter-spacing: .04em;
+  white-space: nowrap;
+}
+
+html[data-theme] .main .folio-journal .journal-year h3 {
+  margin: 0 0 4px;
+  font: 600 clamp(19px, 1.6vw, 23px)/1.55 var(--f-serif);
+  letter-spacing: .04em;
+}
+
+html[data-theme] .main .folio-journal .journal-year h3 a {
+  color: var(--f-ink);
+  text-decoration: none;
+  transition: color .18s ease;
+}
+
+html[data-theme] .main .folio-journal .journal-year h3 a::after {
+  display: none;
+}
+
+html[data-theme] .main .folio-journal .journal-year h3 a:hover {
+  color: var(--f-accent);
+}
+
+html[data-theme] .main .folio-journal .journal-year p {
+  margin: 0;
+  color: var(--f-muted);
+  font: 400 14px/1.8 var(--f-ui);
+}
+
+/* ---------- 6. 工坊：图版、索引、内页 ---------- */
+
+/* 6.1 工坊总览：图版 + 项目题解 */
+.project-index--workshop {
+  margin: 0 0 8px;
+}
+
+.project-index--workshop .project-index-list {
+  counter-reset: plate;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+html[data-theme] .main .project-index--workshop .project-index-item {
+  counter-increment: plate;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr);
+  column-gap: clamp(28px, 4.4vw, 68px);
+  align-items: center;
+  margin: 0;
+  padding: clamp(24px, 3vw, 40px) 0;
+  gap: 0;
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--f-rule);
+  transition: none;
+}
+
+html[data-theme] .main .project-index--workshop .project-index-item:first-child {
+  padding-top: clamp(6px, 1vw, 12px);
+  border-top: 0;
+}
+
+html[data-theme] .main .project-index--workshop .project-index-item:last-child {
+  border-bottom: 1px solid var(--f-rule);
+}
+
+html[data-theme] .main .project-index--workshop .project-index-item:is(:hover, :focus-within) {
+  background: none;
+}
+
+.project-plate {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  margin: 0;
+  overflow: hidden;
+  isolation: isolate;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--f-metal) 16%, var(--f-sheet)) 0%, var(--f-sheet) 60%, color-mix(in srgb, var(--f-sea) 18%, var(--f-sheet)) 100%);
+  border: 1px solid var(--f-rule-strong);
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--f-sheet-strong) 55%, transparent), 0 22px 40px -30px color-mix(in srgb, var(--f-ink) 52%, transparent);
+  transition: border-color .25s ease, box-shadow .25s ease, transform .25s var(--f-ease);
+}
+
+.project-plate--cmc {
+  background: linear-gradient(145deg, color-mix(in srgb, var(--f-jewel) 16%, var(--f-sheet)) 0%, var(--f-sheet) 52%, color-mix(in srgb, var(--f-metal) 18%, var(--f-sheet)) 100%);
+}
+
+.project-plate--blog {
+  --pp-cover: #233f66;
+  background: linear-gradient(150deg, color-mix(in srgb, var(--f-sea) 34%, var(--f-sheet)) 0%, var(--f-sheet) 54%, color-mix(in srgb, var(--f-accent) 10%, var(--f-sheet)) 100%);
+}
+
+html[data-theme="dark"] .project-plate--cmc {
+  background: linear-gradient(145deg, color-mix(in srgb, var(--f-jewel) 32%, var(--f-sheet)) 0%, var(--f-sheet) 56%, color-mix(in srgb, var(--f-metal) 15%, var(--f-sheet)) 100%);
+}
+
+html[data-theme="dark"] .project-plate--blog {
+  --pp-cover: #2c4263;
+  background: linear-gradient(150deg, color-mix(in srgb, var(--f-sea) 24%, var(--f-sheet)) 0%, var(--f-sheet) 58%, color-mix(in srgb, var(--f-accent) 12%, var(--f-sheet)) 100%);
+}
+
+.project-plate::after {
+  content: "PL. " counter(plate, decimal-leading-zero);
+  position: absolute;
+  right: 11px;
+  bottom: 9px;
+  z-index: 2;
+  padding: 2px 7px;
+  color: var(--f-metal);
+  background: color-mix(in srgb, var(--f-sheet-strong) 80%, transparent);
+  border: 1px solid color-mix(in srgb, var(--f-metal) 45%, transparent);
+  font: italic 400 11px/1.5 Georgia, "Times New Roman", serif;
+  letter-spacing: .16em;
+}
+
+.project-plate > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+.project-index--workshop .project-index-item:has(.project-index-link:hover) .project-plate,
+.project-index--workshop .project-index-item:has(.project-index-link:focus-visible) .project-plate {
+  border-color: var(--f-metal);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--f-sheet-strong) 55%, transparent), 0 26px 44px -28px color-mix(in srgb, var(--f-ink) 56%, transparent);
+  transform: translateY(-2px);
+}
+
+html[data-theme] .main .project-index--workshop .work-info {
+  position: relative;
+  min-width: 0;
+  padding: 22px 0 0;
+  flex: none;
+}
+
+.project-index--workshop .work-info::before {
+  content: "No. " counter(plate, decimal-leading-zero);
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--f-metal);
+  font: italic 400 13px/1.6 Georgia, "Times New Roman", serif;
+  letter-spacing: .18em;
+}
+
+.project-index--workshop .work-info::after {
+  content: "";
+  position: absolute;
+  left: 62px;
+  right: 0;
+  top: 10px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--f-rule-strong), transparent 82%);
+}
+
+html[data-theme] .main .project-index--workshop .project-index-link {
+  display: block;
+  color: var(--f-ink);
+  text-decoration: none;
+}
+
+html[data-theme] .main .project-index--workshop .project-index-title {
+  display: block;
+  color: var(--f-ink);
+  font: 600 clamp(29px, 3vw, 42px)/1.28 var(--f-serif);
+  letter-spacing: .06em;
+  transition: color .2s ease;
+}
+
+html[data-theme] .main .project-index--workshop .project-index-desc {
+  display: block;
+  margin-top: 12px;
+  max-width: 34em;
+  color: var(--f-ink-soft);
+  font: 400 clamp(15px, 1.15vw, 16.5px)/1.9 var(--f-book);
+  letter-spacing: .025em;
+}
+
+html[data-theme] .main .project-index--workshop .project-index-link:hover .project-index-title,
+html[data-theme] .main .project-index--workshop .project-index-link:focus-visible .project-index-title {
+  color: var(--f-accent);
+}
+
+html[data-theme] .main .project-index--workshop .work-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 22px;
+  margin-top: clamp(16px, 2vw, 24px);
+  padding-top: 13px;
+  border-top: 1px solid var(--f-rule);
+  font: 400 14px/1.6 var(--f-ui);
+}
+
+html[data-theme] .main .project-index--workshop .work-actions .work-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+html[data-theme] .main .project-index--workshop .work-actions a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 40px;
+  padding: 0;
+  color: var(--f-ink-soft);
+  border-bottom: 1px solid transparent;
+  font: 500 14px/1.5 var(--f-ui);
+  letter-spacing: .03em;
+  text-decoration: none;
+  transition: color .18s ease, border-color .18s ease;
+}
+
+html[data-theme] .main .project-index--workshop .work-actions a.work-open {
+  color: var(--f-accent-deep);
+  border-bottom-color: var(--f-metal);
+  font: 600 16px/1.5 var(--f-serif);
+  letter-spacing: .05em;
+}
+
+html[data-theme] .main .project-index--workshop .work-actions a:hover,
+html[data-theme] .main .project-index--workshop .work-actions a:focus-visible {
+  color: var(--f-accent);
+  border-bottom-color: var(--f-metal);
+  text-decoration: none;
+}
+
+/* 6.2 项目主页 / 子项目页内的细线目录 */
+.project-index--outline {
+  margin: clamp(24px, 3vw, 38px) 0 8px;
+}
+
+html[data-theme] .main .project-index-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 10px;
+  color: var(--f-ink);
+  font: 600 clamp(20px, 1.8vw, 24px)/1.5 var(--f-serif);
+  letter-spacing: .08em;
+}
+
+.project-index-heading::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  flex: none;
+  margin-left: 3px;
+  transform: rotate(45deg);
+  background: linear-gradient(135deg, var(--f-sea), var(--f-accent) 48%, var(--f-jewel));
+  border: 1px solid var(--f-metal);
+  box-shadow: 0 0 0 2px var(--f-ground), 0 0 0 3px var(--f-rule-strong);
+}
+
+.project-index-heading::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--f-rule-strong), transparent 82%);
+}
+
+.project-index--outline .project-index-list {
+  counter-reset: outline;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+html[data-theme] .main .project-index--outline .project-index-item {
+  counter-increment: outline;
+  display: block;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--f-rule);
+  transition: background-color .18s ease;
+}
+
+html[data-theme] .main .project-index--outline .project-index-item:first-child {
+  border-top: 1px solid var(--f-rule-strong);
+}
+
+html[data-theme] .main .project-index--outline .project-index-item:is(:hover, :focus-within) {
+  background: var(--f-wash);
+}
+
+html[data-theme] .main .project-index--outline .work-info {
+  min-width: 0;
+  padding: 15px 4px 15px 0;
+  flex: none;
+}
+
+html[data-theme] .main .project-index--outline .project-index-link {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr);
+  align-items: baseline;
+  color: var(--f-ink);
+  text-decoration: none;
+}
+
+.project-index--outline .project-index-link::before {
+  content: counter(outline, decimal-leading-zero);
+  grid-row: 1 / span 2;
+  color: var(--f-metal);
+  font: italic 400 15px/1.9 Georgia, "Times New Roman", serif;
+  letter-spacing: .04em;
+}
+
+html[data-theme] .main .project-index--outline .project-index-title {
+  color: var(--f-ink);
+  font: 600 clamp(18px, 1.55vw, 21px)/1.6 var(--f-serif);
+  letter-spacing: .035em;
+  transition: color .18s ease;
+}
+
+html[data-theme] .main .project-index--outline .project-index-desc {
+  grid-column: 2;
+  margin-top: 3px;
+  color: var(--f-muted);
+  font: 400 14px/1.8 var(--f-ui);
+}
+
+html[data-theme] .main .project-index--outline .project-index-link:hover .project-index-title {
+  color: var(--f-accent);
+}
+
+html[data-theme] .main .project-index--outline details {
+  margin: 0 0 12px 46px;
+}
+
+html[data-theme] .main .project-index--outline summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: auto;
+  min-height: 34px;
+  margin: 0;
+  padding: 4px 0;
+  color: var(--f-accent-deep);
+  font: 500 13.5px/1.6 var(--f-ui);
+  letter-spacing: .03em;
+  list-style: none;
+  cursor: pointer;
+}
+
+.project-index--outline summary::-webkit-details-marker {
+  display: none;
+}
+
+.project-index--outline summary::before {
+  content: "";
+  width: 0;
+  height: 0;
+  flex: none;
+  border-left: 5px solid var(--f-metal);
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  transition: transform .18s ease;
+}
+
+.project-index--outline details[open] summary::before {
+  transform: rotate(90deg);
+}
+
+html[data-theme] .main .project-index--outline details a {
+  display: block;
+  padding: 7px 0 7px 14px;
+  color: var(--f-ink-soft);
+  border-left: 1px solid var(--f-rule-strong);
+  font: 400 14px/1.7 var(--f-ui);
+  text-decoration: none;
+}
+
+html[data-theme] .main .project-index--outline details a:hover {
+  color: var(--f-accent);
+}
+
+/* 6.3 工坊内的纸面文字块与页脚链接 */
+html[data-theme] .main .project-home > .post-content,
+html[data-theme] .main .folio-projects > .post-content,
+html[data-theme] .main section.workshop > .post-content {
+  max-width: 46em;
+  margin: clamp(16px, 2vw, 24px) 0 0;
+  color: var(--f-ink-soft);
+  font: 400 15.5px/1.95 var(--f-book);
+  letter-spacing: .02em;
+}
+
+html[data-theme] .main .project-home > .post-content :is(h2, h3),
+html[data-theme] .main section.workshop > .post-content :is(h2, h3) {
+  color: var(--f-ink);
+  font-family: var(--f-serif);
+  letter-spacing: .045em;
+}
+
+html[data-theme] .main .project-home > .post-content h2,
+html[data-theme] .main section.workshop > .post-content h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 30px 0 12px;
+  padding: 0;
+  border: 0;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+html[data-theme] .main .project-home > .post-content h2::before,
+html[data-theme] .main section.workshop > .post-content h2::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  flex: none;
+  transform: rotate(45deg);
+  background: var(--f-metal);
+}
+
+html[data-theme] .main .project-home > .post-content ul,
+html[data-theme] .main .project-home > .post-content ol,
+html[data-theme] .main section.workshop > .post-content ul,
+html[data-theme] .main section.workshop > .post-content ol {
+  padding-left: 1.25em;
+}
+
+html[data-theme] .main .project-home > .post-content li,
+html[data-theme] .main section.workshop > .post-content li {
+  margin: 5px 0;
+}
+
+html[data-theme] .main .project-home > .post-content a,
+html[data-theme] .main section.workshop > .post-content a {
+  color: var(--f-accent-deep);
+}
+
+html[data-theme] .main :is(.folio-page, .project-home, section.workshop) .work-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 26px;
+  margin: clamp(22px, 2.8vw, 34px) 0 0;
+  padding: 13px 0 0;
+  border: 0;
+  border-top: 1px solid var(--f-rule-strong);
+  font: 400 14px/1.6 var(--f-ui);
+}
+
+html[data-theme] .main :is(.folio-page, .project-home, section.workshop) .work-footer a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 40px;
+  padding: 0;
+  color: var(--f-accent-deep);
+  border-bottom: 1px solid transparent;
+  font: 500 14px/1.5 var(--f-ui);
+  letter-spacing: .035em;
+  text-decoration: none;
+  transition: color .18s ease, border-color .18s ease;
+}
+
+html[data-theme] .main :is(.folio-page, .project-home, section.workshop) .work-footer a:hover,
+html[data-theme] .main :is(.folio-page, .project-home, section.workshop) .work-footer a:focus-visible {
+  color: var(--f-accent);
+  border-bottom-color: var(--f-metal);
+  text-decoration: none;
+}
+
+/* 6.4 项目元信息（技术栈 / 仓库链接）：CSS 入口，同样收成细线文字 */
+html[data-theme] .main .project-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px 28px;
+  margin: 6px 0 4px;
+  padding: 12px 0 13px;
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--f-rule);
+  border-bottom: 1px solid var(--f-rule);
+  border-radius: 0;
+}
+
+html[data-theme] .main .project-tech {
+  gap: 6px 14px;
+}
+
+html[data-theme] .main .project-tech-label {
+  color: var(--f-muted);
+  font: 500 12px/1.8 var(--f-ui);
+  letter-spacing: .12em;
+}
+
+html[data-theme] .main .project-tech-list {
+  gap: 0;
+}
+
+html[data-theme] .main .project-tech-tag {
+  color: var(--f-ink-soft);
+  font: 400 13.5px/1.7 var(--f-ui);
+}
+
+html[data-theme] .main .project-tech-tag + .project-tech-tag::before {
+  content: "/";
+  margin: 0 9px;
+  color: var(--f-metal);
+  opacity: .65;
+}
+
+html[data-theme] .main .project-tech-tag a {
+  min-height: 32px;
+  padding: 0;
+  color: var(--f-ink-soft);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+}
+
+html[data-theme] .main .project-tech-tag a:hover,
+html[data-theme] .main .project-tech-tag a:focus-visible {
+  color: var(--f-accent);
+  border-bottom-color: var(--f-metal);
+}
+
+html[data-theme] .main .project-meta .work-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin-left: auto;
+  font: 400 13.5px/1.7 var(--f-ui);
+}
+
+html[data-theme] .main .project-meta .work-actions a {
+  min-height: 36px;
+  color: var(--f-accent-deep);
+  border-bottom: 1px solid transparent;
+  font: 500 13.5px/1.7 var(--f-ui);
+  text-decoration: none;
+}
+
+html[data-theme] .main .project-meta .work-actions a:hover,
+html[data-theme] .main .project-meta .work-actions a:focus-visible {
+  color: var(--f-accent);
+  border-bottom-color: var(--f-metal);
+}
+
+/* 6.5 单篇项目页（/projects/my-blog/，主题 single.html）：只接管项目页，不碰文章 */
+html[data-theme] .main .post-single:has(.project-meta) {
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.post-single:has(.project-meta) > .post-header {
+  position: relative;
+  min-height: 56px;
+  margin: 0 0 clamp(22px, 2.8vw, 36px);
+  padding: 0 0 clamp(18px, 2.2vw, 26px) clamp(58px, 5.4vw, 76px);
+  border-bottom: 1px solid var(--f-rule-strong);
+}
+
+.post-single:has(.project-meta) > .post-header::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 2px;
+  display: inline-grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  color: var(--f-accent);
+  background: radial-gradient(circle at 32% 26%, color-mix(in srgb, var(--f-sheet-strong) 94%, white), var(--f-sheet) 62%, color-mix(in srgb, var(--f-metal) 18%, var(--f-sheet)));
+  border: 1px solid var(--f-metal);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 4px var(--f-sheet), inset 0 0 0 5px var(--f-rule-strong), 0 2px 5px color-mix(in srgb, var(--f-ink) 12%, transparent);
+}
+
+.post-single:has(.project-meta) > .post-header::after {
+  content: "IV";
+  position: absolute;
+  display: block;
+  right: 0;
+  top: 14px;
+  transform: none;
+  color: var(--f-metal);
+  font: italic 400 14px/1 Georgia, "Times New Roman", serif;
+  letter-spacing: .28em;
+}
+
+.post-single:has(.project-meta) > .post-header h1.post-title {
+  display: block;
+  margin: 0;
+  color: var(--f-ink);
+  font: 600 clamp(34px, 3.8vw, 52px)/1.22 var(--f-serif);
+  letter-spacing: .075em;
+}
+
+.post-single:has(.project-meta) > .post-header .post-meta {
+  margin-top: 9px;
+  color: var(--f-muted);
+  font: 400 13.5px/1.8 var(--f-ui);
+  letter-spacing: .02em;
+}
+
+.post-single:has(.project-meta) > .post-header .breadcrumbs {
+  display: none !important;
+}
+
+.post-single:has(.project-meta) > .post-header .post-meta a {
+  color: var(--f-muted);
+}
+
+.post-single:has(.project-meta) > .entry-cover {
+  display: none;
+}
+
+.post-single:has(.project-meta) > .post-content {
+  max-width: 46em;
+  margin: clamp(8px, 1.4vw, 16px) 0 clamp(24px, 3vw, 36px);
+  color: var(--f-ink-soft);
+  font: 400 16px/1.95 var(--f-book);
+  letter-spacing: .02em;
+}
+
+.post-single:has(.project-meta) > .post-content :is(h2, h3) {
+  color: var(--f-ink);
+  padding: 0;
+  border: 0;
+  font-family: var(--f-serif);
+  letter-spacing: .045em;
+}
+
+.post-single:has(.project-meta) > .post-content h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 34px 0 12px;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.post-single:has(.project-meta) > .post-content h2::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  flex: none;
+  transform: rotate(45deg);
+  background: var(--f-metal);
+}
+
+.post-single:has(.project-meta) > .post-content ul {
+  padding-left: 1.25em;
+}
+
+.post-single:has(.project-meta) > .post-content li {
+  margin: 5px 0;
+}
+
+.post-single:has(.project-meta) > .post-content a {
+  color: var(--f-accent-deep);
+  text-decoration-color: var(--f-metal);
+}
+
+.post-single:has(.project-meta) > .post-content code {
+  color: var(--f-ink);
+  background: var(--f-wash);
+  border-radius: 2px;
+}
+
+.post-single:has(.project-meta) > .post-footer {
+  margin-top: 6px;
+}
+
+/* 项目页脚那排标签由 project-meta 承担，这里不再重复一组胶囊 */
+.post-single:has(.project-meta) > .post-footer .post-tags {
+  display: none;
+}
+
+.post-single:has(.project-meta) > .giscus-wrapper {
+  margin-top: 26px;
+  padding: 0;
+  min-height: 0;
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--f-rule);
+  border-radius: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* 单篇项目页的左侧跟随目录：去掉玻璃卡，换成书脊旁的细线题签 */
+body.has-toc-rail:has(.post-single .project-meta) .toc-rail {
+  padding: 10px 0 0 16px;
+  background: none;
+  border: 0;
+  border-left: 1px solid var(--f-rule-strong);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+body.has-toc-rail:has(.post-single .project-meta) .toc-rail-title {
+  margin-bottom: 8px;
+  color: var(--f-metal);
+  font: italic 400 12px/1.5 Georgia, "Noto Serif SC", serif;
+  letter-spacing: .16em;
+}
+
+body.has-toc-rail:has(.post-single .project-meta) .toc-rail a {
+  color: var(--f-ink-soft);
+  font: 400 13px/1.6 var(--f-ui);
+}
+
+body.has-toc-rail:has(.post-single .project-meta) .toc-rail a:hover,
+body.has-toc-rail:has(.post-single .project-meta) .toc-rail a.active {
+  color: var(--f-accent);
+}
+
+/* 图版（project-index.html 内联 SVG）的线刻配色 */
+.project-plate .pp-major-grid {
+  fill: none;
+  stroke: var(--f-ink);
+  stroke-width: .8;
+  opacity: .26;
+}
+
+.project-plate .pp-range-soft circle {
+  fill: none;
+  stroke: var(--f-ink);
+  stroke-width: .8;
+  opacity: .36;
+  stroke-dasharray: 1.5 5;
+}
+
+.project-plate .pp-range circle {
+  fill: none;
+  stroke: var(--f-jewel);
+  stroke-width: 1.25;
+  opacity: .72;
+}
+
+.project-plate .pp-link {
+  fill: none;
+  stroke: var(--f-ink);
+  stroke-width: 1.3;
+  stroke-dasharray: 5 5;
+  opacity: .72;
+}
+
+.project-plate .pp-bearing {
+  fill: none;
+  stroke: var(--f-metal);
+  stroke-width: 1.1;
+  stroke-dasharray: 2 4;
+  opacity: .9;
+}
+
+.project-plate .pp-signal path {
+  fill: none;
+  stroke: var(--f-jewel);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  opacity: .72;
+}
+
+.project-plate .pp-target circle {
+  fill: none;
+  stroke: var(--f-jewel);
+  stroke-width: 1.1;
+  opacity: .8;
+}
+
+.project-plate .pp-target circle:nth-child(2) {
+  stroke-dasharray: 2 4;
+  opacity: .6;
+}
+
+.project-plate .pp-target path {
+  fill: none;
+  stroke: var(--f-jewel);
+  stroke-width: 1.1;
+}
+
+.project-plate .pp-target rect {
+  fill: var(--f-jewel);
+  stroke: var(--f-metal);
+  stroke-width: .8;
+}
+
+.project-plate .pp-station circle {
+  fill: var(--f-sheet-strong);
+  stroke: var(--f-ink);
+  stroke-width: 1.4;
+}
+
+.project-plate .pp-station path {
+  fill: none;
+  stroke: var(--f-metal);
+  stroke-width: 1;
+  opacity: .8;
+}
+
+.project-plate .pp-station .pp-station-dot {
+  fill: var(--f-metal);
+  stroke: none;
+}
+
+.project-plate .pp-label text {
+  fill: var(--f-ink);
+  font: italic 400 16px/1 Georgia, "Times New Roman", serif;
+}
+
+.project-plate .pp-compass > circle {
+  stroke: var(--f-metal);
+  stroke-width: 1;
+  opacity: .8;
+}
+
+.project-plate .pp-compass-dark {
+  fill: var(--f-ink);
+  stroke: var(--f-metal);
+  stroke-width: .6;
+}
+
+.project-plate .pp-compass-light {
+  fill: var(--f-sheet-strong);
+  stroke: var(--f-metal);
+  stroke-width: .6;
+}
+
+.project-plate .pp-compass-hub {
+  fill: var(--f-sheet-strong);
+  stroke: var(--f-ink);
+  stroke-width: .9;
+}
+
+.project-plate .pp-caps {
+  fill: var(--f-metal);
+  font: 600 11.5px/1 Georgia, "Times New Roman", serif;
+  letter-spacing: .24em;
+}
+
+.project-plate .pp-caps--tiny {
+  font-size: 10px;
+  letter-spacing: .1em;
+}
+
+.project-plate .pp-rule {
+  fill: none;
+  stroke: var(--f-metal);
+  stroke-width: .8;
+  opacity: .58;
+}
+
+.project-plate .pp-ticks {
+  fill: none;
+  stroke: var(--f-metal);
+  stroke-width: .9;
+  opacity: .62;
+}
+
+.project-plate .pp-inset-bg {
+  fill: var(--f-sheet-strong);
+  fill-opacity: .82;
+  stroke: var(--f-metal);
+  stroke-width: .8;
+  stroke-opacity: .5;
+}
+
+.project-plate .pp-inset-axis {
+  fill: none;
+  stroke: var(--f-ink);
+  stroke-width: 1.1;
+  opacity: .72;
+}
+
+.project-plate .pp-inset-grid {
+  fill: none;
+  stroke: var(--f-ink);
+  stroke-width: .6;
+  opacity: .22;
+}
+
+.project-plate .pp-inset-curve {
+  fill: none;
+  stroke: var(--f-jewel);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.project-plate .pp-inset-dot {
+  fill: var(--f-jewel);
+}
+
+.project-plate .pp-inset-drop {
+  fill: none;
+  stroke: var(--f-metal);
+  stroke-width: .8;
+  opacity: .7;
+}
+
+/* 本博客图版：铃、蔷薇与摊开的活页 */
+.project-plate .pp-arcs circle {
+  fill: none;
+  stroke: var(--f-accent);
+  stroke-width: .9;
+  opacity: .26;
+}
+
+.project-plate .pp-bell-body {
+  fill: color-mix(in srgb, var(--f-sea) 44%, var(--f-sheet-strong));
+  stroke: var(--f-ink);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.project-plate .pp-bell-loop {
+  fill: var(--f-sheet-strong);
+  stroke: var(--f-ink);
+  stroke-width: 1.4;
+}
+
+.project-plate .pp-bell-shade {
+  fill: none;
+  stroke: var(--f-ink);
+  stroke-width: 1;
+  opacity: .42;
+}
+
+.project-plate .pp-bell-band {
+  fill: none;
+  stroke: var(--f-ink);
+  stroke-width: 1;
+  opacity: .55;
+}
+
+.project-plate .pp-bell-ribs {
+  fill: none;
+  stroke: var(--f-ink);
+  stroke-width: .8;
+  opacity: .24;
+}
+
+.project-plate .pp-rosette path {
+  fill: color-mix(in srgb, var(--f-jewel) 82%, var(--f-accent));
+  stroke: var(--f-metal);
+  stroke-width: .6;
+}
+
+.project-plate .pp-rosette circle {
+  fill: var(--f-metal);
+}
+
+.project-plate .pp-bell-line {
+  fill: none;
+  stroke: var(--f-ink);
+  stroke-width: 1.3;
+}
+
+.project-plate .pp-bell-clapper {
+  fill: var(--f-metal);
+  stroke: var(--f-ink);
+  stroke-width: 1.2;
+}
+
+.project-plate .pp-star {
+  fill: var(--f-metal);
+}
+
+.project-plate .pp-rose-stem {
+  fill: none;
+  stroke: var(--f-ink);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.project-plate .pp-leaf {
+  fill: color-mix(in srgb, var(--f-sea) 52%, var(--f-sheet));
+  stroke: var(--f-ink);
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+}
+
+.project-plate .pp-leaf-vein {
+  fill: none;
+  stroke: var(--f-ink);
+  stroke-width: .8;
+  opacity: .6;
+  stroke-linecap: round;
+}
+
+.project-plate .pp-bloom-outer {
+  fill: color-mix(in srgb, var(--f-jewel) 80%, var(--f-accent));
+  stroke: var(--f-metal);
+  stroke-width: .8;
+}
+
+.project-plate .pp-bloom-sepal {
+  fill: color-mix(in srgb, var(--f-sea) 44%, var(--f-accent));
+  stroke: var(--f-ink);
+  stroke-width: .8;
+}
+
+.project-plate .pp-bloom-swirl {
+  fill: none;
+  stroke: var(--f-sheet-strong);
+  stroke-width: 1.05;
+  stroke-linecap: round;
+  opacity: .78;
+}
+
+.project-plate .pp-bloom-petal {
+  fill: none;
+  stroke: var(--f-sheet-strong);
+  stroke-width: .8;
+  stroke-linecap: round;
+  opacity: .55;
+}
+
+.project-plate .pp-book-shadow {
+  fill: var(--f-ink);
+  opacity: .1;
+}
+
+.project-plate .pp-book-cover {
+  fill: var(--pp-cover, #233f66);
+  stroke: var(--f-ink);
+  stroke-width: 1.3;
+  stroke-linejoin: round;
+}
+
+.project-plate .pp-book-spine {
+  fill: none;
+  stroke: var(--f-metal);
+  stroke-width: .9;
+  opacity: .68;
+}
+
+.project-plate .pp-page {
+  fill: url("#ppBlogPage");
+  stroke: var(--f-ink);
+  stroke-width: 1.35;
+  stroke-linejoin: round;
+}
+
+.project-plate #ppBlogPage stop:first-child {
+  stop-color: var(--f-sheet-strong);
+}
+
+.project-plate #ppBlogPage stop:last-child {
+  stop-color: var(--f-sheet);
+}
+
+.project-plate .pp-page-stack {
+  fill: none;
+  stroke: var(--f-ink);
+  stroke-width: 1;
+  opacity: .48;
+}
+
+.project-plate .pp-book-gutter {
+  fill: none;
+  stroke: var(--f-ink);
+  stroke-width: 1;
+  opacity: .55;
+}
+
+.project-plate .pp-rules-left path,
+.project-plate .pp-rules-right path {
+  fill: none;
+  stroke: var(--f-ink);
+  stroke-width: .95;
+  stroke-linecap: round;
+  opacity: .42;
+}
+
+.project-plate .pp-page-mark circle {
+  fill: none;
+  stroke: var(--f-metal);
+  stroke-width: 1;
+}
+
+.project-plate .pp-page-mark path {
+  fill: none;
+  stroke: var(--f-ink);
+  stroke-width: 1;
+  opacity: .58;
+}
+
+.project-plate .pp-page-mark .pp-page-mark-dot {
+  fill: var(--f-metal);
+  stroke: none;
+  opacity: 1;
+}
+
+.project-plate .pp-ribbon {
+  fill: var(--f-jewel);
+  stroke: var(--f-metal);
+  stroke-width: .8;
+}
+
+.project-plate .pp-ribbon-fold {
+  fill: none;
+  stroke: var(--f-sheet-strong);
+  stroke-width: .8;
+  opacity: .5;
+}
+
+.project-plate .pp-book-stack-lines path {
+  fill: none;
+  stroke: var(--f-ink);
+  stroke-width: 1;
+  opacity: .32;
+}
+
+.project-plate .pp-corner-mark path {
+  fill: none;
+  stroke: var(--f-metal);
+  stroke-width: 1;
+  opacity: .72;
+}
+
+.project-plate .pp-corner-mark circle {
+  fill: none;
+  stroke: var(--f-metal);
+  stroke-width: .9;
+  opacity: .72;
+}
+
+.project-plate .pp-generic-seal rect {
+  fill: none;
+  stroke: var(--f-accent);
+  stroke-width: 1.2;
+}
+
+.project-plate .pp-generic-seal circle {
+  fill: none;
+  stroke: var(--f-metal);
+  stroke-width: 1;
+}
+
+.project-plate .pp-generic-seal path {
+  fill: none;
+  stroke: var(--f-ink);
+  stroke-width: .9;
+  opacity: .55;
+}
+
+.project-plate .pp-generic-seal .pp-generic-hub {
+  fill: var(--f-jewel);
+  stroke: var(--f-metal);
+  stroke-width: .8;
+}
+
+/* 工坊分页（超过一页时）与分页器的纸面样式 */
+html[data-theme] .main .pagination {
+  display: flex;
+  gap: 20px;
+  margin: 18px 0 0;
+}
+
+html[data-theme] .main .pagination a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 4px 0;
+  color: var(--f-accent-deep);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--f-metal);
+  border-radius: 0;
+  font: 500 14px/1.5 var(--f-ui);
+  letter-spacing: .03em;
+}
+
+/* ---------- 7. 收藏馆：四张编号样卡图版 + 观样弹层 ---------- */
+.folio-gallery-stage {
+  position: relative;
+}
+
+html[data-theme] .main .folio-gallery .samples {
+  counter-reset: sample;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: start;
+  gap: clamp(18px, 3vw, 44px);
+  margin: clamp(4px, 1vw, 12px) 0 clamp(26px, 3.2vw, 40px);
+}
+
+html[data-theme] .main .folio-gallery .samples > button {
+  counter-increment: sample;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  color: var(--f-ink);
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  font: inherit;
+  cursor: zoom-in;
+}
+
+html[data-theme] .main .folio-gallery .samples > button::before {
+  content: "PL. " counter(sample, decimal-leading-zero);
+  display: block;
+  margin-bottom: 11px;
+  padding-bottom: 7px;
+  color: var(--f-metal);
+  border-bottom: 1px solid var(--f-rule);
+  font: italic 400 12.5px/1.5 Georgia, "Times New Roman", serif;
+  letter-spacing: .2em;
+}
+
+html[data-theme] .main .folio-gallery .samples img {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 5 / 7;
+  object-fit: cover;
+  margin: 0 0 14px;
+  padding: clamp(6px, .72vw, 10px);
+  background: linear-gradient(145deg, var(--f-sheet-strong), var(--f-sheet));
+  border: 1px solid var(--f-rule-strong);
+  border-radius: 1px;
+  box-shadow: 0 0 0 1px var(--f-rule), 0 18px 30px -24px color-mix(in srgb, var(--f-ink) 52%, transparent);
+  transition: transform .24s var(--f-ease), box-shadow .24s var(--f-ease), border-color .2s ease;
+}
+
+html[data-theme] .main .folio-gallery .samples > button:nth-child(n+3) img {
+  object-position: 76% center;
+}
+
+html[data-theme] .main .folio-gallery .samples > button:is(:hover, :focus-visible) img {
+  transform: translateY(-4px);
+  border-color: var(--f-metal);
+  box-shadow: 0 0 0 1px var(--f-metal), 0 24px 36px -24px color-mix(in srgb, var(--f-ink) 56%, transparent);
+}
+
+html[data-theme] .main .folio-gallery .samples > button:focus-visible {
+  outline: 2px solid var(--f-accent);
+  outline-offset: 6px;
+}
+
+html[data-theme] .main .folio-gallery .samples strong {
+  display: block;
+  color: var(--f-ink);
+  font: 600 clamp(19px, 1.6vw, 23px)/1.5 var(--f-serif);
+  letter-spacing: .09em;
+  transition: color .18s ease;
+}
+
+html[data-theme] .main .folio-gallery .samples > button:is(:hover, :focus-visible) strong {
+  color: var(--f-accent);
+}
+
+html[data-theme] .main .folio-gallery .samples small {
+  display: block;
+  margin-top: 4px;
+  color: var(--f-muted);
+  font: 400 13px/1.7 Georgia, "Noto Serif SC", serif;
+  letter-spacing: .08em;
+}
+
+html[data-theme] .main .journal.folio-gallery > .journal-empty {
+  margin: clamp(20px, 2.6vw, 30px) 0 0;
+  padding: 13px 0 0;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--f-rule-strong);
+  font: 400 14px/1.8 var(--f-ui);
+}
+
+html[data-theme] .main .folio-gallery > .journal-empty a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0;
+  color: var(--f-accent-deep);
+  border-bottom: 1px solid transparent;
+  font: 500 14px/1.6 var(--f-ui);
+  letter-spacing: .035em;
+  text-decoration: none;
+  transition: color .18s ease, border-color .18s ease;
+}
+
+html[data-theme] .main .folio-gallery > .journal-empty a:hover,
+html[data-theme] .main .folio-gallery > .journal-empty a:focus-visible {
+  color: var(--f-accent);
+  border-bottom-color: var(--f-metal);
+}
+
+/* 观样弹层：活页本上的图版原件 */
+.sample-view {
+  width: min(92%, 880px);
+  max-width: 880px;
+  max-height: 92vh;
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  color: var(--f-ink);
+  background: linear-gradient(150deg, var(--f-sheet-strong) 0%, var(--f-sheet) 70%, color-mix(in srgb, var(--f-sheet) 92%, var(--f-wash-strong)) 100%);
+  border: 1px solid var(--f-rule-strong);
+  border-radius: 2px;
+  box-shadow: 0 36px 90px -24px rgba(6, 10, 22, .62), inset 0 1px 0 color-mix(in srgb, var(--f-sheet-strong) 80%, transparent);
+}
+
+.sample-view::backdrop {
+  background: color-mix(in srgb, #0a1322 72%, transparent);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+
+.sample-view > div {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, .94fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(20px, 3.2vw, 40px);
+  padding: clamp(22px, 3vw, 38px);
+}
+
+.sample-view .close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  color: var(--f-ink-soft);
+  background: var(--f-sheet-strong);
+  border: 1px solid var(--f-rule-strong);
+  border-radius: 50%;
+  font: 300 22px/1 Georgia, serif;
+  cursor: pointer;
+  transition: color .18s ease, border-color .18s ease;
+}
+
+.sample-view .close:hover,
+.sample-view .close:focus-visible {
+  color: var(--f-jewel);
+  border-color: var(--f-metal);
+}
+
+.sample-view .sample-plate {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: clamp(7px, 1vw, 11px);
+  background: linear-gradient(145deg, var(--f-sheet-strong), var(--f-sheet));
+  border: 1px solid var(--f-rule-strong);
+  box-shadow: 0 0 0 1px var(--f-rule), 0 22px 36px -28px color-mix(in srgb, var(--f-ink) 52%, transparent);
+}
+
+.sample-view .sample-art {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  max-height: 62vh;
+  object-fit: contain;
+  border-radius: 1px;
+  background: var(--f-wash);
+}
+
+.sample-view .sample-copy {
+  min-width: 0;
+  padding-right: clamp(0px, 1vw, 10px);
+}
+
+.sample-view .sample-copy h2 {
+  display: block;
+  margin: 0 0 6px;
+  color: var(--f-ink);
+  font: 600 clamp(26px, 2.5vw, 34px)/1.35 var(--f-serif);
+  letter-spacing: .1em;
+}
+
+.sample-view .sample-copy h2::after {
+  content: none;
+  display: none;
+}
+
+.sample-view .sample-copy small {
+  display: block;
+  margin-bottom: 15px;
+  color: var(--f-metal);
+  font: italic 400 13.5px/1.6 Georgia, "Noto Serif SC", serif;
+  letter-spacing: .12em;
+}
+
+.sample-view .sample-copy p {
+  margin: 0 0 22px;
+  padding-top: 14px;
+  border-top: 1px solid var(--f-rule);
+  color: var(--f-ink-soft);
+  font: 400 16px/1.95 var(--f-book);
+  letter-spacing: .03em;
+}
+
+.sample-view .sample-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  padding-top: 11px;
+  border-top: 1px solid var(--f-rule-strong);
+}
+
+.sample-view .sample-controls button,
+.sample-view .sample-controls a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  margin: 0;
+  padding: 4px 0;
+  color: var(--f-ink-soft);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  border-radius: 0;
+  font: 500 13.5px/1.6 var(--f-ui);
+  letter-spacing: .03em;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color .18s ease, border-color .18s ease;
+}
+
+.sample-view .sample-controls a {
+  margin-inline: auto;
+  color: var(--f-accent-deep);
+  border-bottom-color: var(--f-metal);
+  font-family: var(--f-serif);
+  font-weight: 600;
+  letter-spacing: .04em;
+}
+
+.sample-view .sample-controls button:hover,
+.sample-view .sample-controls button:focus-visible,
+.sample-view .sample-controls a:hover,
+.sample-view .sample-controls a:focus-visible {
+  color: var(--f-accent);
+  border-bottom-color: var(--f-metal);
+}
+
+/* ---------- 8. 关于：编辑手记与版权页 ---------- */
+html[data-theme] .main .folio-about > p:first-of-type {
+  position: relative;
+  max-width: 44em;
+  margin: 0 0 clamp(24px, 3vw, 38px);
+  color: var(--f-ink);
+  font: 400 clamp(19px, 1.85vw, 25px)/1.85 var(--f-book);
+  letter-spacing: .035em;
+}
+
+html[data-theme] .main .folio-about > p:first-of-type::first-letter {
+  float: left;
+  padding: .06em .14em 0 0;
+  color: var(--f-jewel);
+  font: 600 2.3em/1 var(--f-serif);
+}
+
+html[data-theme] .main .folio-about > h2 {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: clamp(28px, 3vw, 40px) 0 14px;
+  color: var(--f-ink);
+  font: 600 clamp(22px, 1.8vw, 26px)/1.5 var(--f-serif);
+  letter-spacing: .08em;
+}
+
+html[data-theme] .main .folio-about > h2::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  flex: none;
+  margin-left: 3px;
+  transform: rotate(45deg);
+  background: linear-gradient(135deg, var(--f-sea), var(--f-accent) 48%, var(--f-jewel));
+  border: 1px solid var(--f-metal);
+  box-shadow: 0 0 0 2px var(--f-ground), 0 0 0 3px var(--f-rule-strong);
+}
+
+html[data-theme] .main .folio-about > h2::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--f-rule-strong), transparent 82%);
+}
+
+html[data-theme] .main .folio-about > .bento {
+  margin: 8px 0 clamp(18px, 2vw, 26px);
+  column-gap: clamp(28px, 4vw, 64px);
+}
+
+html[data-theme] .main .folio-about .bento-tile {
+  padding: 14px 34px 15px 2px;
+  border-bottom: 1px solid var(--f-rule);
+}
+
+html[data-theme] .main .folio-about .bento-title {
+  font-family: var(--f-serif);
+  letter-spacing: .05em;
+}
+
+html[data-theme] .main .folio-about > ul {
+  max-width: 54em;
+  margin: 0 0 clamp(18px, 2.4vw, 28px);
+  padding: 0;
+  color: var(--f-ink-soft);
+  font: 400 15px/1.9 var(--f-ui);
+  list-style: none;
+}
+
+html[data-theme] .main .folio-about > ul li {
+  position: relative;
+  padding: 11px 0 11px 22px;
+  border-bottom: 1px solid var(--f-rule);
+}
+
+html[data-theme] .main .folio-about > ul li:first-child {
+  border-top: 1px solid var(--f-rule);
+}
+
+html[data-theme] .main .folio-about > ul li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 1.35em;
+  width: 5px;
+  height: 5px;
+  transform: rotate(45deg);
+  background: var(--f-metal);
+}
+
+html[data-theme] .main .folio-about > ul li a {
+  color: var(--f-accent-deep);
+  text-decoration: none;
+  border-bottom: 1px solid var(--f-metal);
+}
+
+html[data-theme] .main .folio-about > ul li a:hover {
+  color: var(--f-accent);
+}
+
+html[data-theme] .main .folio-about > ul code {
+  padding: 1px 5px;
+  color: var(--f-ink);
+  background: var(--f-wash);
+  border-radius: 2px;
+  font-size: .92em;
+}
+
+.folio-colophon {
+  position: relative;
+  margin-top: clamp(30px, 3.4vw, 46px);
+  padding-top: 18px;
+  border-top: 1px solid var(--f-rule-strong);
+}
+
+.folio-colophon::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--f-rule);
+}
+
+html[data-theme] .main .folio-colophon .work-actions.work-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 24px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+html[data-theme] .main .folio-colophon .work-footer > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 40px;
+  padding: 0;
+  color: var(--f-accent-deep);
+  border-bottom: 1px solid var(--f-metal);
+  font: 600 15.5px/1.6 var(--f-serif);
+  letter-spacing: .04em;
+  text-decoration: none;
+}
+
+html[data-theme] .main .folio-colophon .work-footer .work-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin-left: auto;
+  font: 400 13.5px/1.7 var(--f-ui);
+}
+
+html[data-theme] .main .folio-colophon .work-footer .work-actions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0;
+  color: var(--f-ink-soft);
+  border-bottom: 1px solid transparent;
+  font: 500 13.5px/1.7 var(--f-ui);
+  letter-spacing: .02em;
+  text-decoration: none;
+}
+
+html[data-theme] .main .folio-colophon .work-footer :is(a):hover,
+html[data-theme] .main .folio-colophon .work-footer :is(a):focus-visible {
+  color: var(--f-accent);
+  border-bottom-color: var(--f-metal);
+  text-decoration: none;
+}
+
+/* ---------- 9. 搜索：检索台与结果细目 ---------- */
+html[data-theme] .main:has(> #searchbox) > .page-header {
+  margin-bottom: clamp(12px, 1.8vw, 22px);
+  border-bottom: 0;
+}
+
+html[data-theme] .main:has(> #searchbox) #searchbox {
+  margin-top: 0;
+}
+
+html[data-theme] .main:has(> #searchbox) #searchbox .local-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px 22px;
+  margin: 0 0 10px;
+  padding: 0 0 12px;
+  border-bottom: 1px solid var(--f-rule-strong);
+}
+
+html[data-theme] .main:has(> #searchbox) #searchbox .local-fields input#searchInput {
+  flex: 1 1 320px;
+  min-width: 0;
+  padding: 10px 2px;
+  color: var(--f-ink);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--f-metal);
+  border-radius: 0;
+  box-shadow: none;
+  font: 400 clamp(19px, 1.7vw, 23px)/1.6 var(--f-book);
+  letter-spacing: .03em;
+}
+
+html[data-theme] .main:has(> #searchbox) #searchbox .local-fields input#searchInput::placeholder {
+  color: var(--f-muted);
+  opacity: .78;
+  font-style: italic;
+}
+
+html[data-theme] .main:has(> #searchbox) #searchbox .local-fields input#searchInput:focus {
+  outline: none;
+  border-bottom-color: var(--f-accent);
+  box-shadow: 0 1px 0 0 var(--f-accent);
+}
+
+html[data-theme] .main:has(> #searchbox) #searchbox .local-fields select {
+  flex: none;
+  width: auto;
+  max-width: 100%;
+  padding: 9px 28px 9px 2px;
+  color: var(--f-ink-soft);
+  background-color: transparent;
+  background-image: linear-gradient(45deg, transparent 50%, var(--f-metal) 50%), linear-gradient(135deg, var(--f-metal) 50%, transparent 50%);
+  background-position: calc(100% - 13px) 55%, calc(100% - 8px) 55%;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  border: 0;
+  border-bottom: 1px solid var(--f-rule-strong);
+  border-radius: 0;
+  font: 400 14px/1.6 var(--f-ui);
+  letter-spacing: .02em;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+}
+
+html[data-theme] .main:has(> #searchbox) #searchbox .local-fields select:focus-visible {
+  outline: 2px solid var(--f-accent);
+  outline-offset: 3px;
+}
+
+html[data-theme] .main:has(> #searchbox) #searchbox > :is(.search-count, .search-empty) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0 4px;
+  padding: 0;
+  color: var(--f-metal);
+  background: none;
+  border: 0;
+  border-radius: 0;
+  font: italic 400 13px/1.7 Georgia, "Noto Serif SC", serif;
+  letter-spacing: .12em;
+}
+
+html[data-theme] .main:has(> #searchbox) #searchbox > :is(.search-count, .search-empty)::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  flex: none;
+  transform: rotate(45deg);
+  background: var(--f-metal);
+}
+
+html[data-theme] .main:has(> #searchbox) #searchbox > :is(.search-count, .search-empty)::after {
+  content: "";
+  flex: 1;
+  min-width: 2.5rem;
+  height: 1px;
+  background: linear-gradient(90deg, var(--f-rule-strong), transparent);
+}
+
+html[data-theme] .main:has(> #searchbox) #searchResults {
+  display: block;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+html[data-theme] .main:has(> #searchbox) #searchResults li {
+  position: relative;
+  display: block;
+  margin: 0;
+  padding: 15px 6px 16px;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--f-rule);
+  border-radius: 0;
+  font: 400 15px/1.8 var(--f-ui);
+  transition: background-color .18s ease;
+}
+
+html[data-theme] .main:has(> #searchbox) #searchResults li:first-child {
+  border-top: 1px solid var(--f-rule);
+}
+
+html[data-theme] .main:has(> #searchbox) #searchResults li:is(:hover, :focus-within) {
+  background: var(--f-wash);
+  transform: none;
+}
+
+html[data-theme] .main:has(> #searchbox) #searchResults .search-title {
+  display: block;
+  padding-right: 28px;
+  color: var(--f-ink);
+  font: 600 clamp(18px, 1.5vw, 21px)/1.6 var(--f-serif);
+  letter-spacing: .035em;
+}
+
+html[data-theme] .main:has(> #searchbox) #searchResults .search-title small {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--f-metal);
+  font: italic 400 12.5px/1.6 Georgia, "Noto Serif SC", serif;
+  letter-spacing: .1em;
+}
+
+html[data-theme] .main:has(> #searchbox) #searchResults .search-snippet {
+  display: block;
+  margin-top: 5px;
+  color: var(--f-muted);
+  font: 400 14px/1.8 var(--f-ui);
+  letter-spacing: .01em;
+}
+
+html[data-theme] .main:has(> #searchbox) #searchResults :is(mark) {
+  color: var(--f-ink);
+  background: color-mix(in srgb, var(--f-metal) 22%, transparent);
+  border-bottom: 1px solid var(--f-metal);
+  border-radius: 1px;
+}
+
+html[data-theme] .main:has(> #searchbox) #searchResults .search-title > mark {
+  color: var(--f-accent);
+  background: transparent;
+  border-bottom: 1px solid var(--f-metal);
+}
+
+html[data-theme] .main:has(> #searchbox) #searchResults li > span[aria-hidden] {
+  position: absolute;
+  right: 8px;
+  top: 20px;
+  color: var(--f-metal);
+  font-size: 16px;
+  transition: transform .18s ease, color .18s ease;
+}
+
+html[data-theme] .main:has(> #searchbox) #searchResults li:is(:hover, :focus-within) > span[aria-hidden] {
+  color: var(--f-accent);
+  transform: translateX(3px);
+}
+
+html[data-theme] .main:has(> #searchbox) #searchResults .entry-link {
+  border-radius: 0;
+}
+
+html[data-theme] .main:has(> #searchbox) .search-retry {
+  min-height: 40px;
+  margin: 10px 0;
+  padding: 6px 2px;
+  color: var(--f-accent-deep);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--f-metal);
+  border-radius: 0;
+  font: 500 14px/1.5 var(--f-ui);
+  cursor: pointer;
+}
+
+html[data-theme] .main:has(> #searchbox) .search-noscript {
+  margin: 0 0 18px;
+  padding: 10px 14px;
+  color: var(--f-ink-soft);
+  background: var(--f-wash);
+  border-left: 2px solid var(--f-metal);
+  font: 400 14px/1.8 var(--f-ui);
+}
+
+/* ---------- 10. 标签索引（/tags/、/categories/、/series/） ---------- */
+html[data-theme] .main:has(> .terms-tags) > .page-header {
+  margin-bottom: clamp(10px, 1.6vw, 18px);
+  border-bottom: 0;
+}
+
+html[data-theme] .main .terms-filter-box {
+  max-width: 460px;
+  margin: 0 0 4px;
+  padding: 0;
+}
+
+html[data-theme] .main .terms-filter-box input#termsFilter {
+  width: 100%;
+  margin: 0;
+  padding: 9px 2px;
+  color: var(--f-ink);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--f-rule-strong);
+  border-radius: 0;
+  font: 400 15px/1.6 var(--f-book);
+  letter-spacing: .02em;
+}
+
+html[data-theme] .main .terms-filter-box input#termsFilter::placeholder {
+  color: var(--f-muted);
+  opacity: .82;
+  font-style: italic;
+}
+
+html[data-theme] .main .terms-filter-box input#termsFilter:focus {
+  outline: none;
+  border-bottom-color: var(--f-accent);
+  box-shadow: 0 1px 0 0 var(--f-accent);
+}
+
+html[data-theme] .main .terms-filter-empty {
+  width: auto;
+  margin: 18px 0 0;
+  padding: 0;
+  color: var(--f-ink-soft);
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  font: 400 15px/1.8 var(--f-book);
+}
+
+html[data-theme] .main:has(> .terms-tags) .terms-group-title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: clamp(24px, 2.8vw, 36px) 0 0;
+  color: var(--f-ink);
+  font: 600 clamp(20px, 1.7vw, 24px)/1.5 var(--f-serif);
+  letter-spacing: .09em;
+}
+
+html[data-theme] .main:has(> .terms-tags) .terms-group-title[hidden] {
+  display: none;
+}
+
+html[data-theme] .main:has(> .terms-tags) .terms-group-title::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  flex: none;
+  margin-left: 3px;
+  transform: rotate(45deg);
+  background: linear-gradient(135deg, var(--f-sea), var(--f-accent) 48%, var(--f-jewel));
+  border: 1px solid var(--f-metal);
+  box-shadow: 0 0 0 2px var(--f-ground), 0 0 0 3px var(--f-rule-strong);
+}
+
+html[data-theme] .main:has(> .terms-tags) .terms-group-title::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--f-rule-strong), transparent 82%);
+}
+
+html[data-theme] .main:has(> .terms-tags) .terms-tags {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  column-gap: clamp(22px, 3.2vw, 46px);
+  row-gap: 0;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  background: none;
+  border-top: 1px solid var(--f-rule-strong);
+}
+
+html[data-theme] .main:has(> .terms-tags) .terms-tags li {
+  display: block;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--f-rule);
+  background: none;
+}
+
+html[data-theme] .main:has(> .terms-tags) .terms-tags li.terms-filter-hidden {
+  display: none;
+}
+
+html[data-theme] .main:has(> .terms-tags) .terms-tags a {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  padding: 12px 5px;
+  color: var(--f-ink);
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  font: 500 clamp(17px, 1.4vw, 19px)/1.6 var(--f-serif);
+  letter-spacing: .025em;
+  text-decoration: none;
+  transition: color .18s ease, background-color .18s ease;
+}
+
+html[data-theme] .main:has(> .terms-tags) .terms-tags a:hover,
+html[data-theme] .main:has(> .terms-tags) .terms-tags a:focus-visible {
+  color: var(--f-accent);
+  background: var(--f-wash);
+  box-shadow: none;
+}
+
+html[data-theme] .main:has(> .terms-tags) .terms-tags a sup,
+html[data-theme] .main:has(> .terms-tags) .terms-tags a strong {
+  display: inline;
+  color: var(--f-metal);
+  font: inherit;
+  vertical-align: baseline;
+}
+
+html[data-theme] .main:has(> .terms-tags) .terms-tags a sup sup {
+  color: var(--f-metal);
+  font: italic 400 14px/1 Georgia, "Times New Roman", serif;
+  letter-spacing: .04em;
+}
+
+/* ---------- 11. 词条页（/tags/xxx/、/categories/xxx/ 等，主题 list.html）：细线行 ---------- */
+html[data-theme] .main:has(> .post-entry) > .page-header {
+  margin-bottom: clamp(12px, 1.6vw, 20px);
+  border-bottom: 0;
+}
+
+html[data-theme] .main:has(> .post-entry) {
+  counter-reset: termrow;
+}
+
+html[data-theme] .main:has(> .post-entry) .lt-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 26px;
+  margin: 0 0 6px;
+  padding: 10px 0 11px;
+  border-top: 1px solid var(--f-rule-strong);
+  border-bottom: 1px solid var(--f-rule);
+}
+
+html[data-theme] .main:has(> .post-entry) .lt-label {
+  color: var(--f-metal);
+  font: italic 400 12.5px/1.7 Georgia, "Noto Serif SC", serif;
+  letter-spacing: .1em;
+}
+
+html[data-theme] .main:has(> .post-entry) .lt-btn,
+html[data-theme] .main:has(> .post-entry) .lt-chip {
+  color: var(--f-ink-soft);
+  font: 400 13.5px/1.6 var(--f-ui);
+}
+
+html[data-theme] .main:has(> .post-entry) .lt-btn.is-active,
+html[data-theme] .main:has(> .post-entry) .lt-chip.is-active {
+  color: var(--f-accent-deep);
+  font-weight: 600;
+}
+
+html[data-theme] .main:has(> .post-entry) > article.post-entry {
+  counter-increment: termrow;
+  position: relative;
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0;
+  margin: 0;
+  padding: 19px 0 21px;
+  min-width: 0;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--f-rule);
+  border-radius: 0;
+  box-shadow: none;
+  transform: none;
+  transition: background-color .18s ease;
+}
+
+html[data-theme] .main:has(> .post-entry) > article.post-entry:first-of-type {
+  border-top: 0;
+}
+
+html[data-theme] .main:has(> .post-entry) > article.post-entry::before {
+  content: counter(termrow, decimal-leading-zero);
+  grid-column: 1;
+  grid-row: 1 / span 4;
+  color: var(--f-metal);
+  font: italic 400 15px/2 Georgia, "Times New Roman", serif;
+  letter-spacing: .04em;
+}
+
+html[data-theme] .main:has(> .post-entry) > article.post-entry > :not(.entry-cover):not(.entry-link) {
+  grid-column: 2;
+  min-width: 0;
+}
+
+html[data-theme] .main:has(> .post-entry) > article.post-entry > .entry-cover {
+  display: none;
+}
+
+html[data-theme] .main:has(> .post-entry) > article.post-entry:hover,
+html[data-theme] .main:has(> .post-entry) > article.post-entry:focus-within {
+  background: var(--f-wash);
+  box-shadow: none;
+  transform: none;
+}
+
+html[data-theme] .main:has(> .post-entry) > article.post-entry .entry-header h2 {
+  margin: 0 0 5px;
+  color: var(--f-ink);
+  font: 600 clamp(22px, 1.9vw, 27px)/1.5 var(--f-serif);
+  letter-spacing: .05em;
+}
+
+html[data-theme] .main:has(> .post-entry) > article.post-entry .entry-content {
+  margin: 0 0 10px;
+  color: var(--f-ink-soft);
+  font: 400 15px/1.85 var(--f-book);
+  letter-spacing: .02em;
+}
+
+html[data-theme] .main:has(> .post-entry) > article.post-entry .entry-content p {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  color: var(--f-ink-soft);
+  font-size: inherit;
+  line-height: inherit;
+}
+
+html[data-theme] .main:has(> .post-entry) > article.post-entry .entry-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  color: var(--f-muted);
+  font: 400 13px/1.8 var(--f-ui);
+}
+
+html[data-theme] .main:has(> .post-entry) > article.post-entry .entry-footer .card-chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0;
+}
+
+html[data-theme] .main:has(> .post-entry) > article.post-entry .entry-footer .card-chip {
+  padding: 0;
+  color: var(--f-accent-deep);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  border-radius: 0;
+  font: 400 12.5px/1.8 var(--f-ui);
+  letter-spacing: .03em;
+  text-decoration: none;
+}
+
+html[data-theme] .main:has(> .post-entry) > article.post-entry .entry-footer .card-chip:hover {
+  border-bottom-color: var(--f-metal);
+}
+
+html[data-theme] .main:has(> .post-entry) .pagination {
+  display: flex;
+  gap: 20px;
+  margin: 20px 0 0;
+}
+
+html[data-theme] .main:has(> .post-entry) .pagination a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 4px 0;
+  color: var(--f-accent-deep);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--f-metal);
+  border-radius: 0;
+  font: 500 14px/1.5 var(--f-ui);
+  letter-spacing: .03em;
+}
+
+/* ---------- 12. 404：散佚的一叶 ---------- */
+html[data-theme] .main:has(> .not-found-page) {
+  min-height: 0;
+}
+
+.not-found-page.folio-404 {
+  position: relative;
+  width: min(88%, 1000px);
+  margin: clamp(34px, 5vw, 76px) auto clamp(20px, 4vw, 52px);
+  padding: clamp(32px, 4.6vw, 60px) clamp(18px, 4vw, 60px) clamp(34px, 4.4vw, 54px);
+  color: var(--f-ink-soft);
+  text-align: center;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--f-sheet-strong) 88%, transparent), color-mix(in srgb, var(--f-sheet) 88%, transparent));
+  border: 1px solid var(--f-rule-strong);
+  border-radius: 2px;
+  box-shadow: 0 30px 60px -46px color-mix(in srgb, var(--f-ink) 46%, transparent);
+  overflow: hidden;
+}
+
+.not-found-page.folio-404::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 1px solid var(--f-rule);
+  pointer-events: none;
+}
+
+.not-found-page.folio-404::after {
+  content: "";
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 46px;
+  height: 46px;
+  background: linear-gradient(225deg, var(--f-ground) 0 49%, var(--f-rule-strong) 50%, var(--f-sheet) 51% 100%);
+  border-bottom: 1px solid var(--f-rule);
+  border-left: 1px solid var(--f-rule);
+  pointer-events: none;
+}
+
+.folio-404-frame {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  margin-bottom: clamp(2px, .6vw, 8px);
+}
+
+.folio-404-signet {
+  display: inline-grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  color: var(--f-metal);
+  background: radial-gradient(circle at 32% 26%, color-mix(in srgb, var(--f-sheet-strong) 94%, white), var(--f-sheet) 62%, color-mix(in srgb, var(--f-metal) 18%, var(--f-sheet)));
+  border: 1px solid var(--f-metal);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 4px var(--f-sheet), inset 0 0 0 5px var(--f-rule-strong), 0 2px 5px color-mix(in srgb, var(--f-ink) 12%, transparent);
+}
+
+.folio-404-signet svg {
+  display: block;
+  width: 48px;
+  height: 48px;
+}
+
+html[data-theme] .main .not-found-page .not-found {
+  position: static;
+  display: block;
+  height: auto;
+  margin: clamp(8px, 1.4vw, 16px) 0 2px;
+  padding: 0;
+  color: var(--f-ink);
+  background: linear-gradient(112deg, color-mix(in srgb, var(--f-ink) 90%, var(--f-ink-soft)) 0 46%, color-mix(in srgb, var(--f-ink) 66%, var(--f-metal)) 48% 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font: 600 clamp(112px, 17vw, 210px)/.96 Georgia, "Times New Roman", serif;
+  letter-spacing: .01em;
+  text-align: center;
+}
+
+html[data-theme] .main .not-found-page .not-found-hint {
+  width: auto;
+  margin: clamp(8px, 1.2vw, 16px) auto 0;
+  padding: 0;
+  color: var(--f-ink-soft);
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  font: 400 clamp(15px, 1.25vw, 17px)/1.9 var(--f-book);
+  letter-spacing: .04em;
+}
+
+html[data-theme] .main .not-found-page .not-found-links {
+  counter-reset: exit;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0;
+  max-width: 640px;
+  margin: clamp(24px, 3vw, 36px) auto 0;
+  padding: 0;
+  border-top: 1px solid var(--f-rule-strong);
+  border-bottom: 1px solid var(--f-rule);
+}
+
+html[data-theme] .main .not-found-page .not-found-links a {
+  counter-increment: exit;
+  position: relative;
+  flex: 1 1 0;
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 10px;
+  min-width: 132px;
+  min-height: 54px;
+  margin: 0;
+  padding: 16px 14px;
+  color: var(--f-ink);
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  font: 500 17px/1.5 var(--f-serif);
+  letter-spacing: .06em;
+  text-decoration: none;
+  transition: color .18s ease, background-color .18s ease;
+}
+
+html[data-theme] .main .not-found-page .not-found-links a + a {
+  border-left: 1px solid var(--f-rule);
+}
+
+html[data-theme] .main .not-found-page .not-found-links a::before {
+  content: counter(exit, decimal-leading-zero);
+  color: var(--f-metal);
+  font: italic 400 13px/1 Georgia, "Times New Roman", serif;
+  letter-spacing: .06em;
+}
+
+html[data-theme] .main .not-found-page .not-found-links a:hover,
+html[data-theme] .main .not-found-page .not-found-links a:focus-visible {
+  color: var(--f-accent);
+  background: var(--f-wash);
+  border-color: var(--f-rule);
+  box-shadow: none;
+  transform: none;
+}
+
+/* ---------- 13. 工具库空态与已发布状态的轻微收整 ---------- */
+.folio-tools .folio-blank--tools {
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+}
+
+.folio-tools .folio-blank--tools .folio-blank-art svg {
+  max-width: 380px;
+  max-height: 280px;
+}
+
+html[data-theme] .main .folio-tools > .tb-intro,
+html[data-theme] .main .folio-tools .post-content {
+  max-width: 46em;
+  color: var(--f-ink-soft);
+  font: 400 15.5px/1.95 var(--f-book);
+}
+
+html[data-theme] .main .folio-tools .tb-toolbar {
+  margin-top: 4px;
+}
+
+html[data-theme] .main .folio-tools .tb-search-input {
+  background: color-mix(in srgb, var(--f-sheet) 70%, transparent);
+  border: 1px solid var(--f-rule-strong);
+  border-radius: 2px;
+}
+
+html[data-theme] .main .folio-tools .tb-chip {
+  color: var(--f-ink-soft);
+}
+
+html[data-theme] .main .folio-tools .tb-chip.is-active {
+  color: var(--f-accent-deep);
+}
+
+/* 6.6 单篇项目页：目录改为正文之上的纸面条目，不悬在卷首上 */
+body.has-toc-rail:has(.post-single .project-meta) .toc-rail {
+  display: none !important;
+}
+
+body.has-toc-rail .post-single:has(.project-meta) > .toc {
+  display: block;
+  margin: 0 0 clamp(16px, 2vw, 24px);
+  padding: 10px 0 11px;
+  color: var(--f-ink-soft);
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--f-rule);
+  border-bottom: 1px solid var(--f-rule);
+  border-radius: 0;
+}
+
+.post-single:has(.project-meta) > .toc summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  width: auto;
+  min-height: 30px;
+  margin: 0;
+  padding: 3px 0;
+  color: var(--f-metal);
+  font: italic 400 13px/1.7 Georgia, "Noto Serif SC", serif;
+  letter-spacing: .14em;
+  list-style: none;
+  cursor: pointer;
+}
+
+.post-single:has(.project-meta) > .toc summary::-webkit-details-marker {
+  display: none;
+}
+
+.post-single:has(.project-meta) > .toc summary::before {
+  content: "";
+  width: 20px;
+  height: 1px;
+  flex: none;
+  background: var(--f-metal);
+  opacity: .7;
+}
+
+.post-single:has(.project-meta) > .toc summary .title {
+  display: inline;
+  margin: 0;
+  font-weight: 400;
+}
+
+.post-single:has(.project-meta) > .toc .inner {
+  margin: 6px 0 0;
+  padding: 0;
+}
+
+.post-single:has(.project-meta) > .toc nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.post-single:has(.project-meta) > .toc nav li {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.post-single:has(.project-meta) > .toc nav a {
+  display: inline-block;
+  padding: 4px 0;
+  color: var(--f-ink-soft);
+  border-bottom: 1px solid transparent;
+  font: 400 14px/1.8 var(--f-ui);
+  text-decoration: none;
+}
+
+.post-single:has(.project-meta) > .toc nav a:hover,
+.post-single:has(.project-meta) > .toc nav a:focus-visible {
+  color: var(--f-accent);
+  border-bottom-color: var(--f-metal);
+}
+
+.post-single:has(.project-meta) > .post-header h1.post-title::before {
+  content: "";
+  position: absolute;
+  left: 15px;
+  top: 17px;
+  display: block;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  background: var(--f-accent);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.4l2.1 7.5 7.5 2.1-7.5 2.1L12 21.6l-2.1-7.5L2.4 12l7.5-2.1z'/%3E%3Ccircle cx='12' cy='12' r='9.2' fill='none' stroke='%23000' stroke-width='1'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.4l2.1 7.5 7.5 2.1-7.5 2.1L12 21.6l-2.1-7.5L2.4 12l7.5-2.1z'/%3E%3Ccircle cx='12' cy='12' r='9.2' fill='none' stroke='%23000' stroke-width='1'/%3E%3C/svg%3E") center / contain no-repeat;
+  opacity: .92;
+}
+
+/* ---------- 14. 暗色与窄屏 ---------- */
+html[data-theme="dark"] .folio-signet,
+html[data-theme="dark"] .folio-404-signet,
+html[data-theme="dark"] .post-single:has(.project-meta) > .post-header::before,
+html[data-theme="dark"] .main :is(.main:has(> #searchbox) > .page-header, .main:has(> .terms-tags) > .page-header, .main:has(> .post-entry) > .page-header, .workshop > .page-header)::before {
+  background: radial-gradient(circle at 30% 24%, color-mix(in srgb, var(--f-sheet-strong) 96%, var(--f-metal) 4%), var(--f-sheet) 60%, color-mix(in srgb, var(--f-metal) 16%, var(--f-sheet)));
+}
+
+html[data-theme="dark"] .folio-blank,
+html[data-theme="dark"] .not-found-page.folio-404 {
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--f-sheet-strong) 60%, transparent), 0 26px 50px -36px rgba(0, 0, 0, .7);
+}
+
+html[data-theme="dark"] .folio-blank::after {
+  border-color: var(--f-rule);
+}
+
+html[data-theme="dark"] .not-found-page.folio-404::after {
+  background: linear-gradient(225deg, var(--f-ground) 0 49%, var(--f-rule-strong) 50%, var(--f-sheet-strong) 51% 100%);
+}
+
+html[data-theme="dark"] .main .not-found-page .not-found {
+  background: linear-gradient(112deg, var(--f-ink) 0 46%, color-mix(in srgb, var(--f-ink) 62%, var(--f-accent)) 48% 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+html[data-theme="dark"] .main .folio-about .bento-tile {
+  border-bottom-color: var(--f-rule);
+}
+
+@media (max-width: 1120px) {
+  .project-index--workshop .project-index-item {
+    column-gap: clamp(22px, 3vw, 38px);
+  }
+
+  .folio-masthead h1,
+  html[data-theme] .main:has(> #searchbox) > .page-header h1,
+  html[data-theme] .main:has(> .terms-tags) > .page-header h1,
+  html[data-theme] .main:has(> .post-entry) > .page-header h1,
+  html[data-theme] .main .workshop > .page-header h1 {
+    font-size: clamp(32px, 4vw, 44px);
+  }
+}
+
+@media (max-width: 900px) {
+  html[data-theme] .main .folio-page,
+  html[data-theme] .main:has(> .project-home),
+  html[data-theme] .main:has(.post-single .project-meta),
+  html[data-theme] .main:has(> #searchbox),
+  html[data-theme] .main:has(> .terms-tags),
+  html[data-theme] .main:has(> .post-entry) {
+    width: 90%;
+  }
+
+  html[data-theme] .main > section.workshop:not(.folio-page) {
+    width: 90%;
+  }
+
+  html[data-theme] .main .project-index--workshop .project-index-item {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 20px;
+  }
+
+  .project-index--workshop .work-info::after {
+    display: none;
+  }
+
+  html[data-theme] .main .project-index--workshop .project-index-item:first-child {
+    padding-top: 4px;
+  }
+
+  .project-index--workshop .project-index-title {
+    font-size: clamp(27px, 4.6vw, 34px);
+  }
+
+  .folio-blank,
+  html[data-theme] .main .study-empty.folio-blank {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 24px;
+  }
+
+  .folio-blank-art {
+    order: 2;
+  }
+
+  .folio-blank-art svg {
+    max-width: 320px;
+    max-height: 230px;
+  }
+
+  .folio-journal .folio-blank--journal {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .folio-about > p:first-of-type {
+    font-size: 19px;
+  }
+
+  .folio-colophon .work-footer .work-actions {
+    margin-left: 0;
+    width: 100%;
+  }
+}
+
+@media (max-width: 740px) {
+  html[data-theme] .main .folio-page,
+  html[data-theme] .main:has(> .project-home),
+  html[data-theme] .main:has(.post-single .project-meta),
+  html[data-theme] .main:has(> #searchbox),
+  html[data-theme] .main:has(> .terms-tags),
+  html[data-theme] .main:has(> .post-entry) {
+    width: 90%;
+    padding-top: 28px;
+  }
+
+  html[data-theme] .main > section.workshop:not(.folio-page) {
+    width: 90%;
+    padding-top: 28px;
+  }
+
+  .folio-masthead {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 13px;
+    margin-bottom: 24px;
+    padding-bottom: 18px;
+  }
+
+  .folio-signet {
+    width: 40px;
+    height: 40px;
+    margin-top: 4px;
+    box-shadow: inset 0 0 0 3px var(--f-sheet), inset 0 0 0 4px var(--f-rule-strong), 0 2px 5px color-mix(in srgb, var(--f-ink) 12%, transparent);
+  }
+
+  .folio-signet svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  .folio-masthead h1 {
+    font-size: clamp(30px, 8vw, 38px);
+    letter-spacing: .06em;
+  }
+
+  .folio-deck {
+    margin-top: 7px;
+    font-size: 14.5px;
+    line-height: 1.8;
+  }
+
+  .folio-folio {
+    display: none;
+  }
+
+  html[data-theme] .main:has(> #searchbox) > .page-header,
+  html[data-theme] .main:has(> .terms-tags) > .page-header,
+  html[data-theme] .main:has(> .post-entry) > .page-header,
+  html[data-theme] .main .workshop > .page-header,
+  .post-single:has(.project-meta) > .post-header {
+    padding-left: 54px;
+    min-height: 46px;
+  }
+
+  html[data-theme] .main:has(> #searchbox) > .page-header::before,
+  html[data-theme] .main:has(> .terms-tags) > .page-header::before,
+  html[data-theme] .main:has(> .post-entry) > .page-header::before,
+  html[data-theme] .main .workshop > .page-header::before,
+  .post-single:has(.project-meta) > .post-header::before {
+    width: 40px;
+    height: 40px;
+    box-shadow: inset 0 0 0 3px var(--f-sheet), inset 0 0 0 4px var(--f-rule-strong), 0 2px 5px color-mix(in srgb, var(--f-ink) 12%, transparent);
+  }
+
+  .post-single:has(.project-meta) > .post-header h1.post-title::before {
+    left: 11px;
+    top: 12px;
+    width: 18px;
+    height: 18px;
+  }
+
+  html[data-theme] .main:has(> #searchbox) > .page-header h1::before,
+  html[data-theme] .main:has(> .terms-tags) > .page-header h1::before,
+  html[data-theme] .main:has(> .post-entry) > .page-header h1::before,
+  html[data-theme] .main .workshop > .page-header h1::before {
+    left: 11px;
+    top: 12px;
+    width: 18px;
+    height: 18px;
+  }
+
+  html[data-theme] .main:has(> #searchbox) > .page-header h1,
+  html[data-theme] .main:has(> .terms-tags) > .page-header h1,
+  html[data-theme] .main:has(> .post-entry) > .page-header h1,
+  html[data-theme] .main .workshop > .page-header h1,
+  .post-single:has(.project-meta) > .post-header h1.post-title {
+    font-size: clamp(30px, 8vw, 38px);
+    letter-spacing: .06em;
+  }
+
+  html[data-theme] .main:has(> #searchbox) > .page-header::after,
+  html[data-theme] .main:has(> .terms-tags) > .page-header::after,
+  html[data-theme] .main:has(> .post-entry) > .page-header::after,
+  html[data-theme] .main .workshop > .page-header::after,
+  .post-single:has(.project-meta) > .post-header::after {
+    display: none;
+  }
+
+  html[data-theme] .main .study-empty.folio-blank,
+  html[data-theme] .main .folio-blank {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 22px;
+    padding: 24px 20px 26px;
+  }
+
+  .folio-blank-copy {
+    order: 1;
+  }
+
+  .folio-blank-art {
+    order: 2;
+  }
+
+  .folio-blank-art svg {
+    max-width: 260px;
+    max-height: 190px;
+  }
+
+  .folio-blank .folio-tide {
+    order: 2;
+  }
+
+  html[data-theme] .main .folio-blank h2,
+  html[data-theme] .main .folio-journal .folio-blank .journal-empty {
+    font-size: clamp(22px, 6.4vw, 28px);
+    margin-bottom: 9px;
+  }
+
+  html[data-theme] .main .folio-blank p {
+    font-size: 14.5px;
+    line-height: 1.9;
+  }
+
+  .folio-blank-exits {
+    margin-top: 18px;
+    gap: 4px 20px;
+  }
+
+  html[data-theme] .main .folio-blank .folio-exit-primary {
+    font-size: 16px;
+  }
+
+  .folio-blank-elsewhere {
+    margin-top: 16px;
+    gap: 2px 18px;
+  }
+
+  #preview-local.folio-preview {
+    padding: 10px 12px;
+    gap: 4px 12px;
+  }
+
+  #preview-local.folio-preview > button {
+    font-size: 15px;
+  }
+
+  #preview-local.folio-preview > small {
+    font-size: 12.5px;
+  }
+
+  html[data-theme] .main .folio-journal .journal-year article {
+    grid-template-columns: 58px minmax(0, 1fr);
+    gap: 3px 14px;
+    padding: 15px 2px;
+  }
+
+  html[data-theme] .main .folio-journal .journal-year p {
+    grid-column: 2;
+  }
+
+  html[data-theme] .main .project-index--workshop .project-index-item {
+    padding: 22px 0 24px;
+    row-gap: 17px;
+  }
+
+  html[data-theme] .main .project-index--workshop .work-info {
+    padding-top: 20px;
+  }
+
+  .project-index--workshop .project-index-title {
+    font-size: clamp(26px, 7.2vw, 32px);
+  }
+
+  html[data-theme] .main .project-index--workshop .project-index-desc {
+    margin-top: 8px;
+    font-size: 14.5px;
+    line-height: 1.85;
+  }
+
+  html[data-theme] .main .project-index--workshop .work-actions {
+    margin-top: 15px;
+    padding-top: 11px;
+    gap: 4px 16px;
+  }
+
+  html[data-theme] .main .project-index--workshop .work-actions .work-actions {
+    gap: 2px 16px;
+  }
+
+  html[data-theme] .main .project-index--workshop .work-actions a {
+    min-height: 42px;
+    font-size: 13.5px;
+  }
+
+  html[data-theme] .main .project-index--workshop .work-actions a.work-open {
+    font-size: 15.5px;
+  }
+
+  html[data-theme] .main .project-index--outline .project-index-link {
+    grid-template-columns: 36px minmax(0, 1fr);
+  }
+
+  html[data-theme] .main .project-index--outline details {
+    margin-left: 36px;
+  }
+
+  html[data-theme] .main .project-index--outline .work-info {
+    padding: 13px 2px 14px 0;
+  }
+
+  html[data-theme] .main .project-meta {
+    gap: 6px 16px;
+  }
+
+  html[data-theme] .main .project-meta .work-actions {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  .post-single:has(.project-meta) > .post-content {
+    font-size: 15.5px;
+    line-height: 1.9;
+  }
+
+  .post-single:has(.project-meta) > .post-header .post-meta {
+    margin-top: 7px;
+    font-size: 12.5px;
+  }
+
+  html[data-theme] .main .folio-gallery .samples {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px 16px;
+    margin-bottom: 26px;
+  }
+
+  html[data-theme] .main .folio-gallery .samples > button::before {
+    margin-bottom: 8px;
+    padding-bottom: 6px;
+    font-size: 11.5px;
+  }
+
+  html[data-theme] .main .folio-gallery .samples img {
+    margin-bottom: 10px;
+    padding: 6px;
+  }
+
+  html[data-theme] .main .folio-gallery .samples strong {
+    font-size: 18px;
+    letter-spacing: .06em;
+  }
+
+  html[data-theme] .main .folio-gallery .samples small {
+    margin-top: 2px;
+    font-size: 11.5px;
+    letter-spacing: .04em;
+  }
+
+  .sample-view {
+    width: min(94%, 520px);
+    max-height: 92vh;
+  }
+
+  .sample-view > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding: 18px 18px 20px;
+  }
+
+  .sample-view .close {
+    top: 8px;
+    right: 8px;
+    width: 34px;
+    height: 34px;
+  }
+
+  .sample-view .sample-plate {
+    padding: 6px;
+  }
+
+  .sample-view .sample-art {
+    max-height: 38vh;
+  }
+
+  .sample-view .sample-copy {
+    padding-right: 0;
+  }
+
+  .sample-view .sample-copy h2 {
+    font-size: 25px;
+  }
+
+  .sample-view .sample-copy small {
+    margin-bottom: 10px;
+  }
+
+  .sample-view .sample-copy p {
+    margin-bottom: 15px;
+    padding-top: 11px;
+    font-size: 15px;
+    line-height: 1.85;
+  }
+
+  .sample-view .sample-controls {
+    padding-top: 8px;
+    gap: 4px 12px;
+  }
+
+  .sample-view .sample-controls button,
+  .sample-view .sample-controls a {
+    font-size: 13px;
+    min-height: 40px;
+  }
+
+  html[data-theme] .main .folio-about > p:first-of-type {
+    font-size: 18px;
+    line-height: 1.85;
+  }
+
+  html[data-theme] .main .folio-about > .bento {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  html[data-theme] .main .folio-about > ul {
+    font-size: 14px;
+  }
+
+  html[data-theme] .main .folio-colophon .work-footer .work-actions {
+    gap: 2px 16px;
+  }
+
+  html[data-theme] .main:has(> #searchbox) #searchbox .local-fields {
+    gap: 6px 14px;
+  }
+
+  html[data-theme] .main:has(> #searchbox) #searchbox .local-fields input#searchInput {
+    flex-basis: 100%;
+    padding: 8px 2px;
+    font-size: 19px;
+  }
+
+  html[data-theme] .main:has(> #searchbox) #searchResults li {
+    padding: 14px 4px 15px;
+  }
+
+  html[data-theme] .main:has(> #searchbox) #searchResults .search-title {
+    font-size: 18px;
+  }
+
+  html[data-theme] .main:has(> #searchbox) #searchResults li > span[aria-hidden] {
+    top: 17px;
+    right: 4px;
+  }
+
+  html[data-theme] .main:has(> .terms-tags) .terms-tags {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    column-gap: 20px;
+  }
+
+  html[data-theme] .main:has(> .terms-tags) .terms-tags a {
+    padding: 11px 3px;
+    font-size: 17px;
+  }
+
+  html[data-theme] .main:has(> .terms-tags) .terms-filter-box {
+    max-width: 100%;
+  }
+
+  html[data-theme] .main:has(> .post-entry) > article.post-entry {
+    grid-template-columns: 34px minmax(0, 1fr);
+    padding: 16px 0 18px;
+  }
+
+  html[data-theme] .main:has(> .post-entry) > article.post-entry::before {
+    font-size: 13.5px;
+  }
+
+  html[data-theme] .main:has(> .post-entry) > article.post-entry .entry-header h2 {
+    font-size: 21px;
+  }
+
+  html[data-theme] .main:has(> .post-entry) > article.post-entry .entry-content {
+    font-size: 14px;
+  }
+
+  .not-found-page.folio-404 {
+    width: 90%;
+    margin-top: 26px;
+    padding: 30px 16px 30px;
+  }
+
+  .not-found-page.folio-404::after {
+    width: 34px;
+    height: 34px;
+  }
+
+  .folio-404-signet {
+    width: 50px;
+    height: 50px;
+  }
+
+  .folio-404-signet svg {
+    width: 38px;
+    height: 38px;
+  }
+
+  html[data-theme] .main .not-found-page .not-found {
+    font-size: clamp(104px, 32vw, 150px);
+    margin-bottom: 4px;
+  }
+
+  html[data-theme] .main .not-found-page .not-found-hint {
+    font-size: 14.5px;
+    line-height: 1.85;
+    padding-inline: 8px;
+  }
+
+  html[data-theme] .main .not-found-page .not-found-links {
+    flex-direction: column;
+    max-width: 320px;
+    margin-top: 24px;
+  }
+
+  html[data-theme] .main .not-found-page .not-found-links a {
+    flex: none;
+    width: 100%;
+    min-height: 52px;
+    padding: 13px 12px;
+  }
+
+  html[data-theme] .main .not-found-page .not-found-links a + a {
+    border-left: 0;
+    border-top: 1px solid var(--f-rule);
+  }
+
+  body.has-toc-rail:has(.post-single .project-meta) .toc-rail {
+    display: none;
+  }
+}
+
+@media (max-width: 380px) {
+  html[data-theme] .main .folio-gallery .samples {
+    gap: 18px 12px;
+  }
+
+  html[data-theme] .main .folio-gallery .samples strong {
+    font-size: 16.5px;
+  }
+
+  .folio-blank-elsewhere {
+    gap: 2px 8px;
+  }
+
+  .folio-blank-elsewhere a + a::before {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .folio-blank-art svg,
+  .folio-masthead *,
+  .project-plate,
+  .folio-gallery .samples img,
+  .folio-gallery .samples strong,
+  .sample-view *,
+  .main :is(.pagination a, .project-index-item, .work-actions a, .study-row, .journal-year article, .journal-year h3 a, .terms-tags a, .post-entry, #searchResults li, #searchResults li > span[aria-hidden], .folio-tide *),
+  html[data-theme] .main .folio-blank *,
+  html[data-theme] .main .not-found-links a {
+    transition: none !important;
+  }
+
+  .project-index--workshop .project-index-item:has(.project-index-link:hover) .project-plate,
+  .project-index--workshop .project-index-item:has(.project-index-link:focus-visible) .project-plate,
+  .folio-gallery .samples > button:is(:hover, :focus-visible) img {
+    transform: none;
+  }
+}

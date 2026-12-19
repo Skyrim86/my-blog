@@ -1,21 +1,28 @@
 {{ define "main" }}
-<section class="knowledge study">
-<div id="paper-list">
-<h1>{{ .Title }}</h1>
-<div id="preview-local" hidden>
-  <button type="button">{{ i18n "paperChoose" }}</button>
-  <input type="file" accept=".md,.markdown" hidden>
-  <small>{{ i18n "paperLocal" }}</small>
-  <p role="status"></p>
-</div>
-{{ partial "paper-filter.html" . }}
-{{ range .RegularPages.ByTitle }}
-  {{ $n := .Params.study }}
-  <a class="study-row" id="entry-{{ md5 .RelPermalink }}" href="{{ .RelPermalink }}">
-    <span class="concept-type">{{ $n.branch }} · {{ $n.course | default $n.topic }} {{ if $n.demo }} · {{ i18n "studyDemo" }}{{ end }}</span>
-    <strong>{{ .Title }}</strong>
-  </a>
-{{ else }}{{ partial "study-empty.html" . }}{{ end }}
-</div>
+<section class="knowledge study folio-page folio-notebook">
+  <header class="folio-masthead">
+    <span class="folio-signet" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h14v18H6q-2 0-2-2V5q0-2 2-2M8 3v18M12 3v8l2.5-2 2.5 2V3"/></svg></span>
+    <div class="folio-masthead-body">
+      <h1>{{ .Title }}</h1>
+    </div>
+    <span class="folio-folio" aria-hidden="true">III</span>
+  </header>
+  <div id="paper-list">
+    <div id="preview-local" class="folio-preview" hidden>
+      <span class="folio-preview-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4.2L16.6 4.2a1.6 1.6 0 0 1 2.2 0l1 1a1.6 1.6 0 0 1 0 2.2L8.2 19 4 20Z"/><path d="M14.8 6l3.2 3.2M6 15.8l2.2 2.2"/></svg></span>
+      <button type="button">{{ i18n "paperChoose" }}</button>
+      <input type="file" accept=".md,.markdown" hidden>
+      <small>{{ i18n "paperLocal" }}</small>
+      <p role="status"></p>
+    </div>
+    {{ partial "paper-filter.html" . }}
+    {{ range .RegularPages.ByTitle }}
+      {{ $n := .Params.study }}
+      <a class="study-row" id="entry-{{ md5 .RelPermalink }}" href="{{ .RelPermalink }}">
+        <span class="concept-type">{{ $n.branch }} · {{ $n.course | default $n.topic }} {{ if $n.demo }} · {{ i18n "studyDemo" }}{{ end }}</span>
+        <strong>{{ .Title }}</strong>
+      </a>
+    {{ else }}{{ partial "study-empty.html" . }}{{ end }}
+  </div>
 </section>
 {{ end }}

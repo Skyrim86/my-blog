@@ -2,10 +2,13 @@
 {{ $data := index hugo.Data "course-catalog" }}
 <article class="catalog-page catalog-solo">
   <header class="catalog-hero catalog-hero-single">
-    <div>
+    <div class="catalog-hero-title">
       <p class="catalog-eyebrow">{{ i18n "courseEyebrow" }}</p>
       <h1 class="catalog-title">{{ $data.meta.title }}</h1>
     </div>
+    {{- with $data.meta.intro }}
+    <p class="catalog-lead">{{ . }}</p>
+    {{- end }}
   </header>
 
   <div class="catalog-features">

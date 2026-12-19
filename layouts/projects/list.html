@@ -1,7 +1,14 @@
 {{ define "main" }}
-<section class="workshop">
-  {{ partial "page-head.html" (dict "page" .) }}
-  {{ with .Content }}<div class="post-content md-content">{{ . }}</div>{{ end }}
+<section class="workshop folio-page folio-projects">
+  <header class="folio-masthead">
+    <span class="folio-signet" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.6" r="1.7"/><path d="M12 6.3 4.6 20.2M12 6.3l7.4 13.9M6.6 15.8h10.8"/></svg></span>
+    <div class="folio-masthead-body">
+      <h1>{{ .Title }}</h1>
+      {{ with .Description }}<p class="folio-deck">{{ . | markdownify }}</p>{{ end }}
+    </div>
+    <span class="folio-folio" aria-hidden="true">IV</span>
+  </header>
+  {{ with .Content }}<div class="post-content md-content folio-prose">{{ . }}</div>{{ end }}
   {{ partial "project-index.html" . }}
   {{ with .Paginator }}
   {{ if gt .TotalPages 1 }}
@@ -13,10 +20,10 @@
   {{ end }}
   <nav class="work-actions work-footer">
     {{ if eq .Parent.Kind "home" }}
-      <a href="{{ "about/" | relLangURL }}">{{ i18n "workAbout" }} →</a>
-      <a href="{{ "collection/" | relLangURL }}">{{ i18n "workGallery" }} →</a>
+      <a href="{{ "about/" | relLangURL }}">{{ i18n "workAbout" }} <span aria-hidden="true">→</span></a>
+      <a href="{{ "collection/" | relLangURL }}">{{ i18n "workGallery" }} <span aria-hidden="true">→</span></a>
     {{ else }}
-      <a href="{{ .Parent.RelPermalink }}">← {{ .Parent.Title }}</a>
+      <a href="{{ .Parent.RelPermalink }}"><span aria-hidden="true">←</span> {{ .Parent.Title }}</a>
     {{ end }}
     {{ if .Param "ShowRssButtonInSectionTermList" }}{{ with .OutputFormats.Get "rss" }}<a href="{{ .RelPermalink }}">RSS</a>{{ end }}{{ end }}
   </nav>

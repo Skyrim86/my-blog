@@ -12,7 +12,7 @@
   function apply(value, remember = false) {
     document.documentElement.dataset.theme = value ? 'dark' : 'light'
     if (home) document.body.classList.toggle('dark', value)
-    const button = home && document.querySelector('header .toggle')
+    const button = document.querySelector('.folio-header .toggle')
     if (button) button.setAttribute('aria-label', value ? button.dataset.day : button.dataset.night)
     if (remember) {
       try { localStorage.setItem(key, value ? 'dark' : 'light') } catch {}

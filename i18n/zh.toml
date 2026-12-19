@@ -1830,3 +1830,12 @@ other = "核验于 {{ .date }}"
 other = "返回中文读本"
 [courseOfficialEntry]
 other = "官方课程入口"
+
+[roomNavMenu]
+other = "目录"
+
+[roomNavMenuLabel]
+other = "全站目录"
+
+[folioFooterNav]
+other = "页脚导航"

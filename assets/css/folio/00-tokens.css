@@ -1,0 +1,89 @@
+/* 《潮汐帖 · 活页本》设计令牌。
+   这一层在首页与内页都是最后加载：旧的同名变量在这里重新归位，
+   新的组件只读 --f-*。色相沿用已验证的晨汐/夜航，不另起一套配色。 */
+:root {
+  --f-ground: #eef3f9;
+  --f-sheet: #fbfcf8;
+  --f-sheet-strong: #fffefa;
+  --f-ink: #142b4c;
+  --f-ink-soft: #304963;
+  --f-muted: #4b6077;   /* ≥4.8:1 even over the cool halo; smaller meta copy uses this */
+  --f-accent: #2e5a94;
+  --f-accent-deep: #1f4174;
+  --f-metal: #765527;   /* brass used as small text, not only as a rule */
+  --f-jewel: #8c3854;
+  --f-sea: #86bfd0;
+  --f-rule: rgba(28, 57, 95, .15);
+  --f-rule-strong: rgba(28, 57, 95, .28);
+  --f-wash: rgba(43, 83, 134, .055);
+  --f-wash-strong: rgba(43, 83, 134, .10);
+  --f-shadow: 0 18px 50px rgba(18, 38, 74, .13);
+  --f-shadow-soft: 0 5px 20px rgba(18, 38, 74, .07);
+  --f-ease: cubic-bezier(.2, .7, .2, 1);
+  --f-radius: 3px;
+  --f-radius-control: 7px;
+  --f-measure: 1180px;
+  --f-reading: 45rem;
+  --f-header-height: 74px;
+  --f-serif: Georgia, "Noto Serif SC", "Source Han Serif SC", "Songti SC", STZhongsong, SimSun, serif;
+  --f-ui: "Segoe UI", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --f-book: Cambria, "Noto Serif SC", "Source Han Serif SC", "Songti SC", STSong, SimSun, serif;
+}
+
+html[data-theme="dark"] {
+  --f-ground: #111018;
+  --f-sheet: #191621;
+  --f-sheet-strong: #1c1824;
+  --f-ink: #f5e9d9;
+  --f-ink-soft: #e4d7ce;
+  --f-muted: #c8b9bc;
+  --f-accent: #ebc38e;
+  --f-accent-deep: #d8a86f;
+  --f-metal: #caa36d;
+  --f-jewel: #a23b57;
+  --f-sea: #7baeba;
+  --f-rule: rgba(235, 195, 142, .16);
+  --f-rule-strong: rgba(235, 195, 142, .30);
+  --f-wash: rgba(235, 195, 142, .065);
+  --f-wash-strong: rgba(235, 195, 142, .12);
+  --f-shadow: 0 18px 50px rgba(0, 0, 0, .45);
+  --f-shadow-soft: 0 5px 20px rgba(0, 0, 0, .25);
+}
+
+/* Inner pages inherit the same roles as the cover. Existing components read
+   the legacy names, so map those onto the new roles once, here. */
+html[data-theme] body:not(.room) {
+  --theme: var(--f-ground);
+  --entry: var(--f-sheet);
+  --primary: var(--f-ink);
+  --secondary: var(--f-muted);
+  --content: var(--f-ink-soft);
+  --border: var(--f-rule-strong);
+  --tertiary: var(--f-wash-strong);
+  --accent: var(--f-accent);
+  --rule: var(--f-rule);
+  --metal: var(--f-metal);
+  --wash: var(--f-wash);
+  --faded: var(--f-wash);
+  color: var(--f-ink-soft);
+  background-color: var(--f-ground);
+  background-image:
+    radial-gradient(ellipse 64vw 44vh at 84% -8%, color-mix(in srgb, var(--f-sea) 24%, transparent), transparent 72%),
+    radial-gradient(ellipse 50vw 38vh at 4% 104%, color-mix(in srgb, var(--f-accent) 11%, transparent), transparent 75%);
+  background-attachment: fixed;
+}
+
+html[data-theme="dark"] body:not(.room) {
+  background-image:
+    radial-gradient(ellipse 62vw 46vh at 84% -8%, color-mix(in srgb, var(--f-jewel) 35%, transparent), transparent 76%),
+    radial-gradient(ellipse 52vw 40vh at 3% 104%, color-mix(in srgb, var(--f-accent) 8%, transparent), transparent 75%);
+}
+
+::selection {
+  background: color-mix(in srgb, var(--f-accent) 24%, transparent);
+  color: var(--f-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --f-ease: linear; }
+}

@@ -7,17 +7,20 @@
 <meta name="description" content="{{ i18n "coverDescription" }}">
 <link rel="canonical" href="{{ .Permalink }}">
 <link rel="alternate" type="application/rss+xml" href="{{ "index.xml" | relURL }}">
+<link rel="icon" href="{{ "favicon.ico" | relURL }}" sizes="any">
+<link rel="icon" href="{{ "favicon-32x32.png" | relURL }}" type="image/png" sizes="32x32">
 <title>{{ i18n "coverTitle" }}</title>
 {{ $early := resources.Get "js/home-tone.js" | minify | fingerprint }}
 <link rel="preload" href="{{ $early.RelPermalink }}" as="script" fetchpriority="high">
 {{ $home := slice (resources.Get "bell/room-nav.css") (resources.Get "bell/preview.css") (resources.Get "bell/home.css") (resources.Get "bell/almanac.css") | resources.Concat "assets/css/home.css" | minify | fingerprint }}
 {{ partialCached "bell-styles.html" (slice "finish" "surround" "navigation" "translation") "home" }}
 <link rel="stylesheet" href="{{ $home.RelPermalink }}">
+{{ partial "folio-styles.html" . }}
 </head>
-<body class="room">
+<body class="room" id="top">
 <script src="{{ $early.RelPermalink }}" data-day="{{ "bell/scene-quay-day.webp" | relURL }}" data-night="{{ "bell/scene-quay-night.webp" | relURL }}"></script>
 <a class="skip-link" href="#main-content">{{ i18n "skipToContent" }}</a>
-{{ partial "room-header.html" true }}
+{{ partial "room-header.html" . }}
 <main id="main-content" tabindex="-1">
   <section class="hero" aria-labelledby="book-title">
     <div class="hero-backdrop" aria-hidden="true">
@@ -61,11 +64,20 @@
   </div>
 </main>
 {{ partial "home-gallery.html" . }}
+{{ partial "folio-footer.html" . }}
 {{ partial "music-scripts.html" . }}
 {{ range slice "quotes" "translation" "sample-cards" }}<script defer src="{{ printf "bell/%s.js" . | relURL }}"></script>{{ end }}
 {{ $js := resources.Get "js/home-cover.js" | minify | fingerprint }}
 <script defer src="{{ $js.RelPermalink }}"></script>
 {{ $alm := resources.Get "js/home-almanac.js" | minify | fingerprint }}
 <script defer src="{{ $alm.RelPermalink }}"></script>
-<script defer src="{{ "bell/tone.js" | relURL }}?v=02"></script>
+{{ $searchKey := resources.Get "js/search-shortcut.js" | minify | fingerprint }}
+<script defer src="{{ $searchKey.RelPermalink }}" integrity="{{ $searchKey.Data.Integrity }}" crossorigin="anonymous" data-search-url="{{ "search/" | relLangURL }}"></script>
+{{ $ritual := resources.Get "js/folio-ritual.js" | minify | fingerprint }}
+<script defer src="{{ $ritual.RelPermalink }}" integrity="{{ $ritual.Data.Integrity }}" crossorigin="anonymous"
+  data-goldfish="{{ "bell/ritual/sprite-goldfish.webp" | relURL }}"
+  data-firebird="{{ "bell/ritual/sprite-firebird.webp" | relURL }}"></script>
+{{ $sticky := resources.Get "js/header-sticky.js" | minify | fingerprint }}
+<script defer src="{{ $sticky.RelPermalink }}" integrity="{{ $sticky.Data.Integrity }}" crossorigin="anonymous"></script>
+<script defer src="{{ "bell/tone.js" | relURL }}?v=03"></script>
 </body></html>

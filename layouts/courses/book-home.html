@@ -52,8 +52,10 @@
   <section class="course-sources" id="sources">
     <h2>{{ i18n "bookSource" }}</h2>
     <p>{{ $book.source }}</p>
-    {{ range $book.links }}<a href="{{ .url | relURL }}">{{ .name }} ↗</a>{{ end }}
-    <a href="{{ printf "courses/%s/materials/" $course.id | relLangURL }}">{{ i18n "bookMaterials" }} ⟶</a>
+    <div class="course-source-links">
+      {{ range $book.links }}<a href="{{ .url | relURL }}">{{ .name }} ↗</a>{{ end }}
+      <a class="course-source-materials" href="{{ printf "courses/%s/materials/" $course.id | relLangURL }}">{{ i18n "bookMaterials" }} ⟶</a>
+    </div>
   </section>
 </article>
 {{ end }}

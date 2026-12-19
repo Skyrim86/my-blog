@@ -1,0 +1,58 @@
+/* Shared small primitives. Page-specific skins follow in 25/30/40. */
+html {
+  scroll-padding-top: calc(var(--f-header-height) + 18px);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+:where(a, button, summary, input, select, textarea):focus-visible {
+  outline: 2px solid var(--f-accent);
+  outline-offset: 3px;
+}
+
+body:not(.room) main :where(a, button, summary, input, select, textarea):focus-visible {
+  outline-color: var(--f-accent);
+}
+
+body.room :focus-visible {
+  outline: 2px solid var(--f-accent);
+  outline-offset: 4px;
+}
+
+.skip-link {
+  position: fixed;
+  top: 10px;
+  left: 14px;
+  z-index: 1000;
+  padding: 10px 16px;
+  color: var(--f-sheet-strong);
+  background: var(--f-accent-deep);
+  border: 1px solid var(--f-metal);
+  border-radius: var(--f-radius);
+  font: 500 14px/1.5 var(--f-ui);
+  transform: translateY(-160%);
+  transition: transform .18s var(--f-ease);
+}
+
+.skip-link:focus { transform: translateY(0); }
+
+button, a, input, select, summary { touch-action: manipulation; }
+
+img { max-width: 100%; }
+
+::selection { background: color-mix(in srgb, var(--f-accent) 24%, transparent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .skip-link { transition: none; }
+}
+
+@media print {
+  body > header.folio-header,
+  .folio-footer,
+  .folio-popover { display: none !important; }
+  html { scroll-padding-top: 0 !important; }
+}

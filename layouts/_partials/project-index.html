@@ -7,7 +7,7 @@
   {{- $children = $pager.Pages }}
 {{- end }}
 {{- if $children }}
-<nav class="project-index" aria-label="{{ .Title }}">
+<nav class="project-index{{ if $root }} project-index--workshop{{ else }} project-index--outline{{ end }}" aria-label="{{ .Title }}">
   {{ if not $root }}<h2 class="project-index-heading">{{ i18n "projectIndex" }}</h2>{{ end }}
   <ol class="project-index-list">
     {{- range $children }}
@@ -21,9 +21,169 @@
       {{- range .GetTerms "tags" }}{{ $tags = $tags | append .LinkTitle }}{{ end }}
     {{- end }}
     <li class="project-index-item" data-date="{{ if not $latest.IsZero }}{{ $latest.Format "2006-01-02" }}{{ end }}" data-tags="{{ delimit (uniq $tags) "," }}">
-      {{ if and $root .Params.cover.image }}
-        {{ partial "cover.html" (dict "cxt" . "IsSingle" false "isHidden" (or .Params.cover.hidden .Params.cover.hiddenInList)) }}
-      {{ end }}
+      {{- if $root }}
+      {{- /* 工坊总览的封面是线刻图版：按项目 slug 选图（CMC2026 = 三角测量 + 干燥曲线，
+             本博客 = 铃、蔷薇与活页），不加载任何位图；未登记的项目走通用图版。 */ -}}
+      {{- $plate := "generic" -}}
+      {{- $slug := lower (path.Base .File.Dir) -}}
+      {{- if eq $slug "cmc2026" }}{{ $plate = "cmc" }}{{ else if eq $slug "my-blog" }}{{ $plate = "blog" }}{{ end }}
+      <div class="project-plate project-plate--{{ $plate }}" aria-hidden="true">
+        {{- if eq $plate "cmc" }}
+        <svg viewBox="0 0 640 400" role="presentation" focusable="false">
+          <defs>
+            <pattern id="ppGridCmc" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="var(--f-ink)" stroke-width=".6" stroke-opacity=".24"/></pattern>
+            <clipPath id="ppClipCmc"><rect x="20" y="20" width="600" height="360"/></clipPath>
+          </defs>
+          <g clip-path="url(#ppClipCmc)">
+            <rect x="20" y="20" width="600" height="360" fill="url(#ppGridCmc)"/>
+            <path class="pp-major-grid" d="M116 20V380M212 20V380M308 20V380M404 20V380M500 20V380M596 20V380M20 116H620M20 212H620M20 308H620"/>
+            <g class="pp-range-soft">
+              <circle cx="170" cy="272" r="122"/><circle cx="170" cy="272" r="182"/>
+              <circle cx="470" cy="262" r="138"/><circle cx="470" cy="262" r="198"/>
+              <circle cx="330" cy="110" r="74"/><circle cx="330" cy="110" r="134"/>
+            </g>
+            <g class="pp-range">
+              <circle cx="170" cy="272" r="152.3"/><circle cx="470" cy="262" r="167.6"/><circle cx="330" cy="110" r="103.9"/>
+            </g>
+            <path class="pp-link" d="M170 272L470 262L330 110Z"/>
+            <path class="pp-bearing" d="M170 272L310 212M470 262L310 212M330 110L310 212"/>
+            <g class="pp-signal">
+              <path d="M338 203Q345 212 338 221"/><path d="M345 198Q355 212 345 226"/><path d="M352 193Q365 212 352 231"/>
+            </g>
+            <g class="pp-target">
+              <circle cx="310" cy="212" r="25"/><circle cx="310" cy="212" r="17"/>
+              <path d="M310 188V236M286 212H334"/>
+              <rect x="303.5" y="205.5" width="13" height="13" transform="rotate(45 310 212)"/>
+            </g>
+            <g class="pp-station">
+              <circle cx="170" cy="272" r="8"/><circle cx="470" cy="262" r="8"/><circle cx="330" cy="110" r="8"/>
+              <path d="M170 258V286M156 272H184M470 248V276M456 262H484M330 96V124M316 110H344"/>
+              <circle class="pp-station-dot" cx="170" cy="272" r="2.4"/><circle class="pp-station-dot" cx="470" cy="262" r="2.4"/><circle class="pp-station-dot" cx="330" cy="110" r="2.4"/>
+            </g>
+            <g class="pp-label">
+              <text x="138" y="282">A</text><text x="488" y="272">B</text><text x="302" y="106">C</text>
+            </g>
+            <g class="pp-compass">
+              <circle cx="560" cy="88" r="35" fill="none"/><circle cx="560" cy="88" r="28" stroke-dasharray="1.5 4" fill="none"/>
+              <path d="M560 52l6.5 29.5L560 88l-6.5-6.5Z" class="pp-compass-dark"/>
+              <path d="M560 124l-6.5-29.5 6.5 6.5 6.5-6.5Z" class="pp-compass-light"/>
+              <path d="M596 88l-29.5 6.5 6.5-6.5-6.5-6.5Z" class="pp-compass-light"/>
+              <path d="M524 88l29.5-6.5-6.5 6.5 6.5 6.5Z" class="pp-compass-dark"/>
+              <path d="M548 76l24 24M572 76l-24 24" stroke-width=".8" opacity=".5"/>
+              <circle cx="560" cy="88" r="3.2" class="pp-compass-hub"/>
+              <text x="560" y="43" text-anchor="middle" class="pp-caps pp-caps--tiny">N</text>
+            </g>
+            <text x="50" y="62" class="pp-caps">CMC · MMXXVI</text>
+            <path class="pp-rule" d="M50 72H146"/>
+            <g class="pp-inset">
+              <rect x="52" y="300" width="168" height="68" class="pp-inset-bg"/>
+              <path class="pp-inset-axis" d="M68 310V356H208"/>
+              <path class="pp-inset-grid" d="M68 326H208M68 341H208M104 310V356M140 310V356M176 310V356"/>
+              <path class="pp-inset-curve" d="M68 316C92 317 98 332 122 340S174 349 208 353"/>
+              <path class="pp-inset-dot" d="M104 331m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0M158 345m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/>
+              <path class="pp-inset-drop" d="M104 331V356M158 345V356" stroke-dasharray="1.5 3"/>
+            </g>
+            <path class="pp-ticks" d="M32 26v10M48 30v6M64 30v6M80 30v6M96 30v6M112 26v10M128 30v6M144 30v6M160 30v6M176 30v6M192 26v10M208 30v6M224 30v6M240 30v6M256 30v6M272 26v10M288 30v6M304 30v6M320 30v6M336 30v6M352 26v10M368 30v6M384 30v6M400 30v6M416 30v6M432 26v10M448 30v6M464 30v6M480 30v6M496 30v6M512 26v10M528 30v6M544 30v6M560 30v6M576 30v6M592 26v10M608 30v6"/>
+            <path class="pp-ticks" d="M32 374v-10M48 370v-6M64 370v-6M80 370v-6M96 370v-6M112 374v-10M128 370v-6M144 370v-6M160 370v-6M176 370v-6M192 374v-10M208 370v-6M224 370v-6M240 370v-6M256 370v-6M272 374v-10M288 370v-6M304 370v-6M320 370v-6M336 370v-6M352 374v-10M368 370v-6M384 370v-6M400 370v-6M416 370v-6M432 374v-10M448 370v-6M464 370v-6M480 370v-6M496 370v-6M512 374v-10M528 370v-6M544 370v-6M560 370v-6M576 370v-6M592 374v-10M608 370v-6"/>
+          </g>
+        </svg>
+        {{- else if eq $plate "blog" }}
+        <svg viewBox="0 0 640 400" role="presentation" focusable="false">
+          <defs>
+            <pattern id="ppGridBlog" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="var(--f-accent)" stroke-width=".6" stroke-opacity=".22"/></pattern>
+            <pattern id="ppHatchBlog" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(42)"><path d="M0 0V5" fill="none" stroke="var(--f-ink)" stroke-width=".7" stroke-opacity=".38"/></pattern>
+            <clipPath id="ppClipBlog"><rect x="20" y="20" width="600" height="360"/></clipPath>
+            <linearGradient id="ppBlogPage" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--f-sheet-strong)"/><stop offset="1" stop-color="var(--f-sheet)"/></linearGradient>
+            <g id="ppStarBlog"><path d="M0-7Q1-1 7 0 1 1 0 7-1 1-7 0-1-1 0-7Z"/></g>
+          </defs>
+          <g clip-path="url(#ppClipBlog)">
+            <rect x="20" y="20" width="600" height="360" fill="url(#ppGridBlog)"/>
+            <g class="pp-arcs">
+              <circle cx="320" cy="172" r="96"/><circle cx="320" cy="172" r="126" stroke-dasharray="2 6"/>
+              <circle cx="320" cy="172" r="156"/><circle cx="320" cy="172" r="188" stroke-dasharray="2 6"/><circle cx="320" cy="172" r="222"/>
+            </g>
+            <path class="pp-rule" d="M320 20V50"/>
+            <g class="pp-bell">
+              <circle class="pp-bell-loop" cx="320" cy="55" r="7"/>
+              <path class="pp-bell-body" d="M320 64C290 66 280 92 276 120C272 146 258 160 242 168L242 176Q280 188 320 188Q360 188 398 176L398 168C382 160 368 146 364 120C360 92 350 66 320 64Z"/>
+              <path class="pp-bell-shade" d="M320 72C296 74 288 96 284 122C280 146 268 160 254 168M320 72C344 74 352 96 356 122C360 146 372 160 386 168"/>
+              <path class="pp-bell-band" d="M265 143Q320 157 375 143M251 163Q320 180 389 163M288 100Q320 110 352 100"/>
+              <path class="pp-bell-ribs" d="M304 142V184M312 142V186M320 142V188M328 142V186M336 142V184"/>
+              <g class="pp-rosette">
+                <path d="M320 108c6 6 6 10 0 14-6-4-6-8 0-14ZM337 123c-6 6-10 6-14 0 4-6 8-6 14 0ZM303 123c6 6 10 6 14 0-4-6-8-6-14 0ZM320 138c-6-6-6-10 0-14 6 4 6 8 0 14Z"/>
+                <circle cx="320" cy="123" r="3.2"/>
+              </g>
+              <path class="pp-bell-line" d="M320 188V198"/>
+              <circle class="pp-bell-clapper" cx="320" cy="203" r="8"/>
+            </g>
+            <use href="#ppStarBlog" x="232" y="94" class="pp-star"/>
+            <use href="#ppStarBlog" x="414" y="78" class="pp-star"/>
+            <use href="#ppStarBlog" x="264" y="148" class="pp-star"/>
+            <use href="#ppStarBlog" x="398" y="152" class="pp-star"/>
+            <g class="pp-rose">
+              <path class="pp-rose-stem" d="M512 344C500 302 516 270 500 234C490 210 478 188 468 154"/>
+              <path class="pp-leaf" d="M506 288C486 282 472 264 470 246C492 252 504 270 506 288Z"/>
+              <path class="pp-leaf-vein" d="M504 284C494 272 484 260 474 250"/>
+              <path class="pp-leaf" d="M502 252C520 252 538 240 546 222C526 224 510 236 502 252Z"/>
+              <path class="pp-leaf-vein" d="M506 248C518 242 530 234 542 226"/>
+              <path class="pp-leaf" d="M484 206C468 200 456 186 454 170C470 174 480 188 484 206Z"/>
+              <path class="pp-leaf-vein" d="M480 200C470 190 462 182 456 174"/>
+              <path class="pp-bloom-outer" d="M462 121C475 119 482 130 478 138C484 147 474 158 463 156C452 160 442 151 445 141C439 131 450 119 462 121Z"/>
+              <path class="pp-bloom-sepal" d="M452 152C442 155 436 163 433 172C444 169 450 162 452 152ZM470 154C480 158 486 166 488 174C478 171 472 164 470 154Z"/>
+              <path class="pp-bloom-swirl" d="M462 126C471 128 474 137 467 142C460 146 452 141 454 134C456 129 462 128 466 132C470 136 466 140 462 139"/>
+              <path class="pp-bloom-petal" d="M462 121C466 126 468 131 468 136M477 129C472 131 468 134 465 137M474 148C469 145 465 143 462 140M453 151C456 146 459 142 462 139M447 134C452 135 457 136 461 137"/>
+            </g>
+            <ellipse cx="320" cy="352" rx="214" ry="14" class="pp-book-shadow"/>
+            <g class="pp-book">
+              <path class="pp-book-cover" d="M130 265C200 246 272 250 320 271C368 250 440 246 510 265L499 346C430 332 368 334 320 354C272 334 210 332 141 346Z"/>
+              <path class="pp-book-spine" d="M138 268C204 250 274 254 320 273C366 254 436 250 502 268"/>
+              <path class="pp-page pp-page--left" d="M320 274C272 252 206 250 142 264L156 338C214 328 270 332 316 348Z"/>
+              <path class="pp-page pp-page--right" d="M320 274C368 252 434 250 498 264L484 338C426 328 370 332 324 348Z"/>
+              <path class="pp-page-stack" d="M149 342C210 332 268 336 318 352M144 346C208 336 268 340 320 356M490 342C430 332 372 336 322 352M496 346C432 336 372 340 320 356"/>
+              <path class="pp-book-gutter" d="M320 274V348"/>
+              <g class="pp-rules-left">
+                <path d="M166 284C214 272 262 274 300 286"/><path d="M172 295C218 284 262 286 302 297"/><path d="M175 306C220 295 264 297 304 308"/><path d="M178 317C222 306 264 308 306 319"/><path d="M181 328C224 318 264 320 307 330"/>
+              </g>
+              <g class="pp-rules-right">
+                <path d="M474 284C426 272 378 274 340 286"/><path d="M468 295C422 284 378 286 338 297"/><path d="M465 306C420 295 376 297 336 308"/><path d="M462 317C418 306 376 308 334 319"/><path d="M459 328C416 318 376 320 333 330"/>
+              </g>
+              <g class="pp-page-mark">
+                <circle cx="402" cy="300" r="12"/><path d="M402 290l10 10-10 10-10-10Z"/><circle cx="402" cy="300" r="2.4" class="pp-page-mark-dot"/>
+              </g>
+              <path class="pp-ribbon" d="M313 271H327L330 374L320 361L310 374Z"/>
+              <path class="pp-ribbon-fold" d="M313 271L320 280L327 271"/>
+            </g>
+            <g class="pp-book-stack-lines"><path d="M166 326h38M170 331h26M438 326h36M444 331h24"/></g>
+            <text x="50" y="62" class="pp-caps">FOLIO · MMXXVI</text>
+            <path class="pp-rule" d="M50 72H154"/>
+            <g class="pp-corner-mark"><path d="M574 52h16M582 44v16"/><circle cx="582" cy="52" r="7" fill="none"/></g>
+          </g>
+        </svg>
+        {{- else }}
+        <svg viewBox="0 0 640 400" role="presentation" focusable="false">
+          <defs>
+            <pattern id="ppGridGen" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="var(--f-ink)" stroke-width=".6" stroke-opacity=".2"/></pattern>
+            <clipPath id="ppClipGen"><rect x="20" y="20" width="600" height="360"/></clipPath>
+          </defs>
+          <g clip-path="url(#ppClipGen)">
+            <rect x="20" y="20" width="600" height="360" fill="url(#ppGridGen)"/>
+            <g class="pp-arcs"><circle cx="320" cy="200" r="96"/><circle cx="320" cy="200" r="128" stroke-dasharray="2 6"/><circle cx="320" cy="200" r="164"/></g>
+            <g class="pp-generic-seal">
+              <rect x="268" y="148" width="104" height="104" transform="rotate(45 320 200)"/>
+              <circle cx="320" cy="200" r="56"/><circle cx="320" cy="200" r="44" stroke-dasharray="1.5 4"/>
+              <path d="M320 156l14 30 30 14-30 14-14 30-14-30-30-14 30-14Z"/>
+              <circle cx="320" cy="200" r="5" class="pp-generic-hub"/>
+            </g>
+            <path class="pp-rule" d="M120 300H250M390 300H520M140 316H230M410 316H500"/>
+            <text x="50" y="62" class="pp-caps">PLATE</text>
+            <path class="pp-rule" d="M50 72H110"/>
+            <path class="pp-ticks" d="M32 26v10M48 30v6M64 30v6M80 30v6M96 30v6M112 26v10M128 30v6M144 30v6M160 30v6M176 30v6M192 26v10M208 30v6M224 30v6M240 30v6M256 30v6M272 26v10M288 30v6M304 30v6M320 30v6M336 30v6M352 26v10M368 30v6M384 30v6M400 30v6M416 30v6M432 26v10M448 30v6M464 30v6M480 30v6M496 30v6M512 26v10M528 30v6M544 30v6M560 30v6M576 30v6M592 26v10M608 30v6"/>
+            <path class="pp-ticks" d="M32 374v-10M48 370v-6M64 370v-6M80 370v-6M96 370v-6M112 374v-10M128 370v-6M144 370v-6M160 370v-6M176 370v-6M192 374v-10M208 370v-6M224 370v-6M240 370v-6M256 370v-6M272 374v-10M288 370v-6M304 370v-6M320 370v-6M336 370v-6M352 374v-10M368 370v-6M384 370v-6M400 370v-6M416 370v-6M432 374v-10M448 370v-6M464 370v-6M480 370v-6M496 370v-6M512 374v-10M528 370v-6M544 370v-6M560 370v-6M576 370v-6M592 374v-10M608 370v-6"/>
+          </g>
+        </svg>
+        {{- end }}
+      </div>
+      {{- end }}
       <div class="work-info">
         <a class="project-index-link" href="{{ .RelPermalink }}">
           <span class="project-index-title">{{ .Title }}</span>
@@ -35,8 +195,8 @@
           {{- end }}
         </a>
         {{ if $root }}
-        <div class="work-actions">
-          <a href="{{ .RelPermalink }}">{{ if .IsSection }}{{ i18n "chipDocs" (dict "count" (len $docs)) }}{{ else }}{{ i18n "workOverview" }}{{ end }} →</a>
+        <div class="work-actions work-actions--project">
+          <a class="work-open" href="{{ .RelPermalink }}">{{ if .IsSection }}{{ i18n "chipDocs" (dict "count" (len $docs)) }}{{ else }}{{ i18n "workOverview" }}{{ end }} <span aria-hidden="true">→</span></a>
           {{ partial "project-actions.html" . }}
         </div>
         {{ else if $docs }}

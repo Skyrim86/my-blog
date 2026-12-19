@@ -9,8 +9,14 @@
 {{- $tb := index hugo.Data "math-toolbox" }}
 {{- $tbURL := .RelPermalink }}
 
-<article class="post-single toolbox-page">
-  {{- partial "page-head.html" (dict "page" .) }}
+<article class="post-single toolbox-page folio-page folio-tools{{ if not $tb.cards }} folio-tools--empty{{ end }}">
+  <header class="folio-masthead">
+    <span class="folio-signet" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8 20.4 21l-8.4-4.6L3.6 21Z"/><circle cx="12" cy="11.6" r="1.9"/><path d="M12 5.6v4.2"/></svg></span>
+    <div class="folio-masthead-body">
+      <h1>{{ .Title }}</h1>
+      {{- with .Description }}<p class="folio-deck">{{ . }}</p>{{- end }}
+    </div>
+  </header>
 
   {{- if .Content }}
   <div class="post-content md-content tb-intro">
@@ -53,7 +59,36 @@
   </div>
   {{- end }}
   {{- else }}
-  {{ with site.GetPage "/library" }}<a href="{{ .RelPermalink }}#math">{{ .Title }} →</a>{{ end }}
+  <div class="folio-blank folio-blank--tools">
+    <div class="folio-blank-copy">
+      <div class="folio-blank-exits">
+        {{- with site.GetPage "/library" }}<a class="folio-exit-primary" href="{{ .RelPermalink }}#math">{{ .Title }} <span aria-hidden="true">→</span></a>{{ end }}
+      </div>
+      <nav class="folio-blank-elsewhere" aria-label="{{ i18n "roomNavMenuLabel" }}">
+        {{- with .Parent }}<a href="{{ .RelPermalink }}">{{ i18n "courseHomeLink" }}</a>{{ end }}
+        <a href="{{ "courses/" | relURL }}">{{ i18n "courseBackCatalog" }}</a>
+        <a href="{{ "search/" | relURL }}">{{ i18n "roomNavSearch" }}</a>
+      </nav>
+    </div>
+    <div class="folio-blank-art" aria-hidden="true">
+      <svg viewBox="0 0 420 300" role="presentation" focusable="false">
+        <g transform="translate(210 150)">
+          <circle r="104" fill="none" stroke="var(--f-rule-strong)"/>
+          <circle r="92" fill="none" stroke="var(--f-metal)" stroke-opacity=".6" stroke-dasharray="1.5 5"/>
+          <circle r="64" fill="none" stroke="var(--f-rule-strong)"/>
+          <path d="M0-118V-98M0 118V98M-118 0h20M118 0h-20M-84-84l14 14M84 84 70 70M-84 84l14-14M84-84 70-70" stroke="var(--f-metal)" stroke-width="1.4" stroke-linecap="round"/>
+          <path d="M0-78 20 0 0 78-20 0Z" fill="var(--f-wash)" stroke="var(--f-accent)" stroke-width="1.2"/>
+          <path d="M0-78 0 78M-88 0H88" stroke="var(--f-rule-strong)" stroke-width="1"/>
+          <path d="M0-60 12 0 0 60-12 0Z" fill="var(--f-jewel)" fill-opacity=".82"/>
+          <path d="M-86-34 0-12 86-34M-86 34 0 12 86 34" fill="none" stroke="var(--f-metal)" stroke-opacity=".65"/>
+          <path d="M0-40 14-14 40 0 14 14 0 40-14 14-40 0-14-14Z" fill="none" stroke="var(--f-metal)" stroke-width="1.1"/>
+          <circle r="4" fill="var(--f-sheet-strong)" stroke="var(--f-ink)"/>
+        </g>
+        <path d="M34 38h52M334 262h52" stroke="var(--f-metal)" stroke-width="1" opacity=".7"/>
+        <circle cx="34" cy="38" r="3" fill="var(--f-metal)"/><circle cx="386" cy="262" r="3" fill="var(--f-metal)"/>
+      </svg>
+    </div>
+  </div>
   {{- end }}
 </article>
 

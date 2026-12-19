@@ -8,8 +8,15 @@
     {{ $catalog = $catalog | append (dict "branch" . "topic" $entry.topic "entry" $entry) }}
   {{ end }}
 {{ end }}
-<article class="knowledge">
-  <header><h1>{{ .Title }}</h1>{{ if $items }}<p>{{ .Description }}</p>{{ end }}</header>
+<article class="knowledge folio-page folio-library{{ if not $items }} folio-library--empty{{ end }}">
+  <header class="folio-masthead">
+    <span class="folio-signet" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h4v16H3zM3 8h4M10 3v17M10 16h2M14 5l4-1 4 15-4 1zM17 16l4-1"/></svg></span>
+    <div class="folio-masthead-body">
+      <h1>{{ .Title }}</h1>
+      {{ with .Description }}<p class="folio-deck">{{ . }}</p>{{ end }}
+    </div>
+    <span class="folio-folio" aria-hidden="true">II</span>
+  </header>
   {{ if $items }}
   <div class="kb-mode" hidden>
     <button data-view="list" aria-pressed="true">{{ i18n "kbList" }}</button>

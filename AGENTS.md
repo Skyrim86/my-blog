@@ -47,6 +47,8 @@ Hugo 静态博客（中文）。本文件只放**每次动手都要遵守的规�
 14. **管理页（`tools/admin/`）受同样约束**：界面资源只能放 `tools/admin/ui/`（放进 `assets/**` 会被主题合并进公开站点资源 = 把管理界面发到线上）；写盘一律转交 `new-content.sh`/`push-blog.sh`，不要在 Node 里另写一套 front matter 或发布逻辑。**收藏库面板（首页 `data/home-cards.yaml`）同理**：清单的读写、排序、删除与卡面明度体检都在 `scripts/deck-edit.py` 里，管理页只把 ops 递过去、把 diff 和脚本输出回显。**编辑保存必须带 `GET /api/content/file` 返回的 `version`**（`PUT /api/content/file` 的必填版本，不匹配 409、缺版本 428），同仓库同时只能有一个管理实例；发布任务与恢复状态在仓库外 `ADMIN_STATE_DIR`，不要手删锁或把状态目录放进公开产物。规则与恢复口径见 [`docs/admin.md`](docs/admin.md) 第 22 节
 16. **知识库（wiki）发布的卡片也是生成产物**：知识库在**仓库外**，由 `ADMIN_WIKI` 指定或按[目录发现规则](tools/wiki-publish/README.md)定位，其中状态为「已验证」的卡片由 `python tools/wiki-publish/publish.py` 发布进来 —— 写进 `data/<库>-toolbox.json` 里**带 `source: wiki` 标记**的条目，以及对应的卡片页。**它只碰这些标记过的条目**，所以与规则 15 的 `import_course.py` 共存、互不覆盖。改内容改**知识库里的卡**再重跑发布；`--check` 只比对不写盘。归类取知识库 `maps/curriculum.yaml` 节点的 `分类`，key 必须在 `_meta/分类.yaml` 里，且与 `data/math-branches.yaml` / `data/cs-branches.yaml` 一致（发布器会校验这三张表）。**这条检查只在本地有意义**：知识库是仓库外的本地路径，CI 的机器上没有它 —— 所以它刻意不进 `.github/actions/validate/action.yml`、也不进 `scripts/push-blog.sh`，在体检面板里也只警告不阻断（判据与理由写在 `tools/admin/lib/checks.mjs` 那一项的注释里）
 
+17. **2026-12-19 起公开页面的装帧层在 `assets/css/folio/`**：`layouts/_partials/folio-styles.html` 按页族输出 `folio-core` + `folio-{home,courses,directories}`，效果页再接 `50-effects.css`；顺序必须晚于旧主题表。新样式只进这一层的对应文件，不把 `30-courses.css`/`40-directories.css` 串成全站包、不挪回 `extended/`。公开顶栏/卷尾是模板里的静态节点（`room-header.html`、`folio-footer.html`），不要再注入 `#room-head` 的 Shadow DOM。`check-css-split.mjs` 已把两件事列为阻断检查；详细契约与三个效果的降级口径见 [docs/folio.md](docs/folio.md)。
+
 ## 3. 内容怎么建
 
 | 形态 | 结构 | 关键 front matter |
@@ -61,6 +63,8 @@ Hugo 静态博客（中文）。本文件只放**每次动手都要遵守的规�
 **两条最容易犯的**：材料页/子项目页写 `tags`（会丢掉继承来的标签）；section 页写 `tags`（计数虚高且列表为空）。
 
 ## 4. 改功能去哪
+
+> 公开页面的装帧、静态顶栏/卷尾、字体与三个活页效果的入口、预算和降级口径先读 [docs/folio.md](docs/folio.md)。
 
 | 功能 | 实现位置 | 细节 |
 |---|---|---|
@@ -136,6 +140,8 @@ python tools/course-import/import_course.py --check   # 只比对：博客是否
 - 数学里写裸 `*`（如 `$R^*$`），**不要**写成 `\*`（KaTeX 没这个命令，一处就让构建失败；散文里的 `\*` 转义不受影响）；数学区里的 `§` 写 `\S`、圈号写 `\text{\textcircled{N}}`。这三类由 `scripts/fix-math-escapes.mjs` 自动修（管理页保存与 `push-blog.sh` 都调它）。**另外不要把 JSON 转义过的字符串直接粘进正文**（如 `$\\theta$`，双重转义）：`\\` 在 LaTeX 里是合法换行，只能在发布时由真检 `--fix` 验证后自动修。见 [`docs/formulas.md`](docs/formulas.md) 第 3、4 节
 
 ## 7. 文档索引：改 X 前先读 Y
+
+> 全站装帧、公共壳层与活页效果：`docs/folio.md`。只改正文、搜索或课程内容时不需要读它。
 
 | 要改的东西 | 先读 |
 |---|---|

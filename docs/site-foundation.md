@@ -117,3 +117,12 @@ if ($LASTEXITCODE) { throw "恢复构建失败" }
 ```
 
 每阶段结束时集中检查。外链与 GitHub Actions 更新沿用现有周检，报告中的重复资源和失效链接需人工判断，勿自动删除。生成归档后宜在另一存储设备另存一份。
+
+### 潮汐帖 · 活页本：全站装帧与三项活页效果（2026-12-19）
+
+公开首页与内页现在共用一本装帧。[`docs/folio.md`](folio.md) 是这一层的单一入口：`assets/css/folio/` 分为 `folio-core`（令牌、静态顶栏/卷尾、焦点与打印）和按页族的 `25-home` / `30-courses` / `40-directories`，有对应效果的页面才再加 `50-effects.css`。`layouts/_partials/folio-styles.html` 在 `home.html` 与 `baseof.html` 最后输出；两张大页族表不互相串页，`check-css-split.mjs` 已把加载关系和效果脚本条件列为阻断核对。
+
+- **静态壳层**：`room-header.html` 直接输出 `<header class="folio-header">`，首页与内页（包括无脚本）自带导航；≤740px 收成单行“目录 + 三枚主题钮”，目录用原生 popover。`folio-footer.html` 是共用卷尾。`tone.js` / `home-tone.js` 改读常驻 DOM 的 `.toggle`，`skyrim-tone-v1` 与 `html[data-theme]` 仍是唯一状态链；它同时写 `--disc-art-*`，别删掉这一步或悬浮播放器会回退请求旧壁纸。静态 `quotes/index.html` 自包含同一抬头与页脚。主题页脚已退出公开壳层；代码复制按钮由 `a11y-controls.js` 在 `.code-head` 创建，排版不再恢复 PaperMod footer 的内联脚本。
+- **三项“活页”**（详见 folio.md 与各脚本文件头）：首页只在用户主动点主题钮、两枚已有光体已由意图预热时播放 860ms 鱼鸟换页；知识库无卡片时是一块雕版水纹海报，指针/触屏唤出 4 秒左右自写 WebGL2 波场后归海报；长读本右缘按 4+ 个 h2 生长固定 120×558 花信藤，滚动定位，点叶跳标题。三个模块都只读 `window.__folio*` 暴露状态，缺能力不报错、不占位。
+- **量测**（同机 Edge headless，干净 HEAD 基线 vs 只含本次改动的候选树，1440×900、每项两次取上中位）：首页初始 gzip 185,941 → 198,256 B（+12,315，+6.6%），首屏无光体请求；`/courses/` +8,350 B（+5.0%）；lesson-01 +14,436 B（+3.7%）；`/search/` +10,510 B（+3.6%）；知识库空态 +18,597 B（+10.5%，含水月脚本/效果样式）。各页 CLS 0。光体合计 116,154 B，仅在悬停/聚焦主题钮后加载；没有增加首屏图片请求或放宽 `report-size.sh` 上限。
+- **回归口径**：现有首页星盘、读本目录/字号/专注/搜索/打印、搜索查询、收藏 dialog、无 JS、减少动态与 320–1920 无横向溢出均需在修改 `assets/css/folio/` 或三个 `folio-*.js` 后重跑。过程证据在 `work/样张/folio-living-20261219/README.md`；`static/bell/ritual/` 只留两枚 576px RGBA WebP，来源与处理记在 `docs/ritual-assets.md`。

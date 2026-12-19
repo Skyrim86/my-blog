@@ -1,0 +1,240 @@
+/* ==========================================================================
+   50-effects.css — 三件活页效果的外壳样式（最后加载，全部 .folio-* 命名域）
+
+   1. .folio-ritual           首页换场遮罩（由 folio-ritual.js 自建、自删）
+   2. .folio-tide*            月潮水盘：就绪时显 canvas / 失败时留海报
+   3. .folio-garden-canvas    读本右页边的花信藤（由 folio-garden.js 自建）
+
+   尺寸与主题色仍归 00-tokens / 30-courses / 40-directories；这里只做
+   状态切换、定位、合层与打印/减少动态的收尾。没有任何全局选择器。
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   一、首页换场：鱼跃成鸟（≤0.9s，主题在中点提交）
+   遮罩固定且 pointer-events:none；不锁滚动、不抢焦点、无按键绑定。
+   -------------------------------------------------------------------------- */
+
+.folio-ritual {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  contain: layout paint style;
+  isolation: isolate;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+  font-size: 0;
+  line-height: 0;
+}
+
+.folio-ritual[hidden] { display: none; }
+
+.folio-ritual__veil,
+.folio-ritual__glow,
+.folio-ritual__trail,
+.folio-ritual__ripple,
+.folio-ritual__courier {
+  position: absolute;
+  pointer-events: none;
+}
+
+.folio-ritual__veil {
+  inset: 0;
+  background:
+    radial-gradient(112% 92% at 48% 62%, rgba(255, 198, 121, .32), rgba(255, 150, 88, .06) 34%, transparent 58%),
+    radial-gradient(88% 78% at 82% 10%, rgba(104, 160, 208, .24), transparent 66%),
+    linear-gradient(158deg, #16253f 0%, #0d1529 42%, #090c1a 100%);
+  opacity: 0;
+}
+
+.folio-ritual[data-direction="to-light"] .folio-ritual__veil {
+  background:
+    radial-gradient(112% 92% at 48% 66%, rgba(255, 216, 154, .42), rgba(255, 172, 106, .08) 36%, transparent 60%),
+    radial-gradient(88% 78% at 82% 10%, rgba(150, 194, 224, .28), transparent 66%),
+    linear-gradient(158deg, #1c3350 0%, #112440 46%, #0a1324 100%);
+}
+
+.folio-ritual__glow {
+  left: 55%;
+  top: 45%;
+  width: min(68vmin, 680px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 222, 166, .80) 0%, rgba(255, 166, 92, .42) 34%, rgba(255, 112, 96, .16) 58%, transparent 72%);
+  filter: blur(4px);
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(.7);
+  will-change: transform, opacity;
+}
+
+.folio-ritual__trail {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.folio-ritual__trail-line {
+  fill: none;
+  stroke: url(#folio-ritual-ink);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 6px rgba(255, 188, 112, .72));
+  opacity: 0;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+}
+
+.folio-ritual__courier {
+  left: 0;
+  top: 0;
+  width: clamp(150px, 26vmin, 320px);
+  aspect-ratio: 1;
+  opacity: 0;
+  transform: translate3d(50vw, 50vh, 0) translate(-50%, -50%);
+  will-change: transform, opacity;
+}
+
+.folio-ritual__sprite {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  pointer-events: none;
+  -webkit-user-drag: none;
+  user-select: none;
+  will-change: opacity, transform;
+}
+
+/* Sprites are RGBA WebP (alpha derived from the glow); normal alpha blending
+   works on both dark veils, and drop-shadow follows the alpha silhouette. */
+.folio-ritual__sprite--fish {
+  filter: drop-shadow(0 0 14px rgba(255, 186, 94, .34));
+}
+
+.folio-ritual__sprite--bird {
+  filter: drop-shadow(0 0 14px rgba(255, 102, 82, .36));
+}
+
+.folio-ritual__ripple {
+  width: clamp(110px, 16vw, 200px);
+  aspect-ratio: 3.2 / 1;
+  translate: -50% -50%;
+}
+
+.folio-ritual[data-direction="to-dark"] .folio-ritual__ripple {
+  left: 41%;
+  top: 71%;
+}
+
+.folio-ritual[data-direction="to-light"] .folio-ritual__ripple {
+  left: 40%;
+  top: 80%;
+}
+
+.folio-ritual__ripple i {
+  position: absolute;
+  inset: 0;
+  border: 1.4px solid rgba(244, 249, 255, .86);
+  border-radius: 50%;
+  box-shadow: 0 0 10px rgba(206, 236, 255, .34), inset 0 0 8px rgba(206, 236, 255, .18);
+  opacity: 0;
+}
+
+/* --------------------------------------------------------------------------
+   二、潮汐水盘：data-state 与 data-active 都由 folio-tide.js 写入。
+   .folio-tide 的尺寸与底色由 40-directories.css 提供（aspect-ratio 720/400）。
+   静止时保留雕版海报（比静止的 WebGL 画面更细、更安静）；只有正在起涟漪的
+   那一小段（data-active="true"）才露出 canvas。未接脚本时 canvas 默认隐身。
+   -------------------------------------------------------------------------- */
+
+.folio-tide-canvas {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .45s var(--f-ease);
+}
+
+.folio-tide[data-state="ready"][data-active="true"] .folio-tide-canvas {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+  touch-action: pan-y;                /* 竖向滚动不被拦；脚本不 preventDefault，也不设 pointer capture */
+}
+
+.folio-tide[data-state="ready"][data-active="true"] .folio-tide-poster {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.folio-tide[data-state="fallback"] .folio-tide-canvas {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* 焦点从不落在 canvas 上；避免移动端长按菜单干扰“落石”。 */
+.folio-tide[data-state="ready"][data-active="true"] .folio-tide-canvas {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* --------------------------------------------------------------------------
+   三、读本页边花信：固定右页边，≤120px。位置按 1180px 读本卷宽估算：
+   1440 视口落在正文列（约 1209px 右缘）与右侧屏边之间；窄于 1280 不出现。
+   JS 在 >=1280 且 ≥4 个可见 h2 时才创建此 canvas，条件失效即 remove。
+   -------------------------------------------------------------------------- */
+
+.folio-garden-canvas {
+  position: fixed;
+  top: 50%;
+  right: clamp(12px, calc((100vw - 1180px) / 2 - 150px), 160px);
+  z-index: 30;
+  display: block;
+  width: clamp(84px, calc((100vw - 1120px) / 2), 120px);
+  height: clamp(300px, 62vh, 560px);
+  transform: translateY(-50%);
+  pointer-events: auto;
+  cursor: default;
+  opacity: .96;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 6%, #000 94%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 6%, #000 94%, transparent 100%);
+}
+
+@media (max-width: 1279px) {
+  .folio-garden-canvas { display: none !important; }
+}
+
+/* --------------------------------------------------------------------------
+   四、收尾：减少动态 / 打印
+   -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .folio-ritual { display: none !important; }
+  .folio-ritual__glow,
+  .folio-ritual__courier,
+  .folio-ritual__sprite { will-change: auto; }
+  .folio-tide-canvas { transition: none !important; }
+  .folio-garden-canvas { transition: none !important; }
+}
+
+@media print {
+  .folio-ritual,
+  .folio-garden-canvas { display: none !important; }
+
+  .folio-tide-canvas { display: none !important; }
+  .folio-tide[data-state="ready"][data-active="true"] .folio-tide-poster {
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+}
