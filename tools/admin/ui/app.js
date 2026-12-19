@@ -14,7 +14,12 @@ const api = {
   async get(path) {
     const res = await fetch(path);
     const data = await res.json().catch(() => ({}));
-    if (!res.ok || data.error) throw new Error(data.error || `HTTP ${res.status}`);
+    if (!res.ok || data.error) {
+      const err = new Error(data.error || `HTTP ${res.status}`);
+      err.status = res.status;
+      err.data = data;
+      throw err;
+    }
     return data;
   },
   async send(method, path, body) {
@@ -24,7 +29,12 @@ const api = {
       body: JSON.stringify(body ?? {}),
     });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok || data.error) throw new Error(data.error || `HTTP ${res.status}`);
+    if (!res.ok || data.error) {
+      const err = new Error(data.error || `HTTP ${res.status}`);
+      err.status = res.status;
+      err.data = data;
+      throw err;
+    }
     return data;
   },
 };
@@ -62,6 +72,16 @@ const store = {
   checks: { items: [], results: new Map(), running: false, selected: null, mode: null },
   ci: null,
 };
+
+// 壳层 / 暂存纯函数模块（shell.js、staging.js 先于本文件加载）。
+const shell = window.XingjianShell ?? null;
+const stageHelpers = window.XingjianStaging ?? null;
+let stageStore = null;
+try {
+  stageStore = stageHelpers ? stageHelpers.createStageStore(window.localStorage) : null;
+} catch {
+  stageStore = null; // 隐私模式 / 存储被禁：编辑照常，只是不能暂存
+}
 
 // ---------------- 顶栏状态 ----------------
 
@@ -136,19 +156,53 @@ function pollState() {
 
 let previewPath = null;
 let previewSequence = 0;
+let previewInfo = null; // 最近一次由服务端给出的 { url, href, exact, source, previewRunning, ... }
+let previewSavedVersion = null;
+let previewFrameSeq = 0;
 
 function renderPreviewStatus() {
-  const p = store.state?.preview;
-  const el = $('preview-status');
-  if (!store.state?.previewEnabled) {
-    el.textContent = '预览已关闭（--no-preview）';
-    return;
+  const st = store.state;
+  if (!st) return;
+  const p = st.preview;
+  const fact = stageHelpers
+    ? stageHelpers.describePreviewState({
+        previewEnabled: st.previewEnabled !== false,
+        previewRunning: p ? p.running : null,
+        previewReady: Boolean(p?.ready),
+        previewPort: p?.port ?? null,
+        previewPath,
+        activePath: pending?.path ?? null,
+        dirty: Boolean(pending && isPendingDirty(pending)),
+      })
+    : { text: p ? (p.ready ? `预览就绪 :${p.port}` : p.running ? '预览启动中…' : '预览未运行') : '预览：未知', tone: 'idle', dirty: false };
+  if (shell?.setPreviewFact) shell.setPreviewFact(fact);
+  else $('preview-status').textContent = fact.text;
+}
+
+// 把服务端给出的预览信息落到 iframe / 新标签链接上。refresh=true 时追加一次性参数，
+// 强制同一 URL 重新载入（iframe 的 src 赋相同值不一定重载）。
+function applyPreviewInfo(info, { refresh = false, bump = '', quiet = false } = {}) {
+  if (!info) return;
+  previewInfo = info;
+  $('preview-open').href = info.href ?? '#';
+  if (info.href) {
+    let src = info.href;
+    if (refresh) {
+      try {
+        const u = new URL(info.href, location.href);
+        u.searchParams.set('_xj', bump || String(++previewFrameSeq));
+        src = u.toString();
+      } catch {
+        src = info.href;
+      }
+    }
+    $('preview-frame').src = src;
+    if (!info.exact && !quiet) toast(info.note ?? '预览地址可能不准确');
+  } else {
+    // 预览未运行 / 被 --no-preview 关闭：撤掉旧 src，让舞台显示「已保存版本 / 未运行」占位提示。
+    $('preview-frame').removeAttribute('src');
   }
-  if (!p) {
-    el.textContent = '预览：未知';
-    return;
-  }
-  el.textContent = p.ready ? `预览就绪 :${p.port}` : p.running ? '预览启动中…' : '预览未运行';
+  renderPreviewStatus();
 }
 
 async function setPreviewFor(relPath) {
@@ -157,12 +211,10 @@ async function setPreviewFor(relPath) {
     const info = await api.get(`/api/preview/url?path=${encodeURIComponent(relPath)}`);
     if (request !== previewSequence) return;
     previewPath = relPath;
-    $('preview-open').href = info.href ?? '#';
-    if (info.href) {
-      $('preview-frame').src = info.href;
-      if (!info.exact) toast(info.note ?? '预览地址可能不准确');
-    } else {
-      toast('预览未运行：点「重启」启动 hugo server');
+    previewSavedVersion = pending?.path === relPath ? pending.version ?? null : null;
+    applyPreviewInfo(info);
+    if (!info.href && store.state?.previewEnabled !== false) {
+      toast(info.previewRunning ? '预览还没就绪：稍候点「刷新」' : '预览未运行：点「重启」启动 hugo server');
     }
   } catch (err) {
     if (request === previewSequence) toast(`计算预览地址失败：${err.message}`, 'error');
@@ -195,6 +247,7 @@ async function restartPreview(quiet = false) {
     if (st.ready) {
       if (!quiet) toast(`预览就绪：127.0.0.1:${st.port}`, 'ok');
       if (previewPath) await setPreviewFor(previewPath);
+      else renderPreviewStatus();
     } else {
       toast(`预览未就绪：${st.error ?? '超时'}（见服务端日志）`, 'error');
     }
@@ -202,6 +255,42 @@ async function restartPreview(quiet = false) {
     toast(`启动预览失败：${err.message}`, 'error');
   }
   refreshState();
+}
+
+// 保存成功后以服务端返回的 preview 为准刷新预览：
+//   地址变了（由服务端 URL 对比得出，不按文章类型 / 字段猜）→ 重启预览；
+//   地址没变 → 同一 URL 强制重载；未在预览当前文件 → 只更新状态与版本记录。
+async function refreshPreviewAfterSave(relPath, res) {
+  if (!stageHelpers) return;
+  let info = res?.preview && (res.preview.url || res.preview.href || res.preview.previewRunning === false) ? res.preview : null;
+  if (!info) {
+    try {
+      info = await api.get(`/api/preview/url?path=${encodeURIComponent(relPath)}`);
+    } catch {
+      renderPreviewStatus();
+      return;
+    }
+  }
+  const plan = stageHelpers.planPreviewAfterSave({
+    savedPath: relPath,
+    previewPath,
+    previousUrl: previewInfo?.url ?? null,
+    preview: info,
+    savedVersion: res?.version ?? null,
+  });
+  if (plan.action === 'restart') {
+    previewSavedVersion = res?.version ?? null;
+    toast('保存后页面地址已变化，正在重启预览以载入新地址…');
+    await restartPreview(true);
+    previewSavedVersion = res?.version ?? null;
+    renderPreviewStatus();
+  } else if (plan.action === 'refresh') {
+    previewSavedVersion = res?.version ?? null;
+    applyPreviewInfo(info, { refresh: true, bump: String(res?.version ?? '').slice(0, 10) || String(Date.now()), quiet: true });
+  } else {
+    if (previewPath === relPath) previewSavedVersion = res?.version ?? null;
+    renderPreviewStatus();
+  }
 }
 
 // ---------------- tab 切换 ----------------
@@ -286,7 +375,8 @@ $('tabs').addEventListener('click', (ev) => {
 function activateTab(name, { silent = false, reuseList = false } = {}) {
   if (!TABS.includes(name)) name = 'create';
   store.tab = name;
-  for (const b of $('tabs').querySelectorAll('button')) b.classList.toggle('active', b.dataset.tab === name);
+  if (shell?.syncNav) shell.syncNav(name);
+  else for (const b of $('tabs').querySelectorAll('button')) b.classList.toggle('active', b.dataset.tab === name);
   for (const p of document.querySelectorAll('.panel')) p.classList.toggle('active', p.id === `panel-${name}`);
   if (!silent) setHash(name);
   if (name === 'edit') return loadTree(reuseList);
@@ -1088,6 +1178,14 @@ function treeGroupOf(item) {
   return item.groupLabel ? item.groupLabel : item.typeLabel;
 }
 
+function hasStaged(path) {
+  try {
+    return Boolean(stageStore?.get(path));
+  } catch {
+    return false;
+  }
+}
+
 function renderTree() {
   renderRecent();
   const kw = $('tree-search').value.trim().toLowerCase();
@@ -1115,10 +1213,13 @@ function renderTree() {
         </button>
         <div class="tree-items">${items
           .map(
-            (i) =>
-              `<button type="button" class="tree-item${pending && pending.path === i.path ? ' active' : ''}${store.unsaved.has(i.path) ? ' unsaved' : ''}" data-path="${esc(i.path)}" title="${esc(i.path)}">` +
+            (i) => {
+              const current = pending && pending.path === i.path;
+              const staged = hasStaged(i.path) && !current;
+              return `<button type="button" class="tree-item${current ? ' active' : ''}${store.unsaved.has(i.path) ? ' unsaved' : ''}${staged ? ' staged' : ''}" data-path="${esc(i.path)}" title="${esc(i.path)}${staged ? '\n浏览器有未保存的暂存，打开后可恢复' : ''}">` +
               `<span class="t">${esc(i.title)}</span>` +
-              `${i.draft ? '<span class="badge">草稿</span>' : ''}${i.math ? '<span class="badge">公式</span>' : ''}</button>`
+              `${staged ? '<span class="badge badge-stage">暂存</span>' : ''}${i.draft ? '<span class="badge">草稿</span>' : ''}${i.math ? '<span class="badge">公式</span>' : ''}</button>`;
+            }
           )
           .join('')}</div>
       </div>`;
@@ -1172,8 +1273,11 @@ function renderRecent() {
     '<div class="recent-head">最近打开</div>' +
     rows
       .map(
-        (i) =>
-          `<button type="button" class="tree-item${pending && pending.path === i.path ? ' active' : ''}" data-path="${esc(i.path)}" title="${esc(i.path)}"><span class="t">${esc(i.title)}</span><span class="badge">${esc(shortLabel(i.path))}</span></button>`
+        (i) => {
+          const current = pending && pending.path === i.path;
+          const staged = hasStaged(i.path) && !current;
+          return `<button type="button" class="tree-item${current ? ' active' : ''}${store.unsaved.has(i.path) ? ' unsaved' : ''}${staged ? ' staged' : ''}" data-path="${esc(i.path)}" title="${esc(i.path)}${staged ? '\n浏览器有未保存的暂存' : ''}"><span class="t">${esc(i.title)}</span>${staged ? '<span class="badge badge-stage">暂存</span>' : ''}<span class="badge">${esc(shortLabel(i.path))}</span></button>`;
+        }
       )
       .join('');
 }
@@ -1210,13 +1314,31 @@ let fileSequence = 0;
 // （title / date / draft）折进来：缺必填项时那个红色提示要能一眼看到（见 docs/admin.md 第 6.1 节）。
 const EDITOR_LOW_FREQ = new Set(['weight', 'math', 'icon']);
 
-async function selectFile(relPath) {
+async function selectFile(relPath, { skipGuard = false } = {}) {
+  // 切换文件 / 最近打开 / 命令面板打开都走这里：当前文件有未保存改动时先按文件版本暂存，
+  // 再明确问一句；暂存不等于写盘，生成器与发布仍只看到磁盘上的已保存版本。
+  if (pending && pending.path !== relPath && isPendingDirty(pending)) {
+    flushStageNow();
+    if (!skipGuard) {
+      const title = pending.values?.title || pending.path;
+      const ok = window.confirm(
+        `「${title}」有未保存的改动。\n\n` +
+          '已把正文与标题 / 标签 / 封面等元数据改动按当前文件版本暂存到浏览器本地（没有写入磁盘），切回这个文件时可以恢复。\n\n' +
+          '现在切换到另一个文件吗？'
+      );
+      if (!ok) {
+        syncEditHash();
+        return false;
+      }
+    }
+  } else if (pending && skipGuard && isPendingDirty(pending)) {
+    flushStageNow();
+  }
   const request = ++fileSequence;
   try {
     const data = await api.get(`/api/content/file?path=${encodeURIComponent(relPath)}`);
     if (request !== fileSequence) return false;
-    // 即将换掉旧编辑器时暂存，包含等待读文件时继续输入的内容。
-    flushDraftNow();
+    conflict = null; // 换文件 / 重载磁盘版本后，旧的冲突面板不再适用
     pending = {
       path: data.path,
       version: data.version,
@@ -1247,6 +1369,7 @@ async function selectFile(relPath) {
     renderTree();
     syncEditHash();
     setPreviewFor(relPath);
+    renderPreviewStatus();
     return true;
   } catch (err) {
     if (request === fileSequence) toast(`打开失败：${err.message}`, 'error');
@@ -1362,6 +1485,7 @@ function renderEditor() {
       ${materialChip}
       <span class="chip ${isTrue('draft') ? 'warn' : 'ok'}">${isTrue('draft') ? '草稿' : '已发布'}</span>
       ${val('math') === '' || val('math') === undefined ? '<span class="chip">math 继承</span>' : ''}
+      <span class="chip" title="右侧 iframe 只显示上次保存到磁盘的版本；保存后按服务端返回的新地址 / 版本刷新">预览：已保存版本</span>
       <span class="badge" id="dirty-badge" hidden>未保存</span>
       <div class="preview-actions" style="margin-left:auto">
         <button type="button" class="ghost" id="ed-preview">预览</button>
@@ -1370,12 +1494,13 @@ function renderEditor() {
         <button type="button" class="danger" id="ed-delete">删除</button>
       </div>
     </div>
-    <p class="hint">${esc(p.path)}${p.hasFrontMatter ? '' : '　（这个文件原本没有 front matter，保存带字段的改动会自动补一个区块）'}　<span class="hint">拖入 .md 可替换正文</span><span class="hint" id="ed-preview-note" hidden title="右侧 iframe 是 Hugo 渲染好的页面，也就是上一次保存的版本；保存后会自动刷新">　· 有未保存改动，右侧预览还是上次保存的版本</span></p>
+    <p class="hint">${esc(p.path)}${p.hasFrontMatter ? '' : '　（这个文件原本没有 front matter，保存带字段的改动会自动补一个区块）'}　<span class="hint">拖入 .md 可替换正文</span><span class="hint" id="ed-preview-note" hidden title="右侧 iframe 是上次保存到磁盘的版本，未包含编辑器里还没保存的改动；保存后按服务端返回的新版本 / URL 刷新">　· 右侧预览为上次保存的版本，未含未保存改动</span></p>
     ${dirtyWarn}
     ${warn}
     ${groupNotice}
     ${futureNotice}
     <div id="ed-delete-notice"></div>
+    <div id="ed-conflict-notice"></div>
     <div id="ed-draft-notice"></div>
     <details id="ed-versions">
       <summary>查看与恢复旧版正文</summary>
@@ -1452,12 +1577,16 @@ function renderEditor() {
   // 包一层箭头函数：saveEditor 现在收 { goPublish }，直接把事件对象传进去会多出一个无关参数
   $('ed-save').addEventListener('click', () => saveEditor());
   $('ed-save-publish').addEventListener('click', () => saveEditor({ goPublish: true }));
-  $('ed-preview').addEventListener('click', () => setPreviewFor(p.path));
+  $('ed-preview').addEventListener('click', () => {
+    if (isPendingDirty(p)) toast('预览只显示上次保存的版本；未保存改动需先点「保存」');
+    setPreviewFor(p.path);
+  });
   $('ed-delete').addEventListener('click', onDeleteClick);
   $('md-toolbar').addEventListener('click', onToolbar);
   // 重新渲染（换文件、保存后刷新）必须解除已武装的删除 —— 否则「确认删除」会落到另一个文件上
   resetDeleteArm();
-  renderDraftNotice();
+  renderStageNotice();
+  renderConflictNotice();
 }
 
 function chipsHtml(options, selected, filter) {
@@ -1544,158 +1673,406 @@ function onEditorInput(ev) {
 function markDirty() {
   const badge = $('dirty-badge');
   if (!badge || !pending) return;
-  const dirty = pending.changed.size > 0 || pending.coverChanged.size > 0 || pending.bodyDirty;
+  const dirty = isPendingDirty(pending);
   badge.hidden = !dirty;
   // 未保存状态同步到左栏条目：切走再切回来也能看见哪个文件还没存
   if (dirty) store.unsaved.add(pending.path);
   else store.unsaved.delete(pending.path);
   const item = $('tree-body')?.querySelector('button.tree-item.active');
   if (item) item.classList.toggle('unsaved', dirty);
-  // 右侧 iframe 里是 Hugo 渲染好的**已保存**版本 —— 有未保存改动时明确说一句，
-  // 否则「改了正文但预览没变」看起来像预览坏了。
+  // 右侧 iframe 里是 Hugo 渲染好的**上次保存**版本 —— 有未保存改动时明确说一句，
+  // 否则「改了正文但预览没变」看起来像预览坏了；预览状态条也同步标出。
   const note = $('ed-preview-note');
   if (note) note.hidden = !dirty;
-  syncDraft(dirty);
+  syncStage(dirty);
+  renderStageNotice();
+  renderPreviewStatus();
 }
 
-// ---------------- 未保存草稿的本地暂存 ----------------
-//
-// 有未保存改动时关掉标签页（或浏览器崩了），正文就没了：beforeunload 只能拦一次确认。
-// 这里把编辑器里的当前内容按文件路径存进 localStorage，下次打开这个文件时若发现暂存的正文
-// 与磁盘上的不一样，就提示「上次还有没保存的改动」并给「恢复 / 丢弃」两个选择。
-//
-// 只写浏览器本地，**不碰磁盘** —— 所以不会出现「半成品被 push-blog.sh 的 git add -A 带上去」
-// 这种事（那正是 AGENTS.md 反复提醒的风险）。单文件超过 400KB 就不暂存（localStorage 通常
-// 只有 5MB），并给一条提示，而不是静默截断出一份半截正文。
-const DRAFT_KEY = 'admin-drafts';
-const DRAFT_MAX_CHARS = 400 * 1024;
-let draftTimer = null;
-
-function readDrafts() {
+// 读本编辑（data/reader1801/*.yaml）沿用旧 admin-drafts 的正文暂存格式（只记正文），
+// 与下面编辑器用的 admin-stage-v2 分开；两个 key 互不覆盖。
+const READER_DRAFT_KEY = 'admin-drafts';
+function readReaderDrafts() {
   try {
-    const raw = JSON.parse(localStorage.getItem(DRAFT_KEY) ?? '{}');
+    const raw = JSON.parse(localStorage.getItem(READER_DRAFT_KEY) ?? '{}');
     return raw && typeof raw === 'object' ? raw : {};
   } catch {
-    return {}; // 隐私模式 / 存了坏数据
+    return {};
   }
 }
-
-function writeDrafts(drafts) {
+function writeReaderDrafts(drafts) {
   try {
-    localStorage.setItem(DRAFT_KEY, JSON.stringify(drafts));
+    localStorage.setItem(READER_DRAFT_KEY, JSON.stringify(drafts));
   } catch {
-    /* 配额满或不可写：放弃暂存，不影响编辑 */
+    /* 配额满 / 隐私模式：放弃读本暂存，不影响编辑 */
   }
 }
-
 function getDraft(path) {
-  const entry = readDrafts()[path];
+  const entry = readReaderDrafts()[path];
   return entry && typeof entry.body === 'string' ? entry : null;
 }
-
+function putDraft(path, body) {
+  const drafts = readReaderDrafts();
+  drafts[path] = { body, at: Date.now() };
+  writeReaderDrafts(drafts);
+}
 function dropDraft(path) {
-  const drafts = readDrafts();
+  const drafts = readReaderDrafts();
   if (!(path in drafts)) return;
   delete drafts[path];
-  writeDrafts(drafts);
+  writeReaderDrafts(drafts);
+}
+function flushReaderDrafts() {
+  for (const page of chapters ?? []) {
+    if (page?.edited !== undefined && page.edited !== page.body) putDraft(chapterPath(page), page.edited);
+  }
 }
 
-function putDraft(path, body) {
-  const drafts = readDrafts();
-  if (body.length > DRAFT_MAX_CHARS) {
-    if (path in drafts) {
-      delete drafts[path];
-      writeDrafts(drafts);
+// ---------------- 未保存改动：按文件的带版本浏览器暂存 ----------------
+//
+// 只写浏览器本地（localStorage: admin-stage-v2），**从不写磁盘**。每条记录带：
+//   baseVersion（打开该文件时的内容 SHA-256）、local（正文 + 全部字段 + 封面）、savedAt。
+// 正文、标题、日期、标签、草稿状态、cover 等任何改动都进入同一条暂存记录。
+// 旧 admin-drafts（只有正文）会迁移成 legacy 条目：不冒充同版本，提示里明确说明。
+//
+// 保护点：
+//   · 输入 / 字段变更防抖 300ms 写暂存，切文件 / 最近打开 / 关闭页面前同步 flush；
+//   · 切换文件前 confirm() 说明「已暂存、未写盘」，取消则不切；
+//   · 重新打开文件时若暂存与磁盘不同，顶部显示恢复 / 仅正文 / 对比 / 丢弃；
+//   · 保存 409 时本地内容保留在编辑器与暂存里，提供重载磁盘 / 对比 / 复制选择。
+const DRAFT_MAX_CHARS = stageHelpers?.STAGE_MAX_CHARS ?? 400 * 1024;
+const STAGE_DEBOUNCE_MS = 300;
+let stageTimer = null;
+let stageWarnedPath = null;
+let conflict = null; // { path, error, disk, diskError, loading, diffOpen, at }
+
+function isPendingDirty(p) {
+  if (!p) return false;
+  if (stageHelpers) return stageHelpers.isPendingDirty(p);
+  return p.changed.size > 0 || p.coverChanged.size > 0 || p.bodyDirty;
+}
+
+function diskSnapshotOf(p) {
+  return { version: p.version, values: p.values ?? {}, cover: p.cover ?? {}, body: p.bodyOriginal ?? '' };
+}
+
+function shortVersion(v) {
+  return String(v ?? '').slice(0, 8) || '未知';
+}
+
+function persistStage(path = pending?.path, { silent = false } = {}) {
+  if (!stageHelpers || !stageStore || !pending || !path || pending.path !== path) return false;
+  if (!isPendingDirty(pending)) {
+    stageStore.remove(path);
+    return true;
+  }
+  const existing = stageStore.get(path);
+  const entry = stageHelpers.buildStageEntry(pending, {
+    maxChars: DRAFT_MAX_CHARS,
+    savedAt: existing?.savedAt ?? existing?.at ?? null,
+  });
+  const ok = stageStore.put(entry);
+  if (!ok) {
+    if (stageWarnedPath !== path) {
+      stageWarnedPath = path;
+      toast('浏览器存储不可用或已满，本次改动还没能暂存；请尽快点「保存」写入磁盘', 'error');
     }
-    toast('正文超过 400KB，本次不做本地暂存（请及时保存）', 'error');
-    return;
+    return false;
   }
-  drafts[path] = { body, at: Date.now() };
-  writeDrafts(drafts);
+  stageWarnedPath = null;
+  if (!silent) {
+    renderTree();
+    renderStageNotice();
+  }
+  return true;
 }
 
-// 输入时防抖写暂存；不脏了（保存成功 / 手动还原）就立刻清掉对应条目。
-function syncDraft(dirty) {
-  if (!pending) return;
+// 输入时防抖写暂存；不脏了（保存成功 / 手动还原）立刻删掉对应条目。
+function syncStage(dirty) {
+  if (!stageHelpers || !stageStore || !pending) return;
   const path = pending.path;
-  const body = pending.body ?? '';
-  clearTimeout(draftTimer);
+  clearTimeout(stageTimer);
   if (!dirty) {
-    draftTimer = null;
-    dropDraft(path);
+    stageTimer = null;
+    stageStore.remove(path);
+    renderTree();
     return;
   }
-  draftTimer = setTimeout(() => {
-    draftTimer = null;
-    putDraft(path, body);
-  }, 600);
+  stageTimer = setTimeout(() => {
+    stageTimer = null;
+    if (pending && pending.path === path) persistStage(path);
+  }, STAGE_DEBOUNCE_MS);
 }
 
-// 切文件/关页面前把还没落盘的暂存补上，免得丢掉最后 0.6 秒里敲的字。
-function flushDraftNow() {
-  if (draftTimer === null || !pending) return;
-  clearTimeout(draftTimer);
-  draftTimer = null;
-  putDraft(pending.path, pending.body ?? '');
+// 切换文件 / 关闭页面前把还在防抖里的那次补上，免得丢掉最后几笔改动。
+function flushStageNow({ silent = false } = {}) {
+  if (stageTimer !== null) {
+    clearTimeout(stageTimer);
+    stageTimer = null;
+  }
+  if (!stageHelpers || !stageStore || !pending) return;
+  if (isPendingDirty(pending)) persistStage(pending.path, { silent });
+  else stageStore.remove(pending.path);
+}
+
+function formatStageTime(ts) {
+  const d = new Date(Number(ts) || Date.now());
+  return Number.isNaN(d.getTime()) ? '' : d.toLocaleString();
+}
+
+// 「浏览器暂存」提示：只在暂存与磁盘不同、且不是刚敲出来（编辑器里已经是同一份）时出现。
+function renderStageNotice() {
+  const el = $('ed-draft-notice');
+  if (!el) return;
+  if (!stageHelpers || !stageStore || !pending) {
+    el.innerHTML = '';
+    return;
+  }
+  const entry = stageStore.get(pending.path);
+  if (!entry) {
+    el.innerHTML = '';
+    return;
+  }
+  const fieldKeys = (pending.schema?.fields ?? []).map((f) => f.key);
+  const cls = stageHelpers.classifyStage(entry, diskSnapshotOf(pending), { fieldKeys });
+  if (cls.state === 'same') {
+    el.innerHTML = '';
+    return;
+  }
+  // 正敲着的内容刚写进暂存：编辑器里已经是这一份，不再弹「恢复」打扰。
+  if (cls.state === 'restore' && stageHelpers.entryMatchesPending(entry, pending) && !cls.bodyOmitted) {
+    el.innerHTML = '';
+    return;
+  }
+  const stale = cls.state === 'stale';
+  const legacy = cls.state === 'legacy';
+  const bodyAvailable = typeof entry.local?.body === 'string';
+  const head = legacy ? '浏览器暂存（旧版，仅正文）' : stale ? '浏览器暂存基于旧版本' : '浏览器有未保存的暂存';
+  const detail = legacy
+    ? `上次离开时正文与磁盘不同（暂存于 ${esc(formatStageTime(cls.at))}）。旧版暂存不记录字段与版本，恢复前请对比。`
+    : stale
+      ? `磁盘文件在暂存之后被改过：当前打开版本 <span class="pill">${esc(shortVersion(pending.version))}</span>，暂存基于 <span class="pill">${esc(shortVersion(cls.baseVersion))}</span>。本地内容仍保留（${esc(cls.summary)}），可恢复后保存进入冲突处理，或先对比。`
+      : `暂存于 ${esc(formatStageTime(cls.at))}，摘要：${esc(cls.summary)}。只在浏览器本地，没有写入磁盘。`;
+  el.innerHTML =
+    `<div class="notice stage-notice${stale ? ' stale' : ''}">` +
+    `<strong>${esc(head)}：</strong>${detail}` +
+    (cls.bodyOmitted ? '<div class="hint">正文超过 400KB 暂存上限，本次只保留了字段 / 封面改动；正文请及时保存。</div>' : '') +
+    '<div class="notice-actions">' +
+    (bodyAvailable || cls.bodyOmitted ? '<button type="button" class="ghost" data-stage="restore">恢复全部暂存</button>' : '') +
+    ((bodyAvailable && (cls.bodyChanged || legacy)) ? '<button type="button" class="ghost" data-stage="body">仅恢复正文</button>' : '') +
+    '<button type="button" class="ghost" data-stage="diff">对比磁盘与暂存</button>' +
+    '<button type="button" class="ghost" data-stage="drop">丢弃暂存</button>' +
+    '</div>' +
+    '<pre class="diff" id="ed-stage-diff" hidden></pre>' +
+    '</div>';
+}
+
+async function handleStageAction(action) {
+  if (!stageHelpers || !stageStore || !pending) return;
+  const entry = stageStore.get(pending.path);
+  if (!entry) return;
+  if (action === 'drop') {
+    stageStore.remove(pending.path);
+    renderTree();
+    renderStageNotice();
+    renderPreviewStatus();
+    toast('已丢弃浏览器暂存（编辑器里的当前内容未动）');
+    return;
+  }
+  if (action === 'restore' || action === 'body') {
+    stageHelpers.restoreStage(pending, entry, { bodyOnly: action === 'body' });
+    renderEditor();
+    markDirty();
+    renderTree();
+    toast(action === 'body' ? '已恢复暂存正文，仍需点「保存」写入磁盘' : '已恢复暂存改动，仍需点「保存」写入磁盘', 'ok');
+    return;
+  }
+  if (action === 'diff') {
+    const pre = $('ed-stage-diff');
+    if (!pre) return;
+    if (!pre.hidden) {
+      pre.hidden = true;
+      return;
+    }
+    const fieldKeys = (pending.schema?.fields ?? []).map((f) => f.key);
+    pre.textContent = stageHelpers.formatStageDiff(diskSnapshotOf(pending), entry, { fieldKeys });
+    pre.hidden = false;
+  }
+}
+
+// ---------------- 保存冲突（409）与复制 ----------------
+
+async function copyText(text, okMessage) {
+  const value = String(text ?? '');
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(value);
+      toast(okMessage, 'ok');
+      return true;
+    }
+  } catch {
+    /* 退回 execCommand */
+  }
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = value;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    if (ok) {
+      toast(okMessage, 'ok');
+      return true;
+    }
+  } catch {
+    /* 下面是失败提示 */
+  }
+  toast('复制失败：请手动在编辑器里选择内容复制', 'error');
+  return false;
+}
+
+function renderConflictNotice() {
+  const el = $('ed-conflict-notice');
+  if (!el) return;
+  if (!conflict || !pending || conflict.path !== pending.path) {
+    el.innerHTML = '';
+    return;
+  }
+  const c = conflict;
+  const diskV = c.disk?.version ? shortVersion(c.disk.version) : c.loading ? '读取中…' : '未知';
+  el.innerHTML =
+    `<div class="notice error conflict-notice">` +
+    `<strong>保存被拒绝（409）：文件已被外部修改。</strong> 本地内容完整保留在编辑器与浏览器暂存里` +
+    `（打开时版本 <span class="pill">${esc(shortVersion(pending.version))}</span>，磁盘当前版本 <span class="pill">${esc(diskV)}</span>）；不会自动覆盖磁盘。` +
+    (c.error ? `<div class="hint">${esc(c.error)}</div>` : '') +
+    (c.diskError ? `<div class="hint">读取磁盘新版失败：${esc(c.diskError)}</div>` : '') +
+    '<div class="notice-actions">' +
+    '<button type="button" class="primary" data-conflict="reload">重载磁盘版本（本地暂存保留）</button>' +
+    '<button type="button" class="ghost" data-conflict="diff">对比本地与磁盘</button>' +
+    '<button type="button" class="ghost" data-conflict="copy-body">复制本地正文</button>' +
+    '<button type="button" class="ghost" data-conflict="copy-fields">复制本地字段与封面</button>' +
+    '</div>' +
+    '<pre class="diff" id="ed-conflict-diff" hidden></pre>' +
+    '</div>';
+  const pre = $('ed-conflict-diff');
+  if (pre && c.disk && c.diffOpen && pending) {
+    const fieldKeys = (pending.schema?.fields ?? []).map((f) => f.key);
+    const local = stageHelpers.snapshotOf(pending);
+    pre.textContent = stageHelpers.formatStageDiff(c.disk, { baseVersion: pending.version, local, bodyOmitted: false }, { fieldKeys });
+    pre.hidden = false;
+  }
+}
+
+async function refreshConflictDisk() {
+  if (!conflict || !pending || conflict.path !== pending.path) return null;
+  if (conflict.disk) return conflict.disk;
+  conflict.loading = true;
+  conflict.diskError = null;
+  try {
+    const latest = await api.get(`/api/content/file?path=${encodeURIComponent(pending.path)}`);
+    const disk = { version: latest.version, values: latest.values ?? {}, cover: latest.cover ?? {}, body: latest.body ?? '' };
+    if (conflict && conflict.path === pending.path) {
+      conflict.disk = disk;
+      conflict.loading = false;
+    }
+    return disk;
+  } catch (err) {
+    if (conflict && conflict.path === pending.path) {
+      conflict.loading = false;
+      conflict.diskError = err.message;
+    }
+    return null;
+  }
+}
+
+async function handleSaveConflict(p, err) {
+  flushStageNow();
+  conflict = {
+    path: p.path,
+    error: err?.message || '文件已被外部修改',
+    disk: null,
+    diskError: null,
+    loading: true,
+    diffOpen: false,
+    at: Date.now(),
+  };
+  renderStageNotice();
+  renderConflictNotice();
+  await refreshConflictDisk();
+  if (pending === p) renderConflictNotice();
+  toast('保存冲突（409）：本地内容已保留，请选择重载 / 对比 / 复制', 'error');
+}
+
+async function handleConflictAction(action) {
+  if (!conflict || !pending || conflict.path !== pending.path) return;
+  if (action === 'copy-body') {
+    await copyText(pending.body ?? '', '已复制本地正文（未保存）');
+    return;
+  }
+  if (action === 'copy-fields') {
+    const snap = stageHelpers.snapshotOf(pending);
+    await copyText(JSON.stringify({ values: snap.values, cover: snap.cover }, null, 2), '已复制本地字段与封面（未保存）');
+    return;
+  }
+  if (action === 'diff') {
+    if (!conflict.disk) await refreshConflictDisk();
+    if (!conflict.disk) {
+      renderConflictNotice();
+      toast('还读不到磁盘版本，稍后再试', 'error');
+      return;
+    }
+    conflict.diffOpen = !conflict.diffOpen;
+    renderConflictNotice();
+    return;
+  }
+  if (action === 'reload') {
+    // 重载磁盘新版前先把本地内容留在浏览器暂存：重载后它不是被删掉，而是变成可恢复的暂存。
+    flushStageNow();
+    const path = pending.path;
+    conflict = null;
+    const ok = await selectFile(path, { skipGuard: true });
+    if (ok) {
+      renderStageNotice();
+      toast('已重载磁盘版本；本地改动仍保留在浏览器暂存，可恢复 / 对比 / 丢弃', 'ok');
+    }
+  }
+}
+
+function onEditorNoticeClick(ev) {
+  const stageBtn = ev.target.closest('button[data-stage]');
+  if (stageBtn) {
+    void handleStageAction(stageBtn.dataset.stage);
+    return;
+  }
+  const conflictBtn = ev.target.closest('button[data-conflict]');
+  if (conflictBtn) void handleConflictAction(conflictBtn.dataset.conflict);
 }
 
 $('export-post-drafts').addEventListener('click', () => {
-  flushDraftNow();
-  const drafts = Object.fromEntries(Object.entries(readDrafts()).filter(([file, entry]) => (
-    file.startsWith('content/posts/') && file.endsWith('.md') && typeof entry?.body === 'string'
-  )));
-  const count = Object.keys(drafts).length;
+  flushStageNow();
+  const all = stageStore?.readAll?.() ?? {};
+  const entries = Object.fromEntries(
+    Object.entries(all).filter(([file, entry]) => (
+      file.startsWith('content/posts/') && file.endsWith('.md') && entry && (typeof entry.local?.body === 'string' || entry.bodyOmitted)
+    ))
+  );
+  const count = Object.keys(entries).length;
   if (!count) {
     toast('这个浏览器里没有可导出的文章暂存');
     return;
   }
-  const url = URL.createObjectURL(new Blob([JSON.stringify(drafts, null, 2)], { type: 'application/json' }));
+  const url = URL.createObjectURL(new Blob([JSON.stringify(entries, null, 2)], { type: 'application/json' }));
   const link = document.createElement('a');
   link.href = url;
   link.download = 'blog-post-drafts.json';
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 10000);
-  toast(`已导出 ${count} 篇文章的浏览器暂存`, 'ok');
+  toast(`已导出 ${count} 篇文章的浏览器暂存（含元数据与版本）`, 'ok');
 });
-
-// 「上次还有没保存的改动」提示：只在暂存正文与磁盘正文不同时出现。
-function renderDraftNotice() {
-  const el = $('ed-draft-notice');
-  if (!el || !pending) return;
-  const draft = getDraft(pending.path);
-  if (!draft || draft.body === pending.bodyOriginal) {
-    el.innerHTML = '';
-    return;
-  }
-  const when = new Date(draft.at);
-  const stamp = Number.isNaN(when.getTime()) ? '' : when.toLocaleString();
-  el.innerHTML = `<div class="notice"><strong>这个文件有未保存的本地暂存：</strong>
-      上次离开时正文与磁盘上的不一样（暂存于 ${esc(stamp)}）。
-      暂存只在浏览器本地，没有写到磁盘上。
-      <div class="inline" style="margin-top:6px">
-        <button type="button" class="ghost" id="ed-draft-restore">恢复暂存的正文</button>
-        <button type="button" class="ghost" id="ed-draft-drop">丢弃暂存</button>
-      </div></div>`;
-  $('ed-draft-restore').addEventListener('click', () => {
-    const ta = $('ed-body');
-    if (!ta) return;
-    ta.value = draft.body;
-    pending.body = draft.body;
-    pending.bodyDirty = pending.body !== pending.bodyOriginal;
-    $('ed-lint').innerHTML = lintHtml(pending.body);
-    markDirty();
-    // 恢复之后这块提示就该消失：内容已经在编辑器里了，再留着两个按钮毫无意义
-    //（未保存的状态由头部的「未保存」徽章与左栏条目的标记继续表示）。
-    // 暂存条目本身**不删** —— 现在编辑器里的内容与磁盘仍然不同，下次打开这个文件还要能恢复。
-    el.innerHTML = '';
-    toast('已恢复暂存的正文，别忘了点「保存」', 'ok');
-  });
-  $('ed-draft-drop').addEventListener('click', () => {
-    dropDraft(pending.path);
-    renderDraftNotice();
-    toast('已丢弃暂存');
-  });
-}
 
 // goPublish：保存成功后切到发布页 —— 「写完了」和「推上去」之间少一次找按钮。
 // 保存失败时（catch 分支）不跳，免得把人送到一个还没有改动的发布页。
@@ -1713,9 +2090,6 @@ async function saveEditor({ goPublish = false } = {}) {
     changed.push({ key, kind: field.kind, value, indent });
   }
   const coverChanges = [...p.coverChanged.entries()].map(([child, value]) => ({ child, value }));
-  // 文章的 URL 是 /:year/:month/:slug/，而 :slug 由 title/slug 决定、:year/:month 来自 date：
-  // 改动这三者就会换地址，保存后需要重启预览才能在新地址上看到。
-  const movesPermalink = p.type === 'post' && ['title', 'slug', 'date'].some((k) => p.changed.has(k));
   try {
     const res = await api.send('PUT', '/api/content/file', {
       path: p.path,
@@ -1724,8 +2098,6 @@ async function saveEditor({ goPublish = false } = {}) {
       coverChanges,
       body: p.body,
     });
-    p.changed.clear();
-    p.coverChanged.clear();
     // 服务端会把正文里 `\*`、`§`、圈号这类会让构建失败的写法顺手修掉（同一份实现：
     // scripts/fix-math-escapes.mjs）。同步回编辑器，否则下次保存又把坏文本写回去。
     // 注意：双重转义（`\\theta`）要跑 Hugo 验证，不在保存路径里修，发布时由真检 --fix 处理。
@@ -1735,27 +2107,37 @@ async function saveEditor({ goPublish = false } = {}) {
       const ta = $('ed-body');
       if (ta) ta.value = res.body;
     }
+    // 把已保存的字段并进基线后再清空改动：重新渲染（恢复暂存 / 换文件回来）时不会退回旧值。
+    for (const [key, value] of p.changed) p.values[key] = value;
+    for (const [key, value] of p.coverChanged) p.cover[key] = value;
+    p.changed.clear();
+    p.coverChanged.clear();
     p.bodyOriginal = p.body;
     p.bodyDirty = false;
     if (res.version) p.version = res.version;
-    markDirty(); // 不脏了 → 顺便把本地暂存条目清掉
+    if (res.hasFrontMatter) p.hasFrontMatter = true;
+    conflict = null;
+    renderConflictNotice();
+    markDirty(); // 不脏了 → 顺便把本地暂存条目清掉、更新预览口径
     if (fixedCount > 0) toast(`已保存，并自动修正 ${fixedCount} 处公式写法（\\* / § / 圈号）`, 'ok');
     else toast(res.changed ? '已保存' : '没有变化，未写盘', 'ok');
     await loadItems(true);
     renderTree();
-    if (movesPermalink && store.state?.preview?.running) {
-      toast('改动了标题/日期，URL 跟着变了，正在重启预览…');
-      await restartPreview(true);
-    } else if (previewPath === p.path) {
-      setPreviewFor(p.path);
-    }
+    // 预览以服务端保存后返回的新版本 / URL 为准：地址变了才重启，地址没变强制重载。
+    await refreshPreviewAfterSave(p.path, res);
     refreshState();
     if (goPublish) {
       activateTab('publish');
       toast('已保存，接着写提交说明就能发布', 'ok');
     }
   } catch (err) {
+    flushStageNow();
+    if (err?.status === 409) {
+      await handleSaveConflict(p, err);
+      return;
+    }
     toast(`保存失败：${err.message}`, 'error');
+    renderStageNotice();
   }
 }
 
@@ -2188,6 +2570,17 @@ async function onDeleteClick() {
 async function afterDelete(relPath, res) {
   const n = res.removed?.length ?? 0;
   pending = null;
+  conflict = null;
+  // 被删掉的路径（含 bundle 里的附件）不再保留浏览器暂存，免得留下无法恢复的幽灵条目。
+  try {
+    const removed = new Set([relPath, ...(res.removed ?? [])]);
+    const dir = `${dirOf(relPath)}/`;
+    for (const path of stageStore?.paths?.() ?? []) {
+      if (removed.has(path) || path.startsWith(dir)) stageStore.remove(path);
+    }
+  } catch {
+    /* 暂存清理失败不影响删除结果 */
+  }
   $('editor').innerHTML = '<p class="muted">文件已删除。从左侧选一个文件继续编辑。</p>';
   await loadItems(true);
   renderTree();
@@ -2511,6 +2904,8 @@ $('backup-list').addEventListener('click', async (event) => {
 (async function init() {
   // 正文/字段的输入用委托监听一次即可：编辑器内容是反复重渲染的，逐个绑定会越积越多。
   $('editor').addEventListener('input', onEditorInput);
+  // 暂存提示 / 冲突面板的按钮是随编辑器重渲染的：用容器上的委托监听一次即可。
+  $('editor').addEventListener('click', onEditorNoticeClick);
   // 「覆盖已有字段」是全局偏好，不随编辑器重渲染丢失
   $('editor').addEventListener('change', (ev) => {
     if (ev.target.id === 'ed-import-overwrite') importOverwrite = ev.target.checked;
@@ -2521,11 +2916,18 @@ $('backup-list').addEventListener('click', async (event) => {
   loadKindPref();
   renderKindPicker();
   initShortcuts();
+  try {
+    const migrated = stageStore?.migrateLegacy?.() ?? 0;
+    if (migrated) toast(`已迁移 ${migrated} 篇旧版本地暂存（仅正文）；打开相应文件时可恢复`, '');
+  } catch {
+    /* 旧暂存迁移失败不阻止启动 */
+  }
   await Promise.all([
     loadTaxonomy().then(renderVocab).catch((err) => toast(`读取词表失败：${err.message}`, 'error')),
     loadItems(true).catch((err) => toast(`读取内容列表失败：${err.message}`, 'error')),
     refreshState(),
     loadBackups(),
+    loadWorkbench().catch(() => {}),
   ]);
   renderCreateFields();
   setInterval(pollState, 6000);
@@ -2543,15 +2945,27 @@ function setHash(tab, relPath = null) {
 }
 
 async function restoreFromHash({ reuseList = false } = {}) {
-  const raw = decodeURIComponent(location.hash.replace(/^#/, ''));
+  const raw = location.hash.replace(/^#/, '');
   if (!raw) return false;
-  const slash = raw.indexOf('/');
-  const tab = (slash === -1 ? raw : raw.slice(0, slash)).trim();
-  const rel = slash === -1 ? null : raw.slice(slash + 1);
-  if (!TABS.includes(tab)) return false;
-  const ready = activateTab(tab, { silent: true, reuseList });
-  if (tab === 'edit' && rel) {
-    await Promise.all([selectFile(rel), ready]);
+  // 旧 hash（#create / #edit/<path> …）与新增的别名（#desk / #library/cards …）都从 shell.js 的同一份表解析。
+  let loc = shell?.resolveHashLocation ? shell.resolveHashLocation(location.hash) : null;
+  if (!shell?.resolveHashLocation) {
+    let decoded = raw;
+    try {
+      decoded = decodeURIComponent(raw);
+    } catch {
+      /* 保留原样 */
+    }
+    const slash = decoded.indexOf('/');
+    const tab = (slash === -1 ? decoded : decoded.slice(0, slash)).trim();
+    loc = TABS.includes(tab) ? { tab, relPath: slash === -1 ? null : decoded.slice(slash + 1) || null } : null;
+  }
+  if (!loc || !TABS.includes(loc.tab)) return false;
+  const ready = activateTab(loc.tab, { silent: true, reuseList });
+  if (loc.tab === 'edit' && loc.relPath) {
+    await Promise.all([selectFile(loc.relPath), ready]);
+  } else if (ready && typeof ready.then === 'function') {
+    await ready;
   }
   return true;
 }
@@ -2712,11 +3126,18 @@ const PALETTE_ACTIONS = [
     shortcuts.querySelector('summary').focus();
   } },
   { label: '去「发布」', run: () => activateTab('publish') },
+  { label: '去「库务」', run: () => activateTab(document.body.dataset.lastLibraryTab || 'deck') },
   { label: '去「收藏库」', run: () => activateTab('deck') },
+  { label: '去「卡片库」', run: () => activateTab('cards') },
+  { label: '去「知识库」', run: () => activateTab('concepts') },
+  { label: '去「学习笔记」', run: () => activateTab('notes') },
+  { label: '去「昼夜歌单」', run: () => activateTab('music') },
   { label: '收藏库：重新加载（重算卡面明度）', run: () => { activateTab('deck'); loadDeck(true).catch(() => {}); } },
   { label: '收藏库：跑定级差异（rank-deck.py --check）', run: () => { activateTab('deck'); $('deck-rank-check').click(); } },
   { label: '去「体检」', run: () => activateTab('check') },
   { label: '跑一次快检', run: () => { activateTab('check'); runChecks('fast'); } },
+  { label: '跑一次全检（含回归测试与构建，慢）', run: () => { activateTab('check'); runChecks('full'); } },
+  { label: '体检：刷新检查项列表', run: () => { store.checks.items = []; activateTab('check'); loadCheckItems().catch(() => {}); } },
   { label: '刷新预览', run: () => $('preview-reload').click() },
   { label: '重启预览', run: () => $('preview-restart').click() },
   { label: '显示 / 隐藏预览', run: () => $('preview-toggle').click() },
@@ -2839,7 +3260,22 @@ async function paletteSearch(q) {
 //
 // 一次一项、跑完推一条（SSE）：慢项动辄几十秒，攒到最后一起返回的话界面全程是空的。
 // 检查项表与调用命令都在服务端 lib/checks.mjs（与 push-blog.sh 同源），前端不复制一份。
-const CHECK_ICON = { idle: '·', running: '◐', ok: '✓', fail: '✗' };
+const CHECK_ICON = { idle: '·', running: '◐', ok: '✓', warn: '⚠', fail: '✗', disabled: '—' };
+
+function formatCheckDuration(ms) {
+  return shell?.formatDuration ? shell.formatDuration(ms) : `${Math.round(Number(ms) || 0)}ms`;
+}
+
+// 常驻体检入口（侧栏底部状态卡）与结果摘要共用 shell.summarizeChecks 的同一套口径。
+function updateCheckNav() {
+  if (!shell?.setCheckStatus) return;
+  const finished = [...store.checks.results.values()].filter((r) => r.status === 'done' || r.status === 'disabled');
+  const summary = shell.summarizeChecks(finished, {
+    running: store.checks.running,
+    activeCount: store.checks.activeIds?.size ?? null,
+  });
+  shell.setCheckStatus(summary);
+}
 
 async function loadCheckItems() {
   if (!store.checks.items.length) {
@@ -2853,12 +3289,14 @@ async function loadCheckItems() {
   }
   renderCheckItems();
   renderCheckLegend();
+  updateCheckNav();
 }
 
 function checkStatusOf(id) {
   const r = store.checks.results.get(id);
   if (!r) return 'idle';
-  return r.status === 'running' ? 'running' : r.ok ? 'ok' : 'fail';
+  if (shell?.resultTone) return shell.resultTone(r);
+  return r.status === 'running' ? 'running' : r.status === 'disabled' || r.skipped ? 'disabled' : !r.ok ? 'fail' : (r.issues ?? []).some((i) => i.level === 'warn') ? 'warn' : 'ok';
 }
 
 function renderCheckItems() {
@@ -2874,18 +3312,23 @@ function renderCheckItems() {
       const st = checkStatusOf(it.id);
       const r = store.checks.results.get(it.id);
       const warns = (r?.issues ?? []).filter((i) => i.level === 'warn').length;
-      const ms = r?.ms ? `${(r.ms / 1000).toFixed(1)}s` : '';
+      const disabled = st === 'disabled';
+      const ms = r && r.status !== 'running' ? formatCheckDuration(r.ms) : '';
       const skipped = store.checks.activeIds && !store.checks.activeIds.has(it.id);
-      const cls = [st === 'idle' ? 'pending' : '', st === 'fail' ? 'fail' : '', store.checks.selected === it.id ? 'active' : '']
+      const cls = [st === 'idle' ? 'pending' : '', st, store.checks.selected === it.id ? 'active' : '', skipped ? 'not-run' : '']
         .filter(Boolean)
         .join(' ');
+      const sub = disabled ? '未启用（跳过，不探测依赖）' : (it.deps || it.hint || '');
       return (
-        `<li class="${cls}" data-id="${it.id}" title="${esc(it.hint || '')}"><span class="state">${CHECK_ICON[st]}</span>` +
-        `<span class="lbl">${esc(it.label)}${skipped ? ' <span class="ms">未跑</span>' : ''}${warns ? ` <span class="ms">${warns} 警告</span>` : ''}</span>` +
-        `<span class="ms">${ms}</span></li>`
+        `<li class="${cls}" data-id="${it.id}" title="${esc((it.hint || '') + (it.deps ? `\n依赖：${it.deps}` : ''))}">` +
+        `<span class="state" aria-hidden="true">${CHECK_ICON[st] ?? '·'}</span>` +
+        `<span class="lbl">${esc(it.label)}${skipped ? ' <span class="hint">· 本次未跑</span>' : ''}${warns ? ` <span class="hint">· ${warns} 警告</span>` : ''}` +
+        `<span class="sub">${esc(sub)}</span></span>` +
+        `<span class="ms">${ms || (r?.status === 'running' ? '…' : '')}</span></li>`
       );
     })
     .join('');
+  updateCheckNav();
 }
 
 function renderCheckLegend() {
@@ -2894,8 +3337,9 @@ function renderCheckLegend() {
   box.innerHTML = store.checks.items
     .map(
       (it) =>
-        `<div class="list-row"><span class="dot ${it.blocking ? 'err' : 'warn'}"></span><span class="t">${esc(it.label)}</span>` +
-        `<span class="when">${it.blocking ? '阻断发布' : '只提醒'}${it.needsBuild ? ' · 需先构建' : ''}${it.fast ? '' : ' · 慢'}</span></div>`
+        `<div class="check-legend-row"><span class="dot ${it.blocking ? 'err' : 'warn'}"></span><span class="t">${esc(it.label)}</span>` +
+        `<span class="when">${it.blocking ? '阻断发布' : '只提醒'} · ${it.fast ? '快检' : '全检'}${it.needsBuild ? ' · 需先构建' : ''}</span>` +
+        `<span class="dep">${esc(it.deps || '—')}${it.emptyAware ? ' · 清单为空（[]）时显示「未启用」并跳过，不探测 Python / Pillow（脚本更新前排期）' : ''}</span></div>`
     )
     .join('');
 }
@@ -2908,10 +3352,13 @@ async function runChecks(mode) {
   store.checks.mode = mode;
   store.checks.results = new Map();
   store.checks.selected = null;
+  store.checks.summary = null;
+  store.checks.activeIds = null;
   btnFast.disabled = true;
   btnFull.disabled = true;
-  $('check-status').textContent = mode === 'full' ? '全检进行中（要一两分钟）…' : '快检进行中…';
-  $('check-detail').innerHTML = '<p class="muted">慢的是 front matter（十几秒）与真实构建，剩下的都是秒级。</p>';
+  $('check-status').textContent = mode === 'full' ? '全检进行中（含回归测试与构建，较慢）…' : '快检进行中…';
+  $('check-detail').innerHTML = '<p class="muted">正在准备检查项…每一项跑完就推一条结果到右栏。</p>';
+  updateCheckNav();
   const t0 = performance.now();
   try {
     const res = await fetch('/api/check', {
@@ -2942,32 +3389,37 @@ async function runChecks(mode) {
           if (payload.event === 'start') {
             store.checks.activeIds = new Set((payload.items ?? []).map((i) => i.id));
             renderCheckItems();
+            updateCheckNav();
           } else if (payload.event === 'item-start') {
-            store.checks.results.set(payload.id, { status: 'running' });
+            store.checks.results.set(payload.id, { status: 'running', label: payload.label, startedAt: performance.now() });
             // 第一项开始时就把明细切过去，不然右边一直空着
             if (!store.checks.selected) store.checks.selected = payload.id;
             renderCheckItems();
             renderCheckDetail(store.checks.selected);
+            updateCheckNav();
           } else if (payload.event === 'item-done') {
-            store.checks.results.set(payload.id, { ...payload, status: 'done' });
+            const finalStatus = payload.status === 'disabled' || payload.skipped ? 'disabled' : 'done';
+            store.checks.results.set(payload.id, { ...payload, status: finalStatus });
             renderCheckItems();
             renderCheckDetail(store.checks.selected);
+            updateCheckNav();
           } else if (payload.event === 'done') {
             store.checks.summary = payload;
           }
         }
       }
     }
-    const s = store.checks.summary ?? {};
+    const doneResults = [...store.checks.results.values()].filter((r) => r.status === 'done' || r.status === 'disabled');
+    const failed = doneResults.filter((r) => r.status !== 'disabled' && !r.skipped && !r.ok);
+    const disabledCount = doneResults.filter((r) => r.status === 'disabled' || r.skipped).length;
     const secs = ((performance.now() - t0) / 1000).toFixed(1);
-    const failed = [...store.checks.results.values()].filter((r) => r.status === 'done' && !r.ok);
+    const summary = shell?.summarizeChecks ? shell.summarizeChecks(doneResults) : null;
     if (!failed.length) {
-      $('check-status').textContent = `全部通过 · ${store.checks.results.size} 项 · ${secs}s`;
-      toast('体检全绿', 'ok');
+      const passedCount = doneResults.length - disabledCount;
+      $('check-status').textContent = `${passedCount ? `全部通过 · ${passedCount} 项` : '没有启用的检查项'}${disabledCount ? ` · ${disabledCount} 项未启用` : ''} · 共 ${doneResults.length} 项 · ${secs}s`;
+      toast(disabledCount === doneResults.length ? '检查项均未启用' : '体检全绿', 'ok');
     } else {
-      $('check-status').textContent = s.blockingFailed
-        ? `${failed.length} 项未通过（${s.blockingFailed} 项会阻断发布）· ${secs}s`
-        : `${failed.length} 项有提醒（不阻断）· ${secs}s`;
+      $('check-status').textContent = `${summary?.text ?? `${failed.length} 项未通过`} · 共 ${doneResults.length} 项 · ${secs}s`;
       toast(`${failed.length} 项需要看一眼，右侧有明细`, 'error');
     }
   } catch (err) {
@@ -2977,16 +3429,23 @@ async function runChecks(mode) {
     store.checks.running = false;
     btnFast.disabled = false;
     btnFull.disabled = false;
+    updateCheckNav();
   }
 }
 
 function checkIssueRow(i) {
   const cls = i.level === 'error' ? 'err' : i.level === 'warn' ? 'warn' : '';
   const icon = i.level === 'error' ? '✗' : i.level === 'warn' ? '⚠' : '·';
-  const jump = i.path
-    ? `<button type="button" class="ghost jump" data-open="${esc(i.path)}" data-line="${i.line ?? ''}">定位</button>`
-    : '';
-  return `<div class="check-issue ${cls}"><span class="lvl">${icon}</span><span class="txt">${esc(i.text)}</span>${jump}</div>`;
+  const path = String(i.path ?? '').replace(/\\/g, '/');
+  const line = i.line ? `L${i.line}` : '';
+  let jump = '';
+  if (path) {
+    const target = i.line ? `${path}:${i.line}` : path;
+    jump = /^content\//.test(path)
+      ? `<button type="button" class="ghost jump" data-open="${esc(path)}" data-line="${i.line ?? ''}">定位</button>`
+      : `<button type="button" class="ghost jump copy-path" data-copy-target="${esc(target)}" title="布局 / 配置 / 资源 / 脚本不在文稿编辑器内，复制 path:line">复制定位</button>`;
+  }
+  return `<div class="check-issue ${cls}"><span class="lvl">${icon}</span>${line ? `<span class="ln">${esc(line)}</span>` : ''}<span class="txt">${esc(i.text)}</span>${jump}</div>`;
 }
 
 function renderCheckDetail(id) {
@@ -2998,10 +3457,20 @@ function renderCheckDetail(id) {
     return;
   }
   const r = store.checks.results.get(id);
-  const state = !r ? '还没跑' : r.status === 'running' ? '跑着呢…' : (r.ok ? '通过' : '未通过') + ' · ' + (r.ms / 1000).toFixed(1) + 's';
-  const head = `<h3>${esc(item.label)} <span class="hint">${state} · ${item.blocking ? '会阻断发布' : '只提醒'}</span></h3>`;
+  const disabled = Boolean(r && (r.status === 'disabled' || r.skipped));
+  const state = !r
+    ? '还没跑'
+    : r.status === 'running'
+      ? '运行中…'
+      : disabled
+        ? `未启用（跳过）· ${formatCheckDuration(r.ms)}`
+        : `${r.ok ? '通过' : '未通过'} · ${formatCheckDuration(r.ms)} · ${item.blocking ? '会阻断发布' : '只提醒'}`;
+  const deps = item.deps ? `依赖：${esc(item.deps)}` : '依赖：—';
+  const head =
+    `<h3>${esc(item.label)} <span class="hint">${esc(state)} · ${item.blocking ? '会阻断发布' : '只提醒'}</span></h3>` +
+    `<p class="deps">${deps}${item.emptyAware ? ' · 空清单（[]）按「未启用」跳过，不探测 Python / Pillow' : ''}</p>`;
   if (!r || r.status === 'running') {
-    box.innerHTML = head + `<p class="muted">${r ? '等它跑完。' : '这一项这次没跑（快检不含它）。'}</p>`;
+    box.innerHTML = head + `<p class="muted">${r ? '等它跑完。' : '这一项还没跑。'}</p>`;
     return;
   }
   const all = r.issues ?? [];
@@ -3022,8 +3491,11 @@ function renderCheckDetail(id) {
   }
   const fileBlocks = [...byFile.entries()]
     .map(([path, list]) => {
-      const jump = `<button type="button" class="ghost jump" data-open="${esc(path)}">打开</button>`;
-      return `<div class="check-file"><div class="file-head"><code>${esc(path)}</code>${jump}</div><div class="file-issues">${list
+      const clean = String(path).replace(/\\/g, '/');
+      const action = /^content\//.test(clean)
+        ? `<button type="button" class="ghost jump" data-open="${esc(clean)}">打开</button>`
+        : `<button type="button" class="ghost jump copy-path" data-copy-target="${esc(clean)}" title="复制文件路径">复制路径</button>`;
+      return `<div class="check-file"><div class="file-head"><code>${esc(path)}</code>${action}</div><div class="file-issues">${list
         .map(checkIssueRow)
         .join('')}</div></div>`;
     })
@@ -3034,8 +3506,13 @@ function renderCheckDetail(id) {
         .join('')}</div></div>`
     : '';
   const raw = ((r.stdout || '') + (r.stderr || '')).trim();
+  const reason = String(r.summary || '本次按未启用跳过').replace(/^未启用：/, '');
+  const banner = disabled
+    ? `<div class="notice stage-notice"><strong>未启用：</strong>${esc(reason)}<div class="hint">不探测 Python / Pillow；待 scripts/check-deck.mjs 支持空清单后恢复真实校验。</div></div>`
+    : '';
   box.innerHTML =
     head +
+    banner +
     (fileBlocks || globalBlock ? fileBlocks + globalBlock : '<p class="muted">没有输出。</p>') +
     (raw ? `<details class="about"><summary>原始输出</summary><pre class="diff">${esc(raw)}</pre></details>` : '');
 }
@@ -3051,10 +3528,16 @@ function initCheckPanel() {
     renderCheckDetail(li.dataset.id);
   });
   $('check-detail').addEventListener('click', (ev) => {
+    const copy = ev.target.closest('button[data-copy-target]');
+    if (copy) {
+      copyText(copy.dataset.copyTarget, `已复制定位：${copy.dataset.copyTarget}`);
+      return;
+    }
     const btn = ev.target.closest('button[data-open]');
     if (!btn) return;
     openInEditor(btn.dataset.open, Number(btn.dataset.line || 0));
   });
+  updateCheckNav();
 }
 
 // ---------------- 发布页：草稿 / 提交历史 / CI ----------------
@@ -3223,10 +3706,16 @@ function initShortcuts() {
   // 有未保存改动时拦一下：这个界面的保存按钮不显眼，误关一次就等于白写
   window.addEventListener('beforeunload', (ev) => {
     // 关页面前把还在防抖里的本地暂存补上 —— 用户点「离开」时，最后几笔编辑也要留下来
-    flushDraftNow();
+    // 正文与标题 / 标签 / 封面等元数据一起写入按文件的带版本暂存。
+    flushStageNow({ silent: true });
     if (store.unsaved.size === 0 && !store.publishing) return;
     ev.preventDefault();
     ev.returnValue = '';
+  });
+  // 移动端 / 切后台不一定触发 beforeunload：隐藏或离开页面时同样补写暂存。
+  window.addEventListener('pagehide', () => flushStageNow({ silent: true }));
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) flushStageNow({ silent: true });
   });
 }
 
@@ -3273,6 +3762,11 @@ function renderDeckList() {
   if (!data || !holder) return;
   const q = ($('deck-q').value || '').trim().toLowerCase();
   const badOnly = $('deck-bad-only').checked;
+  if (data.empty) {
+    $('deck-summary').textContent = data.note || '未启用：data/home-cards.yaml 为空（[]），当前没有可管理的卡片。';
+    holder.innerHTML = '<div class="list-empty">未启用（清单为空，样张阶段）：不调用 Python / Pillow 做明度体检；收藏库的 API 与脚本入口保留。</div>';
+    return;
+  }
   const items = (data.cards || []).filter((c) => {
     if (badOnly && !deckNeedsEye(c)) return false;
     if (!q) return true;
@@ -4004,6 +4498,52 @@ function initCardLib() {
   });
 }
 
+// ---------------- 库务各模块的空清单 / 未启用标注 ----------------
+//
+// 面板、API、脚本入口全部保留，不删除任何业务能力；只是当清单为空时把状态说清楚
+// （「未启用 / 样张」），并在侧栏子项与面板顶部同时标出。状态由服务端 /api/workbench 按磁盘现算。
+let workbench = null;
+
+async function loadWorkbench() {
+  try {
+    workbench = await api.get('/api/workbench');
+  } catch {
+    workbench = null;
+  }
+  renderWorkbench();
+}
+
+function featureOf(id) {
+  return workbench?.features?.[id] ?? null;
+}
+
+function renderWorkbench() {
+  const features = workbench?.features ?? {};
+  for (const [id, f] of Object.entries(features)) {
+    const pill = document.querySelector(`[data-feature-pill="${id}"]`);
+    if (pill) {
+      pill.textContent = f.badge || '';
+      pill.classList.toggle('off', !f.enabled);
+      pill.classList.toggle('on', Boolean(f.enabled));
+      pill.title = f.note || '';
+    }
+    const banner = $(`feature-banner-${id}`);
+    if (banner) {
+      if (f.enabled) {
+        banner.hidden = true;
+        banner.innerHTML = '';
+      } else {
+        banner.hidden = false;
+        banner.innerHTML =
+          `<span class="feature-badge">${esc(f.badge || '未启用')}</span>` +
+          `<strong>${esc(f.label || id)}</strong>` +
+          `<span>${esc(f.note || '清单为空，此模块当前未启用（样张阶段）。')}</span>` +
+          `<span class="hint">入口、API 与脚本仍保留，不删除能力。</span>`;
+      }
+    }
+  }
+}
+
 // ---------------- 启动：新增部分 ----------------
 
 function initExtras() {
@@ -4022,6 +4562,10 @@ function initExtras() {
     ev.preventDefault();
     insertImageFile(img.getAsFile());
   });
-  restoreFromHash({ reuseList: true }).catch(() => {});
+  restoreFromHash({ reuseList: true })
+    .then((restored) => {
+      if (!restored) shell?.syncNav?.(store.tab);
+    })
+    .catch(() => {});
   loadCheckItems().catch(() => {});
 }

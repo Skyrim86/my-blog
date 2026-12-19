@@ -1,3 +1,4 @@
+<link rel="icon" href="{{ "interlinear/favicon.svg" | relURL }}" type="image/svg+xml">
 {{ if or (eq .Layout "reader-glossary") .Params.supplement }}
 {{ $css := resources.Get "css/features/glossary.css" | minify | fingerprint }}
 <link rel="stylesheet" href="{{ $css.RelPermalink }}">
@@ -629,16 +630,4 @@ document.documentElement.setAttribute("data-bg",w)})()</script>
 <script defer src="{{ $script.RelPermalink }}" integrity="{{ $script.Data.Integrity }}" crossorigin="anonymous"></script>
 {{ end }}
 
-{{- /* 水月卷首只在知识库还没有卡片时领取它自己的 WebGL2 画布；无能力时
-       模板里的 .folio-tide-poster 静态水纹仍在。 */ -}}
-{{- if and (eq .Layout "library-topics") (not hugo.Data.concepts) }}
-{{- $tide := resources.Get "js/folio-tide.js" | minify | fingerprint }}
-<script defer src="{{ $tide.RelPermalink }}" integrity="{{ $tide.Data.Integrity }}" crossorigin="anonymous"></script>
-{{- end }}
-
-{{- /* 页边花信只给长正文页型机会；脚本自己再检查 h2 数量、1280px 宽度
-       与减少动态偏好，不够条件时不创建 canvas。 */ -}}
-{{- if in (slice "book-chapter" "reader-chapter" "reader-lesson" "reader-book-entry" "reader-supplement" "reader") .Layout }}
-{{- $garden := resources.Get "js/folio-garden.js" | minify | fingerprint }}
-<script defer src="{{ $garden.RelPermalink }}" integrity="{{ $garden.Data.Integrity }}" crossorigin="anonymous"></script>
-{{- end }}
+{{- /* 2026-12-19 行间学社：旧潮汐/花信活页效果退场。阅读区为文字让路。 */ -}}

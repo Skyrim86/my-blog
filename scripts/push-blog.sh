@@ -13,7 +13,7 @@
 #        → 公式真检（阻断）→ 标签词表（只警告）→ 草稿提醒（只警告）
 #        → hugo 构建（阻断）→ KaTeX 配对（阻断）→ 站内链接（阻断）→ 体积预算（阻断）
 #      这套校验与 CI 的 .github/actions/validate 同源，所以本地过了 CI 基本就过。
-#   4. git add -A（含删除）→ git commit
+#   4. 仅当显式传 --all 时 git add -A（含删除）→ git commit；默认拒绝替人全收工作区
 #   5. git push origin main
 #   6. CI 复核（不等 gh）：tools/ci-status.mjs 按这次 SHA 等 GitHub Actions 跑完 ——
 #      绿了报绿，红了列出失败的 job/step 与注解并以非零退出，问不到就明写「未复核」。
@@ -21,6 +21,12 @@
 set -euo pipefail
 
 cd "$(git rev-parse --show-toplevel)"
+
+allow_all=false
+if [[ "${1:-}" == --all ]]; then
+  allow_all=true
+  shift
+fi
 
 if [[ "${1:-}" == --reviewed ]]; then
   exec node scripts/publish-reviewed.mjs "$2"
@@ -135,6 +141,16 @@ msg="${*:-chore: 更新博客内容}"
 dirty="$(git status --porcelain -uall)"
 ahead="$(git rev-list --count '@{u}..HEAD' 2>/dev/null || echo 0)"
 
+# 2026-12-19：命令行发布不再默认吞下整个工作区。别的会话或其他工具的改动必须由人看过；
+# 日常请走管理端的已审阅发布，命令行确实要全收时再明确加 --all。
+if [[ -n "$dirty" && "$validate_only" == false && "$allow_all" == false ]]; then
+  echo "✗ 工作区有未提交改动，但本次没有明确选择「全收」。已中止（未校验、未提交、未推送）。"
+  echo "  请先核对以下路径；日常发布建议在「行间 · 校勘台」审阅后发布："
+  printf '%s\n' "$dirty" | sed 's/^/    /'
+  echo "  若确认这些改动全部属于本次提交：bash scripts/push-blog.sh --all \"提交说明\"。"
+  exit 1
+fi
+
 if [[ -n "$dirty" || "$validate_only" == true ]]; then
   # 校验清单一致性：**阻断**。CI / push-blog / 管理页体检面板三处的校验清单是人工同步的，
   # 漂移的代价是「本地全绿、推上去 CI 拦」——2026-09-18 体检就抓到一处（gen-cards 只在 CI 里）。
@@ -152,11 +168,34 @@ if [[ -n "$dirty" || "$validate_only" == true ]]; then
 
   if [ -f tools/admin/test/publish.test.mjs ]; then
     echo "▸ 管理页发布回归测试"
-    if ! publish_test_log="$(node --test tools/admin/test/git.test.mjs tools/admin/test/publish.test.mjs tools/admin/test/durability.test.mjs tools/admin/test/server-http.test.mjs 2>&1)"; then
+ if ! publish_test_log="$(node --test tools/admin/test/git.test.mjs tools/admin/test/publish.test.mjs tools/admin/test/durability.test.mjs tools/admin/test/server-http.test.mjs tools/admin/test/workbench.test.mjs tools/admin/test/notes.test.mjs tools/admin/test/concepts.test.mjs 2>&1)"; then
       printf '%s\n' "$publish_test_log"
       exit 1
     fi
     echo "  ✓ 发布回归测试通过"
+  fi
+
+  # 内容流水线回归：此前只在 CI 跑，本地全绿仍可能等 CI 才拦；与 CI / 体检同一份测试。
+  if [ -f tools/test_content_pipeline.py ]; then
+    echo "▸ 内容流水线回归测试"
+    # Windows 的 WindowsApps 里可能有同名 python3 占位器；不能只 command -v。
+    # 依次选第一个真能 import yaml 的解释器（CI 在跑测试前已装 PyYAML）。
+    cp_py=""
+    for candidate in "${ADMIN_PYTHON:-}" "${DECK_PYTHON:-}" python3 python py; do
+      [ -n "$candidate" ] || continue
+      if "$candidate" -c 'import yaml' >/dev/null 2>&1; then cp_py="$candidate"; break; fi
+    done
+    if [ -z "$cp_py" ]; then
+      echo "✗ 找不到装了 PyYAML 的 Python，跑不了内容流水线回归测试（可用 ADMIN_PYTHON 指定解释器）。"
+      exit 1
+    fi
+    if cp_log="$("$cp_py" -X utf8 tools/test_content_pipeline.py 2>&1)"; then
+      printf '%s\n' "$cp_log" | tail -1 | sed 's/^/  /'
+    else
+      printf '%s\n' "$cp_log" | sed 's/^/  /'
+      echo "✗ 内容流水线回归失败，已中止（未提交、未推送）。"
+      exit 1
+    fi
   fi
 
   # section 结构校验：**阻断**。每个 section 目录都必须有 _index.md（它的列表页）——

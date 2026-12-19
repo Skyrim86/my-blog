@@ -12,7 +12,7 @@ defaultContentLanguage = 'zh'
 # 也是首页 <title> 的**唯一**来源 —— 主题 head.html 在首页直接忽略 .Title，
 # profileMode.title/subtitle 也不参与任何 head 标签（见 themes/PaperMod/layouts/_partials/head.html:11）。
 # 所以这一行既是品牌也是首页标题，改长会同时影响导航栏宽度（640~1024px 之间要回来看一眼是否挤）。
-title = 'Skyrim 的学习笔记'
+title = '行间学社 · PALIMPSEST'
 theme = 'PaperMod'
 hasCJKLanguage = true
 
@@ -94,7 +94,7 @@ pagerSize = 10
   env = 'production'
 
   #站点介绍（首页 meta description，以及没写 description 的页面的兜底描述）
-  description = 'Skyrim 的学习笔记：回归分析与数值分析课程笔记、数学建模项目记录，以及可检索的数学工具库'
+  description = '行间学社是 Skyrim 的私人学社：回归分析课程读本、学习手记、数学建模与工程工坊，以及朝凪澪与塞莱斯特共同主持的原创世界。'
 
   # 显示阅读时间
   ShowReadingTime = true
@@ -190,7 +190,7 @@ pagerSize = 10
   # 一份改了不起作用的配置比没有配置更糟：改了看不到变化，只会去怀疑样式或缓存）。
   # 另一种出场形式（**当前关着**）：hero 里一块透明底场景插画。想切回它就把 chara 填上，
   # 尺寸由 charaWidth 给；它与卡片组互斥，两者都空着就是「hero 里只有文字」。
-  # 由 tools/backgrounds/make-ayaka-home.py 从 source-ayaka-desk.png 生成。
+  # 2026-12-17：旧备选立绘 ayaka-home.webp 及其生成脚本/源图已随过期素材清理。
   chara = ''
   charaWidth = 250
 

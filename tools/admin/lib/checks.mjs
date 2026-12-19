@@ -10,6 +10,8 @@
 import { run } from './exec.mjs';
 import { resolveBash } from './exec.mjs';
 import { resolvePython, runPythonScript } from './exec.mjs';
+import fs from 'node:fs/promises';
+import path from 'node:path';
 
 // needsBuild：必须在「站点构建」之后跑（依赖 public/）
 // blocking：失败是否阻断发布（与 push-blog.sh 的阻断项一致，只影响界面上的措辞与颜色）
@@ -36,11 +38,14 @@ const ITEMS = [
     id: 'admin-publish',
     label: '管理页发布回归测试',
     runtime: 'node',
-    argv: ['--test', 'tools/admin/test/git.test.mjs', 'tools/admin/test/publish.test.mjs',
-      'tools/admin/test/durability.test.mjs', 'tools/admin/test/server-http.test.mjs'],
-    fast: true,
+        argv: ['--test', 'tools/admin/test/git.test.mjs', 'tools/admin/test/publish.test.mjs',
+          'tools/admin/test/durability.test.mjs', 'tools/admin/test/server-http.test.mjs', 'tools/admin/test/workbench.test.mjs',
+          'tools/admin/test/notes.test.mjs', 'tools/admin/test/concepts.test.mjs'],
+    // 2026-12-19：真实 git + 临时仓库 + 实例锁的回归测试要十几秒，移出快检，放到全检。
+    fast: false,
     blocking: true,
-    hint: '用临时仓库检查发布范围、暂存区保留和失败重试',
+    deps: 'Node.js（node:test；临时 git 仓库与状态目录）',
+    hint: '用临时仓库检查发布范围、暂存区保留、失败重试、文件版本并发与实例锁（较慢，已移出快检）',
   },
   {
     id: 'cards',
@@ -51,6 +56,16 @@ const ITEMS = [
     fast: true,
     blocking: true,
     hint: '改了 data/cs-toolbox.json 却忘记重生成卡片页时，正文还是旧的，而构建不会报错',
+  },
+  {
+    id: 'content-pipeline',
+    label: '内容流水线回归测试',
+    runtime: 'python',
+    argv: ['tools/test_content_pipeline.py'],
+    fast: false,
+    blocking: true,
+    deps: 'Python 3 + PyYAML',
+    hint: '校验内容生成、front matter 变更与课程发布门禁的回归；与 CI 和 push-blog 共用测试，避免本地漏检',
   },
   {
     id: 'cardnames',
@@ -77,7 +92,9 @@ const ITEMS = [
     argv: ['scripts/check-deck.mjs'],
     fast: true,
     blocking: true,
-    hint: 'data/home-cards.yaml 是首页那副牌的单一事实源：style 拼错会静默退回全息 foil、crop 拼错会静默改成硬裁、产物路径写错会跳过整张牌 —— 全是构建全绿的那种坏',
+    deps: 'Node.js；卡片组非空时另需 Python 3.11+ 与 Pillow（scripts/check-deck.mjs 现行为）。空清单（[]）应为未启用 / 零依赖；管理端已先跳过，脚本本体待 root 更新',
+    emptyAware: true,
+    hint: 'data/home-cards.yaml 是首页那副牌的单一事实源：style 拼错会静默退回全息 foil、crop 拼错会静默改成硬裁、产物路径写错会跳过整张牌 —— 全是构建全绿的那种坏。当前清单为空（[]）时本项显示「未启用」并跳过，不探测 Pillow',
   },
   {
     id: 'i18n',
@@ -102,6 +119,7 @@ const ITEMS = [
     // 副作用：check-consistency.mjs 的解析规则只认 `bash|node scripts/...`，看不到这一项
     // （它有 EXPECTED_MIN 下限断言保证不会静默通过，所以这里被跳过是安全且已知的）。
     blocking: false,
+    deps: 'Python 3.11+ / PyYAML（知识库在仓库外，仅本机可跑）',
     hint: '知识库里「已验证」的卡片有没有还没发布到数学库 / CS 库；顺带校验 _meta/分类.yaml 与 data/*-branches.yaml 三处分类表一致。仅本地可跑（CI 上没有知识库）',
   },
   {
@@ -157,6 +175,7 @@ const ITEMS = [
     argv: ['scripts/check-math-katex.mjs'],
     fast: false,
     blocking: true,
+    deps: 'Node.js + Hugo extended（内嵌 KaTeX）',
     hint: '把每个数学区逐条交给 Hugo 内嵌的 KaTeX 试渲染，覆盖全部语法错误',
   },
   {
@@ -250,19 +269,93 @@ const ITEMS = [
   },
 ];
 
+const DEFAULT_DEPS = {
+  node: 'Node.js（仅内置模块）',
+  bash: 'Git Bash',
+  python: 'Python 3.11+ / PyYAML',
+  hugo: 'Hugo extended',
+};
+
+export function depsOfItem(item) {
+  return item?.deps || DEFAULT_DEPS[item?.runtime] || '';
+}
+
+export function formatDuration(ms) {
+  const n = Number(ms);
+  if (!Number.isFinite(n) || n < 0) return '—';
+  if (n < 1000) return `${Math.round(n)}ms`;
+  const sec = n / 1000;
+  if (sec < 60) return `${sec.toFixed(1)}s`;
+  const min = Math.floor(sec / 60);
+  const rem = Math.round(sec % 60);
+  return `${min}m ${String(rem === 60 ? 0 : rem).padStart(2, '0')}s`;
+}
+
+// 结果状态：disabled 表示主动跳过（空清单 / 未启用），不记作失败也不记作通过。
+export function resultStatus(result) {
+  if (!result) return 'idle';
+  if (result.status === 'running') return 'running';
+  if (result.status === 'disabled' || result.skipped) return 'disabled';
+  if (result.ok === false) return 'fail';
+  const issues = Array.isArray(result.issues) ? result.issues : [];
+  return issues.some((i) => i?.level === 'warn') ? 'warn' : 'ok';
+}
+
+export function isJumpablePath(target) {
+  return /^content\//.test(String(target ?? '').replace(/\\/g, '/'));
+}
+
+// 把解析出的一条问题整理成界面可用的定位信息：只有 content/ 才能进编辑器；
+// 布局 / i18n / 资源 / 脚本路径给出可复制的 path:line。
+export function targetOfIssue(issue) {
+  const raw = String(issue?.path ?? '').replace(/\\/g, '/');
+  if (!raw) return { path: null, line: null, jumpable: false, kind: 'none', label: '' };
+  const n = Number(issue?.line);
+  const line = Number.isFinite(n) && n > 0 ? n : null;
+  const jumpable = isJumpablePath(raw);
+  return { path: raw, line, jumpable, kind: jumpable ? 'content' : 'source', label: line ? `${raw}:${line}` : raw };
+}
+
 // 体检面板能跑的检查项。full=true 才带上慢项（真检 / 构建 / 依赖产物的三项）。
 export function checkItems({ full = false, only = null } = {}) {
   let list = full ? ITEMS : ITEMS.filter((i) => i.fast);
   if (Array.isArray(only) && only.length) list = ITEMS.filter((i) => only.includes(i.id));
-  return list.map((i) => ({ id: i.id, label: i.label, blocking: i.blocking, needsBuild: Boolean(i.needsBuild), fast: Boolean(i.fast), hint: i.hint }));
+  return list.map((i) => ({
+    id: i.id,
+    label: i.label,
+    blocking: i.blocking,
+    needsBuild: Boolean(i.needsBuild),
+    fast: Boolean(i.fast),
+    hint: i.hint,
+    deps: depsOfItem(i),
+    runtime: i.runtime,
+    emptyAware: Boolean(i.emptyAware),
+  }));
 }
 
 // 输出行 → 结构。不依赖脚本内部格式，只做两件事：
 //   ① 行首的 ✗ / ⚠ / ! 决定严重级别（脚本的约定，见各脚本的 fail()/warn()）
 //   ② 行内出现的 content/... 路径与紧随的 :行:列 决定「这条问题属于哪个文件、哪一行」
 // 解析不出路径的行归到「整体」，仍然原样显示——宁可显示得啰嗦，也不能把提示吞掉。
-const PATH_RE = /((?:content|archetypes|data|scripts)\/[^\s"'`：:，,、()（）[\]<>]+?\.(?:md|ya?ml|toml|json|sh|mjs))/;
-const LINE_RE = /:(\d+)(?::(\d+))?/;
+// 体检输出里的路径不止 content/：i18n 缺键指向 layouts/ 与 i18n/zh.toml，CSS 拆包指向 assets/，
+// 卡片 / 脚本问题指向 tools/ 与 *.py。行号只认紧跟路径的 `:行[:列]`，避免抓到句子里别的数字。
+const PATH_RE = /((?:content|archetypes|data|scripts|layouts|i18n|assets|static|tools|themes)\/[^\s"'`：:，,、()（）\[\]<>]+?\.(?:md|markdown|ya?ml|toml|json|sh|mjs|cjs|js|py|css|html|xml|txt|svg|webp|png|jpe?g|ico|woff2?|ts))/;
+const LINE_AFTER_RE = /^:(\d+)(?::(\d+))?/;
+
+function findTarget(norm) {
+  const re = new RegExp(PATH_RE.source, 'g');
+  let first = null;
+  let m;
+  while ((m = re.exec(norm))) {
+    const target = m[1];
+    const rest = norm.slice(m.index + target.length);
+    const lm = LINE_AFTER_RE.exec(rest);
+    const candidate = { path: target, line: lm ? Number(lm[1]) : null };
+    if (!first) first = candidate;
+    if (lm) return candidate; // 优先带行号的引用点（如「在 i18n/zh.toml…引用点 layouts/a.html:12」）
+  }
+  return first ?? { path: null, line: null };
+}
 
 export function parseOutput(text) {
   const issues = [];
@@ -275,16 +368,8 @@ export function parseOutput(text) {
     else if (/^(⚠|!)/.test(trimmed)) level = 'warn';
 
     const norm = line.replace(/\\/g, '/');
-    const pm = PATH_RE.exec(norm);
-    let path = null;
-    let lineNo = null;
-    if (pm) {
-      path = pm[1];
-      const rest = norm.slice(pm.index + pm[1].length);
-      const lm = LINE_RE.exec(rest);
-      if (lm) lineNo = Number(lm[1]);
-    }
-    issues.push({ level, path, line: lineNo, text: trimmed });
+    const target = findTarget(norm);
+    issues.push({ level, path: target.path, line: target.line, text: trimmed });
   }
   return issues;
 }
@@ -304,10 +389,60 @@ export async function runCheckById(repoRoot, id, opts) {
   return runCheckItem(repoRoot, item, opts);
 }
 
+// 卡片组清单的显式空数组 `[]` 是「主动清空 / 未启用」。这是 scripts/check-deck.mjs 的约定；
+// 空文件或解析失败仍交给脚本报真实错误。管理端在脚本更新前先按空清单跳过，避免强迫 Pillow。
+export function deckManifestStateOfText(text) {
+  const meaningful = String(text ?? '').replace(/^\s*#.*$/gm, '').trim();
+  if (meaningful === '[]') return { state: 'empty', cards: 0 };
+  const cards = meaningful === '' ? 0 : meaningful.split(/\r?\n/).filter((line) => /^-\s+\S/.test(line)).length;
+  return { state: cards ? 'present' : 'unknown', cards };
+}
+
+export async function readDeckManifestState(repoRoot) {
+  try {
+    const raw = await fs.readFile(path.join(repoRoot, 'data', 'home-cards.yaml'), 'utf8');
+    return deckManifestStateOfText(raw);
+  } catch (err) {
+    if (err?.code === 'ENOENT') return { state: 'missing', cards: 0 };
+    throw err;
+  }
+}
+
 // 跑一个检查项。超时、找不到可执行文件都不抛异常：体检面板要能显示「这项没跑起来」，
 // 而不是整个面板挂掉。
 export async function runCheckItem(repoRoot, item, { timeoutMs = 600000 } = {}) {
   const started = Date.now();
+  // 空卡片组清单：未启用（零依赖），不探测 Python / Pillow，也不把空清单报成失败。
+  // scripts/check-deck.mjs 属于 root 范围，待其本体支持 [] 后这里只是提前给出一致结果。
+  if (item.id === 'deck') {
+    try {
+      const manifest = await readDeckManifestState(repoRoot);
+      if (manifest.state === 'empty') {
+        return {
+          id: item.id,
+          label: item.label,
+          ok: true,
+          status: 'disabled',
+          skipped: true,
+          skipReason: 'empty-deck',
+          ms: 0,
+          exitCode: 0,
+          stdout: '',
+          stderr: '',
+          issues: [{
+            level: 'info',
+            path: 'data/home-cards.yaml',
+            line: null,
+            text: '· 卡片组清单为空（[]）：本项未启用（零依赖），不调用 Python / Pillow；scripts/check-deck.mjs 待 root 更新为识别空清单',
+          }],
+          summary: '未启用：卡片组清单为空（[]，零依赖；跳过 Python / Pillow）',
+          blocking: item.blocking,
+        };
+      }
+    } catch {
+      /* 读不到清单就让脚本照常跑，报它自己的真实错误 */
+    }
+  }
   let cmd = item.runtime;
   let args = item.argv;
   if (item.runtime === 'python') {

@@ -69,6 +69,13 @@ const notes = [];
 
 /* ---------- 读清单 ---------- */
 const raw = readFileSync(MANIFEST, 'utf8');
+// 2026-12-19：清单为空 = 卡片馆未启用。此时不再探测 Pillow / numpy，
+// 也不再让一项停用功能的依赖阻断每日的课程、文章与发布体检。
+// 一旦清单非空，下面所有工艺、源图、深度图、明度与文字绑定检查照常运行。
+if (/^\s*\[\s*\]\s*$/.test(raw)) {
+  console.log('· 卡片组未启用：data/home-cards.yaml 为空，跳过工艺 × 明度现算与 Pillow 探测。');
+  process.exit(0);
+}
 const entries = [];
 let cur = null;
 

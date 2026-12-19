@@ -1,57 +1,33 @@
-# Skyrim 的博客
+# 行间学社 · PALIMPSEST
 
-中文技术博客，Hugo 静态站点 + PaperMod 主题（vendored），部署在 GitHub Pages：<https://skyrim86.github.io/my-blog/>
+Skyrim 的个人学社与技术博客，公开地址：<https://skyrim86.github.io/my-blog/>。
 
-内容分三类：**文章**（零散记录）、**课程**（按章组织的笔记 / 作业 / 实验）、**项目**（做过的东西，附技术栈与源码）。数学公式在构建期用 KaTeX 渲染成 HTML，浏览器不加载公式 JS。
+在行间，继续读下去。课程做成有出处、有编校的读本；手记留下学习现场；工坊收好项目与源码；字句之外的页边，住着原创的司昼朝凪澪与司夜塞莱斯特。
 
-## 写文章：直接双击
+## 这里有什么
 
-仓库根目录的 **`启动管理页.bat`** 双击即可（不用开终端）：它会打开一个中文管理页，并顺手带起本地预览。
+- **课程 / 回归分析**：Penn State STAT 501《Regression Methods》中文读本。当前公开范围以 `data/textbooks/regression-analysis.yaml` 与已审校清单为准，首页只展示真正上线到章节。
+- **手记**：学习时的疑问、做东西时的取舍与随笔；没有文章时如实留白，不用假稿撑门面。
+- **工坊**：CMC2026 的数学建模档案，以及这个博客自身的工程档案。
+- **学社别册**：品牌、两位主持者、建筑房间与版权页；原案与素材出处见 [`docs/interlinear.md`](docs/interlinear.md)。
+- **收藏馆**：正式馆藏尚未启用。空态不虚构数量、不加载破图；卡面、清单与 3D 机制保留，真实数据就绪后由原本的清单驱动。
 
-管理页有四块：**新建**（九种内容类型，两级选择：文章 / 课程 / 项目）、**编辑**（文件树 + front matter 表单 + Markdown 工具条 + 删除）、**发布**（改动清单 + diff + 提交说明 + 流式日志）、以及右侧的**同屏预览**。
+## 写作与发布
 
-它只是命令行脚本的图形外壳：新建转交 `scripts/new-content.sh`，发布转交 `scripts/push-blog.sh`，所以规则只有一份，不会分叉。
-
-## 常用命令
+日常写作打开仓库里的本地校勘台（Windows 双击 **`启动管理页.bat`**，或 `bash tools/admin/start.sh`）。它是零前端依赖的本地 Node 服务，由 **案头 / 文稿 / 发布 / 库务** 四个工作区和常驻体检状态组成；新口令、Markdown 工具条、保存版本检查、浏览器暂存、409 冲突保留、已保存版本的预览、审阅范围发布和快照恢复都在里面。界面细节见 [`docs/admin.md`](docs/admin.md)。
 
 ```bash
-bash tools/admin/start.sh            # 本地管理页（推荐日常用），等价于双击 .bat
+bash tools/admin/start.sh            # 本地校勘台（推荐日常写作）
 bash scripts/preview.sh              # 纯本地预览（含草稿）http://localhost:1313/my-blog/
-hugo --minify --gc --cleanDestinationDir   # 生产构建，输出到 public/
-bash scripts/push-blog.sh "feat: 说明"     # 校验 → 构建 → 提交 → 推送（固定入口）
+hugo --minify --gc --cleanDestinationDir
+bash scripts/push-blog.sh --validate-only # 只校验、构建，不提交
+bash scripts/push-blog.sh --all "feat: 说明" # 明确确认全收工作区后：校验 → 构建 → 提交 → 推送
 ```
 
-推送前会自动跑一串校验（front matter、标签词表、公式与 CSS 版本配对、站内链接、页面体积预算）。**内容正确性问题一律阻断**——构建能过但页面其实是坏的，会被本地拦下，不会等到 CI 才红。校验与构建的唯一定义在 `.github/actions/validate/action.yml`，`deploy.yml` 与 `checks.yml` 共用。
+`push-blog.sh` 默认不再替人吞掉整个脏工作区：先核对改动，再选择校勘台的已审阅发布，或在确认全部改动都属于本次提交时显式加 `--all`。推送前本地验收与 CI 校验复用同一份清单；不要只为了变绿删掉门禁。
 
-## 建内容：走脚手架，不要手写 front matter
+## 技术与约定
 
-```bash
-bash scripts/new-content.sh post     <slug> --title "标题" --tags A,B
-bash scripts/new-content.sh course   <课程> --tags A,B [--unit 章]
-bash scripts/new-content.sh chapter  <课程> <章节标题> [--materials notes,homework,lab|none]
-bash scripts/new-content.sh notes|homework|lab <课程> <章节> [--dir 目录名]
-bash scripts/new-content.sh project  <项目> --tags A,B --repo URL
-bash scripts/new-content.sh remove   <content 路径> [--with-bundle] [--dry-run]
-```
+Hugo **0.165.0** extended + vendored PaperMod（不改主题源码，走 hook 与登记的模板覆盖）→ GitHub Actions 校验构建 → GitHub Pages。数学公式在构建期用自托管 KaTeX 排成 HTML；前端无运行时框架、无外部字体 CDN、无构建步骤的管理页只用 Node 内建模块。公开装帧是 `assets/css/interlinear.css` 与首页专属的 `assets/css/interlinear-home.css`，细节在 [`docs/interlinear.md`](docs/interlinear.md)。
 
-front matter 的唯一事实源是 `archetypes/`，标签的唯一事实源是 `data/taxonomy.yaml`。手抄这两样必然漂移，所以脚本代劳；删除也走脚本，不要在会话里手敲 `rm`。
-
-在对话里可以用 `/new-post`、`/new-course`、`/new-project`、`/admin`、`/preview`、`/push-blog`。
-
-## 文档在哪
-
-| 文档 | 内容 |
-|---|---|
-| [`../work/docs/项目手册.md`](../work/docs/项目手册.md) | **过程区**（仓库外）：从零搭建清单、现状与交接、关键决策、量测证据索引 |
-| [`docs/architecture.md`](docs/architecture.md) | 目录结构、`hugo.toml` 配置要点、构建与部署链、CI |
-| [`docs/content.md`](docs/content.md) | 三种内容形态、front matter 规则、`cascade` 与标签词表 |
-| [`docs/features.md`](docs/features.md) | 每一项自定义功能实现在哪个文件、机制是什么 |
-| [`docs/formulas.md`](docs/formulas.md) | KaTeX 构建期渲染、passthrough、版本配对与排错 |
-| [`docs/admin.md`](docs/admin.md) | 本地管理页：架构、字段表、安全边界、已知限制 |
-| [`docs/traps.md`](docs/traps.md) | 踩过的坑：症状 → 原因 → 改法 |
-
-## 技术栈
-
-Hugo **0.165.0** extended（版本钉在 `.github/actions/validate/action.yml`，升级走 `bash scripts/upgrade-hugo.sh <版本>`，它会同步替换配对的 KaTeX 样式）、PaperMod 主题（直接提交在 `themes/PaperMod/`，无 submodule）、零前端依赖（没有 `package.json`，管理页只用 Node 内置模块）。
-
-升级 Hugo 时必须同时换 `static/katex/katex.min.css` 与 `fonts/`，否则公式排版会错乱——原因见 [`docs/formulas.md`](docs/formulas.md)。
+改内容前先读 [`AGENTS.md`](AGENTS.md) 与 [`docs/content.md`](docs/content.md)：手写 front matter、手删内容或绕过脚手架都会让事实源漂移。指定主题内的角色原案、课程来源与设计决定，分别见 `docs/interlinear.md`、`docs/course-collection/` 与 `work/` 过程区。若发现文档与实现不一致，以现行源码 + 当轮真实构建证据为准，并顺手修正文档。

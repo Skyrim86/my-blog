@@ -3,422 +3,497 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>博客管理页</title>
-<link rel="icon" href="/ayaka.ico">
+<title>行间 · 校勘台</title>
+<link rel="icon" href="/brand.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/workbench.css">
 <!-- 必须是同步脚本：主题属性要在首屏绘制前写进 <html>，加 defer 会闪一下 -->
 <script src="/theme.js"></script>
 </head>
 <body>
-<header class="topbar">
-  <!-- h1：整页唯一的一级标题。读屏从「标题列表」进页面时原来第一档直接是空的（面板头都是 h2）。
-       样式仍由 .brand 一条控制，别在这加类名以免两处打架。 -->
-  <h1 class="brand">博客管理</h1>
-  <nav class="tabs" id="tabs">
-    <button type="button" data-tab="create" class="active">新建</button>
-    <button type="button" data-tab="edit">编辑</button>
-    <button type="button" data-tab="publish">发布</button>
-    <button type="button" data-tab="deck">收藏库</button>
-    <button type="button" data-tab="notes">笔记</button>
-    <button type="button" data-tab="concepts">知识库</button>
-    <button type="button" data-tab="cards">旧卡片库</button>
-    <button type="button" data-tab="music">音乐</button>
-    <button type="button" data-tab="check">体检</button>
-  </nav>
-  <div id="chips" class="chips"></div>
-  <div class="topbar-actions">
-    <button type="button" id="palette-btn" class="ghost" title="搜索文件 / 正文 / 动作（Ctrl+K）">搜索 <kbd>Ctrl K</kbd></button>
-    <button type="button" id="preview-toggle" class="ghost" title="显示或隐藏右侧预览">预览</button>
-    <button type="button" id="theme-toggle" class="ghost">夜间</button>
-  </div>
-</header>
-
-<main id="main">
-  <div class="workspace">
-
-    <!-- ============ 新建 ============ -->
-    <section class="panel active" id="panel-create">
-      <div class="panel-head">
-        <h2>新建内容</h2>
-        <div class="drop-zone compact" id="create-drop" tabindex="0" role="button" aria-label="拖入或选择 markdown 文件">
-          <strong>拖入 .md</strong>
-          <span class="drop-hint">正文替换骨架的占位正文，字段按文件里的值补全（缺的用骨架默认值）</span>
-          <input type="file" id="create-file" accept=".md,text/markdown" hidden>
-        </div>
-      </div>
-      <div id="import-notice" class="import-notice" hidden></div>
-
-      <div class="kind-picker" id="kind-picker"></div>
-
-      <form id="create-form" autocomplete="off">
-        <div id="create-fields" class="fields"></div>
-
-        <!-- 低频字段：日期（留空即骨架里的今天）、描述、系列。默认收起，减少首屏要面对的选项；
-             拖入 .md 带进来值时这里会自动展开（见 renderCreateFields），不会让导入的值藏在里面 -->
-        <details class="more-options" id="create-more">
-          <summary>更多选项<span class="hint">日期 / 描述 / 系列</span></summary>
-          <div id="create-more-fields" class="fields"></div>
-          <div class="field" id="create-series-wrap">
-            <label for="create-series">系列<span class="hint">只有文章用得上；填了会自动生成同系列导航，多个系列用逗号分隔</span></label>
-            <input type="text" id="create-series" data-field="series">
-          </div>
-        </details>
-
-        <div class="field" id="create-tags-wrap">
-          <label>标签<span class="hint">勾选即用；词表里没有的词在下面新增</span></label>
-          <input type="search" id="tag-search" placeholder="筛选标签…">
-          <div class="chips selectable" id="tag-chips"></div>
-          <div class="inline">
-            <input type="text" id="new-tag-input" placeholder="新标签，如：最优化">
-            <button type="button" class="ghost" id="new-tag-btn">加入词表</button>
-          </div>
-        </div>
-
-        <div class="field" id="create-cats-wrap">
-          <label>分类<span class="hint">词表里只有 <span id="cat-hint"></span></span></label>
-          <div class="chips selectable" id="cat-chips"></div>
-        </div>
-
-        <div class="create-tail">
-          <label class="check"><input type="checkbox" id="create-publish" checked> 直接发布（<code>draft: false</code>），默认勾上；取消勾选则先当草稿</label>
-          <label class="check"><input type="checkbox" id="create-open" checked> 创建后直接打开编辑器</label>
-          <div class="actions">
-            <button type="submit" class="primary">创建</button>
-            <span class="muted" id="create-pending"></span>
-          </div>
-        </div>
-      </form>
-
-      <div id="create-log" class="log" hidden></div>
-
-      <details class="about">
-        <summary>这套界面在背后做什么</summary>
-        <p>所有文件都由 <code>scripts/new-content.sh</code> 生成，front matter 来自 <code>archetypes/</code>，标签来自
-          <code>data/taxonomy.yaml</code>，发布走 <code>scripts/push-blog.sh</code> —— 界面只是外壳，规则只有一份，不会出现手抄漂移。</p>
-      </details>
-
-      <details class="vocab">
-        <summary>标签词表（data/taxonomy.yaml）</summary>
-        <div id="vocab-body" class="vocab-body"></div>
-      </details>
-    </section>
-
-    <!-- ============ 编辑 ============ -->
-    <section class="panel" id="panel-edit">
-      <div class="panel-head">
-        <h2>编辑内容</h2>
-        <input type="search" id="tree-search" placeholder="搜索标题或路径…">
-        <span class="hint" id="tree-count"></span>
-        <button type="button" class="ghost" id="export-post-drafts">导出文章暂存</button>
-      </div>
-      <details class="more-options" id="course-shortcuts">
-        <summary>课程快捷入口<span class="hint">调整课程目录顶部的常用课程</span></summary>
-        <fieldset id="shortcut-fields" disabled>
-          <div id="shortcut-list"></div>
-          <div class="actions">
-            <button type="button" class="ghost" id="shortcut-add">添加课程</button>
-            <button type="button" class="primary" id="shortcut-save">保存到本地</button>
-            <button type="button" class="ghost" id="shortcut-preview">预览课程目录</button>
-          </div>
-        </fieldset>
-        <div class="actions">
-          <span class="hint" id="shortcut-status" role="status"></span>
-          <button type="button" class="ghost tiny" id="shortcut-reload">重新加载</button>
-        </div>
-      </details>
-      <details class="more-options" id="reader-edit">
-        <summary>单变量微积分<span class="hint">补充章与综合习题</span></summary>
-        <fieldset id="reader-fields" disabled>
-          <div class="actions">
-            <select id="reader-chapter" aria-label="选择章节"></select>
-            <select id="reader-section" aria-label="跳到小节"></select>
-            <button type="button" class="ghost tiny" id="reader-insert-block">插入定义</button>
-            <button type="button" class="ghost tiny" id="reader-insert-exercise">插入习题</button>
-          </div>
-          <textarea id="reader-body" aria-label="章节正文" spellcheck="false"></textarea>
-          <div class="actions">
-            <button type="button" class="primary" id="reader-save">保存到本地</button>
-            <button type="button" class="ghost" id="reader-preview">预览已保存的章节</button>
-            <button type="button" class="ghost" id="reader-restore" hidden>恢复浏览器暂存</button>
-          </div>
-        </fieldset>
-        <div class="actions">
-          <span id="reader-status" role="status" class="hint"></span>
-          <button type="button" class="ghost tiny" id="reader-reload">重新加载</button>
-        </div>
-      </details>
-      <div class="edit-layout">
-        <aside class="tree">
-          <div id="tree-recent" class="tree-recent" hidden></div>
-          <div id="tree-body" class="tree-body"><p class="muted">载入中…</p></div>
-        </aside>
-
-        <div class="editor" id="editor">
-          <p class="muted">从左侧选一个文件开始编辑，或者按 <kbd>Ctrl</kbd> <kbd>K</kbd> 搜索。</p>
-        </div>
-      </div>
-      <!-- 拖入 .md 的提示遮罩：pointer-events:none，不干扰拖放事件 -->
-      <div class="drop-overlay" id="editor-drop" hidden>
-        <strong>松开即用拖入的 .md 替换正文</strong>
-        <span>拖入图片则存进本页目录并插入 markdown。front matter 只补空缺字段；要覆盖已有值请先勾选编辑器里的「覆盖已有字段」。</span>
-      </div>
-    </section>
-
-    <!-- ============ 发布 ============ -->
-    <section class="panel" id="panel-publish">
-      <div class="panel-head">
-        <h2>发布</h2>
-        <span class="hint">勾选文件 → 审阅差异 → 校验并发布</span>
-      </div>
-      <div id="publish-versions" class="hint"></div>
-
-      <div class="publish-top">
-        <div class="field">
-          <span>待选改动　<small id="publish-count" role="status"></small></span>
-          <div id="changes" class="changes"></div>
-        </div>
-        <div class="field">
-          <label for="commit-msg">提交说明</label>
-          <input type="text" id="commit-msg" placeholder="feat: 新增一篇文章">
-          <div class="actions">
-            <button type="button" id="publish-review" class="primary" disabled>预览所选文件</button>
-            <button type="button" id="publish-retry" hidden>重试同一提交</button>
-          </div>
-          <div class="muted" id="publish-hint" role="status"></div>
-          <div id="draft-box" class="draft-box"></div>
-        </div>
-      </div>
-
-      <div id="preview-diff-wrap" class="field" hidden>
-        <h3>待发布差异</h3>
-        <p class="hint" id="publish-scope"></p>
-        <pre id="diff-view" class="diff"></pre>
-        <div class="actions">
-          <button type="button" id="publish-btn" class="primary">确认发布到 origin/main</button>
-        </div>
-      </div>
-
-      <div class="pub-cols">
-        <!-- 默认收起：这两块是「查证用」的，不该跟「提交说明 + 发布按钮」抢首屏 -->
-        <details class="pub-col">
-          <summary>比工作区更新：最近提交</summary>
-          <div id="commit-list" class="list"></div>
-        </details>
-        <details class="pub-col">
-          <summary>CI 状态（GitHub Actions）<button type="button" class="ghost tiny" id="ci-refresh">刷新</button></summary>
-          <div id="ci-list" class="list"></div>
-        </details>
-      </div>
-
-      <details class="pub-col" id="backup-box">
-        <summary>本机源码快照 <button type="button" class="ghost tiny" id="backup-refresh">刷新</button></summary>
-        <p class="hint">快照保存已提交和未提交的站点源文件，排除生成物、缓存、凭据与管理状态。创建只读复制；试恢复先写入新的独立目录并生产构建，不改当前工作区。需要另存到其他设备才算独立备份。</p>
-        <div class="actions">
-          <button type="button" id="backup-create">创建快照</button>
-          <span class="muted" id="backup-status" role="status"></span>
-        </div>
-        <div id="backup-list" class="list"></div>
-      </details>
-
-      <div id="publish-log" class="log" hidden></div>
-    </section>
-
-    <!-- ============ 收藏库（首页卡片墙的清单） ============ -->
-    <!-- 与「卡片库」不是一回事：那边是知识库（数学库 / CS 库）的卡片，这边是首页收藏卡。
-         列表与体检数据来自 scripts/deck-edit.py list --json；改动用同一个脚本的 apply --stdin
-         （先 plan 预演拿 diff，再 apply 落盘）。 -->
-    <section class="panel" id="panel-deck">
-      <div class="panel-head">
-        <h2>收藏库</h2>
-        <span class="hint">首页卡片墙的清单 data/home-cards.yaml：改 名字 / 系列 / 等级 / 工艺、上移下移、删除。写盘走 scripts/deck-edit.py，先预演看 diff 再落盘</span>
-      </div>
-
-      <div class="publish-top">
-        <div class="field">
-          <label for="deck-q">卡片<span class="hint">按系列分组；点一行打开；L = 卡面灰度均值（每次现算，不写进清单）</span></label>
-          <input type="search" id="deck-q" placeholder="搜索 名字 / 系列 / 等级 / 工艺…" autocomplete="off">
-          <div class="actions">
-            <button type="button" class="ghost tiny" id="deck-reload">重新加载</button>
-            <label class="check"><input type="checkbox" id="deck-bad-only"> 只看违规 / 不判定</label>
-          </div>
-          <div class="hint" id="deck-summary">还没加载</div>
-          <div id="deck-list" class="list"></div>
-        </div>
-
-        <div class="field">
-          <div id="deck-detail"><span class="muted">从左边点一张卡。</span></div>
-        </div>
-      </div>
-
-      <details class="pub-col" id="deck-tools" open>
-        <summary>现有脚本接到这里（定级 / 重出卡面）<span class="hint">逻辑不在这里复刻，只递参数、把输出原样显示</span></summary>
-        <div class="actions">
-          <button type="button" class="ghost tiny" id="deck-rank-check">跑定级差异（rank-deck.py --check）</button>
-          <button type="button" class="ghost tiny" id="deck-rank-apply">应用建议档（--apply）</button>
-          <button type="button" class="ghost tiny" id="deck-regen">重出卡面（make-cards.py）</button>
-        </div>
-        <div id="deck-tool-log" class="log" hidden></div>
-      </details>
-    </section>
-
-    <!-- ============ 卡片库（知识库） ============ -->
-    <section class="panel" id="panel-cards">
-      <div class="panel-head">
-        <h2>卡片库</h2>
-        <span class="hint">数学库 / CS 库的卡片：搜索、查看、编辑、新建、删除。知识库（wiki）来源的卡改完可在本页直接发布</span>
-      </div>
-
-      <div class="publish-top">
-        <div class="field">
-          <label for="cards-q">卡片<span class="hint">按 库 / 大类 / 细分 分组；点一行打开</span></label>
-          <input type="search" id="cards-q" placeholder="搜索标题、id、分类…" autocomplete="off">
-          <div class="actions">
-            <button type="button" class="ghost tiny" id="cards-reload">重新加载</button>
-            <button type="button" class="ghost tiny" id="cards-new">新建卡片</button>
-          </div>
-          <div class="hint" id="cards-summary">还没加载</div>
-          <div id="cards-list" class="list"></div>
-        </div>
-
-        <div class="field">
-          <div id="cards-new-form" hidden>
-            <label>新建卡片<span class="hint">知识库卡需要节点 id，会同时写进 curriculum.yaml</span></label>
-            <div class="inline">
-              <input type="text" id="new-id" placeholder="节点 id（英文短横线，如 rank-nullity）">
-              <input type="text" id="new-title" placeholder="标题（中文）">
-            </div>
-            <div class="inline">
-              <select id="new-target">
-                <option value="wiki">知识库（wiki）</option>
-                <option value="hand">手写库（CS）</option>
-              </select>
-              <select id="new-kind"></select>
-            </div>
-            <div class="inline">
-              <select id="new-branch"></select>
-              <select id="new-section"></select>
-            </div>
-            <div class="inline">
-              <input type="text" id="new-course" placeholder="课程 id（知识库卡必填，如 regression-analysis）">
-            </div>
-            <div class="actions">
-              <button type="button" class="primary tiny" id="new-do">创建</button>
-              <button type="button" class="ghost tiny" id="new-cancel">取消</button>
-              <span class="muted" id="new-hint"></span>
-            </div>
-          </div>
-
-          <div id="cards-detail" class="muted">从左边选一张卡。</div>
-        </div>
-      </div>
-
-      <details class="pub-col" id="wiki-box" open>
-        <summary>发布到博客（wiki → 数学库 / CS 库）</summary>
-        <div class="field">
-          <div class="hint" id="wiki-status">正在检查…</div>
-          <div class="actions">
-            <button type="button" class="ghost" id="wiki-check">只检查</button>
-            <button type="button" class="primary" id="wiki-publish">发布已验证的卡片</button>
-            <span class="muted" id="wiki-hint"></span>
-          </div>
-          <div class="hint">发布只送「状态: 已验证」的卡；发布后改动会出现在「发布」页签的改动清单里，接着走提交说明与推送。</div>
-        </div>
-        <pre id="wiki-log" class="log" hidden></pre>
-      </details>
-
-      <div id="cards-log" class="log" hidden></div>
-    </section>
-
-    <section class="panel" id="panel-notes">
-      <h2>学习笔记</h2>
-      <p>每 4 秒同步一次。已收录的笔记和词条自动更新本地版本。新词条默认勾选，推测、合并和关联需单独选择。发布前请核对全文。</p>
-      <button id="sync-notes">刷新列表</button> <label>导入 Markdown <input type="file" id="upload-note" accept=".md"></label>
-      <p id="notes-state" role="status"></p><div id="notes-list"></div>
-    </section>
-    <section class="panel" id="panel-concepts">
-      <div class="panel-head"><h2>知识库</h2></div>
-      <div id="concept-empty" hidden>
-        <h3>还没有收录知识点</h3>
-        <p>在 Obsidian 的 Study 里写下定义或定理，保存后到笔记页确认收录。</p>
-        <a href="#notes">去审核笔记 →</a>
-      </div>
-      <div class="concept-grid" hidden>
-        <div><input type="search" id="concept-query" placeholder="搜索词条、分类、别名" aria-label="搜索词条"><div id="concept-list"></div></div>
-        <form id="concept-edit" hidden>
-          <div class="concept-cols">
-            <label>名称<input type="text" name="title" required></label>
-            <label>网址标识<input type="text" name="id" pattern="[a-z][a-z0-9\-]{0,59}" required placeholder="如 directed-graph"></label>
-            <label>学科<select name="subject" required></select></label>
-            <label>分支<select name="branch" required></select></label>
-            <label>专题<input name="topic" type="text" list="concept-topics" required placeholder="选择或新建专题"><datalist id="concept-topics"></datalist></label>
-            <label>类型<select name="kind" required></select></label>
-            <label>来源讲义<select name="lecture"></select></label>
-          </div>
-          <details id="concept-extra"><summary>交叉索引 <span></span></summary><div id="concept-cross"></div></details>
-          <label>检索别名（空格分隔）<input type="text" name="keywords"></label>
-          <label>正文与公式<textarea rows="4" name="body" required placeholder="行内公式用 $…$，独立公式用 $…$"></textarea></label>
-          <label>例子<textarea rows="2" name="example" required></textarea></label>
-          <label>理解要点或证明<textarea rows="3" name="reason" required></textarea></label>
-          <p class="hint">先修知识会自动生成反向的「后续应用」。相关概念双向显示，已有的反向关联请在来源词条中编辑。</p>
-          <div id="concept-relations"></div>
-          <div class="concept-actions"><button class="primary" type="submit">保存到本地</button><button id="concept-delete" type="button">删除词条</button><span role="status" id="concept-state"></span></div>
-        </form>
-      </div>
-    </section>
-    <section class="panel" id="panel-music">
-      <div class="panel-head"><h2>昼夜歌单</h2><button id="music-add">添加曲目</button><button id="music-save" class="primary">保存歌单</button></div>
-      <p class="hint">音源支持 HTTPS 直链或上传 MP3、OGG、WAV，封面支持 JPG、PNG、WebP。上传即写入本地，移除曲目会保留文件。歌词每行一句，按时长均分显示。</p>
-      <div id="music-rows"></div>
-    </section>
-    <section class="panel" id="panel-check">
-      <div class="panel-head">
-        <h2>体检</h2>
-        <span class="hint">跑仓库自带的校验脚本，顺序与阻断口径跟 push-blog.sh 一致</span>
-      </div>
-
-      <div class="check-bar">
-        <button type="button" id="check-fast" class="primary">快检</button>
-        <button type="button" id="check-full" class="ghost">全检（含公式真检 + 构建，慢）</button>
-        <span class="muted" id="check-status">还没跑过</span>
-      </div>
-
-      <div class="check-layout">
-        <ul class="check-items" id="check-items"></ul>
-        <div class="check-detail" id="check-detail">
-          <p class="muted">点「快检」开始：跑 5 项秒级检查（结构 / front matter / 公式预检 / 标签 / 字段表）。<br>
-            「全检」再加上公式真检与真实构建，以及依赖构建产物的链接、体积与 KaTeX 配对检查，可能要一两分钟。</p>
-        </div>
-      </div>
-
-      <details class="about">
-        <summary>检查项与阻断关系</summary>
-        <div id="check-legend" class="list"></div>
-      </details>
-    </section>
-
-  </div>
-
-  <!-- ============ 预览 ============ -->
-  <div class="gutter" id="preview-gutter" role="separator" aria-orientation="vertical" aria-label="拖动调整预览宽度" title="拖动调整预览宽度；双击复位"></div>
-  <aside class="preview" id="preview-pane">
-    <div class="preview-head">
-      <span id="preview-status" class="muted">预览</span>
-      <div class="preview-actions">
-        <div class="seg" id="preview-device">
-          <button type="button" data-device="desktop" class="active" title="跟随面板宽度">桌面</button>
-          <button type="button" data-device="tablet" title="834 × 1112">平板</button>
-          <button type="button" data-device="phone" title="390 × 844">手机</button>
-        </div>
-        <button type="button" class="ghost" id="preview-reload">刷新</button>
-        <button type="button" class="ghost" id="preview-restart">重启</button>
-        <a id="preview-open" href="#" target="_blank" rel="noopener">新标签</a>
-      </div>
+<div class="app-shell">
+  <aside class="sidebar" aria-label="行间 · 校勘台">
+    <div class="brand-wrap">
+      <!-- h1：整页唯一的一级标题。品牌名与几何印记都是原创 SVG/CSS，不用旧 ayaka 图片。 -->
+      <h1 class="brand"><a href="#create" title="回到案头">
+        <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+          <rect width="40" height="40" rx="9" fill="#1b292c"/>
+          <rect x="4.5" y="4.5" width="31" height="31" rx="5" fill="none" stroke="#f4efe3" stroke-width="1.6"/>
+          <path d="M11 14.5h18M11 25.5h18" stroke="#f4efe3" stroke-width="2" stroke-linecap="round"/>
+          <path d="M17 9v22M23 9v22" stroke="#86b7b0" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="29.5" cy="10.5" r="3.2" fill="#d95747"/>
+        </svg>
+        <span class="brand-word"><span class="brand-title">行间<i>·</i>校勘台</span><span class="brand-sub">Local Workbench</span></span>
+      </a></h1>
+      <p class="brand-tag">题签、校勘、付梓——一座安静的本地工作台。</p>
     </div>
-    <div class="preview-stage" id="preview-stage">
-      <iframe id="preview-frame" title="预览"></iframe>
+
+    <!-- 左侧主导航：案头 / 文稿 / 发布 / 库务（含五个库务子项）+ 常驻体检状态入口。
+         按钮仍带旧 data-tab id，旧 hash 深链与快捷键原样兼容。 -->
+    <nav id="tabs" class="nav" aria-label="主导航">
+      <div class="nav-section">
+        <span class="nav-label">工作台</span>
+        <button type="button" data-tab="create" class="active">
+          <span class="nav-glyph" aria-hidden="true">稿</span>
+          <span class="nav-text"><strong>案头</strong><small>新建与导入</small></span>
+        </button>
+        <button type="button" data-tab="edit">
+          <span class="nav-glyph" aria-hidden="true">校</span>
+          <span class="nav-text"><strong>文稿</strong><small>编辑与校勘</small></span>
+        </button>
+        <button type="button" data-tab="publish">
+          <span class="nav-glyph" aria-hidden="true">印</span>
+          <span class="nav-text"><strong>发布</strong><small>差异 · 提交 · 推送</small></span>
+        </button>
+        <button type="button" data-nav="library" id="nav-library">
+          <span class="nav-glyph" aria-hidden="true">藏</span>
+          <span class="nav-text"><strong>库务</strong><small>收藏 · 卡片 · 知识 · 笔记 · 歌单</small></span>
+        </button>
+        <div class="nav-sub" id="nav-library-sub" aria-label="库务子项">
+          <button type="button" data-tab="deck"><span>收藏库</span><span class="nav-pill" data-feature-pill="deck"></span></button>
+          <button type="button" data-tab="cards"><span>卡片库</span><span class="nav-pill" data-feature-pill="cards"></span></button>
+          <button type="button" data-tab="concepts"><span>知识库</span><span class="nav-pill" data-feature-pill="concepts"></span></button>
+          <button type="button" data-tab="notes"><span>学习笔记</span><span class="nav-pill" data-feature-pill="notes"></span></button>
+          <button type="button" data-tab="music"><span>昼夜歌单</span><span class="nav-pill" data-feature-pill="music"></span></button>
+        </div>
+      </div>
+
+      <button type="button" data-tab="check" id="nav-check" class="check-entry" title="体检：尚未运行">
+        <span class="check-dot" id="nav-check-dot" data-state="idle" aria-hidden="true"></span>
+        <span class="check-text"><strong>体检</strong><span id="nav-check-status">尚未运行</span></span>
+        <span class="check-badge" id="nav-check-badge">—</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-foot">
+      <span><kbd>Ctrl</kbd> <kbd>K</kbd> 命令面板 · <kbd>Ctrl</kbd> <kbd>S</kbd> 保存</span>
+      <span><kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>S</kbd> 保存并去发布 · <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>D</kbd> 收藏库</span>
+      <span class="local-tag">本机 · 零依赖 · 仅 127.0.0.1</span>
     </div>
   </aside>
-</main>
+
+  <div class="main-col">
+    <header class="topbar">
+      <div class="top-title">
+        <span class="top-eyebrow" id="top-eyebrow">工作区 / 起草</span>
+        <h2 id="top-title">案头</h2>
+        <span class="top-sub" id="top-sub">新建内容、导入 Markdown、词表</span>
+      </div>
+      <div id="chips" class="chips"></div>
+      <div class="topbar-actions">
+        <button type="button" id="palette-btn" class="ghost" title="搜索文件 / 正文 / 动作（Ctrl+K）">搜索 <kbd>Ctrl K</kbd></button>
+        <button type="button" id="preview-toggle" class="ghost" title="显示或隐藏右侧预览">预览</button>
+        <button type="button" id="theme-toggle" class="ghost">夜间</button>
+      </div>
+    </header>
+
+    <main id="main">
+      <div class="workspace">
+
+        <!-- ============ 案头：新建 ============ -->
+        <section class="panel active" id="panel-create">
+          <div class="panel-head">
+            <h2>案头 · 新建内容</h2>
+            <div class="drop-zone compact" id="create-drop" tabindex="0" role="button" aria-label="拖入或选择 markdown 文件">
+              <strong>拖入 .md</strong>
+              <span class="drop-hint">正文替换骨架的占位正文，字段按文件里的值补全（缺的用骨架默认值）</span>
+              <input type="file" id="create-file" accept=".md,text/markdown" hidden>
+            </div>
+          </div>
+          <div id="import-notice" class="import-notice" hidden></div>
+
+          <div class="kind-picker" id="kind-picker"></div>
+
+          <form id="create-form" autocomplete="off">
+            <div id="create-fields" class="fields"></div>
+
+            <!-- 低频字段：日期（留空即骨架里的今天）、描述、系列。默认收起，减少首屏要面对的选项；
+                 拖入 .md 带进来值时这里会自动展开（见 renderCreateFields），不会让导入的值藏在里面 -->
+            <details class="more-options" id="create-more">
+              <summary>更多选项<span class="hint">日期 / 描述 / 系列</span></summary>
+              <div id="create-more-fields" class="fields"></div>
+              <div class="field" id="create-series-wrap">
+                <label for="create-series">系列<span class="hint">只有文章用得上；填了会自动生成同系列导航，多个系列用逗号分隔</span></label>
+                <input type="text" id="create-series" data-field="series">
+              </div>
+            </details>
+
+            <div class="field" id="create-tags-wrap">
+              <label>标签<span class="hint">勾选即用；词表里没有的词在下面新增</span></label>
+              <input type="search" id="tag-search" placeholder="筛选标签…">
+              <div class="chips selectable" id="tag-chips"></div>
+              <div class="inline">
+                <input type="text" id="new-tag-input" placeholder="新标签，如：最优化">
+                <button type="button" class="ghost" id="new-tag-btn">加入词表</button>
+              </div>
+            </div>
+
+            <div class="field" id="create-cats-wrap">
+              <label>分类<span class="hint">词表里只有 <span id="cat-hint"></span></span></label>
+              <div class="chips selectable" id="cat-chips"></div>
+            </div>
+
+            <div class="create-tail">
+              <label class="check"><input type="checkbox" id="create-publish" checked> 直接发布（<code>draft: false</code>），默认勾上；取消勾选则先当草稿</label>
+              <label class="check"><input type="checkbox" id="create-open" checked> 创建后直接打开编辑器</label>
+              <div class="actions">
+                <button type="submit" class="primary">创建</button>
+                <span class="muted" id="create-pending"></span>
+              </div>
+            </div>
+          </form>
+
+          <div id="create-log" class="log" hidden></div>
+
+          <details class="about">
+            <summary>这套界面在背后做什么</summary>
+            <p>所有文件都由 <code>scripts/new-content.sh</code> 生成，front matter 来自 <code>archetypes/</code>，标签来自
+              <code>data/taxonomy.yaml</code>，发布走 <code>scripts/push-blog.sh</code> —— 界面只是外壳，规则只有一份，不会出现手抄漂移。</p>
+          </details>
+
+          <details class="vocab">
+            <summary>标签词表（data/taxonomy.yaml）</summary>
+            <div id="vocab-body" class="vocab-body"></div>
+          </details>
+        </section>
+
+        <!-- ============ 文稿：编辑 ============ -->
+        <section class="panel" id="panel-edit">
+          <div class="panel-head">
+            <h2>文稿 · 编辑内容</h2>
+            <input type="search" id="tree-search" placeholder="搜索标题或路径…">
+            <span class="hint" id="tree-count"></span>
+            <button type="button" class="ghost tiny" id="export-post-drafts">导出文章暂存</button>
+          </div>
+          <details class="more-options" id="course-shortcuts">
+            <summary>课程快捷入口<span class="hint">调整课程目录顶部的常用课程</span></summary>
+            <fieldset id="shortcut-fields" disabled>
+              <div id="shortcut-list"></div>
+              <div class="actions">
+                <button type="button" class="ghost" id="shortcut-add">添加课程</button>
+                <button type="button" class="primary" id="shortcut-save">保存到本地</button>
+                <button type="button" class="ghost" id="shortcut-preview">预览课程目录</button>
+              </div>
+            </fieldset>
+            <div class="actions">
+              <span class="hint" id="shortcut-status" role="status"></span>
+              <button type="button" class="ghost tiny" id="shortcut-reload">重新加载</button>
+            </div>
+          </details>
+          <details class="more-options" id="reader-edit">
+            <summary>单变量微积分<span class="hint">补充章与综合习题</span></summary>
+            <fieldset id="reader-fields" disabled>
+              <div class="actions">
+                <select id="reader-chapter" aria-label="选择章节"></select>
+                <select id="reader-section" aria-label="跳到小节"></select>
+                <button type="button" class="ghost tiny" id="reader-insert-block">插入定义</button>
+                <button type="button" class="ghost tiny" id="reader-insert-exercise">插入习题</button>
+              </div>
+              <textarea id="reader-body" aria-label="章节正文" spellcheck="false"></textarea>
+              <div class="actions">
+                <button type="button" class="primary" id="reader-save">保存到本地</button>
+                <button type="button" class="ghost" id="reader-preview">预览已保存的章节</button>
+                <button type="button" class="ghost" id="reader-restore" hidden>恢复浏览器暂存</button>
+              </div>
+            </fieldset>
+            <div class="actions">
+              <span id="reader-status" role="status" class="hint"></span>
+              <button type="button" class="ghost tiny" id="reader-reload">重新加载</button>
+            </div>
+          </details>
+          <div class="edit-layout">
+            <aside class="tree">
+              <div id="tree-recent" class="tree-recent" hidden></div>
+              <div id="tree-body" class="tree-body"><p class="muted">载入中…</p></div>
+            </aside>
+
+            <div class="editor" id="editor">
+              <p class="muted">从左侧选一个文件开始编辑，或者按 <kbd>Ctrl</kbd> <kbd>K</kbd> 搜索。</p>
+            </div>
+          </div>
+          <!-- 拖入 .md 的提示遮罩：pointer-events:none，不干扰拖放事件 -->
+          <div class="drop-overlay" id="editor-drop" hidden>
+            <strong>松开即用拖入的 .md 替换正文</strong>
+            <span>拖入图片则存进本页目录并插入 markdown。front matter 只补空缺字段；要覆盖已有值请先勾选编辑器里的「覆盖已有字段」。</span>
+          </div>
+        </section>
+
+        <!-- ============ 发布 ============ -->
+        <section class="panel" id="panel-publish">
+          <div class="panel-head">
+            <h2>发布</h2>
+            <span class="hint">勾选文件 → 审阅差异 → 校验并发布</span>
+          </div>
+          <div id="publish-versions" class="hint"></div>
+
+          <div class="publish-top">
+            <div class="field">
+              <span>待选改动　<small id="publish-count" role="status"></small></span>
+              <div id="changes" class="changes"></div>
+            </div>
+            <div class="field">
+              <label for="commit-msg">提交说明</label>
+              <input type="text" id="commit-msg" placeholder="feat: 新增一篇文章">
+              <div class="actions">
+                <button type="button" id="publish-review" class="primary" disabled>预览所选文件</button>
+                <button type="button" id="publish-retry" hidden>重试同一提交</button>
+              </div>
+              <div class="muted" id="publish-hint" role="status"></div>
+              <div id="draft-box" class="draft-box"></div>
+            </div>
+          </div>
+
+          <div id="preview-diff-wrap" class="field" hidden>
+            <h3>待发布差异</h3>
+            <p class="hint" id="publish-scope"></p>
+            <pre id="diff-view" class="diff"></pre>
+            <div class="actions">
+              <button type="button" id="publish-btn" class="primary">确认发布到 origin/main</button>
+            </div>
+          </div>
+
+          <div class="pub-cols">
+            <!-- 默认收起：这两块是「查证用」的，不该跟「提交说明 + 发布按钮」抢首屏 -->
+            <details class="pub-col">
+              <summary>比工作区更新：最近提交</summary>
+              <div id="commit-list" class="list"></div>
+            </details>
+            <details class="pub-col">
+              <summary>CI 状态（GitHub Actions）<button type="button" class="ghost tiny" id="ci-refresh">刷新</button></summary>
+              <div id="ci-list" class="list"></div>
+            </details>
+          </div>
+
+          <details class="pub-col" id="backup-box">
+            <summary>本机源码快照 <button type="button" class="ghost tiny" id="backup-refresh">刷新</button></summary>
+            <p class="hint">快照保存已提交和未提交的站点源文件，排除生成物、缓存、凭据与管理状态。创建只读复制；试恢复先写入新的独立目录并生产构建，不改当前工作区。需要另存到其他设备才算独立备份。</p>
+            <div class="actions">
+              <button type="button" id="backup-create">创建快照</button>
+              <span class="muted" id="backup-status" role="status"></span>
+            </div>
+            <div id="backup-list" class="list"></div>
+          </details>
+
+          <div id="publish-log" class="log" hidden></div>
+        </section>
+
+        <!-- ============ 库务：收藏库（首页卡片墙的清单） ============ -->
+        <!-- 与「卡片库」不是一回事：那边是知识库（数学库 / CS 库）的卡片，这边是首页收藏卡。
+             列表与体检数据来自 scripts/deck-edit.py list --json；改动用同一个脚本的 apply --stdin
+             （先 plan 预演拿 diff，再 apply 落盘）。 -->
+        <section class="panel" id="panel-deck">
+          <div class="panel-head">
+            <h2>收藏库</h2>
+            <span class="hint">首页卡片墙的清单 data/home-cards.yaml：改 名字 / 系列 / 等级 / 工艺、上移下移、删除。写盘走 scripts/deck-edit.py，先预演看 diff 再落盘</span>
+          </div>
+          <div class="feature-banner" id="feature-banner-deck" hidden></div>
+
+          <div class="publish-top">
+            <div class="field">
+              <label for="deck-q">卡片<span class="hint">按系列分组；点一行打开；L = 卡面灰度均值（每次现算，不写进清单）</span></label>
+              <input type="search" id="deck-q" placeholder="搜索 名字 / 系列 / 等级 / 工艺…" autocomplete="off">
+              <div class="actions">
+                <button type="button" class="ghost tiny" id="deck-reload">重新加载</button>
+                <label class="check"><input type="checkbox" id="deck-bad-only"> 只看违规 / 不判定</label>
+              </div>
+              <div class="hint" id="deck-summary">还没加载</div>
+              <div id="deck-list" class="list"></div>
+            </div>
+
+            <div class="field">
+              <div id="deck-detail"><span class="muted">从左边点一张卡。</span></div>
+            </div>
+          </div>
+
+          <details class="pub-col" id="deck-tools" open>
+            <summary>现有脚本接到这里（定级 / 重出卡面）<span class="hint">逻辑不在这里复刻，只递参数、把输出原样显示</span></summary>
+            <div class="actions">
+              <button type="button" class="ghost tiny" id="deck-rank-check">跑定级差异（rank-deck.py --check）</button>
+              <button type="button" class="ghost tiny" id="deck-rank-apply">应用建议档（--apply）</button>
+              <button type="button" class="ghost tiny" id="deck-regen">重出卡面（make-cards.py）</button>
+            </div>
+            <div id="deck-tool-log" class="log" hidden></div>
+          </details>
+        </section>
+
+        <!-- ============ 库务：卡片库（知识库卡片） ============ -->
+        <section class="panel" id="panel-cards">
+          <div class="panel-head">
+            <h2>卡片库</h2>
+            <span class="hint">数学库 / CS 库的卡片：搜索、查看、编辑、新建、删除。知识库（wiki）来源的卡改完可在本页直接发布</span>
+          </div>
+          <div class="feature-banner" id="feature-banner-cards" hidden></div>
+
+          <div class="publish-top">
+            <div class="field">
+              <label for="cards-q">卡片<span class="hint">按 库 / 大类 / 细分 分组；点一行打开</span></label>
+              <input type="search" id="cards-q" placeholder="搜索标题、id、分类…" autocomplete="off">
+              <div class="actions">
+                <button type="button" class="ghost tiny" id="cards-reload">重新加载</button>
+                <button type="button" class="ghost tiny" id="cards-new">新建卡片</button>
+              </div>
+              <div class="hint" id="cards-summary">还没加载</div>
+              <div id="cards-list" class="list"></div>
+            </div>
+
+            <div class="field">
+              <div id="cards-new-form" hidden>
+                <label>新建卡片<span class="hint">知识库卡需要节点 id，会同时写进 curriculum.yaml</span></label>
+                <div class="inline">
+                  <input type="text" id="new-id" placeholder="节点 id（英文短横线，如 rank-nullity）">
+                  <input type="text" id="new-title" placeholder="标题（中文）">
+                </div>
+                <div class="inline">
+                  <select id="new-target">
+                    <option value="wiki">知识库（wiki）</option>
+                    <option value="hand">手写库（CS）</option>
+                  </select>
+                  <select id="new-kind"></select>
+                </div>
+                <div class="inline">
+                  <select id="new-branch"></select>
+                  <select id="new-section"></select>
+                </div>
+                <div class="inline">
+                  <input type="text" id="new-course" placeholder="课程 id（知识库卡必填，如 regression-analysis）">
+                </div>
+                <div class="actions">
+                  <button type="button" class="primary tiny" id="new-do">创建</button>
+                  <button type="button" class="ghost tiny" id="new-cancel">取消</button>
+                  <span class="muted" id="new-hint"></span>
+                </div>
+              </div>
+
+              <div id="cards-detail" class="muted">从左边选一张卡。</div>
+            </div>
+          </div>
+
+          <details class="pub-col" id="wiki-box" open>
+            <summary>发布到博客（wiki → 数学库 / CS 库）</summary>
+            <div class="field">
+              <div class="hint" id="wiki-status">正在检查…</div>
+              <div class="actions">
+                <button type="button" class="ghost" id="wiki-check">只检查</button>
+                <button type="button" class="primary" id="wiki-publish">发布已验证的卡片</button>
+                <span class="muted" id="wiki-hint"></span>
+              </div>
+              <div class="hint">发布只送「状态: 已验证」的卡；发布后改动会出现在「发布」页签的改动清单里，接着走提交说明与推送。</div>
+            </div>
+            <pre id="wiki-log" class="log" hidden></pre>
+          </details>
+
+          <div id="cards-log" class="log" hidden></div>
+        </section>
+
+        <!-- ============ 库务：学习笔记 ============ -->
+        <section class="panel" id="panel-notes">
+          <div class="panel-head">
+            <h2>学习笔记</h2>
+            <span class="hint">每 4 秒同步一次。已收录的笔记和词条自动更新本地版本。新词条默认勾选，推测、合并和关联需单独选择。发布前请核对全文。</span>
+          </div>
+          <div class="feature-banner" id="feature-banner-notes" hidden></div>
+          <button id="sync-notes">刷新列表</button> <label>导入 Markdown <input type="file" id="upload-note" accept=".md"></label>
+          <p id="notes-state" role="status"></p><div id="notes-list"></div>
+        </section>
+
+        <!-- ============ 库务：知识库（concepts） ============ -->
+        <section class="panel" id="panel-concepts">
+          <div class="panel-head"><h2>知识库</h2></div>
+          <div class="feature-banner" id="feature-banner-concepts" hidden></div>
+          <div id="concept-empty" hidden>
+            <h3>还没有收录知识点</h3>
+            <p>在 Obsidian 的 Study 里写下定义或定理，保存后到笔记页确认收录。</p>
+            <a href="#notes">去审核笔记 →</a>
+          </div>
+          <div class="concept-grid" hidden>
+            <div><input type="search" id="concept-query" placeholder="搜索词条、分类、别名" aria-label="搜索词条"><div id="concept-list"></div></div>
+            <form id="concept-edit" hidden>
+              <div class="concept-cols">
+                <label>名称<input type="text" name="title" required></label>
+                <label>网址标识<input type="text" name="id" pattern="[a-z][a-z0-9\-]{0,59}" required placeholder="如 directed-graph"></label>
+                <label>学科<select name="subject" required></select></label>
+                <label>分支<select name="branch" required></select></label>
+                <label>专题<input name="topic" type="text" list="concept-topics" required placeholder="选择或新建专题"><datalist id="concept-topics"></datalist></label>
+                <label>类型<select name="kind" required></select></label>
+                <label>来源讲义<select name="lecture"></select></label>
+              </div>
+              <details id="concept-extra"><summary>交叉索引 <span></span></summary><div id="concept-cross"></div></details>
+              <label>检索别名（空格分隔）<input type="text" name="keywords"></label>
+              <label>正文与公式<textarea rows="4" name="body" required placeholder="行内公式用 $…$，独立公式用 $…$"></textarea></label>
+              <label>例子<textarea rows="2" name="example" required></textarea></label>
+              <label>理解要点或证明<textarea rows="3" name="reason" required></textarea></label>
+              <p class="hint">先修知识会自动生成反向的「后续应用」。相关概念双向显示，已有的反向关联请在来源词条中编辑。</p>
+              <div id="concept-relations"></div>
+              <div class="concept-actions"><button class="primary" type="submit">保存到本地</button><button id="concept-delete" type="button">删除词条</button><span role="status" id="concept-state"></span></div>
+            </form>
+          </div>
+        </section>
+
+        <!-- ============ 库务：昼夜歌单 ============ -->
+        <section class="panel" id="panel-music">
+          <div class="panel-head">
+            <h2>昼夜歌单</h2>
+            <button id="music-add">添加曲目</button><button id="music-save" class="primary">保存歌单</button>
+          </div>
+          <div class="feature-banner" id="feature-banner-music" hidden></div>
+          <p class="hint">音源支持 HTTPS 直链或上传 MP3、OGG、WAV，封面支持 JPG、PNG、WebP。上传即写入本地，移除曲目会保留文件。歌词每行一句，按时长均分显示。</p>
+          <div id="music-rows"></div>
+        </section>
+
+        <!-- ============ 体检（常驻状态入口 / 工作区） ============ -->
+        <section class="panel" id="panel-check">
+          <div class="panel-head">
+            <h2>体检</h2>
+            <span class="hint">跑仓库自带的校验脚本，顺序与阻断口径跟 push-blog.sh 一致</span>
+          </div>
+
+          <div class="check-bar">
+            <button type="button" id="check-fast" class="primary">快检</button>
+            <button type="button" id="check-full" class="ghost">全检（含回归测试、公式真检与构建，慢）</button>
+            <span class="muted" id="check-status" role="status">还没跑过</span>
+          </div>
+          <p class="hint check-scope-note">快检只含秒级项目；管理页发布回归测试、公式真检、站点构建及依赖构建产物的检查在全检里。卡片组清单为空（<code>[]</code>）时，卡片清单校验显示「未启用」并跳过，不探测 Python / Pillow。</p>
+
+          <div class="check-layout">
+            <ul class="check-items" id="check-items"></ul>
+            <div class="check-detail" id="check-detail">
+              <p class="muted">点「快检」开始。结果按文件与行号整理，点「定位」直接跳到编辑器对应行；布局 / i18n / 资源 / 脚本路径会显示「复制定位」。</p>
+              <p class="muted">每项旁边标注耗时与依赖；只提醒不阻断的项目不会把发布拦下。</p>
+            </div>
+          </div>
+
+          <details class="about">
+            <summary>检查项与阻断关系</summary>
+            <div id="check-legend" class="list"></div>
+          </details>
+        </section>
+
+      </div>
+
+      <!-- ============ 预览（只显示上次保存的版本） ============ -->
+      <div class="gutter" id="preview-gutter" role="separator" aria-orientation="vertical" aria-label="拖动调整预览宽度" title="拖动调整预览宽度；双击复位"></div>
+      <aside class="preview" id="preview-pane">
+        <div class="preview-head">
+          <span id="preview-status" class="preview-status" role="status">预览</span>
+          <span id="preview-dirty-badge" class="badge warn preview-dirty" hidden title="右侧 iframe 是上次保存到磁盘的版本，未包含编辑器里的未保存改动">未含未保存改动</span>
+          <div class="preview-actions">
+            <div class="seg" id="preview-device">
+              <button type="button" data-device="desktop" class="active" title="跟随面板宽度">桌面</button>
+              <button type="button" data-device="tablet" title="834 × 1112">平板</button>
+              <button type="button" data-device="phone" title="390 × 844">手机</button>
+            </div>
+            <button type="button" class="ghost" id="preview-reload">刷新</button>
+            <button type="button" class="ghost" id="preview-restart">重启</button>
+            <a id="preview-open" href="#" target="_blank" rel="noopener">新标签</a>
+          </div>
+        </div>
+        <div class="preview-stage" id="preview-stage">
+          <iframe id="preview-frame" title="预览"></iframe>
+        </div>
+      </aside>
+    </main>
+  </div>
+</div>
 
 <div id="toast" class="toast" hidden></div>
 
@@ -434,6 +509,8 @@
   </div>
 </div>
 
+<script src="/shell.js"></script>
+<script src="/staging.js"></script>
 <script src="/notes.js"></script>
 <script src="/concepts.js"></script>
 <script src="/app.js"></script>

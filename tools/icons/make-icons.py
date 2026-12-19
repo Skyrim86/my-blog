@@ -802,12 +802,8 @@ def main():
         for path, blob in ((STATIC / "favicon.ico", ico), (APP_ICO, app_ico)):
             if not path.exists() or path.read_bytes() != blob:
                 drift.append("内容不一致 " + path.relative_to(ROOT).as_posix())
-        for key, _note, im in nav_icons():
-            path = NAV_DIR / f"{key}.png"
-            if not path.exists():
-                drift.append("缺失 " + path.relative_to(ROOT).as_posix())
-            elif path.read_bytes() != png_bytes(im, quantize=True, colors=NAV_COLORS):
-                drift.append("内容不一致 " + path.relative_to(ROOT).as_posix())
+        # 2026-12-19：行间学社题签改用文字与内联 SVG，旧导航 PNG 已退役。
+        # 不再把已删除的图片报告成“图标漂移”，也不在生成时把它们重新写回来。
         if drift:
             print("\u2717 图标与生成脚本不一致：")
             for d in drift:
@@ -823,10 +819,7 @@ def main():
     for path, blob in ((STATIC / "favicon.ico", ico), (APP_ICO, app_ico)):
         write_atomic(path, blob)
         print("wrote", path.relative_to(ROOT).as_posix(), path.stat().st_size, "B")
-    for key, _note, im in nav_icons():
-        path = NAV_DIR / f"{key}.png"
-        write_atomic(path, png_bytes(im, quantize=True, colors=NAV_COLORS))
-        print("wrote", path.relative_to(ROOT).as_posix(), path.stat().st_size, "B")
+    # 旧导航 PNG 已退役（见上方 --check 说明），这里不再生成。
     return 0
 
 

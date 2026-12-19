@@ -1,60 +1,58 @@
-{{- /* Shared static masthead for the home cover and every inner page. The
-       header must be in the HTML before scripts run: JS only enhances the
-       theme control and the copy buttons. Keep all visitor-facing labels in
-       i18n/zh.toml. */ -}}
+{{- /* 行间学社的公共题签。tone.js 只依赖 .ix-header 与 .toggle；
+       访客文案全部在 i18n/zh.toml。 */ -}}
 {{- $p := . -}}
 {{- $rel := $p.RelPermalink -}}
 {{- $sec := $p.Section -}}
-{{- $online := printf "%s/" (strings.TrimSuffix "/" (site.Home.RelPermalink)) -}}
-{{- $currentCourses := or (eq $sec "courses") -}}
-{{- $currentLibrary := or (eq $sec "library") (eq $sec "cs") -}}
-{{- $currentNotes := eq $sec "notes" -}}
+{{- $currentCourses := eq $sec "courses" -}}
 {{- $currentProjects := eq $sec "projects" -}}
-{{- $currentSearch := eq $p.Layout "search" -}}
 {{- $currentPosts := eq $sec "posts" -}}
-{{- $currentCollection := eq $sec "collection" -}}
-{{- $currentTags := in (slice "tags" "categories" "series") $p.Kind -}}
+{{- $currentSearch := eq $p.Layout "search" -}}
 {{- $currentAbout := eq $rel (relURL "about/") -}}
-<header class="folio-header" data-folio-header>
-  <a class="brand folio-brand" href="{{ site.Home.RelPermalink }}" aria-label="{{ i18n "coverTitle" }}">
-    <svg viewBox="0 0 48 58" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linejoin="round" aria-hidden="true"><defs><linearGradient id="folio-ice" x2="1" y2="1"><stop stop-color="#fcffff"/><stop offset=".5" stop-color="#93baf4"/><stop offset="1" stop-color="white"/></linearGradient></defs><path d="M24 2Q19 9 7 17L3 25Q16 41 24 46Q38 35 45 25L41 17Q30 10 24 2ZM24 46l-3 5 3 5 3-5z"/><g class="bell"><path d="M24 3V14M24 31V40"/><path fill="url(#folio-ice)" d="M13 31C17 26 12 15 24 14C36 15 31 26 35 31Q24 34 13 31Z"/><path d="M18 29q1-5 9-10M20 25l6-1M22 30l5-3M9 28l-4-1M39 28l4-1"/></g><g class="rose"><path fill="#851d3e" d="M24 14Q36 10 35 21Q42 31 24 36Q8 32 13 22Q11 12 24 14Z"/><path d="M13 21Q21 18 28 29L35 20Q23 16 21 23M24 14Q30 16 30 20M16 31Q16 24 24 24M24 36v9"/></g></svg>
-    <span class="folio-brand-word">Skyrim</span>
-  </a>
-  <nav class="folio-nav" aria-label="{{ i18n "roomNavMain" }}">
-    <a href="{{ site.Home.RelPermalink }}"{{ if $p.IsHome }} aria-current="page"{{ end }}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 11 12 2l10 9M5 10v11h14V10M12 10l2.5 3.5L12 17l-2.5-3.5Z"/></svg>{{ i18n "roomNavStart" }}</a>
-    <a href="{{ "courses/" | relURL }}"{{ if $currentCourses }} aria-current="{{ if eq $rel (relURL "courses/") }}page{{ else }}location{{ end }}"{{ end }}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5q5-2 10 1 5-3 10-1v14q-5-2-10 1-5-3-10-1zM12 6v14M5 9q2-.6 4 .3M15 9.3q2-.9 4-.3"/></svg>{{ i18n "roomNavCourses" }}</a>
-    <a href="{{ "library/" | relURL }}"{{ if $currentLibrary }} aria-current="{{ if eq $rel (relURL "library/") }}page{{ else }}location{{ end }}"{{ end }}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h4v16H3zM3 8h4M10 3v17M10 16h2M14 5l4-1 4 15-4 1zM17 16l4-1"/></svg>{{ i18n "roomNavLibrary" }}</a>
-    <a href="{{ "notes/" | relURL }}"{{ if $currentNotes }} aria-current="{{ if eq $rel (relURL "notes/") }}page{{ else }}location{{ end }}"{{ end }}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h14v18H6q-2 0-2-2V5q0-2 2-2M8 3v18M12 3v8l2.5-2 2.5 2V3"/></svg>{{ i18n "roomNavNotes" }}</a>
-    <a href="{{ "projects/" | relURL }}"{{ if $currentProjects }} aria-current="{{ if eq $rel (relURL "projects/") }}page{{ else }}location{{ end }}"{{ end }}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9V6q0-2 2-2h5l2.5 3H20q1 0 1 1M2 20l3-9h17l-3 9z"/></svg>{{ i18n "roomNavProjects" }}</a>
-    <a href="{{ "search/" | relURL }}"{{ if $currentSearch }} aria-current="page"{{ end }}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 10a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM15.5 15.5 22 22"/></svg>{{ i18n "roomNavSearch" }}<kbd aria-hidden="true">/</kbd></a>
-    <button type="button" class="nav-more folio-nav-more" popovertarget="nav-secondary">{{ i18n "navMore" }}</button>
-    <div id="nav-secondary" class="folio-popover folio-popover--nav" popover="auto">
-      <a href="{{ "posts/" | relURL }}"{{ if $currentPosts }} aria-current="location"{{ end }}>{{ i18n "roomNavPosts" }}</a>
-      <a href="{{ "collection/" | relURL }}"{{ if $currentCollection }} aria-current="location"{{ end }}>{{ i18n "roomNavCollection" }}</a>
-      <a href="{{ "tags/" | relURL }}"{{ if $currentTags }} aria-current="location"{{ end }}>{{ i18n "roomNavTags" }}</a>
-      <a href="{{ "about/" | relURL }}"{{ if $currentAbout }} aria-current="page"{{ end }}>{{ i18n "roomNavAbout" }}</a>
+<header class="ix-header" data-folio-header>
+  <div class="ix-shell ix-header-inner">
+    <a class="ix-brand" href="{{ site.Home.RelPermalink }}" aria-label="{{ i18n "ixBrandLabel" }}">
+      <span class="ix-brand-seal" aria-hidden="true"><i></i><b>间</b></span>
+      <span class="ix-brand-type">
+        <span class="ix-brand-cn">{{ i18n "ixBrandName" }}</span>
+        <span class="ix-brand-latin" lang="en">{{ i18n "ixBrandLatin" }}</span>
+      </span>
+    </a>
+    <nav class="ix-nav" aria-label="{{ i18n "roomNavMain" }}">
+      <a href="{{ "courses/" | relURL }}"{{ if $currentCourses }} aria-current="true"{{ end }}><span class="ix-nav-num" aria-hidden="true">01</span>{{ i18n "roomNavCourses" }}</a>
+      <a href="{{ "posts/" | relURL }}"{{ if $currentPosts }} aria-current="true"{{ end }}><span class="ix-nav-num" aria-hidden="true">02</span>{{ i18n "roomNavPosts" }}</a>
+      <a href="{{ "projects/" | relURL }}"{{ if $currentProjects }} aria-current="true"{{ end }}><span class="ix-nav-num" aria-hidden="true">03</span>{{ i18n "roomNavProjects" }}</a>
+      <a href="{{ "about/" | relURL }}"{{ if $currentAbout }} aria-current="page"{{ end }}><span class="ix-nav-num" aria-hidden="true">04</span>{{ i18n "roomNavAbout" }}</a>
+    </nav>
+    <div class="ix-tools">
+      <a class="ix-search-link" href="{{ "search/" | relURL }}"{{ if $currentSearch }} aria-current="page"{{ end }} aria-label="{{ i18n "roomNavSearch" }}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
+        <span>{{ i18n "roomNavSearch" }}</span><kbd aria-hidden="true">/</kbd>
+      </a>
+      <button class="toggle ix-theme" type="button" data-day="{{ i18n "roomNavDay" }}" data-night="{{ i18n "roomNavNight" }}" aria-label="{{ i18n "roomNavNight" }}">
+        <span class="ix-theme-sun"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7"/></svg></span>
+        <span class="ix-theme-moon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.4A8.8 8.8 0 0 1 8.6 3.8a9 9 0 1 0 11.6 11.6Z"/></svg></span>
+      </button>
+      <button type="button" class="ix-menu-button" popovertarget="ix-index" aria-label="{{ i18n "roomNavMenuLabel" }}"><span></span><span></span></button>
     </div>
-  </nav>
-  <div class="folio-header-actions">
-    <button type="button" class="folio-menu-button" popovertarget="folio-menu" aria-label="{{ i18n "roomNavMenuLabel" }}">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>{{ i18n "roomNavMenu" }}</span>
-    </button>
-    <button class="toggle folio-theme-toggle" type="button" data-day="{{ i18n "roomNavDay" }}" data-night="{{ i18n "roomNavNight" }}" aria-label="{{ i18n "roomNavNight" }}">
-      <i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></i>
-      <i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15A9 9 0 019 3a9 9 0 1011 12Z"/></svg></i>
-    </button>
   </div>
-  <div id="folio-menu" class="folio-popover folio-menu" popover="auto">
-    <p class="folio-popover-kicker">{{ i18n "roomNavMenuLabel" }}</p>
-    <a href="{{ site.Home.RelPermalink }}">{{ i18n "roomNavStart" }}</a>
-    <a href="{{ "courses/" | relURL }}">{{ i18n "roomNavCourses" }}</a>
-    <a href="{{ "library/" | relURL }}">{{ i18n "roomNavLibrary" }}</a>
-    <a href="{{ "notes/" | relURL }}">{{ i18n "roomNavNotes" }}</a>
-    <a href="{{ "projects/" | relURL }}">{{ i18n "roomNavProjects" }}</a>
-    <a href="{{ "posts/" | relURL }}">{{ i18n "roomNavPosts" }}</a>
-    <a href="{{ "collection/" | relURL }}">{{ i18n "roomNavCollection" }}</a>
-    <a href="{{ "tags/" | relURL }}">{{ i18n "roomNavTags" }}</a>
-    <a href="{{ "search/" | relURL }}">{{ i18n "roomNavSearch" }}</a>
-    <a href="{{ "about/" | relURL }}">{{ i18n "roomNavAbout" }}</a>
+  <div id="ix-index" class="ix-index popover-sheet" popover="auto">
+    <p class="ix-kicker">{{ i18n "ixIndexLabel" }}</p>
+    <div class="ix-index-grid">
+      <nav aria-label="{{ i18n "roomNavMain" }}">
+        <a href="{{ site.Home.RelPermalink }}"><small>00</small>{{ i18n "roomNavStart" }}</a>
+        <a href="{{ "courses/" | relURL }}"><small>01</small>{{ i18n "roomNavCourses" }}</a>
+        <a href="{{ "posts/" | relURL }}"><small>02</small>{{ i18n "roomNavPosts" }}</a>
+        <a href="{{ "projects/" | relURL }}"><small>03</small>{{ i18n "roomNavProjects" }}</a>
+        <a href="{{ "about/" | relURL }}"><small>04</small>{{ i18n "roomNavAbout" }}</a>
+      </nav>
+      <nav aria-label="{{ i18n "ixMoreReading" }}">
+        <a href="{{ "library/" | relURL }}">{{ i18n "roomNavLibrary" }}</a>
+        <a href="{{ "notes/" | relURL }}">{{ i18n "roomNavNotes" }}</a>
+        <a href="{{ "tags/" | relURL }}">{{ i18n "roomNavTags" }}</a>
+        <a href="{{ "collection/" | relURL }}">{{ i18n "roomNavCollection" }}</a>
+        <a href="{{ "search/" | relURL }}">{{ i18n "roomNavSearch" }}</a>
+      </nav>
+    </div>
+    <p class="ix-index-foot"><span lang="en">PALIMPSEST</span><span>{{ i18n "ixIndexFoot" }}</span></p>
   </div>
 </header>

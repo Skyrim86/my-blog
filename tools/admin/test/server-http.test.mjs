@@ -77,6 +77,12 @@ test('保存携带文件版本，外部改写后旧版本被 409 拒绝而不是
   assert.equal(changed.status, 200)
   const after = await changed.json()
   assert.notEqual(after.version, opened.version)
+  // 保存响应带服务端算出的预览信息：前端据此刷新，不按文章类型猜是否重启。
+  assert.ok(after.preview, '保存响应应包含 preview')
+  assert.equal(typeof after.preview.url, 'string')
+  assert.ok(after.preview.url.startsWith('/'))
+  assert.equal(after.preview.previewRunning, false)
+  assert.equal(after.preview.href, null)
   assert.match(await readFile(file, 'utf8'), /第一轮正文/)
 
   // 模拟另一个编辑器直接在磁盘上保存。旧页面随后仍拿第一次打开时的版本提交。
@@ -123,4 +129,39 @@ test('真实管理服务能创建并校验本机快照，第二个同仓库实�
   assert.notEqual(code, 0)
   assert.notEqual(code, 'timeout')
   assert.match(output, /另一个管理页正在占用/)
+})
+
+test('空卡片组清单：工作台标未启用，收藏库读取与体检都跳过 Python / Pillow', async (t) => {
+  const { base, root } = await startAdmin(t)
+  await mkdir(path.join(root, 'data'), { recursive: true })
+  await writeFile(path.join(root, 'data', 'home-cards.yaml'), '[]\n')
+
+  const workbench = await (await fetch(base + '/api/workbench')).json()
+  assert.equal(workbench.features.deck.enabled, false)
+  assert.equal(workbench.features.deck.badge, '未启用')
+  assert.match(workbench.features.deck.note, /样张/)
+  assert.match(workbench.features.deck.note, /Pillow/)
+
+  const deck = await (await fetch(base + '/api/deck/list')).json()
+  assert.equal(deck.ok, true)
+  assert.equal(deck.empty, true)
+  assert.deepEqual(deck.cards, [])
+  assert.match(deck.lightness.note, /未启用/)
+
+  const catalog = await (await fetch(base + '/api/check/items')).json()
+  const deckMeta = catalog.items.find((item) => item.id === 'deck')
+  const adminPublish = catalog.items.find((item) => item.id === 'admin-publish')
+  assert.equal(deckMeta.emptyAware, true)
+  assert.match(deckMeta.deps, /Pillow/)
+  assert.equal(adminPublish.fast, false)
+
+  const check = await fetch(base + '/api/check', {
+    method: 'POST', headers, body: JSON.stringify({ mode: 'full', only: ['deck'] }),
+  })
+  assert.equal(check.status, 200)
+  const stream = await check.text()
+  assert.match(stream, /"event":"item-done"/)
+  assert.match(stream, /"status":"disabled"/)
+  assert.match(stream, /"skipped":true/)
+  assert.match(stream, /"skipped":1/)
 })

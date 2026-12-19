@@ -1,0 +1,23 @@
+{{ define "main" }}
+{{- $js := resources.Get "js/quotes-page.js" | minify | fingerprint }}
+<article class="ix-quotes">
+  <header class="ix-quotes-head">
+    <p class="ix-kicker" lang="en">MARGINALIA · QUOTATIONS</p>
+    <h1>{{ .Title }}</h1>
+    <p>{{ .Summary }}</p>
+  </header>
+  <div class="ix-quotes-bar">
+    <label class="ix-sr" for="ix-quotes-search">搜索原句、作者或作品</label>
+    <input id="ix-quotes-search" type="search" placeholder="搜索原句、作者或作品" autocomplete="off">
+    <label class="ix-sr" for="ix-quotes-lang">原文语言</label>
+    <select id="ix-quotes-lang"><option value="">全部语言</option></select>
+    <button id="ix-quotes-jump" type="button" hidden>当前句</button>
+  </div>
+  <div class="ix-quotes-meta"><span class="ix-kicker" lang="en">INDEX OF LINES</span><output id="ix-quotes-count" aria-live="polite"></output></div>
+  <ol id="ix-quotes-list" class="ix-quotes-list"></ol>
+  <p id="ix-quotes-none" class="ix-quotes-none" hidden>没有匹配的语录，试试其他关键词或语言。</p>
+  <script defer src="{{ "bell/quotes.js" | relURL }}"></script>
+  <script defer src="{{ "bell/translation.js" | relURL }}"></script>
+  <script defer src="{{ $js.RelPermalink }}" data-copy="复制" data-copied="已复制" data-selected="已选中" data-empty="没有匹配的语录，试试其他关键词或语言。" data-lang-zh="中文" data-lang-en="English" data-lang-ja="日本語" data-lang-de="Deutsch" data-lang-fr="Français" data-lang-la="Latina"></script>
+</article>
+{{ end }}

@@ -1,26 +1,30 @@
-{{- /* One colophon for both shells. Keep only real destinations here; no new
-       visitor preference or tracking. */ -}}
-<footer class="folio-footer">
-  <div class="folio-footer-main">
-    <div class="folio-footer-mark">
-      <span class="folio-footer-seal" aria-hidden="true"><i></i></span>
+<footer class="ix-footer">
+  <div class="ix-shell ix-footer-inner">
+    <div class="ix-footer-brand">
+      <span class="ix-footer-seal" aria-hidden="true">间</span>
       <div>
-        <p class="folio-footer-title">{{ i18n "coverTitle" }}</p>
-        <p class="folio-footer-lead">{{ i18n "coverLead" }}</p>
+        <p class="ix-footer-name">{{ i18n "ixBrandName" }}</p>
+        <p class="ix-footer-motto">{{ i18n "ixHeroLine" }}</p>
       </div>
     </div>
-    <nav class="folio-footer-nav" aria-label="{{ i18n "folioFooterNav" }}">
-      <a href="{{ site.Home.RelPermalink }}">{{ i18n "roomNavStart" }}</a>
-      <a href="{{ "courses/" | relURL }}">{{ i18n "roomNavCourses" }}</a>
-      <a href="{{ "library/" | relURL }}">{{ i18n "roomNavLibrary" }}</a>
-      <a href="{{ "projects/" | relURL }}">{{ i18n "roomNavProjects" }}</a>
-      <a href="{{ "about/" | relURL }}">{{ i18n "roomNavAbout" }}</a>
-      <a href="{{ "index.xml" | relLangURL }}">RSS</a>
-    </nav>
+    <div class="ix-footer-cols">
+      <div>
+        <p class="ix-kicker">{{ i18n "ixFooterRead" }}</p>
+        <a href="{{ "courses/" | relURL }}">{{ i18n "roomNavCourses" }}</a>
+        <a href="{{ "posts/" | relURL }}">{{ i18n "roomNavPosts" }}</a>
+        <a href="{{ "projects/" | relURL }}">{{ i18n "roomNavProjects" }}</a>
+      </div>
+      <div>
+        <p class="ix-kicker">{{ i18n "ixFooterIndex" }}</p>
+        <a href="{{ "about/" | relURL }}">{{ i18n "roomNavAbout" }}</a>
+        <a href="{{ "tags/" | relURL }}">{{ i18n "roomNavTags" }}</a>
+        <a href="{{ "index.xml" | relLangURL }}">RSS <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
   </div>
-  <div class="folio-footer-base">
+  <div class="ix-shell ix-footer-base">
+    <span lang="en">PALIMPSEST — {{ i18n "ixJournalLine" }}</span>
     <span>© {{ now.Year }} Skyrim</span>
-    <span>Hugo · PaperMod</span>
-    <a href="#top" class="folio-top-link">{{ i18n "topLinkLabel" }} <span aria-hidden="true">↑</span></a>
+    <a href="#top">{{ i18n "topLinkLabel" }} <span aria-hidden="true">↑</span></a>
   </div>
 </footer>

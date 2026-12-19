@@ -1,0 +1,389 @@
+/* 行间学社 · 首页。电影序章之后的四章：课程 / 手记 / 工坊 / 学社别册。 */
+body.ix-home { background: var(--ix-paper) !important; overflow-x: clip; }
+.ix-main { flex: 1; width: 100%; }
+
+/* ── 序章 ─────────────────────────────────────────────────────────────────── */
+.ix-cover {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: stretch;
+  min-height: min(900px, calc(100svh - var(--ix-header-h)));
+  overflow: hidden;
+  border-bottom: 1px solid var(--ix-rule);
+  background: var(--ix-paper);
+}
+.ix-cover-art { position: absolute; inset: 0; z-index: -1; overflow: hidden; background: var(--ix-paper-sunken); }
+.ix-cover-art-image {
+  position: absolute;
+  inset: 0;
+  background-image: var(--ix-art-day);
+  background-position: center 42%;
+  background-repeat: no-repeat;
+  background-size: cover;
+  animation: ix-art-in 1.7s var(--ix-ease) both;
+  transform-origin: 68% 48%;
+}
+html[data-theme="dark"] .ix-cover-art-image { background-image: var(--ix-art-night); background-position: center 44%; }
+.ix-cover-art::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background:
+    linear-gradient(90deg, var(--ix-paper) 0%, color-mix(in srgb, var(--ix-paper) 98%, transparent) 24%, color-mix(in srgb, var(--ix-paper) 79%, transparent) 39%, color-mix(in srgb, var(--ix-paper) 24%, transparent) 56%, transparent 69%),
+    linear-gradient(0deg, color-mix(in srgb, var(--ix-paper) 68%, transparent) 0%, transparent 22%),
+    linear-gradient(180deg, color-mix(in srgb, var(--ix-paper) 45%, transparent) 0%, transparent 17%);
+}
+html[data-theme="dark"] .ix-cover-art::before {
+  background:
+    linear-gradient(90deg, var(--ix-paper) 0%, color-mix(in srgb, var(--ix-paper) 98%, transparent) 25%, color-mix(in srgb, var(--ix-paper) 82%, transparent) 41%, color-mix(in srgb, var(--ix-paper) 26%, transparent) 57%, transparent 70%),
+    linear-gradient(0deg, color-mix(in srgb, var(--ix-paper) 76%, transparent) 0%, transparent 24%),
+    linear-gradient(180deg, color-mix(in srgb, var(--ix-paper) 35%, transparent) 0%, transparent 18%);
+}
+.ix-cover::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(to right, transparent calc(50% - .5px), var(--ix-grid) calc(50% - .5px), var(--ix-grid) calc(50% + .5px), transparent calc(50% + .5px));
+}
+.ix-cover-inner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: inherit;
+  padding-top: clamp(40px, 5vh, 70px);
+  padding-bottom: clamp(86px, 10vh, 124px);
+}
+.ix-cover-copy { width: min(720px, 53vw); }
+.ix-cover-issue {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin: 0 0 clamp(32px, 6vh, 72px);
+  color: var(--ix-muted);
+  font: 500 9px/1.5 var(--ix-mono);
+  letter-spacing: .2em;
+  text-transform: uppercase;
+}
+.ix-cover-issue strong { color: var(--ix-vermilion); font-weight: 600; }
+.ix-cover-issue i { width: 34px; height: 1px; background: var(--ix-rule-strong); }
+.ix-cover h1 {
+  display: flex;
+  align-items: flex-end;
+  gap: clamp(13px, 1.9vw, 28px);
+  margin: 0 0 clamp(24px, 4vh, 42px);
+  color: var(--ix-ink);
+  font-family: var(--ix-serif);
+  font-weight: 600;
+  line-height: .9;
+  letter-spacing: -.075em;
+  text-wrap: nowrap;
+}
+.ix-title-cn { display: block; font-size: clamp(132px, 16.9vw, 258px); }
+.ix-title-tail { display: flex; flex-direction: column; align-items: flex-start; gap: 13px; padding-bottom: clamp(8px, 1.7vw, 24px); letter-spacing: .12em; }
+.ix-title-tail > span { font-size: clamp(23px, 2.7vw, 42px); line-height: 1.15; font-weight: 500; }
+.ix-title-tail small { color: var(--ix-muted); font: 500 clamp(7px, .62vw, 9px)/1.6 var(--ix-mono); letter-spacing: .16em; max-width: 9em; }
+.ix-cover-lead {
+  margin: 0 0 22px;
+  color: var(--ix-ink);
+  font: 500 clamp(27px, 2.65vw, 40px)/1.5 var(--ix-serif);
+  letter-spacing: -.025em;
+}
+.ix-cover-lead em { color: var(--ix-vermilion); font-style: normal; }
+body.ix-home .ix-course-poster h3 { color: var(--ix-block-fg); }
+body.ix-home .ix-house h2 { color: #f2eae0; }
+body.ix-home .ix-host h3 { color: #f1e9df; }
+.ix-cover-intro { max-width: 31.5em; margin: 0 0 clamp(28px, 4.3vh, 42px); color: var(--ix-ink-soft); font: 400 clamp(14px, 1.08vw, 16px)/1.95 var(--ix-sans); }
+.ix-cover-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 13px 28px; }
+.ix-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  flex: none;
+  gap: 16px;
+  min-height: 46px;
+  padding: 0 21px;
+  border: 1px solid var(--ix-ink);
+  border-radius: 1px;
+  background: var(--ix-ink);
+  color: var(--ix-paper) !important;
+  font: 600 12px/1 var(--ix-sans);
+  letter-spacing: .1em;
+  text-decoration: none !important;
+  transition: background .3s var(--ix-ease), border-color .3s var(--ix-ease), color .3s var(--ix-ease), transform .3s var(--ix-ease);
+}
+.ix-button span { font-size: 17px; line-height: 1; font-weight: 400; transition: transform .3s var(--ix-ease); }
+.ix-button:hover { background: var(--ix-vermilion); border-color: var(--ix-vermilion); color: #fffaf2 !important; transform: translateY(-2px); }
+.ix-button:hover span { transform: translateX(4px); }
+.ix-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 0;
+  color: var(--ix-ink) !important;
+  font: 500 12px/1 var(--ix-sans);
+  letter-spacing: .08em;
+  text-decoration: none !important;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
+  background-size: 100% 1px;
+  transition: color .25s var(--ix-ease), background-size .3s var(--ix-ease);
+}
+.ix-link:hover { color: var(--ix-vermilion) !important; }
+.ix-link span { font-size: 16px; }
+.ix-cover-slip {
+  position: absolute;
+  right: var(--ix-gutter);
+  bottom: clamp(98px, 12vh, 132px);
+  z-index: 3;
+  width: 238px;
+  padding: 15px 16px 14px;
+  color: #f1ebe1;
+  background: rgba(9, 15, 21, .63);
+  border: 1px solid rgba(245, 235, 218, .22);
+  -webkit-backdrop-filter: blur(15px) saturate(1.1);
+  backdrop-filter: blur(15px) saturate(1.1);
+}
+.ix-cover-slip .ix-kicker { color: #e29a8e; font-size: 8px; letter-spacing: .2em; }
+.ix-cover-slip strong { display: block; margin: 8px 0 6px; font: 500 18px/1.3 var(--ix-serif); }
+.ix-cover-slip small { display: block; color: #b9c8c7; font-size: 10px; line-height: 1.65; }
+.ix-cover-slip a { display: flex; justify-content: space-between; margin-top: 12px; padding-top: 9px; border-top: 1px solid rgba(245, 235, 218, .18); color: #f5eee2 !important; font: 10px var(--ix-sans); text-decoration: none; }
+.ix-cover-slip a:hover { color: #eea59a !important; }
+.ix-cover-foot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 15px;
+  padding-bottom: 23px;
+  color: var(--ix-muted);
+  font: 500 9px/1.5 var(--ix-mono);
+  letter-spacing: .16em;
+  pointer-events: none;
+}
+.ix-cover-foot a { pointer-events: auto; display: inline-flex; align-items: center; gap: 9px; color: var(--ix-ink) !important; text-decoration: none !important; font: 500 10px var(--ix-sans); letter-spacing: .12em; }
+.ix-cover-foot a span { display: inline-block; animation: ix-nudge 2.6s var(--ix-ease) infinite; }
+.ix-cover-foot-rule { width: 54px; height: 1px; background: var(--ix-rule-strong); margin-right: auto; margin-left: 18px; }
+
+/* ── 章节骨架 ──────────────────────────────────────────────────────────────── */
+.ix-chapter { position: relative; width: min(100% - var(--ix-gutter) * 2, var(--ix-measure)); margin-inline: auto; padding-block: clamp(80px, 10vw, 146px) 0; }
+.ix-chapter + .ix-chapter { margin-top: clamp(92px, 12vw, 180px); border-top: 1px solid var(--ix-rule); }
+.ix-chapter-head { display: grid; grid-template-columns: minmax(110px, .54fr) 1.5fr 1.25fr; gap: clamp(20px, 4vw, 66px); align-items: start; margin-bottom: clamp(42px, 6vw, 87px); }
+.ix-chapter-marker { display: flex; flex-direction: column; gap: 17px; }
+.ix-chapter-no { color: var(--ix-vermilion); font: 400 clamp(46px, 5vw, 73px)/.9 var(--ix-serif); letter-spacing: -.05em; }
+.ix-chapter-label { max-width: 15em; color: var(--ix-muted); font: 500 9px/1.8 var(--ix-mono); letter-spacing: .17em; text-transform: uppercase; }
+.ix-chapter h2 { max-width: 12em; margin: 0; color: var(--ix-ink); font: 600 clamp(40px, 5.5vw, 78px)/1.1 var(--ix-serif); letter-spacing: -.06em; }
+.ix-chapter-lead { max-width: 31em; margin: 4px 0 0; color: var(--ix-muted); font: 400 clamp(14px, 1.12vw, 16px)/2 var(--ix-sans); }
+.ix-chapter-head > .ix-chapter-marker { grid-column: 1; }
+.ix-chapter-head > h2 { grid-column: 2; }
+.ix-chapter-head > .ix-chapter-lead { grid-column: 3; }
+.ix-chapter-footer { display: flex; justify-content: flex-end; margin-top: 34px; }
+
+/* ── 01 · 课程：册页与目录 ─────────────────────────────────────────────────── */
+.ix-curriculum-spread { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.45fr); gap: clamp(24px, 4.5vw, 70px); align-items: stretch; }
+.ix-course-poster { position: relative; min-height: 450px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; padding: clamp(26px, 3.4vw, 46px); color: var(--ix-block-fg); background: var(--ix-block-bg); }
+html[data-theme="dark"] .ix-course-poster { border: 1px solid var(--ix-rule); }
+.ix-course-poster::before { content: ""; position: absolute; right: -20%; top: 14%; width: 115%; aspect-ratio: 1; border: 1px solid rgba(242, 233, 218, .15); border-radius: 50%; box-shadow: 0 0 0 28px rgba(242, 233, 218, .035), 0 0 0 29px rgba(242, 233, 218, .09), 0 0 0 70px rgba(242, 233, 218, .04); pointer-events: none; }
+.ix-course-poster::after { content: "β"; position: absolute; right: -.07em; bottom: -.39em; color: rgba(242, 233, 218, .065); font: italic 400 340px/1 var(--ix-serif); pointer-events: none; }
+.ix-poster-top, .ix-poster-bottom { position: relative; z-index: 1; }
+.ix-poster-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--ix-block-muted); font: 500 9px var(--ix-mono); letter-spacing: .17em; text-transform: uppercase; }
+.ix-poster-top i { flex: 1; height: 1px; background: var(--ix-block-line); }
+.ix-course-poster h3 { margin: 0 0 10px; color: var(--ix-block-fg); font: 600 clamp(40px, 5vw, 77px)/1.06 var(--ix-serif); letter-spacing: -.06em; }
+.ix-poster-en { margin: 0; color: #b6d2d0; font: italic 400 18px/1.4 var(--ix-serif); letter-spacing: .01em; }
+.ix-course-poster .ix-poster-formula { margin: 26px 0 18px; padding-top: 15px; border-top: 1px solid var(--ix-block-line); color: var(--ix-block-fg); font: italic 400 clamp(22px, 2.4vw, 33px)/1.3 var(--ix-serif); }
+.ix-course-poster p.ix-poster-caption { margin: 0; color: var(--ix-block-muted); font-size: 11px; line-height: 1.85; }
+.ix-poster-bottom { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-top: 34px; }
+.ix-poster-bottom .ix-button { color: var(--ix-block-fg) !important; border-color: rgba(242, 233, 218, .45); background: transparent; padding-inline: 17px; }
+.ix-poster-bottom .ix-button:hover { color: #111813 !important; border-color: var(--ix-block-fg); background: var(--ix-block-fg); }
+.ix-poster-status { margin: 0; color: var(--ix-block-muted); font: 10px/1.8 var(--ix-mono); text-align: right; }
+.ix-poster-bottom .ix-button + .ix-poster-status { flex: 1 1 180px; min-width: 0; white-space: nowrap; }
+.ix-lessons { display: flex; flex-direction: column; justify-content: center; }
+.ix-lessons-head { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 5px; padding-bottom: 17px; border-bottom: 1px solid var(--ix-rule-strong); color: var(--ix-muted); font: 500 9px var(--ix-mono); letter-spacing: .17em; text-transform: uppercase; }
+.ix-lessons-head a { color: var(--ix-accent) !important; text-decoration: none !important; letter-spacing: .06em; }
+.ix-lesson-link { display: grid; grid-template-columns: 44px 1fr 26px; gap: 12px; align-items: start; padding: 24px 0 25px; border-bottom: 1px solid var(--ix-rule); color: var(--ix-ink) !important; text-decoration: none !important; }
+.ix-lesson-link .ix-lesson-num { padding-top: 4px; color: var(--ix-vermilion); font: italic 400 16px var(--ix-serif); }
+.ix-lesson-link strong { display: block; font: 500 clamp(19px, 2vw, 27px)/1.5 var(--ix-serif); letter-spacing: -.025em; }
+.ix-lesson-link small { display: block; margin-top: 5px; color: var(--ix-muted); font: 12px/1.85 var(--ix-sans); }
+.ix-lesson-arrow { padding-top: 6px; color: var(--ix-accent); font-size: 17px; transition: transform .3s var(--ix-ease); }
+.ix-lesson-link:hover strong { color: var(--ix-vermilion); }
+.ix-lesson-link:hover .ix-lesson-arrow { transform: translateX(5px); color: var(--ix-vermilion); }
+
+/* ── 02 · 手记：刊物条目 ───────────────────────────────────────────────────── */
+.ix-journal-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, .94fr); gap: clamp(28px, 5vw, 78px); align-items: start; }
+.ix-lead-story { display: block; padding-top: 20px; border-top: 1px solid var(--ix-rule-strong); color: var(--ix-ink) !important; text-decoration: none !important; }
+.ix-story-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 11px 18px; color: var(--ix-muted); font: 500 9px / 1.6 var(--ix-mono); letter-spacing: .15em; text-transform: uppercase; }
+.ix-story-meta i { width: 20px; height: 1px; background: var(--ix-vermilion); }
+.ix-lead-story h3 { max-width: 15em; margin: 21px 0 19px; color: var(--ix-ink); font: 600 clamp(34px, 4.5vw, 64px)/1.17 var(--ix-serif); letter-spacing: -.055em; }
+.ix-lead-story p { max-width: 35em; margin: 0 18px 0 0; color: var(--ix-muted); font: 15px/2 var(--ix-sans); }
+.ix-lead-story .ix-link { margin-top: 23px; }
+.ix-journal-list { padding-top: 20px; border-top: 1px solid var(--ix-rule-strong); }
+.ix-journal-row { display: grid; grid-template-columns: 92px 1fr; gap: 12px; padding: 0 0 24px; margin-bottom: 24px; border-bottom: 1px solid var(--ix-rule); color: var(--ix-ink) !important; text-decoration: none !important; }
+.ix-journal-row time { padding-top: 3px; color: var(--ix-vermilion); font: 500 10px/1.8 var(--ix-mono); letter-spacing: .04em; }
+.ix-journal-row strong { display: block; font: 500 21px/1.5 var(--ix-serif); letter-spacing: -.025em; }
+.ix-journal-row small { display: block; margin-top: 5px; color: var(--ix-muted); font-size: 12px; line-height: 1.8; }
+.ix-journal-row:hover strong { color: var(--ix-vermilion); }
+.ix-journal-empty { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, .7fr); gap: clamp(28px, 7vw, 110px); align-items: end; min-height: 330px; padding: clamp(26px, 3.2vw, 48px); border: 1px solid var(--ix-rule); background: linear-gradient(135deg, var(--ix-wash), transparent 76%); }
+.ix-journal-empty h3 { max-width: 10em; margin: 22px 0 22px; color: var(--ix-ink); font: 600 clamp(38px, 5vw, 76px)/1.12 var(--ix-serif); letter-spacing: -.06em; }
+.ix-journal-empty p { max-width: 31em; margin: 0; color: var(--ix-muted); font: 15px/2 var(--ix-sans); }
+.ix-journal-aside { padding-left: 22px; border-left: 1px solid var(--ix-rule-strong); }
+.ix-journal-aside .ix-big-quote { display: block; margin-bottom: 24px; color: var(--ix-ink); font: 400 clamp(37px, 4.2vw, 62px)/1.1 var(--ix-serif); letter-spacing: -.04em; }
+.ix-journal-aside .ix-big-quote span { display: block; margin-top: 13px; color: var(--ix-vermilion); font-style: italic; font-size: .52em; letter-spacing: 0; }
+.ix-journal-aside small { display: block; margin-bottom: 20px; color: var(--ix-muted); font: 11px/1.9 var(--ix-mono); }
+.ix-journal-aside .ix-link + .ix-link { margin-left: 22px; }
+
+/* ── 03 · 工坊：两件档案 ───────────────────────────────────────────────────── */
+.ix-works { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; border-top: 1px solid var(--ix-rule-strong); border-left: 1px solid var(--ix-rule); }
+.ix-work { position: relative; display: flex; flex-direction: column; min-height: 495px; padding: clamp(25px, 3vw, 42px); border-right: 1px solid var(--ix-rule); border-bottom: 1px solid var(--ix-rule); color: var(--ix-ink) !important; text-decoration: none !important; overflow: hidden; transition: background .35s var(--ix-ease); }
+.ix-work:hover { background: var(--ix-wash); }
+.ix-work-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--ix-muted); font: 500 9px var(--ix-mono); letter-spacing: .16em; }
+.ix-work-top span:last-child { color: var(--ix-vermilion); }
+.ix-work-art { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; min-height: 178px; margin: 5px 0 12px; color: var(--ix-accent); }
+.ix-work-art svg { width: min(100%, 350px); height: 206px; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1; transition: transform .7s var(--ix-ease); }
+.ix-work:hover .ix-work-art svg { transform: scale(1.04) rotate(-1.2deg); }
+.ix-work h3 { margin: 0 0 8px; color: var(--ix-ink); font: 600 clamp(31px, 3.7vw, 50px)/1.08 var(--ix-serif); letter-spacing: -.05em; }
+.ix-work p { max-width: 31em; margin: 0 0 22px; color: var(--ix-muted); font-size: 13px; line-height: 1.95; }
+.ix-work-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: auto; padding-top: 16px; border-top: 1px solid var(--ix-rule); font-size: 11px; }
+.ix-work-foot .ix-link { font-size: 11px; padding: 0; }
+.ix-work-tags { color: var(--ix-muted); font: 9px var(--ix-mono); letter-spacing: .07em; }
+
+/* ── 04 · 学社别册：夜色中的两位主持者 ─────────────────────────────────────── */
+.ix-house { position: relative; margin-top: clamp(94px, 12vw, 180px); padding-block: clamp(76px, 9vw, 132px) clamp(60px, 8vw, 110px); color: #e9e1d6; background: #0b1219; overflow: hidden; }
+.ix-house::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 48vw 38vw at 92% 4%, rgba(142, 52, 69, .31), transparent 70%), radial-gradient(ellipse 46vw 36vw at 4% 100%, rgba(52, 104, 112, .27), transparent 72%); }
+.ix-house::after { content: "M"; position: absolute; top: -.16em; right: .01em; color: rgba(240, 232, 220, .025); font: italic 400 min(58vw, 740px)/1 var(--ix-serif); pointer-events: none; }
+.ix-house-inner { position: relative; z-index: 1; }
+.ix-house-head { display: grid; grid-template-columns: minmax(110px, .54fr) 1.5fr 1.25fr; gap: clamp(20px, 4vw, 66px); align-items: start; margin-bottom: clamp(44px, 6vw, 84px); }
+.ix-house-head .ix-chapter-no { color: #e89887; }
+.ix-house-head .ix-chapter-label { color: #a6aaa7; }
+.ix-house h2 { margin: 0; color: #f2eae0; font: 600 clamp(40px, 5.5vw, 78px)/1.1 var(--ix-serif); letter-spacing: -.06em; }
+.ix-house-head > p { margin: 4px 0 0; color: #b6bab6; font-size: clamp(14px, 1.12vw, 16px); line-height: 2.05; }
+.ix-hosts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(22px, 4.3vw, 68px); }
+.ix-host { min-width: 0; }
+.ix-host-figure { position: relative; overflow: hidden; aspect-ratio: 1.42; background: #111b22; border: 1px solid rgba(240, 232, 220, .15); }
+.ix-host-figure img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; filter: saturate(.89) contrast(1.03); transition: transform 1.1s var(--ix-ease), filter 1.1s var(--ix-ease); }
+.ix-host:hover .ix-host-figure img { transform: scale(1.035); filter: saturate(1) contrast(1.04); }
+.ix-host-figure::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 1px rgba(240, 232, 220, .06); pointer-events: none; }
+.ix-host-plate { display: flex; align-items: center; gap: 11px; margin-top: 16px; color: #d59589; font: 500 9px var(--ix-mono); letter-spacing: .16em; text-transform: uppercase; }
+.ix-host-plate i { width: 24px; height: 1px; background: #d59589; }
+.ix-host h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; margin: 13px 0 9px; color: #f1e9df; font: 500 clamp(26px, 2.8vw, 38px)/1.25 var(--ix-serif); letter-spacing: -.025em; }
+.ix-host h3 small { color: #9baba9; font: 400 14px/1.4 var(--ix-serif); letter-spacing: .015em; }
+.ix-host p { max-width: 32em; margin: 0; color: #b7b7b0; font-size: 13px; line-height: 1.95; }
+.ix-house-foot { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-top: clamp(40px, 5vw, 66px); padding-top: 19px; border-top: 1px solid rgba(240, 232, 220, .18); }
+.ix-house-foot small { color: #9d9f9c; font: 9px var(--ix-mono); letter-spacing: .11em; }
+.ix-house-foot .ix-link { color: #f1e9de !important; background-image: linear-gradient(#e89887, #e89887); }
+.ix-house-foot .ix-link:hover { color: #e89887 !important; }
+.ix-closing { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; width: min(100% - var(--ix-gutter) * 2, var(--ix-measure)); margin: clamp(56px, 7vw, 100px) auto 0; padding-top: 22px; border-top: 1px solid var(--ix-rule); color: var(--ix-muted); font: 9px/1.8 var(--ix-mono); letter-spacing: .16em; text-transform: uppercase; }
+.ix-closing strong { color: var(--ix-ink); font: 500 19px var(--ix-serif); letter-spacing: .02em; }
+
+@keyframes ix-art-in { from { opacity: .2; transform: scale(1.035); } to { opacity: 1; transform: scale(1); } }
+@keyframes ix-nudge { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .ix-chapter-head, .ix-curriculum-spread, .ix-journal-grid, .ix-journal-empty, .ix-works {
+      animation: ix-rise-in linear both;
+      animation-timeline: view();
+      animation-range: entry 3% cover 26%;
+    }
+    @keyframes ix-rise-in { from { opacity: .28; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ix-cover-art-image, .ix-cover-foot a span { animation: none; }
+}
+
+@media (max-width: 1080px) {
+  .ix-cover-copy { width: min(660px, 58vw); }
+  .ix-chapter-head, .ix-house-head { grid-template-columns: 90px 1.25fr 1fr; gap: 26px; }
+  .ix-curriculum-spread { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 28px; }
+  .ix-course-poster { min-height: 420px; padding: 28px; }
+  .ix-course-poster h3 { font-size: clamp(35px, 4.4vw, 55px); }
+  .ix-poster-status { font-size: 9px; }
+  .ix-cover-slip { display: none; }
+}
+@media (max-width: 880px) {
+  .ix-cover { display: flex; flex-direction: column; min-height: 0; }
+  .ix-cover-inner { order: 1; min-height: 0; padding-top: 56px; padding-bottom: 33px; }
+  .ix-cover-copy { width: 100%; }
+  .ix-cover-art { position: relative; order: 2; inset: auto; width: 100%; height: min(76svh, 690px); min-height: 480px; background-image: var(--ix-art-day-mobile); background-size: cover; background-position: center 28%; }
+  html[data-theme="dark"] .ix-cover-art { background-image: var(--ix-art-night-mobile); background-position: center 30%; }
+  .ix-cover-art-image { display: none; }
+  .ix-cover-art::before { background: linear-gradient(180deg, var(--ix-paper) 0%, transparent 9%, transparent 100%); }
+  html[data-theme="dark"] .ix-cover-art::before { background: linear-gradient(180deg, var(--ix-paper) 0%, transparent 9%, transparent 100%); }
+  .ix-cover-foot { position: relative; order: 3; padding-top: 15px; padding-bottom: 18px; }
+  .ix-cover-foot-rule { display: none; }
+  .ix-cover-foot > span:first-child { display: none; }
+  .ix-cover-head-copy { grid-template-columns: 1fr; }
+  .ix-cover-issue { margin-bottom: 30px; }
+  .ix-cover-intro { max-width: 35em; }
+  .ix-chapter-head, .ix-house-head { grid-template-columns: 70px 1fr; gap: 8px 20px; margin-bottom: 40px; }
+  .ix-chapter-head > h2, .ix-house-head > h2 { grid-column: 2; }
+  .ix-chapter-head > .ix-chapter-lead, .ix-house-head > p { grid-column: 2; grid-row: 3; margin-top: 13px; }
+  .ix-chapter-head > .ix-chapter-marker, .ix-house-head > .ix-chapter-marker { grid-row: 1 / span 3; }
+  .ix-chapter-marker { gap: 13px; }
+  .ix-chapter-no { font-size: 46px; }
+  .ix-chapter-label { font-size: 8px; letter-spacing: .12em; }
+  .ix-curriculum-spread, .ix-journal-grid { grid-template-columns: 1fr; gap: 32px; }
+  .ix-course-poster { min-height: 370px; }
+  .ix-journal-empty { grid-template-columns: 1fr; gap: 24px; }
+  .ix-journal-aside { padding: 22px 0 0; border-top: 1px solid var(--ix-rule-strong); border-left: 0; }
+  .ix-works { grid-template-columns: 1fr; }
+  .ix-work { min-height: 420px; }
+  .ix-hosts { grid-template-columns: 1fr; gap: 42px; }
+}
+@media (max-width: 560px) {
+  .ix-cover-inner { padding-top: 39px; padding-bottom: 29px; }
+  .ix-cover-issue { font-size: 8px; gap: 9px; margin-bottom: 31px; }
+  .ix-cover-issue i { width: 22px; }
+  .ix-cover h1 { gap: 10px; margin-bottom: 25px; }
+  .ix-title-cn { font-size: clamp(112px, 32vw, 168px); }
+  .ix-title-tail { padding-bottom: 6px; gap: 10px; }
+  .ix-title-tail > span { font-size: clamp(19px, 5.8vw, 31px); letter-spacing: .08em; }
+  .ix-title-tail small { display: none; }
+  .ix-cover-lead { font-size: 26px; line-height: 1.55; margin-bottom: 17px; }
+  .ix-cover-intro { font-size: 13.5px; line-height: 1.95; margin-bottom: 27px; }
+  .ix-cover-actions { gap: 9px 20px; }
+  .ix-button { min-height: 43px; padding-inline: 16px; font-size: 11px; gap: 10px; }
+  .ix-cover-art { height: 66svh; min-height: 420px; max-height: 570px; }
+  .ix-cover-foot { font-size: 8px; letter-spacing: .1em; }
+  .ix-cover-foot a { font-size: 10px; }
+  .ix-chapter { padding-top: 72px; }
+  .ix-chapter + .ix-chapter { margin-top: 86px; }
+  .ix-chapter-head, .ix-house-head { grid-template-columns: 1fr; gap: 0; margin-bottom: 34px; }
+  .ix-chapter-head > .ix-chapter-marker, .ix-house-head > .ix-chapter-marker { grid-row: auto; flex-direction: row; align-items: baseline; gap: 16px; margin-bottom: 16px; }
+  .ix-chapter-head > h2, .ix-house-head > h2, .ix-chapter-head > .ix-chapter-lead, .ix-house-head > p { grid-column: 1; grid-row: auto; }
+  .ix-chapter-no { font-size: 36px; }
+  .ix-chapter h2, .ix-house h2 { font-size: clamp(38px, 12.5vw, 60px); line-height: 1.15; }
+  .ix-chapter-lead { margin-top: 18px; font-size: 14px; line-height: 1.95; }
+  .ix-curriculum-spread { gap: 25px; }
+  .ix-course-poster { min-height: 342px; padding: 24px; }
+  .ix-course-poster h3 { font-size: 45px; }
+  .ix-poster-en { font-size: 15px; }
+  .ix-poster-bottom { align-items: flex-start; flex-direction: column; margin-top: 26px; gap: 14px; }
+  .ix-poster-status { text-align: left; }
+  .ix-lessons-head { align-items: flex-start; flex-direction: column; gap: 6px; }
+  .ix-lesson-link { grid-template-columns: 31px 1fr 19px; gap: 5px; padding: 20px 0; }
+  .ix-lesson-link strong { font-size: 20px; }
+  .ix-lesson-link small { font-size: 11.5px; line-height: 1.8; }
+  .ix-journal-empty { padding: 25px 21px 29px; min-height: 0; }
+  .ix-journal-empty h3 { margin-top: 16px; font-size: 43px; }
+  .ix-journal-aside .ix-link + .ix-link { margin-left: 0; display: flex; width: fit-content; }
+  .ix-work { min-height: 398px; padding: 24px; }
+  .ix-work h3 { font-size: 41px; }
+  .ix-work-art svg { height: 166px; }
+  .ix-work-foot { align-items: flex-start; flex-direction: column; gap: 9px; }
+  .ix-house { margin-top: 86px; padding-top: 69px; }
+  .ix-hosts { gap: 41px; }
+  .ix-host-figure { aspect-ratio: 1.32; }
+  .ix-host h3 { font-size: 29px; }
+  .ix-house-foot { align-items: flex-start; flex-direction: column; gap: 15px; }
+  .ix-closing { flex-direction: column; gap: 7px; align-items: flex-start; }
+}

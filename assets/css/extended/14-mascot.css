@@ -6,9 +6,8 @@
 
    2026-09-18：原先左下角还有一位黑发公主切（黑白漫画风），按要求移除了 ——
    模板那段、.mascot--left 的定位与右缘羽化、i18n 的 mascotLabelLeft、以及
-   assets/images/mascot-left.webp 都已删掉。生成脚本 tools/backgrounds/make-mascot-left.py
-   与源图 source-mascot-left.jpg **保留**，想要回来跑一次脚本、再把模板那段加回去即可
-   （`git log` 里这次提交能看到原来的 CSS）。
+   assets/images/mascot-left.webp 都已删掉。其生成脚本、源图与未引用的旧样式已于
+   2026-12-17 清理；需要时从 Git 历史取回，再把模板那段加回去。
    ============================================ */
 
 .mascot {

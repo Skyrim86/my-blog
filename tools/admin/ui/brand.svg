@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" role="img" aria-label="行间 · 校勘台">
+  <rect width="40" height="40" rx="9" fill="#1b292c"/>
+  <rect x="4.5" y="4.5" width="31" height="31" rx="5" fill="none" stroke="#f4efe3" stroke-width="1.6"/>
+  <path d="M11 14.5h18M11 25.5h18" stroke="#f4efe3" stroke-width="2" stroke-linecap="round"/>
+  <path d="M17 9v22M23 9v22" stroke="#86b7b0" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="29.5" cy="10.5" r="3.2" fill="#d95747"/>
+</svg>

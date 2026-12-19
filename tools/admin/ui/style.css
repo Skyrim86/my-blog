@@ -1,98 +1,96 @@
-/* 博客管理页样式。只服务本地管理界面，不参与 Hugo 构建（绝不能放进 assets/css/extended/，
-   那个目录会被主题合并进公开站点资源）。 */
+/* 行间 · 校勘台 — 本地管理页基础组件样式。
+   只服务本地管理界面，不参与 Hugo 构建（绝不能放进 assets/css/extended/：
+   那个目录会被主题合并进公开站点资源）。
 
-/* 主题由 <html data-theme="light|dark"> 决定：theme.js 在首屏绘制前写入属性（没存过偏好时按系统偏好取）。
-   这里不再写 prefers-color-scheme 媒体查询——手动切换与系统偏好若各写一份色板就会互相打架。
-
-   色板：神里绫华。三支色是冰蓝（--accent）、霜白（--bg/--card）、樱花粉（--sakura），
-   金线（--gold）只用在细描边。对比度都按 WCAG AA 卡过：accent 配白字 4.9:1、
-   muted 在底色上 5.2:1（面板 66% 半透明，实测仍在 4.5 以上）。
-   --sakura 只有 2.6:1，只能做装饰，不许拿它当正文或按钮底色。 */
+   壳层 / 品牌 / 版面在 workbench.css（后加载，覆盖本文件的旧布局与装饰）。
+   本文件保留旧组件规则（树、表单、发布页、收藏库、卡片库、命令面板……），
+   并把色板换成「暖纸 / 墨 / 黛青」的日间与「深墨 / 月白 / 绯红」的夜间。
+   主题由 <html data-theme="light|dark"> 决定：theme.js 在首屏绘制前写入属性。
+   不要再写 prefers-color-scheme 媒体查询——手动选择与系统偏好会互相打架。 */
 :root {
   color-scheme: light;
-  --bg: #f2f7fc;
-  --card: #ffffff;
-  --fg: #14232f;
-  --muted: #4e6b80;
-  --border: #cfe1ef;
-  --accent: #3a76a4;
-  --accent-fg: #ffffff;
-  --accent-soft: rgba(58, 118, 164, .14);
-  --sakura: #d98fae;
-  --gold: #b8963f;
-  --frost: rgba(58, 118, 164, .45);
-  --danger: #b4364e;
-  --warn-bg: #fff8e6;
-  --warn-border: #e6c34a;
-  --ok: #1c7d5c;
-  --log-bg: #0d1a26;
-  --log-fg: #d6e6f2;
-  --code: #e8f1f8;
-  --radius: 11px;
+  --bg: #f3efe5;
+  --bg-elevated: #f9f6ee;
+  --card: #fbf9f3;
+  --surface: #fbf9f3;
+  --surface-2: #efe9dc;
+  --fg: #1d2528;
+  --ink: #1d2528;
+  --muted: #5d6969;
+  --border: #d8d0bf;
+  --border-strong: #b9af9a;
+  --accent: #2f5d62;
+  --accent-fg: #fbf9f3;
+  --accent-soft: rgba(47, 93, 98, .13);
+  --seal: #a33a2c;
+  --seal-soft: rgba(163, 58, 44, .12);
+  --sakura: var(--seal);
+  --gold: #a9853f;
+  --frost: rgba(47, 93, 98, .35);
+  --primary: var(--accent);
+  --code-bg: var(--surface-2);
+  --danger: #a6332e;
+  --warn-bg: #fbf2dd;
+  --warn-border: #c49a3a;
+  --ok: #2e6b52;
+  --log-bg: #142024;
+  --log-fg: #dce7e3;
+  --code: #ece6d8;
+  --radius: 10px;
+  --nav-bg: #182528;
+  --nav-fg: #efe9db;
+  --nav-muted: #9eb0ad;
+  --nav-active: #f3eee2;
+  --nav-active-fg: #1a2a2c;
+  --font-ui: -apple-system, "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+  --font-display: "Palatino Linotype", "Iowan Old Style", Georgia, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif;
+  --font-mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
 }
 
 html[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0b1622;
-  --card: #142330;
-  --fg: #e7f1f8;
-  --muted: #93aec3;
-  --border: #274050;
-  --accent: #7fc0e8;
-  --accent-fg: #08161f;
-  --accent-soft: rgba(127, 192, 232, .18);
-  --sakura: #e8a8c4;
-  --gold: #d8bb7e;
-  --frost: rgba(190, 226, 245, .38);
-  --danger: #f08a9a;
-  --warn-bg: #2a2416;
-  --warn-border: #6b551d;
-  --ok: #5ecfa4;
-  --code: #16283a;
-  --log-bg: #061019;
-  --log-fg: #cfe3f2;
+  --bg: #0f1417;
+  --bg-elevated: #11181c;
+  --card: #151b1f;
+  --surface: #151b1f;
+  --surface-2: #1c2429;
+  --fg: #e8e4d8;
+  --ink: #e8e4d8;
+  --muted: #9ba7a6;
+  --border: #2a3439;
+  --border-strong: #3c494e;
+  --accent: #86b7b0;
+  --accent-fg: #0d1618;
+  --accent-soft: rgba(134, 183, 176, .15);
+  --seal: #e0685a;
+  --seal-soft: rgba(224, 104, 90, .15);
+  --gold: #c6a467;
+  --frost: rgba(134, 183, 176, .32);
+  --danger: #f08b80;
+  --warn-bg: #2a2418;
+  --warn-border: #6d5726;
+  --ok: #72c3a0;
+  --code: #1a2328;
+  --log-bg: #090e11;
+  --log-fg: #d4e0dd;
+  --nav-bg: #0a0e11;
+  --nav-fg: #e8e4d8;
+  --nav-muted: #8e9c9b;
+  --nav-active: #e8e4d8;
+  --nav-active-fg: #0e1a1c;
 }
 
 * { box-sizing: border-box; }
 
-/* 底色交给 <html>、body 置透明，否则会盖住 z-index:-1 的背景层。
-   和站点（00-theme.css）是同一个坑，理由见 docs/features.md ⑫。 */
 html {
   background-color: var(--bg);
 }
 
 body {
   margin: 0;
-  background: transparent;
+  background: var(--bg);
   color: var(--fg);
-  font: 14px/1.6 -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
-}
-
-/* 背景层：那张绫华插画（和风庭院 + 风铃 + 樱花）的深/浅两版 + 一层按主题换强度的蒙版。
-   两版只做了轻度冷调（见 tools/backgrounds/make-admin-bg.py）：原图是庭院暖光 + 青绿植物，
-   和界面的冰蓝/霜白不在一个色温上，压一层薄蓝就落回来了；**不虚化、不洗白**——
-   这张构图是挑过认可的，人物要看得清。
-   蒙版不做成「图片变淡」而是压一层纯色，和站点的做法一致。 */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-image:
-    linear-gradient(180deg, rgba(238, 247, 254, .46) 0%, rgba(241, 248, 254, .58) 55%, rgba(244, 250, 254, .70) 100%),
-    url("/ayaka-day.webp");
-  background-size: cover, cover;
-  background-position: center, center 38%;
-  background-repeat: no-repeat, no-repeat;
-}
-
-/* 深色主题换图而不是把浅色图压黑：压黑会把庭院的青绿压成一片脏灰，换压暗冷调版才干净 */
-html[data-theme="dark"] body::before {
-  background-image:
-    linear-gradient(180deg, rgba(8, 17, 28, .58) 0%, rgba(8, 17, 28, .72) 55%, rgba(8, 17, 28, .84) 100%),
-    url("/ayaka-night.webp");
-  background-position: center, center 42%;
+  font: 14px/1.6 var(--font-ui);
 }
 
 code {

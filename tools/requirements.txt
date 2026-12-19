@@ -6,11 +6,11 @@
 #
 # ---- 谁需要什么 ----
 #   Pillow         tools/icons/make-icons.py、tools/covers/make-covers.py、
-#                  tools/backgrounds/make-backgrounds.py、make-admin-bg.py、
+#                  tools/backgrounds/make-admin-bg.py、make-bell-rasters.py、
 #                  tools/cards/make-cards.py、tools/cards/make-depth.py
-#    numpy         tools/backgrounds/make-backgrounds.py、make-mascot.py、make-mascot-left.py、
+#    numpy         tools/backgrounds/make-mascot.py、
 #                  tools/cards/make-cards.py、tools/cards/make-depth.py
-#    opencv-python tools/backgrounds/make-mascot.py、make-mascot-left.py（白底抠图）
+#    opencv-python tools/backgrounds/make-mascot.py（白底抠图）
 #    PyYAML        tools/cards/make-cards.py（读 data/home-cards.yaml）、
 #                  tools/cards/make-depth.py（读同一份清单）、
 #                  tools/course-import/import_course.py（读 data/math-branches.yaml，import 带兜底）、

@@ -11,8 +11,8 @@
   const dark = tone === 'dark' || (tone !== 'light' && (location.hash === '#night' || saved === 'dark'))
   function apply(value, remember = false) {
     document.documentElement.dataset.theme = value ? 'dark' : 'light'
-    if (home) document.body.classList.toggle('dark', value)
-    const button = document.querySelector('.folio-header .toggle')
+    if (home && document.body) document.body.classList.toggle('dark', value)
+    const button = document.querySelector('.ix-header .toggle, .folio-header .toggle')
     if (button) button.setAttribute('aria-label', value ? button.dataset.day : button.dataset.night)
     if (remember) {
       try { localStorage.setItem(key, value ? 'dark' : 'light') } catch {}
@@ -35,6 +35,8 @@
   link.rel = 'preload'
   link.as = 'image'
   link.fetchPriority = 'high'
-  link.href = script.dataset[dark ? 'night' : 'day']
+  // 只在手机断点取竖幅，桌面取横幅；避免手机白下载 170 KB 看不到的桌面图。
+  const mobile = window.matchMedia('(max-width: 880px)').matches
+  link.href = script.dataset[dark ? (mobile ? 'nightMobile' : 'night') : (mobile ? 'dayMobile' : 'day')]
   document.head.append(link)
 })()

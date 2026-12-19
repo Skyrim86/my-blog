@@ -1,83 +1,203 @@
-{{- (resources.Get "fonts/rose-clock.LICENSE.txt" | resources.Copy "licenses/rose-clock.txt").Publish -}}
+{{- $progress := partial "course-progress.html" "regression-analysis" -}}
+{{- $book := index hugo.Data.textbooks "regression-analysis" -}}
+{{- $posts := where site.RegularPages "Section" "posts" -}}
+{{- $projects := slice -}}
+{{- with site.GetPage "/projects/cmc2026" }}{{ $projects = $projects | append . }}{{ end -}}
+{{- with site.GetPage "/projects/my-blog" }}{{ $projects = $projects | append . }}{{ end -}}
+{{- $css := slice (resources.Get "css/interlinear.css") (resources.Get "css/interlinear-home.css") | resources.Concat "css/interlinear-home-bundle.css" | resources.Minify | fingerprint -}}
+{{- $early := resources.Get "js/home-tone.js" | minify | fingerprint -}}
+{{- $searchKey := resources.Get "js/search-shortcut.js" | minify | fingerprint -}}
 <!doctype html>
-<html lang="zh-CN">
+<html lang="{{ site.Language.Locale }}" data-theme="light">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="{{ i18n "coverDescription" }}">
-<link rel="canonical" href="{{ .Permalink }}">
-<link rel="alternate" type="application/rss+xml" href="{{ "index.xml" | relURL }}">
-<link rel="icon" href="{{ "favicon.ico" | relURL }}" sizes="any">
-<link rel="icon" href="{{ "favicon-32x32.png" | relURL }}" type="image/png" sizes="32x32">
-<title>{{ i18n "coverTitle" }}</title>
-{{ $early := resources.Get "js/home-tone.js" | minify | fingerprint }}
-<link rel="preload" href="{{ $early.RelPermalink }}" as="script" fetchpriority="high">
-{{ $home := slice (resources.Get "bell/room-nav.css") (resources.Get "bell/preview.css") (resources.Get "bell/home.css") (resources.Get "bell/almanac.css") | resources.Concat "assets/css/home.css" | minify | fingerprint }}
-{{ partialCached "bell-styles.html" (slice "finish" "surround" "navigation" "translation") "home" }}
-<link rel="stylesheet" href="{{ $home.RelPermalink }}">
-{{ partial "folio-styles.html" . }}
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{{ i18n "ixHomeTitle" }}</title>
+  <meta name="description" content="{{ i18n "ixHomeDescription" }}">
+  <link rel="canonical" href="{{ .Permalink }}">
+  <link rel="alternate" type="application/rss+xml" href="{{ "index.xml" | relURL }}" title="{{ i18n "ixBrandName" }}">
+  <link rel="icon" href="{{ "favicon.ico" | relURL }}" sizes="any">
+  <link rel="icon" href="{{ "favicon-32x32.png" | relURL }}" type="image/png" sizes="32x32">
+  <link rel="icon" href="{{ "interlinear/favicon.svg" | relURL }}" type="image/svg+xml">
+  <meta name="theme-color" content="#f4f0e8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d131a" media="(prefers-color-scheme: dark)">
+  <meta property="og:site_name" content="{{ i18n "ixBrandName" }}">
+  <meta property="og:title" content="{{ i18n "ixHomeTitle" }}">
+  <meta property="og:description" content="{{ i18n "ixHomeDescription" }}">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="{{ .Permalink }}">
+  <meta property="og:image" content="{{ "interlinear/hero-day.webp" | absURL }}">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="{{ $early.RelPermalink }}" as="script" fetchpriority="high">
+  <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}" crossorigin="anonymous">
+  <script src="{{ $early.RelPermalink }}" data-day="{{ "interlinear/hero-day.webp" | relURL }}" data-day-mobile="{{ "interlinear/hero-day-mobile.webp" | relURL }}" data-night="{{ "interlinear/hero-night.webp" | relURL }}" data-night-mobile="{{ "interlinear/hero-night-mobile.webp" | relURL }}"></script>
 </head>
-<body class="room" id="top">
-<script src="{{ $early.RelPermalink }}" data-day="{{ "bell/scene-quay-day.webp" | relURL }}" data-night="{{ "bell/scene-quay-night.webp" | relURL }}"></script>
-<a class="skip-link" href="#main-content">{{ i18n "skipToContent" }}</a>
-{{ partial "room-header.html" . }}
-<main id="main-content" tabindex="-1">
-  <section class="hero" aria-labelledby="book-title">
-    <div class="hero-backdrop" aria-hidden="true">
-      <div class="vista"></div>
-      <div class="alm" aria-hidden="true"></div>
-    </div>
-    <div class="copy">
-      <div class="alm-kicker">
-        <svg class="alm-seal" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.2" fill="none" stroke="currentColor" stroke-width=".8"/><path d="M10 2.8v14.4M2.8 10h14.4M4.9 4.9l10.2 10.2M15.1 4.9 4.9 15.1" fill="none" stroke="currentColor" stroke-width=".7" opacity=".55"/><path d="M10 5.6 11.3 8.7 14.4 10l-3.1 1.3L10 14.4 8.7 11.3 5.6 10l3.1-1.3Z" fill="currentColor"/></svg>
-        <span class="alm-cjk">{{ i18n "homeAlmanacTitle" }}</span>
-        <span class="alm-rule" aria-hidden="true"></span>
-        <span class="alm-latin" lang="en">{{ i18n "homeAlmanacLatin" }}</span>
-        <span class="alm-vol alm-vol-day">VOL. I · {{ i18n "homeAlmanacDay" }}</span>
-        <span class="alm-vol alm-vol-night">VOL. II · {{ i18n "homeAlmanacNight" }}</span>
-      </div>
-      <h1 id="book-title"><span>Skyrim</span> {{ i18n "coverHeading" }}</h1>
-      <p>{{ i18n "coverLead" }}</p>
-      <div class="actions">
-        <a href="{{ "courses/" | relURL }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5q5-2 10 1 5-3 10-1v14q-5-2-10 1-5-3-10-1zM12 6v14M5 9q2-.6 4 .3M15 9.3q2-.9 4-.3"/></svg>{{ i18n "coverBrowse" }}</a>
-        <a href="{{ "notes/" | relURL }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h14v18H6q-2 0-2-2V5q0-2 2-2M8 3v18M12 3v8l2.5-2 2.5 2V3"/></svg>{{ i18n "roomNavNotes" }}</a>
-        <a href="{{ "library/" | relURL }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h4v16H3zM3 8h4M10 3v17M10 16h2M14 5l4-1 4 15-4 1zM17 16l4-1"/></svg>{{ i18n "roomNavLibrary" }}</a>
-      </div>
-    </div>
-    <div class="seam" aria-hidden="true"><i></i></div>
-  </section>
-  <div class="folio">
-    {{ partial "home-recent.html" . }}
-    <div class="margin-notes">
-      {{ partial "home-disc.html" . }}
-      <section class="daily" aria-label="{{ i18n "coverDaily" }}">
-        <div class="quote-copy" aria-live="polite" aria-atomic="true">
-          <blockquote></blockquote>
-          <div class="credit"><small></small></div>
+<body class="ix-page ix-home" id="top">
+  <a class="skip-link" href="#main-content">{{ i18n "skipToContent" }}</a>
+  {{ partial "room-header.html" . }}
+  <main class="ix-main" id="main-content" tabindex="-1">
+    <section class="ix-cover" aria-labelledby="ix-cover-title">
+      <div class="ix-cover-art" role="img" aria-label="{{ i18n "ixHeroArtAlt" }}" style="--ix-art-day:url('{{ "interlinear/hero-day.webp" | relURL }}');--ix-art-day-mobile:url('{{ "interlinear/hero-day-mobile.webp" | relURL }}');--ix-art-night:url('{{ "interlinear/hero-night.webp" | relURL }}');--ix-art-night-mobile:url('{{ "interlinear/hero-night-mobile.webp" | relURL }}');"><div class="ix-cover-art-image"></div></div>
+      <div class="ix-shell ix-cover-inner">
+        <div class="ix-cover-copy">
+          <p class="ix-cover-issue"><strong lang="en">VOL. 01</strong><i aria-hidden="true"></i><span>{{ i18n "ixHeroIssue" }}</span><i aria-hidden="true"></i><span>{{ i18n "ixCoverNote" }}</span></p>
+          <h1 id="ix-cover-title"><span class="ix-title-cn">行间</span><span class="ix-title-tail"><span>学社</span><small lang="en">ACADEMY OF INTERLINEAR STUDIES</small></span></h1>
+          <p class="ix-cover-lead">{{ i18n "ixHeroLineLead" }}<em>{{ i18n "ixHeroLineTail" }}</em></p>
+          <p class="ix-cover-intro">{{ i18n "ixHeroIntro" }}</p>
+          <div class="ix-cover-actions">
+            {{ with $progress.first }}<a class="ix-button" href="{{ printf "courses/%s/%s/" $progress.id .slug | relURL }}">{{ i18n "ixCurriculumOpen" }} <span aria-hidden="true">↗</span></a>{{ end }}
+            <a class="ix-link" href="{{ "search/" | relURL }}">{{ i18n "ixHeroSearch" }} <span aria-hidden="true">↗</span></a>
+          </div>
         </div>
-        <div class="quote-links">
-          <button id="change"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-2 8M20 4v6h-6"/></svg>{{ i18n "coverChange" }}</button>
-          <a class="quote-index" href="{{ "quotes/" | relURL }}">{{ i18n "coverQuotes" }} ↗</a>
+        <aside class="ix-cover-slip" aria-label="{{ i18n "ixHeroReadLabel" }}">
+          <p class="ix-kicker">{{ i18n "ixHeroReadLabel" }}</p>
+          <strong>{{ $progress.title }}</strong>
+          <small>{{ i18n "ixHeroReadNote" }}<br>{{ i18n "ixCurriculumStatus" (dict "published" $progress.published "total" $progress.total "updated" $progress.updated) }}</small>
+          <a href="{{ "courses/regression-analysis/" | relURL }}">{{ i18n "ixHeroOpen" }} <span aria-hidden="true">→</span></a>
+        </aside>
+      </div>
+      <div class="ix-shell ix-cover-foot">
+        <span lang="en">PALIMPSEST · A PRIVATE INTERLINEAR ACADEMY</span>
+        <span class="ix-cover-foot-rule" aria-hidden="true"></span>
+        <a href="#ix-courses">{{ i18n "ixHeroDown" }} <span aria-hidden="true">↓</span></a>
+      </div>
+    </section>
+
+    <section class="ix-chapter" id="ix-courses" aria-labelledby="ix-courses-title">
+      <header class="ix-chapter-head">
+        <div class="ix-chapter-marker"><span class="ix-chapter-no" aria-hidden="true">01</span><span class="ix-chapter-label">{{ i18n "ixCurriculumLabel" }}</span></div>
+        <h2 id="ix-courses-title">{{ i18n "ixCurriculumTitle" }}</h2>
+        <p class="ix-chapter-lead">{{ i18n "ixCurriculumIntro" }}</p>
+      </header>
+      <div class="ix-curriculum-spread">
+        <article class="ix-course-poster">
+          <div class="ix-poster-top"><span>STAT 501</span><i aria-hidden="true"></i><span lang="en">Regression Methods</span></div>
+          <div>
+            <h3>回归分析</h3>
+            <p class="ix-poster-en" lang="en">Regression Analysis</p>
+            <p class="ix-poster-formula" aria-label="y equals beta zero plus beta one x plus epsilon">y = β<sub>0</sub> + β<sub>1</sub>x + ε</p>
+            <p class="ix-poster-caption">Penn State STAT 501 · 中文编校读本</p>
+          </div>
+          <div class="ix-poster-bottom">
+            {{ with $progress.first }}<a class="ix-button" href="{{ printf "courses/%s/%s/" $progress.id .slug | relURL }}">{{ i18n "ixCurriculumOpen" }} <span aria-hidden="true">↗</span></a>{{ end }}
+            <p class="ix-poster-status">{{ i18n "ixCurriculumStatus" (dict "published" $progress.published "total" $progress.total "updated" $progress.updated) }}</p>
+          </div>
+        </article>
+        <div class="ix-lessons">
+          <div class="ix-lessons-head"><span>{{ i18n "ixLessonContents" }}</span><a href="{{ "courses/" | relURL }}">{{ i18n "ixLessonCourseIndex" }} <span aria-hidden="true">↗</span></a></div>
+          {{ range $i, $ch := first $progress.published $book.chapters }}
+          <a class="ix-lesson-link" href="{{ printf "courses/regression-analysis/%s/" $ch.slug | relURL }}">
+            <span class="ix-lesson-num" aria-hidden="true">{{ printf "%02d" (add $i 1) }}</span>
+            <span><strong>{{ $ch.title }}</strong><small>{{ $ch.description }}</small></span>
+            <span class="ix-lesson-arrow" aria-hidden="true">→</span>
+          </a>
+          {{ end }}
         </div>
-      </section>
-    </div>
-  </div>
-</main>
-{{ partial "home-gallery.html" . }}
-{{ partial "folio-footer.html" . }}
-{{ partial "music-scripts.html" . }}
-{{ range slice "quotes" "translation" "sample-cards" }}<script defer src="{{ printf "bell/%s.js" . | relURL }}"></script>{{ end }}
-{{ $js := resources.Get "js/home-cover.js" | minify | fingerprint }}
-<script defer src="{{ $js.RelPermalink }}"></script>
-{{ $alm := resources.Get "js/home-almanac.js" | minify | fingerprint }}
-<script defer src="{{ $alm.RelPermalink }}"></script>
-{{ $searchKey := resources.Get "js/search-shortcut.js" | minify | fingerprint }}
-<script defer src="{{ $searchKey.RelPermalink }}" integrity="{{ $searchKey.Data.Integrity }}" crossorigin="anonymous" data-search-url="{{ "search/" | relLangURL }}"></script>
-{{ $ritual := resources.Get "js/folio-ritual.js" | minify | fingerprint }}
-<script defer src="{{ $ritual.RelPermalink }}" integrity="{{ $ritual.Data.Integrity }}" crossorigin="anonymous"
-  data-goldfish="{{ "bell/ritual/sprite-goldfish.webp" | relURL }}"
-  data-firebird="{{ "bell/ritual/sprite-firebird.webp" | relURL }}"></script>
-{{ $sticky := resources.Get "js/header-sticky.js" | minify | fingerprint }}
-<script defer src="{{ $sticky.RelPermalink }}" integrity="{{ $sticky.Data.Integrity }}" crossorigin="anonymous"></script>
-<script defer src="{{ "bell/tone.js" | relURL }}?v=03"></script>
-</body></html>
+      </div>
+    </section>
+
+    <section class="ix-chapter" id="ix-journal" aria-labelledby="ix-journal-title">
+      <header class="ix-chapter-head">
+        <div class="ix-chapter-marker"><span class="ix-chapter-no" aria-hidden="true">02</span><span class="ix-chapter-label">{{ i18n "ixJournalLabel" }}</span></div>
+        <h2 id="ix-journal-title">{{ i18n "ixJournalTitle" }}</h2>
+        <p class="ix-chapter-lead">{{ i18n "ixJournalIntro" }}</p>
+      </header>
+      {{ if $posts }}
+      {{ $lead := index $posts 0 }}
+      <div class="ix-journal-grid">
+        <a class="ix-lead-story" href="{{ $lead.RelPermalink }}">
+          <div class="ix-story-meta"><time datetime="{{ $lead.Date.Format "2006-01-02" }}">{{ $lead.Date.Format "2006.01.02" }}</time><i aria-hidden="true"></i><span lang="en">LEAD ESSAY</span></div>
+          <h3>{{ $lead.Title }}</h3>
+          <p>{{ $lead.Summary | plainify | htmlUnescape | truncate 150 }}</p>
+          <span class="ix-link">{{ i18n "ixJournalRead" }} <span aria-hidden="true">↗</span></span>
+        </a>
+        <div class="ix-journal-list">
+          {{ range first 3 (after 1 $posts) }}
+          <a class="ix-journal-row" href="{{ .RelPermalink }}"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time><span><strong>{{ .Title }}</strong><small>{{ .Summary | plainify | htmlUnescape | truncate 55 }}</small></span></a>
+          {{ end }}
+          <a class="ix-link" href="{{ "posts/" | relURL }}">{{ i18n "ixJournalIndexLink" }} <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      {{ else }}
+      <div class="ix-journal-empty">
+        <div>
+          <p class="ix-kicker" lang="en">EDITOR’S NOTE / 2026</p>
+          <h3>{{ i18n "ixJournalEmptyTitle" }}</h3>
+          <p>{{ i18n "ixJournalEmptyBody" }}</p>
+        </div>
+        <div class="ix-journal-aside">
+          <span class="ix-big-quote"><span lang="en">TBP</span>{{ i18n "ixJournalToBePrinted" }}</span>
+          <small lang="en">{{ i18n "ixJournalToBePrintedLatin" }} · Vol. 01</small>
+          <a class="ix-link" href="{{ "posts/" | relURL }}">{{ i18n "ixJournalIndexLink" }} <span aria-hidden="true">↗</span></a>
+          <a class="ix-link" href="{{ "courses/" | relURL }}">{{ i18n "ixLessonCourseIndex" }} <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      {{ end }}
+    </section>
+
+    <section class="ix-chapter" id="ix-projects" aria-labelledby="ix-projects-title">
+      <header class="ix-chapter-head">
+        <div class="ix-chapter-marker"><span class="ix-chapter-no" aria-hidden="true">03</span><span class="ix-chapter-label">{{ i18n "ixProjectsLabel" }}</span></div>
+        <h2 id="ix-projects-title">{{ i18n "ixProjectsTitle" }}</h2>
+        <p class="ix-chapter-lead">{{ i18n "ixProjectsIntro" }}</p>
+      </header>
+      <div class="ix-works">
+        {{ range $i, $p := $projects }}
+        <a class="ix-work" href="{{ $p.RelPermalink }}">
+          <div class="ix-work-top"><span>{{ i18n "ixWorkFileLabel" }} — {{ printf "%02d" (add $i 1) }}</span><span lang="en">{{ i18n "ixWorkOpenLabel" }} ↗</span></div>
+          <div class="ix-work-art" aria-hidden="true">
+            {{ if eq $i 0 }}
+            <svg viewBox="0 0 360 210" role="presentation" focusable="false">
+              <g opacity=".35"><path d="M18 174H344M38 194V16"/><path d="M38 30h12M38 60h7M38 90h12M38 120h7M38 150h12M68 174v-8M118 174v-8M168 174v-8M218 174v-8M268 174v-8M318 174v-8" fill="none"/></g>
+              <g stroke-width=".85"><circle cx="95" cy="73" r="52" stroke-dasharray="2 5" opacity=".55"/><circle cx="252" cy="125" r="45" stroke-dasharray="2 5" opacity=".55"/><path d="M95 73 252 125M48 139l195 25M118 27l173 174M58 102l260-14" opacity=".72"/><path d="M95 73 174 65l58 23 20 37M95 73l103-39 52 60M198 34l54 92M188 112l82 41" stroke-width="1.6"/></g>
+              <g fill="currentColor"><circle cx="95" cy="73" r="5"/><circle cx="252" cy="125" r="5"/><circle cx="198" cy="34" r="3.5"/><circle cx="174" cy="65" r="3.5"/><circle cx="243" cy="91" r="3.5"/><circle cx="188" cy="112" r="3.5"/><circle cx="270" cy="153" r="3.5"/></g>
+              <g fill="none" stroke="var(--ix-vermilion)" stroke-width="1.2"><path d="M63 60c13-20 45-13 44 5M68 62l-8-9m23 1-3-12"/><path d="M274 157c27-3 38 14 23 23"/></g>
+            </svg>
+            {{ else }}
+            <svg viewBox="0 0 360 210" role="presentation" focusable="false">
+              <g stroke-width="1"><rect x="41" y="34" width="278" height="148" rx="1"/><path d="M180 34v148M54 51h110M54 67h85M54 78h106M54 98h70M54 118h101M54 130h66M54 147h43M195 51h108M195 67h76M195 78h97M195 98h62M195 118h102M195 130h80M195 147h55" opacity=".48"/><path d="M180 139c-22-17-57-16-88-6v-51c31-13 63-12 88 5 25-17 57-18 88-5v51c-31-10-66-11-88 6Z" fill="var(--ix-paper)" stroke-width="1.6"/><path d="M180 87v52M109 99c20-5 38-3 53 4M109 111c20-5 38-3 53 4M198 103c15-7 33-9 53-4M198 115c15-7 33-9 53-4" opacity=".85"/></g>
+              <g fill="none" stroke="var(--ix-vermilion)" stroke-width="1.2"><circle cx="292" cy="161" r="13"/><path d="M286 159h12M292 153v12"/><path d="M42 164h26M42 172h15"/></g>
+              <path d="M264 31c7-15 18-17 28-10M272 27c1-7 5-11 12-13M286 30c1-3 4-5 8-6" fill="none" stroke="currentColor" stroke-width="1"/>
+            </svg>
+            {{ end }}
+          </div>
+          <h3>{{ $p.Title }}</h3>
+          <p>{{ if eq $i 1 }}{{ i18n "ixProjectsBlogNote" }}{{ else }}{{ $p.Description }}{{ end }}</p>
+          <div class="ix-work-foot"><span class="ix-link">{{ i18n "ixWorkOpen" }} <span aria-hidden="true">↗</span></span><span class="ix-work-tags">{{ if eq $i 0 }}数学建模 · CMC2026{{ else }}HUGO · CSS · GITHUB ACTIONS{{ end }}</span></div>
+        </a>
+        {{ end }}
+      </div>
+      <div class="ix-chapter-footer"><a class="ix-link" href="{{ "projects/" | relURL }}">{{ i18n "ixProjectsAll" }} <span aria-hidden="true">↗</span></a></div>
+    </section>
+
+    <section class="ix-house" id="ix-house" aria-labelledby="ix-house-title">
+      <div class="ix-shell ix-house-inner">
+        <header class="ix-house-head">
+          <div class="ix-chapter-marker"><span class="ix-chapter-no" aria-hidden="true">04</span><span class="ix-chapter-label">{{ i18n "ixHouseLabel" }}</span></div>
+          <h2 id="ix-house-title">{{ i18n "ixHouseTitle" }}</h2>
+          <p>{{ i18n "ixHouseIntro" }}</p>
+        </header>
+        <div class="ix-hosts">
+          <article class="ix-host">
+            <figure class="ix-host-figure"><img src="{{ "interlinear/mio-sheet.webp" | relURL }}" alt="{{ i18n "ixHouseAltMio" }}" width="1100" height="733" loading="lazy" decoding="async"></figure>
+            <p class="ix-host-plate"><i aria-hidden="true"></i>{{ i18n "ixHouseDayRole" }}</p>
+            <h3>{{ i18n "ixHouseDayName" }} <small lang="en">{{ i18n "ixHouseDayLatin" }}</small></h3>
+            <p>{{ i18n "ixHouseDayNote" }}</p>
+          </article>
+          <article class="ix-host">
+            <figure class="ix-host-figure"><img src="{{ "interlinear/celeste-sheet.webp" | relURL }}" alt="{{ i18n "ixHouseAltCeleste" }}" width="1100" height="733" loading="lazy" decoding="async"></figure>
+            <p class="ix-host-plate"><i aria-hidden="true"></i>{{ i18n "ixHouseNightRole" }}</p>
+            <h3>{{ i18n "ixHouseNightName" }} <small lang="en">{{ i18n "ixHouseNightLatin" }}</small></h3>
+            <p>{{ i18n "ixHouseNightNote" }}</p>
+          </article>
+        </div>
+        <footer class="ix-house-foot"><small lang="en">{{ i18n "ixHouseIssue" }}</small><a class="ix-link" href="{{ "about/" | relURL }}">{{ i18n "ixHouseOpen" }} <span aria-hidden="true">↗</span></a></footer>
+      </div>
+    </section>
+  </main>
+  {{ partial "folio-footer.html" . }}
+  {{ partial "music.html" false }}
+  <script defer src="{{ $searchKey.RelPermalink }}" integrity="{{ $searchKey.Data.Integrity }}" crossorigin="anonymous" data-search-url="{{ "search/" | relLangURL }}"></script>
+  <script defer src="{{ "bell/tone.js" | relURL }}?v=04"></script>
+</body>
+</html>

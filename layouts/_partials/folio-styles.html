@@ -1,39 +1,13 @@
-{{- /* Two layers, both after the legacy sheets: the shared folio core and one
-       page-family skin. Do not concatenate every page skin into the core: the
-       course and directory sheets are large and must travel only to their pages. */ -}}
-{{- $core := slice -}}
-{{- range slice "css/folio/00-tokens.css" "css/folio/10-chrome.css" "css/folio/20-base.css" -}}
-  {{- $core = $core | append (resources.Get .) -}}
+{{- /* 行间学社 · 内页装帧（2026-12-19）。
+       旧潮汐的 core / 活页效果表不再加载；这里只保留课程与目录的页族版式规则，
+       由最后的 interlinear.css 统一题签、纸面、颜色与内页校勘。首页不走本 partial。 */ -}}
+{{- if not .IsHome -}}
+  {{- $kind := "directories" -}}
+  {{- if and (eq .Section "courses") (ne .Layout "tools") -}}{{ $kind = "courses" -}}{{- end -}}
+  {{- $sheet := "css/folio/40-directories.css" -}}
+  {{- if eq $kind "courses" -}}{{ $sheet = "css/folio/30-courses.css" -}}{{- end -}}
+  {{- $family := resources.Get $sheet | minify | fingerprint -}}
+  <link rel="stylesheet" href="{{ $family.RelPermalink }}" integrity="{{ $family.Data.Integrity }}" crossorigin="anonymous">
+  {{- $interlinear := resources.Get "css/interlinear.css" | minify | fingerprint -}}
+  <link rel="stylesheet" href="{{ $interlinear.RelPermalink }}" integrity="{{ $interlinear.Data.Integrity }}" crossorigin="anonymous">
 {{- end -}}
-{{- $coreCSS := $core | resources.Concat "css/folio-core.css" | resources.Minify | fingerprint -}}
-<link rel="stylesheet" href="{{ $coreCSS.RelPermalink }}" integrity="{{ $coreCSS.Data.Integrity }}" crossorigin="anonymous">
-
-{{- $kind := "directories" -}}
-{{- if .IsHome }}{{ $kind = "home" }}{{ else if and (eq .Section "courses") (ne .Layout "tools") }}{{ $kind = "courses" }}{{ end -}}
-{{- $extra := slice -}}
-{{- if eq $kind "home" -}}
-  {{- $extra = $extra | append (resources.Get "css/folio/25-home.css") -}}
-{{- else if eq $kind "courses" -}}
-  {{- $extra = $extra | append (resources.Get "css/folio/30-courses.css") -}}
-{{- else -}}
-  {{- $extra = $extra | append (resources.Get "css/folio/40-directories.css") -}}
-{{- end -}}
-{{- $reader := in (slice "book-chapter" "reader-chapter" "reader-lesson" "reader-book-entry" "reader-supplement" "reader") .Layout -}}
-{{- $tide := and (eq .Layout "library-topics") (not hugo.Data.concepts) -}}
-{{- $effects := false -}}
-{{- if .IsHome -}}
-  {{- $extra = $extra | append (resources.Get "css/folio/50-effects.css") -}}
-  {{- $effects = true -}}
-{{- end -}}
-{{- if $reader -}}
-  {{- $extra = $extra | append (resources.Get "css/folio/50-effects.css") -}}
-  {{- $effects = true -}}
-{{- end -}}
-{{- if $tide -}}
-  {{- $extra = $extra | append (resources.Get "css/folio/50-effects.css") -}}
-  {{- $effects = true -}}
-{{- end -}}
-{{- $extraTarget := printf "css/folio-%s.css" $kind -}}
-{{- if $effects }}{{ $extraTarget = printf "css/folio-%s-effects.css" $kind }}{{ end -}}
-{{- $extraCSS := $extra | resources.Concat $extraTarget | resources.Minify | fingerprint -}}
-<link rel="stylesheet" href="{{ $extraCSS.RelPermalink }}" integrity="{{ $extraCSS.Data.Integrity }}" crossorigin="anonymous">

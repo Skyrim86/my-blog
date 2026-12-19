@@ -63,6 +63,7 @@ import { splitFrontMatter, setField, setChildField, yamlList, yamlStr } from './
 import { fixMathEscapes } from '../../scripts/fix-math-escapes.mjs';
 import { acquireInstanceLock, stateDirectory } from './lib/instance-lock.mjs';
 import { createSnapshot, listSnapshots, restoreSnapshot, verifySnapshot } from './lib/backup.mjs';
+import { parseDeckCount, readWorkbenchStatus } from './lib/workbench.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const UI_DIR = path.join(HERE, 'ui');
@@ -385,6 +386,29 @@ const DECK_RANK_TOOL = 'scripts/rank-deck.py';
 const DECK_CARD_MAKER = 'tools/cards/make-cards.py';
 
 async function handleDeckJson(args, { input = null, timeoutMs = 120000 } = {}) {
+  // 卡片组清单显式为空（[]）时，收藏库处于「未启用（样张阶段）」：不启动 Python 去算卡面明度，
+  // 直接返回同形状的空结果。入口与写盘 API 仍保留，以后清单非空时自动走回 deck-edit.py。
+  if (Array.isArray(args) && args[0] === 'list') {
+    try {
+      const raw = await fs.readFile(path.join(REPO_ROOT, 'data', 'home-cards.yaml'), 'utf8');
+      if (parseDeckCount(raw).state === 'empty') {
+        return {
+          ok: true,
+          empty: true,
+          code: 0,
+          count: 0,
+          cards: [],
+          summary: { byBand: {}, violations: 0, exempt: 0, unjudged: 0 },
+          lightness: { ok: true, skipped: true, note: '清单为空（[]）：未启用，不调用 Python / Pillow' },
+          styles: [],
+          ranks: [],
+          note: '未启用：data/home-cards.yaml 为空（[]），当前没有可管理的卡片；不调用 Python / Pillow 做明度体检。',
+        };
+      }
+    } catch {
+      /* 读不到清单就照常走脚本，让错误照实报出来 */
+    }
+  }
   let result;
   try {
     result = await runPythonScript(REPO_ROOT, DECK_TOOL, args, { input, timeoutMs });
@@ -719,9 +743,9 @@ async function writeContent(abs, body) {
   };
 }
 
-async function handlePreviewUrl(query) {
-  const rel = query.get('path');
-  if (!rel) throw Object.assign(new Error('缺少 path 参数'), { status: 400 });
+// 预览地址 = 磁盘上已保存版本经 Hugo（hugo list all，缓存 5s，写入后失效）或兜底启发式算出的 URL。
+// 同时给出 iframe 可直接加载的 href（换 origin 到 hugo server 端口）；保存响应复用同一份计算。
+async function previewInfoFor(rel) {
   const supplement = rel.match(/^data\/reader1801\/([a-z0-9-]+)\.yaml$/);
   let computed;
   if (supplement) {
@@ -740,6 +764,12 @@ async function handlePreviewUrl(query) {
     // hugo server 在 localhost 上仍然按 baseURL 的子路径提供服务，所以直接把同一路径换个 origin。
     href: st.running && st.port ? `http://127.0.0.1:${st.port}${computed.url}` : null,
   };
+}
+
+async function handlePreviewUrl(query) {
+  const rel = query.get('path');
+  if (!rel) throw Object.assign(new Error('缺少 path 参数'), { status: 400 });
+  return previewInfoFor(rel);
 }
 
 // ---------------- 体检（SSE 流式） ----------------
@@ -769,13 +799,16 @@ async function handleCheck(req, res, body) {
   let errors = 0;
   let warns = 0;
   let blockingFailed = 0;
+  let skipped = 0;
   for (const meta of items) {
     if (aborted) break;
     send({ event: 'item-start', id: meta.id, label: meta.label });
     // 逐项跑：并行跑 hugo 构建与真检会互相抢 CPU，还都会写临时目录
     // eslint-disable-next-line no-await-in-loop
     const r = await runCheckById(REPO_ROOT, meta.id, { timeoutMs: meta.id === 'build' ? 900000 : 600000 });
-    if (!r.ok) {
+    if (r.status === 'disabled' || r.skipped) {
+      skipped += 1;
+    } else if (!r.ok) {
       errors += 1;
       if (meta.blocking) blockingFailed += 1;
     }
@@ -784,7 +817,7 @@ async function handleCheck(req, res, body) {
     if (meta.id === 'build') invalidateList();
     send({ event: 'item-done', ...r });
   }
-  send({ event: 'done', aborted, errors, warns, blockingFailed, ok: blockingFailed === 0 });
+  send({ event: 'done', aborted, errors, warns, blockingFailed, skipped, ok: blockingFailed === 0 });
   res.end();
 }
 
@@ -960,9 +993,19 @@ const server = http.createServer(async (req, res) => {
         json(res, 200, { ...data, futureDate: isFutureDate(data.values.date, todayInTz(SITE_TZ)) });
         return;
       }
-      case 'PUT /api/content/file':
-        json(res, 200, await handleSave(await readJsonBody(req)));
+      case 'PUT /api/content/file': {
+        const saved = await handleSave(await readJsonBody(req));
+        // 保存后由服务端给出新版本对应的预览信息：前端据此判断「同地址重载」还是「地址变了才重启」，
+        // 不再只对文章 title/slug/date 猜。预览计算失败不影响保存结果。
+        let preview = null;
+        try {
+          preview = await previewInfoFor(saved.path);
+        } catch (err) {
+          preview = { error: err.message ?? String(err), previewRunning: false };
+        }
+        json(res, 200, { ...saved, preview });
         return;
+      }
       case 'POST /api/content/analyze': {
         // 拖入的 .md 只做解析，不落盘：前端拿到 values/body 后让用户确认，
         // 再分别走 POST /api/content（新建）或 PUT /api/content/file（替换正文）。
@@ -998,6 +1041,9 @@ const server = http.createServer(async (req, res) => {
         return;
       case 'GET /api/check/items':
         json(res, 200, { items: checkItems({ full: true }) });
+        return;
+      case 'GET /api/workbench':
+        json(res, 200, await readWorkbenchStatus(REPO_ROOT));
         return;
       case 'GET /api/ci':
         json(res, 200, await actionsStatus(REPO_ROOT, { force: searchParams.get('refresh') === '1' }));

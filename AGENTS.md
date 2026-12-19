@@ -23,10 +23,10 @@ Hugo 静态博客（中文）。本文件只放**每次动手都要遵守的规�
 - `baseURL` 带子路径 `/my-blog/` —— 资源引用用 `absURL`/relref 或相对路径，**不要硬编码域名**
 - 内容三类：**文章**（`content/posts/<slug>/index.md`）、**课程**（课程 → 章 → 材料页）、**项目**（默认平铺单页）
 - 部署：push `main` → GitHub Actions `deploy.yml` → 校验 + 构建 → Pages。**校验与构建的唯一定义在 `.github/actions/validate/action.yml`**（`checks.yml` 与 `deploy.yml` 共用）
-- 推送固定入口：`bash scripts/push-blog.sh "feat: 说明"`（自己跑校验、构建、commit、push；校验不过就中止，不推）
-- **推送前先导出 `DECK_PYTHON`**：`push-blog.sh` 会跑 `check-deck.mjs` 的「工艺 × 明度」体检，它要一个装了 Pillow 的 Python（按 `DECK_PYTHON` → `ADMIN_PYTHON` → `python`/`python3`/`py` 的顺序找）。本机 PATH 上那个 `python` 没有 Pillow，所以写成 `DECK_PYTHON="D:/DevEnv/toolchains/miniconda3/envs/ml/python.exe" bash scripts/push-blog.sh "…"`。不设的话它会停在「✗ 首页卡片组清单不合规，已中止（未提交、未推送）」——**看起来像清单坏了，其实只是找不到解释器**（2026-10-01 实测；`docs` 与 CI 无关，CI 里会先装 pillow）
-- **这个仓库的改动做完就推，不必先问人**（用户 2026-09-21 明示「以后都要推送」）。例外只有一条：下面那条「可能同时有别的会话在改」命中时先问一声 —— 推之前 `git status` 看一眼有没有不认识的改动
-- **注意别的会话的工作区改动**：命令行直接执行 `push-blog.sh "…"` 仍会提交整个工作区，推送前后都用 `git status` 核对改动。管理页发布走同一脚本的已审阅模式，只提交预览中的路径，并在隔离副本验证这次提交的内容。
+- 推送固定入口：命令行全收时 `bash scripts/push-blog.sh --all "feat: 说明"`；未加 `--all` 遇到任何脏工作区会拒绝并列出路径，日常优先走校勘台的已审阅发布。
+- **只有真实卡片清单非空时才需要 `DECK_PYTHON`**：当前 `data/home-cards.yaml` 为 `[]`，`check-deck.mjs` 与管理端按「未启用」零依赖跳过 Pillow。将来启用真实卡片后，本机要导出装有 Pillow/numpy 的解释器，例如 `DECK_PYTHON="D:/DevEnv/toolchains/miniconda3/envs/ml/python.exe"`。
+- **这个仓库批准的改动做完就推，不必再问**（用户 2026-09-21 持久授权）。推送前仍看 `git status`；不认识的内容先问，不借 `--all` 全收。
+- **注意别的会话的工作区改动**：`push-blog.sh` 默认已拒绝脏工作区；只有人明确加 `--all` 才全收。管理页发布走已审阅模式，只提交预览中的路径，并在隔离副本验证这次提交的内容。
 
 ## 2. 硬规则
 
@@ -47,7 +47,7 @@ Hugo 静态博客（中文）。本文件只放**每次动手都要遵守的规�
 14. **管理页（`tools/admin/`）受同样约束**：界面资源只能放 `tools/admin/ui/`（放进 `assets/**` 会被主题合并进公开站点资源 = 把管理界面发到线上）；写盘一律转交 `new-content.sh`/`push-blog.sh`，不要在 Node 里另写一套 front matter 或发布逻辑。**收藏库面板（首页 `data/home-cards.yaml`）同理**：清单的读写、排序、删除与卡面明度体检都在 `scripts/deck-edit.py` 里，管理页只把 ops 递过去、把 diff 和脚本输出回显。**编辑保存必须带 `GET /api/content/file` 返回的 `version`**（`PUT /api/content/file` 的必填版本，不匹配 409、缺版本 428），同仓库同时只能有一个管理实例；发布任务与恢复状态在仓库外 `ADMIN_STATE_DIR`，不要手删锁或把状态目录放进公开产物。规则与恢复口径见 [`docs/admin.md`](docs/admin.md) 第 22 节
 16. **知识库（wiki）发布的卡片也是生成产物**：知识库在**仓库外**，由 `ADMIN_WIKI` 指定或按[目录发现规则](tools/wiki-publish/README.md)定位，其中状态为「已验证」的卡片由 `python tools/wiki-publish/publish.py` 发布进来 —— 写进 `data/<库>-toolbox.json` 里**带 `source: wiki` 标记**的条目，以及对应的卡片页。**它只碰这些标记过的条目**，所以与规则 15 的 `import_course.py` 共存、互不覆盖。改内容改**知识库里的卡**再重跑发布；`--check` 只比对不写盘。归类取知识库 `maps/curriculum.yaml` 节点的 `分类`，key 必须在 `_meta/分类.yaml` 里，且与 `data/math-branches.yaml` / `data/cs-branches.yaml` 一致（发布器会校验这三张表）。**这条检查只在本地有意义**：知识库是仓库外的本地路径，CI 的机器上没有它 —— 所以它刻意不进 `.github/actions/validate/action.yml`、也不进 `scripts/push-blog.sh`，在体检面板里也只警告不阻断（判据与理由写在 `tools/admin/lib/checks.mjs` 那一项的注释里）
 
-17. **2026-12-19 起公开页面的装帧层在 `assets/css/folio/`**：`layouts/_partials/folio-styles.html` 按页族输出 `folio-core` + `folio-{home,courses,directories}`，效果页再接 `50-effects.css`；顺序必须晚于旧主题表。新样式只进这一层的对应文件，不把 `30-courses.css`/`40-directories.css` 串成全站包、不挪回 `extended/`。公开顶栏/卷尾是模板里的静态节点（`room-header.html`、`folio-footer.html`），不要再注入 `#room-head` 的 Shadow DOM。`check-css-split.mjs` 已把两件事列为阻断检查；详细契约与三个效果的降级口径见 [docs/folio.md](docs/folio.md)。
+17. **2026-12-19 起公开页面是「行间学社 · PALIMPSEST」新装帧**：品牌、主题与使用规则以 [docs/interlinear.md](docs/interlinear.md) 为准。首页单独加载 `assets/css/interlinear.css` + `assets/css/interlinear-home.css` 的合并表，由 `layouts/home.html` 直接输出静态题签 `.ix-header` 与卷尾 `.ix-footer`；内页由 `folio-styles.html` 只发课程或目录的旧页族版式，再接 `interlinear.css`。旧 `docs/folio.md`、`assets/css/folio/00-tokens|10-chrome|20-base|50-effects.css` 与鱼鸟 / 水月 / 花信脚本已退场，不要把它们重新接回生产页。`check-css-split.mjs` 现守卫「61 个公开页都带新壳、首页只带 home bundle、内页只带 core、旧活页脚本不回潮」；新页面风格只写成 `interlinear*.css` 里的规则，不再叠第三套 skin。
 
 ## 3. 内容怎么建
 
@@ -64,7 +64,7 @@ Hugo 静态博客（中文）。本文件只放**每次动手都要遵守的规�
 
 ## 4. 改功能去哪
 
-> 公开页面的装帧、静态顶栏/卷尾、字体与三个活页效果的入口、预算和降级口径先读 [docs/folio.md](docs/folio.md)。
+> 公开页面的装帧、静态顶栏/卷尾、字体、绘景变量、预算与降级口径先读 [docs/interlinear.md](docs/interlinear.md)。旧 [docs/folio.md](docs/folio.md) 只供历史回看。
 
 | 功能 | 实现位置 | 细节 |
 |---|---|---|
@@ -119,7 +119,7 @@ Hugo 静态博客（中文）。本文件只放**每次动手都要遵守的规�
 bash tools/admin/start.sh                  # 本地管理页（新建/编辑/发布 + 内嵌预览）
 bash scripts/preview.sh                    # 纯本地预览（含草稿）http://localhost:1313/my-blog/
 hugo --minify --gc --cleanDestinationDir   # 生产构建（--cleanDestinationDir 不能省）
-bash scripts/push-blog.sh "feat: 说明"     # 公式自动修复（机械层 + 真检验证层）→ 校验 → 构建 → commit → push（固定入口）
+bash scripts/push-blog.sh --all "feat: 说明" # 确认全收工作区后：修复 → 校验 → 构建 → commit → push
 bash scripts/upgrade-hugo.sh <版本>        # 同步升级 Hugo + 配对的 KaTeX 样式
 python tools/course-import/import_course.py           # 课程项目 → 博客内容 + 数学工具库（改完课程笔记后重跑）
 python tools/course-import/import_course.py --check   # 只比对：博客是否落后于课程项目
@@ -141,7 +141,7 @@ python tools/course-import/import_course.py --check   # 只比对：博客是否
 
 ## 7. 文档索引：改 X 前先读 Y
 
-> 全站装帧、公共壳层与活页效果：`docs/folio.md`。只改正文、搜索或课程内容时不需要读它。
+> 全站装帧、公共壳层与素材出处：`docs/interlinear.md`。只改正文、搜索或课程内容时不需要读它。
 
 | 要改的东西 | 先读 |
 |---|---|

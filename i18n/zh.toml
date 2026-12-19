@@ -1839,3 +1839,361 @@ other = "全站目录"
 
 [folioFooterNav]
 other = "页脚导航"
+
+# ---------- 行间学社 · PALIMPSEST（2026-12-19 新装帧） ----------
+[ixBrandName]
+other = "行间学社"
+
+[ixBrandLatin]
+other = "PALIMPSEST"
+
+[ixBrandLabel]
+other = "行间学社 · 首页"
+
+[ixIndexLabel]
+other = "卷内索引"
+
+[ixIndexFoot]
+other = "在读、在写、在成为"
+
+[ixMoreReading]
+other = "更多阅读"
+
+[ixFooterRead]
+other = "阅读"
+
+[ixFooterIndex]
+other = "索引"
+
+[ixJournalLine]
+other = "A PRIVATE INTERLINEAR ACADEMY"
+
+[ixHeroLine]
+other = "在行间，继续读下去。"
+
+[ixHeroIssue]
+other = "PALIMPSEST · 创刊号"
+
+[ixHeroLineLead]
+other = "在行间，"
+
+[ixHeroLineTail]
+other = "继续读下去。"
+
+[ixHeroIntro]
+other = "课程、手记、工坊，以及两位住在页边的少女。这里收好认真读过的东西，也允许想象比字句走得更远。"
+
+[ixHeroSearch]
+other = "检索全站"
+
+[ixHeroDown]
+other = "向下翻阅"
+
+[ixHeroArtDayAlt]
+other = "司昼 · 朝凪澪在冬日水阁边回望，雪檐下有一只白鹭掠过湖面"
+
+[ixHeroArtNightAlt]
+other = "司夜 · 塞莱斯特坐在蔷薇窗影与旋梯之间，书页在红月下翻飞"
+
+[ixCoverContents]
+other = "卷内"
+
+[ixCoverCurriculum]
+other = "课程 · 回归分析"
+
+[ixCoverJournal]
+other = "手记"
+
+[ixCoverProjects]
+other = "工坊"
+
+[ixCoverHouse]
+other = "学社别册"
+
+[ixCoverNote]
+other = "霜昼 · 绯夜合刊"
+
+[ixCurriculumLabel]
+other = "课程 / CURRICULUM"
+
+[ixCurriculumTitle]
+other = "从一条回归线开始"
+
+[ixCurriculumIntro]
+other = "把一门课做成一部完整的读本：有出处、有编校、有章节秩序，也知道自己走到哪里。目前开放的是 Penn State STAT 501《Regression Methods》中文读本，按原课顺序持续编校上线。"
+
+[ixCurriculumStatus]
+other = "已上线 {{ .published }} / {{ .total }} 个单元 · 最近更新 {{ .updated }}"
+
+[ixCurriculumOpen]
+other = "翻开读本"
+
+[ixCurriculumIndex]
+other = "查看课程档案"
+
+[ixJournalLabel]
+other = "手记 / JOURNAL"
+
+[ixJournalTitle]
+other = "写在学会之后"
+
+[ixJournalIntro]
+other = "学习时冒出来的疑问、做东西时的取舍，以及那些还不值得写成教程的念头。它们先后不一，都保留当时的声音。"
+
+[ixJournalEmptyTitle]
+other = "这一卷手记，还在落笔。"
+
+[ixJournalEmptyBody]
+other = "第一篇文章付印时会出现在这里。现在，可以先到课程里读一页，或在工坊里看看我怎样把想法做出来。"
+
+[ixJournalIndexLink]
+other = "翻看全部手记"
+
+[ixJournalRead]
+other = "阅读全文"
+
+[ixJournalMore]
+other = "继续翻阅"
+
+[ixProjectsLabel]
+other = "工坊 / THE ATELIER"
+
+[ixProjectsTitle]
+other = "把想法做成可检验的东西"
+
+[ixProjectsIntro]
+other = "这里有数学建模的推演与实验，也有这个博客本身的版式、校验与发布工具。项目不靠截图证明自己：档案里写着方法、文档和源码。"
+
+[ixProjectsOpen]
+other = "查看项目档案"
+
+[ixProjectsAll]
+other = "进入工坊"
+
+[ixProjectsBlogNote]
+other = "一套持续生长的个人出版系统：Hugo 内容、课程读本、检索与本地校勘台。"
+
+[ixHouseLabel]
+other = "学社别册 / THE HOUSE"
+
+[ixHouseTitle]
+other = "字句之外，另有两人"
+
+[ixHouseIntro]
+other = "行间学社由两位住在页边的少女共同主持：司昼陪你从第一行读起，司夜把灯调暗，再追问一句“为什么”。"
+
+[ixHouseDayRole]
+other = "司昼 · 日课主持"
+
+[ixHouseNightRole]
+other = "司夜 · 夜读主持"
+
+[ixHouseDayName]
+other = "朝凪 澪"
+
+[ixHouseNightName]
+other = "塞莱斯特·德·瓦尔蒙"
+
+[ixHouseDayLatin]
+other = "Asanagi Mio"
+
+[ixHouseNightLatin]
+other = "Céleste de Valmont"
+
+[ixHouseDayNote]
+other = "温软、略出神，像风铃停在夏日午后的水面上。她把阅读看作遇见，而不是赶路。"
+
+[ixHouseNightNote]
+other = "清冷、敏锐，习惯在别人放过的地方多停一会儿。她负责夜读、珍藏与工坊的评注。"
+
+[ixHouseOpen]
+other = "翻开《学社别册》"
+
+[ixHouseAltMio]
+other = "司昼 · 朝凪澪的正式人物设定：水色牵牛花和服、蓝蝴蝶结与玻璃风铃"
+
+[ixHouseAltCeleste]
+other = "司夜 · 塞莱斯特·德·瓦尔蒙的正式人物设定：银白长发、黑红长裙与红蔷薇"
+
+[ixHouseIssue]
+other = "The House Between Day and Night — 人物与创作说明"
+
+[ixHomeTitle]
+other = "行间学社 · PALIMPSEST — 在行间，继续读下去"
+
+[ixHomeDescription]
+other = "行间学社是 Skyrim 的私人学社：回归分析课程读本、学习手记、数学建模与工程工坊，以及朝凪澪与塞莱斯特共同主持的原创世界。"
+
+[ixHeroArtAlt]
+other = "行间学社的两位主持者：白天是水阁边被白鹭与雪光围绕的司昼朝凪澪，夜晚是旋梯与红月窗影间的司夜塞莱斯特"
+
+[ixHeroReadLabel]
+other = "本卷主课 / 01"
+
+[ixHeroReadNote]
+other = "Penn State STAT 501 中文读本"
+
+[ixHeroOpen]
+other = "进入课程"
+
+[ixHeroIndexLabel]
+other = "本页篇章"
+
+[ixLessonContents]
+other = "CONTENTS / 已刊四课"
+
+[ixLessonCourseIndex]
+other = "课程目录"
+
+[ixWorkFileLabel]
+other = "FILE / 项目档案"
+
+[ixWorkOpenLabel]
+other = "OPEN FILE"
+
+[ixWorkDocs]
+other = "{{ .count }} 份文档"
+
+[ixWorkOpen]
+other = "查看项目档案"
+
+[ixJournalToBePrinted]
+other = "待刊"
+
+[ixJournalToBePrintedLatin]
+other = "to be printed"
+
+[ixAboutLabel]
+other = "THE HOUSE / 学社别册"
+
+[ixAboutTitle]
+other = "行间学社"
+
+[ixAboutMeta]
+other = "私立 · 行间 · 一卷未完"
+
+[ixAboutLead]
+other = "不是机构，也不算论文选集。它是一处把认真读过的东西收好的地方。"
+
+[ixAboutIntro]
+other = "白天，我们在课程里逐段校对，弄清一个公式从哪里来；夜里，手记与工坊把问题继续写下去。字句负责把知识说清楚，页边留给尚未命名的想象。"
+
+[ixAboutIndex]
+other = "别册目录"
+
+[ixAboutNavFounding]
+other = "缘起"
+
+[ixAboutNavHosts]
+other = "主持者"
+
+[ixAboutNavRooms]
+other = "房间"
+
+[ixAboutNavColophon]
+other = "卷末校记"
+
+[ixAboutFoundingLabel]
+other = "00 · 缘起"
+
+[ixAboutFoundingTitle]
+other = "一座开在字句之间的学社"
+
+[ixAboutFoundingOne]
+other = "“行间”是文字之间的空隙，也是从一行走向下一行的那一步。学社把课程当作讲席，把手记当作刊物，把项目当作工坊档案；不追求把每一页填满，只在意留下来的东西是否经得起重读。"
+
+[ixAboutFoundingTwo]
+other = "这里首先服务 Skyrim 自己的学习与长期记忆，也向恰好路过的读者敞开。你可以从一门完整的课程开始，按页读下去；也可以只在检索台找一个术语，找到后继续手头的事。"
+
+[ixAboutHostsLabel]
+other = "01 · 主持者"
+
+[ixAboutHostsTitle]
+other = "司昼与司夜"
+
+[ixAboutHostsIntro]
+other = "她们不是贴在界面上的吉祥物，而是这套装帧的两位叙述者：一位把晨光带进课堂，一位在夜里替藏品守灯。人物设定与正式服装以朝凪澪、塞莱斯特·德·瓦尔蒙的原案为准。"
+
+[ixAboutMioBody]
+other = "司昼 · 朝凪澪，水色牵牛花与玻璃风铃。她是白昼的日课主持：蓝黑长卷发、澄蓝的眼睛、软而略出神的表情，像从雪后水阁里刚抬起头来。她陪刚来的读者找到第一页，也提醒已经读得很远的人，学问原来始于好奇。"
+
+[ixAboutCelesteBody]
+other = "司夜 · 塞莱斯特·德·瓦尔蒙，银白长卷发、石榴红眼睛与黑红长裙。她是夜晚的夜读主持：清冷、敏锐，习惯在别人放过的地方多停一会儿。图书馆的边注、珍藏馆的样卡与工坊的评注由她代为收灯。"
+
+[ixAboutSheetCaption]
+other = "正式人物设定表 · 适用于裁切、印刷与网页展示的原案"
+
+[ixAboutRoomsLabel]
+other = "02 · 房间"
+
+[ixAboutRoomsTitle]
+other = "从你此刻需要的门进去"
+
+[ixAboutRoomCourseTitle]
+other = "课程 / 回归分析"
+
+[ixAboutRoomCourseNote]
+other = "Penn State STAT 501 中文读本。按已审校单元进入，先读第一课，再沿章目继续。"
+
+[ixAboutRoomPostsNote]
+other = "手记与随笔。当前尚未付印；第一篇文章上线前，这里如实留白。"
+
+[ixAboutRoomProjectsNote]
+other = "CMC2026 建模档案与这个博客自身的工程档案，附技术栈、源码与文档。"
+
+[ixAboutRoomLibraryNote]
+other = "数学与计算机知识卡片，查询结论、来源与直接关联。"
+
+[ixAboutRoomCollectionNote]
+other = "收藏馆的样卡与未来清单入口；没有真实馆藏时不虚构数量。"
+
+[ixAboutRoomTagsNote]
+other = "按主题横向翻找文章、课程与项目，跳出一条既定阅读顺序。"
+
+[ixAboutColophonLabel]
+other = "03 · 卷末校记"
+
+[ixAboutColophonTitle]
+other = "这本册子是怎样做成的"
+
+[ixAboutColophonText]
+other = "行间学社以 Hugo 构建、GitHub Pages 发布。版式、主题钩子、课程读本与本地校勘台均由仓库中的源代码维护；数学公式使用自托管 KaTeX，在构建时排成真正的 HTML。课程正文的唯一来源是已审校的读本数据，页面只负责把它妥善装订。"
+
+[ixAboutRepository]
+other = "翻开本博客的工程档案"
+
+[ixCabinetDeck]
+other = "正式馆藏尚未开放。此处只留下四枚样张题签，等第一辑真正值得收藏的作品备齐，再打开灯与观看器。"
+
+[ixCabinetKicker]
+other = "THE CABINET · CATALOGUE 00"
+
+[ixCabinetTitle]
+other = "此馆尚未开箱。"
+
+[ixCabinetBody]
+other = "行间学社不虚构藏品，也不恢复已经下架的旧卡组。卡片与 3D 观看机制仍保留在代码中；当真实卡面、清单与深度图同时就绪，它们才会被点亮。现在，这里是一页诚实的留白。"
+
+[ixCabinetNote]
+other = "样张题签 · 仅供辨明旧稿，不构成正式馆藏"
+
+[ixCabinetAbout]
+other = "读学社别册"
+
+[ixCabinetProjects]
+other = "去看真实作品"
+
+[ixCabinetSampleOneTitle]
+other = "雪窗初晴"
+
+[ixCabinetSampleTwoTitle]
+other = "绯夜来信"
+
+[ixCabinetSampleThreeTitle]
+other = "湖上惊鹭"
+
+[ixCabinetSampleFourTitle]
+other = "月下遗页"
+
+[ixCabinetSampleLabel]
+other = "样张"

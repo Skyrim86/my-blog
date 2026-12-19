@@ -4,6 +4,19 @@
 卡片工具支持在现有课程下新增数学卡，使用课程生成器输出页面并标记 `edited: true`。
 编辑数学卡时立即同步页面标题，沿用原日期与网址；课程导入也保留其他课程的卡片网址。
 
+## 0. 行间 · 校勘台（2026-12-19 界面与工作流改造）
+
+管理页的品牌是 **行间 · 校勘台**。它仍是同一套零依赖本地服务的外壳：没有 `package.json`、没有打包步骤，界面资源只在 `tools/admin/ui/`。
+
+- **导航**：左侧栏主导航收束为 **案头**（新建）/ **文稿**（编辑）/ **发布** / **库务**（子项：收藏库、卡片库、知识库、学习笔记、昼夜歌单）；**体检** 是侧栏底部的常驻状态入口（显示 尚未运行 / 运行中 / 通过 / 提醒 / 未通过 / 未启用），点它进入体检工作区。原有九块面板与全部按钮保留。
+- **深链与快捷键**：旧 hash（`#create`、`#edit/<路径>`、`#publish`、`#deck`、`#cards`、`#notes`、`#concepts`、`#music`、`#check`）原样有效；另支持新别名 `#desk`、`#manuscripts`、`#library`、`#library/<子项>`。`Ctrl+K` 命令面板保留原动作并补上库务各子项、全检、刷新体检项；`Ctrl+S`、`Ctrl+Shift+S`、`Ctrl+Shift+D` 不变。
+- **全空模块标注**：`GET /api/workbench` 按磁盘现算库务各清单（`data/home-cards.yaml`、`data/math-toolbox.json`、`data/cs-toolbox.json`、`data/notebook.json`、`data/concepts.json`、`data/music.json`）。清单为空时，侧栏子项标「未启用」、面板顶部显示「未启用（样张阶段）」说明，**不删除入口、API 或脚本能力**。收藏库在清单为 `[]` 时 `GET /api/deck/list` 直接返回同形状空结果，不启动 Python / Pillow。
+- **视觉**：日间「暖纸 / 墨 / 黛青」，夜间「深墨 / 月白 / 绯红」；色板令牌在 `style.css` 顶部，壳层与版面在 `workbench.css`（后加载）。默认背景是 CSS 稿纸横线与极淡渐变，**不再使用神里绫华插画或任何 `ayaka*` 图片**；品牌字标与几何印记是原创 SVG（`ui/brand.svg` 与 `index.html` 内联）。旧 `ayaka*` 文件仍留在 `ui/`，但界面不再引用它们。
+- **未保存保护**：见 §14.3（按文件、带 `baseVersion` 的浏览器暂存 `admin-stage-v2`；正文、标题、日期、标签、封面等一起暂存）。
+- **预览口径**：见 §9（预览只显示上次保存到磁盘的版本；保存响应带服务端算出的 `preview`，同 URL 重载、URL 变了才重启）。
+- **体检**：见 §13（`admin-publish` 移出快检；空卡片清单的 `deck` 项显示未启用并跳过 Python / Pillow；路径解析覆盖 `layouts/`、`i18n/`、`assets/`、`tools/`、`*.py` 等）。
+- **回归**：`node --test tools/admin/test/workbench.test.mjs` 覆盖 shell 深链与摘要、暂存与冲突分类、预览计划、体检解析与空清单跳过、库务状态；`server-http.test.mjs` 另断言保存响应里的 `preview`、空清单 `/api/workbench` / `/api/deck/list` 与体检 SSE 跳过结果。
+
 
 ## 1. 入口与构成
 
@@ -16,16 +29,16 @@
 
 移动博客目录或更换机器后，可以先运行 `bash tools/admin/start.sh --check`，Windows 启动器同样接受 `--check`。诊断会显示实际使用的检出目录、站点子路径、Node、Git Bash、Hugo extended 和 Python/PyYAML。Wiki 与 Zotero 单独报告可用状态。Zotero 只检查本机端口。脚本默认从其所在的博客检出目录启动，也可运行 `node tools/admin/server.mjs --repo <博客路径> --check` 检查另一份检出。自定义 Git Bash 与 Python 可通过 `ADMIN_BASH` 和 `ADMIN_PYTHON` 指定。
 
-它在本机起一个**零依赖的 Node 服务**（只用 `node:` 内置模块，**没有 package.json、没有 node_modules**），浏览器打开一个中文单页，六块面板：**新建**（九种内容类型的表单 + 词表 chips 选标签 + **拖入 .md 导入**）、**编辑**（内容文件树 + front matter 表单 + Markdown 工具条 + 删除 + **拖入 .md 替换正文** + **粘贴/拖入图片**）、**发布**（git 改动清单 + diff + 草稿与排期 + 提交历史 + CI 状态 + 流式日志）、**收藏库**（首页卡片墙的清单 `data/home-cards.yaml`：列表 / 缩略图 / 搜索 / 明度体检 / 改字段 / 排序 / 删除，见第 21 节）、**卡片库**（数学库 / CS 库的卡片，走 `tools/wiki-publish/cards.py`）、**体检**（跑 `scripts/` 那批校验脚本，结果按文件列出、可点进编辑器，见第 14 节），外加**同屏 iframe 预览**（可拖宽、可切设备宽度）。顶栏常驻仓库状态（分支 / 改动 / 草稿 / 排期 / 预览），随时可按 `Ctrl+K` 开命令面板。
+它在本机起一个**零依赖的 Node 服务**（只用 `node:` 内置模块，**没有 package.json、没有 node_modules**），浏览器打开「行间 · 校勘台」中文单页。左侧主导航是 **案头 / 文稿 / 发布 / 库务**，库务含收藏库、卡片库、知识库、学习笔记、昼夜歌单，**体检**作为常驻状态入口；九块面板全部保留：**新建**（九种内容类型的表单 + 词表 chips 选标签 + **拖入 .md 导入**）、**编辑**（内容文件树 + front matter 表单 + Markdown 工具条 + 删除 + **拖入 .md 替换正文** + **粘贴/拖入图片**）、**发布**（git 改动清单 + diff + 草稿与排期 + 提交历史 + CI 状态 + 流式日志）、**收藏库**（首页卡片墙的清单 `data/home-cards.yaml`：列表 / 缩略图 / 搜索 / 明度体检 / 改字段 / 排序 / 删除，见第 21 节）、**卡片库**（数学库 / CS 库的卡片，走 `tools/wiki-publish/cards.py`）、**知识库 / 笔记 / 歌单**，外加**体检工作区**（跑 `scripts/` 那批校验脚本，结果按文件列出、可点进编辑器，见第 13 节）与**同屏 iframe 预览**（可拖宽、可切设备宽度）。顶栏常驻仓库状态（分支 / 改动 / 草稿 / 排期 / 预览），随时可按 `Ctrl+K` 开命令面板。清单为空的库务模块在侧栏和面板顶部明确标「未启用（样张阶段）」（见 §0）。
 
 ```
 tools/admin/
 ├── start.sh        # 启动器：参数解析、找 bash/node/hugo、开浏览器、exec server.mjs
 ├── server.mjs      # HTTP 服务：静态页 + JSON API（新建/删除/编辑/词表/git/发布）
-├── lib/            # 业务模块：content / frontmatter / taxonomy / git / hugo / exec / checks / search / asset / ci
-└── ui/             # index.html + app.js + style.css（原生前端，无框架无构建）
-                    # + frost-light/dark.webp（背景图，程序生成）+ ayaka-bg.webp（备用插画）
-                    # + ayaka.ico（标签页与桌面快捷方式图标）
+├── lib/            # 业务模块：content / frontmatter / taxonomy / git / hugo / exec / checks / search / asset / ci / workbench
+└── ui/             # index.html + app.js + shell.js + staging.js（原生前端，无框架无构建）
+                    # + style.css（色板/基础组件）+ workbench.css（「行间 · 校勘台」壳层与版面）
+                    # + brand.svg（原创几何印记 favicon）；旧 ayaka* 文件仍在但已不被引用
 ```
 
 **它是现有脚本的界面外壳，不是替代品**：新建一律调 `scripts/new-content.sh`（front matter 仍来自 `archetypes/`），**删除调 `new-content.sh remove`**，读词表调 `new-content.sh tags`，发布调 `scripts/push-blog.sh`，**首页收藏库（`data/home-cards.yaml`）的读写与卡面明度体检调 `scripts/deck-edit.py`**。所以分支校验、构建校验、草稿与词表警告、commit/push/CI 那条链路一条都没有被复制。
@@ -179,18 +192,30 @@ section 页（课程主页 / 章节 / 分层项目主页 / 子项目页 / 列表
 
 ## 9. URL 与预览
 
-预览由内置的 `hugo server -D -F --disableFastRender` 提供，iframe 指向 `http://127.0.0.1:<预览端口>/my-blog/<页面路径>/`，保存后 livereload 自动刷新。
+预览由内置的 `hugo server -D -F --disableFastRender` 提供，iframe 指向 `http://127.0.0.1:<预览端口>/my-blog/<页面路径>/`。
+
+**口径：右侧预览永远只代表「上次保存到磁盘的版本」**。编辑器里有未保存改动（正文或标题 / 标签 / 封面等元数据）时：
+
+- 编辑器头部徽章、`#ed-preview-note`、预览状态条（`预览 :端口 · 已保存版本 · 未含未保存改动`）与 `#preview-dirty-badge` 明确标出，**不宣称未保存即时渲染**；
+- 点「预览」/ 命令面板里的刷新只重载已保存页面，并提示未保存改动需先保存；保存失败（409）不刷新预览；
+- 预览未运行或被 `--no-preview` 关闭时，iframe 舞台显示只读占位说明，不显示模糊旧页面。
 
 **两个 hugo server 的坑，都在代码里处理掉了**：
 
 - `--disableFastRender` 不能省（Fast Render 模式下新建的文件不会真正出现在站点里）
 - `-F` 不能省（否则看不到日期写在未来的排期稿）
 
-另外 hugo server 不会把「保存后固定链接变了」的页面注册到新地址上（`date`/`title`/`slug` 触发），所以界面在这三种字段被改动且预览在跑时会**自动重启预览**（重启即可复现正常）。
+另外 hugo server 不会把「保存后固定链接变了」的页面注册到新地址上。**保存后是否重启不再由前端按文章类型和 `date`/`title`/`slug` 猜**：
+
+- `PUT /api/content/file` 成功响应新增 `preview` 字段：服务端用 `previewUrl()`（问 `hugo list all`，缓存 5s，写入即失效；Hugo 列不到时退回启发式并标 `source: 'heuristic'`）算出保存后的 `url` 与 `href`（`previewRunning` / `previewReady` / `previewPort` 一并给）；
+- 前端 `refreshPreviewAfterSave()` 把新 `url` 与当前预览 URL 对比：**地址没变** → 对同一 URL 追加一次性 `_xj` 参数强制重载；**地址变了**（任何类型、任何字段引起）→ 才调用 `restartPreview()` 重启后再加载新地址；正在看别的页面或预览未运行 → 只更新状态；
+- 预览计算失败或超时不影响保存结果，接口仍返回已保存的 `version`。
 
 ## 10. 夜间模式
 
 顶栏 `#theme-toggle` 切换，偏好存 `localStorage` 的 `admin-theme`（与站点主题用的 `skyrim-tone-v1` 无关）。
+
+「行间 · 校勘台」的日间色板是暖纸 / 墨 / 黛青（`--bg: #f3efe5`、`--accent: #2f5d62`、`--seal: #a33a2c`），夜间是深墨 / 月白 / 绯红（`--bg: #0f1417`、`--accent: #86b7b0`、`--seal: #e0685a`）；旧 `--sakura` / `--gold` / `--frost` 只作为兼容别名指向新令牌。默认背景是 CSS 稿纸横线与极淡渐变（`workbench.css` 的 `body::before`），不再有插画背景。
 
 - 状态是 `<html>` 上的 `data-theme="light|dark"`，`style.css` 只留 `:root` 浅色 + `html[data-theme="dark"]` 暗色两份色板。**不要再用 `prefers-color-scheme` 媒体查询**：系统偏好各写一份色板的话，会和手动选择互相打架（属性选择器特异性高于 `:root`，媒体查询里那份就永远漏出来）
 - `ui/theme.js` 在 `<head>` 里**同步**加载（**不能加 `defer`**），属性要在首屏绘制前写进 `<html>`，否则会闪一下；点击绑定放在 `DOMContentLoaded`
@@ -227,14 +252,19 @@ section 页（课程主页 / 章节 / 分层项目主页 / 子项目页 / 列表
 
 | 档 | 检查项 | 说明 |
 | --- | --- | --- |
-| 快检 | 分区结构 / Front matter / 公式内容预检 / 标签词表 / 编辑器字段表 | 约 2 秒（2026-09-18 改造后：front matter 0.6s + 结构 0.2s + 标签 0.3s + 其余秒级以下）。**改造前是约 85 秒**，其中 `check-frontmatter.sh` 独占 72.6 秒 |
-| 全检 | 上面 5 项 + 公式真检 / 站点构建 / KaTeX 配对 / 站内链接 / 体积预算 | 约 13 秒（本机：公式真检 7.6s + 构建 1.5s + 体积 0.8s + 其余每项不到 0.4s）。后 3 项要读构建产物，所以「站点构建」排在它们前面 |
+| 快检 | 校验清单一致性 / 分区结构 / 卡片页 / 卡片数据 / 课程资源清单 / 卡片组清单 / 模板 i18n 键 / 知识库同步 / 公式转义 / Front matter / 公式内容预检 / 标签词表 / 编辑器字段表（2026-12-19 浏览器实测 13 项 2.2s；空卡片组清单时该项 0ms 未启用） | 秒级项目。**管理页发布回归测试（`admin-publish`）已于 2026-12-19 移出快检**（真实 git 临时仓库 + 重试/并发/实例锁回归较慢），只在全检与 `node --test tools/admin/test/*.test.mjs` 里跑 |
+| 全检 | 上面全部 + 管理页发布回归测试 / 公式真检 / 站点构建 / KaTeX 配对 / 站内链接 / 搜索索引 / 内容日期 / 教材清单 / CSS 拆包 / 正文与属性 / 体积预算 | 含慢项；依赖构建产物的检查排在「站点构建」后面。全检里的站点构建会重写 `public/` |
 
 **那 72 秒不是检查逻辑慢，是 Windows 上 bash 逐文件开子进程的开销**（每次约 21ms；`check-frontmatter.sh` 原先对每个文件要调约 26 次外部命令，150 个文件 ≈ 3600 次 spawn）。改造做法与实测数字记在 `check-frontmatter.sh` 头部注释里 —— 三个脚本（frontmatter / sections / tags）都改成了「一次 awk 扫描 + bash 内建判断」。体检面板只是调用它们，所以自动跟上。
 
 - 结果用 **SSE 流式**推：跑完一项推一项。慢项不会让界面全程空白，每项带耗时
 - 阻断判定服从 `push-blog.sh`：`blocking` 的项失败时结论标「会阻断发布」；`check-tags` / `check-editor-schema` 只算提醒
-- 输出解析成「文件 + 行号 + 级别」，按文件分组，每行「定位」按钮直接跳到编辑器对应行（文件行号减掉 front matter 高度才是正文行号）
+- 状态分 `idle / running / ok / warn / fail / disabled`：`warn` 是「通过但有警告」或「不阻断发布」的失败，`disabled` 是主动跳过（未启用），**既不算通过也不算失败**；耗时统一格式化为 `77ms / 1.3s / 1m 05s`。侧栏体检入口用同一套摘要（`shell.summarizeChecks`），显示 尚未运行 / 运行中 n/m / n 项通过 / n 项未通过 / n 项未启用
+- **依赖说明进入界面**：`lib/checks.mjs` 的 `ITEMS` 可写 `deps`（缺省按 runtime 推导：Node / Git Bash / Python+PyYAML / Hugo extended），`GET /api/check/items` 下发 `deps` / `emptyAware` / `runtime`；面板每项下方、图例与详情头部都显示「依赖：…」
+- **空卡片组清单不强迫 Pillow（2026-12-19）**：`data/home-cards.yaml` 为显式 `[]` 时，`deck` 项直接返回 `status: 'disabled'`、`skipped: true`、`ms: 0`，摘要写「未启用：卡片组清单为空（[]，零依赖；跳过 Python / Pillow）」，不探测 Python。依赖说明里同时写明：**空清单应为未启用 / 零依赖；`scripts/check-deck.mjs` 属于 root 范围，待其本体更新后自动恢复真实校验**（管理端只是提前按同一口径跳过，没有改脚本）
+- 输出解析成「文件 + 行号 + 级别」，按文件分组。路径解析覆盖 **`content/`、`archetypes/`、`data/`、`scripts/`、`layouts/`、`i18n/`、`assets/`、`static/`、`tools/`、`themes/`** 与 `.md/.ya?ml/.toml/.json/.sh/.mjs/.js/.py/.css/.html/.xml/.svg/.webp/.png/.jpg/.woff2` 等；同一行有多个文件时优先取带 `:行号` 的引用点
+  - `content/` 下的文件显示「定位」按钮，直接打开编辑器并跳到正文行（文件行号减掉 front matter 高度才是正文行号）
+  - 布局 / i18n / 资源 / 脚本路径显示「复制定位」（复制 `path:line`），不会误调编辑器去打开不存在的 `content/` 文件
 - 全检里的「站点构建」会 `hugo --minify --gc --cleanDestinationDir` 重写 `public/`。`public/` 在 `.gitignore` 里，不会污染发布页的改动清单
 
 ## 14. 命令面板与快捷键
@@ -249,7 +279,7 @@ section 页（课程主页 / 章节 / 分层项目主页 / 子项目页 / 列表
 | `Ctrl/Cmd + Shift + S` | 保存并切到发布页（与编辑器头部的「保存并去发布」同一个动作） |
 | `Ctrl/Cmd + Shift + D` | 切到收藏库面板并重新加载（明度是现算的，重出卡面后要看新的就按它） |
 
-面板里三类结果混排：**动作**（切 tab、跑快检、刷新/重启预览、切主题、保存 / 保存并去发布 / 聚焦新建表单）、**文件**（本地已有的 `store.items`）、**正文命中**（`GET /api/search`，服务端按 mtime+size 缓存正文行，敲字时每 130ms 问一次也不重读磁盘）。正文命中带行号，回车跳到那一行。
+面板里三类结果混排：**动作**（切 tab、跑快检 / 全检、刷新体检项、去库务各子项、刷新/重启预览、切主题、保存 / 保存并去发布 / 聚焦新建表单）、**文件**（本地已有的 `store.items`）、**正文命中**（`GET /api/search`，服务端按 mtime+size 缓存正文行，敲字时每 130ms 问一次也不重读磁盘）。正文命中带行号，回车跳到那一行。2026-12-19 补齐了卡片库 / 知识库 / 学习笔记 / 昼夜歌单 / 库务、全检与刷新体检项这些原顶栏页签对应的动作；旧的「去『新建』」「去『编辑』」「去『收藏库』」等标签全部保留。
 
 ### 14.1 三个「少跳一次」的动作
 
@@ -259,9 +289,9 @@ section 页（课程主页 / 章节 / 分层项目主页 / 子项目页 / 列表
 - **保存并去发布**（编辑器头部按钮 / `Ctrl+Shift+S`）：保存成功后 `activateTab('publish')`。**保存失败不跳**——把人送到一个还没有改动的发布页没有意义
 - **创建后直接打开编辑器**（新建面板的勾选框，默认勾上，存 `admin-create-open`）：创建成功后用 `createdFiles(stdout)` 的第一条 `openInEditor()`。批量建材料页（章节的 `materials` 多选）时取消勾选，留在原地看日志
 
-深链：地址栏是 `#<tab>` 或 `#edit/<文件路径>`，刷新与收藏都能回原处。**只做单向同步**——状态变化时写 hash、hash 变化时恢复状态，不回写，否则两边互相触发。
+深链：地址栏是 `#<tab>` 或 `#edit/<文件路径>`，刷新与收藏都能回原处；新壳另认 `#desk`、`#manuscripts`、`#library`、`#library/<子项>` 别名（`ui/shell.js` 的 `resolveHashLocation` 统一解析，旧链接永远优先兼容）。**只做单向同步**——状态变化时写 hash、hash 变化时恢复状态，不回写，否则两边互相触发。
 
-未保存保护：有脏文件时 `beforeunload` 拦一次；树上的条目也会带「未保存」标记。
+未保存保护：有脏文件时 `beforeunload` 拦一次；切换文件 / 最近打开 / 命令面板打开另一文件前先按文件暂存并 `confirm()` 说明「已暂存、未写盘」；树与最近打开里当前未保存的条目带「未保存」点，其他文件有浏览器暂存时带「暂存」徽标。详见 §14.3。
 
 ### 14.2 少填几个框：选项折叠与标题派生（2026-09-18）
 
@@ -278,16 +308,24 @@ section 页（课程主页 / 章节 / 分层项目主页 / 子项目页 / 列表
   - 系列随之变成一个普通的 `data-field` 字段（`index.html` 里加了 `data-field="series"`），提交时的特判那段删掉了。
 - **发布页的两块默认收起**：「最近提交」与「CI 状态」去掉 `<details open>`。它们是查证用的，不该跟「提交说明 + 发布按钮」抢首屏。
 
-### 14.3 未保存草稿的本地暂存
+### 14.3 未保存改动的按文件带版本浏览器暂存（2026-12-19）
 
-`beforeunload` 只能拦一次确认，误关标签页或浏览器崩了，没保存的正文就没了。所以编辑器把当前内容按文件路径存进 `localStorage`（key `admin-drafts`）：
+`beforeunload` 只能拦一次确认，误关标签页或浏览器崩了，没保存的正文与元数据就没了。编辑器现在把「正在编辑的整份内容」按文件路径存进 `localStorage` 的 `admin-stage-v2`（纯函数与 localStorage 适配在 `ui/staging.js`，Node 测试可直接导入）：
 
-- 有未保存改动时**防抖 600ms** 写一次暂存；不脏了（保存成功 / 恢复后又还原）立刻删掉该条目。切文件与 `beforeunload` 时把还在防抖里的那次补上，最后 0.6 秒敲的字也不会丢。
-- 重新打开这个文件时，若暂存正文与磁盘正文不同，编辑器顶部出现一块提示：暂存于什么时候、**只在浏览器本地没有写到磁盘上**，并给「恢复暂存的正文 / 丢弃暂存」两个按钮。恢复只是填回编辑器，仍然要点「保存」才写盘。
-- 单文件超过 400KB 就不暂存（`localStorage` 通常只有 5MB）并提示一句，而不是静默截断出一份半截正文。
-- 暂存草稿只写浏览器本地。保存到仓库后的文件才会进入发布页的待选清单。
+- 每条记录：`path`、`baseVersion`（打开文件时 `GET /api/content/file` 返回的内容 SHA-256，与保存冲突判定同一个版本）、`local`（正文 + 全部字段值 + 封面 image/alt/caption）、`base`（打开时基线）、`savedAt` / `updatedAt`、`bodyOmitted`（正文超限时）；**正文、标题、日期、标签、草稿状态、cover 等任何未保存改动都进同一条记录**，不只是正文。
+- 有未保存改动时**防抖 300ms** 写一次；不脏了（保存成功 / 恢复后还原）立刻删掉该条目。切换文件、最近打开、命令面板打开、`beforeunload`、`pagehide`、页面隐藏时同步 `flushStageNow()`，最后几笔改动不会丢。
+- **切换文件前明确保护**：当前文件有未保存改动时先暂存，再弹 `confirm()` 说明「已按当前文件版本暂存到浏览器本地（未写盘），切回可恢复；现在切换吗？」取消则不切换。最近打开走同一个 `selectFile()` 入口，因此同样受保护。
+- **重新打开文件时**：若暂存与磁盘内容不同（或版本不同 / 旧版 `admin-drafts` 迁移来的），编辑器顶部显示**浏览器暂存**提示：暂存时间、摘要（如「正文 + 字段 title、tags + 封面 cover.alt」）、以及「恢复全部暂存 / 仅恢复正文 / 对比磁盘与暂存 / 丢弃暂存」。恢复只填回编辑器并标成未保存，仍然要点「保存」才写盘；切换回来的当前实敲内容不会对自己弹恢复提示。
+- **版本不同的暂存**：`classifyStage()` 返回 `stale`（磁盘在暂存后被外部改过）。提示明确写出打开版本与暂存基于的版本、本地内容仍保留；恢复后保存会进入 409 冲突流程，或可先对比 / 复制。
+- **旧 `admin-drafts` 迁移**：首次启动把 `content/` 下的旧暂存迁入 `admin-stage-v2` 成 `legacy` 条目（`baseVersion: null`，只含正文，不冒充同版本）；`data/reader1801/*.yaml` 的读本暂存仍留在旧 key 给读本编辑器用。
+- **保存 409**：`api.send` 把 HTTP 状态挂在 Error 上；409 时本地内容原样留在编辑器并立即写入暂存，编辑器顶部出现冲突面板，给出选择：
+  - **重载磁盘版本（本地暂存保留）**：重新 GET 最新磁盘内容替换编辑器；本地内容不删，转为可恢复的暂存（标记为基于旧版本），可再恢复 / 对比 / 丢弃；
+  - **对比本地与磁盘**：按字段列出 `旧 → 新`，正文给 unified diff（`ui/staging.js` 的 `formatStageDiff` / `unifiedDiff`）；
+  - **复制本地正文 / 复制本地字段与封面**：写入剪贴板，供粘贴到别处合并，避免冲突时丢稿。
+- 单文件正文超过 400KB（`localStorage` 通常只有 5MB）时不把正文塞进暂存，但仍保留字段 / 封面改动并显示提示，不静默截断半截正文。
+- 暂存只写浏览器本地，**从不写盘**。保存到仓库后的文件才会进入发布页的待选清单；删除文件后对应暂存条目一并清理。
 
-另外编辑器头部的「预览」按钮旁边，有未保存改动时会显示「预览为上次保存的版本」：右侧 iframe 里是 Hugo 渲染好的页面，也就是保存前的那一版，说清楚免得看起来像预览坏了。
+另外，预览口径见 §9：有未保存改动时编辑器头部与预览状态条都明确标出「预览 = 上次保存版本、未含未保存改动」，不会把保存前页面说成即时预览。
 
 
 ## 15. 插入图片
@@ -331,8 +369,10 @@ CI 这块走 `curl` 而不是 Node 的 `fetch`：这台机器上 `fetch` 直连 
 
 | 路由 | 作用 |
 | --- | --- |
-| `GET /api/check/items` | 检查项表（来自 `lib/checks.mjs`），界面用它渲染左栏 |
-| `POST /api/check` | 跑体检，SSE 流：`start` / `item-start` / `item-done` / `done` |
+| `GET /api/check/items` | 检查项表（来自 `lib/checks.mjs`），含 `fast` / `blocking` / `deps` / `emptyAware` / `runtime`；界面用它渲染左栏、依赖说明与图例 |
+| `POST /api/check` | 跑体检，SSE 流：`start` / `item-start` / `item-done` / `done`；`item-done` 可带 `status: 'disabled'` + `skipped: true`，`done` 给 `skipped` 计数 |
+| `GET /api/workbench` | 库务各模块状态（`deck` / `cards` / `notes` / `concepts` / `music` 的 `count` / `enabled` / `badge` / `note` / `source`），按磁盘清单现算；空清单标「未启用」 |
+| `PUT /api/content/file` | 带 `version` 保存；成功响应除 `version` / `changed` / `mathFix` 外新增 `preview`（服务端算出的 `url` / `href` / `exact` / `previewRunning` / `previewReady` / `previewPort`），409 保留 `currentVersion`；缺版本 428 |
 | `GET /api/search?q=` | 正文全文搜索，返回 `path` / `title` / `line` / `text` / `kind` |
 | `POST /api/asset/upload` | 图片落盘，返回 `{path, markdown}` |
 | `GET /api/ci` | GitHub Actions 最近运行、远端 main 与最近通过 Pages 部署验收的 SHA |
@@ -344,7 +384,7 @@ CI 这块走 `curl` 而不是 Node 的 `fetch`：这台机器上 `fetch` 直连 
 | `POST /api/backup/create` | 复制当前已提交与未提交的站点源文件到仓库外，生成逐文件 SHA-256 清单 |
 | `POST /api/backup/verify` | 按快照标识重新校验全部文件大小与哈希 |
 | `POST /api/backup/restore-preview` | 将快照复制到新的独立目录并生产构建，不动当前工作区 |
-| `GET /api/deck/list` | 收藏库清单 + 卡面明度体检（`scripts/deck-edit.py list --json`，见第 21 节） |
+| `GET /api/deck/list` | 收藏库清单 + 卡面明度体检（`scripts/deck-edit.py list --json`，见第 21 节）；`data/home-cards.yaml` 为 `[]` 时不调用脚本，直接返回 `{ok:true, empty:true, cards:[], count:0, note, lightness:{skipped:true}}` |
 | `GET /api/deck/face?image=` | 卡面缩略图（`assets/images/cards/` 下的产物，只接受平铺文件名） |
 | `POST /api/deck/plan` | 改动预演：脚本 `--dry-run`，回 unified diff，**不写盘** |
 | `POST /api/deck/apply` | 改动落盘（与 plan 同一份 ops，只差 `--dry-run`） |
@@ -372,29 +412,25 @@ CI 这块走 `curl` 而不是 Node 的 `fetch`：这台机器上 `fetch` 直连 
 - **已审阅快照**：预览 token 仍只在本进程内存里（最多八个）；只有已开始任务保存发布脚本必需的已审阅清单（不含展示用 diff）。中断前尚未开始的预览过期就重新生成。
 - **备份/恢复**：`createSnapshot` 用 `git ls-files --cached --others --exclude-standard -z` 列文件，收录已提交和未提交源码，跳过忽略项、`public/`、`resources/`、依赖缓存、`.env*`、常见私钥、符号链接；清单记录基准提交、脏状态、逐文件大小／哈希和总摘要。`verifySnapshot` 能指出缺失、大小不符、哈希不符或清单被改；`restoreSnapshot` 只有校验通过且目标不存在或为空时才复制，绝不覆盖。管理页“本机源码快照”与 `python` 无关的零依赖命令 `node tools/admin/backup.mjs create|list|verify|restore` 共用同一模块。**本机快照不等于异地备份**，导出到其他设备前不能抵御整机丢失。
 
-回归位置：`tools/admin/test/durability.test.mjs`（锁、快照、恢复）、`server-http.test.mjs`（真实 HTTP 保存冲突与备份、第二实例拒绝）、`publish.test.mjs`（落盘与三种重启对账）。三者已登记到 CI、本地 push 和管理页体检的原有测试步骤中。
+回归位置：`tools/admin/test/durability.test.mjs`（锁、快照、恢复）、`server-http.test.mjs`（真实 HTTP 保存冲突与备份、第二实例拒绝；2026-12-19 追加保存响应 `preview`、空清单 `/api/workbench` / `/api/deck/list` 与体检 SSE 跳过断言）、`publish.test.mjs`（落盘与三种重启对账）、`workbench.test.mjs`（新壳深链/摘要、带版本暂存与恢复、409 分类、预览刷新计划、体检解析/路径目标/空清单跳过、库务状态）。`admin-publish` 回归测试已移出快检、保留在全检与本地 `node --test tools/admin/test/*.test.mjs`。
 
-## 20. 外观：霜雪背景、配色与图标
+## 20. 外观：行间 · 校勘台（2026-12-19 起；旧「霜雪 / 绫华」皮肤已退出默认视觉）
 
-风格是神里绫华：冰蓝（`--accent`）、霜白（`--bg` / `--card`）、樱花粉（`--sakura`，只做点缀），`--gold` 只用在细描边。整套令牌在 `style.css` 顶部，装饰细节在文件末尾的「霜雪细节」段。
+当前外观见 §0：日间 **暖纸 / 墨 / 黛青**，夜间 **深墨 / 月白 / 绯红**。色板令牌在 `style.css` 顶部（`:root` 与 `html[data-theme="dark"]` 两份），壳层 / 侧栏 / 顶栏 / 面板 / 响应式在 `workbench.css`（后加载）。面板改为近乎不透明的纸面（`color-mix(card 96%)`），默认背景是 CSS 稿纸横线加极淡渐变（`body::before`），**不再有插画背景**。
 
-- **对比度按 WCAG AA 卡过**：浅色 `--accent #3a76a4` 配白字 4.9:1、`--muted #4e6b80` 在底色上 5.2:1；深色 `--accent #7fc0e8` 配深字 9.3:1。**`--sakura` 只有 2.6:1，只能做装饰，不许当正文色或按钮底色**。面板是 `color-mix(in srgb, var(--card) 66%, transparent)`，按合成公式（66% 面板 + 34% 背景层）折下来浅色正文 15.6:1、次要文字 5.5:1，深色 15.2:1 / 7.5:1。
-- **背景图就是仓库里那张绫华插画**（`ui/ayaka-bg.webp`，2560×1459，146 KB，和风庭院 + 风铃 + 樱花）。两版：`ui/ayaka-day.webp`（84 KB，浅色主题）、`ui/ayaka-night.webp`（58 KB，深色主题，压暗 + 冷调），都由 `tools/backgrounds/make-admin-bg.py` 从源图生成（**源图入库**，否则这两版不可复现）。
-- **只做色温校正，不虚化、不洗白**：原图是庭院暖光 + 青绿植物，和界面的冰蓝/霜白不在一个色温上，压一层薄蓝（浅色 7%、深色 16%）就落回来了。用薄蓝混色而不是 `hue-rotate`——后者会把樱花粉染成紫。**人物要看得清**：这张构图是认过的，不该为了「干净」把它糊掉（试过霜白化版本，被否了）。
-- **构图要求：画面散、别只有居中的大特写**。面板 66% 半透明又几乎占满宽度，背景只在四周和中缝露出来，居中的特写会被面板盖掉大半。要换图先按这条筛。
-- 想回到「没有人像的纯霜雪质感」：跑 `python tools/backgrounds/make-backgrounds.py --frost` 生成 `ui/frost-{light,dark}.webp`，再把 `body::before` 的 `url()` 指过去（默认不生成，免得仓库里躺两张没人用的图）。
-- 接线方式和站点用的是同一套：`html` 承担底色、`body` 置透明、`body::before` 固定层放 `linear-gradient(蒙版) + url("/ayaka-day.webp")`。**`body` 忘了置透明就整张图看不见**（和 `00-theme.css` 那个坑一样，理由见 `features.md` ⑫）
-- 蒙版浅色 `.46→.70`、暗色 `.58→.84`。**面板从 84% 一路调到 66% 的约束不是对比度而是「再低背景就喧宾夺主」**——这条结论没变，换背景图也不影响
-- 顶栏 `color-mix(... 82% ...)` + `backdrop-filter`，滚动时背景从下面透出来
-- 换图：把新图放进 `ui/`（**必须是平铺文件名**——`server.mjs` 的 `serveStatic` 只接受 `[A-Za-z0-9._-]+`，不支持子目录），改 `style.css` 里的 `url()`。新增扩展名要同时加进 `STATIC_TYPES`（`.webp` / `.png` 已加）
-- **`ayaka.ico`（169 KB，16→256 六帧）只给本地用**：管理页标签页图标 + 桌面快捷方式。桌面快捷方式 `博客管理页.lnk` 的 `IconLocation` 指向它；换图标后 Explorer 有缓存，跑 `ie4uinit.exe -show` 或注销一次才刷新
-- 图标与站点那套同源，都由 `tools/icons/make-icons.py` 生成（素材出处与许可见 `architecture.md` 第 6 节）
+- **对比度（按 WCAG 相对亮度公式复算）**：日间 `--accent #2f5d62` 配 `--accent-fg #fbf9f3` 6.97:1，`--muted #5d6969` 在 `--card #fbf9f3` 上 5.41:1；夜间 `--accent #86b7b0` 配深字 `#0d1618` 8.22:1，`--muted #9ba7a6` 在 `--card #151b1f` 上 7.01:1。`--seal`（绯红）只做点缀与激活/警示，不承担正文长段；侧栏始终是深墨底（`--nav-bg: #182528` 日间 / `#0a0e11` 夜间），活动项用纸色/月白底反转。旧 `--sakura` / `--gold` / `--frost` 只保留为兼容别名。
+- **品牌**：字标「行间 · 校勘台」用衬线显示体（系统字体栈 `--font-display`，不引外部字体/网络请求）；几何印记是原创 SVG（方印 + 「行」的两横 + 「间」的两竖 + 朱砂点），favicon 是 `ui/brand.svg`（`.svg` 已在 `STATIC_TYPES`）。旧 `ayaka.ico` 不再作为默认标签页图标；如仍有桌面快捷方式指向它，可在需要时自行换图标。
+- **旧资源**：`ui/ayaka-bg.webp`、`ayaka-day.webp`、`ayaka-night.webp`、`ayaka.ico` 仍留在目录里（不动 root 的历史文件），但 `index.html` / `style.css` / `workbench.css` / `app.js` **不再引用任何 `ayaka*` 图片**。旧版外观（冰蓝/霜白/樱花粉、66% 半透明面板、庭院插画背景与蒙版）只保留在 git 历史与本节旧记录中，**不要重新接回默认视觉**。
+- **换图 / 换色**：改 `style.css` 顶部令牌或在 `workbench.css` 调整壳层即可；界面资源只能放 `tools/admin/ui/`，`server.mjs` 的 `serveStatic` 只接受 `ui/` 下的平铺文件名（`[A-Za-z0-9._-]+`，无子目录），新增扩展名要同步加进 `STATIC_TYPES`。
+- **响应式**：`@media (max-width: 1500px)` 把发布 / 库务 / 体检的两列表单改纵向，编辑树宽收到 216px；`≤1180px` 预览落到下方；`≤980px` 侧栏变横向可滚动导航条（体检状态卡仍在），`≤680px` 表单单列、预览缩到 58vh。`prefers-reduced-motion` 下关闭动画。
 
 ## 21. 收藏库面板（首页卡片墙的清单）
 
 首页卡片墙的卡是 `data/home-cards.yaml` 里的 57 条（单一事实源：模板 `layouts/_partials/home-cards.html`
 与卡面生成器 `tools/cards/make-cards.py` 都读它）。这个面板管的就是那个文件：**列表 / 缩略图 / 搜索、
 明度体检、改 名字 / 系列 / 等级 / 工艺、上移下移、删除**，外加把两个现成脚本接到按钮上。
+
+**当前仓库状态（2026-12-19）**：`data/home-cards.yaml` 是显式空数组 `[]`，所以收藏库在界面上标为「未启用（样张阶段）」；`GET /api/deck/list` 直接返回空结果（`empty: true`），**不调用 Python / Pillow**；体检里的「首页卡片组清单」也按空清单显示未启用并跳过（见 §13）。面板的搜索、预演、写盘、定级、重出卡面 API 与脚本入口都保留，以后清单恢复非空时按本节旧规则自动工作。历史「57 条」是这份清单曾经的内容规模。
 
 **与「卡片库」是两个面板，别合并**：卡片库管的是知识库（数学库 / CS 库）的卡，走 `tools/wiki-publish/cards.py`，
 四个来源各自写回源头；收藏库管的是首页收藏卡（`craft` / `rank` / `style` / 取景那一套）。tab id 分别是

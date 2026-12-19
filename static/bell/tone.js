@@ -3,8 +3,8 @@
    html[data-theme]; skyrim-tone-v1 is the only saved preference. */
 (() => {
   const root = document.documentElement
-  const header = document.querySelector('.folio-header')
-  const brand = header && header.querySelector('.brand')
+  const header = document.querySelector('.ix-header, .folio-header')
+  const brand = header && header.querySelector('.ix-brand, .brand')
   const base = brand ? new URL(brand.href, location.href).pathname : '/'
   // The floating music player reads these two custom properties. Without them
   // its fallback is the unused wallpaper variable (a 372 KB legacy image);
@@ -38,6 +38,7 @@
 
   const button = header && header.querySelector('.toggle')
   if (!button) return
+  button.setAttribute('aria-label', isNight() ? button.dataset.day : button.dataset.night)
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const coarse = matchMedia('(pointer: coarse)')
   let running = null
