@@ -20,9 +20,32 @@
 - `/courses/`：单课目录。显示课程简介、来源、已上线进度、最近发布日期、开始阅读和查看课程目录。
 - `/courses/regression-analysis/`：课程主页，来源与许可、发布状态、章节目录。
 - `/courses/regression-analysis/<slug>/`：读本正文。侧栏有全书目录与随滚动高亮；底部有上一单元、下一单元与返回读本首页；正文页可搜索本读本（`/` 或 `Ctrl/⌘+K`）。
+- 读本正文的「试一试」以 `reader-exercise` 发布时，会带编号、原书来源和「已理解 / 待回看」自评。侧栏「随堂实践」或窄屏顶部「实践 N 题」可打开专注练习面板：题目顺序、原文定位、逐题核对解答、上一题 / 下一题；分节阅读时「回到原文」会切到对应小节并锚定原题。
+- 每课正文末尾有「本课讨论」，由 `comments.html` 接入 Giscus（GitHub Discussions）。课程主页的章节目录按公开读本标注每课随堂实践数量；只统计已用 `reader-exercise` 短代码发布、带原书解答的练习（目前为第 3 课 3 题、第 4 课 11 题，共 14 题）。第 1–2 课原文中用列表与引用块排出的纸面练习保持原样，不重排、不计入。
 - `/courses/regression-analysis/materials/`：只保留来源、许可、官方入口和课程说明。
 - 在 Aa 设置中可以切换整课与分节阅读。分节沿用正文二级标题和原有锚点，仅在屏幕上隐藏其他小节，打印与无 JS 阅读保留整课。课程首页默认折叠未发布范围，仅展示清单中的英文原题与编号，不生成链接。
-- 本站只展示和提供资料：不记录阅读清单、续读位置或最近查阅。旧版本留在浏览器里的这几类记录由全站首绘脚本顺手清除。
+- 本站只展示和提供资料：不记录阅读清单、续读位置或最近查阅。随堂实践的自评也只保存在当前页面的内存中，不写 `localStorage` / `sessionStorage`，刷新或离开即清空。旧版本留在浏览器里的阅读记录由全站首绘脚本顺手清除。
+
+## 随堂实践与本课讨论（2026-12-20）
+
+| 文件 / 入口 | 职责 |
+| --- | --- |
+| `layouts/_shortcodes/reader-exercise.html` | 练习题块：`data-practice-id` / `data-practice-source`、编号签、自评状态签、解答与「核对之后」自评按钮。仍只读正文原文，不改题面、解答或顺序。 |
+| `layouts/courses/book-chapter.html` | 由渲染后的 `$content` 统计练习数（`class="reading-exercise"`），输出侧栏 / 窄屏入口、练习 `<dialog>` 与本课讨论区；`comments` 为真且有 Giscus 配置时才输出讨论区。 |
+| `layouts/courses/book-home.html` | 从每章原始正文统计 `reader-exercise` 出现次数，在章节目录显示「随堂实践 N 题」。 |
+| `content/courses/_content.gotmpl` | 公开章节的 `comments` 设为 `true`；材料页与课程主页仍为 `false`。 |
+| `assets/js/reader-practice.js` | 练习面板与讨论锚点。面板只克隆当前页已渲染的原题；`Esc` / 关闭按钮 / 点遮罩关闭，关闭即销毁克隆并恢复焦点；自评状态只存内存。讨论跳转用即时定位，避免长文平滑滚动触发懒加载图片而偏移目标。 |
+| `assets/css/folio/30-courses.css` 第八节 | 入口、练习编号与自评、练习面板（桌面左右栏 / 窄屏整页 + 顶部题号）、讨论区样式。复用 `--f-*` / `--ix-*` 令牌；打印隐藏新增控件，保留正文与题面。 |
+| `layouts/_partials/extend_head.html` | 仅 `book-chapter` 加载压缩后的 `reader-practice.min.*.js`；Giscus 主题同步脚本继续按现有条件加载。 |
+| `i18n/zh.toml` | 新增 `practice*`、`discussion*`、`chapterPracticeCount` 文案；JS 动态片段经 dialog 的 `data-label-*` 传入，不把中文写死在 JS 里。 |
+| `tools/course-catalog/check_textbooks.py` | 站点门禁新增：每章正式页练习数须等于公开正文的 `reader-exercise` 数；有练习的页面须带编号、折叠解答、自评、面板、`reader-practice.min` 脚本，无练习的页面不得输出面板；每章须有 `reader-discussion` 与 Giscus 容器。 |
+
+- 入口规则：纯文本无 JS 时，练习题、来源与折叠解答仍是普通正文，入口按钮保持 `hidden`，不出现空面板。脚本初始化后显示入口；章节没有练习题时（当前第 1–2 课）只显示讨论入口，不渲染练习面板。
+- 无持久化：自评只在当前页面实例的**内存**里计分，切换题目、关闭再打开仍保留到刷新；刷新、跳转或切到含题小节后的重载都会清空。这是 2026-12-18 移除阅读进度记录之后的既定口径，不新增浏览器存储键。
+- 分节阅读：面板列出全课已发布练习；若目标在隐藏小节，「回到原文」会带 `?part=<小节锚点>#<练习锚点>` 跳转，由 `assets/js/course-mode.mjs` 的课程模式处理小节，随后练习脚本在加载时对准锚点（自评随重载清空）。
+- 讨论：`giscus` 仍使用 `[params.giscus]` 的仓库、分类与 `mapping='pathname'`。讨论按章节 URL 唯一，首次登录留言时由 Giscus 在该分类下创建对应 Discussion；不要因为改标题或目录名而无意改 URL。模板在无 Giscus 配置时不输出讨论区；当前上线态由 `check_textbooks.py` 强制每章具备讨论区与 Giscus 容器，若以后要撤掉讨论需同时改模板与本门禁。
+- 维护：新发布的练习只要继续用 `reader-exercise` 短代码并带 `source`、用 `<!-- solution -->` 分隔解答，就会自动进入编号、自评与面板；不要手写编号或另存一份题目清单。若给 `reader-exercise` 增加结构，保持这两个数据属性与 `.practice-rate` 的兄弟位置（CSS 用 `details[open] ~ .practice-rate` 控制自评栏显示）。
+- 校验：除 `check-textbooks.mjs`、`check-search.mjs`、`check-css-split.mjs` 等原有门禁外，2026-12-20 已在 Edge（Playwright）对最新生产构建做桌面 1440×1000 / 手机 390×844 与 360×800、暗色、打印、无 JS、分节阅读及 Giscus 实际渲染验证，70 / 70 通过；覆盖焦点环（26 次 Tab 不离开模态、到达首末题时焦点交给对侧按钮、Esc / 遮罩关闭、抽屉让位、焦点恢复）、键盘进入讨论的 2px 焦点描边、当前题号在横向列表和纵向列表自动滚入可视区、11 题解答全部展开无 KaTeX 错误和图裂、原文定位顶边 132px、自评同步与刷新清空、无存储写入、390px 无横向溢出。验证脚本、`report.json` 与截图在过程区 `../work/课程制作/regression-analysis/验证/2026-12-20-讨论与实践/` 与 `../work/样张/course-ux-20261220/`。
 
 ## STAT 501 分课制作
 

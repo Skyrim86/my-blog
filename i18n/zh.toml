@@ -1831,6 +1831,62 @@ other = "返回中文读本"
 [courseOfficialEntry]
 other = "官方课程入口"
 
+# ---------- 课程讨论与实践（2026-12-20） ----------
+[practiceLabel]
+other = "随堂练习"
+[practiceSidebar]
+other = "随堂实践"
+[practiceQuestionCount]
+other = "{{ . }} 题"
+[practiceNumberTemplate]
+other = "练习 {n}"
+[practiceJumpTemplate]
+other = "查看练习 {n}：{source}"
+[practiceKicker]
+other = "PRACTICE"
+[practiceTitle]
+other = "随堂实践"
+[practiceClose]
+other = "关闭随堂实践"
+[practicePositionTemplate]
+other = "第 {n} / {total} 题"
+[practiceScoreTemplate]
+other = "已理解 {done} · 待回看 {review}"
+[practiceStatusTemplate]
+other = "第 {n} / {total} 题。已理解 {done} 题，待回看 {review} 题。"
+[practiceMeterLabel]
+other = "随堂实践完成情况"
+[practiceNote]
+other = "先作答，再展开原书解答；理解程度由你自己标记。作答与自评只保留在当前页面，刷新即清空。"
+[practiceListLabel]
+other = "本课练习"
+[practiceStageLabel]
+other = "当前练习"
+[practicePrev]
+other = "上一题"
+[practiceNext]
+other = "下一题"
+[practiceLocate]
+other = "回到原文"
+[practiceRatePrompt]
+other = "核对之后："
+[practiceDone]
+other = "已理解"
+[practiceReview]
+other = "待回看"
+[chapterPracticeCount]
+other = "随堂实践 {{ . }} 题"
+[discussionKicker]
+other = "DISCUSSION"
+[discussionSidebar]
+other = "本课讨论"
+[discussionStrip]
+other = "参与讨论"
+[discussionTitle]
+other = "本课讨论"
+[discussionIntro]
+other = "对这一课有疑问，或想分享自己的理解？在下方留言，与读者继续讨论。讨论由 GitHub Discussions 提供，登录 GitHub 后即可发言。"
+
 [roomNavMenu]
 other = "目录"
 

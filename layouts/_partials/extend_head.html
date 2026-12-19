@@ -142,11 +142,16 @@
 {{- $lessonJS := resources.Get "js/reader-lesson.js" | minify | fingerprint }}
 <script src="{{ $lessonJS.RelPermalink }}" integrity="{{ $lessonJS.Data.Integrity }}" crossorigin="anonymous" defer></script>
 {{- end }}
+{{- /* 随堂实践只出现在读本正文页；脚本自行判断本页是否有练习与 dialog。 */ -}}
+{{- if eq .Layout "book-chapter" }}
+{{- $practiceJS := resources.Get "js/reader-practice.js" | minify | fingerprint }}
+<script defer src="{{ $practiceJS.RelPermalink }}" integrity="{{ $practiceJS.Data.Integrity }}" crossorigin="anonymous"></script>
+{{- end }}
 
 {{- /* Giscus 主题跟随：只在本页真正有评论区时加载，无评论区的页面不做无效轮询。
        三个条件缺一不可：
-         1. .Param "comments"     —— 与主题 single.html:62 的判据一致（课程材料页由 cascade 关掉）；
-         2. .Kind == "page"       —— 评论区只在 single.html 里渲染。缺这条会回落到全站
+         1. .Param "comments"     —— 与主题 single.html:62 的判据一致（课程资料页由生成器关掉）；
+         2. .Kind == "page"       —— 评论区只在 single.html 与 book-chapter.html 里渲染。缺这条会回落到全站
                                      params.comments = true，把首页/列表页/词条页一起命中；
          3. 排除 archives/search  —— archives.md 与 search.md 虽是 regular page，但各自有独立
                                      layout，不走 single.html。layouts/index.json 里也是这么排的。 */ -}}

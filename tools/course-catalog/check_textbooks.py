@@ -93,6 +93,11 @@ def short_quote_args(text: str) -> list[str]:
     return out
 
 
+def count_reader_exercises(body: str) -> int:
+    """与 book-home.html、scan_provenance 同一口径：Hugo 允许 {{< 与名称间有任意空白。"""
+    return len(re.findall(r'\{\{<\s*reader-exercise\b', body))
+
+
 def scan_provenance(body: str) -> list[str]:
     errs: list[str] = []
     # reader-block 的第二个位置参数是中文标签。
@@ -457,6 +462,32 @@ def audit(root: Path, *, check_site: bool = True, check_math: bool = True):
                 page = public / 'courses' / c['course_id'] / c['slug'] / 'index.html'
                 if not page.exists():
                     errors.append(f'缺少正式页面：{suffix}')
+                else:
+                    page_html = page.read_text(encoding='utf-8')
+                    expected_exercises = count_reader_exercises(c['body'])
+                    exercise_re = r'class=(?:"reading-exercise"|reading-exercise)(?=[\s>])'
+                    rendered_exercises = len(re.findall(exercise_re, page_html))
+                    if rendered_exercises != expected_exercises:
+                        errors.append(
+                            f'{suffix}: 正式页面练习数与公开正文不一致（页面 {rendered_exercises}，'
+                            f'正文 {expected_exercises}）'
+                        )
+                    if expected_exercises:
+                        required = {
+                            'data-practice-index': '练习编号',
+                            'practice-answer': '折叠解答',
+                            'data-practice-mark': '自评按钮',
+                            'studyPractice': '随堂实践面板',
+                            'js/reader-practice.min.': '随堂实践脚本',
+                        }
+                        for needle, label in required.items():
+                            if needle not in page_html:
+                                errors.append(f'{suffix}: 正文有练习但缺少{label}（{needle}）')
+                    elif re.search(r'id=(?:"studyPractice"|studyPractice)(?=[\s>])', page_html):
+                        errors.append(f'{suffix}: 正文无练习却输出随堂实践面板')
+                    if ('reader-discussion' not in page_html
+                            or 'giscus-wrapper' not in page_html):
+                        errors.append(f'{suffix}: 正文末尾缺少本课讨论区（reader-discussion / giscus-wrapper）')
                 if suffix not in main_by:
                     errors.append(f'主搜索索引缺少公开教材章节：{suffix}')
                 else:
@@ -599,6 +630,12 @@ def run_self_tests() -> bool:
         d['chapters'][0]['body'].encode('utf-8')
     ).hexdigest()
     run_case('紧跟汉字的闭粗体标记阻断', m, d, '粗体闭标记')
+    spaced = (
+        '{{< reader-exercise source="a" >}}题<!-- solution -->答{{< /reader-exercise >}}\n'
+        '{{<reader-exercise source="b" >}}题<!-- solution -->答{{< /reader-exercise >}}\n'
+        '{{<   reader-exercise source="c" >}}题<!-- solution -->答{{< /reader-exercise >}}\n'
+    )
+    cases.append(('练习短代码空白口径一致', count_reader_exercises(spaced) == 3, []))
     ok = all(ok for _, ok, _ in cases)
     for name, ok, errs in cases:
         print(f"  {'✓' if ok else '✗'} 自检：{name}" + ('' if ok else f' — {errs[:2]}'))

@@ -11,6 +11,9 @@
 {{ $prev := false }}{{ $next := false }}
 {{ if gt $index 0 }}{{ $prev = index $book.chapters (sub $index 1) }}{{ end }}
 {{ if lt $position (len $book.chapters) }}{{ $next = index $book.chapters $position }}{{ end }}
+{{ $content := .Content }}
+{{ $practiceCount := len (findRE `class="reading-exercise"` $content) }}
+{{ $discuss := and site.Params.giscus (.Param "comments") }}
 <div class="reader-shell study-reader">
 <a class="study-menu" href="#book-contents" aria-controls="book-contents" aria-haspopup="dialog">
   <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 3h14M1 8h14M1 13h14"/></svg>
@@ -24,6 +27,22 @@
     <a href="#study-text" class="study-close" aria-label="{{ i18n "readerCloseContents" }}">×</a>
   </div>
   <button type="button" class="reader-side-search js-reader-search" hidden>{{ i18n "readerSearchLabel" }} <kbd>/</kbd></button>
+  {{- if or (gt $practiceCount 0) $discuss }}
+  <div class="study-actions">
+    {{- if gt $practiceCount 0 }}
+    <button type="button" class="study-action study-action--practice js-practice-open" hidden>
+      <span>{{ i18n "practiceSidebar" }}</span>
+      <span class="study-action-count">{{ i18n "practiceQuestionCount" $practiceCount }}</span>
+    </button>
+    {{- end }}
+    {{- if $discuss }}
+    <a class="study-action study-action--talk" href="#discussion">
+      <span>{{ i18n "discussionSidebar" }}</span>
+      <span aria-hidden="true">↘</span>
+    </a>
+    {{- end }}
+  </div>
+  {{- end }}
   <div class="book-navigation">
     {{ range $i, $ch := $book.chapters }}
       {{ $path := printf "courses/%s/%s/" $course.id $ch.slug | relLangURL }}
@@ -42,6 +61,22 @@
   <div class="reader-compact-controls">
     <button type="button" class="reader-search-open reader-compact-search js-reader-search" hidden>{{ i18n "readerSearchLabel" }}</button>
   </div>
+  {{- if or (gt $practiceCount 0) $discuss }}
+  <div class="reader-study-strip">
+    {{- if gt $practiceCount 0 }}
+    <button type="button" class="reader-study-link js-practice-open" hidden>
+      <span>{{ i18n "practiceSidebar" }}</span>
+      <span class="reader-study-count">{{ i18n "practiceQuestionCount" $practiceCount }}</span>
+    </button>
+    {{- end }}
+    {{- if $discuss }}
+    <a class="reader-study-link" href="#discussion">
+      <span>{{ i18n "discussionStrip" }}</span>
+      <span class="reader-study-arrow" aria-hidden="true">↘</span>
+    </a>
+    {{- end }}
+  </div>
+  {{- end }}
   <div class="mode-bar" hidden>
     <div class="mode-switch" role="group" aria-label="{{ i18n "courseMode" }}">
       <a id="whole">{{ i18n "courseWhole" }}</a>
@@ -49,7 +84,7 @@
     </div>
     <select aria-label="{{ i18n "courseChoose" }}"></select>
   </div>
-  <div class="post-content md-content reader-content">{{ .Content }}</div>
+  <div class="post-content md-content reader-content">{{ $content }}</div>
   <nav class="part-links" hidden aria-label="{{ i18n "courseChoose" }}">
     <a>← {{ i18n "coursePrev" }}<strong></strong></a>
     <a>{{ i18n "courseNext" }} →<strong></strong></a>
@@ -76,7 +111,56 @@
     </a>
     {{- end }}
   </nav>
+  {{- if $discuss }}
+  <section class="reader-discussion" id="discussion" tabindex="-1" aria-labelledby="discussionTitle">
+    <header class="discussion-head">
+      <p class="discussion-kicker">{{ i18n "discussionKicker" }}</p>
+      <h2 id="discussionTitle">{{ i18n "discussionTitle" }}</h2>
+      <p class="discussion-intro">{{ i18n "discussionIntro" }}</p>
+    </header>
+    {{ partial "comments.html" . }}
+  </section>
+  {{- end }}
 </article>
+{{- if gt $practiceCount 0 }}
+<dialog class="practice-dialog" id="studyPractice" aria-labelledby="practiceTitle"
+  data-label-number="{{ i18n "practiceNumberTemplate" }}"
+  data-label-jump="{{ i18n "practiceJumpTemplate" }}"
+  data-label-done="{{ i18n "practiceDone" }}"
+  data-label-review="{{ i18n "practiceReview" }}"
+  data-label-position="{{ i18n "practicePositionTemplate" }}"
+  data-label-score="{{ i18n "practiceScoreTemplate" }}"
+  data-label-status="{{ i18n "practiceStatusTemplate" }}">
+  <div class="practice-shell">
+    <header class="practice-head">
+      <div class="practice-head-copy">
+        <p class="practice-kicker">{{ i18n "practiceKicker" }}</p>
+        <h2 id="practiceTitle">{{ i18n "practiceTitle" }}</h2>
+        <p class="practice-context">{{ .Title }}</p>
+      </div>
+      <button type="button" class="practice-close" data-practice-close aria-label="{{ i18n "practiceClose" }}">×</button>
+    </header>
+    <div class="practice-progress">
+      <div class="practice-progress-row">
+        <span class="practice-position" data-practice-position></span>
+        <span class="practice-score" data-practice-score></span>
+      </div>
+      <div class="practice-meter" role="progressbar" aria-label="{{ i18n "practiceMeterLabel" }}" aria-valuemin="0" aria-valuemax="{{ $practiceCount }}" aria-valuenow="0" data-practice-meter><span data-practice-meter-fill></span></div>
+      <p class="practice-note">{{ i18n "practiceNote" }}</p>
+    </div>
+    <div class="practice-body">
+      <nav class="practice-list" aria-label="{{ i18n "practiceListLabel" }}" data-practice-list></nav>
+      <section class="practice-stage post-content reader-content" id="practiceStage" aria-label="{{ i18n "practiceStageLabel" }}" data-practice-stage></section>
+    </div>
+    <footer class="practice-foot">
+      <button type="button" class="practice-nav" data-practice-prev>← {{ i18n "practicePrev" }}</button>
+      <button type="button" class="practice-locate" data-practice-locate>{{ i18n "practiceLocate" }}</button>
+      <button type="button" class="practice-nav practice-nav-next" data-practice-next>{{ i18n "practiceNext" }} →</button>
+    </footer>
+    <span class="ix-sr" role="status" data-practice-status></span>
+  </div>
+</dialog>
+{{- end }}
 </div>
 {{ if hugo.Data.concepts }}{{ partial "reader-terms.html" (dict "text" .Plain) }}{{ end }}
 {{ partial "reader-search.html" . }}

@@ -34,9 +34,10 @@
   <section class="course-chapters" id="chapters">
     <h2>{{ i18n "bookRead" }}</h2>
     <ol>{{ range $i,$ch := $book.chapters }}
+      {{- $practiceCount := len (findRE `\{\{<\s*reader-exercise\b` $ch.body) }}
       <li><a href="{{ printf "courses/%s/%s/" $course.id $ch.slug | relLangURL }}">
         <span class="chapter-number">{{ printf "%02d" (add $i 1) }}</span>
-        <span><strong>{{ $ch.title }}</strong><span class="chapter-intro">{{ $ch.description }}</span></span>
+        <span><strong>{{ $ch.title }}</strong><span class="chapter-intro">{{ $ch.description }}</span>{{- if gt $practiceCount 0 }}<span class="chapter-practice">{{ i18n "chapterPracticeCount" $practiceCount }}</span>{{- end }}</span>
         <span aria-hidden="true">⟶</span>
       </a></li>
     {{ end }}</ol>

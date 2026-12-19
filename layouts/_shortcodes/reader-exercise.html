@@ -1,11 +1,22 @@
 {{- $parts := split .Inner "<!-- solution -->" }}
 {{- if ne (len $parts) 2 }}{{ errorf "Expected one solution separator in %s" .Position }}{{ end }}
-<div class="reading-exercise">
-  {{- with .Get "source" }}<p class="reading-source">{{ i18n "exerciseSource" }}：{{ . }}</p>{{ end }}
+{{- $source := .Get "source" }}
+{{- $id := printf "practice-%d" .Ordinal }}
+<div class="reading-exercise" id="{{ $id }}" data-practice-id="{{ $id }}" data-practice-source="{{ $source }}" role="group" tabindex="-1" aria-label="{{ i18n "practiceLabel" }}">
+  <div class="practice-meta">
+    <span class="practice-index" data-practice-index>{{ i18n "practiceLabel" }}</span>
+    <span class="practice-state" hidden></span>
+    {{- with $source }}<p class="reading-source">{{ i18n "exerciseSource" }}：{{ . }}</p>{{ end }}
+  </div>
   {{ template "course-exercise-part" (dict "page" .Page "body" (index $parts 0)) }}
-  <details><summary>{{ i18n "readAnswer" }}<i lang="en">（Solution）</i></summary>
+  <details class="practice-answer"><summary>{{ i18n "readAnswer" }}<i lang="en">（Solution）</i></summary>
     {{ template "course-exercise-part" (dict "page" .Page "body" (index $parts 1)) }}
   </details>
+  <div class="practice-rate">
+    <span class="practice-rate-label">{{ i18n "practiceRatePrompt" }}</span>
+    <button type="button" data-practice-mark="done" aria-pressed="false">{{ i18n "practiceDone" }}</button>
+    <button type="button" data-practice-mark="review" aria-pressed="false">{{ i18n "practiceReview" }}</button>
+  </div>
 </div>
 
 {{- define "course-exercise-part" -}}
