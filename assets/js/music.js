@@ -308,7 +308,7 @@ const line=d=>'<svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stro
     panel.hidden = true
     let start, moved
     function position() {
-      const pos = state.pos || {right:false,y:.88}
+      const pos = state.pos || {right:true,y:.82}
       mini.style.left = (pos.right ? innerWidth-70 : 14)+'px'
       mini.style.top = Math.max(72,Math.min(innerHeight-72,pos.y*innerHeight))+'px'
       mini.style.bottom = 'auto'

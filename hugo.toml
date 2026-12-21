@@ -12,7 +12,7 @@ defaultContentLanguage = 'zh'
 # 也是首页 <title> 的**唯一**来源 —— 主题 head.html 在首页直接忽略 .Title，
 # profileMode.title/subtitle 也不参与任何 head 标签（见 themes/PaperMod/layouts/_partials/head.html:11）。
 # 所以这一行既是品牌也是首页标题，改长会同时影响导航栏宽度（640~1024px 之间要回来看一眼是否挤）。
-title = '行间学社 · PALIMPSEST'
+title = '行间学社 · ITERLIGHT 迭光'
 theme = 'PaperMod'
 hasCJKLanguage = true
 
@@ -94,7 +94,7 @@ pagerSize = 10
   env = 'production'
 
   #站点介绍（首页 meta description，以及没写 description 的页面的兜底描述）
-  description = '行间学社是 Skyrim 的私人学社：回归分析课程读本、学习手记、数学建模与工程工坊，以及朝凪澪与塞莱斯特共同主持的原创世界。'
+  description = '行间学社是 Skyrim 的个人数字空间：回归分析中文读本、学习手记、数学建模与工程工坊，以及司昼、司夜两位原创角色。'
 
   # 显示阅读时间
   ShowReadingTime = true
@@ -131,7 +131,7 @@ pagerSize = 10
   ShowRssButtonInSectionTermList = true
 
   # 默认 Open Graph 图片（分享时显示）
-  images = ['images/site-cover.jpg']
+  images = ['iterlight/og-1200x630.jpg']
 
   # 日期格式
   DateFormat = '2006年1月2日'

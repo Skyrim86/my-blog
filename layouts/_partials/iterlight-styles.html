@@ -1,0 +1,38 @@
+{{- /* ITERLIGHT · 迭光 — inner page stylesheet wiring.
+       1. legacy functional layout sheet (reader / directories)
+       2. interlinear.css kept only as the compatibility layer for legacy
+          secondary modules (library, search, cabinet, quotes) — it consumes
+          the ITERLIGHT --ix-* tokens mapped in 00-tokens.css.
+       3. ITERLIGHT tokens + core + page sheet, loaded last. */ -}}
+{{- if not .IsHome -}}
+  {{- $projectsRoot := site.GetPage "/projects" -}}
+  {{- $isCourseNew := and (eq .Section "courses") (in (slice "catalog" "book-home") .Layout) -}}
+  {{- $isProjectTop := eq .Section "projects" -}}
+  {{- $isPostsNew := eq .Section "posts" -}}
+  {{- $isAbout := eq .RelPermalink (relURL "about/") -}}
+  {{- $isSearch := eq .Layout "search" -}}
+  {{- $is404 := eq .Kind "404" -}}
+  {{- $isFresh := or $isCourseNew $isProjectTop $isPostsNew $isAbout $isSearch $is404 -}}
+  {{- /* Legacy functional layout sheets are loaded only where a legacy
+         template still needs them (reader, library, search, nested docs).
+         The fresh ITERLIGHT templates above do not inherit their overrides. */ -}}
+  {{- if not $isFresh -}}
+    {{- $legacySheet := "css/folio/40-directories.css" -}}
+    {{- if and (eq .Section "courses") (ne .Layout "tools") -}}{{ $legacySheet = "css/folio/30-courses.css" -}}{{- end -}}
+    {{- $legacy := resources.Get $legacySheet | minify | fingerprint -}}
+    <link rel="stylesheet" href="{{ $legacy.RelPermalink }}" integrity="{{ $legacy.Data.Integrity }}" crossorigin="anonymous">
+    {{- $compat := resources.Get "css/interlinear.css" | minify | fingerprint -}}
+    <link rel="stylesheet" href="{{ $compat.RelPermalink }}" integrity="{{ $compat.Data.Integrity }}" crossorigin="anonymous">
+  {{- end -}}
+
+  {{- $pageSheet := "css/iterlight/70-pages.css" -}}
+  {{- $bundleKey := "pages" -}}
+  {{- if eq .Section "courses" -}}{{ $pageSheet = "css/iterlight/30-courses.css" -}}{{- $bundleKey = "courses" -}}
+  {{- else if eq .Section "posts" -}}{{ $pageSheet = "css/iterlight/40-journal.css" -}}{{- $bundleKey = "journal" -}}
+  {{- else if eq .Section "projects" -}}{{ $pageSheet = "css/iterlight/50-workshop.css" -}}{{- $bundleKey = "workshop" -}}
+  {{- else if eq .RelPermalink (relURL "about/") -}}{{ $pageSheet = "css/iterlight/60-about.css" -}}{{- $bundleKey = "about" -}}
+  {{- end -}}
+  {{- $sheets := slice (resources.Get "css/iterlight/00-tokens.css") (resources.Get "css/iterlight/10-core.css") (resources.Get $pageSheet) -}}
+  {{- $bundle := $sheets | resources.Concat (printf "css/iterlight/%s.css" $bundleKey) | resources.Minify | fingerprint -}}
+  <link rel="stylesheet" href="{{ $bundle.RelPermalink }}" integrity="{{ $bundle.Data.Integrity }}" crossorigin="anonymous">
+{{- end -}}

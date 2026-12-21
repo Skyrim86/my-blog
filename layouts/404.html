@@ -1,29 +1,24 @@
-{{- /* 覆盖主题的 404.html：主题那份全文只有 <div class="not-found">404</div> 一行，
-       构建产物里这一页的可见文字就只有「404」三个字符（线上实测），访客到了这里没有任何出路。
-       这是**第 5 处有意的主题模板覆盖**（见 docs/features.md 第 4 节）—— 404 页没有任何 hook
-       可挂，而主题原件只有 3 行，覆盖成本极低。
-       文案全部走 i18n（AGENTS 规则 6：模板里不硬编码中文）。样式见
-       assets/css/folio/40-directories.css（要在主题旧规则之上收回 absolute 定位与胶囊按钮）。 */ -}}
 {{- define "head" -}}
-  {{- /* 404 是 Hugo 生成的虚拟页，无法通过 front matter 给主题传 robotsNoIndex。 */ -}}
-  {{- partial "head.html" . | replaceRE "<meta name=\"robots\" content=\"[^\"]*\">" "<meta name=\"robots\" content=\"noindex\">" | safeHTML -}}
+  {{- partial "head.html" . | replaceRE `<meta name="robots" content="[^"]*">` `<meta name="robots" content="noindex">` | safeHTML -}}
 {{- end -}}
-
 {{- define "main" }}
-<div class="not-found-page folio-404">
-  <div class="folio-404-frame" aria-hidden="true">
-    <span class="folio-404-signet"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="20" opacity=".55"/><circle cx="24" cy="24" r="15.5" stroke-dasharray="1.5 3"/><path d="M24 4.5v7M24 36.5v7M4.5 24h7M36.5 24h7"/><path d="M24 15.5l3 5.5 6 1.5-4.4 4.3 1 6.2-5.6-3-5.6 3 1-6.2L15 22l6-1.5Z"/></svg></span>
+<div class="il-notfound il-shell">
+  <div class="il-notfound-copy">
+    <p class="il-kicker il-kicker--pink">404 / NOT FOUND</p>
+    <h1>404</h1>
+    <p class="il-notfound-hint">{{ i18n "notFoundHint" }}</p>
+    <nav class="il-notfound-links" aria-label="{{ i18n "notFoundLinks" }}">
+      <a class="il-btn" href="{{ site.Home.RelPermalink }}">{{ i18n "notFoundHome" }} <span class="il-arrow" aria-hidden="true">→</span></a>
+      <a class="il-link" href="{{ "search/" | relLangURL }}">{{ i18n "notFoundSearch" }} <span class="il-arrow" aria-hidden="true">↗</span></a>
+      {{- with site.GetPage "/library" }}<a class="il-link" href="{{ .RelPermalink }}">{{ .Title }} <span class="il-arrow" aria-hidden="true">↗</span></a>{{ end }}
+    </nav>
   </div>
-  {{- /* 用 h1 而不是 div：这一页此前不含任何标题元素，文档大纲里它是个无标题页面
-         （读屏的「按标题跳转」在这页无处可去）。「404」本身就是这页的标题，交给 h1 即可。 */ -}}
-  <h1 class="not-found">404</h1>
-  <p class="not-found-hint">{{ i18n "notFoundHint" }}</p>
-  <nav class="not-found-links" aria-label="{{ i18n "notFoundLinks" }}">
-    <a href="{{ site.Home.RelPermalink }}">{{ i18n "notFoundHome" }}</a>
-    <a href="{{ "search/" | relLangURL }}">{{ i18n "notFoundSearch" }}</a>
-    {{- with site.GetPage "/library" }}
-    <a href="{{ .RelPermalink }}">{{ .Title }}</a>
-    {{- end }}
-  </nav>
+  <div class="il-notfound-art" aria-hidden="true">
+    <span class="il-notfound-disc"></span>
+    <span class="il-notfound-ring"></span>
+    <span class="il-notfound-ring il-notfound-ring--two"></span>
+    <span class="il-notfound-slash"></span>
+    <span class="il-notfound-word il-italic" lang="en">Lost<br>in light.</span>
+  </div>
 </div>
-{{- end }}{{/* end main */ -}}
+{{- end }}

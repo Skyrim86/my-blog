@@ -1,7 +1,0 @@
-{{- /* Publish the stable path for static/quotes too. Install the complete
-       shadow stylesheet together with its markup before laying out main. */ -}}
-{{- $markup := partial "room-header.html" false | string -}}
-{{- $css := printf "%s\n%s" (resources.Get "bell/room-nav.css").Content (os.ReadFile "static/bell/navigation.css") -}}
-{{- $source := printf "(%s)(%s,%s)" (resources.Get "js/room-nav.js").Content ($markup | jsonify) ($css | jsonify) -}}
-{{- $js := resources.FromString "bell/nav.js" (resources.FromString "js/room-header.js" $source | minify).Content -}}
-<script src="{{ $js.RelPermalink }}?v={{ md5 $js.Content }}"></script>

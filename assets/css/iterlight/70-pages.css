@@ -1,0 +1,185 @@
+/* ==========================================================================
+   ITERLIGHT · 迭光 — secondary pages: search, taxonomy, archive helpers.
+   Legacy functional pages are loaded with the ITERLIGHT token aliases and the
+   compatibility sheet; these rules unify their mastheads and key moments.
+   ========================================================================== */
+
+/* ── search ─────────────────────────────────────────────────────────────── */
+.il-search { padding-top: clamp(28px, 3.4vw, 48px); }
+.il-search-head {
+  display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 0.8fr);
+  gap: clamp(24px, 6vw, 90px); align-items: end;
+  padding-bottom: clamp(26px, 3vw, 38px); border-bottom: 2px solid var(--il-ink);
+}
+.il-search-head h1 { margin: 14px 0 0; font: 900 clamp(4.8rem, 10vw, 10rem)/0.9 var(--il-serif); letter-spacing: -0.085em; }
+.il-search-lead { max-width: 32em; margin-bottom: 6px; color: var(--il-muted); font: 400 clamp(1.04rem, 1.4vw, 1.2rem)/1.95 var(--il-serif); letter-spacing: -0.012em; }
+.il-search-box { width: 100%; max-width: none; margin: clamp(28px, 4vw, 52px) 0 0; padding: 0; }
+.il-search .local-fields {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px;
+  border-bottom: 2px solid var(--il-ink); background: transparent;
+}
+.il-search #searchInput {
+  width: 100%; height: 74px; margin: 0; padding: 0 8px 0 0; border: 0; border-radius: 0;
+  background: transparent; color: var(--il-ink); box-shadow: none;
+  font: 500 clamp(1.35rem, 2.2vw, 1.95rem)/1.3 var(--il-serif); letter-spacing: -0.02em;
+}
+.il-search #searchInput::placeholder { color: var(--il-muted); opacity: 0.8; }
+.il-search #searchInput:focus-visible { outline: 2px solid var(--il-blue); outline-offset: 6px; }
+.il-search .local-fields select {
+  min-height: 44px; padding: 0 4px 0 14px; border: 0; background: transparent;
+  color: var(--il-blue-ink); font: 650 13px var(--il-sans); cursor: pointer;
+}
+.il-search .searchbox > p:is(.search-count, .search-empty) {
+  display: flex; align-items: center; gap: 13px; margin: 17px 0 9px;
+  color: var(--il-muted); font: 500 12px/1.8 var(--il-sans);
+}
+.il-search .searchbox > p:is(.search-count, .search-empty)::after { content: ""; flex: 1; height: 1px; background: var(--il-hair); }
+.il-search .search-retry {
+  min-height: 42px; margin: 6px 0 14px; padding: 6px 16px; border: 1px solid var(--il-blue-ink);
+  border-radius: 3px; background: transparent; color: var(--il-blue-ink); font: 650 13px var(--il-sans); cursor: pointer;
+}
+.il-search #searchResults { display: flex; flex-direction: column; width: 100%; max-width: none; margin: 0; padding: 0; list-style: none; }
+.il-search #searchResults li {
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px;
+  margin: 0; padding: 16px 0; border-top: 1px solid var(--il-hair); border-radius: 0;
+  background: transparent; box-shadow: none; transform: none;
+}
+.il-search #searchResults li:last-child { border-bottom: 1px solid var(--il-hair); }
+.il-search #searchResults .search-title { display: block; color: var(--il-ink); font: 750 clamp(1.15rem, 1.6vw, 1.4rem)/1.5 var(--il-serif); letter-spacing: -0.02em; }
+.il-search #searchResults .search-title small { display: block; margin-bottom: 2px; color: var(--il-pink-ink); font: 500 9.5px/1.6 var(--il-mono); letter-spacing: 0.06em; text-transform: uppercase; }
+.il-search #searchResults .search-snippet { display: block; margin-top: 4px; color: var(--il-muted); font: 400 13px/1.8 var(--il-sans); }
+.il-search #searchResults mark { padding: 0 0.06em; background: var(--il-selection); color: var(--il-ink); }
+.il-search #searchResults li > span[aria-hidden] { color: var(--il-blue-ink); font-size: 16px; transition: transform 0.2s var(--il-ease); }
+.il-search #searchResults li:is(:hover, :focus-within) > span[aria-hidden] { transform: translateX(4px); }
+.il-search #searchResults .entry-link { position: absolute; inset: 0; z-index: 2; font-size: 0; color: transparent !important; text-decoration: none; }
+.il-search #searchResults .entry-link:focus-visible { outline: 2px solid var(--il-focus); outline-offset: 2px; }
+.search-noscript { margin: 24px 0 0; padding: 14px 18px; border-left: 3px solid var(--il-pink); background: var(--il-pink-soft); color: var(--il-ink); font-size: 14px; }
+
+/* ── unified mastheads for legacy archive pages (tags/library/notes/collection) ── */
+body.ix-page.il-page .page-header,
+body.ix-page.il-page .folio-masthead {
+  position: relative; display: block; width: 100%; max-width: var(--il-max);
+  min-height: 0; margin: 0 auto; padding: clamp(30px, 3.8vw, 54px) 0 clamp(22px, 2.8vw, 34px);
+  border: 0; border-bottom: 2px solid var(--il-ink); background: none; text-align: left;
+}
+body.ix-page.il-page .page-header::before,
+body.ix-page.il-page .page-header::after,
+body.ix-page.il-page .folio-masthead::before,
+body.ix-page.il-page .folio-masthead::after { display: none !important; content: none !important; }
+body.ix-page.il-page .page-header {
+  /* PaperMod list headers sit directly in main; give them the global gutter. */
+  width: min(calc(100% - var(--il-gutter) * 2), var(--il-max));
+}
+body.ix-page.il-page .page-header h1,
+body.ix-page.il-page .folio-masthead h1 {
+  display: block; margin: 0; padding: 0; color: var(--il-ink) !important;
+  font: 900 clamp(3.3rem, 7.4vw, 7.4rem)/0.95 var(--il-serif) !important;
+  letter-spacing: -0.075em !important; text-align: left; text-wrap: balance;
+}
+body.ix-page.il-page .page-header h1::before,
+body.ix-page.il-page .page-header h1::after,
+body.ix-page.il-page .folio-masthead h1::before,
+body.ix-page.il-page .folio-masthead h1::after { display: none !important; content: none !important; }
+body.ix-page.il-page .page-header h1 svg { display: none; }
+body.ix-page.il-page .page-header .post-description,
+body.ix-page.il-page .page-header .subtitle,
+body.ix-page.il-page .folio-masthead .folio-deck,
+body.ix-page.il-page .folio-masthead .post-description {
+  max-width: 38em; margin: 14px 0 0; color: var(--il-muted) !important;
+  font: 400 clamp(1.02rem, 1.38vw, 1.18rem)/1.9 var(--il-serif) !important; letter-spacing: -0.012em;
+}
+body.ix-page.il-page .folio-signet, body.ix-page.il-page .folio-folio { display: none !important; }
+body.ix-page.il-page .folio-page { width: min(calc(100% - var(--il-gutter) * 2), var(--il-max)); max-width: none; margin-inline: auto; padding: 0; }
+body.ix-page.il-page .folio-page > .folio-masthead { width: 100%; }
+
+/* taxonomy overview + term pages */
+body.ix-page.il-page .terms-group-title {
+  display: flex; align-items: center; gap: 13px; width: min(calc(100% - var(--il-gutter) * 2), var(--il-max));
+  margin: 32px auto 0; padding: 0 0 10px; border-bottom: 1px solid var(--il-hair-strong);
+  color: var(--il-ink) !important; font: 800 clamp(1.25rem, 1.8vw, 1.55rem)/1.4 var(--il-serif) !important; letter-spacing: -0.025em;
+}
+body.ix-page.il-page .terms-group-title::before { content: ""; width: 9px; height: 9px; background: var(--il-blue-ink); transform: rotate(45deg); flex: none; }
+body.ix-page.il-page .terms-tags {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 30px;
+  width: min(calc(100% - var(--il-gutter) * 2), var(--il-max)); margin: 0 auto; padding: 0; list-style: none;
+}
+body.ix-page.il-page .terms-tags li { margin: 0; padding: 0; border: 0; }
+body.ix-page.il-page .terms-tags a {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px; min-height: 50px; padding: 11px 0;
+  border-bottom: 1px solid var(--il-hair); color: var(--il-ink) !important; font: 700 15px var(--il-serif) !important; text-decoration: none !important;
+}
+body.ix-page.il-page .terms-tags a:hover { color: var(--il-blue-ink) !important; }
+body.ix-page.il-page .terms-tags a sup { color: var(--il-pink-ink); font: 500 10px var(--il-mono); }
+body.ix-page.il-page .terms-tags a sup strong, body.ix-page.il-page .terms-tags a sup sup { font: inherit; font-weight: 500; }
+
+/* empty library / notes / cabinet pages: keep their independent art plates,
+   but give the cards the new flat, sharp, coloured surface language. */
+body.ix-page.il-page .study-empty {
+  width: min(calc(100% - var(--il-gutter) * 2), var(--il-max)); max-width: none; margin: 28px auto 0;
+  background: transparent; border: 0; box-shadow: none;
+}
+body.ix-page.il-page .study-empty .folio-blank-copy {
+  padding: clamp(24px, 3.2vw, 42px); border: 1px solid var(--il-hair-strong); border-radius: 3px 32px 3px 3px;
+  background: var(--il-pink-soft);
+}
+body.ix-page.il-page .study-empty .folio-blank-copy h2 { color: var(--il-ink) !important; font: 850 clamp(1.7rem, 2.8vw, 2.6rem)/1.25 var(--il-serif) !important; letter-spacing: -0.045em; }
+body.ix-page.il-page .study-empty .folio-blank-exits .folio-exit-primary,
+body.ix-page.il-page .study-empty .folio-exit-primary {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 10px 18px; border: 1px solid var(--il-blue-deep);
+  border-radius: 3px; background: var(--il-blue-deep); color: #fff !important; font: 700 13px var(--il-sans); text-decoration: none;
+}
+body.ix-page.il-page .study-empty .folio-blank-exits .folio-exit-primary:hover { background: var(--il-ink); border-color: var(--il-ink); }
+html[data-theme="dark"] body.ix-page.il-page .study-empty .folio-blank-exits .folio-exit-primary { background: var(--il-cyan); border-color: var(--il-cyan); color: var(--il-on-vivid) !important; }
+html[data-theme="dark"] body.ix-page.il-page .study-empty .folio-blank-exits .folio-exit-primary:hover { background: var(--il-acid); border-color: var(--il-acid); color: var(--il-on-vivid) !important; }
+body.ix-page.il-page .folio-tide { border-radius: 3px 3px 3px 32px; overflow: hidden; border: 1px solid var(--il-hair); }
+body.ix-page.il-page .folio-tide-poster { background: var(--il-surface); }
+body.ix-page.il-page .study-empty .folio-blank-art { border-radius: 3px 3px 3px 32px; overflow: hidden; border: 1px solid var(--il-hair); }
+
+/* the cabinet's old paper panel → bright blush block, old sample list stays quiet */
+body.ix-page.il-page .ix-cabinet-empty { display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr); gap: clamp(28px, 6vw, 88px); width: min(calc(100% - var(--il-gutter) * 2), var(--il-max)); margin: 28px auto 0; align-items: start; }
+body.ix-page.il-page .ix-cabinet-copy {
+  padding: clamp(24px, 3.2vw, 42px); border: 0; border-radius: 3px 34px 3px 3px; background: var(--il-pink-soft);
+}
+body.ix-page.il-page .ix-cabinet-copy h2 { color: var(--il-ink) !important; font: 900 clamp(2.4rem, 4.8vw, 4.8rem)/1.08 var(--il-serif) !important; letter-spacing: -0.065em !important; }
+body.ix-page.il-page .ix-cabinet-copy p { color: var(--il-body) !important; }
+body.ix-page.il-page .ix-cabinet-copy .ix-kicker { color: var(--il-pink-ink) !important; }
+body.ix-page.il-page .ix-cabinet-shelf li strong { font-weight: 700; }
+body.ix-page.il-page .ix-cabinet-actions a { text-decoration-color: var(--il-pink); }
+
+/* 404 */
+.il-notfound { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr); gap: clamp(28px, 6vw, 90px); align-items: center; padding-block: clamp(44px, 6vw, 88px) clamp(30px, 4vw, 56px); }
+.il-notfound h1 { margin: 13px 0 0; padding-bottom: 0.15em; color: var(--il-ink); font: 900 clamp(7rem, 18vw, 17rem)/0.94 var(--il-serif); letter-spacing: -0.095em; }
+.il-notfound-hint { max-width: 27em; margin-top: 4px; color: var(--il-muted); font: 400 clamp(1.05rem, 1.4vw, 1.22rem)/1.95 var(--il-serif); letter-spacing: -0.012em; }
+.il-notfound-links { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; margin-top: 18px; }
+.il-notfound-art { position: relative; min-height: 380px; }
+.il-notfound-disc { position: absolute; right: 4%; top: 4%; width: min(62%, 270px); aspect-ratio: 1; border-radius: 50%; background: var(--il-cyan); }
+.il-notfound-ring { position: absolute; left: 0; top: 5%; width: 85%; aspect-ratio: 1.35; border: 1.5px solid var(--il-blue-ink); border-radius: 50%; transform: rotate(-18deg); opacity: .55; }
+.il-notfound-ring--two { top: 24%; left: -8%; width: 104%; opacity: .35; transform: rotate(15deg); }
+.il-notfound-slash { position: absolute; right: 22%; top: 10%; width: 60px; height: 300px; background: var(--il-pink); transform: rotate(28deg); }
+.il-notfound-word { position: relative; z-index: 1; display: block; margin: 95px 0 0 10%; color: var(--il-ink); font-size: clamp(3.4rem, 6.2vw, 6rem); line-height: .9; }
+html[data-theme="dark"] .il-notfound-word { color: #fff8ed; }
+
+@media (max-width: 900px) {
+  .il-search-head { grid-template-columns: 1fr; gap: 14px; align-items: start; }
+  body.ix-page.il-page .terms-tags { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body.ix-page.il-page .ix-cabinet-empty { grid-template-columns: 1fr; }
+  .il-notfound { grid-template-columns: 1fr; }
+  .il-notfound-art { min-height: 310px; }
+}
+@media (max-width: 560px) {
+  .il-search-head h1 { font-size: clamp(4rem, 24vw, 6rem); }
+  .il-search-lead { font-size: 15px; }
+  .il-search #searchInput { height: 62px; font-size: 1.35rem; padding-right: 2px; }
+  .il-search .local-fields { grid-template-columns: minmax(0, 1fr) auto; gap: 4px; }
+  .il-search .local-fields select { font-size: 11.5px; padding-left: 8px; max-width: 104px; }
+  body.ix-page.il-page .page-header h1, body.ix-page.il-page .folio-masthead h1 { font-size: clamp(3.1rem, 15vw, 4.3rem) !important; }
+  body.ix-page.il-page .terms-tags { grid-template-columns: 1fr; }
+  body.ix-page.il-page .terms-group-title { font-size: 1.2rem !important; }
+  body.ix-page.il-page .study-empty .folio-blank-copy,
+  body.ix-page.il-page .ix-cabinet-copy { padding: 22px 20px; border-radius: 3px 24px 3px 3px; }
+  .il-notfound h1 { font-size: clamp(7rem, 43vw, 11rem); }
+  .il-notfound-art { min-height: 270px; }
+  .il-notfound-disc { width: 180px; }
+  .il-notfound-slash { height: 200px; width: 42px; }
+  .il-notfound-word { margin: 70px 0 0 6%; font-size: 3.2rem; }
+}

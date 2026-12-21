@@ -1,15 +1,15 @@
-# 行间学社 · PALIMPSEST
+# 行间学社 · ITERLIGHT · 迭光
 
 Skyrim 的个人学社与技术博客，公开地址：<https://skyrim86.github.io/my-blog/>。
 
-在行间，继续读下去。课程做成有出处、有编校的读本；手记留下学习现场；工坊收好项目与源码；字句之外的页边，住着原创的司昼朝凪澪与司夜塞莱斯特。
+把喜欢的颜色、人物和问题放在一起。课程做成有出处、有编校的读本；手记留下学习现场；工坊收好项目与源码；字句之外的页边，住着原创的司昼朝凪澪与司夜塞莱斯特。
 
 ## 这里有什么
 
 - **课程 / 回归分析**：Penn State STAT 501《Regression Methods》中文读本。当前公开范围以 `data/textbooks/regression-analysis.yaml` 与已审校清单为准，首页只展示真正上线到章节。
 - **手记**：学习时的疑问、做东西时的取舍与随笔；没有文章时如实留白，不用假稿撑门面。
 - **工坊**：CMC2026 的数学建模档案，以及这个博客自身的工程档案。
-- **学社别册**：品牌、两位主持者、建筑房间与版权页；原案与素材出处见 [`docs/interlinear.md`](docs/interlinear.md)。
+- **学社别册 / 关于**：品牌、两位主持者、建筑房间与版权页；现行视觉规范见 [`docs/ITERLIGHT-Visual-Identity-and-Design-System.md`](docs/ITERLIGHT-Visual-Identity-and-Design-System.md)，实施与验收见 [`docs/ITERLIGHT-Implementation-and-Acceptance-Report.md`](docs/ITERLIGHT-Implementation-and-Acceptance-Report.md)。旧 [`docs/interlinear.md`](docs/interlinear.md) 只作历史回看。
 - **收藏馆**：正式馆藏尚未启用。空态不虚构数量、不加载破图；卡面、清单与 3D 机制保留，真实数据就绪后由原本的清单驱动。
 
 ## 写作与发布
@@ -28,6 +28,6 @@ bash scripts/push-blog.sh --all "feat: 说明" # 明确确认全收工作区后�
 
 ## 技术与约定
 
-Hugo **0.165.0** extended + vendored PaperMod（不改主题源码，走 hook 与登记的模板覆盖）→ GitHub Actions 校验构建 → GitHub Pages。数学公式在构建期用自托管 KaTeX 排成 HTML；前端无运行时框架、无外部字体 CDN、无构建步骤的管理页只用 Node 内建模块。公开装帧是 `assets/css/interlinear.css` 与首页专属的 `assets/css/interlinear-home.css`，细节在 [`docs/interlinear.md`](docs/interlinear.md)。
+Hugo **0.165.0** extended + vendored PaperMod（不改主题源码，走 hook 与登记的模板覆盖）→ GitHub Actions 校验构建 → GitHub Pages。数学公式在构建期用自托管 KaTeX 排成 HTML；前端无运行时框架、无外部字体 CDN、无构建步骤的管理页只用 Node 内建模块。现行公开装帧是 **ITERLIGHT · 迭光**：`layouts/_partials/iterlight-*.html` 公共壳 + `assets/css/iterlight/*` 按页拆包；旧功能页用 `assets/css/interlinear.css` 兼容层接到同一 token。规范在 [`docs/ITERLIGHT-Visual-Identity-and-Design-System.md`](docs/ITERLIGHT-Visual-Identity-and-Design-System.md)。
 
 改内容前先读 [`AGENTS.md`](AGENTS.md) 与 [`docs/content.md`](docs/content.md)：手写 front matter、手删内容或绕过脚手架都会让事实源漂移。指定主题内的角色原案、课程来源与设计决定，分别见 `docs/interlinear.md`、`docs/course-collection/` 与 `work/` 过程区。若发现文档与实现不一致，以现行源码 + 当轮真实构建证据为准，并顺手修正文档。

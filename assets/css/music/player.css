@@ -124,3 +124,23 @@ media-play-button.play{border-radius:50%;padding:0;--media-button-icon-width:22p
 .float article :is(.top,h2,p){padding-left:82px}
 .float .deck .record{background-color:var(--disc)}
 @media(max-width:360px){.float article .deck{transform:scale(.21)}.float article :is(.top,h2,p){padding-left:64px}}
+
+/* ITERLIGHT: the floating disc is a quiet aside, not a second logo. */
+.float .mini{width:48px;height:48px;border-radius:50%;background:var(--paper);box-shadow:0 0 0 1px #17132c55,0 3px 0 #18d5df,0 5px 14px #17132c22;opacity:.9;transition:opacity .2s,transform .2s}
+.float .mini:hover,.float .mini:focus-visible{opacity:1;transform:translateY(-2px)}
+.float .mini .record{width:38px}
+.float.n .mini{background:#0b1024;box-shadow:0 0 0 1px #fff8ed66,0 3px 0 #ff4d9a,0 5px 14px #0007}
+
+/* Before a visitor has started music, keep the page uncluttered. The footer
+   "音乐" button opens the same panel through the existing mini control. */
+:host(:not([data-listening])) section.float .mini{display:none!important}
+
+@media screen and (max-width:740px){
+  :host(:not([data-listening])) section.float .mini,
+  :host([data-listening]) section.float .mini{
+    position:fixed!important;left:auto!important;right:14px!important;top:auto!important;
+    bottom:calc(16px + env(safe-area-inset-bottom))!important;width:42px!important;height:42px!important
+  }
+  :host(:not([data-listening])) section.float .mini .record,
+  section.float .mini .record{width:32px!important}
+}

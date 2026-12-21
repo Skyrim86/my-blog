@@ -1,50 +1,89 @@
 {{ define "main" }}
-{{- if .Parent.IsHome }}
-<article class="ix-cover-page ix-projects-ledger">
-  <header class="ix-cover-page-head">
-    <p class="ix-kicker" lang="en">{{ i18n "ixCoverProjectsKicker" }}</p>
-    <h1>{{ .Title }}</h1>
-    {{- with .Description }}<p>{{ . }}</p>{{ end }}
+{{- if .Parent.IsHome -}}
+{{- $children := union .Sections .RegularPages -}}
+{{- $cmc := site.GetPage "/projects/cmc2026" -}}
+{{- $others := $children -}}
+{{- with $cmc }}{{ $others = where $children "RelPermalink" "ne" .RelPermalink }}{{ end -}}
+<article class="il-atelier">
+  <header class="il-atelier-head il-shell">
+    <div class="il-atelier-head-main">
+      <p class="il-kicker il-kicker--blue"><span class="il-kicker-line" aria-hidden="true"></span>{{ i18n "ilAtelierKicker" }}</p>
+      <h1>{{ .Title }}</h1>
+      <p class="il-atelier-latin il-italic" lang="en">{{ i18n "ilAtelierLatin" }}</p>
+    </div>
+    <div class="il-atelier-head-note">
+      <p>{{ i18n "ilAtelierLead" }}</p>
+      <span class="il-atelier-count">{{ i18n "ilAtelierCount" (dict "count" (len $children)) }}</span>
+    </div>
   </header>
-  {{- $children := union .Sections .RegularPages -}}
-  {{- with $children }}
-  <div class="ix-project-grid">
-    {{- range .ByWeight }}
-      {{ partial "ix-project-card.html" (dict "page" . "heading" "h2") }}
-    {{- end }}
-  </div>
+
+  {{- with $cmc }}
+  <section class="il-atelier-feature" aria-labelledby="il-atelier-cmc-title">
+    <div class="il-atelier-feature-copy">
+      <p class="il-kicker il-kicker--bright">{{ i18n "ilAtelierFeatured" }}</p>
+      <h2 id="il-atelier-cmc-title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
+      <p class="il-atelier-en il-italic" lang="en">{{ i18n "ilAtelierLatin" }}</p>
+      <p class="il-atelier-desc">{{ .Description }}。{{ i18n "ilAtelierCmcNote" }}</p>
+      {{ partial "il-project-meta.html" . }}
+      <a class="il-btn il-btn--light" href="{{ .RelPermalink }}">{{ i18n "ilAtelierOpen" }} <span class="il-arrow" aria-hidden="true">↗</span></a>
+    </div>
+    <a class="il-atelier-figure" href="{{ .RelPermalink }}" aria-label="{{ i18n "ilAtelierOpen" }} · {{ .Title }}">
+      <img src="{{ "iterlight/art/field-cmc.svg" | relURL }}" width="820" height="640" alt="{{ i18n "ilFieldArtAlt" }}" loading="lazy" decoding="async">
+    </a>
+  </section>
   {{- end }}
-  {{- with .Content }}<div class="ix-cover-page-intro">{{ . }}</div>{{ end }}
-  <footer class="ix-cover-page-foot">
-    <a class="ix-link" href="{{ site.Home.RelPermalink }}"><span aria-hidden="true">←</span> {{ i18n "paperHome" }}</a>
-    <small lang="en">PALIMPSEST · WORKSHOP ARCHIVE</small>
+
+  {{- with $others }}
+  <section class="il-atelier-more il-shell" aria-labelledby="il-atelier-more-title">
+    <header class="il-atelier-more-head">
+      <p class="il-kicker il-kicker--pink">{{ i18n "ilAtelierOthers" }}</p>
+      <h2 id="il-atelier-more-title">{{ i18n "ilAtelierOthers" }}</h2>
+    </header>
+    {{- range $i, $p := .ByWeight }}
+    <article class="il-atelier-row">
+      <div class="il-atelier-row-main">
+        <p class="il-kicker il-kicker--pink">{{ i18n "ilAtelierOtherLabel" }}</p>
+        <h3><a href="{{ $p.RelPermalink }}">{{ $p.Title }}</a></h3>
+        <p>{{ i18n "ilProjectBlogSummary" }}</p>
+      </div>
+      <div class="il-atelier-row-side">
+        {{ partial "il-project-meta.html" $p }}
+        <a class="il-link" href="{{ $p.RelPermalink }}">{{ i18n "ilAtelierOpen" }} <span class="il-arrow" aria-hidden="true">↗</span></a>
+      </div>
+    </article>
+    {{- end }}
+  </section>
+  {{- end }}
+  <footer class="il-atelier-foot il-shell">
+    <a class="il-link" href="{{ site.Home.RelPermalink }}"><span aria-hidden="true">←</span> {{ i18n "ilBackHome" }}</a>
+    <span lang="en">ITERLIGHT · WORKSHOP ARCHIVE</span>
   </footer>
 </article>
-{{- else }}
-{{- /* 项目内部的章节/目录层沿用原结构：它们是读本树，不再重复套项目书衣。 */ -}}
-<section class="workshop folio-page folio-projects">
-  <header class="folio-masthead">
-    <span class="folio-signet" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.6" r="1.7"/><path d="M12 6.3 4.6 20.2M12 6.3l7.4 13.9M6.6 15.8h10.8"/></svg></span>
-    <div class="folio-masthead-body">
-      <h1>{{ .Title }}</h1>
-      {{ with .Description }}<p class="folio-deck">{{ . | markdownify }}</p>{{ end }}
-    </div>
-    <span class="folio-folio" aria-hidden="true">IV</span>
+{{- else -}}
+{{- /* Nested archive / sub-project index: quiet, typographic reading tree. */ -}}
+<article class="il-docs il-shell">
+  {{ partial "il-breadcrumb.html" . }}
+  <header class="il-docs-head">
+    <p class="il-kicker il-kicker--blue">{{ i18n "ilProjectDocsKicker" }}</p>
+    <h1>{{ .Title }}</h1>
+    {{- with .Description }}<p class="il-docs-lead">{{ . }}</p>{{ end }}
+    {{- with .Content }}<div class="il-docs-intro post-content">{{ . }}</div>{{ end }}
   </header>
-  {{ with .Content }}<div class="post-content md-content folio-prose">{{ . }}</div>{{ end }}
-  {{ partial "project-index.html" . }}
-  {{ with .Paginator }}
-  {{ if gt .TotalPages 1 }}
-  <nav class="pagination">
-    {{ with .Prev }}<a class="prev" href="{{ .URL }}">← {{ i18n "prev_page" }}</a>{{ end }}
-    {{ with .Next }}<a class="next" href="{{ .URL }}">{{ i18n "next_page" }} →</a>{{ end }}
+  {{- if or .Sections .RegularPages }}
+  <section class="il-docs-index" aria-labelledby="il-docs-index-title">
+    <header class="il-docs-index-head">
+      <h2 id="il-docs-index-title">{{ i18n "ilProjectDocsTitle" }}</h2>
+      <span>{{ i18n "ilDocCount" (dict "count" (add (len .RegularPages) (len .Sections))) }}</span>
+    </header>
+    <div class="il-docs-tree-wrap">
+      {{ partial "il-doc-tree.html" (dict "section" . "depth" 0) }}
+    </div>
+  </section>
+  {{- end }}
+  <nav class="il-docs-foot">
+    <a class="il-link" href="{{ .Parent.RelPermalink }}"><span aria-hidden="true">←</span> {{ .Parent.Title }}</a>
+    {{- if .Param "ShowRssButtonInSectionTermList" }}{{ with .OutputFormats.Get "rss" }}<a class="il-textlink" href="{{ .RelPermalink }}">RSS ↗</a>{{ end }}{{ end }}
   </nav>
-  {{ end }}
-  {{ end }}
-  <nav class="work-actions work-footer">
-    <a href="{{ .Parent.RelPermalink }}"><span aria-hidden="true">←</span> {{ .Parent.Title }}</a>
-    {{ if .Param "ShowRssButtonInSectionTermList" }}{{ with .OutputFormats.Get "rss" }}<a href="{{ .RelPermalink }}">RSS</a>{{ end }}{{ end }}
-  </nav>
-</section>
-{{- end }}
+</article>
+{{- end -}}
 {{ end }}

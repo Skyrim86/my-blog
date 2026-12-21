@@ -1,77 +1,83 @@
 {{ define "main" }}
-{{ $data := index hugo.Data "course-catalog" }}
-<article class="catalog-page catalog-solo">
-  <header class="catalog-hero catalog-hero-single">
-    <div class="catalog-hero-title">
-      <p class="catalog-eyebrow">{{ i18n "courseEyebrow" }}</p>
-      <h1 class="catalog-title">{{ $data.meta.title }}</h1>
-    </div>
-    {{- with $data.meta.intro }}
-    <p class="catalog-lead">{{ . }}</p>
-    {{- end }}
-  </header>
-
-  <div class="catalog-features">
-    {{ range $data.courses }}
-      {{ $book := index hugo.Data.textbooks .id }}
-      {{ $progress := partial "course-progress.html" .id }}
-      {{ $home := printf "courses/%s/" .id | relLangURL }}
-      <section class="catalog-feature ix-catalog-ticket" aria-labelledby="course-{{ .id }}-title">
-        <div class="ix-catalog-book">
-          {{- partial "ix-cover.html" (dict
-            "page" .
-            "variant" "book"
-            "section" "courses"
-            "key" .id
-            "heading" "h3"
-            "title" .title_zh
-            "deck" $book.name
-          ) -}}
-        </div>
-        <div class="ix-catalog-copy">
-        <div class="catalog-feature-head">
-          <span class="catalog-feature-index" aria-hidden="true">{{ printf "%02d" .num }}</span>
-          <div>
-            <p class="catalog-feature-code">{{ .university }} · {{ .code }}</p>
-            <h2 id="course-{{ .id }}-title"><a href="{{ $home }}">{{ .title_zh }}</a></h2>
-            <p class="catalog-feature-en" lang="en">{{ with $book }}{{ .name }}{{ else }}{{ .title }}{{ end }}</p>
-          </div>
-        </div>
-
-        <p class="catalog-feature-intro">
-          {{ range $book.chapters }}
-          <a href="{{ printf "courses/%s/%s/" $progress.id .slug | relLangURL }}">{{ .title }}</a>
-          {{ end }}
-        </p>
-
-        <dl class="catalog-facts" aria-label="{{ i18n "courseAvailableBadge" }}">
-          <div class="catalog-fact">
-            <dt>{{ i18n "courseFormatLabel" }}</dt>
-            <dd><span class="catalog-pill">{{ i18n "courseAvailableBadge" }}</span></dd>
-          </div>
-          <div class="catalog-fact">
-            <dt>{{ i18n "coursePublishedLabel" }}</dt>
-            <dd>{{ i18n "courseProgressValue" (dict "published" $progress.published "total" $progress.total) }}</dd>
-          </div>
-          <div class="catalog-fact">
-            <dt>{{ i18n "courseUpdatedLabel" }}</dt>
-            <dd>{{ $progress.updated }}</dd>
-          </div>
+{{- $data := index hugo.Data "course-catalog" -}}
+<article class="il-courses">
+  <div class="il-shell">
+    <header class="il-courses-hero">
+      <div class="il-courses-title">
+        <p class="il-kicker il-kicker--blue"><span class="il-kicker-line" aria-hidden="true"></span>{{ i18n "ilCoursesKicker" }}</p>
+        <h1>{{ $data.meta.title }}</h1>
+        <p class="il-courses-latin il-italic" lang="en">{{ i18n "ilCoursesLatin" }}</p>
+      </div>
+      <div class="il-courses-intro">
+        <p class="il-courses-lead">{{ $data.meta.intro }}</p>
+        <dl class="il-courses-index">
+          <div><dt>{{ i18n "ilCoursesIndexCourses" }}</dt><dd>{{ $data.meta.accepted }} / {{ $data.meta.total }}</dd></div>
+          <div><dt>{{ i18n "ilCoursesIndexForm" }}</dt><dd>{{ i18n "ilCoursesIndexFormValue" }}</dd></div>
+          <div><dt>{{ i18n "ilCoursesIndexChecked" }}</dt><dd>{{ $data.meta.updated }}</dd></div>
         </dl>
+      </div>
+    </header>
 
-        <div class="catalog-feature-actions">
-          {{ with $progress.first }}
-          <a class="catalog-primary" href="{{ printf "courses/%s/%s/" $progress.id .slug | relLangURL }}">{{ i18n "courseStart" }} <span aria-hidden="true">→</span></a>
-          {{ end }}
-          <a class="catalog-secondary" href="{{ $home }}">{{ i18n "courseViewHome" }}</a>
+    {{- range $i, $course := $data.courses }}
+      {{- $book := index hugo.Data.textbooks $course.id -}}
+      {{- $progress := partial "course-progress.html" $course.id -}}
+      {{- $home := printf "courses/%s/" $course.id | relLangURL -}}
+      {{- $category := index (where $data.categories "id" $course.category) 0 -}}
+      <section class="il-catalog-feature" aria-labelledby="course-{{ $course.id }}-title">
+        <div class="il-catalog-dossier">
+          <p class="il-catalog-no"><span aria-hidden="true">{{ printf "%02d" (add $i 1) }}</span><span>{{ $course.university }} · {{ $course.code }}</span></p>
+          <h2 id="course-{{ $course.id }}-title"><a href="{{ $home }}">{{ $course.title_zh }}</a></h2>
+          <p class="il-catalog-en il-italic" lang="en">{{ $book.name }}</p>
+          <p class="il-catalog-desc">{{ $course.intro | truncate 180 }}</p>
+          <div class="il-catalog-actions">
+            {{ with $progress.first }}<a class="il-btn" href="{{ printf "courses/%s/%s/" $course.id .slug | relLangURL }}">{{ i18n "courseStart" }} <span class="il-arrow" aria-hidden="true">→</span></a>{{ end }}
+            <a class="il-link" href="{{ $home }}">{{ i18n "courseViewHome" }} <span class="il-arrow" aria-hidden="true">↗</span></a>
+          </div>
+          <dl class="il-catalog-meta">
+            <div><dt>{{ i18n "ilCatalogMetaBranch" }}</dt><dd>{{ with $category }}{{ .zh }}{{ end }} · {{ $course.branch }}</dd></div>
+            <div><dt>{{ i18n "courseFormatLabel" }}</dt><dd>{{ i18n "courseAvailableBadge" }}</dd></div>
+            <div><dt>{{ i18n "coursePublishedLabel" }}</dt><dd>{{ i18n "courseProgressValue" (dict "published" $progress.published "total" $progress.total) }}</dd></div>
+            <div><dt>{{ i18n "courseUpdatedLabel" }}</dt><dd>{{ $progress.updated }}</dd></div>
+          </dl>
+          <p class="il-catalog-note">{{ i18n "ilCatalogLicenseNote" }}</p>
         </div>
+
+        <div class="il-catalog-syllabus">
+          <span class="il-catalog-disc" aria-hidden="true"></span>
+          <span class="il-catalog-slash" aria-hidden="true"></span>
+          <header class="il-syllabus-head">
+            <div>
+              <p class="il-kicker il-kicker--bright">{{ i18n "ilCatalogContentsKicker" }}</p>
+              <h3>{{ i18n "ilCatalogContents" }}</h3>
+            </div>
+            <span class="il-syllabus-count">{{ $progress.published }} / {{ $progress.total }}</span>
+          </header>
+          <div class="il-course-meter il-catalog-meter" role="img" aria-label="{{ i18n "courseProgressValue" (dict "published" $progress.published "total" $progress.total) }}">
+            {{ range seq 1 $progress.total }}<i{{ if le . $progress.published }} class="is-on"{{ end }}></i>{{ end }}
+          </div>
+          <ol class="il-syllabus-list">
+            {{ range $j, $ch := $book.chapters }}
+            <li>
+              <a href="{{ printf "courses/%s/%s/" $course.id $ch.slug | relLangURL }}">
+                <span class="il-syllabus-no" aria-hidden="true">{{ printf "%02d" (add $j 1) }}</span>
+                <span class="il-syllabus-copy"><strong>{{ $ch.title }}</strong><small>{{ $ch.description | truncate 70 }}</small></span>
+                <span class="il-syllabus-go" aria-hidden="true">↗</span>
+              </a>
+            </li>
+            {{ end }}
+          </ol>
+          <footer class="il-syllabus-foot">
+            <span>{{ i18n "ilCatalogSyllabusNote" }}</span>
+            {{ range first 1 $book.links }}<a href="{{ .url }}" target="_blank" rel="noopener noreferrer">{{ i18n "ilCatalogOfficial" }} <span aria-hidden="true">↗</span></a>{{ end }}
+          </footer>
         </div>
       </section>
-    {{ end }}
-  </div>
+    {{- end }}
 
-  <footer class="catalog-method catalog-method-single">
-    <p class="catalog-method-meta">{{ i18n "courseCheckedAt" (dict "date" $data.meta.updated) }} · <a href="#top">{{ i18n "catalogBackTop" }}</a></p>
-  </footer>
+    <footer class="il-courses-foot">
+      <p>{{ i18n "ilCoursesFootNote" }}</p>
+      <p>{{ i18n "courseCheckedAt" (dict "date" $data.meta.updated) }} · <a href="#top">{{ i18n "ilTopLink" }} <span aria-hidden="true">↑</span></a></p>
+    </footer>
+  </div>
 </article>
 {{ end }}

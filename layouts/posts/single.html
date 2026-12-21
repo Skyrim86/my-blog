@@ -1,28 +1,34 @@
-{{- /* 手记的正式单篇：只对真实已发布文章生效。封面使用 posts 栏目默认
-       的线刻折帖书衣；草稿仍由 Hugo 发布门禁控制，不因模板存在而上线。
-       draft: true 的条目在普通构建中不会命中此页。 */ -}}
+{{- /* ITERLIGHT long-form journal essay. Only published posts hit this template;
+       the sole draft remains hidden by Hugo's normal draft gate. */ -}}
 {{ define "main" }}
-<article class="post-single ix-article-detail">
-  <div class="ix-detail-shell">
-    <div class="ix-detail-crumb">{{ partial "breadcrumbs.html" . }}</div>
-    {{- $deck := .Description | default (.Summary | plainify | truncate 150) -}}
-    {{- partial "ix-cover.html" (dict "page" . "variant" "masthead" "section" "posts" "heading" "h1" "deck" $deck) }}
-    <div class="ix-detail-after">
-      <p class="ix-detail-dateline">
+<article class="il-essay">
+  <div class="il-shell">
+    <nav class="il-crumb" aria-label="{{ i18n "ilCrumbLabel" }}">
+      <a href="{{ site.Home.RelPermalink }}">{{ i18n "roomNavStart" }}</a><span aria-hidden="true">/</span>
+      <a href="{{ "posts/" | relURL }}">{{ i18n "roomNavPosts" }}</a><span aria-hidden="true">/</span>
+      <span aria-current="page">{{ .Title }}</span>
+    </nav>
+    <header class="il-essay-head">
+      <p class="il-kicker il-kicker--pink">{{ i18n "ilJournalPageKicker" }}</p>
+      <h1>{{ .Title }}</h1>
+      {{- with .Summary }}<p class="il-essay-lead">{{ . | plainify | htmlUnescape }}</p>{{ end }}
+      <div class="il-essay-meta">
         <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>
-        <span aria-hidden="true">／</span><span>{{ i18n "read_time" .ReadingTime | default (printf "%d min" .ReadingTime) }}</span>
-      </p>
-      {{- with .GetTerms "tags" }}
-      <p class="ix-article-tags">{{ range $i, $t := . }}{{ if $i }} · {{ end }}<a href="{{ $t.RelPermalink }}">{{ $t.LinkTitle }}</a>{{ end }}</p>
-      {{- end }}
-    </div>
-    {{- if .Content }}
-    <div class="post-content md-content ix-detail-body">
+        <span aria-hidden="true">／</span>
+        <span>{{ i18n "read_time" .ReadingTime | default (printf "%d min" .ReadingTime) }}</span>
+        {{- with .GetTerms "tags" }}<span aria-hidden="true">／</span><span>{{ range $i, $t := . }}{{ if $i }} · {{ end }}<a href="{{ $t.RelPermalink }}">{{ $t.LinkTitle }}</a>{{ end }}</span>{{ end }}
+      </div>
+    </header>
+  </div>
+  <div class="il-essay-stage">
+    <div class="il-essay-body post-content">
       {{- partial "anchored_headings.html" .Content }}
     </div>
-    {{- end }}
-    {{- partial "extend_post_content.html" . }}
-    {{- if .Param "comments" }}{{- partial "comments.html" . }}{{- end }}
+    <aside class="il-essay-colophon">
+      <span class="il-essay-end" aria-hidden="true">{{ i18n "ilArticleEnd" }}</span>
+      <a class="il-textlink" href="{{ "posts/" | relURL }}">← {{ i18n "ilArticleBack" }}</a>
+    </aside>
   </div>
+  {{- if .Param "comments" }}<div class="il-essay-comments il-shell">{{ partial "comments.html" . }}</div>{{ end }}
 </article>
 {{ end }}

@@ -1,0 +1,107 @@
+{{- $project := site.GetPage "/projects/my-blog" -}}
+<article class="il-about">
+  <header class="il-about-hero il-shell">
+    <p class="il-kicker il-kicker--blue"><span class="il-kicker-line" aria-hidden="true"></span>{{ i18n "ilAboutKicker" }}</p>
+    <h1>{{ i18n "ixBrandName" }}</h1>
+    <div class="il-about-hero-row">
+      <p class="il-about-latin il-italic" lang="en">{{ i18n "ilAboutLatin" }}</p>
+      <p class="il-about-lead">{{ i18n "ilAboutLead" }}</p>
+    </div>
+    <div class="il-about-opening">
+      <p>{{ i18n "ilAboutOpening1" }}</p>
+      <p>{{ i18n "ilAboutOpening2" }}</p>
+    </div>
+  </header>
+
+  <section class="il-about-now" aria-labelledby="il-about-now-title">
+    <div class="il-shell il-about-now-inner">
+      <p id="il-about-now-title" class="il-kicker il-kicker--bright">{{ i18n "ilAboutNowKicker" }}</p>
+      <p class="il-about-now-text">{{ i18n "ilAboutNowText" }}</p>
+      <p class="il-about-now-note">{{ i18n "ilAboutNowNote" }}</p>
+      <span class="il-about-now-disc" aria-hidden="true"></span>
+      <span class="il-about-now-slash" aria-hidden="true"></span>
+    </div>
+  </section>
+
+  <section class="il-about-principles il-shell" aria-labelledby="il-about-principles-title">
+    <header class="il-about-section-head">
+      <p class="il-kicker il-kicker--pink">{{ i18n "ilAboutPrinciplesKicker" }}</p>
+      <h2 id="il-about-principles-title">{{ i18n "ilAboutPrinciplesTitle" }}</h2>
+    </header>
+    <div class="il-principles-grid">
+      <article class="il-principle il-principle--freedom">
+        <p class="il-principle-label"><span>{{ i18n "ilAboutFreedomLabel" }}</span><em class="il-italic" lang="en">{{ i18n "ilAboutFreedomLatin" }}</em></p>
+        <h3>{{ i18n "ilAboutFreedomTitle" }}</h3>
+        <p>{{ i18n "ilAboutFreedomBody" }}</p>
+      </article>
+      <article class="il-principle il-principle--order">
+        <p class="il-principle-label"><span>{{ i18n "ilAboutOrderLabel" }}</span><em class="il-italic" lang="en">{{ i18n "ilAboutOrderLatin" }}</em></p>
+        <h3>{{ i18n "ilAboutOrderTitle" }}</h3>
+        <p>{{ i18n "ilAboutOrderBody" }}</p>
+      </article>
+    </div>
+    <p class="il-about-principles-note">{{ i18n "ilAboutPrinciplesNote" }}</p>
+  </section>
+
+  <section class="il-about-figures" aria-labelledby="il-about-figures-title">
+    <div class="il-shell">
+      <header class="il-about-figures-head">
+        <div>
+          <p class="il-kicker il-kicker--bright">{{ i18n "ilAboutFiguresKicker" }}</p>
+          <h2 id="il-about-figures-title">{{ i18n "ilAboutFiguresTitle" }}</h2>
+        </div>
+        <p>{{ i18n "ilAboutFiguresIntro" }}</p>
+      </header>
+
+      <article class="il-figure il-figure--mio">
+        <figure class="il-figure-art">
+          <span class="il-figure-echo" aria-hidden="true"></span>
+          <img src="{{ "iterlight/art/mio-day-840.webp" | relURL }}"
+            srcset="{{ "iterlight/art/mio-day-560.webp" | relURL }} 560w, {{ "iterlight/art/mio-day-840.webp" | relURL }} 840w, {{ "iterlight/art/mio-day-1122.webp" | relURL }} 1122w"
+            sizes="(max-width: 900px) 92vw, 44vw" width="1122" height="1402"
+            alt="{{ i18n "ilHeroAltDay" }}" loading="lazy" decoding="async">
+        </figure>
+        <div class="il-figure-copy">
+          <p class="il-figure-role">{{ i18n "ilAboutMioRole" }}</p>
+          <h3>{{ i18n "ilAboutMioName" }}<small class="il-italic" lang="en">{{ i18n "ilAboutMioLatin" }}</small></h3>
+          <p class="il-figure-arttitle">{{ i18n "ilAboutMioArtTitle" }}</p>
+          <p class="il-figure-body">{{ i18n "ilAboutMioBody" }}</p>
+          <p class="il-figure-canon">{{ i18n "ilAboutMioCanon" }}</p>
+        </div>
+      </article>
+
+      <article class="il-figure il-figure--celeste">
+        <div class="il-figure-copy">
+          <p class="il-figure-role">{{ i18n "ilAboutCelesteRole" }}</p>
+          <h3>{{ i18n "ilAboutCelesteName" }}<small class="il-italic" lang="en">{{ i18n "ilAboutCelesteLatin" }}</small></h3>
+          <p class="il-figure-arttitle">{{ i18n "ilAboutCelesteArtTitle" }}</p>
+          <p class="il-figure-body">{{ i18n "ilAboutCelesteBody" }}</p>
+          <p class="il-figure-canon">{{ i18n "ilAboutCelesteCanon" }}</p>
+        </div>
+        <figure class="il-figure-art">
+          <span class="il-figure-echo" aria-hidden="true"></span>
+          <img src="{{ "iterlight/art/celeste-night-840.webp" | relURL }}"
+            srcset="{{ "iterlight/art/celeste-night-560.webp" | relURL }} 560w, {{ "iterlight/art/celeste-night-840.webp" | relURL }} 840w, {{ "iterlight/art/celeste-night-1122.webp" | relURL }} 1122w"
+            sizes="(max-width: 900px) 92vw, 44vw" width="1122" height="1402"
+            alt="{{ i18n "ilHeroAltNight" }}" loading="lazy" decoding="async">
+        </figure>
+      </article>
+      <p class="il-about-figures-note">{{ i18n "ilAboutFiguresNote" }}</p>
+    </div>
+  </section>
+
+  <section class="il-about-colophon il-shell" aria-labelledby="il-about-colophon-title">
+    <div class="il-about-colophon-copy">
+      <p class="il-kicker il-kicker--blue">{{ i18n "ilAboutColophonKicker" }}</p>
+      <h2 id="il-about-colophon-title">{{ i18n "ilAboutColophonTitle" }}</h2>
+      <p>{{ i18n "ilAboutColophonBody" }}</p>
+      {{- with $project }}<a class="il-link" href="{{ .RelPermalink }}">{{ i18n "ilAboutColophonLink" }} <span class="il-arrow" aria-hidden="true">↗</span></a>{{ end }}
+    </div>
+    <dl class="il-about-facts">
+      <div><dt>{{ i18n "ilAboutFactTheme" }}</dt><dd>{{ i18n "ilAboutFactThemeValue" }}</dd></div>
+      <div><dt>{{ i18n "ilAboutFactBuild" }}</dt><dd>{{ i18n "ilAboutFactBuildValue" }}</dd></div>
+      <div><dt>{{ i18n "ilAboutFactType" }}</dt><dd>{{ i18n "ilAboutFactTypeValue" }}</dd></div>
+      <div><dt>{{ i18n "ilAboutFactMath" }}</dt><dd>{{ i18n "ilAboutFactMathValue" }}</dd></div>
+    </dl>
+  </section>
+</article>

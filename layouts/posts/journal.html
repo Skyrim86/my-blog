@@ -1,55 +1,67 @@
 {{ define "main" }}
-<article class="ix-cover-page ix-journal-ledger">
-  <header class="ix-cover-page-head">
-    <p class="ix-kicker" lang="en">{{ i18n "ixCoverJournalKicker" }}</p>
-    <h1>{{ .Title }}</h1>
-    {{- with .Description }}<p>{{ . }}</p>{{ end }}
+{{- $posts := where .RegularPages "Draft" false -}}
+<article class="il-journal">
+  <header class="il-journal-head il-shell">
+    <div class="il-journal-head-main">
+      <p class="il-kicker il-kicker--pink"><span class="il-kicker-line" aria-hidden="true"></span>{{ i18n "ilJournalPageKicker" }}</p>
+      <h1>{{ .Title }}</h1>
+      <p class="il-journal-latin il-italic" lang="en">{{ i18n "ilJournalLatin" }}</p>
+    </div>
+    <div class="il-journal-head-note">
+      {{- with .Description }}<p class="il-journal-desc">{{ . }}</p>{{ end }}
+      <p class="il-journal-count">{{ if $posts }}{{ i18n "ilJournalPublishedCount" (dict "count" (len $posts)) }}{{ else }}{{ i18n "ilJournalUnpublishedCount" }}{{ end }}</p>
+    </div>
   </header>
-  {{- $posts := where .RegularPages "Draft" false -}}
+
   {{- with $posts }}
-  <div class="ix-journal-grid">
-    {{- range .ByDate.Reverse }}
-    <article class="ix-essay-ticket">
-      <a href="{{ .RelPermalink }}" aria-label="{{ printf "%s — %s" .Title (i18n "ixCoverReadEssay") }}">
-        {{- partial "ix-cover.html" (dict
-          "page" .
-          "variant" "card"
-          "section" "posts"
-          "heading" "h2"
-          "title" .Title
-          "deck" (.Summary | plainify | truncate 125)
-        ) -}}
-      </a>
-      <div class="ix-essay-ticket-meta">
-        <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>
-        <span>{{ i18n "ixCoverReadEssay" }} <span aria-hidden="true">↗</span></span>
+  <section class="il-journal-roll il-shell" aria-label="{{ i18n "ilJournalLatest" }}">
+    {{- range $i, $p := .ByDate.Reverse }}
+    <article class="il-entry{{ if eq $i 0 }} il-entry--lead{{ end }}">
+      <div class="il-entry-meta">
+        <time datetime="{{ $p.Date.Format "2006-01-02" }}">{{ $p.Date.Format "2006.01.02" }}</time>
+        {{- with $p.GetTerms "tags" }}<span>{{ range $j, $t := . }}{{ if $j }} · {{ end }}{{ $t.LinkTitle }}{{ end }}</span>{{ end }}
       </div>
+      <div class="il-entry-main">
+        <h2><a href="{{ $p.RelPermalink }}">{{ $p.Title }}</a></h2>
+        <p>{{ $p.Summary | plainify | htmlUnescape | truncate 170 }}</p>
+      </div>
+      <a class="il-entry-go" href="{{ $p.RelPermalink }}" aria-label="{{ $p.Title }} — {{ i18n "ixCoverReadEssay" }}">{{ i18n "ixCoverReadEssay" }} <span class="il-arrow" aria-hidden="true">↗</span></a>
     </article>
     {{- end }}
-  </div>
+  </section>
   {{- else }}
-  <div class="ix-journal-waiting">
-    {{- partial "ix-cover.html" (dict
-      "page" .
-      "variant" "book"
-      "section" "posts"
-      "heading" "h2"
-      "title" (i18n "ixJournalEmptyCoverTitle")
-      "deck" (i18n "ixJournalEmptyCoverDeck")
-      "edition" (i18n "ixJournalEmptyCoverEdition")
-      "note" (i18n "ixJournalEmptySpecimenNote")
-    ) -}}
-    <div class="ix-journal-waiting-copy">
-      <p class="ix-kicker" lang="en">EDITOR’S NOTE / 2026</p>
-      <h2>{{ i18n "ixJournalEmptyTitle" }}</h2>
-      <p>{{ i18n "ixJournalEmptyBody" }}</p>
-      <a class="ix-link" href="{{ "projects/" | relURL }}">{{ i18n "roomNavProjects" }} <span aria-hidden="true">↗</span></a>
-    </div>
+  <div class="il-journal-treatment">
+    <section class="il-shell il-journal-empty" aria-labelledby="il-journal-empty-title">
+      <div class="il-journal-empty-copy">
+        <p class="il-kicker il-kicker--pink">{{ i18n "ilJournalEmptyKicker" }}</p>
+        <h2 id="il-journal-empty-title">{{ i18n "ilJournalEmptyTitleA" }}<em class="il-italic">{{ i18n "ilJournalEmptyTitleB" }}</em></h2>
+        <p class="il-journal-empty-lead">{{ i18n "ilJournalEmptyLead" }}</p>
+        <p class="il-journal-empty-body">{{ i18n "ilJournalEmptyBody" }}</p>
+        <div class="il-journal-empty-actions">
+          <a class="il-btn" href="{{ "courses/" | relURL }}">{{ i18n "ilJournalCtaCourse" }} <span class="il-arrow" aria-hidden="true">→</span></a>
+          <a class="il-link" href="{{ "projects/" | relURL }}">{{ i18n "ilJournalCtaWorkshop" }} <span class="il-arrow" aria-hidden="true">↗</span></a>
+        </div>
+        <p class="il-journal-empty-note"><span aria-hidden="true">↳</span> {{ i18n "ilJournalEmptyNote" }}</p>
+      </div>
+      <div class="il-journal-empty-art" aria-hidden="true">
+        <span class="il-journal-empty-disc"></span>
+        <span class="il-journal-empty-ring"></span>
+        <div class="il-journal-empty-card">
+          <span class="il-journal-empty-label" lang="en">JOURNAL · BLANK FOLIO / 01</span>
+          <span class="il-journal-empty-italic il-italic" lang="en">Not yet<br>printed.</span>
+          <span class="il-journal-empty-cn">{{ i18n "ixJournalEmptyCoverTitle" }}</span>
+          <span class="il-journal-empty-lines"><i></i><i></i><i></i><i></i></span>
+          <span class="il-journal-empty-deck">{{ i18n "ixJournalEmptyCoverDeck" }}</span>
+        </div>
+        <span class="il-journal-empty-strip"></span>
+      </div>
+    </section>
   </div>
   {{- end }}
-  <footer class="ix-cover-page-foot">
-    <a class="ix-link" href="{{ site.Home.RelPermalink }}"><span aria-hidden="true">←</span> {{ i18n "paperHome" }}</a>
-    <small lang="en">PALIMPSEST · JOURNAL</small>
+
+  <footer class="il-journal-foot il-shell">
+    <p>{{ i18n "ilJournalFootNote" }}</p>
+    <a class="il-link" href="{{ site.Home.RelPermalink }}"><span aria-hidden="true">←</span> {{ i18n "ilBackHome" }}</a>
   </footer>
 </article>
 {{ end }}

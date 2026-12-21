@@ -1,69 +1,109 @@
 {{ define "main" }}
-{{ $course := index (where (index hugo.Data "course-catalog").courses "id" .Params.courseId) 0 }}
-{{ $book := index hugo.Data.textbooks $course.id }}
-{{ $progress := partial "course-progress.html" $course.id }}
-<article class="course-front ix-course-front" data-course-home>
-  {{- partial "ix-cover.html" (dict
-    "page" .
-    "variant" "masthead"
-    "section" "courses"
-    "key" $course.id
-    "heading" "h1"
-    "title" $course.title_zh
-    "deck" $book.name
-    "note" (i18n "ixCurriculumStatus" (dict "published" $progress.published "total" $progress.total "updated" $progress.updated))
-  ) -}}
+{{- $course := index (where (index hugo.Data "course-catalog").courses "id" .Params.courseId) 0 -}}
+{{- $book := index hugo.Data.textbooks $course.id -}}
+{{- $progress := partial "course-progress.html" $course.id -}}
+<article class="il-book">
+  <div class="il-shell">
+    <nav class="il-crumb" aria-label="{{ i18n "ilCrumbLabel" }}">
+      <a href="{{ site.Home.RelPermalink }}">{{ i18n "roomNavStart" }}</a><span aria-hidden="true">/</span>
+      <a href="{{ "courses/" | relURL }}">{{ i18n "roomNavCourses" }}</a><span aria-hidden="true">/</span>
+      <span aria-current="page">{{ $course.title_zh }}</span>
+    </nav>
 
-  <div class="ix-book-intro">
-    <div class="course-description">{{ i18n "courseReadingGuide" }}</div>
-    <div>
-      <p class="course-credit">{{ range $book.byline }}<span>{{ . }}</span>{{ end }}</p>
-      <p class="course-status">
-        <span class="course-status-badge">{{ i18n "courseAvailableBadge" }}</span>
-        <span>{{ i18n "coursePublishedLabel" }} {{ i18n "courseProgressValue" (dict "published" $progress.published "total" $progress.total) }}</span>
-        <span>{{ i18n "courseUpdatedLabel" }} {{ $progress.updated }}</span>
-      </p>
-      <div class="course-entry">
-        {{ with $progress.first }}
-        <a class="course-start" href="{{ printf "courses/%s/%s/" $progress.id .slug | relLangURL }}">{{ i18n "courseStart" }} <span aria-hidden="true">→</span></a>
-        {{ end }}
-      </div>
-    </div>
-  </div>
-
-  <section class="course-chapters" id="chapters">
-    <h2>{{ i18n "bookRead" }}</h2>
-    <ol>{{ range $i,$ch := $book.chapters }}
-      {{- $practiceCount := len (findRE `\{\{<\s*reader-exercise\b` $ch.body) }}
-      <li><a href="{{ printf "courses/%s/%s/" $course.id $ch.slug | relLangURL }}">
-        <span class="chapter-number">{{ printf "%02d" (add $i 1) }}</span>
-        <span><strong>{{ $ch.title }}</strong><span class="chapter-intro">{{ $ch.description }}</span>{{- if gt $practiceCount 0 }}<span class="chapter-practice">{{ i18n "chapterPracticeCount" $practiceCount }}</span>{{- end }}</span>
-        <span aria-hidden="true">⟶</span>
-      </a></li>
-    {{ end }}</ol>
-    {{ with $progress.unpublished }}
-    <details class="scope">
-      <summary>{{ i18n "courseScope" (len .) }}</summary>
-      {{ range $group := slice (slice "lesson-" "courseLessons") (slice "optional-topic-" "courseOptional") (slice "appendix-" "courseAppendix") }}
-        {{ $units := where $progress.unpublished "id" "like" (printf "^%s" (index $group 0)) }}
-        {{ with $units }}
-          <h3>{{ i18n (index $group 1) }}</h3>
-          {{ range . }}
-            <div><span>{{ .original_number }}</span><span lang="en">{{ .original_title }}</span></div>
+    <header class="il-book-hero" data-course-home>
+      <div class="il-book-title">
+        <p class="il-kicker il-kicker--blue">{{ $course.university }} · {{ $course.code }}</p>
+        <h1>{{ $course.title_zh }}</h1>
+        <p class="il-book-en il-italic" lang="en">{{ $book.name }}</p>
+        <p class="il-book-lead">{{ i18n "courseReadingGuide" }}</p>
+        <div class="il-book-actions">
+          {{ with $progress.first }}
+          <a class="il-btn" href="{{ printf "courses/%s/%s/" $course.id .slug | relLangURL }}">{{ i18n "courseStart" }} <span class="il-arrow" aria-hidden="true">→</span></a>
           {{ end }}
-        {{ end }}
-      {{ end }}
-    </details>
-    {{ end }}
-  </section>
+          <a class="il-link" href="#chapters">{{ i18n "ilBookSeeChapters" }} <span aria-hidden="true">↓</span></a>
+        </div>
+        <p class="il-book-credit">{{ range $book.byline }}<span>{{ . }}</span>{{ end }}</p>
+      </div>
 
-  <section class="course-sources" id="sources">
-    <h2>{{ i18n "bookSource" }}</h2>
-    <p>{{ $book.source }}</p>
-    <div class="course-source-links">
-      {{ range $book.links }}<a href="{{ .url | relURL }}">{{ .name }} ↗</a>{{ end }}
-      <a class="course-source-materials" href="{{ printf "courses/%s/materials/" $course.id | relLangURL }}">{{ i18n "bookMaterials" }} ⟶</a>
-    </div>
-  </section>
+      <aside class="il-book-ledger" aria-labelledby="il-ledger-title">
+        <svg class="il-book-ledger-art" viewBox="0 0 420 240" aria-hidden="true" focusable="false">
+          <g stroke="#DDF43A" stroke-opacity=".22" stroke-width="1" fill="none">
+            <path d="M24 200H396M24 150H396M24 100H396M24 50H396M86 220V20M168 220V20M250 220V20M332 220V20"/>
+          </g>
+          <path d="M44 190 364 54" fill="none" stroke="#DDF43A" stroke-width="2.2"/>
+          <g fill="#DDF43A"><circle cx="78" cy="174" r="3.5"/><circle cx="114" cy="171" r="3.5"/><circle cx="146" cy="146" r="3.5"/><circle cx="180" cy="148" r="3.5"/><circle cx="216" cy="108" r="3.5"/><circle cx="254" cy="112" r="3.5"/><circle cx="294" cy="82" r="3.5"/><circle cx="332" cy="64" r="3.5"/></g>
+          <g fill="#62E8EC"><circle cx="97" cy="143" r="2.8"/><circle cx="164" cy="167" r="2.8"/><circle cx="198" cy="126" r="2.8"/><circle cx="234" cy="142" r="2.8"/><circle cx="275" cy="95" r="2.8"/><circle cx="314" cy="112" r="2.8"/></g>
+        </svg>
+        <div class="il-ledger-head">
+          <p class="il-kicker il-kicker--bright">{{ i18n "ilBookLedger" }}</p>
+          <span>{{ $progress.updated }}</span>
+        </div>
+        <p class="il-book-count"><strong>{{ $progress.published }}</strong><span>/ {{ $progress.total }}</span></p>
+        <div class="il-course-meter il-book-meter" role="img" aria-label="{{ i18n "courseProgressValue" (dict "published" $progress.published "total" $progress.total) }}">
+          {{ range seq 1 $progress.total }}<i{{ if le . $progress.published }} class="is-on"{{ end }}></i>{{ end }}
+        </div>
+        <p class="il-book-ledger-note">{{ i18n "courseProgressValue" (dict "published" $progress.published "total" $progress.total) }} · {{ i18n "courseAvailableBadge" }}</p>
+        <dl class="il-book-facts">
+          <div><dt>{{ i18n "ilBookFactSource" }}</dt><dd>{{ $course.university }} · {{ $course.code }}</dd></div>
+          <div><dt>{{ i18n "ilBookFactLanguage" }}</dt><dd>{{ $course.language }}</dd></div>
+          <div><dt>{{ i18n "ilBookFactUpdated" }}</dt><dd>{{ $progress.updated }}</dd></div>
+        </dl>
+        <a class="il-link il-link--light" href="{{ printf "courses/%s/materials/" $course.id | relLangURL }}">{{ i18n "bookMaterials" }} <span class="il-arrow" aria-hidden="true">↗</span></a>
+      </aside>
+    </header>
+
+    <section class="il-book-chapters" id="chapters" aria-labelledby="il-book-chapters-title">
+      <header class="il-book-section-head">
+        <div>
+          <p class="il-kicker il-kicker--blue">{{ i18n "ilBookChaptersKicker" }}</p>
+          <h2 id="il-book-chapters-title">{{ i18n "bookRead" }}</h2>
+        </div>
+        <p>{{ i18n "ilBookChaptersNote" }}</p>
+      </header>
+      <ol class="il-book-list">
+        {{ range $i, $ch := $book.chapters }}
+        {{- $practiceCount := len (findRE `\{\{<\s*reader-exercise\b` $ch.body) }}
+        <li>
+          <a href="{{ printf "courses/%s/%s/" $course.id $ch.slug | relLangURL }}">
+            <span class="il-book-no" aria-hidden="true">{{ printf "%02d" (add $i 1) }}</span>
+            <span class="il-book-chapter-copy">
+              <strong>{{ $ch.title }}</strong>
+              <span>{{ $ch.description | truncate 112 }}</span>
+              <small>{{ i18n "coursePublishedLabel" }} {{ $ch.published }}{{ if gt $practiceCount 0 }} · {{ i18n "chapterPracticeCount" $practiceCount }}{{ end }}</small>
+            </span>
+            <span class="il-book-go" aria-hidden="true"><i>{{ i18n "ilBookOpenChapter" }}</i><b>↗</b></span>
+          </a>
+        </li>
+        {{ end }}
+      </ol>
+      {{ with $progress.unpublished }}
+      <details class="il-book-scope">
+        <summary>{{ i18n "courseScope" (len .) }} <span aria-hidden="true">+</span></summary>
+        <div class="il-book-scope-body">
+          {{ range $group := slice (slice "lesson-" "courseLessons") (slice "optional-topic-" "courseOptional") (slice "appendix-" "courseAppendix") }}
+            {{ $units := where $progress.unpublished "id" "like" (printf "^%s" (index $group 0)) }}
+            {{ with $units }}
+              <h3>{{ i18n (index $group 1) }}</h3>
+              <ul>{{ range . }}<li><span>{{ .original_number }}</span><span lang="en">{{ .original_title }}</span></li>{{ end }}</ul>
+            {{ end }}
+          {{ end }}
+        </div>
+      </details>
+      {{ end }}
+    </section>
+
+    <section class="il-book-sources" id="sources" aria-labelledby="il-book-sources-title">
+      <div>
+        <p class="il-kicker il-kicker--pink">{{ i18n "ilBookSourcesKicker" }}</p>
+        <h2 id="il-book-sources-title">{{ i18n "bookSource" }}</h2>
+      </div>
+      <div class="il-book-source-copy">
+        <p>{{ $book.source }}</p>
+        <div class="il-book-source-links">
+          {{ range $book.links }}<a href="{{ .url | relURL }}" target="_blank" rel="noopener noreferrer">{{ .name }} <span aria-hidden="true">↗</span></a>{{ end }}
+        </div>
+      </div>
+    </section>
+  </div>
 </article>
 {{ end }}

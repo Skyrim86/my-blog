@@ -1,0 +1,37 @@
+{{- /* ITERLIGHT project metadata: real tags (inherited for sections) + real links. */ -}}
+{{- $tagList := slice -}}
+{{- range .GetTerms "tags" -}}
+  {{- $tagList = $tagList | append (dict "href" .Permalink "title" .LinkTitle) -}}
+{{- end -}}
+{{- if and (not $tagList) .IsSection -}}
+  {{- $seen := dict -}}
+  {{- range .RegularPagesRecursive -}}
+    {{- range .GetTerms "tags" -}}
+      {{- $seen = merge $seen (dict .Permalink .LinkTitle) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- range $href, $title := $seen -}}
+    {{- $tagList = $tagList | append (dict "href" $href "title" $title) -}}
+  {{- end -}}
+  {{- $tagList = sort $tagList "title" -}}
+{{- end -}}
+{{- $links := index hugo.Data.workshop (strings.TrimPrefix "/" .Path) -}}
+{{- if or $tagList .Params.repo $links -}}
+<div class="il-project-meta">
+  {{- with $tagList -}}
+  <ul class="il-project-tags" aria-label="{{ i18n "projectTechStack" }}">
+    {{- range . }}<li><a href="{{ .href }}">{{ .title }}</a></li>{{ end -}}
+  </ul>
+  {{- end -}}
+  {{- if or .Params.repo $links -}}
+  <div class="il-project-actions">
+    {{- with $links.demo }}<a class="il-link il-link--dark" href="{{ strings.TrimPrefix "/" . | relLangURL }}">{{ i18n "ilProjectDemo" }} <span aria-hidden="true">↗</span></a>{{ end -}}
+    {{- with .Params.repo }}
+      <a class="il-link il-link--dark" href="{{ . }}" target="_blank" rel="noopener noreferrer">{{ i18n "ilProjectRepo" }} <span aria-hidden="true">↗</span></a>
+      {{- if and $links.archiveBranch (hasPrefix . "https://github.com/") }}<a class="il-link il-link--dark" href="{{ strings.TrimSuffix "/" . }}/archive/refs/heads/{{ $links.archiveBranch }}.zip">{{ i18n "ilProjectZip" }} <span aria-hidden="true">↓</span></a>{{ end -}}
+    {{- end -}}
+    {{- with $links.download }}<a class="il-link il-link--dark" href="{{ strings.TrimPrefix "/" . | relLangURL }}">{{ i18n "ilProjectDownload" }} <span aria-hidden="true">↓</span></a>{{ end -}}
+  </div>
+  {{- end -}}
+</div>
+{{- end -}}

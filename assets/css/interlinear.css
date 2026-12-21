@@ -1,6 +1,9 @@
-/* 行间学社 · PALIMPSEST — 公共题签、纸面与内页校勘
-   2026-12-19 新旗舰装帧。这个文件在内页最后加载；首页只使用 interlinear-home.css。
-   色彩语义：纸、墨、朱（昼：霜昼；夜：绯夜）。插画提供情绪，界面只提供秩序。 */
+/* 行间学社 · PALIMPSEST → ITERLIGHT 兼容层（历史样式，仅旧功能页加载）
+   2026-12-21：旗舰装帧已换为 ITERLIGHT·迭光（assets/css/iterlight/*、iterlight.css partials）。
+   首页、课程目录、读本首页、手记、工坊、关于、搜索、404 不再加载本文件。
+   这里只服务尚未重写版式的功能模块：读本正文（30-courses 功能表）、知识库、笔记、
+   收藏馆、语录、标签与分页列表。色彩与字体通过 00-tokens.css 的 --ix-* 别名接回新令牌。
+   旧 PALIMPSEST 的首页/封面样式（interlinear-home.css、interlinear-covers.css）已删除。 */
 :root {
   color-scheme: light;
   --ix-paper: #f4f0e8;

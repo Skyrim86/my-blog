@@ -47,7 +47,7 @@ Hugo 静态博客（中文）。本文件只放**每次动手都要遵守的规�
 14. **管理页（`tools/admin/`）受同样约束**：界面资源只能放 `tools/admin/ui/`（放进 `assets/**` 会被主题合并进公开站点资源 = 把管理界面发到线上）；写盘一律转交 `new-content.sh`/`push-blog.sh`，不要在 Node 里另写一套 front matter 或发布逻辑。**收藏库面板（首页 `data/home-cards.yaml`）同理**：清单的读写、排序、删除与卡面明度体检都在 `scripts/deck-edit.py` 里，管理页只把 ops 递过去、把 diff 和脚本输出回显。**编辑保存必须带 `GET /api/content/file` 返回的 `version`**（`PUT /api/content/file` 的必填版本，不匹配 409、缺版本 428），同仓库同时只能有一个管理实例；发布任务与恢复状态在仓库外 `ADMIN_STATE_DIR`，不要手删锁或把状态目录放进公开产物。规则与恢复口径见 [`docs/admin.md`](docs/admin.md) 第 22 节
 16. **知识库（wiki）发布的卡片也是生成产物**：知识库在**仓库外**，由 `ADMIN_WIKI` 指定或按[目录发现规则](tools/wiki-publish/README.md)定位，其中状态为「已验证」的卡片由 `python tools/wiki-publish/publish.py` 发布进来 —— 写进 `data/<库>-toolbox.json` 里**带 `source: wiki` 标记**的条目，以及对应的卡片页。**它只碰这些标记过的条目**，所以与规则 15 的 `import_course.py` 共存、互不覆盖。改内容改**知识库里的卡**再重跑发布；`--check` 只比对不写盘。归类取知识库 `maps/curriculum.yaml` 节点的 `分类`，key 必须在 `_meta/分类.yaml` 里，且与 `data/math-branches.yaml` / `data/cs-branches.yaml` 一致（发布器会校验这三张表）。**这条检查只在本地有意义**：知识库是仓库外的本地路径，CI 的机器上没有它 —— 所以它刻意不进 `.github/actions/validate/action.yml`、也不进 `scripts/push-blog.sh`，在体检面板里也只警告不阻断（判据与理由写在 `tools/admin/lib/checks.mjs` 那一项的注释里）
 
-17. **2026-12-19 起公开页面是「行间学社 · PALIMPSEST」新装帧**：品牌、主题与使用规则以 [docs/interlinear.md](docs/interlinear.md) 为准。首页单独加载 `assets/css/interlinear.css` + `interlinear-home.css` + `interlinear-covers.css` 的合并表，由 `layouts/home.html` 直接输出静态题签 `.ix-header` 与卷尾 `.ix-footer`；内页由 `folio-styles.html` 只发课程或目录的旧页族版式，再接 `interlinear.css`，仅真正渲染封面的项目/课程/手记页再加载 `interlinear-covers.css`。项目、课程、手记的通用封面走 `layouts/_partials/ix-cover.html` 与 `data/interlinear-covers.yaml` 的线刻纸本系统（标题/摘要/进度仍读取真实页面数据，未登记条目落栏目默认，不逐项生图、不读旧 `cover.image`）；把新条目接到相应栏目模板并守 `check-css-split.mjs`，不要给项目内部文档重复套书衣。旧 `docs/folio.md`、`assets/css/folio/00-tokens|10-chrome|20-base|50-effects.css` 与鱼鸟 / 水月 / 花信脚本已退场，不要把它们重新接回生产页。`check-css-split.mjs` 保卫「61 个公开页都带新壳、首页只带 home bundle、内页只带 core、封面样式按页接线、项目嵌套不重复封面、旧活页脚本不回潮」；新页面风格只写成 `interlinear*.css` 里的规则，不再叠第三套 skin。
+17. **2026-12-21 起公开页面是「行间学社 · ITERLIGHT 迭光」新装帧**：品牌、令牌、排印、组件与资产规范以 [docs/ITERLIGHT-Visual-Identity-and-Design-System.md](docs/ITERLIGHT-Visual-Identity-and-Design-System.md) 为准，实施/验收记录见 [docs/ITERLIGHT-Implementation-and-Acceptance-Report.md](docs/ITERLIGHT-Implementation-and-Acceptance-Report.md)。首页与已重写的主页面走 `layouts/_partials/iterlight-*.html` 公共壳（`.il-header` / `.il-footer`）和 `assets/css/iterlight/` 按页拆包；旧功能页（读本正文、library、notes、collection、quotes、tags）暂用 `interlinear.css` 兼容层 + 旧功能表，只换 token，不要再向旧 `interlinear*.css` / `folio-styles.html` 加新样式。旧 PALIMPSEST 首页、封面、封面 partial、静态主视觉与候选 logo 已删除；`docs/interlinear.md` 只作历史。改页面样式先守 `node scripts/check-css-split.mjs`：61 个公开页同壳、首页只带 home bundle、新主页面只带各自 family、旧功能页保留兼容层且不许新页加载旧层、旧装帧资源不回潮；加新页族时同时改 `iterlight-styles.html` 与门禁页型表。
 
 ## 3. 内容怎么建
 
@@ -64,7 +64,7 @@ Hugo 静态博客（中文）。本文件只放**每次动手都要遵守的规�
 
 ## 4. 改功能去哪
 
-> 公开页面的装帧、静态顶栏/卷尾、字体、绘景变量、预算与降级口径先读 [docs/interlinear.md](docs/interlinear.md)。旧 [docs/folio.md](docs/folio.md) 只供历史回看。
+> 公开页面的装帧、静态顶栏/卷尾、字体、绘景变量、预算与降级口径先读 [docs/ITERLIGHT-Visual-Identity-and-Design-System.md](docs/ITERLIGHT-Visual-Identity-and-Design-System.md)。旧 [docs/interlinear.md](docs/interlinear.md) 与 [docs/folio.md](docs/folio.md) 只供历史回看；本轮验收见 [docs/ITERLIGHT-Implementation-and-Acceptance-Report.md](docs/ITERLIGHT-Implementation-and-Acceptance-Report.md)。
 
 | 功能 | 实现位置 | 细节 |
 |---|---|---|
@@ -142,7 +142,8 @@ python tools/course-import/import_course.py --check   # 只比对：博客是否
 
 ## 7. 文档索引：改 X 前先读 Y
 
-> 全站装帧、公共壳层与素材出处：`docs/interlinear.md`。只改正文、搜索或课程内容时不需要读它。
+> 全站装帧、公共壳层与素材出处：`docs/ITERLIGHT-Visual-Identity-and-Design-System.md`（现行）；
+> 历史口径 `docs/interlinear.md`。只改正文、搜索或课程内容时不需要读它。
 
 | 要改的东西 | 先读 |
 |---|---|

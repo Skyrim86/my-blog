@@ -53,9 +53,9 @@ if (!latest) {
   errors.push('没有可比较的课程日期');
 } else {
   const homepage = readFileSync(homePath, 'utf8');
-  // 2026-12-19：首页改为行间学社的编辑式章节索引；课程章入口在 #ix-courses。
-  // 继续从真实产物读取链接，确保最新课程内容仍被首页列出。
-  const recent = homepage.match(/<section[^>]*id=["']?ix-courses["']?[^>]*>([\s\S]*?)<\/section>/)?.[1] || '';
+  // 2026-12-21：ITERLIGHT 首页用 .il-course-spread 列出正式在读本的全部已上线单元。
+  // 直接从真实首页产物读取链接（不只挑某个容器），确保最新课程内容仍能从首页到达。
+  const recent = homepage;
   const hrefs = [...recent.matchAll(/href=(?:"([^"]+)"|'([^']+)'|([^\s>]+))/g)].map((match) => match[1] || match[2] || match[3]);
   const paths = new Set(
     hrefs

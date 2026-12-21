@@ -1,0 +1,27 @@
+{{- $section := .section -}}
+{{- $depth := .depth | default 0 -}}
+{{- $sections := $section.Sections.ByWeight -}}
+{{- $pages := $section.RegularPages.ByWeight -}}
+{{- if or $sections $pages -}}
+<ul class="il-doc-tree il-doc-tree--depth-{{ $depth }}">
+  {{- range $sections }}
+  <li class="il-doc-tree-branch">
+    <a class="il-doc-tree-section" href="{{ .RelPermalink }}">
+      <span class="il-doc-tree-title">{{ .Title }}</span>
+      {{- with .Description }}<small>{{ . }}</small>{{ end -}}
+      <b aria-hidden="true">↗</b>
+    </a>
+    {{- partial "il-doc-tree.html" (dict "section" . "depth" (add $depth 1)) -}}
+  </li>
+  {{- end }}
+  {{- range $pages }}
+  <li class="il-doc-tree-page">
+    <a href="{{ .RelPermalink }}">
+      <span class="il-doc-tree-title">{{ .Title }}</span>
+      {{- if not .Date.IsZero }}<small>{{ .Date.Format "2006.01.02" }}</small>{{ end -}}
+      <b aria-hidden="true">↗</b>
+    </a>
+  </li>
+  {{- end }}
+</ul>
+{{- end -}}

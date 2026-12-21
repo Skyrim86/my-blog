@@ -1,29 +1,83 @@
 {{ define "main" }}
-{{- $isTopProject := eq .Parent.RelPermalink (site.GetPage "/projects").RelPermalink -}}
-{{- if $isTopProject }}
-<article class="project-home workshop ix-project-detail">
-  <div class="ix-detail-shell">
-    <div class="ix-detail-crumb">{{ partial "breadcrumbs.html" . }}</div>
-    {{- partial "ix-cover.html" (dict "page" . "variant" "masthead" "section" "projects" "heading" "h1") }}
-    <div class="ix-detail-after">{{ partial "project-meta.html" . }}</div>
-    {{- partial "project-index.html" . }}
-    {{- if .Content }}
-    <div class="post-content md-content ix-detail-body">
-      {{- partial "anchored_headings.html" .Content }}
+{{- $top := eq .Parent.RelPermalink (site.GetPage "/projects").RelPermalink -}}
+{{- if $top -}}
+{{- $docs := len .RegularPagesRecursive -}}
+{{- $parts := len .Sections -}}
+<article class="il-project il-project--cmc">
+  <header class="il-project-hero">
+    <div class="il-shell">
+      {{ partial "il-breadcrumb.html" . }}
+      <div class="il-project-hero-grid">
+        <div class="il-project-hero-copy">
+          <p class="il-kicker il-kicker--bright">{{ i18n "ilProjectCmcTag" }}</p>
+          <h1>{{ .Title }}</h1>
+          <p class="il-project-lead">{{ .Description }}</p>
+          {{ partial "il-project-meta.html" . }}
+        </div>
+        <figure class="il-project-hero-figure">
+          <img src="{{ "iterlight/art/field-cmc.svg" | relURL }}" width="820" height="640" alt="{{ i18n "ilFieldArtAlt" }}" decoding="async">
+          <figcaption>{{ i18n "ilFieldCaption" }}</figcaption>
+        </figure>
+      </div>
     </div>
+  </header>
+  <div class="il-shell il-project-body">
+    {{- if .Content }}
+    <section class="il-project-about" aria-labelledby="il-project-about-title">
+      <header><p class="il-kicker il-kicker--blue">{{ i18n "ilProjectAbout" }}</p><h2 id="il-project-about-title">{{ i18n "ilProjectAboutTitle" }}</h2></header>
+      <div class="il-project-about-copy post-content">{{ .Content }}</div>
+    </section>
     {{- end }}
+    <section class="il-doc-index" aria-labelledby="il-doc-index-title">
+      <header class="il-doc-index-head">
+        <div>
+          <p class="il-kicker il-kicker--blue">{{ i18n "ilProjectDocsKicker" }}</p>
+          <h2 id="il-doc-index-title">{{ i18n "ilProjectDocsTitle" }}</h2>
+        </div>
+        <p>{{ i18n "ilProjectDocsNote" (dict "sections" $parts "docs" $docs) }}</p>
+      </header>
+      <div class="il-doc-groups">
+        {{- range $i, $sec := .Sections.ByWeight }}
+        {{- $secDocs := len $sec.RegularPagesRecursive }}
+        <article class="il-doc-group">
+          <header class="il-doc-group-head">
+            <span class="il-doc-group-no" aria-hidden="true">{{ printf "%02d" (add $i 1) }}</span>
+            <div>
+              <h3><a href="{{ $sec.RelPermalink }}">{{ $sec.Title }}</a></h3>
+              {{- with $sec.Description }}<p>{{ . }}</p>{{ end }}
+            </div>
+            <span class="il-doc-group-count">{{ i18n "ilDocCount" (dict "count" $secDocs) }}</span>
+          </header>
+          {{ if or $sec.Sections $sec.RegularPages }}
+          <div class="il-doc-tree-wrap">{{ partial "il-doc-tree.html" (dict "section" $sec "depth" 0) }}</div>
+          {{ end }}
+        </article>
+        {{- end }}
+      </div>
+    </section>
+    <nav class="il-project-foot">
+      <a class="il-link" href="{{ "projects/" | relURL }}"><span aria-hidden="true">←</span> {{ i18n "ilProjectBack" }}</a>
+      {{- with .GetTerms "tags" }}{{ end }}
+    </nav>
   </div>
 </article>
-{{- else }}
-<article class="project-home workshop">
-  {{- partial "page-head.html" (dict "page" .) }}
-  {{- partial "project-meta.html" . }}
-  {{- partial "project-index.html" . }}
-  {{- if .Content }}
-  <div class="post-content md-content">
-    {{- partial "anchored_headings.html" .Content }}
-  </div>
+{{- else -}}
+{{- /* A nested section that explicitly uses the project-home layout. */ -}}
+<article class="il-docs il-shell">
+  {{ partial "il-breadcrumb.html" . }}
+  <header class="il-docs-head">
+    <p class="il-kicker il-kicker--blue">{{ i18n "ilProjectDocsKicker" }}</p>
+    <h1>{{ .Title }}</h1>
+    {{- with .Description }}<p class="il-docs-lead">{{ . }}</p>{{ end }}
+    {{- with .Content }}<div class="il-docs-intro post-content">{{ . }}</div>{{ end }}
+  </header>
+  {{- if or .Sections .RegularPages }}
+  <section class="il-docs-index" aria-labelledby="il-docs-index-title">
+    <header class="il-docs-index-head"><h2 id="il-docs-index-title">{{ i18n "ilProjectDocsTitle" }}</h2></header>
+    <div class="il-docs-tree-wrap">{{ partial "il-doc-tree.html" (dict "section" . "depth" 0) }}</div>
+  </section>
   {{- end }}
+  <nav class="il-docs-foot"><a class="il-link" href="{{ .Parent.RelPermalink }}"><span aria-hidden="true">←</span> {{ .Parent.Title }}</a></nav>
 </article>
-{{- end }}
-{{- end }}{{/* end main */}}
+{{- end -}}
+{{ end }}

@@ -1,0 +1,124 @@
+/* ==========================================================================
+   ITERLIGHT · 迭光 — journal: editorial frontispiece, empty state, essay
+   ========================================================================== */
+.il-journal { padding-top: clamp(28px, 3.4vw, 48px); }
+.il-journal-head {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.58fr);
+  gap: clamp(28px, 6vw, 90px); align-items: end;
+  padding-bottom: clamp(28px, 3.4vw, 44px); border-bottom: 2px solid var(--il-ink);
+}
+.il-journal-head h1 { margin: 14px 0 0; font: 900 clamp(5.5rem, 12vw, 12rem)/0.86 var(--il-serif); letter-spacing: -0.095em; }
+.il-journal-latin { margin-top: 8px; color: var(--il-pink-ink); font-size: clamp(2.4rem, 4.8vw, 4.8rem); line-height: 1; }
+.il-journal-head-note { padding-bottom: 8px; min-width: 0; }
+.il-journal-desc { max-width: 25em; color: var(--il-body); font: 400 clamp(1.1rem, 1.45vw, 1.28rem)/1.95 var(--il-serif); letter-spacing: -0.015em; }
+.il-journal-count { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--il-hair-strong); color: var(--il-muted); font: 500 10.5px/1.8 var(--il-mono); letter-spacing: 0.07em; text-transform: uppercase; }
+
+.il-journal-treatment {
+  margin-top: clamp(30px, 4.4vw, 60px); padding-block: clamp(42px, 5.4vw, 78px);
+  overflow: hidden; background: var(--il-pink-soft); border-top: 1px solid var(--il-hair); border-bottom: 1px solid var(--il-hair);
+}
+html[data-theme="dark"] .il-journal-treatment { background: #2a1837; }
+.il-journal-empty { display: grid; grid-template-columns: minmax(0, 0.98fr) minmax(0, 1.02fr); gap: clamp(30px, 6vw, 88px); align-items: center; }
+.il-journal-empty-copy { min-width: 0; }
+.il-journal-empty-copy h2 { margin: 14px 0 0; font: 900 clamp(2.5rem, 4.6vw, 4.7rem)/1.16 var(--il-serif); letter-spacing: -0.06em; }
+.il-journal-empty-copy h2 em { display: block; margin-top: 0.05em; color: var(--il-pink-ink); font-family: var(--il-display); font-weight: 400; font-size: 1.05em; letter-spacing: -0.025em; line-height: 1.14; }
+.il-journal-empty-lead { max-width: 28em; margin-top: 22px; color: var(--il-ink); font: 400 clamp(1.05rem, 1.35vw, 1.2rem)/1.9 var(--il-serif); letter-spacing: -0.015em; }
+.il-journal-empty-body { max-width: 31em; margin-top: 10px; color: var(--il-body); font-size: 14.5px; line-height: 1.95; }
+.il-journal-empty-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; margin-top: 23px; }
+.il-journal-empty-actions .il-link { text-decoration-color: var(--il-ink); }
+.il-journal-empty-actions .il-link:hover { color: var(--il-pink-ink); }
+.il-journal-empty-note { margin-top: 24px; color: var(--il-muted); font: 500 11.5px/1.8 var(--il-mono); letter-spacing: 0.01em; }
+.il-journal-empty-note span { color: var(--il-pink-ink); }
+.il-journal-empty-art { position: relative; min-height: 420px; min-width: 0; }
+.il-journal-empty-disc { position: absolute; right: 0; top: -12px; width: min(48%, 235px); aspect-ratio: 1; border-radius: 50%; background: var(--il-pink); }
+.il-journal-empty-ring { position: absolute; left: -8%; top: 9%; width: 82%; aspect-ratio: 1.2; border: 1.5px solid var(--il-blue-ink); border-radius: 50%; transform: rotate(-19deg); opacity: 0.55; }
+.il-journal-empty-card {
+  position: absolute; inset: 26px 5% 0 7%; display: flex; flex-direction: column; align-items: flex-start; overflow: hidden;
+  min-height: 372px; padding: clamp(24px, 3.1vw, 42px);
+  background: var(--il-paper-2); border: 1px solid var(--il-hair-strong); color: var(--il-ink);
+  transform: rotate(2.2deg); box-shadow: 11px 11px 0 var(--il-ink);
+}
+html[data-theme="dark"] .il-journal-empty-card { background: #161c43; box-shadow: 11px 11px 0 #070b1b; }
+.il-journal-empty-label { position: relative; z-index: 1; color: var(--il-muted); font: 500 9.5px var(--il-mono); letter-spacing: 0.11em; }
+.il-journal-empty-italic { position: relative; z-index: 1; margin-top: clamp(23px, 3vw, 35px); color: var(--il-pink-ink); font-size: clamp(2.9rem, 5.3vw, 5.3rem); line-height: 0.91; }
+.il-journal-empty-cn { position: relative; z-index: 1; margin-top: 18px; padding-top: 15px; border-top: 1px solid var(--il-hair-strong); font: 800 1.28rem/1.5 var(--il-serif); letter-spacing: 0.04em; }
+.il-journal-empty-lines { position: absolute; inset: 44px 24px 18px; display: flex; flex-direction: column; justify-content: flex-end; gap: 27px; opacity: 0.6; pointer-events: none; }
+.il-journal-empty-lines i { display: block; height: 1px; background: var(--il-hair); }
+.il-journal-empty-deck { position: relative; z-index: 1; margin-top: auto; padding-top: 18px; color: var(--il-muted); font: 500 12.5px/1.7 var(--il-serif); }
+.il-journal-empty-strip { position: absolute; z-index: 2; left: -28px; bottom: 26px; width: 210px; height: 19px; background: var(--il-acid); transform: rotate(-8deg); box-shadow: 0 0 0 1px rgba(23, 19, 44, 0.25); }
+
+.il-journal-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 28px; margin-top: 30px; padding-top: 18px; border-top: 1px solid var(--il-hair); color: var(--il-muted); font-size: 11.5px; line-height: 1.85; }
+.il-journal-foot .il-link { min-height: 36px; font-size: 12px; }
+
+/* published list (future / once a post passes the draft gate) */
+.il-journal-roll { margin-top: clamp(32px, 4.4vw, 58px); border-top: 2px solid var(--il-ink); }
+.il-entry {
+  display: grid; grid-template-columns: 136px minmax(0, 1fr) auto; gap: 16px 30px; align-items: start;
+  padding: 27px 0 29px; border-bottom: 1px solid var(--il-hair);
+}
+.il-entry-meta { padding-top: 7px; color: var(--il-muted); font: 500 10px/1.8 var(--il-mono); letter-spacing: 0.04em; }
+.il-entry-meta span { display: block; margin-top: 4px; color: var(--il-pink-ink); }
+.il-entry-main h2 { margin: 0; font: 850 clamp(1.55rem, 2.6vw, 2.4rem)/1.32 var(--il-serif); letter-spacing: -0.04em; }
+.il-entry-main h2 a { color: var(--il-ink); text-decoration: none; }
+.il-entry-main h2 a:hover { color: var(--il-blue-ink); }
+.il-entry-main p { max-width: 42em; margin-top: 8px; color: var(--il-muted); font-size: 14px; line-height: 1.95; }
+.il-entry-go { align-self: center; display: inline-flex; gap: 8px; color: var(--il-ink) !important; font: 650 12px var(--il-sans); text-decoration: underline; text-decoration-color: var(--il-pink); text-underline-offset: 0.3em; white-space: nowrap; }
+.il-entry--lead { grid-template-columns: 136px minmax(0, 1fr) auto; padding-block: 36px 40px; }
+.il-entry--lead .il-entry-main h2 { font-size: clamp(2.2rem, 4.2vw, 4.1rem); }
+
+/* essay detail (only published posts) */
+.il-essay { padding-top: 8px; }
+.il-essay-head { padding: clamp(16px, 2.4vw, 30px) 0 clamp(26px, 3.4vw, 44px); border-bottom: 1px solid var(--il-hair-strong); }
+.il-essay-head h1 { max-width: 13em; margin: 14px 0 0; font: 900 clamp(2.7rem, 5.5vw, 5.6rem)/1.13 var(--il-serif); letter-spacing: -0.06em; }
+.il-essay-lead { max-width: 35em; margin-top: 18px; color: var(--il-muted); font: 400 clamp(1.04rem, 1.4vw, 1.22rem)/1.95 var(--il-serif); letter-spacing: -0.012em; }
+.il-essay-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 11px; margin-top: 21px; color: var(--il-muted); font: 500 10.5px/1.8 var(--il-mono); letter-spacing: 0.02em; }
+.il-essay-meta a { color: var(--il-blue-ink) !important; text-decoration: none; }
+.il-essay-stage { display: grid; grid-template-columns: minmax(0, 1fr) 160px; gap: clamp(26px, 5vw, 62px); width: min(calc(100% - var(--il-gutter) * 2), 1080px); margin-inline: auto; padding-top: clamp(32px, 4vw, 52px); }
+.il-essay-body { grid-column: 1; grid-row: 1; min-width: 0; color: var(--il-body); font: 400 18px/2.04 var(--il-serif); letter-spacing: 0.012em; overflow-wrap: break-word; }
+.il-essay-body > :first-child { margin-top: 0; }
+.il-essay-body p { margin: 0 0 1em; text-wrap: pretty; }
+.il-essay-body h2 { margin: 2em 0 0.7em; padding-bottom: 0.4em; border-bottom: 1px solid var(--il-hair-strong); font: 750 clamp(1.55rem, 2.6vw, 2.1rem)/1.4 var(--il-serif); letter-spacing: -0.025em; }
+.il-essay-body h3 { margin: 1.7em 0 0.5em; font: 700 clamp(1.2rem, 1.8vw, 1.42rem)/1.5 var(--il-serif); letter-spacing: -0.015em; }
+.il-essay-body a { color: var(--il-blue-ink); text-decoration-color: color-mix(in srgb, var(--il-blue) 45%, transparent); }
+.il-essay-body a:hover { color: var(--il-pink-ink); }
+.il-essay-body blockquote { margin: 1.5em 0; padding: 16px 22px; border-left: 3px solid var(--il-blue-ink); background: var(--il-wash); color: var(--il-body); }
+.il-essay-body ul, .il-essay-body ol { margin: 0 0 1.2em; padding-left: 1.5em; }
+.il-essay-body li { margin: 0.3em 0; }
+.il-essay-body li::marker { color: var(--il-pink); }
+.il-essay-body :not(pre) > code { padding: 0.12em 0.32em; border: 1px solid var(--il-formula-rule); border-radius: 2px; background: var(--il-formula-bg); color: var(--il-ink); font-size: 0.86em; }
+.il-essay-body pre { margin: 1.5em 0; padding: 18px 20px; overflow-x: auto; border-radius: 3px; background: var(--il-code-bg); color: var(--il-code-ink); font-size: 13px; line-height: 1.8; }
+.il-essay-body hr { margin: 2.4em 0; border: 0; border-top: 1px solid var(--il-hair-strong); }
+.il-essay-colophon { grid-column: 2; grid-row: 1; position: sticky; top: calc(var(--il-header-h) + 26px); align-self: start; display: flex; flex-direction: column; align-items: flex-start; gap: 21px; }
+.il-essay-end { display: grid; place-items: center; width: 46px; height: 46px; border: 1px solid var(--il-ink); border-radius: 50%; color: var(--il-ink); font: 700 16px var(--il-serif); }
+.il-essay-colophon .il-textlink { font-size: 12px; }
+.il-essay-comments { margin-top: 46px; max-width: 1000px; }
+
+@media (max-width: 900px) {
+  .il-journal-head { grid-template-columns: 1fr; gap: 18px; align-items: start; }
+  .il-journal-empty { grid-template-columns: 1fr; }
+  .il-journal-empty-art { min-height: 400px; margin-top: 8px; }
+  .il-entry, .il-entry--lead { grid-template-columns: 1fr; gap: 8px; }
+  .il-entry-meta { padding-top: 0; }
+  .il-entry-meta span { display: inline; margin-left: 10px; }
+  .il-entry-go { margin-top: 4px; }
+  .il-essay-stage { grid-template-columns: 1fr; }
+  .il-essay-colophon { grid-column: 1; grid-row: 2; position: static; flex-direction: row; align-items: center; justify-content: space-between; margin-top: 14px; padding-top: 18px; border-top: 1px solid var(--il-hair); }
+  .il-essay-end { width: 38px; height: 38px; font-size: 14px; }
+}
+@media (max-width: 560px) {
+  .il-journal-head h1 { font-size: clamp(5.4rem, 29vw, 8.5rem); }
+  .il-journal-latin { font-size: 2.8rem; }
+  .il-journal-desc { font-size: 16px; }
+  .il-journal-empty-copy h2 { font-size: clamp(2.35rem, 11vw, 3.2rem); }
+  .il-journal-empty-lead { font-size: 16px; }
+  .il-journal-empty-art { min-height: 356px; margin-inline: calc(var(--il-gutter) * -0.35); }
+  .il-journal-empty-card { inset: 22px 2% 0 2%; min-height: 310px; padding: 22px; box-shadow: 7px 8px 0 var(--il-ink); }
+  .il-journal-empty-italic { font-size: clamp(3.1rem, 16vw, 4rem); }
+  .il-journal-empty-cn { font-size: 1.15rem; margin-top: 14px; }
+  .il-journal-empty-disc { width: 150px; height: 150px; top: -8px; right: 0; }
+  .il-journal-empty-ring { left: -10%; top: 5%; width: 80%; }
+  .il-journal-empty-strip { left: -12px; bottom: 20px; width: 160px; height: 15px; }
+  .il-journal-empty-note { font-size: 10.5px; }
+  .il-essay-head h1 { font-size: clamp(2.5rem, 11vw, 3.4rem); }
+  .il-essay-body { font-size: 17px; line-height: 2; }
+}

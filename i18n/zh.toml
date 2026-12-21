@@ -2277,3 +2277,589 @@ other = "待刊"
 
 [ixJournalEmptySpecimenNote]
 other = "空版样张 · 非文章"
+
+# ============================================================
+# ITERLIGHT · 迭光（正式主题）文案
+# ============================================================
+
+[ilBrandLatin]
+other = "ACADEMY OF INTERLINEAR STUDIES"
+
+[ilThemeName]
+other = "Iterlight"
+
+[ilMenuLabel]
+other = "目录"
+
+[ilIndexLabel]
+other = "全站目录 / INDEX"
+
+[ilIndexTitle]
+other = "从哪一页开始？"
+
+[ilIndexMain]
+other = "四个房间"
+
+[ilIndexMore]
+other = "继续翻阅"
+
+[ilIndexFoot]
+other = "ITERLIGHT · 迭光 — 自由与秩序"
+
+[ilFooterRead]
+other = "阅读"
+
+[ilFooterIndex]
+other = "索引"
+
+[ilFooterMeta]
+other = "学社"
+
+[ilFooterNote]
+other = "Skyrim 的个人数字空间。科学、艺术、思想与个人创作在这里并置：安静地读一页，也可以大胆地做一件作品。"
+
+[ilFooterTheme]
+other = "ITERLIGHT · 迭光"
+
+[ilFooterSource]
+other = "源码"
+
+[ilFooterMusic]
+other = "音乐"
+
+[ilSearchLabel]
+other = "检索"
+
+[ilViewAll]
+other = "查看全部"
+
+[ilBackHome]
+other = "返回首页"
+
+[ilToneNight]
+other = "夜间"
+
+[ilToneDay]
+other = "日间"
+
+[ilTopLink]
+other = "回到顶部"
+
+# ---- 首页 / Home ----
+
+[ilHomeTitle]
+other = "行间学社 · ITERLIGHT 迭光"
+
+[ilHomeDescription]
+other = "行间学社是 Skyrim 的个人数字空间。这里有回归分析中文读本、学习手记、数学建模与工程工坊，以及司昼、司夜两位原创角色。"
+
+[ilHeroOverlinePlace]
+other = "Skyrim 的个人数字空间"
+
+[ilHeroCn]
+other = "迭光"
+
+[ilHeroEn]
+other = "Iterlight"
+
+[ilHeroLedeStrong]
+other = "把喜欢的颜色、人物和问题放在一起。"
+
+[ilHeroLede]
+other = "这里读一点，写一点，也把正在想的事慢慢做出来——不急着把一切整理成同一个答案。"
+
+[ilHeroCtaCourse]
+other = "从课程读起"
+
+[ilHeroCtaJournal]
+other = "翻到手记"
+
+[ilHeroMetaArt]
+other = "原创角色 · 科学 · 艺术 · 创作"
+
+[ilHeroCaptionDayLabel]
+other = "日间艺术"
+
+[ilHeroCaptionDayName]
+other = "司昼 · 朝凪澪《光先落在她眼里》"
+
+[ilHeroCaptionNightLabel]
+other = "夜间艺术"
+
+[ilHeroCaptionNightName]
+other = "司夜 · 塞莱斯特《夜棱镜回望》"
+
+[ilHeroAltDay]
+other = "司昼 · 朝凪澪的日间人物艺术：蓝黑长卷发与发顶弯翘，澄蓝眼睛，仰起脸露出明亮好奇的笑；晴青与群青的色场里，她穿白底蓝牵牛花和服与深蓝腰带，蓝蝴蝶结、白花和玻璃风铃在她自己的左侧，橙、桃、柠檬色的光带从身后穿过。"
+
+[ilHeroAltNight]
+other = "司夜 · 塞莱斯特的夜间人物艺术：银白偏淡紫长卷发与编辫，石榴红眼睛，左眼尾下方一颗小痣，清冷而克制的闭唇浅笑；午夜蓝与茄紫的玻璃折光中，她穿黑色高领长裙、象牙白层叠领褶、金边红宝石领针，酒红金纹披风与黑丝带、深红蔷薇在她自己的左侧。"
+
+[ilIntroKicker]
+other = "A private space, kept open"
+
+[ilIntroTitleA]
+other = "这是我自己的地方，"
+
+[ilIntroTitleB]
+other = "也欢迎你坐一会儿。"
+
+[ilIntroP1]
+other = "行间学社是 Skyrim 的个人数字空间。这里先服务自己的学习与长期记忆：认真读过的内容，正在成形的想法，以及做了一半还想继续做的事，都放在这里。"
+
+[ilIntroP2]
+other = "科学与艺术不必被同一套道理说服。数学能生成自己的秩序，人物也可以自由地存在；一页可以安静地读，另一处不妨大胆一点。"
+
+[ilNowLabel]
+other = "现在，在这里"
+
+[ilNowCourse]
+other = "回归分析 · 读本 {{ .published }} / {{ .total }}"
+
+[ilNowPosts]
+other = "手记 · 待刊"
+
+[ilNowPostsNote]
+other = "等第一篇真正写完的文章"
+
+[ilNowProject]
+other = "CMC2026 · 数学建模档案"
+
+[ilNowCourseAction]
+other = "课程"
+
+[ilNowPostsAction]
+other = "手记"
+
+[ilNowProjectAction]
+other = "工坊"
+
+[ilCourseKicker]
+other = "读本 / TEXTBOOK"
+
+[ilCourseDesc]
+other = "Penn State STAT 501《Regression Methods》官方在线笔记的中文编校读本。从一条最简单的线开始，先读懂它为什么成立。"
+
+[ilCourseEnter]
+other = "进入课程目录"
+
+[ilLessonsLabel]
+other = "可以从这几讲读起"
+
+[ilLessonsNote]
+other = "目录只列正式站已上线的单元，沿原文顺序继续。"
+
+[ilLessonRead]
+other = "阅读"
+
+[ilJournalKicker]
+other = "手记 / JOURNAL"
+
+[ilJournalHomeTitle]
+other = "写在页边的，也值得被装订。"
+
+[ilJournalHomeLead]
+other = "有些想法还没长成一篇文章，只是一行放在页边的提醒。这里收着手记、方法、艺术与工作记录。"
+
+[ilJournalHomeEmpty]
+other = "这一卷手记，还在落笔。"
+
+[ilJournalHomeBody]
+other = "等第一篇真正写完，会出现在这里。现在，可以先到课程里读一页，或去工坊看看正在做的项目。"
+
+[ilJournalGo]
+other = "去看手记"
+
+[ilWorkshopKicker]
+other = "工坊 / ATELIER"
+
+[ilWorkshopHomeTitle]
+other = "把想法做成可以检验的东西。"
+
+[ilWorkshopHomeLead]
+other = "数学建模、本博客的工程档案，还有仍在探索中的实验。它们未必完美，但每一步都留下来。"
+
+[ilWorkshopAll]
+other = "查看全部作品"
+
+[ilProjectCmcTag]
+other = "数学建模 · CMC2026"
+
+[ilProjectCmcEnter]
+other = "打开项目档案"
+
+[ilFieldArtAlt]
+other = "深蓝底上的热湿扩散波前、观测交会弧与三站连线示意；这是概念构图，不是实验数据"
+
+[ilProjectBlogTag]
+other = "工程档案 / THIS SITE"
+
+[ilProjectBlogSummary]
+other = "这座学社本身也是作品：从 Hugo 模板到一套重新设计的视觉与编辑系统，记录它的结构与选择。"
+
+[ilProjectBlogEnter]
+other = "打开工程档案"
+
+[ilCloseKicker]
+other = "关于 / ABOUT"
+
+[ilCloseTitleA]
+other = "自由与秩序，"
+
+[ilCloseTitleB]
+other = "在这页纸上并不矛盾。"
+
+[ilCloseBody]
+other = "数学的秩序，艺术的自在，个人表达把两者接在一起。关于这间学社，也关于日与夜的两位原创角色。"
+
+[ilCloseMore]
+other = "读学社别册"
+
+# ---- 课程目录与课程主页 ----
+
+[ilCoursesKicker]
+other = "课程目录 / CATALOGUE"
+
+[ilCoursesLatin]
+other = "Curriculum"
+
+[ilCoursesIndexCourses]
+other = "在架课程"
+
+[ilCoursesIndexForm]
+other = "阅读方式"
+
+[ilCoursesIndexFormValue]
+other = "站内中文读本"
+
+[ilCoursesIndexChecked]
+other = "核验日期"
+
+[ilCatalogMetaBranch]
+other = "学科 / 分支"
+
+[ilCatalogLicenseNote]
+other = "原文与译本均保留原许可：官方笔记 CC BY-NC 4.0，中文译本 CC BY-NC-SA 4.0。"
+
+[ilCatalogContentsKicker]
+other = "目录 / SYLLABUS"
+
+[ilCatalogContents]
+other = "已上线的四讲"
+
+[ilCatalogSyllabusNote]
+other = "只列正式站已上线的单元；未上线部分不在此预写标题。"
+
+[ilCatalogOfficial]
+other = "官方课程页"
+
+[ilCoursesFootNote]
+other = "读本按 Penn State STAT 501《Regression Methods》官方现行笔记的原文顺序忠实翻译；进度、来源与许可均取自公开数据。"
+
+[ilCrumbLabel]
+other = "面包屑导航"
+
+[ilBookSeeChapters]
+other = "查看四讲目录"
+
+[ilBookLedger]
+other = "读本进度 / PROGRESS"
+
+[ilBookFactSource]
+other = "来源 / SOURCE"
+
+[ilBookFactLanguage]
+other = "形式 / FORM"
+
+[ilBookFactUpdated]
+other = "更新 / UPDATED"
+
+[ilBookChaptersKicker]
+other = "READING ORDER / 阅读顺序"
+
+[ilBookChaptersNote]
+other = "从第 1 讲开始，沿原课顺序往下读；每讲都可以单独打开。"
+
+[ilBookOpenChapter]
+other = "进入本讲"
+
+[ilBookSourcesKicker]
+other = "编校记录 / SOURCE NOTE"
+
+# ---- 手记 ----
+
+[ilJournalLatin]
+other = "Marginalia"
+
+[ilJournalPageKicker]
+other = "手记 / JOURNAL"
+
+[ilJournalPublishedCount]
+other = "已刊 {{ .count }} 篇"
+
+[ilJournalUnpublishedCount]
+other = "公开文章 · 待刊"
+
+[ilJournalLatest]
+other = "最新手记"
+
+[ilJournalEmptyKicker]
+other = "EDITOR’S NOTE / 留白"
+
+[ilJournalEmptyTitleA]
+other = "这一卷手记，"
+
+[ilJournalEmptyTitleB]
+other = "还在落笔。"
+
+[ilJournalEmptyLead]
+other = "目前还没有公开的文章。等第一篇真正写完、校过一遍，会出现在这里。"
+
+[ilJournalEmptyBody]
+other = "现在可以先到课程里读一页，或去工坊看看正在做的项目。手记会比课程慢一点，但它们会从同一个地方长出来。"
+
+[ilJournalEmptyNote]
+other = "草稿先留在抽屉里；公开之前，不在这里预支标题。"
+
+[ilJournalCtaCourse]
+other = "去读课程"
+
+[ilJournalCtaWorkshop]
+other = "去工坊看看"
+
+[ilJournalFootNote]
+other = "本页只列正式发表的手记；未完成的内容不在这里出现。"
+
+[ilArticleBack]
+other = "返回手记"
+
+[ilArticleEnd]
+other = "完"
+
+# ---- 工坊 / 项目 ----
+
+[ilAtelierKicker]
+other = "工坊 / ATELIER"
+
+[ilAtelierLatin]
+other = "Fields in making"
+
+[ilAtelierLead]
+other = "做过的东西，以及它们的实现方式。这里收着数学建模的完整推演、本博客自身的工程档案，也会放下以后完成的作品。"
+
+[ilAtelierCount]
+other = "公开档案 {{ .count }} 件"
+
+[ilAtelierFeatured]
+other = "主项目 / 01"
+
+[ilAtelierOthers]
+other = "其他项目"
+
+[ilAtelierOtherLabel]
+other = "工程档案 / 02"
+
+[ilAtelierCmcNote]
+other = "一份关于现实建模的完整档案：从分析思路、公式与证明，到问题三、问题四的算法与参考实现。"
+
+[ilAtelierOpen]
+other = "打开项目档案"
+
+[ilProjectKicker]
+other = "工坊档案 / PROJECT"
+
+[ilProjectDocsKicker]
+other = "档案目录 / ARCHIVE INDEX"
+
+[ilProjectDocsTitle]
+other = "子项目与文档"
+
+[ilProjectDocsNote]
+other = "按分析顺序排列，共 {{ .sections }} 个部分、{{ .docs }} 篇文档。每篇文档都可以直接打开。"
+
+[ilDocCount]
+other = "{{ .count }} 篇文档"
+
+[ilDocOpen]
+other = "打开"
+
+[ilProjectAbout]
+other = "项目说明"
+
+[ilProjectAboutTitle]
+other = "这份档案在做什么"
+
+[ilProjectBack]
+other = "返回工坊"
+
+[ilProjectRepo]
+other = "查看源码"
+
+[ilProjectDemo]
+other = "在线体验"
+
+[ilProjectZip]
+other = "下载源码 ZIP"
+
+[ilProjectDownload]
+other = "下载成品"
+
+[ilFieldCaption]
+other = "概念图版 · 由公开选题说明抽象而成，不是实验数据或计算结果。"
+
+[ilToc]
+other = "本篇目录"
+
+# ---- 关于 / 学社别册 ----
+
+[ilAboutKicker]
+other = "关于 / ABOUT"
+
+[ilAboutLatin]
+other = "Academy of Interlinear Studies"
+
+[ilAboutLead]
+other = "把认真读过的东西收好，也允许想象比字句走得更远。"
+
+[ilAboutOpening1]
+other = "行间学社是 Skyrim 的个人数字空间。它不隶属于任何机构，也不是一份写给所有人的出版物；它更像我给自己留的一间书房：读书、写东西、做项目，也把偶尔冒出来的想象放在一起。"
+
+[ilAboutOpening2]
+other = "“行间”是文字之间的空隙，也是从一行走向下一行的那一步。留一点空隙，不急着把一切填满，也不把还没准备好的内容假装成已经完成。"
+
+[ilAboutNowKicker]
+other = "此刻 / NOW"
+
+[ilAboutNowText]
+other = "现在，这里最完整的一块是 Penn State STAT 501《Regression Methods》的中文编校读本，已上线 4 / 18 单元；工坊里是 CMC2026 的建模档案和这个博客自己的工程记录。手记还在等第一篇真正写完的文章。"
+
+[ilAboutNowNote]
+other = "不追进度，只把每次留下来的东西做扎实。"
+
+[ilAboutPrinciplesKicker]
+other = "自由与秩序 / FREEDOM & ORDER"
+
+[ilAboutPrinciplesTitle]
+other = "两个方向，一张纸。"
+
+[ilAboutFreedomLabel]
+other = "自由"
+
+[ilAboutFreedomLatin]
+other = "Freedom"
+
+[ilAboutFreedomTitle]
+other = "允许问题不被原来的格子装住。"
+
+[ilAboutFreedomBody]
+other = "允许课程之外的问题闯进来，允许证明旁边出现一张颜色的草图，允许未完成的想法先被诚实地写下来。自由是探索发生之前的空间。"
+
+[ilAboutOrderLabel]
+other = "秩序"
+
+[ilAboutOrderLatin]
+other = "Order"
+
+[ilAboutOrderTitle]
+other = "让发生过的一切，能被再次读完。"
+
+[ilAboutOrderBody]
+other = "秩序不是把页面摆整齐就完成了。段落有清楚的层级，引用能回到原文，公式在该出现的位置出现；后来的人还能找到它、修改它。"
+
+[ilAboutPrinciplesNote]
+other = "它们并不互相取消：自由让内容有自己的生命，秩序让它值得被长期保存。"
+
+[ilAboutFiguresKicker]
+other = "原创角色 / ORIGINAL CHARACTERS"
+
+[ilAboutFiguresTitle]
+other = "司昼与司夜，两种光。"
+
+[ilAboutFiguresIntro]
+other = "司昼 · 朝凪澪与司夜 · 塞莱斯特是行间学社的两位原创角色。她们不属于课程体系，也不为栏目作拟人说明；她们是独立的人物艺术，也是 ITERLIGHT 两套主题各自的主角。"
+
+[ilAboutMioRole]
+other = "司昼 / DAY"
+
+[ilAboutMioName]
+other = "朝凪澪"
+
+[ilAboutMioLatin]
+other = "Asanagi Mio"
+
+[ilAboutMioArtTitle]
+other = "《光先落在她眼里》"
+
+[ilAboutMioBody]
+other = "蓝黑长卷发、澄蓝眼睛，白底蓝牵牛花和服配深蓝腰带；她自己的左侧有蓝蝴蝶结、白花与玻璃风铃。她代表白昼：明亮、清透，像刚被一束光点亮的瞬间。"
+
+[ilAboutMioCanon]
+other = "日系大小姐，温和好奇，容易被一件小事吸引而走神。蓝蝴蝶结、白花与风铃在她自己的左侧；这些细节不随画面镜像改动。"
+
+[ilAboutCelesteRole]
+other = "司夜 / NIGHT"
+
+[ilAboutCelesteName]
+other = "塞莱斯特·德·瓦尔蒙"
+
+[ilAboutCelesteLatin]
+other = "Céleste de Valmont"
+
+[ilAboutCelesteArtTitle]
+other = "《夜棱镜回望》"
+
+[ilAboutCelesteBody]
+other = "银白偏淡紫长卷发与编辫、石榴红眼睛，左眼尾下方有一颗小痣；黑色高领长裙、象牙白层叠领褶、金边红宝石领针与酒红金纹披风。她代表夜晚：深邃、宁静，清冷里留着一点克制的暖。"
+
+[ilAboutCelesteCanon]
+other = "西方大小姐，清冷敏锐，骄傲又容易害羞。红蔷薇与黑丝带在她自己的左侧，披风在左肩；这些细节同样不随画面镜像改动。"
+
+[ilAboutFiguresNote]
+other = "两幅作品都是为 ITERLIGHT 新绘的独立角色艺术，不是同一张图的明暗反相。角色设定以第四版原案为准，未更改核心身份特征。"
+
+[ilAboutColophonKicker]
+other = "卷末 / COLOPHON"
+
+[ilAboutColophonTitle]
+other = "这间书房是怎样搭起来的。"
+
+[ilAboutColophonBody]
+other = "本站用 Hugo 构建、GitHub Pages 发布；数学公式由自托管 KaTeX 在构建时排成真正的 HTML。主题、课程读本与本地校勘工具都在同一个仓库里维护，课程内容与主题样式保持解耦。"
+
+[ilAboutColophonLink]
+other = "翻开本博客的工程档案"
+
+[ilAboutFactBuild]
+other = "构建 / BUILD"
+
+[ilAboutFactBuildValue]
+other = "Hugo 0.165 · GitHub Pages"
+
+[ilAboutFactType]
+other = "字体 / TYPE"
+
+[ilAboutFactTypeValue]
+other = "Noto Serif SC · Noto Sans SC · Instrument Serif · DM Mono"
+
+[ilAboutFactTheme]
+other = "主题 / THEME"
+
+[ilAboutFactThemeValue]
+other = "ITERLIGHT · 迭光 / Refraction"
+
+[ilAboutFactMath]
+other = "数学 / MATH"
+
+[ilAboutFactMathValue]
+other = "构建期 KaTeX · 生成式 SVG 轨道图"
+
+# ---- 检索 / 索引 ----
+
+[ilSearchKicker]
+other = "检索 / SEARCH"
+
+[ilSearchLead]
+other = "在课程、项目、手记、知识库里找一个词。直接输入，或从下面的入口慢慢翻。"
+
+[ilScrollRegion]
+other = "横向滚动查看完整内容"

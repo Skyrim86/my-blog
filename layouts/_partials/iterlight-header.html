@@ -1,0 +1,68 @@
+{{- /* ITERLIGHT · 迭光 — public header.
+       Theme script contract: .il-header + .il-brand + button.toggle + data-day-night labels. */ -}}
+{{- $p := . -}}
+{{- $rel := $p.RelPermalink -}}
+{{- $sec := $p.Section -}}
+{{- $currentCourses := eq $sec "courses" -}}
+{{- $currentProjects := eq $sec "projects" -}}
+{{- $currentPosts := eq $sec "posts" -}}
+{{- $currentSearch := eq $p.Layout "search" -}}
+{{- $currentAbout := eq $rel (relURL "about/") -}}
+<header class="il-header">
+  <div class="il-shell il-header-inner">
+    <a class="il-brand" href="{{ site.Home.RelPermalink }}">
+      <svg class="il-brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <g fill="currentColor"><path d="M8 40V8h19v6H14v26Z"/><path d="M56 24v32H37v-6h16V24Z"/></g>
+        <path d="M20 50 38 16h7L27 50Z" fill="#273AFF"/><path d="M29 50 47 16h5L34 50Z" fill="#FF4D9A"/>
+        <path d="M16 50 34 16h3L19 50Z" fill="#18D5DF"/><circle cx="39" cy="25" r="3.2" fill="#DDF43A"/>
+      </svg>
+      <span class="il-brand-type">
+        <span class="il-brand-cn">{{ i18n "ixBrandName" }}</span>
+        <span class="il-brand-en" lang="en">{{ i18n "ilBrandLatin" }}</span>
+      </span>
+      <span class="il-brand-theme" lang="en">{{ i18n "ilThemeName" }}</span>
+    </a>
+    <nav class="il-nav" aria-label="{{ i18n "roomNavMain" }}">
+      <a href="{{ "courses/" | relURL }}"{{ if $currentCourses }} aria-current="page"{{ end }}>{{ i18n "roomNavCourses" }}</a>
+      <a href="{{ "posts/" | relURL }}"{{ if $currentPosts }} aria-current="page"{{ end }}>{{ i18n "roomNavPosts" }}</a>
+      <a href="{{ "projects/" | relURL }}"{{ if $currentProjects }} aria-current="page"{{ end }}>{{ i18n "roomNavProjects" }}</a>
+      <a href="{{ "about/" | relURL }}"{{ if $currentAbout }} aria-current="page"{{ end }}>{{ i18n "roomNavAbout" }}</a>
+    </nav>
+    <div class="il-tools">
+      <a class="il-search-link" href="{{ "search/" | relURL }}"{{ if $currentSearch }} aria-current="page"{{ end }} aria-label="{{ i18n "ilSearchLabel" }}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.7"/><path d="m15.8 15.8 5.2 5.2"/></svg>
+        <span>{{ i18n "ilSearchLabel" }}</span>
+      </a>
+      <button class="il-theme toggle" type="button" data-day="{{ i18n "roomNavDay" }}" data-night="{{ i18n "roomNavNight" }}" data-label-day="{{ i18n "ilToneDay" }}" data-label-night="{{ i18n "ilToneNight" }}" aria-label="{{ i18n "roomNavNight" }}" aria-pressed="false">
+        <svg class="il-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"/></svg>
+        <svg class="il-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15.2A8.4 8.4 0 0 1 8.8 4a8.8 8.8 0 1 0 11.2 11.2Z"/></svg>
+        <span data-theme-label>{{ i18n "ilToneNight" }}</span>
+      </button>
+      <button class="il-menu-btn" type="button" popovertarget="il-index" aria-label="{{ i18n "roomNavMenuLabel" }}">
+        <span class="il-menu-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>{{ i18n "ilMenuLabel" }}</span>
+      </button>
+    </div>
+  </div>
+  <div id="il-index" class="il-index" popover="auto" aria-label="{{ i18n "ilIndexLabel" }}">
+    <p class="il-kicker il-kicker--blue">{{ i18n "ilIndexLabel" }}</p>
+    <h2>{{ i18n "ilIndexTitle" }}</h2>
+    <div class="il-index-grid">
+      <nav aria-label="{{ i18n "ilIndexMain" }}">
+        <a href="{{ site.Home.RelPermalink }}"><small>00</small>{{ i18n "roomNavStart" }}</a>
+        <a href="{{ "courses/" | relURL }}"><small>01</small>{{ i18n "roomNavCourses" }}</a>
+        <a href="{{ "posts/" | relURL }}"><small>02</small>{{ i18n "roomNavPosts" }}</a>
+        <a href="{{ "projects/" | relURL }}"><small>03</small>{{ i18n "roomNavProjects" }}</a>
+        <a href="{{ "about/" | relURL }}"><small>04</small>{{ i18n "roomNavAbout" }}</a>
+      </nav>
+      <nav aria-label="{{ i18n "ilIndexMore" }}">
+        <a href="{{ "library/" | relURL }}"><small>·</small>{{ i18n "roomNavLibrary" }}</a>
+        <a href="{{ "notes/" | relURL }}"><small>·</small>{{ i18n "roomNavNotes" }}</a>
+        <a href="{{ "tags/" | relURL }}"><small>·</small>{{ i18n "roomNavTags" }}</a>
+        <a href="{{ "collection/" | relURL }}"><small>·</small>{{ i18n "roomNavCollection" }}</a>
+        <a href="{{ "search/" | relURL }}"><small>·</small>{{ i18n "roomNavSearch" }}</a>
+      </nav>
+    </div>
+    <p class="il-index-foot"><span>{{ i18n "ilIndexFoot" }}</span><span lang="en">A–Z / 00–04</span></p>
+  </div>
+</header>

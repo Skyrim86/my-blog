@@ -1,0 +1,172 @@
+/* ==========================================================================
+   ITERLIGHT · 迭光 — semantic tokens (single source of truth)
+   Day: warm paper, violet ink, electric blue; Night: ink-blue/violet, aqua/rose.
+   Legacy --f-* / --ix-* aliases are mapped here so the old functional page
+   families (reader, library, search, dialogs) inherit the same palette.
+   ========================================================================== */
+:root {
+  color-scheme: light;
+  /* surface + text */
+  --il-paper: #fbf5e8;
+  --il-paper-2: #fff9f0;
+  --il-surface: #fffdf7;
+  --il-surface-2: #f1eaf2;
+  --il-ink: #17132c;
+  --il-body: #2d2542;
+  --il-muted: #625a77;
+  --il-faint: #716a83;
+  --il-hair: rgba(23, 19, 44, 0.16);
+  --il-hair-strong: rgba(23, 19, 44, 0.36);
+  --il-wash: rgba(39, 58, 255, 0.055);
+  --il-wash-strong: rgba(39, 58, 255, 0.11);
+  /* vivid event colours (filled surfaces only; do not use white text on acid/cyan) */
+  --il-blue: #273aff;
+  --il-blue-deep: #1728c9;
+  --il-blue-ink: #1b30c9;
+  --il-cyan: #18d5df;
+  --il-cyan-ink: #076e77;
+  --il-acid: #ddf43a;
+  --il-pink: #ff4d9a;
+  --il-pink-soft: #ffe3ee;
+  --il-pink-ink: #ad1d64;
+  --il-coral: #ff7d33;
+  --il-coral-ink: #a93714;
+  --il-orange: #ff9126;
+  --il-iris: #674bff;
+  --il-iris-ink: #4d33c7;
+  --il-on-vivid: #100b26;
+  /* semantic roles */
+  --il-focus: #1d32d8;
+  --il-selection: #e6f85b;
+  --il-code-bg: #110f26;
+  --il-code-ink: #f4efff;
+  --il-formula-bg: #f1edff;
+  --il-formula-rule: #d3c8ff;
+  --il-night: #0b1024;
+  --il-night-2: #111834;
+  --il-night-line: rgba(255, 248, 237, 0.18);
+  --il-night-text: #fff8ed;
+  --il-night-muted: #bbc2e3;
+  /* type */
+  --il-serif: "ITERLIGHT Serif", "Noto Serif SC", "Source Han Serif SC", "Songti SC", STSong, SimSun, serif;
+  --il-sans: "ITERLIGHT Sans", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+  --il-display: "Instrument Serif", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --il-mono: "DM Mono", "Cascadia Mono", Consolas, monospace;
+  /* shape + space */
+  --il-gutter: clamp(20px, 4.4vw, 64px);
+  --il-max: 1400px;
+  --il-header-h: 78px;
+  --il-radius: 3px;
+  --il-button-radius: 3px;
+  --il-ease: cubic-bezier(0.2, 0.72, 0.2, 1);
+  --il-grad: linear-gradient(102deg, #273aff 0%, #674bff 23%, #ff4d9a 53%, #ff7d33 78%, #f0a32a 100%);
+  /* compatibility aliases for legacy page families */
+  --f-ground: var(--il-paper);
+  --f-sheet: var(--il-paper-2);
+  --f-sheet-strong: var(--il-surface);
+  --f-ink: var(--il-ink);
+  --f-ink-soft: var(--il-body);
+  --f-muted: var(--il-muted);
+  --f-accent: var(--il-blue-ink);
+  --f-accent-deep: var(--il-blue-deep);
+  --f-metal: var(--il-pink-ink);
+  --f-jewel: var(--il-coral-ink);
+  --f-sea: #79a8b4;
+  --f-rule: var(--il-hair);
+  --f-rule-strong: var(--il-hair-strong);
+  --f-wash: var(--il-wash);
+  --f-wash-strong: var(--il-wash-strong);
+  --f-shadow: 0 24px 64px rgba(23, 19, 44, 0.12);
+  --f-shadow-soft: 0 8px 24px rgba(23, 19, 44, 0.07);
+  --f-ease: var(--il-ease);
+  --f-radius: 3px;
+  --f-radius-control: 3px;
+  --f-measure: 1320px;
+  --f-reading: 44rem;
+  --f-header-height: var(--il-header-h);
+  --f-serif: var(--il-serif);
+  --f-ui: var(--il-sans);
+  --f-book: var(--il-serif);
+  --ix-paper: var(--il-paper);
+  --ix-paper-raised: var(--il-paper-2);
+  --ix-paper-sunken: #f0e8dc;
+  --ix-ink: var(--il-ink);
+  --ix-ink-soft: var(--il-body);
+  --ix-muted: var(--il-muted);
+  --ix-faint: var(--il-faint);
+  --ix-accent: var(--il-blue-ink);
+  --ix-accent-strong: var(--il-blue-deep);
+  --ix-accent-soft: #dde2ff;
+  --ix-vermilion: var(--il-pink-ink);
+  --ix-vermilion-soft: var(--il-pink-soft);
+  --ix-rule: var(--il-hair);
+  --ix-rule-strong: var(--il-hair-strong);
+  --ix-wash: var(--il-wash);
+  --ix-wash-strong: var(--il-wash-strong);
+  --ix-shadow: 0 28px 80px rgba(23, 19, 44, 0.12);
+  --ix-card: var(--il-surface);
+  --ix-glow: transparent;
+  --ix-grid: transparent;
+  --ix-on-accent: #fffdf7;
+  --ix-block-bg: var(--il-blue);
+  --ix-block-fg: #fff;
+  --ix-block-muted: #e1e5ff;
+  --ix-block-line: rgba(255, 255, 255, 0.24);
+  --ix-serif: var(--il-serif);
+  --ix-sans: var(--il-sans);
+  --ix-mono: var(--il-mono);
+  --ix-ease: var(--il-ease);
+  --ix-gutter: var(--il-gutter);
+  --ix-measure: var(--il-max);
+  --ix-header-h: var(--il-header-h);
+  --ix-radius: 3px;
+  --ix-max: var(--il-max);
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --il-paper: #0b1024;
+  --il-paper-2: #111834;
+  --il-surface: #151d3d;
+  --il-surface-2: #1b254c;
+  --il-ink: #fff8ed;
+  --il-body: #e1ddf4;
+  --il-muted: #b6bcda;
+  --il-faint: #a4acd0;
+  --il-hair: rgba(255, 248, 237, 0.18);
+  --il-hair-strong: rgba(255, 248, 237, 0.4);
+  --il-wash: rgba(132, 154, 255, 0.08);
+  --il-wash-strong: rgba(132, 154, 255, 0.16);
+  --il-blue: #93a6ff;
+  --il-blue-deep: #b3c1ff;
+  --il-blue-ink: #b2c0ff;
+  --il-cyan: #62e8ec;
+  --il-cyan-ink: #7decdf;
+  --il-acid: #e6f763;
+  --il-pink: #ff8ac4;
+  --il-pink-soft: #341d38;
+  --il-pink-ink: #ffadd6;
+  --il-coral: #ff977f;
+  --il-coral-ink: #ffb09d;
+  --il-orange: #ffba72;
+  --il-iris: #b39eff;
+  --il-iris-ink: #c8baff;
+  --il-on-vivid: #100b26;
+  --il-focus: #ffe065;
+  --il-selection: #e6f763;
+  --il-code-bg: #06091b;
+  --il-code-ink: #f4efff;
+  --il-formula-bg: #171c40;
+  --il-formula-rule: #3d478b;
+  --il-grad: linear-gradient(102deg, #9eafff 0%, #77e6ee 26%, #ff9bd0 55%, #ffb599 78%, #f0fb7b 100%);
+  --ix-paper-sunken: #080c1c;
+  --ix-accent-soft: #222c68;
+  --ix-vermilion-soft: #3b2038;
+  --ix-on-accent: #0b1024;
+  --ix-block-bg: #1c2cae;
+  --ix-block-fg: #fff;
+  --ix-block-muted: #dce2ff;
+  --f-sea: #78c4d0;
+  --f-shadow: 0 28px 80px rgba(0, 0, 0, 0.42);
+  --f-shadow-soft: 0 10px 30px rgba(0, 0, 0, 0.3);
+}

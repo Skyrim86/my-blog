@@ -1,4 +1,11 @@
-# 行间学社 · PALIMPSEST：公开装帧与原创世界
+# 行间学社 · PALIMPSEST：公开装帧与原创世界（历史，已被 ITERLIGHT 取代）
+
+> **2026-12-21 起现行装帧为 ITERLIGHT · 迭光。** 现行规范见
+> [ITERLIGHT Visual Identity & Design System](ITERLIGHT-Visual-Identity-and-Design-System.md)，
+> 本轮实施与验收见 [ITERLIGHT Implementation & Acceptance Report](ITERLIGHT-Implementation-and-Acceptance-Report.md)。
+> 本文保留用于回看 PALIMPSEST 的口径与资产来源；文中 `interlinear-home.css`、`interlinear-covers.css`、
+> `folio-styles.html`、`ix-cover.html`、`room-header.html`、`static/interlinear/` 等已退役，
+> 不要按本文重新接回。现行 `assets/css/interlinear.css` 只是未迁移功能页的兼容层。
 
 2026-12-19 起，博客的公开品牌、首页、反白主题与内页校勘统一由这一层接手。它替代已归档的《潮汐帖 · 活页本》成为现行规范；旧 `docs/folio.md` 只用于回看历史。
 

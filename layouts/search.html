@@ -1,0 +1,17 @@
+{{ define "main" }}
+<article class="il-search il-shell">
+  <header class="il-search-head">
+    <div>
+      <p class="il-kicker il-kicker--blue"><span class="il-kicker-line" aria-hidden="true"></span>{{ i18n "ilSearchKicker" }}</p>
+      <h1>{{ .Title }}</h1>
+    </div>
+    <p class="il-search-lead">{{ i18n "ilSearchLead" }}</p>
+  </header>
+
+  <div id="searchbox" class="searchbox il-search-box">
+    <input id="searchInput" disabled placeholder="{{ .Params.placeholder | default (printf "%s ↵" .Title) }}" aria-label="{{ i18n "searchInputLabel" }}" type="search" autocomplete="off" maxlength="64">
+    <ul id="searchResults" class="searchResults" aria-label="{{ i18n "searchResultsLabel" }}"></ul>
+  </div>
+
+</article>
+{{ end }}

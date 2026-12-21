@@ -1,138 +1,107 @@
-/* Theme state, same-site tone links and the optional home-page ritual.
-   One click owner: the static header's .toggle. The canonical state is
-   html[data-theme]; skyrim-tone-v1 is the only saved preference. */
+/* ITERLIGHT theme controller: header button, saved tone, optional View Transition.
+   html[data-theme] + skyrim-tone-v1 remain the only state chain. */
 (() => {
-  const root = document.documentElement
-  const header = document.querySelector('.ix-header, .folio-header')
-  const brand = header && header.querySelector('.ix-brand, .brand')
-  const base = brand ? new URL(brand.href, location.href).pathname : '/'
-  // The floating music player reads these two custom properties. Without them
-  // its fallback is the unused wallpaper variable (a 372 KB legacy image);
-  // point both moods at the real bell discs before the player paints.
-  const discBase = new URL('./', brand ? brand.href : location.href)
+  const root = document.documentElement;
+  const scrollLabel = document.currentScript && document.currentScript.dataset.scrollLabel;
+  const header = document.querySelector('.il-header');
+  const brand = header && header.querySelector('.il-brand');
+  const base = brand ? new URL(brand.href, location.href).pathname : '/';
+  const isNight = () => root.dataset.theme === 'dark';
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let running = null;
+  let nightWarmed = false;
+
+  // Keep the floating music player's fallback discs pointing at current art.
+  const discBase = new URL('./', brand ? brand.href : location.href);
   for (const mood of ['light', 'dark']) {
     root.style.setProperty('--disc-art-' + mood,
-      'url("' + new URL('bell/disc-' + (mood === 'dark' ? 'night' : 'day') + '.webp', discBase).href + '")')
+      'url("' + new URL('bell/disc-' + (mood === 'dark' ? 'night' : 'day') + '.webp', discBase).href + '")');
   }
-  const isNight = () => root.dataset.theme === 'dark'
 
   function withTone(url, dark) {
-    if (dark) url.searchParams.set('tone', 'dark')
+    if (dark) url.searchParams.set('tone', 'dark');
     else {
-      url.searchParams.delete('tone')
-      if (url.hash === '#night') url.hash = ''
-      try { if (localStorage.getItem('skyrim-tone-v1') === 'dark') url.searchParams.set('tone', 'light') } catch {}
+      url.searchParams.delete('tone');
+      if (url.hash === '#night') url.hash = '';
+      try { if (localStorage.getItem('skyrim-tone-v1') === 'dark') url.searchParams.set('tone', 'light'); } catch {}
     }
-    return url.href
+    return url.href;
   }
 
-  // Carry the chosen volume across same-site links, as before. The static
-  // header's links do not depend on this enhancement.
-  document.addEventListener('click', e => {
-    const a = e.composedPath().find(v => v.tagName === 'A')
-    if (!a || !a.href || a.getAttribute('href')?.startsWith('#')) return
-    const url = new URL(a.href)
-    if (url.origin !== location.origin || !url.pathname.startsWith(base) || !url.pathname.endsWith('/')) return
-    a.href = withTone(url, isNight())
-  }, true)
+  document.addEventListener('click', (event) => {
+    const musicTrigger = event.target.closest && event.target.closest('[data-music-open]');
+    if (musicTrigger) {
+      const host = document.getElementById('music-host');
+      const mini = host && host.shadowRoot && host.shadowRoot.querySelector('.mini');
+      if (mini) mini.click();
+      return;
+    }
+    const a = event.composedPath().find((v) => v.tagName === 'A');
+    if (!a || !a.href || a.getAttribute('href')?.startsWith('#')) return;
+    const url = new URL(a.href);
+    if (url.origin !== location.origin || !url.pathname.startsWith(base) || !url.pathname.endsWith('/')) return;
+    a.href = withTone(url, isNight());
+  }, true);
 
-  const button = header && header.querySelector('.toggle')
-  if (!button) return
-  button.setAttribute('aria-label', isNight() ? button.dataset.day : button.dataset.night)
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-  const coarse = matchMedia('(pointer: coarse)')
-  let running = null
-
-  function apply() {
-    const dark = !isNight()
-    window.applyBlogTone(dark, true)
-    const href = withTone(new URL(location.href), dark)
-    if (href !== location.href) history.replaceState(history.state, '', href)
-    if (parent !== window) {
-      try {
-        if (parent.blogMusic?.owns(window)) parent.blogMusic.setTone(dark, href)
-      } catch {}
-    } else window.blogMusic?.setTone(dark, href)
+  // Warm the other theme's artwork only after first paint or on intent.
+  function warmNight() {
+    if (nightWarmed) return;
+    nightWarmed = true;
+    document.querySelectorAll('img.il-art-night[data-src]').forEach((img) => {
+      if (img.dataset.activated === '1') return;
+      if (img.dataset.srcset) img.srcset = img.dataset.srcset;
+      img.src = img.dataset.src;
+      img.dataset.activated = '1';
+    });
+  }
+  if (isNight()) warmNight();
+  if (document.body.dataset.nightHero && !reduced.matches) {
+    if ('requestIdleCallback' in window) requestIdleCallback(warmNight, { timeout: 2200 });
+    else setTimeout(warmNight, 1200);
   }
 
+  const button = header && header.querySelector('.toggle');
+  // Wide equations, code blocks and data tables are horizontal scroll regions.
+  // Make the ones that actually scroll reachable by keyboard (axe: scrollable-region-focusable).
+  function syncScrollRegions() {
+    document.querySelectorAll('.katex-display, .il-detail-body table, .il-detail-body pre, .reader-content table, .reader-content pre, .reader-content .katex-display, .post-content table').forEach((el) => {
+      const scrolls = el.scrollWidth > el.clientWidth + 1;
+      if (scrolls) {
+        if (!el.hasAttribute('tabindex')) el.tabIndex = 0;
+        if (!el.hasAttribute('role')) el.setAttribute('role', 'group');
+        if (!el.hasAttribute('aria-label') && scrollLabel) el.setAttribute('aria-label', scrollLabel);
+        el.dataset.ilAutoRegion = '1';
+      } else if (el.dataset.ilAutoRegion === '1') {
+        el.removeAttribute('tabindex'); el.removeAttribute('role'); el.removeAttribute('aria-label');
+      }
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', syncScrollRegions);
+  else syncScrollRegions();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncScrollRegions);
+  addEventListener('load', syncScrollRegions);
+  addEventListener('resize', syncScrollRegions, { passive: true });
+  if (!button) return;
+  const commit = (dark) => window.applyBlogTone(dark, true);
   function switchTheme() {
     if (running) {
-      if (running.ritual) {
-        window.__folioRitual?.cancel()
-        running = null
-        return
-      }
-      if (typeof running.skip === 'function') running.skip()
-      else running.skipTransition()
-      apply()
-      return
+      if (typeof running.skipTransition === 'function') running.skipTransition();
+      commit(!isNight());
+      return;
     }
-    if (reduced.matches || !document.startViewTransition || document.hidden) {
-      apply()
-      return
-    }
-    // The home cover can turn the switch into a short fish → bird ritual.
-    // The module owns the overlay and calls commit at its midpoint; any
-    // unavailable capability returns false and we keep the native transition.
-    const ritual = window.__folioRitual
-    if (ritual && typeof ritual.play === 'function' && !ritual.state.error) {
-      let committed = false
-      const commit = () => {
-        if (committed) return
-        committed = true
-        apply()
-      }
-      const direction = isNight() ? 'to-light' : 'to-dark'
-      let started = false
-      try { started = ritual.play(commit, direction) === true } catch {}
-      if (started) {
-        const token = { ritual: true }
-        running = token
-        // The module finishes itself (~0.9 s). Keep a tiny guard so a late
-        // click resolves through cancel() instead of starting a second run.
-        window.setTimeout(() => { if (running === token) running = null }, 960)
-        return
-      }
-    }
-    root.classList.add('room-switch')
-    let transition
-    try { transition = document.startViewTransition(apply) }
-    catch { root.classList.remove('room-switch'); apply(); return }
-    running = transition
-    transition.ready.catch(() => {})
-    const finish = () => {
-      if (running === transition) { running = null; root.classList.remove('room-switch') }
-    }
-    transition.finished.then(finish, finish)
+    const nextDark = !isNight();
+    if (nextDark) warmNight();
+    if (reduced.matches || !document.startViewTransition || document.hidden) { commit(nextDark); return; }
+    try {
+      const transition = document.startViewTransition(() => commit(nextDark));
+      running = transition;
+      const finish = () => { if (running === transition) running = null; };
+      transition.finished.then(finish, finish);
+    } catch { commit(nextDark); }
   }
-
-  button.addEventListener('click', switchTheme)
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && running?.ritual) {
-      window.__folioRitual?.cancel()
-      running = null
-    }
-  })
-
-  // Warm the two small sprites only when the reader reaches for the theme
-  // control. No idle auto-download: the cover's own image stays the only
-  // first-paint artwork and a direct click still has the native fallback.
-  const ritual = window.__folioRitual
-  if (ritual && typeof ritual.preload === 'function') {
-    const warm = () => {
-      if (reduced.matches || coarse.matches) return
-      try { if (navigator.connection?.saveData) return } catch {}
-      try { ritual.preload() } catch {}
-    }
-    button.addEventListener('pointerenter', warm, { passive: true })
-    button.addEventListener('focus', warm)
-  }
-  reduced.addEventListener('change', () => {
-    if (running?.ritual) { window.__folioRitual?.cancel(); running = null }
-    else running?.skipTransition()
-  })
-  window.addEventListener('pagehide', () => {
-    if (running?.ritual) window.__folioRitual?.cancel()
-    else running?.skipTransition()
-  })
-})()
+  button.addEventListener('click', switchTheme);
+  button.addEventListener('pointerenter', warmNight, { passive: true });
+  button.addEventListener('focus', warmNight);
+  const href = withTone(new URL(location.href), isNight());
+  if (href !== location.href) history.replaceState(history.state, '', href);
+})();

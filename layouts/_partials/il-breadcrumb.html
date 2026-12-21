@@ -1,0 +1,9 @@
+<nav class="il-crumb" aria-label="{{ i18n "ilCrumbLabel" }}">
+  <a href="{{ site.Home.RelPermalink }}">{{ i18n "roomNavStart" }}</a>
+  {{- range .Ancestors.Reverse }}
+    {{- if not .IsHome }}
+  <span aria-hidden="true">/</span><a href="{{ .RelPermalink }}">{{ .Title }}</a>
+    {{- end }}
+  {{- end }}
+  <span aria-hidden="true">/</span><span aria-current="page">{{ .Title }}</span>
+</nav>
