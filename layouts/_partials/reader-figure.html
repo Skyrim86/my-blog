@@ -1,4 +1,7 @@
 <figure class="reader-figure">
   <img src="{{ .img.RelPermalink }}" width="{{ .width }}" height="{{ .height }}" alt="{{ .alt }}" loading="lazy" decoding="async">
-  {{- with .caption }}<figcaption>{{ . }}</figcaption>{{ end -}}
+  {{- /* Captions may contain inline math (e.g. $\phi_1=0.6$); render the
+         caption as inline Markdown so the build-time KaTeX passthrough hook
+         styles formulas instead of showing raw dollar/backslash source. */ -}}
+  {{- with .caption }}<figcaption>{{ . | markdownify }}</figcaption>{{ end -}}
 </figure>

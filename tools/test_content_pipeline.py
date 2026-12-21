@@ -25,19 +25,40 @@ class CatalogTest(unittest.TestCase):
             manifest = "docs/course-collection/course-resource-manifest"
             paths = [
                 generator, source, f"{manifest}.json", f"{manifest}.md",
-                "content/courses/regression-analysis/_index.md",
-                "data/textbooks/regression-analysis.yaml",
-                "docs/course-collection/manifests/regression-analysis.yaml",
             ]
             for name in paths:
                 target = repo / name
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(ROOT / name, target)
-            # The catalog now links a published PDF download; the generator
-            # checks that the static file exists (content is checked elsewhere).
-            pdf_target = repo / "static/downloads/courses/regression-analysis-notes.pdf"
-            pdf_target.parent.mkdir(parents=True, exist_ok=True)
-            pdf_target.write_bytes(b"%PDF-1.4\n")
+            # Build a minimal copy of EVERY catalog course instead of naming
+            # one course: the catalog schema supports multiple readers and
+            # published downloads.  The generator checks that each referenced
+            # textbook, manifest, course entry and static download exists;
+            # actual content/math is checked by the other gates.
+            catalog = yaml.safe_load((repo / source).read_text(encoding="utf-8"))
+            for course in catalog.get("courses", []):
+                course_id = course.get("id", "")
+                course_entry = f"content/courses/{course_id}/_index.md"
+                if (ROOT / course_entry).is_file():
+                    target = repo / course_entry
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(ROOT / course_entry, target)
+                for resource in course.get("resources", []):
+                    reader = resource.get("reader")
+                    if reader:
+                        for name in (
+                            f"data/textbooks/{reader}.yaml",
+                            f"docs/course-collection/manifests/{reader}.yaml",
+                        ):
+                            if (ROOT / name).is_file():
+                                target = repo / name
+                                target.parent.mkdir(parents=True, exist_ok=True)
+                                shutil.copyfile(ROOT / name, target)
+                    url = str(resource.get("url") or "")
+                    if resource.get("kind") == "download" and url.startswith("/"):
+                        target = repo / "static" / url.lstrip("/")
+                        target.parent.mkdir(parents=True, exist_ok=True)
+                        target.write_bytes(b"%PDF-1.4\n")
 
             def run(*flags):
                 return subprocess.run([sys.executable, "-X", "utf8", str(repo / generator), *flags],
