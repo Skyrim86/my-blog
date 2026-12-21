@@ -78,10 +78,28 @@ be used for this mark.
 
 ## Character art
 
-The day/night portraits were **not** regenerated for the second round either. They are
-responsive derivatives (560 / 840 / 1122 WebP) of the already-reviewed
-`prototype/site/assets/art/iterlight-v2/{mio-day,celeste-night}.webp` sources. The
+**Second round: only the day hero has a new artwork.** After the user's explicit chat
+permission, Image Studio generated `《向日面》` on plan
+`ITERLIGHT 2.0 · 司昼 · 向日面`: history key
+`72d1ff92c1b8e23ef2d509498a3dc3d69a5f568e892c0236714d7d7406b55653`, asset
+`iterlight2-mio-day`, 1536×1024. Requested quality `high`, actual receipt quality `low`
+(size correct, opaque, reportedModel gpt-image-2-codex, sha256
+`75b8f15b580ebcd5cd36668c8e6cabcb3207b8795cea07afd17e2d700bce7c3d`); its original PNG is
+in the Image Studio images store and copied to
+`work/iterlight/round2/art-review/mio-day-r2-candidate.png`. The site derivatives are
+`static/iterlight/art/mio-day-r2-{560,840,1536}.webp` (560×373 / 840×560 / 1536×1024).
+The first-round portrait `mio-day-{560,840,1122}.webp` remains on the About diptych.
+
+**Night is still the first-round `celeste-night-{560,840,1122}.webp`.** A 1536×1024
+Céleste plan (`celeste-brise` identity, asset `iterlight2-celeste-night`) was armed but the
+generator returned `Codex image generation quota is unavailable`. Image Studio records
+the attempt as `state:quota`, `used:2/5`, `remaining:3`, `needsRetryConsent:true`; the
+next retry needs an explicit new chat message (“继续生成司夜”). No new night file exists,
+and no automatic retry or provider switch was done.
+
+The first-round originals remain the reviewed identity references:
+`prototype/site/assets/art/iterlight-v2/{mio-day,celeste-night}.webp`; the
 first-round generation record (gpt-image-2 request, server delivered
 gpt-image-2-codex, 1122×1402, opaque, quality medium, one accepted generation each) is in
-`prototype/art-source/iterlight-v2/GENERATION_LOG.md`. The 1122 derivative is a
-re-encode of the reviewed WebP, not a claim of a new higher-resolution original.
+`prototype/art-source/iterlight-v2/GENERATION_LOG.md`. The 1122 derivative is a re-encode
+of the reviewed WebP, not a claim of a new higher-resolution original.

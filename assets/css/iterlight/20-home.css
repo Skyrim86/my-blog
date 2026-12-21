@@ -281,3 +281,67 @@ html[data-theme="dark"] .il-home-work { background: #07051B; border-block: 1px s
   .il-rail-inner { grid-template-columns: 1fr; }
   .il-rail a:nth-child(even) { padding-left: 0; border-left: 0; }
 }
+
+
+/* ── 2026-12-21 second hero plate: 《向日面》 ───────────────────────────────
+   Day now opens with the new landscape artwork as one full-bleed poster and
+   an ink title block at lower left.  Night intentionally keeps the Celeste
+   fold until the matching night plate lands, so these rules are light-only. */
+html:not([data-theme="dark"]) .il-hero { background: var(--il-paper); }
+html:not([data-theme="dark"]) .il-hero-sun,
+html:not([data-theme="dark"]) .il-hero-orb,
+html:not([data-theme="dark"]) .il-hero-stamp { display: none !important; }
+html:not([data-theme="dark"]) .il-hero-art { z-index: 2; }
+html:not([data-theme="dark"]) .il-hero .il-art-day {
+  position: absolute; inset: 0; width: 100%; height: 100%; max-width: none;
+  object-fit: cover; object-position: center top;
+  -webkit-mask-image: none; mask-image: none;
+}
+html:not([data-theme="dark"]) .il-hero-copy {
+  inset: auto auto 34px 42px; width: 452px;
+  padding: 23px 28px 21px; background: #101118; color: #F4F0E7;
+  z-index: 8; gap: 0;
+}
+html:not([data-theme="dark"]) .il-hero-kicker { color: #DFFF3F; font-size: 13px; }
+html:not([data-theme="dark"]) .il-hero h1 { margin-top: 18px; }
+html:not([data-theme="dark"]) .il-hero-cn { color: #F8F2E9; font-size: 116px; line-height: 0.82; }
+html:not([data-theme="dark"]) .il-hero-en {
+  color: #F8F2E9; font-size: 52px; margin-top: 26px; line-height: 0.82;
+  letter-spacing: -0.04em; -webkit-text-stroke: 0;
+}
+html:not([data-theme="dark"]) .il-hero-lede { color: #F4F0E7; font-size: 15px; margin-top: 16px; line-height: 1.75; }
+html:not([data-theme="dark"]) .il-hero-actions { margin-top: 14px; }
+html:not([data-theme="dark"]) .il-hero .il-btn { background: #DFFF3F; color: #101118; }
+html:not([data-theme="dark"]) .il-hero .il-link { color: #DFFF3F; }
+html:not([data-theme="dark"]) .il-hero-copy :focus-visible { outline-color: #DFFF3F; }
+html:not([data-theme="dark"]) .il-hero-credit {
+  position: static; margin-top: 14px; color: #CBC6D8; font-size: 11px;
+}
+
+@media (max-width: 1120px) and (min-width: 861px) {
+  html:not([data-theme="dark"]) .il-hero-copy { width: 430px; left: 32px; bottom: 28px; }
+}
+@media (max-width: 860px) {
+  html:not([data-theme="dark"]) .il-hero { display: flex; flex-direction: column; height: auto; min-height: 0; }
+  html:not([data-theme="dark"]) .il-hero-art {
+    position: relative; inset: auto; order: 1; width: 100%; height: auto;
+    aspect-ratio: 1536 / 1024; overflow: hidden; background: #fff;
+  }
+  html:not([data-theme="dark"]) .il-hero .il-art-day {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; object-position: center top;
+  }
+  html:not([data-theme="dark"]) .il-hero-copy {
+    position: relative; inset: auto; order: 2; width: 100%;
+    padding: 26px var(--il-gutter) 26px; background: #101118;
+  }
+  html:not([data-theme="dark"]) .il-hero-cn { font-size: clamp(5.9rem, 21vw, 10.5rem); }
+  html:not([data-theme="dark"]) .il-hero-en { font-size: clamp(4rem, 14.6vw, 7.3rem); margin-top: clamp(18px, 3.2vw, 28px); }
+  html:not([data-theme="dark"]) .il-hero-lede { font-size: 15.5px; margin-top: 20px; }
+  html:not([data-theme="dark"]) .il-hero-actions { margin-top: 14px; }
+  html:not([data-theme="dark"]) .il-hero-credit { margin-top: 20px; font-size: 11.5px; }
+}
+@media (max-width: 380px) {
+  html:not([data-theme="dark"]) .il-hero-cn { font-size: 5.5rem; }
+  html:not([data-theme="dark"]) .il-hero-en { font-size: 3.75rem; }
+}

@@ -12,8 +12,8 @@ PALIMPSEST / 行间试验只留作历史（`docs/interlinear.md`、git 历史）
 
 1. **先有真实内容，再有装饰。** 数字只从课程/项目数据生成：课程 4 / 18 已上线、2 个项目、
    0 篇公开手记。不编等级、不写空宣言、不铺“待刊”占位、不加装饰英文与编号。
-2. **醒目的色块与角色互不压住。** 首页满幅青场 + 原画 + 巨字；夜间反转成深墨场，
-   塞莱斯特在左，标题在右。任何字都不叠在人物或公式上。
+2. **醒目的色块与角色互不压住。** 日间首页是一部满幅角色原画（《向日面》），左下压
+   一块墨色刊名板；夜间沿用深墨场，塞莱斯特在左、标题在右。字不压人脸与公式。
 3. **一套几何，两种光。** 标记是双透镜；最重的字形用无衬线 900；英文用 Archivo 的紧凑
    全大写。黏贴的荧光渐变已退场（`--il-grad` 只留给可选的品牌注记，不在新主页面使用）。
 4. **该空就空。** 手记、知识库、收藏馆的空态只有一个小色面板和两个真出口，
@@ -30,30 +30,35 @@ PALIMPSEST / 行间试验只留作历史（`docs/interlinear.md`、git 历史）
 | `static/iterlight/brand/brand-mark-mono.svg` | 单色版：只用两个菱形轮廓，供小尺寸单色印刷 |
 | `static/iterlight/brand/favicon.svg` | 64px 圆角纸底的双透镜母图 |
 | `static/favicon.ico`、`favicon-16x16.png`、`favicon-32x32.png`、`apple-touch-icon.png`、`safari-pinned-tab.svg` | 由 `tools/iterlight/make-brand-icons.py` 同几何栅格化/单色化 |
-| `static/iterlight/og-1200x630.jpg` | 1200×630 分享卡：纸左、青场+司昼右；源 `tools/iterlight/og-source.html`、渲染器 `render-og.cjs` |
+| `static/iterlight/og-1200x630.jpg` | 1200×630 分享卡：全幅《向日面》+ 左下墨色刊名板；源 `tools/iterlight/og-source.html`、渲染器 `render-og.cjs` |
 
 标记的最小高度：界面 22px、favicon 16px；不旋转、不拉伸、不加投影。旧 PALIMPSEST 的
 “行间折光 / 棱镜柱”标记、旧首页轨道、旧吉祥物图标均已退场。
 
 ### 2.2 两位主持者
 
-沿用第一轮已审阅的原画，**本轮没有生成新角色图**（图像服务未收到可用的聊天内授权，详见
-验收报告）：
-
-- **司昼 · 朝凪澪 / Asanagi Mio**：蓝黑长发、晴蓝眼、水色牵牛花和服、蓝蝴蝶结与玻璃风铃。
-  原画用于日间首页 hero、关于页左图。文件 `static/iterlight/art/mio-day-{560,840,1122}.webp`。
-- **司夜 · 塞莱斯特·德·瓦尔蒙 / Céleste de Valmont**：银白长卷发、石榴红眼与小痣、
-  黑高领与酒红披风、红蔷薇。原画用于夜间首页 hero、关于页右图。
-  文件 `static/iterlight/art/celeste-night-{560,840,1122}.webp`。
+- **司昼 · 朝凪澪 / Asanagi Mio**：蓝黑长卷发与发顶弯翘、晴蓝眼、白底蓝牵牛花和服、
+  深蓝腰带；蓝蝴蝶结、白花与玻璃风铃在本人左侧（观者右）。第二轮新绘的横幅
+  **《向日面》**（1536×1024）用于日间首页 hero：白色场、电光青大圆盘、柠檬黄面与橙粉
+  光带，人物低机位全身扭转、举臂扬袖；请求 quality high，实际回执为 low。
+  文件 `static/iterlight/art/mio-day-r2-{560,840,1536}.webp`。
+- **司夜 · 塞莱斯特·德·瓦尔蒙 / Céleste de Valmont**：银白长卷发与编辫、石榴红眼、
+  左眼尾下小痣；黑色高领长裙、酒红披风、红蔷薇与黑丝带。夜间首页 hero、关于页右图
+  仍是第一轮已审阅的《夜棱镜回望》，文件 `celeste-night-{560,840,1122}.webp`。
+  第二轮夜间新图已形成 1536×1024 方案并发起生成，但 Codex 图像额度不可用，**没有新图落地**；
+  详见验收报告 6.1，不拿第一轮旧图冒充新作。
 
 两位只在首页 hero、关于页档案与 404 的品牌图形里出现；课程、读本、工具栏不放角色。
-原图由 `prototype/art-source/iterlight-v2/GENERATION_LOG.md` 记录，1122 是原图尺寸的导出版本。
+第一轮日/夜原图由 `prototype/art-source/iterlight-v2/GENERATION_LOG.md` 记录；
+关于页仍用第一轮司昼《光先落在她眼里》与司夜《夜棱镜回望》的竖幅原画。
 
 ### 2.3 图像资产
 
 | 资产 | 规格 / 来源 | 用法 |
 | --- | --- | --- |
-| 日/夜角色 WebP ×6 | 复用第一轮已审阅原图；560/840/1122 三档 | 日/夜 hero，1100 以上用 1122，手机用 560；暗色在点击切换时按需载入 |
+| `static/iterlight/art/mio-day-r2-{560,840,1536}.webp` | 第二轮《向日面》新绘横幅，1536×1024 原图（过程区原图 sha256 `75b8f15b…`）；560×373 / 840×560 / 1536×1024 | 日间首页 hero 全幅：`object-fit: cover; object-position: center top`，`sizes=100vw`，≤860px 改为图上、墨色刊名板在下 |
+| `static/iterlight/art/mio-day-{560,840,1122}.webp` | 第一轮《光先落在她眼里》 | 关于页左图；不再用于首页 |
+| `static/iterlight/art/celeste-night-{560,840,1122}.webp` | 第一轮《夜棱镜回望》 | 夜间 hero、关于页右图；第二轮新夜间图因生成额度未落地 |
 | `static/iterlight/art/field-phase-day{,-820}.webp` | 1640×1280 / 820×640，120 KB / 50 KB；来自数学艺术研究 **CMC Phase Plate** 纸面版 | 首页“工坊”段、工坊页 CMC 主档、CMC 项目页；始终用纸面版，作为深色场上的印刷海报 |
 | `static/iterlight/art/field-phase-night{,-820}.webp` | 同图夜间版，133 KB / 58 KB | 预留给暗色深场；当前模板未接线（不是死资源宣称） |
 | `static/iterlight/art/*.` 中已删 | 第一轮 `field-cmc.svg` 与其生成器已删；git 历史可回看 | — |
@@ -115,11 +120,16 @@ Instrument Serif 仅留给旧功能表的历史调用；新页面不使用。字
   顶栏固定高 `--il-header-h: 70px`。
 - 断点：`1040px` / `980px` 双栏收起；`860–900px` 导航换为按钮与 popover；`560px`
   手机大标题与单列；`380px` 再处理首页 hero 字号。实测 1440 / 768 / 390 / 360 无横向溢出。
-- **首页**：`il-hero`（满幅色面、巨型「迭光 / ITERLIGHT」、角色原画、两枚主按钮、真实进度
-  credit）→ `il-rail`（五项真实入口：课程、工坊、本博客、手记、向下箭头）→ `il-home-courses`
-  （回归分析大课名、4/18 进度、四讲清单）→ 仅当有公开文章时的 `il-home-posts`（当前 0，不显示）
-  → `il-home-work`（深场、CMC 概念海报与项目行）→ `il-home-about` 短句 → 页脚。
-  日间为青场；`html[data-theme=dark]` 时反转为深紫场并换塞莱斯特。`data-night-hero` 标记首页。
+- **首页**：`il-hero` → `il-rail`（五项真实入口：课程、工坊、本博客、手记、向下箭头）→
+  `il-home-courses`（回归分析大课名、4/18 进度、四讲清单）→ 仅当有公开文章时的
+  `il-home-posts`（当前 0，不显示）→ `il-home-work`（深场、CMC 概念海报与项目行）→
+  `il-home-about` 短句 → 页脚。
+  - **日间**：新绘《向日面》1536×1024 满幅铺开，左下叠 452px 墨色刊名板（kicker、巨字
+    「迭光 / ITERLIGHT」、lede、两枚按钮、真实 4/18 credit；白字或酸绿点）。≤860px 时
+    原图在上（3:2）、全宽墨色刊名板在下；≤380px 再降字。刊名板永远是实底，不压人脸。
+  - **夜间**：`html[data-theme=dark]` 时仍是第一轮深紫场折幅：塞莱斯特在左（原画竖裁）、
+    右侧大标题与描边 ITERLIGHT；夜间新图待额度恢复后再换成与日间同构的横幅。
+  - 只有日间 hero 的覆盖写在 `html:not([data-theme="dark"])` 下；不要把这些规则误扩到夜间。
 - **课程目录**：大 H1 → 主线课程双栏（左：课程名/简介/进度/两个按钮；右：蓝底真实课表）→
   底注；没有课时网格、没有占位卡片。
 - **课程主页**：白纸 H1 → 深色进度牌（4 / 18、来源、日期、作者）→ 课节目录 →
@@ -228,7 +238,8 @@ Instrument Serif 仅留给旧功能表的历史调用；新页面不使用。字
 | --- | --- | --- |
 | Noto Serif SC / Noto Sans SC | google/fonts 可变字体；子集由 `subset-fonts.py` 生成 | SIL OFL 1.1 |
 | Archivo / DM Mono / Instrument Serif | google/fonts 官方字体文件；许可在 `static/fonts/iterlight/licenses/` | SIL OFL 1.1 |
-| 日/夜角色原画 | 第一轮已审阅的 ITERLIGHT v2 原案，由服务端图像模型生成；生成日志在过程区 | 项目原创资产；**本轮未重生成** |
+| 司昼《向日面》新绘 | 由图像创作服务生成：请求 high / 1536×1024，实际回报 quality low / 1536×1024；原图 sha256 `75b8f15b…`、2,066,535 B，在过程区 `work/iterlight/round2/art-review/` | 项目原创资产；同一身份参考 `blog-mio-day-v2`，人工审阅通过后才接入日间 hero；不能宣称 high 档生效 |
+| 司夜第一轮《夜棱镜回望》、司昼第一轮《光先落在她眼里》 | 第一轮已审阅 v2 原案，服务端图像模型生成；日志在过程区 | 项目原创资产；关于页继续使用；第二轮夜间新图尚未生成 |
 | CMC Phase Plate | `tools/iterlight/math-art/scripts/generate_cover.py` 确定性计算绘制 | 项目原创；明确为概念图版，非数据/计算结果 |
 | Double Lens / OG 字排 | 本项目设计与栅格化 | 项目原创 |
 | 课程笔记、公式与项目文档 | 见 `data/textbooks/`、项目正文与原许可 | 本轮未改正文，许可不变 |

@@ -1,4 +1,3 @@
-<!-- ITERLIGHT OG 1200x630 — source. Render with tools/iterlight/render-og.cjs from the repo root. -->
 <!doctype html>
 <html lang="zh-CN">
 <head>
@@ -7,38 +6,30 @@
 @font-face{font-family:Archivo;src:url(../../static/fonts/iterlight/files/archivo-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:block}
 @font-face{font-family:SansSC;src:url(../../static/fonts/iterlight/NotoSansSC-VF-subset.woff2) format("woff2-variations");font-weight:100 900;font-display:block}
 @font-face{font-family:SerifSC;src:url(../../static/fonts/iterlight/NotoSerifSC-VF-subset.woff2) format("woff2-variations");font-weight:200 900;font-display:block}
-*{box-sizing:border-box}html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:#F4F0E7}
-.card{position:relative;width:1200px;height:630px;overflow:hidden;background:#F4F0E7;color:#101118;font-family:SansSC,sans-serif}
-.right{position:absolute;inset:0 0 0 560px;background:#02A6EE;overflow:hidden}
-.sun{position:absolute;width:390px;height:390px;border-radius:50%;background:#FF3F83;right:-110px;top:-125px}
-.orb{position:absolute;width:230px;height:230px;border-radius:50%;background:#DFFF3F;right:350px;top:-125px}
-.art{position:absolute;right:-76px;top:0;height:135%;width:auto;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 20%);mask-image:linear-gradient(to right,transparent 0,#000 20%)}
-.left{position:absolute;inset:0 0 0 0;width:670px;padding:42px 0 0 52px;z-index:3}
-.brand{display:flex;align-items:center;gap:11px;font:800 24px/1 Archivo,sans-serif;letter-spacing:-.03em}
-.brand img{width:39px;height:39px}
-.brand i{font:800 14px/1 SansSC;font-style:normal;padding:6px 7px 7px;background:#101118;color:#F4F0E7;letter-spacing:.06em}
-.cn{margin-top:42px;font:900 206px/.82 SansSC;letter-spacing:-.085em;margin-left:-7px}
-.en{margin-top:24px;font:850 87px/.8 Archivo;letter-spacing:-.065em}
-.foot{position:absolute;left:52px;bottom:27px;display:flex;align-items:center;gap:17px;font:600 15px/1 SansSC;letter-spacing:.03em}
-.foot span{display:inline-flex;align-items:center;gap:8px}
-.foot span+span:before{content:"";width:5px;height:5px;border-radius:50%;background:#FF3F83}
-.stamp{position:absolute;z-index:5;right:46px;top:40px;width:102px;height:102px;border-radius:50%;background:#101118;color:#F4F0E7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:700 12px/1.2 SansSC;letter-spacing:.08em;transform:rotate(8deg)}
-.stamp:before{content:"";position:absolute;inset:6px;border:1px solid rgba(244,240,231,.45);border-radius:50%}
+*{box-sizing:border-box}html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:#101118}
+.card{position:relative;width:1200px;height:630px;overflow:hidden;background:#101118;color:#F4F0E7;font-family:SansSC,sans-serif}
+.art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
+.block{position:absolute;z-index:2;left:30px;bottom:26px;width:372px;background:#101118;padding:19px 23px 17px}
+.brand{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.brand img{width:27px;height:27px}
+.brand b{font:800 17px/1 Archivo,sans-serif;letter-spacing:-.03em;color:#F8F2E9}
+.brand i{font:800 10px/1 SansSC;font-style:normal;padding:3px 4px 4px;background:#F4F0E7;color:#101118;letter-spacing:.07em}
+.kicker{font:600 11px/1.5 SansSC;letter-spacing:.09em;color:#DFFF3F}
+.cn{font:900 96px/.82 SansSC;letter-spacing:-.085em;color:#F8F2E9;margin-left:-3px}
+.en{font:850 45px/.82 Archivo;letter-spacing:-.04em;color:#F8F2E9;margin-top:17px}
+.lede{font:500 13px/1.75 SansSC;letter-spacing:.005em;color:#F4F0E7;margin-top:12px}
 </style>
 </head>
 <body>
 <div class="card">
-  <div class="right">
-    <span class="sun"></span><span class="orb"></span>
-    <img class="art" src="../../static/iterlight/art/mio-day-1122.webp" alt="">
-  </div>
-  <div class="left">
-    <div class="brand"><img src="../../static/iterlight/brand/brand-mark.svg" alt="">ITERLIGHT <i>迭光</i></div>
+  <img class="art" src="../../static/iterlight/art/mio-day-r2-1536.webp" alt="">
+  <div class="block">
+    <div class="brand"><img src="../../static/iterlight/brand/brand-mark-paper.svg" alt=""><b>ITERLIGHT</b><i>迭光</i></div>
+    <div class="kicker">Skyrim 的个人空间</div>
     <div class="cn">迭光</div>
     <div class="en">ITERLIGHT</div>
-    <div class="foot"><span>Skyrim 的个人网站</span><span>课程 · 建模 · 角色</span></div>
+    <div class="lede">课程读本、数学建模与本站工程记录。</div>
   </div>
-  <div class="stamp"><span>司昼</span><span>朝凪澪</span></div>
 </div>
 </body>
 </html>
