@@ -12,12 +12,12 @@ python tools/course-studio/server.py            # http://127.0.0.1:1416
 
 | 文件 | 职责 |
 | --- | --- |
-| `server.py` | `ThreadingHTTPServer`：只绑定 `127.0.0.1`，提供静态 UI 与本地 JSON API；写请求需 `X-Course-Studio: 1`；内嵌 Hugo 预览（默认 1317）。 |
-| `studio_store.py` | 数据层：读写 `data/course-catalog.yaml`、`data/textbooks/<reader>.yaml`、`course-chapters/<reader>/<slug>.md`、章节清单；版本哈希、备份、门禁与回滚。 |
-| `ui/index.html` / `ui/course-studio.css` / `ui/course-studio.js` | 无构建步骤的原生 ES module 界面：课程目录、课程信息/资源/读本、章节编辑、即时排版、预览、校验、发布。 |
+| `server.py` | `ThreadingHTTPServer`：只绑定 `127.0.0.1`，提供静态 UI 与本地 JSON API；写请求需 `X-Course-Studio: 1`；内嵌 Hugo 预览（默认 1317）；PDF 出版路由调用相邻 CourseForge。 |
+| `studio_store.py` | 数据层：读写 `data/course-catalog.yaml`、`data/textbooks/<reader>.yaml`、`course-chapters/<reader>/<slug>.md`、章节清单；版本哈希、备份、门禁与回滚；`register_pdf` 替换 PDF 并登记下载资源。 |
+| `ui/index.html` / `ui/course-studio.css` / `ui/course-studio.js` | 无构建步骤的原生 ES module 界面：课程目录、课程信息/资源/读本/PDF 出版、章节编辑、即时排版、预览、校验、发布。 |
 | `ui/vendor/openmarkdown/` | 固定版本 `@openmarkdown-dev/editor@0.2.2` 浏览器构建 + LICENSE；**不要**用 CDN 或自动升级。 |
 | `ui/favicon.svg` | 本地工作台图标。 |
-| `test_store.py` | 数据层测试：在临时副本上真实执行 `export_manifest.py` / `check_textbooks.mjs`，覆盖保存、版本冲突、审校撤回、发布、回滚、新读本/新章。 |
+| `test_store.py` | 数据层测试：在临时副本上真实执行 `export_manifest.py` / `check_textbooks.mjs`，覆盖保存、版本冲突、审校撤回、发布、回滚、新读本/新章与 PDF 登记。 |
 | `.course-studio/`（运行时） | 备份、预览日志；已加入 `.gitignore`，不要提交。 |
 
 ## 数据规则摘要
@@ -26,6 +26,7 @@ python tools/course-studio/server.py            # http://127.0.0.1:1416
 - 保存章节：必须带 `bodyVersion` 与 `metaVersion`；保存正文/标题/摘要会更新清单哈希并把 `translation` 撤回 `in_review`、`publication` 撤回 `not_published`，三向审校回到未审。`mode` 仅 `draft` 或 `reviewing`。
 - 发布章节：`confirm_review: true` 且版本匹配；写 `approved` / `fidelity|mathematics|language = passed` / `published`，再跑门禁。发布不代替人工复核。
 - 新课程初始 `draft`、`resources: []`；新读本生成 book 与 manifest 骨架（`sources: []`），不能直接发布；有来源的读本才能新增章节。
+- PDF 出版（`POST /api/pdf/build`）：只调用 CourseForge 的 `build`（其门禁先通过），读 `builds/latest.json`，把 PDF 复制到 `static/downloads/courses/` 并登记为下载资源；默认 `reviewing`，勾选确认后才 `published`。需 CourseForge 仓库与工具链；不代替内容审阅。详见 `docs/course-studio.md`。
 - 发布站点只接受课程路径改动，并调用 `scripts/push-blog.sh --all <message>`。范围外工程改动会阻止发布。
 
 完整字段与门禁见 [`docs/course-collection/content-model.md`](../../docs/course-collection/content-model.md)，使用说明与设计边界见 [`docs/course-studio.md`](../../docs/course-studio.md)。

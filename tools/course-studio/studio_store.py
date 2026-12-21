@@ -434,6 +434,119 @@ class StudioStore:
             raise
         return self.course_detail(course["id"])
 
+    def register_pdf(self, payload: dict) -> dict:
+        """Copy a built PDF and register it as the course's download resource.
+
+        The PDF must already exist (usually produced by CourseForge's approved
+        build). This method only manages Blog files: it backs up the catalog,
+        download files and generated snapshots, replaces the PDF atomically,
+        updates the resource, then runs the same export/content gates.
+        """
+
+        if not isinstance(payload, dict):
+            raise StoreError("缺少 PDF 登记数据")
+        course_id = str(payload.get("courseId") or "").strip()
+        source_value = str(payload.get("pdfPath") or "").strip()
+        if not SLUG.fullmatch(course_id) or not source_value:
+            raise StoreError("缺少课程或 PDF 路径")
+        source = Path(source_value).expanduser().resolve()
+        if not source.is_file() or source.suffix.lower() != ".pdf":
+            raise StoreError("找不到 PDF 构建产物", 404, "PDF_NOT_FOUND")
+        size = source.stat().st_size
+        if size < 1024 or size > 100 * 1024 * 1024:
+            raise StoreError("PDF 文件大小异常（需 1 KB–100 MB）", 400, "PDF_INVALID")
+
+        catalog = self.load_catalog()
+        index, existing_course = self._find_course(catalog, course_id)
+        if existing_course is None:
+            raise StoreError("未知课程", 404, "COURSE_NOT_FOUND")
+        course = copy.deepcopy(existing_course)
+        resources = copy.deepcopy(course.get("resources", []))
+        download_index = next(
+            (
+                i
+                for i, item in enumerate(resources)
+                if item.get("kind") == "download" and str(item.get("url", "")).startswith("/downloads/courses/")
+            ),
+            None,
+        )
+        if download_index is None:
+            groups = course.get("resource_groups") or []
+            if not groups:
+                raise StoreError("课程没有资源分组，不能登记下载资源")
+            resource_id = f"{course_id}-pdf"
+            suffix = 2
+            while any(item.get("id") == resource_id for item in resources):
+                resource_id = f"{course_id}-pdf-{suffix}"
+                suffix += 1
+            target_relative = f"downloads/courses/{course_id}.pdf"
+            title = str(payload.get("title") or f"{course.get('title', course_id)} 读本 PDF").strip()
+            description = str(payload.get("description") or "由 CourseForge 构建的 A4 打印版。").strip()
+            resource = {
+                "id": resource_id,
+                "group": groups[0]["id"],
+                "kind": "download",
+                "title": title,
+                "description": description,
+                "status": "published" if payload.get("publish") else "reviewing",
+                "url": "/" + target_relative,
+            }
+            resources.append(resource)
+        else:
+            resource = resources[download_index]
+            url = str(resource.get("url", ""))
+            target_relative = url.lstrip("/")
+            if not target_relative.startswith("downloads/courses/"):
+                raise StoreError("已有下载资源的地址不在 downloads/courses 下", 400, "PDF_PATH_INVALID")
+            if payload.get("title"):
+                resource["title"] = str(payload["title"]).strip()
+            if payload.get("description"):
+                resource["description"] = str(payload["description"]).strip()
+            if not resource.get("title"):
+                raise StoreError("下载资源缺少标题")
+            resource["status"] = "published" if payload.get("publish") else "reviewing"
+        target = (self.root / "static" / target_relative).resolve()
+        if not target.is_relative_to((self.root / "static" / "downloads" / "courses").resolve()):
+            raise StoreError("PDF 目标路径越界", 400, "PDF_PATH_INVALID")
+        if target.suffix.lower() != ".pdf":
+            raise StoreError("PDF 目标必须以 .pdf 结尾", 400, "PDF_PATH_INVALID")
+
+        course["resources"] = resources
+        candidate = copy.deepcopy(catalog)
+        candidate["courses"][index] = course
+        candidate.setdefault("meta", {})["updated"] = _now_date()
+        paths = [
+            self.catalog_path,
+            self.root / "docs/course-collection/course-resource-manifest.json",
+            self.root / "docs/course-collection/course-resource-manifest.md",
+            target,
+        ]
+        backup = self.backup(paths)
+        try:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            tmp = target.with_name(target.name + f".{os.getpid()}.tmp")
+            shutil.copyfile(source, tmp)
+            os.replace(tmp, target)
+            self.write_atomic(self.catalog_path, _dump_catalog(candidate))
+            self.run_export()
+            if course.get("status") == "published":
+                self.run_textbook_source_check()
+        except Exception:
+            self.restore(backup, paths)
+            raise
+        detail = self.course_detail(course_id)
+        return {
+            **detail,
+            "pdf": {
+                "path": target_relative,
+                "url": "/" + target_relative,
+                "bytes": target.stat().st_size,
+                "sha256": _sha256_bytes(target.read_bytes()),
+                "status": resource["status"],
+                "resourceId": resource["id"],
+            },
+        }
+
     def new_reader(self, payload: dict) -> dict:
         if not isinstance(payload, dict) or not isinstance(payload.get("courseId"), str):
             raise StoreError("缺少课程")

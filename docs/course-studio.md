@@ -19,6 +19,7 @@ Windows 也可以双击仓库根目录的 `启动课程工作台.bat`（纯 ASCI
 - **资源组织**：编辑资源分组标题、顺序与显示条件；编辑每个资源的标题、说明、分组、状态、链接/主要读本标记；增删分组，上移下移，添加外部资料。已发布课程必须有且只有一个已发布的 `primary` reader（门禁会拒绝不合法的保存）。
 - **读本与章节**：查看每个读本的章节与发布状态；新建草稿读本（空清单/来源）；有来源的读本下新增章节草稿；点击章节进入编辑器。
 - **章节编辑**：标题、摘要、Markdown 正文。支持 `.md/.mdx` 导入与只读 `.zip` 选篇（仅在内存中解析，拒绝路径穿越；单文件 2 MB、ZIP 8 MB、总计 12 MB 的上限由服务端检查）。
+- **PDF 出版**：在课程的「PDF 出版」页选择 CourseForge 课程库与课程 ID，调用 `courseforge build <id>`（不绕过它的权利、审阅与构建门禁）；构建成功后读取 `builds/latest.json` 的 PDF，复制到 `static/downloads/courses/`，登记/更新该课程的 `kind: download` 资源，并跑导出门禁。默认把资源置为 `reviewing`（需人工勾选确认后才置为 `published`）。替换已有下载资源时保留资源 id、分组、标题与说明（可修改）；没有下载资源时创建 `<course-id>-pdf`。每次替换都备份并失败回滚。
 - **保存与发布**：保存章节可选择「草稿」或「审阅中」；保存为审阅中会写清单 `in_review/not_published`，任何修改都使旧审校失效。发布必须勾选三项复核确认，写 `approved/passed/published`。发布只改本地文件；公开站点仍需“修改与发布”中显式推送。
 - **校验**：快速校验 = `export_manifest.py --check` + `check_textbooks.mjs --no-site --no-math --no-self-test`；完整校验再调用 `scripts/push-blog.sh --validate-only`。错误输出原样显示。
 - **修改与发布**：显示 git 状态；只允许课程路径（`data/course-catalog.yaml`、`data/textbooks/`、`course-chapters/`、`docs/course-collection/`、`static/downloads/courses/`）。存在范围外改动时拒绝发布，需先在常规工作流中提交或处理。发布调用 `scripts/push-blog.sh --all "<message>"`（校验 → 构建 → 提交 → 推送 → CI 复核）。
@@ -51,6 +52,7 @@ Windows 也可以双击仓库根目录的 `启动课程工作台.bat`（纯 ASCI
 | GET | `/api/chapter?reader=&slug=` | 章节正文、版本哈希、清单状态 |
 | GET | `/api/git-status` | 工作区改动与可发布性 |
 | GET | `/api/preview/status` | Hugo server 预览状态 |
+| GET | `/api/pdf/options?course=` | CourseForge 检查、课程库与课程列表、本机上次选择（忽略在 `.course-studio/`） |
 | GET | `/api/validate?level=source|full` | 运行门禁并返回各步输出 |
 | POST | `/api/course/new`、`/api/course/save` | 新建草稿 / 保存课程设置与资源（带 expected_version） |
 | POST | `/api/reader/new` | 新建草稿读本（骨架，无来源、不可直接发布） |
@@ -58,12 +60,13 @@ Windows 也可以双击仓库根目录的 `启动课程工作台.bat`（纯 ASCI
 | POST | `/api/import` | 解析 `.md/.mdx/.zip` 导入文本 |
 | POST | `/api/preview/start` | 启动内嵌 Hugo 预览 |
 | POST | `/api/publish` | 校验并发布课程路径（带 `confirm:true`、提交说明） |
+| POST | `/api/pdf/build` | 调 CourseForge build 并登记 PDF（`courseId`、`library`、`courseforgeCourse`、`title`、`description`、`publish`）；可能需要数分钟 |
 
 测试：
 
 ```powershell
 cd my-blog
-python tools/course-studio/test_store.py        # 6 个数据层/回滚/发布测试，在临时副本上跑真实门禁
+python tools/course-studio/test_store.py        # 7 个数据层/回滚/发布/PDF 登记测试，在临时副本上跑真实门禁
 python -X utf8 tools/test_content_pipeline.py
 python tools/admin/test/test_course_shortcuts.py
 ```
@@ -76,5 +79,6 @@ python tools/admin/test/test_course_shortcuts.py
 - 发布只对**课程范围**路径自动处理；模板、脚本、样式、文档等工程改动请在普通 git 流程中先提交，再在 Studio 里发布课程内容。
 - 章节目录当前按公开读本中的 `chapters` 顺序；清单中未写入读本的单元只读列出。
 - 新建读本只是合法草稿骨架；补来源、权利证据、审阅与发布须按课程内容规范完成。不能在来源未核时用 Studio 强制公开。
-- PDF 生成按钮/自动 PDF 流程尚未接入本控制台；`kind: download` 资源已可编辑与校验。完整教材 PDF 由 CourseForge 的通过链生成（见该仓库 `docs/build-release.md`），发布文件放 `static/downloads/courses/` 后在此登记。
+- PDF 生成需要本机有相邻的 `courseforge` 仓库（或设 `COURSEFORGE_HOME`/`COURSEFORGE_LIBRARY`）并具备其构建工具链（Pandoc、XeLaTeX、字体）。控制台只调用其 `build`，不会替它完成来源研究、翻译、审阅或批准。首次使用需在表单里选课程库与 CourseForge 课程 ID；上次选择只存在本机 `.course-studio/pdf-targets.json`。
+- 一个课程当前只有一个 PDF 下载槽：若已有站内 `kind: download` 资源就替换它并沿用已有路径；没有则创建 `<course-id>-pdf`。不支持单章 PDF 或多 PDF 附件列表，也不在服务端生成 PDF 缩略图/逐页预览——仍需打开产物检查。一次构建需 1–3 分钟，是同步本地请求；期间别关服务或刷新页面。
 - 本轮没有新增或修改公开站点的 AI 接口；工作台不发任何 AI 请求。

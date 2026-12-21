@@ -6,6 +6,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import yaml
+
 from studio_store import StoreError, StudioStore
 
 REPO = Path(__file__).resolve().parents[2]
@@ -31,6 +33,14 @@ class StudioStoreTest(unittest.TestCase):
             target = self.root / relative
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(REPO / relative, target)
+        catalog = yaml.safe_load((self.root / "data/course-catalog.yaml").read_text(encoding="utf-8"))
+        for course in catalog.get("courses", []):
+            for resource in course.get("resources", []):
+                url = resource.get("url", "")
+                if resource.get("kind") == "download" and url.startswith("/"):
+                    placeholder = self.root / "static" / url.lstrip("/")
+                    placeholder.parent.mkdir(parents=True, exist_ok=True)
+                    placeholder.write_bytes(b"%PDF-1.4\n% test fixture\n")
         self.store = StudioStore(self.root, self.root / ".course-studio")
 
     def test_overview_detail_and_chapter_versions(self):
@@ -156,6 +166,40 @@ class StudioStoreTest(unittest.TestCase):
         })
         self.assertEqual(published["status"], "published")
         self.assertEqual(self.store.overview()["courses"][0]["publishedChapters"], 5)
+
+    def test_register_pdf_replaces_download_and_can_unpublish_it(self):
+        source = Path(self.temp.name) / "built.pdf"
+        source.write_bytes(b"%PDF-1.7\n" + b"built pdf payload " * 200)
+        detail = self.store.register_pdf(
+            {
+                "courseId": "regression-analysis",
+                "pdfPath": str(source),
+                "title": "回归分析读本 PDF · 测试构建",
+                "description": "更新后的下载说明。",
+                "publish": True,
+            }
+        )
+        self.assertEqual(detail["pdf"]["url"], "/downloads/courses/regression-analysis-notes.pdf")
+        self.assertEqual(detail["pdf"]["status"], "published")
+        self.assertTrue(detail["pdf"]["sha256"])
+        resource = next(r for r in detail["course"]["resources"] if r["id"] == detail["pdf"]["resourceId"])
+        self.assertEqual(resource["title"], "回归分析读本 PDF · 测试构建")
+        self.assertEqual(resource["status"], "published")
+        target = self.root / "static/downloads/courses/regression-analysis-notes.pdf"
+        self.assertEqual(target.read_bytes(), source.read_bytes())
+        snapshot = (self.root / "docs/course-collection/course-resource-manifest.md").read_text(encoding="utf-8")
+        self.assertIn("测试构建", snapshot)
+        after = self.store.register_pdf(
+            {
+                "courseId": "regression-analysis",
+                "pdfPath": str(source),
+                "publish": False,
+            }
+        )
+        self.assertEqual(after["pdf"]["status"], "reviewing")
+        # A second registration without an explicit title keeps the previous title.
+        resource = next(r for r in after["course"]["resources"] if r["id"] == after["pdf"]["resourceId"])
+        self.assertEqual(resource["title"], "回归分析读本 PDF · 测试构建")
 
 
 if __name__ == "__main__":

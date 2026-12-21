@@ -331,7 +331,7 @@ async function loadCourse(id, tab = 'info') {
   const data = await api(`/api/course?id=${encodeURIComponent(id)}`);
   S.course = data;
   S.courseDraft = clone(data.course);
-  S.courseTab = ['info', 'resources', 'readers'].includes(tab) ? tab : 'info';
+  S.courseTab = ['info', 'resources', 'readers', 'pdf'].includes(tab) ? tab : 'info';
   S.view = 'course';
   showView('course');
   setActiveNav('');
@@ -352,6 +352,7 @@ function renderCourseView() {
         <button type="button" role="tab" data-course-tab="info" aria-selected="${S.courseTab === 'info'}">课程信息</button>
         <button type="button" role="tab" data-course-tab="resources" aria-selected="${S.courseTab === 'resources'}">资源组织</button>
         <button type="button" role="tab" data-course-tab="readers" aria-selected="${S.courseTab === 'readers'}">读本与章节</button>
+        <button type="button" role="tab" data-course-tab="pdf" aria-selected="${S.courseTab === 'pdf'}">PDF 出版</button>
       </div>
     </header>
     <div id="coursePanel" class="course-panel"></div>`;
@@ -381,6 +382,7 @@ function renderCoursePanel() {
   if (!panel) return;
   if (S.courseTab === 'info') renderCourseInfo(panel);
   else if (S.courseTab === 'resources') renderCourseResources(panel);
+  else if (S.courseTab === 'pdf') renderCoursePdf(panel);
   else renderCourseReaders(panel);
 }
 function renderCourseInfo(panel) {
@@ -488,6 +490,100 @@ function renderCourseResources(panel) {
     handleResourceAction(button, panel);
   };
   $('#saveResourcesBtn').onclick = () => saveCourse();
+}
+function pdfDownloadsHTML(course) {
+  const downloads = (course.resources || []).filter(r => r.kind === 'download' && String(r.url || '').startsWith('/downloads/courses/'));
+  if (!downloads.length) {
+    return '<p class="empty-inline">还没有登记站内 PDF。生成后会在这里出现下载资源。</p>';
+  }
+  return `<ul class="pdf-downloads">${downloads.map(r => {
+    const href = S.previewRunning && S.previewBase ? S.previewBase + r.url : '';
+    return `<li>
+      <div class="pdf-download-head">${statusChip(r.status)}<strong>${esc(r.title)}</strong></div>
+      <code>${esc(r.url)}</code>
+      ${r.description ? `<p>${esc(r.description)}</p>` : ''}
+      ${href ? `<a href="${esc(href)}" target="_blank" rel="noopener">在预览中查看 PDF ↗</a>` : ''}
+    </li>`;
+  }).join('')}</ul>`;
+}
+async function renderCoursePdf(panel) {
+  const course = S.courseDraft || S.course.course;
+  const courseId = S.course.course.id;
+  const existing = (course.resources || []).find(r => r.kind === 'download' && String(r.url || '').startsWith('/downloads/courses/'));
+  panel.oninput = null;
+  panel.onchange = null;
+  panel.onclick = null;
+  panel.innerHTML = `
+    <p class="panel-lead">调用独立 CourseForge 构建已批准的课程，再把生成的 A4 PDF 复制到站内下载目录并登记为课程资源。构建使用 CourseForge 自己的审批与门禁，本页不绕过它。</p>
+    <section class="pdf-existing">
+      <h3>当前站内 PDF</h3>
+      ${pdfDownloadsHTML(course)}
+    </section>
+    <section class="pdf-builder">
+      <h3>生成并登记 PDF</h3>
+      <form id="pdfBuildForm" class="form-grid">
+        <label class="field wide"><span>CourseForge 课程库路径</span><input id="pdfLibrary" name="library" autocomplete="off" spellcheck="false" placeholder="例如 D:\\Workspace\\02_Work\\Projects\\courseforge-library"></label>
+        <label class="field wide"><span>CourseForge 课程</span><input id="pdfCfCourse" name="courseforgeCourse" list="pdfCfCourses" autocomplete="off" spellcheck="false" placeholder="选择课程库中的课程 ID"><datalist id="pdfCfCourses"></datalist><small class="field-hint" id="pdfCfHint">正在读取 CourseForge 课程库…</small></label>
+        <label class="field wide"><span>下载资源标题</span><input id="pdfTitle" name="title" value="${esc(existing ? existing.title : `${course.title} 读本 PDF`)}" aria-label="下载资源标题"></label>
+        <label class="field wide"><span>下载说明</span><textarea id="pdfDescription" name="description" rows="2">${esc(existing ? existing.description : '由 CourseForge 构建的 A4 打印版。')}</textarea></label>
+        <label class="check-line wide"><input type="checkbox" id="pdfPublish" name="publish"> 生成后设为「已发布」并出现在课程页 <small>（需先检查构建输出；不勾选则保存为「审阅中」）</small></label>
+        <div class="form-actions wide"><button type="submit" class="btn primary" id="pdfBuildBtn">生成 PDF 并登记</button><span class="spacer"></span><span class="muted-note" id="pdfBuildStatus" role="status"></span></div>
+      </form>
+      <pre id="pdfBuildOutput" class="pdf-build-output" hidden></pre>
+    </section>`;
+  const form = $('#pdfBuildForm');
+  const libraryInput = $('#pdfLibrary');
+  const cfInput = $('#pdfCfCourse');
+  const hint = $('#pdfCfHint');
+  const status = $('#pdfBuildStatus');
+  const output = $('#pdfBuildOutput');
+  let options = null;
+  try {
+    options = await api(`/api/pdf/options?course=${encodeURIComponent(courseId)}`);
+    if (S.courseTab !== 'pdf' || !document.body.contains(form)) return;
+    if (options.library) libraryInput.value = options.library;
+    if (options.target && options.target.courseforgeCourse) cfInput.value = options.target.courseforgeCourse;
+    $('#pdfCfCourses').innerHTML = (options.courses || []).map(c => `<option value="${esc(c.id)}">${esc(c.title)}${c.stage ? ` · ${esc(c.stage)}` : ''}</option>`).join('');
+    const describe = () => {
+      const picked = (options.courses || []).find(c => c.id === cfInput.value.trim());
+      hint.textContent = picked
+        ? `已识别：${picked.title}${picked.stage ? ` · ${picked.stage}` : ''}`
+        : (options.courses || []).length ? `课程库中有 ${options.courses.length} 门课程；请选择一个课程 ID。` : '课程库中没有可选课程。';
+    };
+    describe();
+    cfInput.oninput = describe;
+    if (!options.courseforgeHome) hint.textContent = '未找到 CourseForge。请设置环境变量 COURSEFORGE_HOME 后重启 Course Studio。';
+  } catch (err) {
+    hint.textContent = err.message;
+  }
+  form.onsubmit = async event => {
+    event.preventDefault();
+    const button = $('#pdfBuildBtn');
+    if (button.disabled) return;
+    const library = libraryInput.value.trim();
+    const courseforgeCourse = cfInput.value.trim();
+    if (!library || !courseforgeCourse) { toast('请填写课程库路径并选择 CourseForge 课程。', true); return; }
+    const body = { courseId, library, courseforgeCourse, title: $('#pdfTitle').value.trim(), description: $('#pdfDescription').value.trim(), publish: $('#pdfPublish').checked };
+    button.disabled = true;
+    status.textContent = '正在调用 CourseForge 构建，通常需要 1–3 分钟…';
+    output.hidden = true;
+    output.textContent = '';
+    try {
+      const data = await api('/api/pdf/build', { method: 'POST', body });
+      S.course = { version: data.version, course: data.course, subjects: data.subjects, subjectName: data.subjectName, readers: data.readers };
+      S.courseDraft = clone(data.course);
+      S.courseTab = 'pdf';
+      renderCourseView();
+      setPreview(`/courses/${courseId}/`);
+      toast(`PDF 已生成并登记（${data.pdf.bytes.toLocaleString()} 字节，${STATUS[data.pdf.status] || data.pdf.status}）。`);
+    } catch (err) {
+      button.disabled = false;
+      status.textContent = '构建或登记未完成。';
+      output.hidden = false;
+      output.textContent = err.message;
+      toast(err.message, true);
+    }
+  };
 }
 function findResource(course, id) { return course.resources.find(item => item.id === id); }
 function updateResourceField(target, committing) {

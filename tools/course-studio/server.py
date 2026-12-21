@@ -137,6 +137,149 @@ def git_status() -> dict:
     }
 
 
+COURSEFORGE_SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+PDF_TARGETS = STATE_DIR / "pdf-targets.json"
+
+
+def _find_courseforge() -> Path | None:
+    """Locate the sibling CourseForge checkout (or COURSEFORGE_HOME)."""
+
+    candidates: list[Path] = []
+    configured = os.environ.get("COURSEFORGE_HOME")
+    if configured:
+        candidates.append(Path(configured).expanduser())
+    candidates += [ROOT.parent.parent / "courseforge", ROOT.parent / "courseforge"]
+    for candidate in candidates:
+        candidate = candidate.resolve()
+        if (candidate / "pyproject.toml").is_file() and (candidate / "src" / "courseforge").is_dir():
+            return candidate
+    return None
+
+
+def _default_library(courseforge: Path | None) -> Path | None:
+    candidates: list[Path] = []
+    configured = os.environ.get("COURSEFORGE_LIBRARY")
+    if configured:
+        candidates.append(Path(configured).expanduser())
+    if courseforge:
+        candidates.append(courseforge.parent / "courseforge-library")
+    for candidate in candidates:
+        candidate = candidate.resolve()
+        if (candidate / "courses").is_dir():
+            return candidate
+    return None
+
+
+def _load_pdf_targets() -> dict:
+    try:
+        data = json.loads(PDF_TARGETS.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _pdf_options(course_id: str) -> dict:
+    courseforge = _find_courseforge()
+    library = _default_library(courseforge)
+    target = _load_pdf_targets().get(course_id) if isinstance(_load_pdf_targets().get(course_id), dict) else {}
+    saved_library = target.get("library")
+    if saved_library and (Path(saved_library) / "courses").is_dir():
+        library = Path(saved_library).resolve()
+    courses: list[dict] = []
+    if library:
+        for manifest in sorted((library / "courses").glob("*/course.yaml")):
+            try:
+                course = yaml.safe_load(manifest.read_text(encoding="utf-8")) or {}
+            except (OSError, yaml.YAMLError):
+                continue
+            courses.append(
+                {
+                    "id": manifest.parent.name,
+                    "title": str(course.get("title") or manifest.parent.name),
+                    "stage": str(course.get("status") or course.get("stage") or ""),
+                }
+            )
+    return {
+        "courseforgeHome": str(courseforge) if courseforge else "",
+        "library": str(library) if library else "",
+        "courses": courses,
+        "target": {
+            "library": str(library) if library else "",
+            "courseforgeCourse": str(target.get("courseforgeCourse") or ""),
+        },
+    }
+
+
+def _courseforge_build_env(courseforge: Path) -> dict:
+    env: dict[str, str] = {}
+    tools = courseforge / ".tools"
+    candidates = {
+        "COURSEFORGE_PANDOC": tools / "pandoc-3.15" / "pandoc-3.15" / "pandoc.exe",
+        "COURSEFORGE_PANDOC_CROSSREF": tools / "pandoc-crossref-0.3.27" / "pandoc-crossref.exe",
+        "COURSEFORGE_FONT_DIR": tools / "fonts" / "noto-cjk",
+    }
+    for key, path in candidates.items():
+        if path.exists():
+            env[key] = str(path)
+    return env
+
+
+def _courseforge_build(course_id: str, payload: dict, store: StudioStore) -> dict:
+    """Run the approved CourseForge build, then register its PDF in Blog."""
+
+    courseforge = _find_courseforge()
+    if courseforge is None:
+        raise StoreError("找不到 CourseForge。设置 COURSEFORGE_HOME 后重试。", 503, "COURSEFORGE_NOT_FOUND")
+    library_value = str(payload.get("library") or "").strip()
+    cf_course = str(payload.get("courseforgeCourse") or "").strip()
+    if not library_value or not COURSEFORGE_SLUG.fullmatch(cf_course):
+        raise StoreError("请填写课程库路径并选择 CourseForge 课程", 400, "PDF_TARGET_REQUIRED")
+    library = Path(library_value).expanduser().resolve()
+    course_dir = library / "courses" / cf_course
+    if not (course_dir / "course.yaml").is_file():
+        raise StoreError("在课程库中找不到该 CourseForge 课程", 404, "COURSEFORGE_COURSE_NOT_FOUND")
+    uv = shutil.which("uv")
+    if uv:
+        argv = [uv, "run", "--project", str(courseforge), "courseforge", "--library", str(library), "build", cf_course]
+    else:
+        python = courseforge / ".venv" / "Scripts" / "python.exe"
+        if not python.is_file():
+            raise StoreError("未找到 uv 或 CourseForge 的虚拟环境", 503, "COURSEFORGE_RUNTIME_MISSING")
+        argv = [str(python), "-m", "courseforge", "--library", str(library), "build", cf_course]
+    result = _run(argv, cwd=courseforge, timeout=900, env=_courseforge_build_env(courseforge))
+    if not result["ok"]:
+        raise StoreError("CourseForge 构建失败：" + result.get("output", "")[-1800:], 422, "PDF_BUILD_FAILED")
+    try:
+        latest = json.loads((course_dir / "builds" / "latest.json").read_text(encoding="utf-8"))
+        pdf_relative = latest["targets"]["pdf"]
+        pdf_path = (course_dir / pdf_relative).resolve()
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        raise StoreError("CourseForge 构建结束，但读取 latest.json 的 PDF 目标失败", 500, "PDF_TARGET_MISSING") from exc
+    if not pdf_path.is_file() or not pdf_path.is_relative_to(course_dir.resolve()):
+        raise StoreError("CourseForge 构建产出的 PDF 不存在", 500, "PDF_TARGET_MISSING")
+    registered = store.register_pdf(
+        {
+            "courseId": course_id,
+            "pdfPath": str(pdf_path),
+            "title": payload.get("title"),
+            "description": payload.get("description"),
+            "publish": bool(payload.get("publish")),
+        }
+    )
+    targets = _load_pdf_targets()
+    targets[course_id] = {"library": str(library), "courseforgeCourse": cf_course}
+    PDF_TARGETS.parent.mkdir(parents=True, exist_ok=True)
+    temporary = PDF_TARGETS.with_name(PDF_TARGETS.name + ".tmp")
+    temporary.write_text(json.dumps(targets, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    temporary.replace(PDF_TARGETS)
+    return {
+        **registered,
+        "buildOutput": result.get("output", ""),
+        "buildSeconds": result.get("seconds", 0),
+        "target": {"library": str(library), "courseforgeCourse": cf_course},
+    }
+
+
 class Preview:
     def __init__(self, root: Path, port: int, enabled: bool = True):
         self.root = root
@@ -395,6 +538,9 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/git-status":
                 self._json({"ok": True, **git_status()})
                 return
+            if path == "/api/pdf/options":
+                self._json({"ok": True, **_pdf_options(query.get("course", [""])[0])})
+                return
             if path == "/api/validate":
                 level = query.get("level", ["source"])[0]
                 if level not in {"source", "full"}:
@@ -457,6 +603,13 @@ class Handler(BaseHTTPRequestHandler):
                     raise StoreError("发布前需要在界面确认", 400, "PUBLISH_CONFIRM_REQUIRED")
                 result = _run(["bash", "scripts/push-blog.sh", "--all", message], timeout=900)
                 self._json({"ok": result["ok"], **result})
+                return
+            if path == "/api/pdf/build":
+                body = self._body_json()
+                course_id = str(body.get("courseId") or "").strip()
+                if not course_id:
+                    raise StoreError("缺少课程标识", 400, "COURSE_REQUIRED")
+                self._json({"ok": True, **_courseforge_build(course_id, body, self.store)})
                 return
             self._json({"ok": False, "code": "NOT_FOUND", "error": "未知接口"}, 404)
         except Exception as exc:
