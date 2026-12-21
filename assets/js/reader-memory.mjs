@@ -1,0 +1,112 @@
+/* 阅读位置：只在本机浏览器记住“上次读到哪一章、哪个小节、小节的相对位置”。
+   不记录完成度、评分或学习时长；不向服务器发送数据。
+   结构：localStorage["ais-reader-position:v1"] = { [readerId]: {slug, headingId, offset, y, text, updated} }
+*/
+export function initReaderMemory() {
+  const article = document.querySelector('article.reader-main');
+  const content = article?.querySelector('.reader-content');
+  if (!article || !content) return;
+  const key = 'ais-reader-position:v1';
+  const storage = (() => { try { return window.localStorage; } catch { return null; } })();
+  const readerId = document.querySelector('.reader-shell.study-reader')?.dataset.readerId
+    || document.querySelector('[data-reader-resume]')?.dataset.readerId
+    || 'course';
+  const slug = location.pathname;
+  let states = {};
+  try { states = JSON.parse(storage?.getItem(key) || '{}') || {}; } catch { states = {}; }
+  const saved = states[readerId];
+  const headings = [...content.querySelectorAll('h2[id], h3[id]')];
+  let armed = false;
+  let lastSave = 0;
+  let frame = 0;
+
+  function currentHeading() {
+    const marker = window.scrollY + 150;
+    let found = null;
+    for (const heading of headings) {
+      const top = heading.getBoundingClientRect().top + window.scrollY;
+      if (top <= marker) found = heading;
+      else break;
+    }
+    return found;
+  }
+
+  function snapshot() {
+    const heading = currentHeading();
+    const top = heading ? heading.getBoundingClientRect().top + window.scrollY : 0;
+    return {
+      slug,
+      headingId: heading?.id || '',
+      offset: Math.max(0, Math.round(window.scrollY - top)),
+      y: Math.max(0, Math.round(window.scrollY)),
+      text: (heading?.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 90),
+      updated: Date.now(),
+    };
+  }
+
+  function persist() {
+    if (!storage || !armed) return;
+    try {
+      states[readerId] = snapshot();
+      storage.setItem(key, JSON.stringify(states));
+    } catch { /* 私密模式或配额已满：位置记忆是可选增强 */ }
+  }
+
+  function scheduleSave() {
+    if (!armed) return;
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      const now = Date.now();
+      if (now - lastSave < 700) return;
+      lastSave = now;
+      persist();
+    });
+  }
+
+  function scrollToSaved(state) {
+    const heading = state.headingId ? document.getElementById(state.headingId) : null;
+    if (heading) {
+      const top = heading.getBoundingClientRect().top + window.scrollY + Number(state.offset || 0);
+      window.scrollTo({ top, behavior: 'instant' });
+    } else {
+      window.scrollTo({ top: Number(state.y || 0), behavior: 'instant' });
+    }
+  }
+
+  const banner = article.querySelector('[data-reader-resume]');
+  // 有 URL hash 时尊重显式跳转；?resume=1 时自动恢复；否则只提供轻量的“回到上次位置”。
+  const hash = location.hash;
+  const autoResume = new URL(location.href).searchParams.get('resume') === '1';
+  const sameChapter = saved && saved.slug === slug && (saved.y > 260 || saved.headingId);
+
+  if (sameChapter && !hash) {
+    if (autoResume) {
+      // 让首屏内容和字体先就位，再恢复位置。
+      requestAnimationFrame(() => requestAnimationFrame(() => scrollToSaved(saved)));
+    } else if (banner) {
+      const text = saved.text
+        ? banner.dataset.labelSection.replace('{section}', saved.text)
+        : banner.dataset.labelTop;
+      banner.querySelector('[data-reader-resume-text]').textContent = text;
+      banner.hidden = false;
+      banner.querySelector('[data-reader-resume-go]').onclick = () => {
+        banner.hidden = true;
+        scrollToSaved(saved);
+        const heading = saved.headingId ? document.getElementById(saved.headingId) : null;
+        if (heading) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
+      };
+      banner.querySelector('[data-reader-resume-dismiss]').onclick = () => { banner.hidden = true; };
+      banner.querySelector('[data-reader-resume-top]').onclick = () => {
+        banner.hidden = true;
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        persist();
+      };
+    }
+  }
+
+  setTimeout(() => { armed = true; }, 1000);
+  window.addEventListener('scroll', scheduleSave, { passive: true });
+  window.addEventListener('pagehide', persist);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') persist(); });
+}

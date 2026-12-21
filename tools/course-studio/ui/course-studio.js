@@ -1,0 +1,1113 @@
+/* 行间学社 · Course Studio 前端。原生 ES module，无构建步骤。
+   发布链与数据校验都在 Python 一侧；这里只管理状态、表单与预览。 */
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+const clone = value => JSON.parse(JSON.stringify(value));
+const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const STATUS = { draft: '草稿', reviewing: '审阅中', published: '已发布' };
+const KIND = { reader: '站内读本', link: '外部链接', download: '下载文件', video: '视频' };
+const REVIEW = { passed: '通过', failed: '未通过', in_review: '审阅中', not_reviewed: '未审', not_applicable: '不适用', withdrawn: '已撤回' };
+
+const S = {
+  overview: null,
+  course: null,
+  courseDraft: null,
+  courseTab: 'info',
+  chapter: null,
+  draft: { title: '', description: '', body: '' },
+  dirty: false,
+  view: 'courses',
+  chapterMode: 'source',
+  visual: null,
+  visualModule: null,
+  previewRunning: false,
+  previewBase: '',
+  previewCollapsed: false,
+  lastHash: location.hash || '#courses',
+  validateBusy: false,
+  publishBusy: false,
+  readerSourceId: '',
+};
+
+function statusChip(status) {
+  const key = status in STATUS ? status : 'draft';
+  return `<span class="chip status-${key}">${esc(STATUS[key] || status)}</span>`;
+}
+function kindLabel(kind) { return KIND[kind] || kind || ''; }
+function toast(message, error = false) {
+  const el = $('#toast');
+  el.textContent = message;
+  el.classList.toggle('error', error);
+  el.hidden = false;
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => { el.hidden = true; }, 3800);
+}
+async function api(path, { method = 'GET', body } = {}) {
+  const headers = {};
+  if (body !== undefined) {
+    headers['Content-Type'] = 'application/json';
+    headers['X-Course-Studio'] = '1';
+  }
+  let response;
+  try {
+    response = await fetch(path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+  } catch (err) {
+    throw new Error('无法连接本地 Course Studio 服务。请确认 server.py 仍在运行。');
+  }
+  let data = null;
+  try { data = await response.json(); } catch { /* handled below */ }
+  if (!response.ok || !data || data.ok === false) {
+    const error = new Error((data && data.error) || `请求失败（HTTP ${response.status}）`);
+    error.code = data && data.code;
+    error.data = data;
+    throw error;
+  }
+  return data;
+}
+
+/* ---------- modals ---------- */
+function openModal({ title, subtitle = '', html = '', confirmLabel = '确定', cancelLabel = '取消', onConfirm = null, hideCancel = false, onOpen = null }) {
+  const dialog = document.createElement('dialog');
+  dialog.className = 'cs-modal';
+  dialog.innerHTML = `
+    <div class="cs-modal-inner">
+      <div class="modal-head">
+        <div><h3>${esc(title)}</h3>${subtitle ? `<p>${esc(subtitle)}</p>` : ''}</div>
+        <button type="button" class="icon-btn" data-modal-close aria-label="关闭">×</button>
+      </div>
+      <form class="modal-form" novalidate>
+        <div class="modal-body">${html}<p class="modal-error" hidden></p></div>
+        <div class="modal-foot">
+          <span class="spacer"></span>
+          ${hideCancel ? '' : `<button type="button" class="btn" data-modal-close>${esc(cancelLabel)}</button>`}
+          <button type="submit" class="btn primary">${esc(confirmLabel)}</button>
+        </div>
+      </form>
+    </div>`;
+  const close = () => { try { dialog.close(); } catch { /* already closed */ } };
+  dialog.addEventListener('click', event => {
+    if (event.target === dialog || event.target.closest('[data-modal-close]')) close();
+  });
+  dialog.addEventListener('close', () => dialog.remove());
+  const form = dialog.querySelector('form');
+  const errorEl = dialog.querySelector('.modal-error');
+  const submit = dialog.querySelector('button[type="submit"]');
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    errorEl.hidden = true;
+    if (!onConfirm) { close(); return; }
+    submit.disabled = true;
+    try {
+      const keepOpen = await onConfirm(dialog);
+      if (keepOpen !== false) close();
+    } catch (err) {
+      errorEl.textContent = err.message || String(err);
+      errorEl.hidden = false;
+    } finally { submit.disabled = false; }
+  });
+  document.getElementById('modalRoot').append(dialog);
+  dialog.showModal();
+  if (onOpen) onOpen(dialog);
+  const first = dialog.querySelector('input:not([type="checkbox"]):not([readonly]), select, textarea');
+  if (first) first.focus();
+  return dialog;
+}
+function modalError(dialog, message) {
+  const el = dialog.querySelector('.modal-error');
+  el.textContent = message;
+  el.hidden = false;
+}
+
+/* ---------- preview ---------- */
+function previewChip() {
+  const chip = $('#previewChip');
+  chip.textContent = S.previewRunning ? '预览运行中' : '预览未启动';
+  chip.classList.toggle('is-on', S.previewRunning);
+  chip.classList.toggle('is-off', !S.previewRunning);
+  $('#siteLink').href = (S.previewRunning ? S.previewBase : 'http://127.0.0.1:1317') + '/courses/';
+}
+function currentPreviewPath() {
+  if (S.view === 'chapter' && S.chapter) return `${S.chapter.route}${S.chapter.slug}/`;
+  if (S.view === 'course' && S.course) return `/courses/${S.course.course.id}/`;
+  return '/courses/';
+}
+function setPreview(path = currentPreviewPath()) {
+  const frame = $('#previewFrame');
+  const fallback = $('#previewFallback');
+  const urlLabel = $('#previewUrl');
+  previewChip();
+  if (S.previewRunning && S.previewBase) {
+    fallback.hidden = true;
+    frame.hidden = false;
+    const url = S.previewBase + path;
+    urlLabel.textContent = url;
+    frame.src = url + (url.includes('?') ? '&' : '?') + 'studio=' + Date.now();
+    $('#siteLink').href = url;
+  } else {
+    frame.hidden = true;
+    fallback.hidden = false;
+    urlLabel.textContent = '预览未启动';
+    fallback.innerHTML = `<p>本地 Hugo 预览尚未运行。启动后，这里显示已经保存的页面；编辑器中的未保存内容不会出现在预览里。</p><button type="button" class="btn primary" id="previewStartBtn">启动本地预览</button><p class="muted-note">${S.overview && S.overview.preview && S.overview.preview.error ? esc(S.overview.preview.error) : '需要本机 PATH 中有 hugo。'}</p>`;
+    const start = $('#previewStartBtn');
+    if (start) start.onclick = startPreview;
+  }
+}
+async function startPreview() {
+  try {
+    const result = await api('/api/preview/start', { method: 'POST', body: {} });
+    await refreshOverview();
+    if (S.overview.preview.running) { S.previewRunning = true; S.previewBase = S.overview.preview.url; setPreview(); }
+    else if (result.error) toast(result.error, true);
+  } catch (err) { toast(err.message, true); }
+}
+function refreshPreview() { setPreview(); }
+async function pollPreview() {
+  if (S.previewRunning) return;
+  try {
+    const status = await api('/api/preview/status');
+    if (status.running) {
+      S.previewRunning = true;
+      S.previewBase = status.url;
+      if (S.overview) S.overview.preview = status;
+      previewChip();
+      setPreview();
+    }
+  } catch { /* server might be restarting */ }
+}
+
+/* ---------- overview + router ---------- */
+async function refreshOverview() {
+  const data = await api('/api/overview');
+  S.overview = data;
+  S.previewRunning = Boolean(data.preview.running);
+  S.previewBase = S.previewRunning ? data.preview.url : '';
+  previewChip();
+  renderCourseList();
+  if (S.view === 'courses') renderCoursesHome();
+  if (S.view === 'publish') renderPublish();
+}
+function renderCourseList() {
+  const list = $('#courseList');
+  if (!S.overview) return;
+  if (!S.overview.courses.length) {
+    list.innerHTML = '<li><div class="muted" style="padding:10px 3px;">还没有课程。</div></li>';
+    return;
+  }
+  list.innerHTML = S.overview.courses.map(course => `
+    <li><button type="button" data-course-id="${esc(course.id)}" class="${S.view === 'course' && S.course && S.course.course.id === course.id ? 'active' : ''}">
+      <span class="cl-title">${esc(course.title)}</span>
+      <span class="cl-meta"><span>${esc(course.subjectName || '')}</span><span>${esc(STATUS[course.status] || course.status)}</span></span>
+    </button></li>`).join('');
+}
+function routeInfo() {
+  const bits = (location.hash || '#courses').slice(1).split('/');
+  return { name: bits[0] || 'courses', params: bits.slice(1).map(decodeURIComponent) };
+}
+function courseDirty() {
+  if (S.view !== 'course' || !S.course || !S.courseDraft) return false;
+  return JSON.stringify(S.course.course) !== JSON.stringify(S.courseDraft);
+}
+function confirmLeave() {
+  if (S.dirty && S.view === 'chapter') return window.confirm('本章有未保存的修改。离开会丢失这些修改，继续吗？');
+  if (courseDirty()) return window.confirm('课程设置尚未保存。离开会丢失这些修改，继续吗？');
+  return true;
+}
+function go(hash) {
+  if (location.hash === hash) { void router(); return; }
+  location.hash = hash;
+}
+async function router() {
+  const { name, params } = routeInfo();
+  if (S.dirty && S.view === 'chapter') {
+    if (!window.confirm('本章有未保存的修改。离开会丢失这些修改，继续吗？')) {
+      history.replaceState(null, '', S.lastHash);
+      return;
+    }
+  } else if (S.view === 'course' && courseDirty()) {
+    if (!window.confirm('课程设置尚未保存。离开会丢失这些修改，继续吗？')) {
+      history.replaceState(null, '', S.lastHash);
+      return;
+    }
+  }
+  S.lastHash = location.hash || '#courses';
+  try {
+    if (name === 'course') {
+      await loadCourse(params[0], params[1] || 'info');
+    } else if (name === 'chapter' && params.length >= 2) {
+      await loadChapter(params[0], params[1]);
+    } else if (name === 'validate') {
+      showView('validate');
+      S.view = 'validate';
+      setActiveNav('validate');
+      renderCourseList();
+      setPreview('/courses/');
+    } else if (name === 'publish') {
+      showView('publish');
+      S.view = 'publish';
+      setActiveNav('publish');
+      renderCourseList();
+      setPreview('/courses/');
+      await renderPublish();
+    } else {
+      showView('courses');
+      S.view = 'courses';
+      setActiveNav('');
+      renderCourseList();
+      renderCoursesHome();
+      setPreview('/courses/');
+    }
+  } catch (err) {
+    toast(err.message, true);
+    showView('courses');
+    S.view = 'courses';
+    setActiveNav('');
+    renderCoursesHome();
+  }
+}
+function showView(name) {
+  $$('.view').forEach(view => { view.hidden = view.id !== `view-${name}`; });
+  document.title = name === 'chapter' ? '编辑章节 · 行间学社课程工作台' : name === 'course' ? '编辑课程 · 行间学社课程工作台' : '行间学社 · 课程工作台';
+}
+function setActiveNav(view) {
+  $$('.side-nav button').forEach(button => button.classList.toggle('active', button.dataset.view === view));
+}
+
+/* ---------- courses overview ---------- */
+function renderCoursesHome() {
+  const root = $('#view-courses');
+  if (!root || !S.overview) return;
+  const courses = S.overview.courses;
+  root.innerHTML = `
+    <header class="page-head">
+      <div><p class="eyebrow">COURSE LIBRARY</p><h2>课程工作台</h2><p>直接在这个仓库里维护课程资料、读本与章节。这里不是公开站点：草稿与审阅中内容只会留在本地文件中，公开页面仅展示已发布内容。</p></div>
+    </header>
+    <p class="dash-lead">${courses.length} 门课程。修改先保存到本地，再在「修改与发布」里校验、提交并推送。</p>
+    <div class="course-cards">
+      ${courses.length ? courses.map(course => `
+        <div class="course-card-row">
+          <div>
+            <div class="cc-meta"><span>${esc(course.subjectName || course.subject)}</span>${statusChip(course.status)}</div>
+            <h3><a href="#course/${encodeURIComponent(course.id)}/info">${esc(course.title)}</a></h3>
+            <p>${esc(course.intro || '')}</p>
+            <p class="muted-note">${course.readerCount} 份读本 · ${course.publishedChapters} 个已发布章节</p>
+          </div>
+          <div class="cc-actions">
+            <button type="button" class="btn" data-open-course="${esc(course.id)}">打开课程</button>
+          </div>
+        </div>`).join('') : '<div class="empty-state">还没有课程。点击左侧的「＋」新建第一门课程。</div>'}
+    </div>
+    <div class="form-actions"><button type="button" class="btn primary" id="newCourseHero">＋ 新建课程</button></div>`;
+  const newBtn = $('#newCourseHero');
+  if (newBtn) newBtn.onclick = openNewCourseModal;
+}
+function openNewCourseModal() {
+  if (!S.overview) return;
+  const subjects = S.overview.subjects.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
+  openModal({
+    title: '新建课程',
+    subtitle: '先建立一份草稿。完整读本与章节可以从零添加，或由 CourseForge 制作后合入。',
+    confirmLabel: '建立草稿',
+    html: `
+      <div class="form-grid">
+        <label class="field"><span>课程标识（slug）</span><input name="id" required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" placeholder="例如 applied-regression"><small class="field-hint">小写字母、数字与连字符；建立后不改，用于 URL 与文件名。</small></label>
+        <label class="field"><span>课程名称</span><input name="title" required placeholder="例如 应用回归分析"></label>
+        <label class="field"><span>所属学科</span><select name="subject">${subjects}</select></label>
+        <label class="field wide"><span>课程介绍</span><textarea name="intro" rows="4" required placeholder="这门课读什么、为何值得读。"></textarea></label>
+      </div>`,
+    onConfirm: async dialog => {
+      const values = Object.fromEntries(new FormData(dialog.querySelector('form')).entries());
+      for (const key of ['id', 'title', 'intro']) if (!String(values[key] || '').trim()) throw new Error('请填写完整。');
+      const data = await api('/api/course/new', { method: 'POST', body: values });
+      dialog.close();
+      await refreshOverview();
+      go(`#course/${encodeURIComponent(data.course.id)}/info`);
+    },
+  });
+}
+
+/* ---------- course editor ---------- */
+async function loadCourse(id, tab = 'info') {
+  const data = await api(`/api/course?id=${encodeURIComponent(id)}`);
+  S.course = data;
+  S.courseDraft = clone(data.course);
+  S.courseTab = ['info', 'resources', 'readers'].includes(tab) ? tab : 'info';
+  S.view = 'course';
+  showView('course');
+  setActiveNav('');
+  renderCourseList();
+  renderCourseView();
+  setPreview(`/courses/${data.course.id}/`);
+}
+function renderCourseView() {
+  if (!S.course || !S.courseDraft) return;
+  const course = S.courseDraft;
+  const view = $('#view-course');
+  view.innerHTML = `
+    <header class="course-head">
+      <p class="eyebrow">COURSE</p>
+      <div class="course-title-row"><h2>${esc(course.title)}</h2>${statusChip(course.status)}<span class="chip">${esc(course.id)}</span></div>
+      <p class="course-intro">${esc(course.intro)}</p>
+      <div class="course-tabs" role="tablist" aria-label="课程设置">
+        <button type="button" role="tab" data-course-tab="info" aria-selected="${S.courseTab === 'info'}">课程信息</button>
+        <button type="button" role="tab" data-course-tab="resources" aria-selected="${S.courseTab === 'resources'}">资源组织</button>
+        <button type="button" role="tab" data-course-tab="readers" aria-selected="${S.courseTab === 'readers'}">读本与章节</button>
+      </div>
+    </header>
+    <div id="coursePanel" class="course-panel"></div>`;
+  $$('[data-course-tab]', view).forEach(button => {
+    button.onclick = () => switchCourseTab(button.dataset.courseTab);
+  });
+  renderCoursePanel();
+}
+async function switchCourseTab(tab) {
+  if (tab === S.courseTab) return;
+  S.courseTab = tab;
+  const state = history.state;
+  history.replaceState(state, '', `#course/${encodeURIComponent(S.course.course.id)}/${tab}`);
+  S.lastHash = location.hash;
+  $$('[data-course-tab]').forEach(button => button.setAttribute('aria-selected', String(button.dataset.courseTab === tab)));
+  if (tab === 'readers' && !courseDirty()) {
+    try {
+      const fresh = await api(`/api/course?id=${encodeURIComponent(S.course.course.id)}`);
+      S.course = fresh;
+      S.courseDraft = clone(fresh.course);
+    } catch (err) { toast(err.message, true); }
+  }
+  renderCoursePanel();
+}
+function renderCoursePanel() {
+  const panel = $('#coursePanel');
+  if (!panel) return;
+  if (S.courseTab === 'info') renderCourseInfo(panel);
+  else if (S.courseTab === 'resources') renderCourseResources(panel);
+  else renderCourseReaders(panel);
+}
+function renderCourseInfo(panel) {
+  const course = S.courseDraft;
+  panel.innerHTML = `
+    <div class="form-grid">
+      <label class="field"><span>课程名称</span><input data-course-field="title" value="${esc(course.title)}"></label>
+      <label class="field"><span>所属学科</span><select data-course-field="subject">${S.course.subjects.map(s => `<option value="${esc(s.id)}" ${s.id === course.subject ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label>
+      <label class="field"><span>发布状态</span><select data-course-field="status">${Object.entries(STATUS).map(([key, label]) => `<option value="${key}" ${key === course.status ? 'selected' : ''}>${label}</option>`).join('')}</select><small class="field-hint">Published 才会进入公开目录；修改后还要推送站点才会生效。</small></label>
+      <label class="field"><span>课程标识（只读）</span><input readonly value="${esc(course.id)}"></label>
+      <label class="field wide"><span>课程介绍</span><textarea rows="5" data-course-field="intro">${esc(course.intro)}</textarea><small class="field-hint">保持简洁：说明内容范围与学习方式即可。</small></label>
+    </div>
+    <div class="form-actions"><button type="button" class="btn primary" id="saveCourseBtn">保存课程信息</button><span class="spacer"></span><span class="muted-note" id="courseSaveHint">只修改课程元数据；资源与读本可在其他标签页管理。</span></div>`;
+  panel.oninput = event => {
+    const field = event.target.dataset.courseField;
+    if (field) S.courseDraft[field] = event.target.value;
+  };
+  const save = $('#saveCourseBtn');
+  if (save) save.onclick = () => saveCourse();
+}
+function resourceGroupsHTML(course) {
+  return course.resource_groups.map((group, gi) => {
+    const resources = course.resources.filter(r => r.group === group.id);
+    return `<section class="group-editor" data-group="${esc(group.id)}">
+      <header class="group-head">
+        <span class="group-index">${String(gi + 1).padStart(2, '0')}</span>
+        <input class="group-title-input" data-group-title="${esc(group.id)}" value="${esc(group.title)}" aria-label="分组标题">
+        <span class="muted">${resources.length}</span>
+        <div class="group-tools">
+          <button type="button" class="btn small ghost" data-action="group-up" data-group="${esc(group.id)}" ${gi === 0 ? 'disabled' : ''} title="上移分组" aria-label="上移分组">↑</button>
+          <button type="button" class="btn small ghost" data-action="group-down" data-group="${esc(group.id)}" ${gi === course.resource_groups.length - 1 ? 'disabled' : ''} title="下移分组" aria-label="下移分组">↓</button>
+          <button type="button" class="btn small danger" data-action="group-delete" data-group="${esc(group.id)}" title="删除分组">删除分组</button>
+        </div>
+      </header>
+      ${resources.length ? resources.map(resource => resourceEditorHTML(resource, course)).join('') : '<div class="group-empty">这个分组还没有资源。空分组在公开页面不会显示。</div>'}
+    </section>`;
+  }).join('');
+}
+function resourceEditorHTML(resource, course) {
+  const ri = resource.id;
+  const groups = course.resource_groups.map(g => `<option value="${esc(g.id)}" ${g.id === resource.group ? 'selected' : ''}>${esc(g.title)}</option>`).join('');
+  const statuses = Object.entries(STATUS).map(([key, label]) => `<option value="${key}" ${key === resource.status ? 'selected' : ''}>${label}</option>`).join('');
+  if (resource.kind === 'reader') {
+    return `<div class="resource-editor" data-resource="${esc(ri)}">
+      <div class="res-head"><span class="res-kind-tag">站内读本</span><span class="res-title">${esc(resource.title)}</span>${resource.primary ? '<span class="chip status-published">主资源</span>' : ''}<span class="muted">${esc(resource.reader)}</span></div>
+      <div class="res-fields">
+        <label class="field wide"><span>读本标题</span><input data-res-field="title" value="${esc(resource.title)}"></label>
+        <label class="field wide"><span>读本说明</span><textarea rows="2" data-res-field="description">${esc(resource.description || '')}</textarea></label>
+        <label class="field"><span>所属分组</span><select data-res-field="group">${groups}</select></label>
+        <label class="field"><span>状态</span><select data-res-field="status">${statuses}</select></label>
+        <div class="field"><span>主要读本</span><label class="check-label"><input type="checkbox" data-res-field="primary" ${resource.primary ? 'checked' : ''}> 设为该课程的 primary 读本</label></div>
+        <div class="field"><span>读本标识</span><div class="muted-note">${esc(resource.reader)} · 由读本文件决定</div></div>
+      </div>
+      <div class="res-actions"><button type="button" class="btn small ghost" data-action="resource-up" data-resource="${esc(ri)}">↑ 上移</button><button type="button" class="btn small ghost" data-action="resource-down" data-resource="${esc(ri)}">↓ 下移</button><span class="spacer"></span><button type="button" class="btn small danger" data-action="resource-delete" data-resource="${esc(ri)}">移出课程</button></div>
+    </div>`;
+  }
+  const kindOptions = ['link', 'download', 'video'].map(key => `<option value="${key}" ${key === resource.kind ? 'selected' : ''}>${KIND[key]}</option>`).join('');
+  return `<div class="resource-editor" data-resource="${esc(ri)}">
+    <div class="res-head"><span class="res-kind-tag">${esc(kindLabel(resource.kind))}</span><span class="res-title">${esc(resource.title)}</span>${resource.official ? '<span class="chip">官方资料</span>' : ''}</div>
+    <div class="res-fields">
+      <label class="field wide"><span>资料标题</span><input data-res-field="title" value="${esc(resource.title)}"></label>
+      <label class="field wide"><span>一句说明</span><textarea rows="2" data-res-field="description">${esc(resource.description || '')}</textarea></label>
+      <label class="field wide"><span>地址（URL 或站内路径）</span><input data-res-field="url" value="${esc(resource.url || '')}"></label>
+      <label class="field"><span>类型</span><select data-res-field="kind">${kindOptions}</select></label>
+      <label class="field"><span>所属分组</span><select data-res-field="group">${groups}</select></label>
+      <label class="field"><span>状态</span><select data-res-field="status">${statuses}</select></label>
+      <div class="field"><span>官方资料</span><label class="check-label"><input type="checkbox" data-res-field="official" ${resource.official ? 'checked' : ''}> 标为官方资料/参考书</label></div>
+    </div>
+    <div class="res-actions"><button type="button" class="btn small ghost" data-action="resource-up" data-resource="${esc(ri)}">↑ 上移</button><button type="button" class="btn small ghost" data-action="resource-down" data-resource="${esc(ri)}">↓ 下移</button><span class="spacer"></span><button type="button" class="btn small danger" data-action="resource-delete" data-resource="${esc(ri)}">移出课程</button></div>
+  </div>`;
+}
+function renderCourseResources(panel) {
+  const course = S.courseDraft;
+  panel.innerHTML = `
+    <p class="panel-lead">资源按分组与列表顺序出现在课程页。主要读本建议只设一个；官方资料与参考书放在最后。空分组、草稿与审阅中资源不会进入公开页面。</p>
+    <div id="resourceList">${resourceGroupsHTML(course)}</div>
+    <div class="add-row">
+      <button type="button" class="btn" data-action="add-link">＋ 添加外部资料</button>
+      <button type="button" class="btn" data-action="add-group">＋ 新增资源分组</button>
+      <span class="muted-note">新的站内读本请在「读本与章节」里创建。</span>
+    </div>
+    <div class="form-actions"><button type="button" class="btn primary" id="saveResourcesBtn">保存资源组织</button><span class="spacer"></span><span class="muted-note">${course.resources.length} 个资源 · ${course.resource_groups.length} 个分组</span></div>`;
+  const list = $('#resourceList');
+  panel.oninput = event => {
+    if (event.target.matches('[data-group-title]')) {
+      const group = course.resource_groups.find(g => g.id === event.target.dataset.groupTitle);
+      if (group) group.title = event.target.value;
+    } else if (event.target.matches('[data-res-field]')) updateResourceField(event.target, false);
+  };
+  panel.onchange = event => {
+    if (event.target.matches('[data-res-field]')) {
+      updateResourceField(event.target, true);
+      if (['kind', 'group', 'primary'].includes(event.target.dataset.resField)) {
+        const state = S.courseDraft;
+        if (event.target.dataset.resField === 'primary' && event.target.checked) {
+          state.resources.forEach(item => { if (item !== findResource(state, event.target.closest('[data-resource]').dataset.resource)) delete item.primary; });
+        }
+        renderCourseResources(panel);
+      }
+    }
+  };
+  panel.onclick = event => {
+    const button = event.target.closest('[data-action]');
+    if (!button) return;
+    handleResourceAction(button, panel);
+  };
+  $('#saveResourcesBtn').onclick = () => saveCourse();
+}
+function findResource(course, id) { return course.resources.find(item => item.id === id); }
+function updateResourceField(target, committing) {
+  const editor = target.closest('[data-resource]');
+  if (!editor) return;
+  const resource = findResource(S.courseDraft, editor.dataset.resource);
+  if (!resource) return;
+  const field = target.dataset.resField;
+  const value = target.type === 'checkbox' ? target.checked : target.value;
+  if (field === 'primary') {
+    if (value) {
+      S.courseDraft.resources.forEach(item => { if (item.kind === 'reader' && item !== resource) delete item.primary; });
+      resource.primary = true;
+    } else delete resource.primary;
+  } else if (field === 'official') {
+    if (value) resource.official = true; else delete resource.official;
+  } else {
+    resource[field] = value;
+  }
+  if (!committing) {
+    const title = editor.querySelector('.res-title');
+    if (title && field === 'title') title.textContent = value || '（未命名）';
+  }
+}
+function handleResourceAction(button, panel) {
+  const course = S.courseDraft;
+  const action = button.dataset.action;
+  if (action === 'add-link') {
+    const group = course.resource_groups.find(g => g.id === 'main') || course.resource_groups[0];
+    if (!group) { toast('请先新增一个资源分组。', true); return; }
+    const id = `link-${Date.now().toString(36)}`;
+    const resource = { id, group: group.id, kind: 'link', title: '新资料', description: '', status: 'draft', url: 'https://' };
+    course.resources.push(resource);
+    renderCourseResources(panel);
+    const input = panel.querySelector(`[data-resource="${id}"] [data-res-field="title"]`);
+    if (input) { input.focus(); input.select(); }
+    return;
+  }
+  if (action === 'add-group') {
+    const title = window.prompt('新分组标题（例如「补充学习资源」）');
+    if (!title || !title.trim()) return;
+    let n = course.resource_groups.length + 1;
+    let id = `group-${n}`;
+    while (course.resource_groups.some(g => g.id === id)) { n += 1; id = `group-${n}`; }
+    course.resource_groups.push({ id, title: title.trim() });
+    renderCourseResources(panel);
+    return;
+  }
+  if (action === 'group-up' || action === 'group-down') {
+    const id = button.dataset.group;
+    const i = course.resource_groups.findIndex(g => g.id === id);
+    const j = action === 'group-up' ? i - 1 : i + 1;
+    if (i < 0 || j < 0 || j >= course.resource_groups.length) return;
+    [course.resource_groups[i], course.resource_groups[j]] = [course.resource_groups[j], course.resource_groups[i]];
+    renderCourseResources(panel);
+    return;
+  }
+  if (action === 'group-delete') {
+    if (course.resource_groups.length <= 1) { toast('至少保留一个资源分组。', true); return; }
+    const id = button.dataset.group;
+    const group = course.resource_groups.find(g => g.id === id);
+    const members = course.resources.filter(r => r.group === id);
+    if (!window.confirm(`删除分组「${group.title}」？${members.length ? `其中 ${members.length} 个资源会移到第一个分组。` : ''}`)) return;
+    const fallback = course.resource_groups.find(g => g.id !== id);
+    members.forEach(r => { r.group = fallback.id; });
+    course.resource_groups = course.resource_groups.filter(g => g.id !== id);
+    renderCourseResources(panel);
+    return;
+  }
+  if (action === 'resource-delete') {
+    const id = button.dataset.resource;
+    const resource = findResource(course, id);
+    if (!window.confirm(`将「${resource.title}」移出课程目录？${resource.kind === 'reader' ? '读本文件不会被删除。' : ''}`)) return;
+    course.resources = course.resources.filter(r => r.id !== id);
+    renderCourseResources(panel);
+    return;
+  }
+  if (action === 'resource-up' || action === 'resource-down') {
+    const id = button.dataset.resource;
+    const resource = findResource(course, id);
+    if (!resource) return;
+    const siblings = course.resources.filter(r => r.group === resource.group);
+    const k = siblings.indexOf(resource);
+    const m = action === 'resource-up' ? k - 1 : k + 1;
+    if (m < 0 || m >= siblings.length) return;
+    const a = course.resources.indexOf(siblings[k]);
+    const b = course.resources.indexOf(siblings[m]);
+    [course.resources[a], course.resources[b]] = [course.resources[b], course.resources[a]];
+    renderCourseResources(panel);
+  }
+}
+async function saveCourse() {
+  const buttons = $$('#saveCourseBtn, #saveResourcesBtn');
+  buttons.forEach(b => { b.disabled = true; });
+  try {
+    const data = await api('/api/course/save', { method: 'POST', body: { expected_version: S.course.version, course: S.courseDraft } });
+    S.course = data;
+    S.courseDraft = clone(data.course);
+    toast('课程已保存。');
+    await refreshOverview();
+    renderCourseView();
+    refreshPreview();
+  } catch (err) {
+    toast(err.message, true);
+  } finally { buttons.forEach(b => { b.disabled = false; }); }
+}
+function renderCourseReaders(panel) {
+  const readers = S.course.readers || [];
+  panel.innerHTML = `
+    <p class="panel-lead">每份读本有独立的章节文件与审阅清单。保存章节修改会把该章从公开状态撤回为「审阅中」，旧审校随之失效；重新确认复核后才能再次发布。完整新课程建议由外部的 CourseForge Skill 制作后合入。</p>
+    <div class="add-row" style="margin:0 0 15px"><button type="button" class="btn" id="newReaderBtn">＋ 新建草稿读本</button></div>
+    <div id="readerBlocks">${readers.length ? readers.map(readerBlockHTML).join('') : '<div class="empty-state">这门课还没有读本。先新建一个，或通过资源组织把已有读本挂到这里。</div>'}</div>
+    <div class="form-actions"><button type="button" class="btn" id="refreshReadersBtn">刷新读本状态</button></div>`;
+  $('#newReaderBtn').onclick = () => openNewReaderModal();
+  $('#refreshReadersBtn').onclick = async () => {
+    try {
+      const fresh = await api(`/api/course?id=${encodeURIComponent(S.course.course.id)}`);
+      S.course = fresh; S.courseDraft = clone(fresh.course); renderCourseReaders(panel);
+    } catch (err) { toast(err.message, true); }
+  };
+  panel.onclick = event => {
+    const edit = event.target.closest('[data-edit-chapter]');
+    if (edit) {
+      const { reader, slug } = edit.dataset;
+      go(`#chapter/${encodeURIComponent(reader)}/${encodeURIComponent(slug)}`);
+      return;
+    }
+    const add = event.target.closest('[data-add-chapter]');
+    if (add) openNewChapterModal(add.dataset.addChapter);
+    const preview = event.target.closest('[data-preview-reader]');
+    if (preview) setPreview(preview.dataset.previewReader);
+  };
+}
+function readerBlockHTML(reader) {
+  const chapters = reader.chapters || [];
+  const rows = chapters.map(ch => `
+    <li>
+      <div><span class="ch-title">${esc(ch.title)}</span><small>${esc(ch.slug)} · ${esc(ch.has_body ? 'Markdown 已存在' : '缺少正文文件')}</small></div>
+      <div>${statusChip(ch.status)}</div>
+      <div><button type="button" class="btn small" data-edit-chapter data-reader="${esc(reader.reader)}" data-slug="${esc(ch.slug)}">编辑章节</button></div>
+    </li>`).join('');
+  const manifestOnly = (reader.manifestOnly || []).slice(0, 12);
+  return `<section class="reader-block">
+    <header class="reader-head">
+      <h3>${esc(reader.title)}</h3>
+      <span class="reader-id">${esc(reader.reader)}</span>
+      ${reader.primary ? '<span class="chip status-published">主要读本</span>' : ''}
+      ${statusChip(reader.resourceStatus)}
+      <span class="spacer"></span>
+      <button type="button" class="btn small ghost" data-preview-reader="${esc(reader.route)}">预览读本</button>
+    </header>
+    <p class="reader-meta">${esc(reader.description || '')}</p>
+    ${reader.hasManifest ? '' : '<p class="manifest-only">还没有章节清单，读本文件已建立但无法发布。</p>'}
+    ${chapters.length ? `<ul class="chapter-rows">${rows}</ul>` : '<div class="group-empty">这份读本还没有章节。</div>'}
+    <div class="reader-actions">
+      <button type="button" class="btn small" data-add-chapter="${esc(reader.reader)}" ${reader.sourceCount === 0 ? 'disabled title="先补充来源记录后才能新增章节"' : ''}>＋ 新增章节</button>
+      ${reader.sourceCount === 0 ? '<span class="muted-note">该读本还没有来源记录。请用 CourseForge 或手工补齐 sources 后再添加章节。</span>' : ''}
+    </div>
+    ${manifestOnly.length ? `<details class="manifest-only"><summary>清单中尚未写入读本的单元（${reader.manifestOnly.length}）</summary><ul>${manifestOnly.map(m => `<li><code>${esc(m.id)}</code> · ${esc(m.original_title || '')} · ${esc(m.status)}</li>`).join('')}</ul></details>` : ''}
+  </section>`;
+}
+function openNewReaderModal() {
+  if (!S.course) return;
+  openModal({
+    title: '新建草稿读本',
+    subtitle: '建立读本元数据、空章节清单与读本目录。新建后默认是草稿；要进入公开发布，还需补齐来源与章节审阅。',
+    confirmLabel: '建立读本',
+    html: `<div class="form-grid">
+      <label class="field"><span>读本标识（reader id）</span><input name="reader" required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" placeholder="例如 regression-notes"></label>
+      <label class="field"><span>读本标题</span><input name="title" required placeholder="例如 应用回归分析中文读本"></label>
+      <label class="field wide"><span>读本说明</span><textarea name="description" rows="3"></textarea></label>
+    </div>`,
+    onConfirm: async dialog => {
+      const values = Object.fromEntries(new FormData(dialog.querySelector('form')).entries());
+      if (!values.reader || !values.title) throw new Error('读本标识与标题不能为空。');
+      const data = await api('/api/reader/new', { method: 'POST', body: { courseId: S.course.course.id, ...values } });
+      dialog.close();
+      S.course = data; S.courseDraft = clone(data.course); S.courseTab = 'readers';
+      await refreshOverview();
+      renderCourseView();
+    },
+  });
+}
+function openNewChapterModal(readerId) {
+  const reader = (S.course.readers || []).find(r => r.reader === readerId);
+  if (!reader) return;
+  openModal({
+    title: '新增章节草稿',
+    subtitle: `写入读本 ${reader.title}。新章节默认是草稿，不会进入公开页面。`,
+    confirmLabel: '建立章节',
+    html: `<div class="form-grid">
+      <label class="field"><span>章节标识（slug）</span><input name="slug" required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" placeholder="例如 lesson-05"></label>
+      <label class="field"><span>章节标题</span><input name="title" required placeholder="例如 多元线性回归入门"></label>
+      <label class="field wide"><span>章节简介</span><textarea name="description" rows="2"></textarea></label>
+      <label class="field wide"><span>初始正文（Markdown）</span><textarea name="body" rows="9" required placeholder="## 概述&#10;&#10;从这里开始写……"></textarea></label>
+    </div><p class="muted-note" style="margin:10px 0 0">新增章节会登记到章节清单，原始标题暂时沿用中文标题；请对照来源把它改成原文标题。</p>`,
+    onConfirm: async dialog => {
+      const values = Object.fromEntries(new FormData(dialog.querySelector('form')).entries());
+      for (const key of ['slug', 'title', 'body']) if (!String(values[key] || '').trim()) throw new Error('请填写 slug、标题与正文。');
+      const data = await api('/api/chapter/new', { method: 'POST', body: { reader: readerId, ...values } });
+      dialog.close();
+      await refreshOverview();
+      go(`#chapter/${encodeURIComponent(readerId)}/${encodeURIComponent(values.slug)}`);
+    },
+  });
+}
+
+/* ---------- chapter editor ---------- */
+async function loadChapter(reader, slug) {
+  const data = await api(`/api/chapter?reader=${encodeURIComponent(reader)}&slug=${encodeURIComponent(slug)}`);
+  await ensureCourseForChapter(data);
+  S.chapter = data;
+  S.draft = { title: data.title || '', description: data.description || '', body: data.body || '' };
+  S.dirty = false;
+  S.view = 'chapter';
+  S.chapterMode = 'source';
+  showView('chapter');
+  setActiveNav('');
+  await destroyVisual();
+  fillChapterView();
+  renderCourseList();
+  setPreview(`${data.route}${data.slug}/`);
+  window.scrollTo({ top: 0 });
+}
+async function ensureCourseForChapter(chapter) {
+  if (S.course && S.course.course.id === chapter.courseId) return;
+  if (!chapter.courseId) return;
+  try {
+    const fresh = await api(`/api/course?id=${encodeURIComponent(chapter.courseId)}`);
+    S.course = fresh;
+    S.courseDraft = clone(fresh.course);
+  } catch { /* course summary is only for labels */ }
+}
+function fillChapterView() {
+  const chapter = S.chapter;
+  if (!chapter) return;
+  const courseTitle = S.course ? S.course.course.title : '';
+  $('#chapterReader').textContent = `${courseTitle || '课程'} / ${chapter.reader}`;
+  $('#chapterHeading').textContent = S.draft.title || chapter.title || '编辑章节';
+  $('#chapterTitle').value = S.draft.title;
+  $('#chapterDescription').value = S.draft.description;
+  $('#chapterBody').value = S.draft.body;
+  $('#chapterSaveMode').value = 'reviewing';
+  $('#chapterManifest').textContent = JSON.stringify(chapter.manifest, null, 2);
+  const stateBits = [statusChip(chapter.status)];
+  if (chapter.manifestState && chapter.manifestState.translation && chapter.manifestState.translation !== 'missing') {
+    stateBits.push(`<span class="muted">清单：${esc(chapter.manifestState.translation)} / ${esc(chapter.manifestState.publication || 'unknown')}</span>`);
+  }
+  $('#chapterState').innerHTML = `${stateBits.join(' ')} <span class="muted">· 保存后旧审校失效；发布前需重新确认复核</span>`;
+  updateEditorModeUI();
+  updateDirtyUI();
+}
+function setDirty(value) {
+  S.dirty = Boolean(value);
+  updateDirtyUI();
+}
+function updateDirtyUI() {
+  const el = $('#editorStatus');
+  el.textContent = S.dirty ? '有未保存修改' : '已保存';
+  el.classList.toggle('dirty', S.dirty);
+}
+function updateEditorModeUI() {
+  $$('[data-chapter-mode]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.chapterMode === S.chapterMode)));
+  const visual = S.chapterMode === 'visual';
+  $('#chapterBody').hidden = visual;
+  $('#visualEditor').hidden = !visual;
+  $('#editorHint').textContent = visual
+    ? '即时排版模式：数学与源码保留，语义块/短代码以原样显示；保存仍写入同一份 Markdown。最终版式以右侧预览为准。'
+    : '源码模式：Markdown + Hugo 短代码 + LaTeX 公式原样编辑。';
+}
+function getCurrentBody() {
+  if (S.visual) S.draft.body = S.visual.getDoc();
+  else S.draft.body = $('#chapterBody').value;
+  return S.draft.body;
+}
+async function mountVisual() {
+  if (S.visual) return;
+  let mod;
+  try {
+    if (!S.visualModule) S.visualModule = await import('/static/vendor/openmarkdown/openmarkdown-editor.browser.js');
+    mod = S.visualModule;
+  } catch (err) {
+    console.warn('OpenMarkdown editor unavailable', err);
+    toast('即时排版编辑器加载失败，已保留 Markdown 源码模式。', true);
+    S.chapterMode = 'source';
+    updateEditorModeUI();
+    return;
+  }
+  const container = $('#visualEditor');
+  container.replaceChildren();
+  try {
+    if (typeof mod.configureEditorEnvironment === 'function') mod.configureEditorEnvironment({ language: 'zh' });
+    S.visual = mod.mountEditor(container, mod.createEditorState({
+      doc: S.draft.body,
+      mode: 'live',
+      height: 'fill',
+      host: {
+        onChange: (doc, isUserEdit) => {
+          if (isUserEdit) { S.draft.body = doc; setDirty(true); }
+        },
+        resolveImage: src => new URL(src, location.origin + '/').href,
+      },
+    }));
+  } catch (err) {
+    console.error(err);
+    container.replaceChildren();
+    S.chapterMode = 'source';
+    updateEditorModeUI();
+    toast('即时排版模式初始化失败，请使用 Markdown 源码模式。', true);
+  }
+}
+async function destroyVisual() {
+  if (!S.visual) return;
+  try { S.visual.destroy(); } catch { /* ignore */ }
+  S.visual = null;
+  $('#visualEditor').replaceChildren();
+}
+async function switchChapterMode(mode) {
+  if (mode === S.chapterMode) return;
+  if (mode === 'visual') {
+    S.draft.body = $('#chapterBody').value;
+    S.chapterMode = 'visual';
+    updateEditorModeUI();
+    await mountVisual();
+  } else {
+    if (S.visual) S.draft.body = S.visual.getDoc();
+    await destroyVisual();
+    $('#chapterBody').value = S.draft.body;
+    S.chapterMode = 'source';
+    updateEditorModeUI();
+  }
+}
+function resetChapterEditorBody(newBody) {
+  S.draft.body = newBody || '';
+  const wasVisual = S.chapterMode === 'visual';
+  if (S.visual) { try { S.visual.destroy(); } catch { /* ignore */ } S.visual = null; $('#visualEditor').replaceChildren(); }
+  $('#chapterBody').value = S.draft.body;
+  S.chapterMode = 'source';
+  updateEditorModeUI();
+  if (wasVisual) void switchChapterMode('visual');
+}
+async function saveChapter(mode = null, { silent = false } = {}) {
+  const chosen = mode || $('#chapterSaveMode').value || 'reviewing';
+  const body = getCurrentBody();
+  const payload = {
+    reader: S.chapter.reader,
+    slug: S.chapter.slug,
+    title: S.draft.title.trim(),
+    description: S.draft.description.trim(),
+    body,
+    mode: chosen,
+    bodyVersion: S.chapter.bodyVersion,
+    metaVersion: S.chapter.metaVersion,
+  };
+  if (!payload.title || !payload.body.trim()) throw new Error('章节标题与正文不能为空。');
+  const data = await api('/api/chapter/save', { method: 'POST', body: payload });
+  S.chapter = data.chapter;
+  S.draft = { title: data.chapter.title, description: data.chapter.description, body: data.chapter.body };
+  S.dirty = false;
+  fillChapterView();
+  if (!silent) {
+    toast(chosen === 'reviewing' ? '已保存到审阅中：旧审校已失效，公开页面暂不展示这一章的新改动。' : '已保存为草稿。');
+  }
+  refreshPreview();
+  return data.chapter;
+}
+async function publishChapter() {
+  if (S.dirty) {
+    try { await saveChapter('reviewing', { silent: true }); toast('已先保存当前修改到审阅中。'); }
+    catch (err) { toast(err.message, true); return; }
+  }
+  openModal({
+    title: '发布这一章',
+    subtitle: '发布前请确认你已对照原始材料完成复核。这个确认会写入章节清单；不确定时请先保存为审阅中。',
+    confirmLabel: '确认并发布',
+    html: `<div>
+      <label class="modal-check"><input type="checkbox" name="fidelity"> 忠实度：我已对照主来源核对内容、顺序与术语。</label>
+      <label class="modal-check"><input type="checkbox" name="mathematics"> 数学：我已核对公式、符号、推导与数值。</label>
+      <label class="modal-check"><input type="checkbox" name="language"> 中文：我已通读译文，表述准确、清楚。</label>
+      <p class="muted-note" style="margin:10px 0 0">发布只更新本地课程文件，公开站点仍需在「修改与发布」里推送后才会改变。</p>
+    </div>`,
+    onConfirm: async dialog => {
+      const checks = $$('input[type="checkbox"]', dialog);
+      if (!checks.every(input => input.checked)) throw new Error('请先勾选三项复核确认。');
+      const data = await api('/api/chapter/publish', {
+        method: 'POST',
+        body: {
+          reader: S.chapter.reader, slug: S.chapter.slug, confirm_review: true,
+          bodyVersion: S.chapter.bodyVersion, metaVersion: S.chapter.metaVersion,
+        },
+      });
+      dialog.close();
+      S.chapter = data.chapter;
+      S.draft = { title: data.chapter.title, description: data.chapter.description, body: data.chapter.body };
+      S.dirty = false;
+      fillChapterView();
+      toast('章节已发布。修改仍需在「修改与发布」里校验、提交并推送。');
+      refreshPreview();
+    },
+  });
+}
+async function validateChapterFromEditor() {
+  toast('正在运行课程门禁…');
+  try {
+    const data = await api('/api/validate?level=source');
+    openModal({
+      title: data.ok ? '章节与课程门禁通过' : '校验发现问题',
+      subtitle: '校验会检查课程目录、章节清单、已发布读本与公式；它不能替代你对照原稿的学术复核。',
+      html: validationHTML(data),
+      confirmLabel: '知道了',
+      hideCancel: true,
+      onConfirm: () => true,
+    });
+  } catch (err) { toast(err.message, true); }
+}
+function b64FromFile(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result).split(',')[1] || '');
+    reader.onerror = () => reject(new Error('读取文件失败'));
+    reader.readAsDataURL(file);
+  });
+}
+async function importChapterFile(file) {
+  if (!file) return;
+  try {
+    const base64 = await b64FromFile(file);
+    const data = await api('/api/import', { method: 'POST', body: { filename: file.name, dataBase64: base64 } });
+    const result = data.result;
+    if (result.kind === 'chapter') {
+      applyImportedChapter(result);
+    } else if (result.kind === 'zip') {
+      openModal({
+        title: `ZIP 中的文稿（${result.items.length}）`,
+        subtitle: result.notes,
+        confirmLabel: '载入所选文件',
+        html: `<label class="field"><span>选择一份 Markdown/MDX 文稿</span><select name="index">${result.items.map((item, index) => `<option value="${index}">${esc(item.path)}（${item.bytes} 字节）</option>`).join('')}</select></label>`,
+        onConfirm: async dialog => {
+          const selected = Number(new FormData(dialog.querySelector('form')).get('index'));
+          const item = result.items[selected];
+          dialog.close();
+          applyImportedChapter({ title: item.title, description: '', body: item.body });
+        },
+      });
+    }
+  } catch (err) { toast(err.message, true); }
+  finally { $('#chapterImportFile').value = ''; }
+}
+function applyImportedChapter(result) {
+  if (S.dirty && !window.confirm('导入会替换编辑器中的当前内容，尚未保存的修改会丢失。继续吗？')) return;
+  S.draft.title = result.title || S.draft.title;
+  S.draft.description = result.description || S.draft.description;
+  resetChapterEditorBody(result.body || '');
+  $('#chapterTitle').value = S.draft.title;
+  $('#chapterDescription').value = S.draft.description;
+  $('#chapterHeading').textContent = S.draft.title;
+  setDirty(true);
+  toast('已载入导入内容。它还没有保存到磁盘，请核对后点击“保存”。');
+}
+
+/* ---------- validation view ---------- */
+function validationHTML(data) {
+  return (data.results || []).map(result => `
+    <article class="check-card ${result.ok ? 'ok' : 'fail'}">
+      <header class="check-head"><span class="check-mark">${result.ok ? '✓ 通过' : '✗ 未通过'}</span><strong>${esc(result.name)}</strong><time>${result.seconds ?? '?'}s</time><code>退出码 ${result.code}</code></header>
+      <pre class="check-output">${esc(result.output || '')}</pre>
+    </article>`).join('');
+}
+async function runValidation(level) {
+  if (S.validateBusy) return;
+  S.validateBusy = true;
+  const status = $('#validateStatus');
+  status.textContent = level === 'full' ? '正在构建并运行全站校验，大约需要几十秒…' : '正在运行课程门禁…';
+  $$('#view-validate .btn').forEach(button => { button.disabled = true; });
+  try {
+    const data = await api(`/api/validate?level=${level}`);
+    $('#validateResults').innerHTML = validationHTML(data);
+    status.textContent = data.ok ? (level === 'full' ? '完整校验通过。' : '快速校验通过。') : '校验未通过，请查看下方定位问题。';
+  } catch (err) {
+    status.textContent = err.message;
+    toast(err.message, true);
+  } finally {
+    S.validateBusy = false;
+    $$('#view-validate .btn').forEach(button => { button.disabled = false; });
+  }
+}
+
+/* ---------- publish view ---------- */
+async function renderPublish() {
+  const box = $('#publishGit');
+  if (!box) return;
+  try {
+    const git = await api('/api/git-status');
+    const changed = git.changed || [];
+    box.innerHTML = `<div class="git-summary"><strong>${esc(git.branch)} · 工作区改动</strong>${git.clean ? '<span class="chip">干净</span>' : git.onlyCoursePaths ? '<span class="chip status-published">仅课程相关路径</span>' : '<span class="chip is-off">存在课程范围外改动</span>'}</div>
+      ${changed.length ? `<ul class="changed-list">${changed.map(item => `<li class="${item.allowed ? '' : 'blocked'}"><code>${esc(item.code)}</code><code>${esc(item.path)}</code><span class="muted">${item.allowed ? '可发布' : '需先处理'}</span></li>`).join('')}</ul>` : '<div class="git-empty">工作区没有待发布的改动。</div>'}`;
+    updatePublishButton();
+    if (S.course && S.course.course) {
+      const msg = $('#publishMessage');
+      if (!msg.value) msg.value = `feat(courses): 更新「${S.course.course.title}」课程内容`;
+    }
+  } catch (err) { box.textContent = err.message; }
+}
+function updatePublishButton() {
+  const button = $('#publishBtn');
+  if (!button) return;
+  const confirm = $('#publishConfirm').checked;
+  const message = $('#publishMessage').value.trim();
+  button.disabled = S.publishBusy || !confirm || message.length < 4;
+}
+async function publishSite() {
+  if (S.publishBusy) return;
+  const message = $('#publishMessage').value.trim();
+  if (!message) { toast('请填写提交说明。', true); return; }
+  if (!$('#publishConfirm').checked) { toast('请先确认改动属于本次课程发布。', true); return; }
+  S.publishBusy = true;
+  const button = $('#publishBtn');
+  button.disabled = true;
+  const status = $('#publishStatus');
+  status.textContent = '正在校验、构建、提交并推送；完成后还要等 CI 复核，请保持页面开着…';
+  $('#publishOutput').hidden = true;
+  try {
+    const data = await api('/api/publish', { method: 'POST', body: { message, confirm: true } });
+    $('#publishOutput').hidden = false;
+    $('#publishOutput').textContent = data.output || '';
+    status.textContent = data.ok ? '发布脚本已完成并通过 CI 复核。' : '发布脚本未通过，请查看输出。';
+    toast(data.ok ? '发布完成。' : '发布未通过，详见下方输出。', !data.ok);
+    await refreshOverview();
+    await renderPublish();
+  } catch (err) {
+    status.textContent = err.message;
+    toast(err.message, true);
+  } finally { S.publishBusy = false; updatePublishButton(); }
+}
+function updatePublishControls() {
+  updatePublishButton();
+}
+
+/* ---------- boot + wiring ---------- */
+function wireStatic() {
+  $('#newCourseBtn').onclick = openNewCourseModal;
+  $$('.side-nav button').forEach(button => {
+    button.onclick = () => go(`#${button.dataset.view}`);
+  });
+  $('#siteLink').onclick = event => {
+    if (!S.previewRunning) return;
+    event.preventDefault();
+    window.open(S.previewBase + currentPreviewPath(), '_blank', 'noopener');
+  };
+  $('#previewReload').onclick = async () => {
+    if (!S.previewRunning) { await startPreview(); return; }
+    setPreview();
+  };
+  $('#previewCollapse').onclick = () => {
+    S.previewCollapsed = !S.previewCollapsed;
+    $('#app').classList.toggle('preview-collapsed', S.previewCollapsed);
+    $('#previewCollapse').textContent = S.previewCollapsed ? '↗' : '×';
+    $('#previewCollapse').title = S.previewCollapsed ? '展开预览' : '收起预览';
+  };
+  $('#chapterBack').onclick = () => {
+    const courseId = S.chapter && S.chapter.courseId || (S.course && S.course.course.id) || '';
+    go(courseId ? `#course/${encodeURIComponent(courseId)}/readers` : '#courses');
+  };
+  $('#chapterTitle').addEventListener('input', () => {
+    S.draft.title = $('#chapterTitle').value;
+    $('#chapterHeading').textContent = S.draft.title || '编辑章节';
+    setDirty(true);
+  });
+  $('#chapterDescription').addEventListener('input', () => { S.draft.description = $('#chapterDescription').value; setDirty(true); });
+  $('#chapterBody').addEventListener('input', () => { S.draft.body = $('#chapterBody').value; setDirty(true); });
+  $$('[data-chapter-mode]').forEach(button => { button.onclick = () => void switchChapterMode(button.dataset.chapterMode); });
+  $('#chapterSaveBtn').onclick = async () => {
+    const button = $('#chapterSaveBtn');
+    button.disabled = true;
+    try { await saveChapter(); } catch (err) { toast(err.message, true); } finally { button.disabled = false; }
+  };
+  $('#chapterPublishBtn').onclick = async () => {
+    const button = $('#chapterPublishBtn');
+    button.disabled = true;
+    try { await publishChapter(); } catch (err) { toast(err.message, true); } finally { button.disabled = false; }
+  };
+  $('#chapterValidateBtn').onclick = async () => {
+    const button = $('#chapterValidateBtn');
+    button.disabled = true;
+    try { await validateChapterFromEditor(); } finally { button.disabled = false; }
+  };
+  $('#chapterImportBtn').onclick = () => $('#chapterImportFile').click();
+  $('#chapterImportFile').onchange = event => void importChapterFile(event.target.files[0]);
+  $('#validateSourceBtn').onclick = () => void runValidation('source');
+  $('#validateFullBtn').onclick = () => void runValidation('full');
+  $('#publishMessage').addEventListener('input', updatePublishControls);
+  $('#publishConfirm').addEventListener('change', updatePublishControls);
+  $('#publishBtn').onclick = () => void publishSite();
+  $('#courseList').onclick = event => {
+    const button = event.target.closest('[data-course-id]');
+    if (button) go(`#course/${encodeURIComponent(button.dataset.courseId)}/info`);
+  };
+  $('#view-courses').onclick = event => {
+    const open = event.target.closest('[data-open-course]');
+    if (open) go(`#course/${encodeURIComponent(open.dataset.openCourse)}/info`);
+  };
+  window.addEventListener('hashchange', () => void router());
+  window.addEventListener('beforeunload', event => {
+    if (S.dirty || courseDirty()) { event.preventDefault(); event.returnValue = ''; }
+  });
+}
+async function boot() {
+  wireStatic();
+  try {
+    await refreshOverview();
+    await router();
+    if (!S.previewRunning) {
+      await new Promise(resolve => setTimeout(resolve, 800));
+      await pollPreview();
+      setPreview();
+    }
+  } catch (err) {
+    $('#view-courses').innerHTML = `<div class="empty-state">无法连接 Course Studio 服务：${esc(err.message)}</div>`;
+    toast(err.message, true);
+  }
+  setInterval(() => { if (!S.previewRunning) void pollPreview(); }, 2600);
+}
+void boot();

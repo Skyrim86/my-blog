@@ -1,6 +1,7 @@
-{{- $book := index hugo.Data.textbooks .Params.bookId -}}
+{{- $readerId := .Params.readerId -}}
+{{- $book := index hugo.Data.textbooks $readerId -}}
 <div class="reader-search" id="readerSearch" hidden
-  data-index="{{ partialCached "book-search-index.html" . .Params.bookId }}"
+  data-index="{{ partialCached "book-search-index.html" . $readerId }}"
   data-loading="{{ i18n "searchIndexLoading" }}"
   data-index-error="{{ i18n "searchIndexError" }}">
   <div class="reader-search-backdrop" data-reader-search-close></div>

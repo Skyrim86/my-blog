@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""从课程 YAML 生成供工具读取的 JSON 和供维护者阅读的 Markdown。
+"""校验课程目录（schema_version 2）并生成人类/机器可读快照。
 
 用法（仓库根）：
   python tools/course-catalog/export_manifest.py
   python tools/course-catalog/export_manifest.py --check   # 只比对，不写盘
 
+单一事实源是 data/course-catalog.yaml。本脚本只做确定性结构校验：
+slug 唯一、学科/分组引用有效、发布状态与读本/章节清单文件存在、资源形态正确。
+内容质量、来源权利与数学正确性仍由 check_textbooks.py 与外部审阅负责。
 """
 from __future__ import annotations
 
@@ -12,7 +15,6 @@ import argparse
 import json
 import re
 import sys
-from collections import Counter
 from datetime import date
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -26,11 +28,8 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "data" / "course-catalog.yaml"
 MANIFEST = ROOT / "docs" / "course-collection" / "course-resource-manifest"
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
-DECISIONS = {
-    "ACCEPT": "ACCEPT：正式推荐。",
-    "ACCEPT_WITH_LIMITATIONS": "ACCEPT_WITH_LIMITATIONS：有限制地推荐。",
-    "RESOURCE_GAP": "RESOURCE_GAP：没有找到合格资源。",
-}
+STATUSES = {"draft", "reviewing", "published"}
+KINDS = {"reader", "link", "download", "video"}
 
 
 def fields(obj, keys, where):
@@ -41,341 +40,201 @@ def fields(obj, keys, where):
             raise ValueError(f"{where}.{key} 缺失或不是非空文本")
 
 
-def rows(obj, key, where, *, required=False):
+def rows(obj, key, where, *, required=False, allow_empty=False):
     value = obj.get(key, [])
-    if not isinstance(value, list) or (required and not value):
-        raise ValueError(f"{where}.{key} 应为{'非空' if required else ''}列表")
+    if not isinstance(value, list) or (required and not value and not allow_empty):
+        raise ValueError(f"{where}.{key} 应为{'非空' if required and not allow_empty else ''}列表")
     return value
 
 
 def claim_id(item, seen, where):
-    slug = item["id"]
-    if not SLUG.fullmatch(slug) or slug in seen:
-        raise ValueError(f"{where}.id 无效或重复：{slug}")
+    if not isinstance(item, dict):
+        raise ValueError(f"{where} 应为映射")
+    slug = item.get("id")
+    if not isinstance(slug, str) or not SLUG.fullmatch(slug):
+        raise ValueError(f"{where}.id 无效：{slug!r}")
+    if slug in seen:
+        raise ValueError(f"{where}.id 重复：{slug}")
     seen.add(slug)
     return slug
 
 
 def verify_date(value, where):
+    if isinstance(value, date) and not isinstance(value, str):
+        value = value.isoformat()
     try:
-        date.fromisoformat(value)
+        date.fromisoformat(str(value))
     except ValueError:
-        raise ValueError(f"{where} 应为有效的 ISO 日期：{value}") from None
+        raise ValueError(f"{where} 应为有效的 ISO 日期：{value!r}") from None
 
 
-def resource(item, where, extra="", *, reader=False):
-    fields(item, f"name url {extra}", where)
-    url = urlsplit(item["url"])
-    if not reader:
-        if url.scheme not in {"http", "https"} or not url.hostname or re.search(r"\s", item["url"]):
-            raise ValueError(f"{where}.url 应为有效的 HTTP(S) 入口")
+def check_url(value, where):
+    if not isinstance(value, str) or not value.strip() or re.search(r"\s", value):
+        raise ValueError(f"{where}.url 应为非空且不含空白的地址")
+    parsed = urlsplit(value)
+    if parsed.scheme in {"http", "https"}:
+        if not parsed.hostname:
+            raise ValueError(f"{where}.url 缺少主机名：{value}")
         return
-    route = url.path.strip("/").split("/")
-    if (not item["url"].startswith("/courses/") or url.scheme or url.netloc
-            or any(not SLUG.fullmatch(part) for part in route)
-            or not any((ROOT / "content" / Path(*route) / filename).is_file()
-                       for filename in ("_index.md", "index.md"))):
-        raise ValueError(f"{where}.url 未指向现有课程读本：{item['url']}")
-
-
-def resources(obj, key, where, extra="note"):
-    for i, item in enumerate(rows(obj, key, where), 1):
-        resource(item, f"{where}.{key}[{i}]", extra)
-
-
-def audit(item, where):
-    if item["audit"] not in DECISIONS:
-        raise ValueError(f"{where}.audit 无效：{item['audit']}")
-    verify_date(item["verified"], f"{where}.verified")
+    if parsed.scheme or parsed.netloc or not value.startswith("/"):
+        raise ValueError(f"{where}.url 应为 HTTP(S) 地址或站内绝对路径：{value}")
 
 
 def validate(data):
-    fields(data, "", "目录")
+    if not isinstance(data, dict):
+        raise ValueError("目录顶层应为映射")
+    if data.get("schema_version") != 2:
+        raise ValueError("schema_version 应为 2")
     meta = data.get("meta")
-    fields(meta, "title subtitle intro updated", "meta")
+    fields(meta, "title intro updated", "meta")
     verify_date(meta["updated"], "meta.updated")
-    categories, course_ids, numbers = set(), set(), set()
-    for i, cat in enumerate(rows(data, "categories", "目录", required=True), 1):
-        where = f"categories[{i}]"
-        fields(cat, "id name zh blurb", where)
-        if cat["id"] in ("directory", "collections-title", "top", "main-content") or re.fullmatch(r"course-[0-9]+", cat["id"]):
-            raise ValueError(f"{where}.id 与课程目录保留锚点冲突")
-        claim_id(cat, categories, where)
+
+    subject_ids: set[str] = set()
+    for i, subject in enumerate(rows(data, "subjects", "目录", required=True), 1):
+        where = f"subjects[{i}]"
+        fields(subject, "id name", where)
+        claim_id(subject, subject_ids, where)
 
     courses = rows(data, "courses", "目录", required=True)
+    course_ids: set[str] = set()
+    reader_ids: dict[str, str] = {}
+    published_courses = 0
     for i, course in enumerate(courses, 1):
         where = f"courses[{i}]"
-        fields(course, "id category branch title title_zh intro audit audit_note missing verified", where)
+        fields(course, "id title subject intro status", where)
         cid = claim_id(course, course_ids, where)
         where = f"courses.{cid}"
-        num = course.get("num")
-        if type(num) is not int or num < 1 or num in numbers:
-            raise ValueError(f"{where}.num 应为唯一的正整数：{num}")
-        numbers.add(num)
-        if course["category"] not in categories:
-            raise ValueError(f"{where}.category 未在 categories 声明")
-        audit(course, where)
-        route = ROOT / "content" / "courses" / cid
-        if cid != "regression-analysis" and (route.is_dir() or route.with_suffix(".md").is_file()):
-            raise ValueError(f"{where}.id 与现有课程路径冲突：/courses/{cid}/")
+        if course["subject"] not in subject_ids:
+            raise ValueError(f"{where}.subject 未在 subjects 声明：{course['subject']}")
+        if course["status"] not in STATUSES:
+            raise ValueError(f"{where}.status 应为 {'/'.join(sorted(STATUSES))}")
+        if course["status"] == "published":
+            published_courses += 1
 
-        if "options" in course:
-            if cid == "regression-analysis":
-                raise ValueError(f"{where}.options 需要先为手工课程页接入选项适配器")
-            option_ids = set()
-            for j, option in enumerate(rows(course, "options", where, required=True), 1):
-                loc = f"{where}.options[{j}]"
-                fields(option, "id provider code title instructor year language status format workload "
-                               "best_for intro coverage audit audit_note verified", loc)
-                claim_id(option, option_ids, loc)
-                audit(option, loc)
-                materials = option.get("materials")
-                fields(materials, "", f"{loc}.materials")
-                resource(materials.get("primary"), f"{loc}.materials.primary", "note")
-                resource(materials.get("official"), f"{loc}.materials.official")
-                resources(materials, "supplements", f"{loc}.materials")
-            resources(course, "shared", where)
-            continue
+        groups: set[str] = set()
+        for j, group in enumerate(rows(course, "resource_groups", where, required=True), 1):
+            loc = f"{where}.resource_groups[{j}]"
+            fields(group, "id title", loc)
+            gid = claim_id(group, groups, loc)
 
-        fields(course, "university code instructor year language coverage", where)
-        resource(course.get("primary"), f"{where}.primary", "author type language access license")
-        resource(course.get("official"), f"{where}.official")
-        if "start" in course["official"]:
-            fields(course["official"], "start", f"{where}.official")
-            fields(course["primary"], "note", f"{where}.primary")
-        if "study" in course:
-            study = course["study"]
-            fields(study, "name url", f"{where}.study")
-            if not re.fullmatch(r"/courses/[a-z0-9-]+/", study["url"]) or not course["official"].get("start"):
-                raise ValueError(f"{where}.study 需要站内读本路径与核心课程")
-        if "zh" in course:
-            resource(course["zh"], f"{where}.zh", "author type access note")
-        if "reader" in course:
-            resource(course["reader"], f"{where}.reader", "note", reader=True)
-        resources(course, "supplements", where)
+        resources = rows(course, "resources", where, required=course["status"] == "published")
+        rids: set[str] = set()
+        primary_count = 0
+        published_readers = 0
+        for j, resource in enumerate(resources, 1):
+            loc = f"{where}.resources[{j}]"
+            fields(resource, "id title group kind status", loc)
+            rid = claim_id(resource, rids, loc)
+            loc = f"{where}.resources.{rid}"
+            if resource["group"] not in groups:
+                raise ValueError(f"{loc}.group 未在 resource_groups 声明：{resource['group']}")
+            if resource["kind"] not in KINDS:
+                raise ValueError(f"{loc}.kind 应为 {'/'.join(sorted(KINDS))}")
+            if resource["status"] not in STATUSES:
+                raise ValueError(f"{loc}.status 应为 {'/'.join(sorted(STATUSES))}")
+            if "official" in resource and not isinstance(resource["official"], bool):
+                raise ValueError(f"{loc}.official 应为布尔值")
+            if "primary" in resource and not isinstance(resource["primary"], bool):
+                raise ValueError(f"{loc}.primary 应为布尔值")
+            if resource["kind"] == "reader":
+                fields(resource, "reader", loc)
+                reader = resource["reader"]
+                if not SLUG.fullmatch(reader):
+                    raise ValueError(f"{loc}.reader 不是合法 slug：{reader}")
+                if reader in reader_ids:
+                    raise ValueError(f"{loc}.reader 重复：{reader}（已由 {reader_ids[reader]} 使用）")
+                reader_ids[reader] = cid
+                if resource.get("primary"):
+                    primary_count += 1
+                if course["status"] == "published" and resource["status"] == "published":
+                    published_readers += 1
+                    textbook = ROOT / "data" / "textbooks" / f"{reader}.yaml"
+                    manifest = ROOT / "docs" / "course-collection" / "manifests" / f"{reader}.yaml"
+                    if not textbook.is_file():
+                        raise ValueError(f"{loc}: 缺少公开读本文件 data/textbooks/{reader}.yaml")
+                    if not manifest.is_file():
+                        raise ValueError(f"{loc}: 缺少章节清单 docs/course-collection/manifests/{reader}.yaml")
+            else:
+                fields(resource, "url", loc)
+                check_url(resource["url"], loc)
+                if resource.get("primary"):
+                    raise ValueError(f"{loc}: 只有 reader 资源可以标 primary")
+                if resource["kind"] == "download" and resource["url"].startswith("/"):
+                    target = ROOT / "static" / resource["url"].lstrip("/")
+                    if not target.is_file():
+                        raise ValueError(f"{loc}: 站内下载文件不存在 static/{resource['url'].lstrip('/')}")
 
-    prerequisites = {}
-    for course in courses:
-        cid = course["id"]
-        for key, valid, own in (("needs", course_ids, cid), ("also", categories, course["category"])):
-            values = course.get(key, [] if key == "also" else None)
-            if not isinstance(values, list) or len(values) != len(set(values)) or own in values or set(values) - valid:
-                raise ValueError(f"{cid}.{key} 需要有效、无重复且不指向自身的 ID 列表")
-        prerequisites[cid] = course["needs"]
-    done, visiting = set(), set()
+        if course["status"] == "published":
+            if primary_count != 1:
+                raise ValueError(f"{where}: 已发布课程必须有且只有一个 primary 读本（当前 {primary_count}）")
+            if published_readers == 0:
+                raise ValueError(f"{where}: 已发布课程至少需要一个 published 的 reader 资源")
+            for resource in resources:
+                if resource["kind"] == "reader" and resource.get("primary") and resource["status"] != "published":
+                    raise ValueError(f"{where}: 已发布课程的 primary 读本必须是 published")
+        elif primary_count > 1:
+            raise ValueError(f"{where}: 最多只能有一个 primary 读本")
 
-    def visit(cid):
-        if cid in visiting:
-            raise ValueError(f"先修关系存在循环：{cid}")
-        if cid not in done:
-            visiting.add(cid)
-            for parent in prerequisites[cid]:
-                visit(parent)
-            visiting.remove(cid)
-            done.add(cid)
-
-    for cid in prerequisites:
-        visit(cid)
-
-    resources(data, "collections", "目录", "type coverage language access note")
-    counts = Counter(course["audit"] for course in courses)
-    chinese = sum(bool(course.get("zh") or course.get("reader") or course.get("language") == "中文"
-                       or any(option["language"] == "中文" for option in course.get("options", [])))
-                  for course in courses)
-    for key, expected in (("total", len(courses)), ("accepted", counts["ACCEPT"]),
-                          ("limited", counts["ACCEPT_WITH_LIMITATIONS"]), ("zh_count", chinese)):
-        if type(meta.get(key)) is not int or meta[key] != expected:
-            raise ValueError(f"meta.{key} 应为 {expected}（按 courses 统计）")
-
-
-def render_options(c: dict) -> list[str]:
-    """课程类目页（options）的清单：类目事实 + 每个选项的材料 + 通用补充。"""
-    lines: list[str] = []
-    lines.append("#### 1. Course Information")
-    lines.append("")
-    lines.append(f"- Category: {c['category']}")
-    lines.append("")
-    lines.append("#### 2. Options")
-    for opt in c["options"]:
-        lines.append("")
-        lines.append(f"##### {opt['provider']} {opt['code']} — {opt['title']}")
-        lines.append("")
-        lines.append(f"- Instructor: {opt['instructor']}")
-        lines.append(f"- Course Year: {opt['year']}")
-        lines.append(f"- Language: {opt['language']}")
-        lines.append(f"- Status: {opt['status']}")
-        lines.append(f"- Format: {opt['format']}")
-        lines.append(f"- Workload: {opt['workload']}")
-        lines.append(f"- Best for: {opt['best_for']}")
-        lines.append("")
-        p = opt["materials"]["primary"]
-        lines.append(f"- Primary: {p['name']} — {p['url']}（{p['note']}）")
-        o = opt["materials"]["official"]
-        lines.append(f"- Official: {o['name']} — {o['url']}")
-        for s in opt["materials"].get("supplements", []):
-            lines.append(f"  - Supplement: {s['name']} — {s['url']}（{s['note']}）")
-        lines.append("")
-        lines.append(f"- Coverage: {opt['coverage']}")
-        lines.append(f"- Audit: {opt['audit_note']}")
-        lines.append(f"- Last Verified: {opt['verified']}")
-    lines.append("")
-    lines.append("#### 3. Shared Materials")
-    lines.append("")
-    for s in c.get("shared", []):
-        lines.append(f"- {s['name']} — {s['url']}（{s['note']}）")
-    lines.append("")
-    lines.append("#### 4. Final Decision")
-    lines.append("")
-    lines.append(DECISIONS[c["audit"]])
-    lines.append("")
-    lines.append(f"- 理由：{c['audit_note']}")
-    lines.append(f"- 缺口：{c['missing']}")
-    lines.append(f"- Last Verified: {c['verified']}")
-    lines.append("")
-    return lines
+    return published_courses
 
 
 def render(data: dict) -> str:
-    meta = data["meta"]
-    lines: list[str] = []
-    lines.append("# 国外名校课程资源清单")
-    lines.append("")
-    lines.append(f"> {meta['subtitle']}。核验日期：{meta['updated']}。")
-    lines.append("")
-    lines.append(meta["intro"])
-    lines.append("")
-    lines.append(
-        f"- 课程总数：**{meta['total']}**"
-        f"（正式推荐 {meta['accepted']} 门，有限推荐 {meta['limited']} 门，"
-        f"资源缺口 {meta['total'] - meta['accepted'] - meta['limited']} 门，中文资源 {meta.get('zh_count', 0)} 门）"
-    )
-    lines.append("- 数据源：`data/course-catalog.yaml`（页面与本清单同源）")
-    lines.append("- 审查记录：各课程条目的 Quality Audit 字段与 `docs/course-collection/regression-analysis.md`")
-    lines.append("")
-    lines.append("## 分类索引")
-    lines.append("")
-    for cat in data["categories"]:
-        items = [c for c in data["courses"] if c["category"] == cat["id"]]
-        if not items:
-            continue
-        nums = "、".join(f"{c['num']:02d}" for c in items)
-        lines.append(f"- **{cat['zh']}**（{cat['name']}）：{nums}")
-    lines.append("")
-    lines.append("---")
-    lines.append("")
-
-    for cat in data["categories"]:
-        items = [c for c in data["courses"] if c["category"] == cat["id"]]
-        if not items:
-            continue
-        lines.append(f"## {cat['zh']} · {cat['name']}")
-        lines.append("")
-        lines.append(cat["blurb"])
-        lines.append("")
-        for c in items:
-            if c.get("options"):
-                lines.append(f"### {c['num']:02d}. {c['title_zh']} — {c['title']}")
-            else:
-                lines.append(f"### {c['num']:02d}. {c['university']} {c['code']} — {c['title']}")
-            lines.append("")
-            lines.append(f"*{c['title_zh']}*")
-            lines.append("")
-            if c.get("options"):
-                lines.extend(render_options(c))
-                lines.append("---")
-                lines.append("")
+    subject_names = {s["id"]: s["name"] for s in data["subjects"]}
+    published = [c for c in data["courses"] if c["status"] == "published"]
+    lines = [
+        "# 课程目录清单",
+        "",
+        f"> 由 `data/course-catalog.yaml`（schema_version 2）生成，最后更新：{data['meta']['updated']}。",
+        "> 公开页面只展示 `status: published` 的课程与资源；本清单也仅列出它们。",
+        "",
+        data["meta"]["intro"],
+        "",
+        f"- 已发布课程：**{len(published)}** 门",
+        f"- 已发布读本：**{sum(1 for c in published for r in c['resources'] if r['kind'] == 'reader' and r['status'] == 'published')}** 份",
+        f"- 学科：{'、'.join(subject_names[s] for s in [c['subject'] for c in published] if s in subject_names)}",
+        "",
+        "## 课程",
+        "",
+    ]
+    if not published:
+        lines += ["（暂无已发布课程）", ""]
+    for course in published:
+        lines += [
+            f"### {course['title']}",
+            "",
+            f"- 标识：`{course['id']}`",
+            f"- 学科：{subject_names[course['subject']]}",
+            f"- 简介：{course['intro']}",
+            "",
+        ]
+        groups = {g["id"]: g for g in course["resource_groups"]}
+        for group_id, group in groups.items():
+            items = [r for r in course["resources"] if r["group"] == group_id and r["status"] == "published"]
+            if not items:
                 continue
-            lines.append("#### 1. Course Information")
+            lines += [f"**{group['title']}**", ""]
+            for resource in items:
+                if resource["kind"] == "reader":
+                    target = f"/courses/{course['id']}/"
+                    if not resource.get("primary"):
+                        target += f"read/{resource['reader']}/"
+                    kind = "站内读本（主资源）" if resource.get("primary") else "站内读本"
+                    lines.append(f"- [{resource['title']}]({target}) · {kind} — {resource.get('description', '')}")
+                else:
+                    lines.append(f"- [{resource['title']}]({resource['url']}) · {resource['kind']} — {resource.get('description', '')}")
             lines.append("")
-            lines.append(f"- University: {c['university']}")
-            lines.append(f"- Course Code: {c['code']}")
-            lines.append(f"- Course Name: {c['title']}")
-            lines.append(f"- Instructor: {c['instructor']}")
-            lines.append(f"- Course Year: {c['year']}")
-            lines.append(f"- Language: {c['language']}")
-            lines.append("")
-            p = c["primary"]
-            o = c["official"]
-            lines.append("#### 2. Companion Reading" if o.get("start") else "#### 2. Primary Study Notes")
-            lines.append("")
-            lines.append(f"- Name: {p['name']}")
-            lines.append(f"- URL: {p['url']}")
-            lines.append(f"- Author: {p['author']}")
-            lines.append(f"- Type: {p['type']}")
-            lines.append(f"- Language: {p['language']}")
-            lines.append(f"- Access: {p['access']}")
-            lines.append(f"- License: {p['license']}")
-            if p.get("note"):
-                lines.append(f"- Note: {p['note']}")
-            lines.append("")
-            if c.get("zh"):
-                z = c["zh"]
-                lines.append("#### 2b. Chinese Resource")
-                lines.append("")
-                lines.append(f"- Name: {z['name']}")
-                lines.append(f"- URL: {z['url']}")
-                lines.append(f"- Author: {z['author']}")
-                lines.append(f"- Type: {z['type']}")
-                lines.append(f"- Access: {z['access']}")
-                lines.append(f"- Note: {z['note']}")
-                lines.append("")
-            if c.get("reader"):
-                r = c["reader"]
-                lines.append("#### 2c. Chinese Translation Reader")
-                lines.append("")
-                lines.append(f"- Name: {r['name']}")
-                lines.append(f"- URL: {r['url']}")
-                lines.append(f"- Note: {r['note']}")
-                lines.append("")
-            lines.append("#### 3. Core Course" if o.get("start") else "#### 3. Official Course")
-            lines.append("")
-            lines.append(f"- Name: {o['name']}")
-            lines.append(f"- URL: {o['url']}")
-            if o.get("access"):
-                lines.append(f"- Access: {o['access']}")
-            if o.get("start"):
-                lines.append(f"- Study sequence: {o['start']}")
-            if c.get("study"):
-                study = c["study"]
-                lines.append(f"- Study reader: {study['name']} — {study['url']}")
-            if c.get("supplements"):
-                lines.append("- Supplements:")
-                for s in c["supplements"]:
-                    lines.append(f"  - {s['name']} — {s['url']}（{s['note']}）")
-            lines.append("")
-            lines.append("#### 4. Content Coverage")
-            lines.append("")
-            lines.append(c["coverage"])
-            lines.append("")
-            lines.append("#### 5. Quality Audit")
-            lines.append("")
-            lines.append(c["audit_note"])
-            lines.append("")
-            lines.append("#### 6. Access Audit")
-            lines.append("")
-            reading_label = "阅读材料" if o.get("start") else "主讲义"
-            course_label = "核心课程" if o.get("start") else "官方课程"
-            lines.append(f"- {reading_label}：{p['access']}")
-            lines.append(f"- {course_label}：{o.get('access', '免费 · 免注册')}")
-            lines.append("- 账号 / 付费 / 地区限制：以本节与“缺口”字段为准")
-            lines.append("")
-            lines.append("#### 7. Final Decision")
-            lines.append("")
-            lines.append(DECISIONS[c["audit"]])
-            lines.append("")
-            lines.append(f"- 理由：{c['audit_note']}")
-            lines.append(f"- 缺口：{c['missing']}")
-            lines.append(f"- Last Verified: {c['verified']}")
-            lines.append("")
-        lines.append("---")
-        lines.append("")
-    lines.append("## 维护约定")
-    lines.append("")
-    lines.append("1. 课程事实只改 `data/course-catalog.yaml`，页面自动跟随；")
-    lines.append("2. 每门课的主讲义必须免费、免注册；受限项只能放在补充资源并写明条件；")
-    lines.append("3. 第三方笔记只链接原站并注明作者，不转载全文；")
-    lines.append("4. 每次改链接或版本，更新该课的 `verified` 与审查记录。")
-    lines.append("")
+        lines += ["",]
+    lines += [
+        "---",
+        "",
+        "## 维护",
+        "",
+        "1. 仅修改 `data/course-catalog.yaml`，然后运行 `python tools/course-catalog/export_manifest.py` 同步本快照。",
+        "2. 一门已发布课程必须有且只有一个 `primary: true` 的 `reader` 资源；补充读本用 `primary: false`，放在 `read/<reader>/`。",
+        "3. 新增课程时为每份读本建立 `data/textbooks/<reader>.yaml` 与 `docs/course-collection/manifests/<reader>.yaml`。",
+        "4. 发布状态只使用 `draft` / `reviewing` / `published`；未发布资源不会出现在公开目录和清单中。",
+        "",
+    ]
     return "\n".join(lines)
 
 
@@ -388,7 +247,7 @@ def main() -> int:
         data = yaml.safe_load(SOURCE.read_text(encoding="utf-8"))
         validate(data)
         rendered = {
-            MANIFEST.with_suffix(".json"): json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False) + "\n",
+            MANIFEST.with_suffix(".json"): json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False, default=str) + "\n",
             MANIFEST.with_suffix(".md"): render(data),
         }
     except (OSError, ValueError, TypeError, yaml.YAMLError) as err:
@@ -405,10 +264,10 @@ def main() -> int:
     for path in stale:
         path.write_text(rendered[path], encoding="utf-8", newline="\n")
         print(f"  生成 {path.relative_to(ROOT).as_posix()}")
-    print(f"✓ YAML、JSON 与 Markdown 一致（{len(data['courses'])} 门课）")
+    published = sum(1 for c in data["courses"] if c["status"] == "published")
+    print(f"✓ 课程目录 schema_version 2 通过；已发布 {published} 门课；JSON 与 Markdown 一致")
     return 0
 
 
 if __name__ == "__main__":
     raise SystemExit(main())
-

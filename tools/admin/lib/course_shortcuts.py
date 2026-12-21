@@ -23,7 +23,7 @@ def shortcuts(payload=None):
     text = raw.decode("utf-8")
     parsed = tomllib.loads(text)
     ids = parsed["params"]["catalog"]["shortcuts"]
-    courses = {c["id"]: c["title_zh"] for c in yaml.safe_load(catalog)["courses"]}
+    courses = {c["id"]: c["title"] for c in yaml.safe_load(catalog)["courses"]}
     if not isinstance(ids, list) or not all(isinstance(i, str) for i in ids):
         raise ValueError("课程快捷入口应为课程 ID 列表")
     if payload is not None:

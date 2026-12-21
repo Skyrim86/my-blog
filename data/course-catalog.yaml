@@ -1,56 +1,52 @@
-# 2026-12-17：课程库收敛为回归分析一门；其余课程与读本已归档到过程区。
-# 本文件继续作为课程元数据、验证与派生清单的单一事实源。
+# 课程目录的单一事实源（schema_version 2）。
+# 页面只展示 status: published 的课程和资源；草稿与审阅中内容不进入公开构建。
+# 每门课的 resources 顺序即页面显示顺序；空分组自动隐藏。
+schema_version: 2
 meta:
   title: 课程
-  subtitle: 回归分析 · 中文读本
-  intro: 课程库目前只保留回归分析。读本按 Penn State STAT 501《Regression Methods》官方在线笔记的原文顺序忠实翻译，进度直接取自读本正文与课程清单。
-  updated: '2026-12-17'
-  total: 1
-  accepted: 1
-  limited: 0
-  zh_count: 1
-categories:
+  intro: 以完整的在线讲义为主体的个人课程库。按学科浏览课程，在课程页查看主要读本、补充资料与原始课程来源。
+  updated: '2026-12-21'
+subjects:
+- id: mathematics
+  name: 数学
 - id: statistics
-  name: Probability & Statistics
-  zh: 概率与统计
-  blurb: 从概率与随机过程，到统计推断、建模和实验设计。
+  name: 统计学
+- id: computer-science
+  name: 计算机科学
+- id: artificial-intelligence
+  name: 人工智能
 courses:
-- num: 1
-  id: regression-analysis
-  category: statistics
-  branch: 统计建模
-  needs: []
-  title: Regression Methods
-  title_zh: 回归分析
-  university: Penn State
-  code: STAT 501
-  instructor: Iain Pardoe（基于 Laura Simon、Derek Young 原稿）
-  year: 现行在线版 · 2026-12-16 快照
-  language: 中文读本（英文原课）
-  intro: 本读本是 Penn State STAT 501《Regression Methods》官方现行在线笔记的中文翻译，按原文顺序忠实翻译。读本从简单线性回归出发，涵盖最小二乘最佳拟合线、回归模型与假定、参数估计与假设检验、方差分析和失拟检验；附官网
-    Minitab/R 帮助、Try It 练习与解答、全部图表及视频/互动链接。已公开的单元、总范围与最近更新以页面状态和目录为准。
-  primary:
-    name: STAT 501 · Regression Methods
+- id: regression-analysis
+  title: 回归分析
+  subject: statistics
+  intro: Penn State STAT 501《Regression Methods》官方在线笔记的中文读本，按原文顺序忠实翻译： 从简单线性回归、参数估计与假设检验，到模型假定、残差诊断与模型验证。
+  status: published
+  resource_groups:
+  - id: main
+    title: 主要学习资源
+  - id: reference
+    title: 官方资料与参考书
+  resources:
+  - id: regression-analysis-notes
+    group: main
+    kind: reader
+    title: 回归分析中文读本
+    description: 按 STAT 501 官方笔记的原文顺序翻译，可逐章连续阅读。
+    status: published
+    reader: regression-analysis
+    primary: true
+  - id: stat501-official
+    group: reference
+    kind: link
+    title: STAT 501 · Regression Methods
+    description: Penn State 官方现行在线课程与原始笔记（英文）。
+    status: published
     url: https://online.stat.psu.edu/stat501/
-    author: Iain Pardoe 等
-    type: 大学在线课程
-    language: 英文
-    access: 免费 · 免注册
-    license: © Penn State · 免费在线学习
-  official:
-    name: Penn State STAT 501
-    url: https://online.stat.psu.edu/stat501/
-  supplements:
-  - name: STAT 462 · Applied Regression Analysis
+    official: true
+  - id: stat462-official
+    group: reference
+    kind: link
+    title: STAT 462 · Applied Regression Analysis
+    description: Penn State 另一套应用回归课程资料（英文，供延伸查阅）。
+    status: published
     url: https://online.stat.psu.edu/stat462/
-    note: 英文 · 免费 · 另一套应用回归讲义
-  coverage: 模型与假设、最小二乘、推断、残差诊断、共线性、变量选择、模型验证；含 R 示例与练习。
-  audit: ACCEPT
-  audit_note: 2026-12-17 复核：课程库只保留本课；中文读本按 STAT 501 官方笔记忠实翻译。
-  missing: 尚未翻译的单元见课程清单与读本页的进度。
-  verified: '2026-12-17'
-  reader:
-    name: 回归分析中文读本
-    url: /courses/regression-analysis/
-    note: 按 STAT 501 官方在线笔记原文顺序忠实翻译；发布进度以读本页为准。
-collections: []

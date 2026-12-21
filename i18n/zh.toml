@@ -1781,7 +1781,7 @@ other = "COURSE · 课程"
 [courseFormatLabel]
 other = "形式"
 [coursePublishedLabel]
-other = "已上线"
+other = "发布于"
 [courseUpdatedLabel]
 other = "最近发布"
 [courseAvailableBadge]
@@ -2889,7 +2889,7 @@ other = "司昼"
 other = "司夜"
 
 [ilHeroCredit]
-other = "回归分析已上线 {{ .published }} / {{ .total }} 课　·　CMC2026 建模记录"
+other = "在线讲义与读本　·　CMC2026 建模记录"
 
 [ilHeroScroll]
 other = "向下浏览"
@@ -3097,3 +3097,137 @@ other = "上一页"
 
 [ilPagerNext]
 other = "下一页"
+
+# ---------- 课程目录（schema_version 2）与课程门户 ----------
+[ilCourseDirectoryAll]
+other = "全部"
+
+[ilCourseDirectorySearch]
+other = "搜索课程"
+
+[ilCourseDirectorySearchPlaceholder]
+other = "输入课程名称或简介"
+
+[ilCourseDirectorySubjectFilter]
+other = "按学科筛选"
+
+[ilCourseDirectoryClear]
+other = "清除筛选"
+
+[ilCourseDirectoryEmpty]
+other = "没有匹配的课程。"
+
+[ilCourseDirectoryResultTemplate]
+other = "显示 {shown} / {total} 门课程"
+
+[ilCourseDirectoryNote]
+other = "目录只列出已发布的课程。每门课程的读本、来源与许可以课程页为准。"
+
+[ilCourseBackOverview]
+other = "返回课程页"
+
+[ilCourseSeeResources]
+other = "查看学习资源"
+
+[ilCourseContentsLabel]
+other = "课程内容概览"
+
+[ilCourseAtAGlance]
+other = "课程内容"
+
+[ilCourseReaderLabel]
+other = "主要读本"
+
+[ilCourseChaptersLabel]
+other = "已收录"
+
+[ilCoursePublishedChapters]
+other = "{{ .count }} 章"
+
+[ilCourseResourcesTitle]
+other = "学习资源"
+
+[ilCourseResourcesNote]
+other = "主要读本优先；官方资料与参考书列在最后。"
+
+[ilCourseResourceReader]
+other = "站内读本"
+
+[ilCourseResourcePrimary]
+other = "主资源"
+
+[ilCourseOpenReader]
+other = "进入读本"
+
+[ilCourseReaderMeta]
+other = "已收录 {{ .count }} 章，可连续阅读或逐章浏览"
+
+[ilCourseResourceDownload]
+other = "下载"
+
+[ilCourseResourceLink]
+other = "外部资料"
+
+[ilHomeChaptersCount]
+other = "{{ .count }} 章"
+
+# ---------- 读本阅读设置 ----------
+[readHideContents]
+other = "收起目录"
+
+[readShowContents]
+other = "显示目录"
+
+[readSectionOutline]
+other = "本章小节"
+
+[readContents]
+other = "目录"
+
+[readTextWidth]
+other = "正文宽度"
+
+[readWidthNarrow]
+other = "窄"
+
+[readWidthStandard]
+other = "标准"
+
+[readWidthWide]
+other = "宽"
+
+[readSidebar]
+other = "侧栏"
+
+[readSavePosition]
+other = "记住阅读位置"
+
+[readResumeTitle]
+other = "回到上次阅读位置"
+
+[readResumeSection]
+other = "上次读到：{{ .section }}"
+
+[readResumeAtTop]
+other = "上次停留在本页开头附近"
+
+[readResumeAction]
+other = "回到那里"
+
+[readResumeDismiss]
+other = "从当前位置继续"
+
+[readResumeStartOver]
+other = "从头开始"
+
+[readContinue]
+other = "继续阅读"
+
+[readPrintPdf]
+other = "下载教材 PDF"
+
+[readPdfUnavailable]
+other = "这本读本的完整 PDF 正在整理。"
+
+[readerChapterPosition]
+other = "第 {{ .position }} 章 · 已收录 {{ .published }} 章"

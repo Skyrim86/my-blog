@@ -62,8 +62,8 @@ function family(rel) {
 }
 const isFreshCourse = (rel) => rel === 'courses/index.html' || /^courses\/[^/]+\/index\.html$/.test(rel);
 const EXPECT = {
-  'courses/index.html': ['il-courses', 'il-catalog-feature', 'il-catalog-syllabus'],
-  'courses/regression-analysis/index.html': ['il-book', 'il-book-hero', 'il-book-ledger', 'il-book-list'],
+  'courses/index.html': ['il-courses', 'il-directory', 'il-directory-head', 'il-directory-grid'],
+  'courses/regression-analysis/index.html': ['il-book', 'il-book-hero', 'il-course-portal-head', 'il-resource-group'],
   'posts/index.html': ['il-journal', 'il-journal-empty'],
   'projects/index.html': ['il-atelier', 'il-atelier-feature', 'il-atelier-row'],
   'projects/cmc2026/index.html': ['il-project--cmc', 'il-project-hero', 'il-doc-groups'],

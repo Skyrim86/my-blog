@@ -21,7 +21,7 @@ class CourseShortcutsTest(unittest.TestCase):
         self.catalog = self.root / "data/course-catalog.yaml"
         self.catalog.parent.mkdir()
         self.catalog.write_text("courses:\n" + "".join(
-            f"  - id: {i}\n    title_zh: 课程{i}\n" for i in "abcdefgh"
+            f"  - id: {i}\n    title: 课程{i}\n" for i in "abcdefgh"
         ), encoding="utf-8")
 
     def call(self, payload=None, code=0):

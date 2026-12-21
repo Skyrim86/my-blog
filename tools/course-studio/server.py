@@ -1,0 +1,505 @@
+#!/usr/bin/env python3
+"""行间学社 · Course Studio：本地课程管理界面（仅 127.0.0.1）。
+
+  python tools/course-studio/server.py [--port 1416] [--preview-port 1317] [--no-preview]
+
+设计边界：
+* 直接读写 data/course-catalog.yaml、data/textbooks/<reader>.yaml、
+  course-chapters/<reader>/<slug>.md、docs/course-collection/manifests/<reader>.yaml；
+* 写入前备份到 .course-studio/backups/，门禁失败自动回滚；
+* 校验调用仓库已有脚本（export_manifest.py、check-textbooks.mjs、push-blog.sh）；
+* 发布需要用户在界面确认，固定调用 scripts/push-blog.sh --all，且只允许课程相关路径有改动；
+* 不提供远程访问、多用户、任意 shell 或任意文件写。
+
+依赖：Python 3.11+、PyYAML（已有校验链同款）。内嵌预览需要本机 hugo。
+"""
+from __future__ import annotations
+
+import argparse
+import base64
+import io
+import json
+import mimetypes
+import os
+import re
+import shutil
+import socket
+import subprocess
+import sys
+import threading
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import webbrowser
+import zipfile
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+import yaml
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+sys.path.insert(0, str(HERE))
+from studio_store import StoreError, StudioStore  # noqa: E402
+
+UI_DIR = HERE / "ui"
+STATE_DIR = ROOT / ".course-studio"
+ALLOWED_PUBLISH_PREFIXES = (
+    "data/course-catalog.yaml",
+    "data/textbooks/",
+    "course-chapters/",
+    "docs/course-collection/",
+    "static/downloads/courses/",
+)
+
+
+def _find_bash() -> str | None:
+    configured = os.environ.get("COURSE_STUDIO_BASH")
+    if configured and Path(configured).is_file():
+        return configured
+    found = shutil.which("bash")
+    if found:
+        return found
+    git = shutil.which("git")
+    if git:
+        candidate = Path(git).resolve().parent.parent / "bin" / "bash.exe"
+        if candidate.is_file():
+            return str(candidate)
+    for candidate in (Path(r"C:\Program Files\Git\bin\bash.exe"), Path(r"C:\Program Files\Git\usr\bin\bash.exe")):
+        if candidate.is_file():
+            return str(candidate)
+    return None
+
+
+def _run(argv: list[str], *, cwd: Path = ROOT, timeout: int = 300, env: dict | None = None) -> dict:
+    full_env = os.environ.copy()
+    full_env["PYTHONIOENCODING"] = "utf-8"
+    if env:
+        full_env.update(env)
+    if argv and argv[0] == "bash":
+        bash = _find_bash()
+        if not bash:
+            return {"ok": False, "code": 127, "output": "找不到 bash。请安装 Git for Windows 并设置 COURSE_STUDIO_BASH。", "seconds": 0}
+        argv = [bash, *argv[1:]]
+    started = time.time()
+    try:
+        completed = subprocess.run(
+            argv,
+            cwd=str(cwd),
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=timeout,
+            env=full_env,
+        )
+        output = ((completed.stdout or "") + ("\n" + completed.stderr if completed.stderr else "")).strip()
+        return {
+            "ok": completed.returncode == 0,
+            "code": completed.returncode,
+            "output": output[-12000:],
+            "seconds": round(time.time() - started, 2),
+        }
+    except FileNotFoundError as exc:
+        return {"ok": False, "code": 127, "output": f"命令不存在：{exc}", "seconds": round(time.time() - started, 2)}
+    except subprocess.TimeoutExpired as exc:
+        out = (exc.stdout or "") if isinstance(exc.stdout, str) else ""
+        return {"ok": False, "code": 124, "output": (out + f"\n超时（{timeout}s）").strip(), "seconds": round(time.time() - started, 2)}
+    except Exception as exc:  # pragma: no cover - defensive
+        return {"ok": False, "code": 1, "output": str(exc), "seconds": round(time.time() - started, 2)}
+
+
+def _git(args: list[str], timeout: int = 60) -> dict:
+    return _run(["git", "-C", str(ROOT), *args], timeout=timeout)
+
+
+def git_status() -> dict:
+    branch = _git(["rev-parse", "--abbrev-ref", "HEAD"])
+    porcelain = _git(["status", "--porcelain=v1"])
+    changed = []
+    for line in porcelain.get("output", "").splitlines():
+        if not line.strip():
+            continue
+        code = line[:2]
+        path = line[3:].strip()
+        if " -> " in path:
+            path = path.split(" -> ", 1)[1]
+        path = path.strip('"').replace("\\", "/")
+        allowed = any(path == p or (p.endswith("/") and path.startswith(p)) for p in ALLOWED_PUBLISH_PREFIXES)
+        changed.append({"code": code, "path": path, "allowed": allowed})
+    return {
+        "branch": branch.get("output", "").strip(),
+        "changed": changed,
+        "clean": len(changed) == 0,
+        "onlyCoursePaths": all(item["allowed"] for item in changed),
+        "output": porcelain.get("output", ""),
+    }
+
+
+class Preview:
+    def __init__(self, root: Path, port: int, enabled: bool = True):
+        self.root = root
+        self.requested_port = port
+        self.port = port
+        self.enabled = enabled
+        self.process: subprocess.Popen | None = None
+        self.log_handle = None
+        self.log_path = STATE_DIR / "preview.log"
+        self.error = ""
+
+    @staticmethod
+    def _free(port: int) -> bool:
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+            sock.settimeout(0.3)
+            return sock.connect_ex(("127.0.0.1", port)) != 0
+
+    def _choose_port(self) -> int:
+        for port in range(self.requested_port, self.requested_port + 20):
+            if self._free(port):
+                return port
+        return self.requested_port
+
+    def start(self) -> None:
+        if not self.enabled or self.process and self.process.poll() is None:
+            return
+        self.port = self._choose_port()
+        STATE_DIR.mkdir(parents=True, exist_ok=True)
+        self.log_handle = self.log_path.open("ab")
+        command = [
+            "hugo", "server", "--bind", "127.0.0.1", "--port", str(self.port),
+            "--disableFastRender", "--buildDrafts", "--buildFuture",
+            "--baseURL", f"http://127.0.0.1:{self.port}/",
+        ]
+        try:
+            self.process = subprocess.Popen(command, cwd=str(self.root), stdout=self.log_handle, stderr=subprocess.STDOUT)
+        except FileNotFoundError:
+            self.error = "找不到 hugo；请在 PATH 中安装 Hugo extended 0.165，或关闭预览。"
+            return
+        deadline = time.time() + 25
+        url = f"http://127.0.0.1:{self.port}/courses/"
+        while time.time() < deadline:
+            if self.process.poll() is not None:
+                self.error = f"hugo server 提前退出（code {self.process.returncode}），详见 {self.log_path}"
+                return
+            try:
+                with urllib.request.urlopen(url, timeout=1) as resp:
+                    if 200 <= resp.status < 500:
+                        self.error = ""
+                        return
+            except (urllib.error.URLError, OSError):
+                time.sleep(0.4)
+        self.error = "hugo server 启动超时，详见 .course-studio/preview.log"
+
+    def status(self) -> dict:
+        running = bool(self.enabled and self.process and self.process.poll() is None)
+        return {"enabled": self.enabled, "running": running, "port": self.port, "url": f"http://127.0.0.1:{self.port}", "error": self.error}
+
+    def stop(self) -> None:
+        if self.process and self.process.poll() is None:
+            try:
+                self.process.terminate()
+                self.process.wait(timeout=5)
+            except Exception:
+                self.process.kill()
+        self.process = None
+        if self.log_handle:
+            try:
+                self.log_handle.close()
+            except Exception:
+                pass
+            self.log_handle = None
+
+
+def validate_commands(level: str) -> list[tuple[str, list[str], int]]:
+    commands: list[tuple[str, list[str], int]] = [
+        ("课程目录与清单快照", [sys.executable, "-X", "utf8", "tools/course-catalog/export_manifest.py", "--check"], 90),
+        ("课程内容、来源与章节清单", ["node", "scripts/check-textbooks.mjs", "--no-site", "--no-self-test"], 240),
+    ]
+    if level == "full":
+        commands.append(("完整构建与站点门禁", ["bash", "scripts/push-blog.sh", "--validate-only"], 600))
+    return commands
+
+
+def _json_size(payload) -> int:
+    return len(json.dumps(payload, ensure_ascii=False))
+
+
+def import_file(filename: str, data_base64: str) -> dict:
+    raw = base64.b64decode(data_base64)
+    if len(raw) > 25 * 1024 * 1024:
+        raise StoreError("导入文件超过 25MB 限制", 413, "IMPORT_TOO_LARGE")
+    name = Path(filename).name
+    suffix = Path(name).suffix.lower()
+    if suffix in {".md", ".mdx"}:
+        try:
+            text = raw.decode("utf-8-sig")
+        except UnicodeDecodeError as exc:
+            raise StoreError("导入的 Markdown 不是 UTF-8 文本", 422, "IMPORT_ENCODING") from exc
+        title = ""
+        description = ""
+        body = text
+        if text.startswith("---"):
+            parts = text.split("---", 2)
+            if len(parts) == 3:
+                try:
+                    front = yaml.safe_load(parts[1]) or {}
+                except yaml.YAMLError:
+                    front = {}
+                if isinstance(front, dict):
+                    title = str(front.get("title") or "")
+                    description = str(front.get("description") or front.get("summary") or "")
+                    body = parts[2].lstrip("\r\n")
+        if not title:
+            heading = re.search(r"^#\s+(.+)$", body, re.M)
+            if heading:
+                title = heading.group(1).strip()
+        return {
+            "kind": "chapter",
+            "filename": name,
+            "title": title or Path(name).stem,
+            "description": description,
+            "body": body.replace("\r\n", "\n"),
+            "notes": "已按 UTF-8 读入；Markdown/MDX 按文本处理，不执行 MDX/JSX。",
+        }
+    if suffix == ".zip":
+        try:
+            archive = zipfile.ZipFile(io.BytesIO(raw))
+        except zipfile.BadZipFile as exc:
+            raise StoreError("ZIP 文件无法读取", 422, "IMPORT_ZIP") from exc
+        items = []
+        total = 0
+        for info in archive.infolist():
+            if info.is_dir() or info.filename.startswith("__MACOSX/") or "/." in info.filename:
+                continue
+            if Path(info.filename).suffix.lower() not in {".md", ".mdx"}:
+                continue
+            if info.file_size > 3 * 1024 * 1024:
+                raise StoreError(f"ZIP 内单个 Markdown 超过 3MB：{info.filename}", 413, "IMPORT_TOO_LARGE")
+            total += info.file_size
+            if total > 20 * 1024 * 1024:
+                raise StoreError("ZIP 内文本总量超过 20MB", 413, "IMPORT_TOO_LARGE")
+            try:
+                text = archive.read(info).decode("utf-8-sig").replace("\r\n", "\n")
+            except UnicodeDecodeError:
+                continue
+            heading = re.search(r"^#\s+(.+)$", text, re.M)
+            items.append(
+                {
+                    "path": info.filename,
+                    "title": heading.group(1).strip() if heading else Path(info.filename).stem,
+                    "body": text,
+                    "bytes": info.file_size,
+                }
+            )
+        if not items:
+            raise StoreError("ZIP 内没有找到 UTF-8 Markdown/MDX 文件", 422, "IMPORT_EMPTY")
+        if len(items) > 80:
+            raise StoreError("ZIP 内 Markdown 超过 80 个，请先整理范围", 413, "IMPORT_TOO_MANY")
+        return {"kind": "zip", "filename": name, "items": items, "notes": "ZIP 内只读取 Markdown/MDX 文本；图片等附件不会自动导入。"}
+    raise StoreError("目前只支持导入 .md、.mdx 与文本型 .zip", 415, "IMPORT_TYPE")
+
+
+class Handler(BaseHTTPRequestHandler):
+    server_version = "CourseStudio/1.0"
+    store: StudioStore = None  # type: ignore[assignment]
+    preview: Preview = None  # type: ignore[assignment]
+    verbose = False
+
+    def log_message(self, fmt, *args):  # noqa: N802
+        if self.verbose:
+            sys.stderr.write("[studio] " + (fmt % args) + "\n")
+
+    # ---------- http helpers ----------
+    def _headers(self, status: int, content_type: str, length: int | None = None):
+        self.send_response(status)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "no-referrer")
+        if length is not None:
+            self.send_header("Content-Length", str(length))
+        self.end_headers()
+
+    def _json(self, payload, status: int = 200):
+        raw = json.dumps(payload, ensure_ascii=False, default=str).encode("utf-8")
+        self._headers(status, "application/json; charset=utf-8", len(raw))
+        self.wfile.write(raw)
+
+    def _error(self, exc: Exception):
+        if isinstance(exc, StoreError):
+            self._json({"ok": False, "code": exc.code, "error": str(exc)}, exc.status)
+        else:
+            self._json({"ok": False, "code": "INTERNAL", "error": str(exc)}, 500)
+
+    def _host_allowed(self) -> bool:
+        host = (self.headers.get("Host") or "").split(":")[0].lower()
+        return host in {"127.0.0.1", "localhost"}
+
+    def _body_json(self):
+        if self.headers.get("X-Course-Studio") != "1":
+            raise StoreError("写操作缺少 X-Course-Studio 请求头", 403, "CSRF_HEADER_REQUIRED")
+        length = int(self.headers.get("Content-Length") or 0)
+        if length > 6 * 1024 * 1024:
+            raise StoreError("请求体过大", 413, "BODY_TOO_LARGE")
+        try:
+            return json.loads(self.rfile.read(length).decode("utf-8") or "{}")
+        except Exception as exc:
+            raise StoreError("请求体不是合法 JSON", 400, "BAD_JSON") from exc
+
+    def _serve_static(self, relative: str):
+        target = (UI_DIR / relative).resolve()
+        if not target.is_relative_to(UI_DIR.resolve()) or not target.is_file():
+            self._json({"ok": False, "error": "not found"}, 404)
+            return
+        mime = mimetypes.guess_type(target.name)[0] or "application/octet-stream"
+        if target.suffix in {".js", ".mjs"}:
+            mime = "text/javascript; charset=utf-8"
+        data = target.read_bytes()
+        self._headers(200, mime, len(data))
+        self.wfile.write(data)
+
+    # ---------- routes ----------
+    def do_GET(self):  # noqa: N802
+        if not self._host_allowed():
+            self._json({"ok": False, "error": "forbidden host"}, 403)
+            return
+        parsed = urllib.parse.urlsplit(self.path)
+        path = parsed.path
+        query = urllib.parse.parse_qs(parsed.query)
+        try:
+            if path == "/" or path == "/index.html":
+                self._serve_static("index.html")
+                return
+            if path.startswith("/static/"):
+                self._serve_static(path[len("/static/"):])
+                return
+            if path == "/favicon.ico":
+                self._headers(204, "image/x-icon", 0)
+                return
+            if path == "/api/overview":
+                data = self.store.overview()
+                data["preview"] = self.preview.status()
+                data["git"] = git_status()
+                self._json({"ok": True, **data})
+                return
+            if path == "/api/course":
+                self._json({"ok": True, **self.store.course_detail(query.get("id", [""])[0])})
+                return
+            if path == "/api/chapter":
+                self._json({"ok": True, **self.store.chapter_detail(query.get("reader", [""])[0], query.get("slug", [""])[0])})
+                return
+            if path == "/api/preview/status":
+                self._json({"ok": True, **self.preview.status()})
+                return
+            if path == "/api/git-status":
+                self._json({"ok": True, **git_status()})
+                return
+            if path == "/api/validate":
+                level = query.get("level", ["source"])[0]
+                if level not in {"source", "full"}:
+                    raise StoreError("level 应为 source 或 full", 400, "BAD_LEVEL")
+                results = []
+                for name, argv, timeout in validate_commands(level):
+                    result = _run(argv, timeout=timeout)
+                    results.append({"name": name, "cmd": " ".join(argv), **result})
+                self._json({"ok": all(item["ok"] for item in results), "level": level, "results": results})
+                return
+            self._json({"ok": False, "code": "NOT_FOUND", "error": "未知接口"}, 404)
+        except Exception as exc:
+            self._error(exc)
+
+    def do_POST(self):  # noqa: N802
+        if not self._host_allowed():
+            self._json({"ok": False, "error": "forbidden host"}, 403)
+            return
+        parsed = urllib.parse.urlsplit(self.path)
+        path = parsed.path
+        try:
+            if path == "/api/course/new":
+                self._json({"ok": True, **self.store.new_course(self._body_json())})
+                return
+            if path == "/api/course/save":
+                self._json({"ok": True, **self.store.save_course(self._body_json())})
+                return
+            if path == "/api/reader/new":
+                self._json({"ok": True, **self.store.new_reader(self._body_json())})
+                return
+            if path == "/api/chapter/save":
+                self._json({"ok": True, "chapter": self.store.save_chapter(self._body_json())})
+                return
+            if path == "/api/chapter/publish":
+                self._json({"ok": True, "chapter": self.store.publish_chapter(self._body_json())})
+                return
+            if path == "/api/chapter/new":
+                self._json({"ok": True, "chapter": self.store.new_chapter(self._body_json())})
+                return
+            if path == "/api/import":
+                body = self._body_json()
+                self._json({"ok": True, "result": import_file(body.get("filename", ""), body.get("dataBase64", ""))})
+                return
+            if path == "/api/preview/start":
+                self.preview.start()
+                self._json({"ok": not self.preview.error, **self.preview.status()})
+                return
+            if path == "/api/publish":
+                body = self._body_json()
+                message = (body.get("message") or "").strip()
+                if len(message) < 4:
+                    raise StoreError("请填写不少于 4 个字符的提交说明", 400, "MESSAGE_REQUIRED")
+                state = git_status()
+                if state["clean"]:
+                    raise StoreError("工作区没有可发布的改动", 409, "NOTHING_TO_PUBLISH")
+                if not state["onlyCoursePaths"]:
+                    bad = [item["path"] for item in state["changed"] if not item["allowed"]]
+                    raise StoreError("工作区存在课程范围外的改动，请先处理：" + ", ".join(bad[:10]), 409, "UNRELATED_CHANGES")
+                if not body.get("confirm"):
+                    raise StoreError("发布前需要在界面确认", 400, "PUBLISH_CONFIRM_REQUIRED")
+                result = _run(["bash", "scripts/push-blog.sh", "--all", message], timeout=900)
+                self._json({"ok": result["ok"], **result})
+                return
+            self._json({"ok": False, "code": "NOT_FOUND", "error": "未知接口"}, 404)
+        except Exception as exc:
+            self._error(exc)
+
+
+def parse_args(argv=None):
+    parser = argparse.ArgumentParser(description="行间学社 · Course Studio 本地课程管理")
+    parser.add_argument("--port", type=int, default=1416)
+    parser.add_argument("--preview-port", type=int, default=1317)
+    parser.add_argument("--no-preview", action="store_true")
+    parser.add_argument("--no-browser", action="store_true")
+    parser.add_argument("--verbose", action="store_true")
+    return parser.parse_args(argv)
+
+
+def main(argv=None) -> int:
+    args = parse_args(argv)
+    STATE_DIR.mkdir(parents=True, exist_ok=True)
+    store = StudioStore(ROOT, STATE_DIR)
+    preview = Preview(ROOT, args.preview_port, enabled=not args.no_preview)
+    Handler.store = store
+    Handler.preview = preview
+    Handler.verbose = args.verbose
+    server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
+    server.daemon_threads = True
+    url = f"http://127.0.0.1:{args.port}/"
+    print(f"▸ Course Studio 已启动：{url}")
+    print(f"  仓库：{ROOT}")
+    print(f"  预览：{'启动中…' if not args.no_preview else '已关闭'}（日志 {preview.log_path}）")
+    if not args.no_preview:
+        threading.Thread(target=preview.start, daemon=True).start()
+    if not args.no_browser:
+        threading.Timer(0.4, lambda: webbrowser.open(url)).start()
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        preview.stop()
+        server.server_close()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

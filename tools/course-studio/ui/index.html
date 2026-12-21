@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>行间学社 · 课程工作台</title>
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/course-studio.css">
+</head>
+<body>
+<div id="app" class="app">
+  <header class="topbar">
+    <a class="brand" href="#courses" aria-label="课程工作台首页">
+      <span class="brand-mark" aria-hidden="true">行</span>
+      <span><strong>行间学社</strong><small>COURSE STUDIO · 本地课程工作台</small></span>
+    </a>
+    <div class="topbar-status">
+      <span class="chip" id="repoChip">本地文件</span>
+      <span class="chip" id="previewChip">预览…</span>
+      <a class="top-link" href="http://127.0.0.1:1317/courses/" id="siteLink" target="_blank" rel="noopener">预览站点 ↗</a>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar" aria-label="课程与操作">
+      <div class="side-head">
+        <div><p class="eyebrow">课程库</p><h1>课程</h1></div>
+        <button class="icon-btn" id="newCourseBtn" title="新建课程" aria-label="新建课程">+</button>
+      </div>
+      <ul class="course-list" id="courseList"></ul>
+      <div class="side-spacer"></div>
+      <nav class="side-nav" aria-label="工作区">
+        <button type="button" data-view="validate"><span>✓</span> 内容校验</button>
+        <button type="button" data-view="publish"><span>↑</span> 修改与发布</button>
+      </nav>
+      <div class="side-foot">
+        <p>直接读写本仓库的课程文件。</p>
+        <p>草稿与审阅中内容不会进入公开站点。</p>
+      </div>
+    </aside>
+
+    <main id="main" class="main" tabindex="-1">
+      <section id="view-courses" class="view">
+        <div class="loading">正在读取课程目录…</div>
+      </section>
+
+      <section id="view-course" class="view" hidden></section>
+
+      <section id="view-chapter" class="view" hidden>
+        <header class="chapter-top">
+          <div>
+            <button class="text-btn" id="chapterBack">← 返回读本</button>
+            <p class="eyebrow" id="chapterReader"></p>
+            <h2 id="chapterHeading">编辑章节</h2>
+            <p class="chapter-state" id="chapterState"></p>
+          </div>
+          <div class="chapter-actions">
+            <button class="btn ghost" id="chapterImportBtn">导入 .md / .zip</button>
+            <input type="file" id="chapterImportFile" accept=".md,.mdx,.zip" hidden>
+            <button class="btn ghost" id="chapterValidateBtn">校验文稿</button>
+            <label class="inline-select">保存为
+              <select id="chapterSaveMode">
+                <option value="reviewing">审阅中</option>
+                <option value="draft">草稿</option>
+              </select>
+            </label>
+            <button class="btn" id="chapterSaveBtn">保存</button>
+            <button class="btn primary" id="chapterPublishBtn">发布本章</button>
+          </div>
+        </header>
+        <div class="chapter-meta-grid">
+          <label>章节标题<input type="text" id="chapterTitle"></label>
+          <label>章节简介<textarea id="chapterDescription" rows="2"></textarea></label>
+        </div>
+        <div class="editor-bar">
+          <div class="mode-switch" role="group" aria-label="编辑模式">
+            <button type="button" data-chapter-mode="source" aria-pressed="true">Markdown 源码</button>
+            <button type="button" data-chapter-mode="visual" aria-pressed="false">图文编辑</button>
+          </div>
+          <span class="editor-hint" id="editorHint"></span>
+          <span class="editor-status" id="editorStatus"></span>
+        </div>
+        <div class="editor-wrap">
+          <textarea id="chapterBody" spellcheck="false" aria-label="章节 Markdown 源码"></textarea>
+          <div id="visualEditor" class="visual-editor" hidden></div>
+        </div>
+        <details class="raw-meta">
+          <summary>章节清单状态</summary>
+          <pre id="chapterManifest"></pre>
+        </details>
+      </section>
+
+      <section id="view-validate" class="view" hidden>
+        <header class="page-head">
+          <div><p class="eyebrow">检查</p><h2>内容校验</h2><p>调用仓库已有的课程目录与读本文本门禁；完整模式再跑构建、链接、体积等全站校验。</p></div>
+        </header>
+        <div class="validate-actions">
+          <button class="btn" id="validateSourceBtn">快速校验</button>
+          <button class="btn primary" id="validateFullBtn">完整校验（含构建）</button>
+          <span id="validateStatus" class="muted"></span>
+        </div>
+        <div id="validateResults" class="check-results"></div>
+      </section>
+
+      <section id="view-publish" class="view" hidden>
+        <header class="page-head">
+          <div><p class="eyebrow">发布</p><h2>修改与发布</h2><p>只接受课程相关路径的改动。发布固定调用 <code>scripts/push-blog.sh --all</code>，先校验、再提交、推送并复核 CI。</p></div>
+        </header>
+        <div id="publishGit" class="git-box"></div>
+        <div class="publish-form">
+          <label>提交说明
+            <input id="publishMessage" type="text" placeholder="例如：feat(courses): 更新回归分析读本">
+          </label>
+          <label class="confirm-line"><input type="checkbox" id="publishConfirm"> 我确认这些改动属于本次课程发布。</label>
+          <button class="btn primary" id="publishBtn">校验并发布</button>
+          <span id="publishStatus" class="muted"></span>
+        </div>
+        <pre id="publishOutput" class="log-box" hidden></pre>
+      </section>
+    </main>
+
+    <aside class="preview-pane" id="previewPane" aria-label="本地预览">
+      <div class="preview-head">
+        <span>本地预览</span>
+        <span class="preview-actions">
+          <button class="icon-btn" id="previewReload" title="刷新已保存的预览" aria-label="刷新预览">↻</button>
+          <button class="icon-btn" id="previewCollapse" title="收起预览" aria-label="收起预览">×</button>
+        </span>
+      </div>
+      <div class="preview-url" id="previewUrl"></div>
+      <iframe id="previewFrame" title="课程站点本地预览" loading="lazy"></iframe>
+      <div id="previewFallback" class="preview-fallback" hidden></div>
+    </aside>
+  </div>
+</div>
+<div id="modalRoot"></div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<script type="module" src="/static/course-studio.js"></script>
+</body>
+</html>

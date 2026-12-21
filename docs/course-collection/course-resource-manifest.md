@@ -1,86 +1,37 @@
-# 国外名校课程资源清单
+# 课程目录清单
 
-> 回归分析 · 中文读本。核验日期：2026-12-17。
+> 由 `data/course-catalog.yaml`（schema_version 2）生成，最后更新：2026-12-21。
+> 公开页面只展示 `status: published` 的课程与资源；本清单也仅列出它们。
 
-课程库目前只保留回归分析。读本按 Penn State STAT 501《Regression Methods》官方在线笔记的原文顺序忠实翻译，进度直接取自读本正文与课程清单。
+以完整的在线讲义为主体的个人课程库。按学科浏览课程，在课程页查看主要读本、补充资料与原始课程来源。
 
-- 课程总数：**1**（正式推荐 1 门，有限推荐 0 门，资源缺口 0 门，中文资源 1 门）
-- 数据源：`data/course-catalog.yaml`（页面与本清单同源）
-- 审查记录：各课程条目的 Quality Audit 字段与 `docs/course-collection/regression-analysis.md`
+- 已发布课程：**1** 门
+- 已发布读本：**1** 份
+- 学科：统计学
 
-## 分类索引
+## 课程
 
-- **概率与统计**（Probability & Statistics）：01
+### 回归分析
 
----
+- 标识：`regression-analysis`
+- 学科：统计学
+- 简介：Penn State STAT 501《Regression Methods》官方在线笔记的中文读本，按原文顺序忠实翻译： 从简单线性回归、参数估计与假设检验，到模型假定、残差诊断与模型验证。
 
-## 概率与统计 · Probability & Statistics
+**主要学习资源**
 
-从概率与随机过程，到统计推断、建模和实验设计。
+- [回归分析中文读本](/courses/regression-analysis/) · 站内读本（主资源） — 按 STAT 501 官方笔记的原文顺序翻译，可逐章连续阅读。
 
-### 01. Penn State STAT 501 — Regression Methods
+**官方资料与参考书**
 
-*回归分析*
+- [STAT 501 · Regression Methods](https://online.stat.psu.edu/stat501/) · link — Penn State 官方现行在线课程与原始笔记（英文）。
+- [STAT 462 · Applied Regression Analysis](https://online.stat.psu.edu/stat462/) · link — Penn State 另一套应用回归课程资料（英文，供延伸查阅）。
 
-#### 1. Course Information
-
-- University: Penn State
-- Course Code: STAT 501
-- Course Name: Regression Methods
-- Instructor: Iain Pardoe（基于 Laura Simon、Derek Young 原稿）
-- Course Year: 现行在线版 · 2026-12-16 快照
-- Language: 中文读本（英文原课）
-
-#### 2. Primary Study Notes
-
-- Name: STAT 501 · Regression Methods
-- URL: https://online.stat.psu.edu/stat501/
-- Author: Iain Pardoe 等
-- Type: 大学在线课程
-- Language: 英文
-- Access: 免费 · 免注册
-- License: © Penn State · 免费在线学习
-
-#### 2c. Chinese Translation Reader
-
-- Name: 回归分析中文读本
-- URL: /courses/regression-analysis/
-- Note: 按 STAT 501 官方在线笔记原文顺序忠实翻译；发布进度以读本页为准。
-
-#### 3. Official Course
-
-- Name: Penn State STAT 501
-- URL: https://online.stat.psu.edu/stat501/
-- Supplements:
-  - STAT 462 · Applied Regression Analysis — https://online.stat.psu.edu/stat462/（英文 · 免费 · 另一套应用回归讲义）
-
-#### 4. Content Coverage
-
-模型与假设、最小二乘、推断、残差诊断、共线性、变量选择、模型验证；含 R 示例与练习。
-
-#### 5. Quality Audit
-
-2026-12-17 复核：课程库只保留本课；中文读本按 STAT 501 官方笔记忠实翻译。
-
-#### 6. Access Audit
-
-- 主讲义：免费 · 免注册
-- 官方课程：免费 · 免注册
-- 账号 / 付费 / 地区限制：以本节与“缺口”字段为准
-
-#### 7. Final Decision
-
-ACCEPT：正式推荐。
-
-- 理由：2026-12-17 复核：课程库只保留本课；中文读本按 STAT 501 官方笔记忠实翻译。
-- 缺口：尚未翻译的单元见课程清单与读本页的进度。
-- Last Verified: 2026-12-17
 
 ---
 
-## 维护约定
+## 维护
 
-1. 课程事实只改 `data/course-catalog.yaml`，页面自动跟随；
-2. 每门课的主讲义必须免费、免注册；受限项只能放在补充资源并写明条件；
-3. 第三方笔记只链接原站并注明作者，不转载全文；
-4. 每次改链接或版本，更新该课的 `verified` 与审查记录。
+1. 仅修改 `data/course-catalog.yaml`，然后运行 `python tools/course-catalog/export_manifest.py` 同步本快照。
+2. 一门已发布课程必须有且只有一个 `primary: true` 的 `reader` 资源；补充读本用 `primary: false`，放在 `read/<reader>/`。
+3. 新增课程时为每份读本建立 `data/textbooks/<reader>.yaml` 与 `docs/course-collection/manifests/<reader>.yaml`。
+4. 发布状态只使用 `draft` / `reviewing` / `published`；未发布资源不会出现在公开目录和清单中。

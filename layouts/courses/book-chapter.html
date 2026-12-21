@@ -1,29 +1,32 @@
 {{ define "main" }}
-{{ $course := index (where (index hugo.Data "course-catalog").courses "id" .Params.bookId) 0 }}
-{{ $book := index hugo.Data.textbooks .Params.bookId }}
-{{ $progress := partial "course-progress.html" $course.id }}
+{{ $course := index (where (index hugo.Data "course-catalog").courses "id" .Params.courseId) 0 }}
+{{ $readerId := .Params.readerId }}
+{{ $book := index hugo.Data.textbooks $readerId }}
+{{ $chapters := where $book.chapters "status" "published" }}
+{{ $progress := partial "course-progress.html" $readerId }}
 {{ $home := printf "courses/%s/" $course.id | relLangURL }}
 {{ $index := -1 }}
-{{ range $i, $ch := $book.chapters }}
-  {{ if eq (printf "courses/%s/%s/" $course.id $ch.slug | relLangURL) $.RelPermalink }}{{ $index = $i }}{{ end }}
+{{ range $i, $ch := $chapters }}
+  {{ if eq (printf "%s/%s/" $progress.chapterBase $ch.slug | relLangURL) $.RelPermalink }}{{ $index = $i }}{{ end }}
 {{ end }}
 {{ $position := add $index 1 }}
 {{ $prev := false }}{{ $next := false }}
-{{ if gt $index 0 }}{{ $prev = index $book.chapters (sub $index 1) }}{{ end }}
-{{ if lt $position (len $book.chapters) }}{{ $next = index $book.chapters $position }}{{ end }}
+{{ if gt $index 0 }}{{ $prev = index $chapters (sub $index 1) }}{{ end }}
+{{ if lt $position (len $chapters) }}{{ $next = index $chapters $position }}{{ end }}
 {{ $content := .Content }}
 {{ $practiceCount := len (findRE `class="reading-exercise"` $content) }}
 {{ $discuss := and site.Params.giscus (.Param "comments") }}
-<div class="reader-shell study-reader">
+<div class="reader-shell study-reader" data-reader-id="{{ $readerId }}">
 <a class="study-menu" href="#book-contents" aria-controls="book-contents" aria-haspopup="dialog">
   <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 3h14M1 8h14M1 13h14"/></svg>
   {{ i18n "readerBookContents" }}
 </a>
 <aside id="book-contents" class="reader-side study-side" aria-label="{{ i18n "readerBookContents" }}">
   <div class="study-side-head">
-    <a class="reader-side-home" href="{{ $home }}" aria-label="{{ i18n "courseViewHome" }} · {{ $course.title_zh }}">
-      <span class="reader-side-title"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 18 18" aria-hidden="true"><path d="M1 9 9 2l8 7M4 7v9h4v-5h2v5h4V7"/></svg> {{ $course.title_zh }}</span>
+    <a class="reader-side-home" href="{{ $home }}" aria-label="{{ i18n "courseViewHome" }} · {{ $course.title }}">
+      <span class="reader-side-title"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 18 18" aria-hidden="true"><path d="M1 9 9 2l8 7M4 7v9h4v-5h2v5h4V7"/></svg> {{ $course.title }}</span>
     </a>
+    <button type="button" class="study-collapse js-side-toggle" aria-expanded="true" aria-controls="book-contents" title="{{ i18n "readHideContents" }}"><span aria-hidden="true">‹</span><span class="ix-sr">{{ i18n "readHideContents" }}</span></button>
     <a href="#study-text" class="study-close" aria-label="{{ i18n "readerCloseContents" }}">×</a>
   </div>
   <button type="button" class="reader-side-search js-reader-search" hidden>{{ i18n "readerSearchLabel" }} <kbd>/</kbd></button>
@@ -44,10 +47,15 @@
   </div>
   {{- end }}
   <div class="book-navigation">
-    {{ range $i, $ch := $book.chapters }}
-      {{ $path := printf "courses/%s/%s/" $course.id $ch.slug | relLangURL }}
+    {{ range $i, $ch := $chapters }}
+      {{ $path := printf "%s/%s/" $progress.chapterBase $ch.slug | relLangURL }}
       {{ if eq $path $.RelPermalink }}
-        <details open class="study-outline"><summary>{{ $ch.title }}</summary>{{ $.TableOfContents }}</details>
+        <details class="study-outline is-current">
+          <summary aria-current="page"><span>{{ $ch.title }}</span><i aria-hidden="true">⌄</i></summary>
+          {{- with $.TableOfContents }}
+          <div class="study-outline-sections" aria-label="{{ i18n "readSectionOutline" }}">{{ . }}</div>
+          {{- end }}
+        </details>
       {{ else }}<a class="study-guide" href="{{ $path }}">{{ $ch.title }}</a>{{ end }}
     {{ end }}
   </div>
@@ -56,7 +64,7 @@
   <header class="reader-head">
     <h1>{{ .Title }}</h1>
     <p class="reading-credit">{{ $book.credit }}</p>
-    <p class="reader-meta">{{ i18n "courseChapterPosition" (dict "published" $progress.published "total" $progress.total) }}</p>
+    <p class="reader-meta">{{ i18n "readerChapterPosition" (dict "position" $position "published" $progress.published) }}</p>
   </header>
   <div class="reader-compact-controls">
     <button type="button" class="reader-search-open reader-compact-search js-reader-search" hidden>{{ i18n "readerSearchLabel" }}</button>
@@ -84,6 +92,19 @@
     </div>
     <select aria-label="{{ i18n "courseChoose" }}"></select>
   </div>
+  <div class="reader-resume" data-reader-resume hidden data-reader-id="{{ $readerId }}"
+    data-label-section="{{ i18n "readResumeSection" (dict "section" "{section}") }}"
+    data-label-top="{{ i18n "readResumeAtTop" }}">
+    <div class="reader-resume-copy">
+      <p class="reader-resume-kicker">{{ i18n "readResumeTitle" }}</p>
+      <p class="reader-resume-text" data-reader-resume-text></p>
+    </div>
+    <div class="reader-resume-actions">
+      <button type="button" data-reader-resume-go>{{ i18n "readResumeAction" }}</button>
+      <button type="button" class="reader-resume-plain" data-reader-resume-dismiss>{{ i18n "readResumeDismiss" }}</button>
+      <button type="button" class="reader-resume-plain" data-reader-resume-top>{{ i18n "readResumeStartOver" }}</button>
+    </div>
+  </div>
   <div class="post-content md-content reader-content">{{ $content }}</div>
   <nav class="part-links" hidden aria-label="{{ i18n "courseChoose" }}">
     <a>← {{ i18n "coursePrev" }}<strong></strong></a>
@@ -91,7 +112,7 @@
   </nav>
   <nav class="reader-pager" aria-label="{{ i18n "courseUnitNav" }}">
     {{- with $prev }}
-    <a class="reader-pager-link is-prev" href="{{ printf "courses/%s/%s/" $course.id .slug | relLangURL }}">
+    <a class="reader-pager-link is-prev" href="{{ printf "%s/%s/" $progress.chapterBase .slug | relLangURL }}">
       <span class="reader-pager-label">{{ i18n "readerPrevUnit" }}</span>
       <span class="reader-pager-title">{{ .title }}</span>
     </a>
@@ -100,7 +121,7 @@
     {{- end }}
     {{- if and $prev $next }}<a href="{{ $home }}#chapters">{{ i18n "courseViewHome" }}</a>{{ end }}
     {{- with $next }}
-    <a class="reader-pager-link is-next" href="{{ printf "courses/%s/%s/" $course.id .slug | relLangURL }}">
+    <a class="reader-pager-link is-next" href="{{ printf "%s/%s/" $progress.chapterBase .slug | relLangURL }}">
       <span class="reader-pager-label">{{ i18n "readerNextUnit" }}</span>
       <span class="reader-pager-title">{{ .title }}</span>
     </a>

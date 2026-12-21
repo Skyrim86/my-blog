@@ -1,8 +1,15 @@
-{{- $kind := .Get 0 -}}
-{{- $title := .Get 2 -}}
-<section class="reading-block" data-kind="{{ $kind | htmlEscape }}"{{ if $title }} id="term-{{ md5 (printf "%s/%s" $kind $title) }}" data-term="{{ $title | htmlEscape }}" data-en="{{ .Get 3 | htmlEscape }}" data-label="{{ .Get 1 | htmlEscape }}"{{ end }}>
-  <h3><span class="reading-tag">{{ .Get 1 }}<i lang="en">（{{ $kind }}）</i></span>
-  {{- with .Get 2 }}{{ . }}{{ end }}
-  {{- with .Get 3 }}<i class="reading-english" lang="en">（{{ . }}）</i>{{ end }}</h3>
+{{- /* 学术内容块。兼容旧的位置参数：{{< reader-block "Note" "译者注" >}}；
+       新写法使用命名参数：{{< reader-block kind="Theorem" label="定理 1.1" id="thm-1-1" title="标题" >}}。 */ -}}
+{{- $kind := .Get "kind" | default (.Get 0) -}}
+{{- $label := .Get "label" | default (.Get 1) -}}
+{{- $title := .Get "title" | default (.Get 2) -}}
+{{- $en := .Get "en" | default (.Get 3) -}}
+{{- $explicitId := .Get "id" -}}
+{{- $id := $explicitId -}}
+{{- if and (not $id) $title -}}{{- $id = printf "term-%s" (md5 (printf "%s/%s" $kind $title)) -}}{{- end -}}
+<section class="reading-block" data-kind="{{ $kind | htmlEscape }}"{{ with $id }} id="{{ . }}"{{ end }}{{ if $title }} data-term="{{ $title | htmlEscape }}" data-en="{{ $en | htmlEscape }}" data-label="{{ $label | htmlEscape }}"{{ end }}>
+  <h3><span class="reading-tag">{{ $label }}<i lang="en">（{{ $kind }}）</i></span>
+  {{- with $title }}{{ . }}{{ end }}
+  {{- with $en }}<i class="reading-english" lang="en">（{{ . }}）</i>{{ end }}</h3>
   {{ .Page.RenderString (dict "display" "block") .Inner }}
 </section>

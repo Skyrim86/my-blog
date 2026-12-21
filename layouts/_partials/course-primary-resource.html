@@ -1,0 +1,8 @@
+{{- /* 返回一门课程的 primary 读本资源；没有时返回 false。 */ -}}
+{{- $primary := false -}}
+{{- range .resources -}}
+  {{- if and (eq .kind "reader") (.primary | default false) (eq .status "published") -}}
+    {{- $primary = . -}}
+  {{- end -}}
+{{- end -}}
+{{- return $primary -}}

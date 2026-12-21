@@ -1,17 +1,18 @@
-{{- /* 单本公开读本的分章全文索引。输入为任一 book-chapter 页面；同一本书共用一份。 */ -}}
-{{- $id := .Params.bookId -}}
-{{- $course := index (where (index hugo.Data "course-catalog").courses "id" $id) 0 -}}
-{{- $book := index hugo.Data.textbooks $id -}}
+{{- /* 单本公开读本的分章全文索引。输入为任一 book-chapter 页面；同一 reader 共用一份。 */ -}}
+{{- $readerId := .Params.readerId -}}
+{{- $progress := partial "course-progress.html" $readerId -}}
+{{- $book := index hugo.Data.textbooks $readerId -}}
 {{- $items := slice -}}
-{{- range $book.chapters -}}
-  {{- $clean := partial "search-text.html" .body -}}
+{{- range where $book.chapters "status" "published" -}}
+  {{- $body := os.ReadFile (printf "course-chapters/%s/%s.md" $readerId .slug) -}}
+  {{- $clean := partial "search-text.html" $body -}}
   {{- $items = $items | append (dict
       "title" .title
-      "permalink" (printf "courses/%s/%s/" $id .slug | relLangURL)
-      "section" $course.title_zh
+      "permalink" (printf "%s/%s/" $progress.chapterBase .slug | relLangURL)
+      "section" $progress.title
       "summary" .description
       "content" $clean
     ) -}}
 {{- end -}}
-{{- $index := resources.FromString (printf "search/%s-book.json" $id) ($items | jsonify) | fingerprint -}}
+{{- $index := resources.FromString (printf "search/%s-book.json" $readerId) ($items | jsonify) | fingerprint -}}
 {{- return $index.RelPermalink -}}

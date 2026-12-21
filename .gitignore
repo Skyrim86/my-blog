@@ -23,3 +23,6 @@ __pycache__/
 
 # math-art archived generator font cache
 tools/iterlight/math-art/.fontcache/
+
+# 本地课程工作台（Course Studio）的备份、预览日志与临时状态
+/.course-studio/

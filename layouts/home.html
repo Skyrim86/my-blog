@@ -1,7 +1,8 @@
 {{- $catalog := index hugo.Data "course-catalog" -}}
-{{- $courses := $catalog.courses -}}
+{{- $courses := where $catalog.courses "status" "published" -}}
 {{- $leadCourse := index $courses 0 -}}
-{{- $leadProgress := partial "course-progress.html" $leadCourse.id -}}
+{{- $leadPrimary := partial "course-primary-resource.html" $leadCourse -}}
+{{- $leadSubject := index (where $catalog.subjects "id" $leadCourse.subject) 0 -}}
 {{- $posts := where (where site.RegularPages "Section" "posts") "Draft" false -}}
 {{- $cmc := site.GetPage "/projects/cmc2026" -}}
 {{- $projectsRoot := site.GetPage "/projects" -}}
@@ -72,7 +73,7 @@
           <a class="il-btn" href="#courses">{{ i18n "ilHeroCtaCourse" }} <span class="il-arrow" aria-hidden="true">→</span></a>
           <a class="il-link" href="{{ "projects/" | relURL }}">{{ i18n "ilHeroCtaWork" }} <span class="il-arrow" aria-hidden="true">↗</span></a>
         </div>
-        <p class="il-hero-credit">{{ i18n "ilHeroCredit" (dict "published" $leadProgress.published "total" $leadProgress.total) }}</p>
+        <p class="il-hero-credit">{{ i18n "ilHeroCredit" }}</p>
       </div>
       <p class="il-hero-stamp il-only-light" aria-hidden="true"><span>{{ i18n "ilDayRoleShort" }}</span><span>{{ i18n "ilAboutMioName" }}</span></p>
       <p class="il-hero-stamp il-only-dark" aria-hidden="true"><span>{{ i18n "ilNightRoleShort" }}</span><span>{{ i18n "ilHeroCaptionNightShort" }}</span></p>
@@ -81,8 +82,7 @@
     <nav class="il-rail" aria-label="{{ i18n "ilHomeRailLabel" }}">
       <div class="il-shell il-rail-inner">
         {{- range first 1 $courses }}
-        {{- $p := partial "course-progress.html" .id }}
-        <a href="{{ printf "courses/%s/" .id | relURL }}"><span>{{ i18n "ilHomeRailCourse" }} · {{ .title_zh }}</span><b>{{ i18n "ilHomeProgressCompact" (dict "published" $p.published "total" $p.total) }}</b></a>
+        <a href="{{ printf "courses/%s/" .id | relURL }}"><span>{{ i18n "ilHomeRailCourse" }} · {{ .title }}</span><b>{{ $leadSubject.name }}</b></a>
         {{- end }}
         {{- with $cmc }}<a href="{{ .RelPermalink }}"><span>{{ i18n "ilHomeRailWork" }} · {{ .Title }}</span><b>{{ i18n "ilHomeRailWorkValue" }}</b></a>{{ end }}
         {{- with site.GetPage "/projects/my-blog" }}<a href="{{ .RelPermalink }}"><span>{{ i18n "ilHomeRailBlog" }} · {{ .Title }}</span><b>{{ i18n "ilHomeRailBlogValue" }}</b></a>{{ end }}
@@ -97,35 +97,30 @@
         <a class="il-link" href="{{ "courses/" | relURL }}">{{ i18n "ilHomeCoursesAll" }} <span class="il-arrow" aria-hidden="true">↗</span></a>
       </header>
       {{- range $i, $course := $courses }}
-      {{- $progress := partial "course-progress.html" $course.id }}
-      {{- $book := index hugo.Data.textbooks $course.id }}
+      {{- $primary := partial "course-primary-resource.html" $course }}
+      {{- $progress := partial "course-progress.html" $primary.reader }}
+      {{- $book := index hugo.Data.textbooks $primary.reader }}
+      {{- $subject := index (where $catalog.subjects "id" $course.subject) 0 }}
       <article class="il-home-course">
         <div class="il-home-course-brief">
-          <p class="il-home-course-meta">{{ $course.university }} · {{ $course.code }}</p>
-          <h3>{{ $course.title_zh }}</h3>
+          <p class="il-home-course-meta">{{ $subject.name }}</p>
+          <h3>{{ $course.title }}</h3>
           <p class="il-home-course-en" lang="en">{{ $book.name }}</p>
-          <p class="il-home-course-desc">{{ i18n "ilCourseDesc" }}</p>
-          <div class="il-home-progress">
-            <p class="il-home-progress-num"><strong>{{ $progress.published }}</strong><span>/ {{ $progress.total }}</span></p>
-            <div class="il-home-meter" role="img" aria-label="{{ i18n "courseProgressValue" (dict "published" $progress.published "total" $progress.total) }}">
-              {{ range seq 1 $progress.total }}<i{{ if le . $progress.published }} class="is-on"{{ end }}></i>{{ end }}
-            </div>
-            <p class="il-home-progress-note">{{ i18n "ilHomeProgressLabel" (dict "published" $progress.published "total" $progress.total "updated" $progress.updated) }}</p>
-          </div>
+          <p class="il-home-course-desc">{{ $course.intro }}</p>
           <div class="il-home-course-actions">
-            {{ with $progress.first }}<a class="il-btn" href="{{ printf "courses/%s/%s/" $course.id .slug | relURL }}">{{ i18n "ilHomeCourseStart" }} <span class="il-arrow" aria-hidden="true">→</span></a>{{ end }}
+            {{ with $progress.first }}<a class="il-btn" href="{{ printf "%s/%s/" $progress.chapterBase .slug | relLangURL }}">{{ i18n "ilHomeCourseStart" }} <span class="il-arrow" aria-hidden="true">→</span></a>{{ end }}
             <a class="il-link" href="{{ printf "courses/%s/" $course.id | relURL }}">{{ i18n "ilHomeCourseHome" }} <span class="il-arrow" aria-hidden="true">↗</span></a>
           </div>
         </div>
         <div class="il-home-lessons-wrap">
           <div class="il-home-lessons-head">
             <p>{{ i18n "ilHomeLessonsHeading" }}</p>
-            <span>{{ $progress.updated }}</span>
+            <span>{{ i18n "ilHomeChaptersCount" (dict "count" $progress.published) }}</span>
           </div>
           <ol class="il-home-lessons">
-            {{- range $j, $ch := $book.chapters }}
+            {{- range $j, $ch := (where $book.chapters "status" "published") }}
             <li>
-              <a href="{{ printf "courses/%s/%s/" $course.id $ch.slug | relURL }}">
+              <a href="{{ printf "%s/%s/" $progress.chapterBase $ch.slug | relLangURL }}">
                 <span class="il-home-lesson-no" aria-hidden="true">{{ printf "%02d" (add $j 1) }}</span>
                 <strong>{{ $ch.title }}</strong>
                 <span class="il-home-lesson-go" aria-hidden="true">↗</span>

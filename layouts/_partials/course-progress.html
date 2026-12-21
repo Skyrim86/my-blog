@@ -1,15 +1,27 @@
-{{- /* 课程进度与阅读入口的唯一派生入口。
-       输入课程 id；公开章节数取自 data/textbooks，总单元数取自章节清单。
-       页面不再手写“已上线 N / 总 M”，清单与公开正文不一致时直接让构建失败。 */ -}}
+{{- /* 读本进度与入口的唯一派生入口。
+       输入 reader id（课程的主要读本或补充读本）；公开章节数取自 data/textbooks/<reader>.yaml，
+       总单元数取自 docs/course-collection/manifests/<reader>.yaml，并与目录资源状态核对。
+       页面不再手写“已上线 N / 总 M”；清单与公开正文不一致时直接让构建失败。 */ -}}
 {{- $id := . -}}
-{{- $course := index (where (index hugo.Data "course-catalog").courses "id" $id) 0 -}}
-{{- if not $course -}}{{- errorf "course-progress: 未知课程 %s" $id -}}{{- end -}}
+{{- $course := false -}}
+{{- $resource := false -}}
+{{- range (index hugo.Data "course-catalog").courses -}}
+  {{- $c := . -}}
+  {{- range .resources -}}
+    {{- if and (eq .kind "reader") (eq .reader $id) -}}
+      {{- $course = $c -}}
+      {{- $resource = . -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- if not $resource -}}{{- errorf "course-progress: 找不到读本资源 %s" $id -}}{{- end -}}
 {{- $book := index hugo.Data.textbooks $id -}}
-{{- if not $book -}}{{- errorf "course-progress: %s 缺少公开读本数据" $id -}}{{- end -}}
+{{- if not $book -}}{{- errorf "course-progress: %s 缺少公开读本数据 data/textbooks/%s.yaml" $id $id -}}{{- end -}}
 {{- $manifestPath := printf "docs/course-collection/manifests/%s.yaml" $id -}}
 {{- if not (fileExists $manifestPath) -}}{{- errorf "course-progress: 缺少 %s" $manifestPath -}}{{- end -}}
 {{- $manifest := os.ReadFile $manifestPath | transform.Unmarshal -}}
-{{- $published := len $book.chapters -}}
+{{- $chapters := where $book.chapters "status" "published" -}}
+{{- $published := len $chapters -}}
 {{- $total := len $manifest.chapters -}}
 {{- $marked := 0 -}}
 {{- range $manifest.chapters -}}
@@ -17,13 +29,22 @@
 {{- end -}}
 {{- if ne $published $marked -}}{{- errorf "course-progress: %s 公开读本 %d 章，但清单标记 published %d 章" $id $published $marked -}}{{- end -}}
 {{- $first := false -}}
-{{- if gt $published 0 -}}{{- $first = index $book.chapters 0 -}}{{- end -}}
+{{- if gt $published 0 -}}{{- $first = index $chapters 0 -}}{{- end -}}
+{{- $isPrimary := $resource.primary | default false -}}
+{{- $base := printf "courses/%s" $course.id -}}
+{{- if not $isPrimary -}}{{- $base = printf "%s/read/%s" $base $id -}}{{- end -}}
 {{- return (dict
     "id" $id
+    "courseId" $course.id
+    "resourceId" $resource.id
+    "resourceTitle" $resource.title
+    "isPrimary" $isPrimary
     "published" $published
     "total" $total
     "first" $first
     "unpublished" (where $manifest.chapters "publication.status" "ne" "published")
     "updated" ($book.published | time.Format "2006-01-02")
-    "title" $course.title_zh
+    "title" $course.title
+    "chapterBase" $base
+    "home" (printf "%s/" $base | relLangURL)
   ) -}}

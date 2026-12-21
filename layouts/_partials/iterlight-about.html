@@ -1,6 +1,13 @@
 {{- $catalog := index hugo.Data "course-catalog" -}}
-{{- $leadCourse := index $catalog.courses 0 -}}
-{{- $progress := partial "course-progress.html" $leadCourse.id -}}
+{{- $publishedCourses := where $catalog.courses "status" "published" -}}
+{{- $publishedChapters := 0 -}}
+{{- range $publishedCourses -}}
+  {{- range .resources -}}
+    {{- if and (eq .kind "reader") (eq .status "published") -}}
+      {{- with index hugo.Data.textbooks .reader -}}{{- $publishedChapters = add $publishedChapters (len (where .chapters "status" "published")) -}}{{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
 {{- $projectRoot := site.GetPage "/projects" -}}
 {{- $projects := union $projectRoot.Sections $projectRoot.RegularPages -}}
 {{- $posts := where (where site.RegularPages "Section" "posts") "Draft" false -}}
@@ -20,8 +27,8 @@
 
   <section class="il-about-stats" aria-label="{{ i18n "ilAboutStatsLabel" }}">
     <dl class="il-shell il-about-stats-inner">
-      <div><dt>{{ i18n "roomNavCourses" }}</dt><dd>{{ len $catalog.courses }}</dd></div>
-      <div><dt>{{ i18n "ilAboutStatPublished" }}</dt><dd>{{ $progress.published }}<span>/ {{ $progress.total }}</span></dd></div>
+      <div><dt>{{ i18n "roomNavCourses" }}</dt><dd>{{ len $publishedCourses }}</dd></div>
+      <div><dt>{{ i18n "ilAboutStatPublished" }}</dt><dd>{{ $publishedChapters }}</dd></div>
       <div><dt>{{ i18n "roomNavProjects" }}</dt><dd>{{ len $projects }}</dd></div>
       <div><dt>{{ i18n "roomNavPosts" }}</dt><dd>{{ len $posts }}</dd></div>
     </dl>

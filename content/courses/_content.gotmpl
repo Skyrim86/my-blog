@@ -1,64 +1,96 @@
-{{- /* 课程读本页面的唯一生成入口（2026-12-17 起只服务在架课程）。
-       课程范围由 data/course-catalog.yaml 决定；正文由 data/textbooks/<id>.yaml 决定；
-       章节清单与发布范围由 docs/course-collection/manifests/<id>.yaml 约束。
-       非回归分析课程已下架并归档，生成器不再读取旧的 6.042J、18.01SC 或课程大纲数据。 */ -}}
-{{- $data := index hugo.Data "course-catalog" -}}
-{{- range $data.courses -}}
+{{- /* 课程页面的唯一生成入口（schema_version 2）。
+       课程、学科、资源分组与显示顺序由 data/course-catalog.yaml 决定；
+       读本正文由 data/textbooks/<reader>.yaml 决定；
+       章节清单与发布范围由 docs/course-collection/manifests/<reader>.yaml 约束。
+       仅生成 status: published 的课程与读本资源。
+
+       路由：
+       - 课程主页：/courses/<course-id>/（已有手工 _index.md 时由宿主页承担）
+       - 主要读本（primary: true）：/courses/<course-id>/<chapter-slug>/
+       - 补充读本：/courses/<course-id>/read/<reader-id>/<chapter-slug>/
+       旧 /courses/regression-analysis/materials/ 通过宿主页 alias 重定向到课程页。 */ -}}
+{{- $catalog := index hugo.Data "course-catalog" -}}
+{{- range $catalog.courses -}}
   {{- $course := . -}}
-  {{- $book := index hugo.Data.textbooks $course.id -}}
-  {{- if not $book -}}
-    {{- errorf "在架课程 %s 缺少 data/textbooks/%s.yaml" $course.id $course.id -}}
-  {{- end -}}
-  {{- $published := time.AsTime $book.published -}}
-  {{- $manualHome := eq $course.id "regression-analysis" -}}
-
-  {{- /* 课程资料页：只保留来源、许可和课程说明，不再生成旧版分散阅读系统。 */ -}}
-  {{- $.AddPage (dict
-      "path" (printf "%s/materials" $course.id)
-      "kind" "page"
-      "layout" "course-resource"
-      "title" (printf "%s · %s" $course.title_zh (i18n "bookMaterials"))
-      "dates" (dict "date" $published "lastmod" $published)
-      "params" (dict "courseId" $course.id "hiddenInRss" true "comments" false "searchHidden" true)
-      "content" (dict "mediaType" "text/markdown" "value" $book.intro)
-    ) -}}
-
-  {{- range $book.chapters -}}
-      {{- $unitDate := time.AsTime (.published | default $book.published) -}}
-    {{- $.AddPage (dict
-        "path" (printf "%s/%s" $course.id .slug)
-        "kind" "page"
-        "layout" "book-chapter"
-        "title" .title
-        "description" .description
-        "dates" (dict "date" $unitDate "lastmod" $unitDate)
-        "params" (dict
-          "bookId" $course.id
-          "readerLesson" true
-          "hiddenInRss" true
-          "math" true
-          "comments" true
-          "searchSection" $course.title_zh
-        )
-        "content" (dict "mediaType" "text/markdown" "value" .body)
-      ) -}}
-  {{- end }}
-
+  {{- if ne $course.status "published" -}}{{- continue -}}{{- end -}}
+  {{- $manualHome := fileExists (printf "content/courses/%s/_index.md" $course.id) -}}
   {{- if not $manualHome -}}
     {{- $.AddPage (dict
         "path" $course.id
         "kind" "page"
         "layout" "book-home"
-        "title" (printf "%s · %s" $course.title_zh $course.title)
-        "description" $book.intro
-        "dates" (dict "date" $published "lastmod" $published)
+        "title" $course.title
+        "description" $course.intro
+        "dates" (dict "date" (time.AsTime $catalog.meta.updated) "lastmod" (time.AsTime $catalog.meta.updated))
         "params" (dict
           "courseId" $course.id
           "hiddenInRss" true
           "comments" false
           "math" false
         )
-        "content" (dict "mediaType" "text/markdown" "value" $book.intro)
+        "content" (dict "mediaType" "text/markdown" "value" $course.intro)
       ) -}}
+  {{- end -}}
+
+  {{- range $resource := $course.resources -}}
+    {{- if and (eq $resource.kind "reader") (eq $resource.status "published") -}}
+      {{- $readerId := $resource.reader -}}
+      {{- $book := index hugo.Data.textbooks $readerId -}}
+      {{- if not $book -}}
+        {{- errorf "课程 %s 的读本资源 %s 缺少 data/textbooks/%s.yaml" $course.id $resource.id $readerId -}}
+      {{- end -}}
+      {{- $manifestPath := printf "docs/course-collection/manifests/%s.yaml" $readerId -}}
+      {{- if not (fileExists $manifestPath) -}}
+        {{- errorf "课程 %s 的读本资源 %s 缺少章节清单 %s" $course.id $resource.id $manifestPath -}}
+      {{- end -}}
+      {{- $isPrimary := $resource.primary | default false -}}
+      {{- /* AddPage 路径相对于 content/courses；URL 前缀由模板里的 chapterBase 补上。 */ -}}
+      {{- $base := $course.id -}}
+      {{- if not $isPrimary -}}{{- $base = printf "%s/read/%s" $base $readerId -}}{{- end -}}
+      {{- $publishedDate := time.AsTime $book.published -}}
+
+      {{- if not $isPrimary -}}
+        {{- $.AddPage (dict
+            "path" $base
+            "kind" "page"
+            "layout" "book-home"
+            "title" $resource.title
+            "description" $resource.description
+            "dates" (dict "date" $publishedDate "lastmod" $publishedDate)
+            "params" (dict
+              "courseId" $course.id
+              "readerId" $readerId
+              "readerOnly" true
+              "hiddenInRss" true
+              "comments" false
+              "math" false
+            )
+            "content" (dict "mediaType" "text/markdown" "value" ($book.intro | default $resource.description))
+          ) -}}
+      {{- end -}}
+
+      {{- range where $book.chapters "status" "published" -}}
+        {{- $unitDate := time.AsTime (.published | default $book.published) -}}
+        {{- $chapterBody := os.ReadFile (printf "course-chapters/%s/%s.md" $readerId .slug) -}}
+        {{- $.AddPage (dict
+            "path" (printf "%s/%s" $base .slug)
+            "kind" "page"
+            "layout" "book-chapter"
+            "title" .title
+            "description" .description
+            "dates" (dict "date" $unitDate "lastmod" $unitDate)
+            "params" (dict
+              "courseId" $course.id
+              "readerId" $readerId
+              "readerLesson" true
+              "hiddenInRss" true
+              "math" true
+              "comments" true
+              "searchSection" $course.title
+            )
+            "content" (dict "mediaType" "text/markdown" "value" $chapterBody)
+          ) -}}
+      {{- end -}}
+    {{- end -}}
   {{- end -}}
 {{- end -}}

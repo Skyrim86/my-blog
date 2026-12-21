@@ -1,0 +1,8 @@
+{{- /* 输入 course 与 resource；返回主要/补充读本的站内入口。 */ -}}
+{{- $course := .course -}}
+{{- $resource := .resource -}}
+{{- $base := printf "courses/%s" $course.id -}}
+{{- if not ($resource.primary | default false) -}}
+  {{- $base = printf "%s/read/%s" $base $resource.reader -}}
+{{- end -}}
+{{- return (printf "%s/" $base | relLangURL) -}}

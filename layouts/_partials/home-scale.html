@@ -18,13 +18,9 @@
     {{- end }}
   {{- end }}
 {{- end }}
-{{- /* 课程门数优先取数据源：2026-12-08 起 /courses/ 是数据驱动的资源库，
-       目录下只保留数学库卡片的宿主，不能再用 .Sections 当课程数。 */ -}}
+{{- /* 课程门数取课程目录里 status: published 的条目；目录本身不再保存手写计数。 */ -}}
 {{- $count := 0 }}
-{{- with index hugo.Data "course-catalog" }}{{ $count = .meta.total }}{{ end }}
-{{- if eq $count 0 }}
-  {{- with site.GetPage "section" "courses" }}{{ $count = len .Sections }}{{ end }}
-{{- end }}
+{{- with index hugo.Data "course-catalog" }}{{ $count = len (where .courses "status" "published") }}{{ end }}
 {{- if gt $count 0 }}
   {{- $parts = $parts | append (i18n "homeCoursesCount" (dict "n" $count)) }}
 {{- end }}

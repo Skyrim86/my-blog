@@ -1,17 +1,32 @@
+/* Aa 阅读设置：字号、正文宽度、目录显隐、沉浸阅读、公式源码复制、打印与 PDF。 */
 export function initReading() {
   const tools = document.querySelector('.reading-controls');
   const article = document.querySelector('article.reader-main');
   if (!tools || !article) return;
   const get = s => tools.querySelector(s);
+  const shell = article.closest('.reader-shell');
   const panel = get('#reading-panel');
   const open = get('.reading-open');
   const focus = get('[data-focus-mode]');
   const copy = get('[data-copy-math]');
   const choose = get('.reading-choose');
   const status = get('[role="status"]');
+  const compact = matchMedia('(max-width: 900px)');
   const prefs = 'reader-font-percent';
+  const widthPrefs = 'reader-width';
+  const sidePrefs = 'reader-sidebar';
   const scale = [90, 100, 110, 120, 130, 140];
+  const widths = ['narrow', 'standard', 'wide'];
+  const sideButtons = [...document.querySelectorAll('[data-side-toggle], .study-collapse')];
   let timer;
+  let sidebarShown = true;
+
+  function readPref(key, fallback) {
+    try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; }
+  }
+  function writePref(key, value) {
+    try { localStorage.setItem(key, value); } catch { /* Optional preference */ }
+  }
   function notify(text) {
     clearTimeout(timer);
     status.textContent = text;
@@ -33,12 +48,54 @@ export function initReading() {
   }
   function save(value) {
     resize(value);
-    try { localStorage.setItem(prefs, String(value)); } catch { /* Optional preference */ }
+    writePref(prefs, String(value));
   }
-  let initial = 100;
-  try { initial = Number(localStorage.getItem(prefs)); } catch { /* Use page defaults */ }
+  let initial = Number(readPref(prefs, 100));
   resize(initial);
   get('[data-reset-size]').onclick = () => save(100);
+
+  // 正文宽度：窄 / 标准 / 宽，只改变版心；普通段落仍受可读行长约束。
+  function setWidth(value, persist = true) {
+    if (!widths.includes(value)) value = 'standard';
+    if (shell) shell.dataset.width = value;
+    for (const button of tools.querySelectorAll('[data-reader-width]')) {
+      button.setAttribute('aria-pressed', String(button.dataset.readerWidth === value));
+    }
+    if (persist) writePref(widthPrefs, value);
+  }
+  setWidth(widths.includes(readPref(widthPrefs, 'standard')) ? readPref(widthPrefs, 'standard') : 'standard', false);
+  for (const button of tools.querySelectorAll('[data-reader-width]')) {
+    button.onclick = () => setWidth(button.dataset.readerWidth);
+  }
+
+  // 桌面端目录显隐；窄屏仍使用原生 dialog 抽屉，不把同一棵树复制两份。
+  function applySidebar(show) {
+    sidebarShown = show;
+    if (shell) shell.classList.toggle('is-side-hidden', !show && !compact.matches);
+    for (const button of sideButtons) {
+      button.setAttribute('aria-expanded', String(show));
+      if (button.classList.contains('study-collapse')) {
+        button.title = show ? tools.dataset.hideContents || '' : tools.dataset.showContents || '';
+      }
+      if (button.classList.contains('reading-side-btn')) {
+        button.setAttribute('aria-label', (show ? tools.dataset.hideContents : tools.dataset.showContents) || '');
+        button.title = button.getAttribute('aria-label');
+      }
+    }
+  }
+  sidebarShown = readPref(sidePrefs, 'shown') !== 'hidden';
+  applySidebar(sidebarShown);
+  for (const button of sideButtons) {
+    button.onclick = () => {
+      const drawer = button.closest('.study-drawer');
+      if (drawer) { drawer.close(); return; }
+      if (compact.matches) return;
+      applySidebar(!sidebarShown);
+      writePref(sidePrefs, sidebarShown ? 'shown' : 'hidden');
+    };
+  }
+  compact.addEventListener('change', () => applySidebar(sidebarShown));
+
   function setFocus(on) {
     document.body.classList.toggle('reading-focus', on);
     focus.textContent = on ? tools.dataset.exit : tools.dataset.focus;
@@ -84,10 +141,10 @@ export function initReading() {
   }
   copy.hidden = !article.querySelector(tex);
   copy.onclick = startCopy;
-  get('[data-stop-copy]').onclick = () => { stopCopy(); open.focus({preventScroll:true}); };
+  get('[data-stop-copy]').onclick = () => { stopCopy(); open.focus({ preventScroll: true }); };
   article.addEventListener('click', copyFormula);
   article.addEventListener('keydown', event => {
-    if (['Enter',' '].includes(event.key)) void copyFormula(event);
+    if (['Enter', ' '].includes(event.key)) void copyFormula(event);
   });
   open.onclick = () => { stopCopy(); expand(panel.hidden); };
   document.addEventListener('click', event => {
@@ -98,7 +155,7 @@ export function initReading() {
     if (!choose.hidden || !panel.hidden) {
       stopCopy();
       expand(false);
-      open.focus({preventScroll:true});
+      open.focus({ preventScroll: true });
     } else if (document.body.classList.contains('reading-focus')) setFocus(false);
   });
   const print = get('[data-print-page]');
@@ -118,7 +175,6 @@ export function initReading() {
       window.print();
     } finally { print.disabled = false; }
   };
-  const shell = article.closest('.reader-shell');
   if (shell) {
     const menu = shell.querySelector('.study-menu');
     if (menu) tools.prepend(menu);

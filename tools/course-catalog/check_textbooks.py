@@ -153,7 +153,7 @@ def _status_errors(value, allowed, text, errors):
         errors.append(f'{text} 状态不合法：{value!r}（允许：{", ".join(sorted(allowed))}）')
 
 
-def validate_manifest(manifest, stem: str, known_courses: dict, root: Path):
+def validate_manifest(manifest, stem: str, known_courses: dict, root: Path, reader_courses: dict | None = None):
     errors: list[str] = []
     warnings: list[str] = []
     if not isinstance(manifest, dict):
@@ -161,8 +161,11 @@ def validate_manifest(manifest, stem: str, known_courses: dict, root: Path):
     if manifest.get('schema') != SCHEMA:
         errors.append(f'schema 必须是 {SCHEMA}')
     cid = manifest.get('course_id')
-    if cid != stem:
-        errors.append(f'course_id {cid!r} 与文件名 {stem}.yaml 不一致')
+    expected_course = reader_courses.get(stem) if reader_courses is not None else stem
+    if cid != expected_course:
+        errors.append(
+            f'course_id {cid!r} 与课程目录中读本 {stem} 所属的课程 {expected_course!r} 不一致'
+        )
     if cid not in known_courses:
         errors.append(f'course_id {cid!r} 不在 data/course-catalog.yaml')
     for field in ('course', 'edition', 'sources', 'chapters'):
@@ -300,23 +303,45 @@ def audit(root: Path, *, check_site: bool = True, check_math: bool = True):
     except Exception as exc:
         return [f'读取课程目录失败：{exc}'], warnings, notes
     known_courses = {c.get('id'): c for c in (catalog.get('courses') or []) if isinstance(c, dict)}
+    readers: dict[str, tuple[dict, dict]] = {}
+    for course in catalog.get('courses') or []:
+        if not isinstance(course, dict):
+            continue
+        for resource in course.get('resources') or []:
+            if isinstance(resource, dict) and resource.get('kind') == 'reader' and resource.get('reader'):
+                readers[str(resource['reader'])] = (course, resource)
+    reader_courses = {rid: owner[0].get('id') for rid, owner in readers.items()}
+    published_readers = {
+        rid for rid, (course, resource) in readers.items()
+        if course.get('status') == 'published' and resource.get('status') == 'published'
+    }
     manifests = {}
     infos = {}
     mfiles = sorted(p for p in manifest_dir.glob('*.yaml') if p.name != 'README.yaml')
-    if not mfiles:
+    if not mfiles and published_readers:
         errors.append('没有找到任何课程 manifest')
     for p in mfiles:
+        if p.stem not in readers:
+            errors.append(f'{p.name}: 未在课程目录中登记为读本（reader id）')
+            continue
+        if p.stem not in published_readers:
+            continue
         try:
             m = load_yaml(p)
         except Exception as exc:
             errors.append(f'{p.name}: YAML 读取失败：{exc}')
             continue
-        e, w, info = validate_manifest(m, p.stem, known_courses, root)
+        e, w, info = validate_manifest(m, p.stem, known_courses, root, reader_courses)
         errors += [f'{p.name}: {x}' for x in e]
         warnings += [f'{p.name}: {x}' for x in w]
-        if isinstance(m, dict) and m.get('course_id'):
-            manifests[m['course_id']] = m
-            infos[m['course_id']] = info
+        if isinstance(m, dict):
+            manifests[p.stem] = m
+            infos[p.stem] = info
+    for rid in sorted(published_readers):
+        if not (manifest_dir / f'{rid}.yaml').is_file():
+            errors.append(f'{rid}: 已发布读本缺少章节清单 docs/course-collection/manifests/{rid}.yaml')
+        if not (data_dir / f'{rid}.yaml').is_file():
+            errors.append(f'{rid}: 已发布读本缺少公开正文 data/textbooks/{rid}.yaml')
     # ---- data/textbooks ----
     data_books: dict[str, dict] = {}
     data_chapters: list[dict] = []
@@ -331,8 +356,14 @@ def audit(root: Path, *, check_site: bool = True, check_math: bool = True):
             if not isinstance(book, dict):
                 errors.append(f'{p.name}: 顶层必须是映射')
                 continue
+            if cid not in readers:
+                errors.append(f'{p.name}: 未在课程目录中登记为读本资源（reader id）')
+                continue
+            if cid not in published_readers:
+                errors.append(f'{p.name}: 对应课程或读本资源不是 published，不能存在公开正文')
+                continue
             if cid not in manifests:
-                errors.append(f'{p.name}: 没有同名课程 manifest')
+                errors.append(f'{p.name}: 没有同名读本 manifest')
                 continue
             if not isinstance(book.get('name'), str) or not book.get('name'):
                 errors.append(f'{p.name}: 缺少 name')
@@ -343,6 +374,12 @@ def audit(root: Path, *, check_site: bool = True, check_math: bool = True):
                 errors.append(f'{p.name}: 没有 chapters')
                 continue
             data_books[cid] = book
+            owner_course, owner_resource = readers[cid]
+            is_primary = bool(owner_resource.get('primary'))
+            base = f'/courses/{owner_course.get("id")}/'
+            if not is_primary:
+                base = f'/courses/{owner_course.get("id")}/read/{cid}/'
+            section_title = owner_course.get('title') or ''
             mch = infos.get(cid, {}).get('chapters', {})
             seen_mid = set()
             seen_slug = set()
@@ -351,6 +388,16 @@ def audit(root: Path, *, check_site: bool = True, check_math: bool = True):
                     errors.append(f'{p.name}: chapters[{i}] 不是映射')
                     continue
                 label = f'{cid}/{ch.get("slug") or i}'
+                chapter_status = ch.get('status', 'published')
+                if chapter_status not in {'draft', 'reviewing', 'published'}:
+                    errors.append(f'{label}: status 应为 draft / reviewing / published，当前 {chapter_status!r}')
+                    continue
+                if chapter_status != 'published':
+                    # 审阅中的章节只存在本地文件，不进入公开页面/搜索；清单状态由下面已发布核对拦住。
+                    for field in ('slug', 'title'):
+                        if not isinstance(ch.get(field), str) or not ch.get(field).strip():
+                            errors.append(f'{label}: 未发布章节也必须有非空 {field}')
+                    continue
                 mid = ch.get('manifest_id')
                 if not mid:
                     errors.append(f'{label}: 缺少 manifest_id（不能与 manifest 章节对应）')
@@ -372,7 +419,7 @@ def audit(root: Path, *, check_site: bool = True, check_math: bool = True):
                 src = infos.get(cid, {}).get('sources', {}).get(mc.get('source_id'), {})
                 if (src.get('rights') or {}).get('public_distribution') != 'ALLOWED':
                     errors.append(f'{label}: {mid} 的来源没有 public_distribution 许可')
-                for field in ('slug', 'title', 'description', 'body'):
+                for field in ('slug', 'title', 'description'):
                     if not isinstance(ch.get(field), str) or not ch.get(field).strip():
                         errors.append(f'{label}: 缺少非空 {field}')
                 slug = ch.get('slug')
@@ -382,7 +429,19 @@ def audit(root: Path, *, check_site: bool = True, check_math: bool = True):
                     seen_slug.add(slug)
                     if not re.fullmatch(r'[a-z0-9][a-z0-9-]*', slug):
                         errors.append(f'{label}: slug 应只用小写字母、数字和连字符')
-                body = ch.get('body') or ''
+                body = ch.get('body')
+                if body is None:
+                    chapter_path = root / 'course-chapters' / cid / f'{slug}.md'
+                    if chapter_path.is_file():
+                        body = chapter_path.read_bytes().decode('utf-8')
+                    else:
+                        errors.append(f'{label}: 缺少章节正文 course-chapters/{cid}/{slug}.md')
+                        body = ''
+                elif not isinstance(body, str):
+                    errors.append(f'{label}: 章节正文 body 应为文本')
+                    body = ''
+                if not body.strip():
+                    errors.append(f'{label}: 缺少非空章节正文')
                 if isinstance(body, str):
                     for x in scan_provenance(body):
                         errors.append(f'{label}: {x}')
@@ -393,9 +452,10 @@ def audit(root: Path, *, check_site: bool = True, check_math: bool = True):
                             f'（当前 {body_sha[:12]}…，manifest {str(tr.get("manuscript_sha256"))[:12]}…）'
                         )
                 data_chapters.append({
-                    'course_id': cid, 'slug': slug, 'title': ch.get('title'),
+                    'course_id': owner_course.get('id'), 'reader_id': cid,
+                    'base': base, 'slug': slug, 'title': ch.get('title'),
                     'manifest_id': mid, 'body': body,
-                    'section': (manifests.get(cid, {}).get('course') or {}).get('title_zh', ''),
+                    'section': section_title,
                 })
             # manifest 里标记已发布的章节必须全部出现在公开教材里
             for mid, mc in mch.items():
@@ -442,7 +502,7 @@ def audit(root: Path, *, check_site: bool = True, check_math: bool = True):
             def canonical(u: str) -> str:
                 i = str(u).find('/courses/')
                 return str(u)[i:] if i >= 0 else str(u)
-            expected = {f'/courses/{c["course_id"]}/{c["slug"]}/' for c in data_chapters}
+            expected = {f'{c["base"]}{c["slug"]}/' for c in data_chapters}
             got_books = [canonical(p.get('permalink', '')) for p in books if isinstance(p, dict)]
             if set(got_books) != expected:
                 missing = sorted(expected - set(got_books))
@@ -458,8 +518,8 @@ def audit(root: Path, *, check_site: bool = True, check_math: bool = True):
                 if isinstance(item, dict):
                     main_by.setdefault(canonical(item.get('permalink', '')), item)
             for c in data_chapters:
-                suffix = f'/courses/{c["course_id"]}/{c["slug"]}/'
-                page = public / 'courses' / c['course_id'] / c['slug'] / 'index.html'
+                suffix = f'{c["base"]}{c["slug"]}/'
+                page = public / c['base'].lstrip('/') / c['slug'] / 'index.html'
                 if not page.exists():
                     errors.append(f'缺少正式页面：{suffix}')
                 else:
@@ -506,7 +566,7 @@ def audit(root: Path, *, check_site: bool = True, check_math: bool = True):
             with tempfile.TemporaryDirectory(prefix='course-textbook-math-') as td:
                 by_book: dict[str, list[dict]] = {}
                 for c in data_chapters:
-                    by_book.setdefault(c['course_id'], []).append(c)
+                    by_book.setdefault(c['reader_id'], []).append(c)
                 node = 'node'
                 for cid, chs in by_book.items():
                     tmp = Path(td) / f'{cid}.md'
@@ -590,7 +650,21 @@ def run_self_tests() -> bool:
             root = Path(td)
             (root / 'data').mkdir(); (root / 'docs' / 'course-collection' / 'manifests').mkdir(parents=True)
             (root / 'data' / 'course-catalog.yaml').write_text(
-                yaml.safe_dump({'courses': [{'id': 'demo', 'title_zh': '演示课'}]}, allow_unicode=True), encoding='utf-8')
+                yaml.safe_dump({
+                    'schema_version': 2,
+                    'meta': {'title': '课程', 'intro': 'fixture', 'updated': '2026-12-16'},
+                    'subjects': [{'id': 'statistics', 'name': '统计学'}],
+                    'courses': [{
+                        'id': 'demo', 'title': '演示课', 'subject': 'statistics', 'intro': 'fixture',
+                        'status': 'published',
+                        'resource_groups': [{'id': 'main', 'title': '主要学习资源'}],
+                        'resources': [{
+                            'id': 'demo-notes', 'group': 'main', 'kind': 'reader',
+                            'title': '演示读本', 'description': 'fixture', 'status': 'published',
+                            'reader': 'demo', 'primary': True,
+                        }],
+                    }],
+                }, allow_unicode=True, sort_keys=False), encoding='utf-8')
             (root / 'docs' / 'course-collection' / 'manifests' / 'demo.yaml').write_text(
                 yaml.safe_dump(manifest, allow_unicode=True, sort_keys=False), encoding='utf-8')
             (root / 'data' / 'textbooks').mkdir()

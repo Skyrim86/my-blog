@@ -1,30 +1,32 @@
-# 课程模块维护说明（2026-12-17 起）
+# 课程模块维护说明（schema v2，2026-12-21）
 
 > **在架范围：只保留回归分析（`regression-analysis`）。** 2026-12-17 按用户决定，除回归分析外的课程目录条目、中文读本、旧 6.042J 读本、18.01SC 读本、线性代数样张和候选审核页均已下架。源文件副本在 `../work/备份/withdrawn-courses-2026-12-17/`，Git 历史仍可恢复；旧读本模板只留代码，不再有数据驱动它们出页。
 
-## 单一事实来源
+## 单一事实来源（schema v2，2026-12-21）
 
 | 文件或入口 | 角色 |
 | --- | --- |
-| `data/course-catalog.yaml` | 在架课程的元数据（目前仅回归分析）。页面不会再列出不在该文件的课程。 |
-| `data/textbooks/regression-analysis.yaml` | 唯一公开的读本正文；已发布章节数直接取 `chapters` 的长度。 |
-| `docs/course-collection/manifests/regression-analysis.yaml` | 18 个单元的完整范围、原文定位、审校与发布状态。 |
-| `layouts/_partials/course-progress.html` | **进度的唯一读取入口**：已上线数取公开读本，总数取 manifest；两者标记的 `published` 数不一致时构建直接失败。 |
-| `content/courses/_content.gotmpl` | 只按在架目录与公开读本生成 `materials/` 和各章节页；主课程页继续使用手工宿主页。 |
-| `data/course-catalog.yaml` 的 `reader` 字段 | 指向 `/courses/regression-analysis/`；新目录首页、课程主页与读本 CTA 都以它为准。 |
+| `data/course-catalog.yaml` | 课程目录：学科、在架课程、资源分组与资源（schema_version 2）。目前只有 `regression-analysis`；目录页只列 `status: published` 的课程。 |
+| `data/textbooks/regression-analysis.yaml` | 读本元数据与章节索引，**不再包含正文**。草稿/审阅中/已发布章节都在 `chapters`，公开页只取 published。 |
+| `course-chapters/regression-analysis/<slug>.md` | **唯一公开正文来源**（Markdown + Hugo 短代码 + LaTeX）。目前 4 章；每章文件字节哈希与清单 `manuscript_sha256` 绑定。 |
+| `docs/course-collection/manifests/regression-analysis.yaml` | 18 个单元的范围、原文定位、来源权利、三向审校与发布状态。 |
+| `docs/course-collection/course-resource-manifest.{json,md}` | 由 `tools/course-catalog/export_manifest.py` 从目录生成的人类/机器快照，不要手改。 |
+| `layouts/_partials/course-progress.html` | 进度读取入口：已上线数取公开读本/清单，总数取清单，两者不一致时构建失败。 |
+| `content/courses/_content.gotmpl` | 按课程目录与读本状态生成课程门页、主读本及补充读本章节；旧的 `materials/` 改为宿主页别名。 |
+| `layouts/_partials/course-primary-resource.html`、`course-reader-url.html` | 解析 `primary` 读本与主/补充读本路由；模板不再写死 reader id。 |
 
-目录里不再手写“已上线 N / 18”或课程总数。`course-progress` 会从读本数据与清单算出：**4 / 18 个单元**，最近发布 2026-12-18。以后发布一个单元，只需要更新经审校的公开读本与 manifest；目录、课程页、搜索摘要会跟随变化。
+完整字段、状态机与校验规则见 [课程内容模型](content-model.md)。目录里不手写“已上线 N / 18”：`course-progress` 现算出 **4 / 18 个单元**。新增或发布一章需要同步章节正文、读本索引与清单并过门禁，目录/课程页/搜索会跟随变化。
 
 ## 页面与阅读能力
 
-- `/courses/`：单课目录。显示课程简介、来源、已上线进度、最近发布日期、开始阅读和查看课程目录。
-- `/courses/regression-analysis/`：课程主页，来源与许可、发布状态、章节目录。
-- `/courses/regression-analysis/<slug>/`：读本正文。侧栏有全书目录与随滚动高亮；底部有上一单元、下一单元与返回读本首页；正文页可搜索本读本（`/` 或 `Ctrl/⌘+K`）。
-- 读本正文的「试一试」以 `reader-exercise` 发布时，会带编号、原书来源和「已理解 / 待回看」自评。侧栏「随堂实践」或窄屏顶部「实践 N 题」可打开专注练习面板：题目顺序、原文定位、逐题核对解答、上一题 / 下一题；分节阅读时「回到原文」会切到对应小节并锚定原题。
-- 每课正文末尾有「本课讨论」，由 `comments.html` 接入 Giscus（GitHub Discussions）。课程主页的章节目录按公开读本标注每课随堂实践数量；只统计已用 `reader-exercise` 短代码发布、带原书解答的练习（目前为第 3 课 3 题、第 4 课 11 题，共 14 题）。第 1–2 课原文中用列表与引用块排出的纸面练习保持原样，不重排、不计入。
-- `/courses/regression-analysis/materials/`：只保留来源、许可、官方入口和课程说明。
-- 在 Aa 设置中可以切换整课与分节阅读。分节沿用正文二级标题和原有锚点，仅在屏幕上隐藏其他小节，打印与无 JS 阅读保留整课。课程首页默认折叠未发布范围，仅展示清单中的英文原题与编号，不生成链接。
-- 本站只展示和提供资料：不记录阅读清单、续读位置或最近查阅。随堂实践的自评也只保存在当前页面的内存中，不写 `localStorage` / `sessionStorage`，刷新或离开即清空。旧版本留在浏览器里的阅读记录由全站首绘脚本顺手清除。
+- `/courses/`：新的 ITERLIGHT 课程目录。按学科分组，卡片只保留课程名与学科；支持搜索与学科筛选，状态写入 URL（`?subject=…&q=…`），清除筛选不刷新页面。没有 JS 时仍显示完整目录。
+- `/courses/regression-analysis/`：课程门页。按 `resource_groups` 展示主要学习资源、官方资料与参考书；主读本 CTA、章节目录、来源/许可和发布状态；草稿或未发布章节不生成链接。
+- `/courses/regression-analysis/<slug>/`：主读本正文；补充读本在 `/courses/regression-analysis/read/<reader>/<slug>/`。正文页侧栏有全书目录（默认折叠，打开后只列当前章的 h2，避免公式源码污染目录）、随滚动高亮、上一单元/下一单元、读本搜索（`/` 或 `Ctrl/⌘+K`）。
+- 阅读器设置：Aa 面板可调字号（百分比）、正文字宽（620 / 728 / 880 px）、专注模式、复制公式源码、打印；桌面端可折叠侧栏，窄屏保留抽屉。设置保存在浏览器本地（`reading-controls` 的既有键 + 新 `reader-width`、`reader-sidebar`），不写服务器。
+- **续读位置只在本机**：`assets/js/reader-memory.mjs` 在 `localStorage` 的 `ais-reader-position:v1` 中按 reader 记录最近一次章节、标题锚点、滚动偏移与文本片段；同一章且没有 hash 时显示“回到上次阅读位置”条，`?resume=1` 自动恢复。只用于当前浏览器，不上传、不做账号同步、不参与推荐；用户可点“从头开始”清除该条，清站点数据也会清掉。
+- 随堂实践仍按 `reader-exercise` 发布，带编号、来源和「已理解 / 待回看」自评；自评只在当前页面内存中，刷新/离开即清空。练习专注面板与「本课讨论」保持不变（Giscus 按 pathname）。
+- `/courses/regression-analysis/materials/`：宿主页 alias → `/courses/regression-analysis/`；旧 `data/textbooks` 内联正文不再被模板读取；`produce.py` 的正文导入链属于遗留工具，新内容走 Course Studio / CourseForge 并在保存前过 `check_textbooks`。
+- 在 Aa 设置中仍可切换整课与分节阅读；分节只隐藏其他小节，打印与无 JS 阅读保留整课。课程门的未发布范围只显示清单中的英文原题与编号，不生成链接。
 
 ## 随堂实践与本课讨论（2026-12-20）
 
@@ -62,9 +64,10 @@
 ## 更新一门在架课程
 
 1. 新单元必须按 `docs/course-collection/authoring.md` 完成来源、翻译、独立复核与授权检查；不要为补齐进度自行编写教材。
-2. 在 manifest 中把对应单元标为 `approved` / 三方向 `passed` / `published`，并绑定最终正文哈希。
-3. 在 `data/textbooks/regression-analysis.yaml` 的 `chapters` 中按原顺序加入该单元。读取本与课程主页的进度会自动更新；无需改模板或手改数字。
-4. 运行：
+2. 把正文写到 `course-chapters/regression-analysis/<slug>.md`；在 manifest 中把对应单元标为 `approved` / 三方向 `passed` / `published`，并绑定最终正文哈希。
+3. 在 `data/textbooks/regression-analysis.yaml` 的 `chapters` 中按原顺序加入该单元（`status: published`、`slug`、`manifest_id`、日期、标题与摘要）。读取本与课程主页的进度会自动更新；无需改模板或手改数字。只改已有章节时，保存会撤回 `reviewing` 并使旧审校失效，必须重新审阅与发布。
+4. 可用本地工作台 `python tools/course-studio/server.py`（或 `启动课程工作台.bat`）完成编辑、审阅、发布并看预览；它保存时自动备份、写后过门禁、失败回滚。保存后仍需明确发布，且公开站点要推送才生效。
+5. 运行：
 
 ```bash
 hugo --minify --gc --cleanDestinationDir
@@ -72,6 +75,7 @@ node scripts/check-course-catalog.mjs
 node scripts/check-textbooks.mjs
 node scripts/check-search.mjs
 node scripts/check-links.mjs
+python tools/course-studio/test_store.py
 ```
 
 课程目录校验会用 `tools/course-catalog/export_manifest.py` 生成两份内部清单；改过 `data/course-catalog.yaml` 后运行它同步：
@@ -83,7 +87,9 @@ python tools/course-catalog/export_manifest.py --check
 
 ## 新增或恢复课程
 
-当前目录与渲染器按“有公开中文读本”的在架课程设计。恢复一门已下架课程时，应从 Git 历史和过程区归档取回对应源文件，再补回该课 manifest、公开读本、必要资产与目录条目；不要直接把旧入口链接重新挂上。非回归分析的旧读本不符合本次范围，本仓库当前构建与工作流会把它们视为已下架并检查其不可达。
+目录与渲染器已支持多课程、多读本：在 `data/course-catalog.yaml` 的 `courses` 添加新课程（可先用 `status: draft`、`resources: []`），在 `subjects` 里引用已声明学科；为它建立 `data/textbooks/<reader>.yaml`、`docs/course-collection/manifests/<reader>.yaml`、`course-chapters/<reader>/`，再通过 `resources` 中的 `kind: reader` 关联。**新读本不能跳过来源登记与审校直接发布**；manifest 必须有 `sources`，且每条来源的权利与证据都真实可核。
+
+课程的完整制作推荐走独立工具仓库 CourseForge（见其 `skills/courseforge/` 与 `docs/content-spec.md`），由 `blog_adapter.prepare_blog_change` 生成 schema v2 文件后合入 Blog；本地 Course Studio 用于维护已合入的课程、编辑/审校/发布章节与校验。恢复旧课程时，应从 Git 历史与过程区归档取回对应源文件并重新核对权利与审校，不要直接把旧入口链接重新挂上。回归分析之外的历史课程仍未恢复入口（2026-12-17 的决定）；本轮不改变该决定。
 
 ## 归档
 

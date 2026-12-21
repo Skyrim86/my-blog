@@ -1,19 +1,30 @@
-{{- /* 三套新读本的全文索引：章节由 content adapter 生成，不是课程页的子页，
+{{- /* 公开读本的全文索引：章节由 content adapter 生成，不是课程页的子页，
        所以不能走 reader-search-index 的 .RegularPages；这里直接从读本数据
        生成，并带上所属课程的显示名，搜索结果不再落到“课程目录”。 */ -}}
 {{- $items := slice -}}
 {{- range (index hugo.Data "course-catalog").courses -}}
   {{- $course := . -}}
-  {{- with index hugo.Data.textbooks $course.id -}}
-    {{- range .chapters -}}
-      {{- $clean := partial "search-text.html" .body -}}
-      {{- $items = $items | append (dict
-        "title" .title
-        "permalink" (printf "courses/%s/%s/" $course.id .slug | relLangURL)
-        "section" $course.title_zh
-        "summary" .description
-        "content" $clean
-      ) -}}
+  {{- if eq $course.status "published" -}}
+    {{- range $course.resources -}}
+      {{- if and (eq .kind "reader") (eq .status "published") -}}
+        {{- $resource := . -}}
+        {{- $base := printf "courses/%s" $course.id -}}
+        {{- if not ($resource.primary | default false) -}}{{- $base = printf "%s/read/%s" $base $resource.reader -}}{{- end -}}
+        {{- $readerId := $resource.reader -}}
+        {{- with index hugo.Data.textbooks $resource.reader -}}
+          {{- range where .chapters "status" "published" -}}
+            {{- $body := os.ReadFile (printf "course-chapters/%s/%s.md" $readerId .slug) -}}
+            {{- $clean := partial "search-text.html" $body -}}
+            {{- $items = $items | append (dict
+              "title" .title
+              "permalink" (printf "%s/%s/" $base .slug | relLangURL)
+              "section" $course.title
+              "summary" .description
+              "content" $clean
+            ) -}}
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
     {{- end -}}
   {{- end -}}
 {{- end -}}

@@ -215,4 +215,6 @@ import { findReaderPages, indexLoader, normalizeQuery } from './search-rank.mjs'
   }
 })();
 import { initReading } from './reading-controls.mjs';
+import { initReaderMemory } from './reader-memory.mjs';
 initReading();
+initReaderMemory();

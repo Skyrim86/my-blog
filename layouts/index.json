@@ -27,26 +27,12 @@
     {{- end -}}
     {{- if in (slice "reader-chapter" "book-chapter") .Layout }}{{ $body = .Description }}{{ end }}
     {{- if $course -}}
-      {{- $item := $course -}}
-      {{- $materials := $course -}}
-      {{- $extras := $course.shared | default slice -}}
-      {{- with .Params.optionId -}}
-        {{- $item = index (where $course.options "id" .) 0 -}}
-        {{- $materials = $item.materials -}}
-        {{- $extras = slice -}}
-      {{- end -}}
-      {{- with $item.code -}}{{- $record = merge $record (dict "code" .) -}}{{- end -}}
-      {{- $keywords := slice -}}
-      {{- range slice $materials.primary $materials.official $materials.zh $materials.reader -}}
-        {{- with . -}}{{- with .name -}}{{- $keywords = $keywords | append . -}}{{- end -}}{{- end -}}
-      {{- end -}}
-      {{- range $materials.supplements | default slice | append $extras -}}
-        {{- with .name -}}{{- $keywords = $keywords | append . -}}{{- end -}}
+      {{- $keywords := slice $course.title -}}
+      {{- range $course.resources -}}
+        {{- $keywords = $keywords | append .title -}}
       {{- end -}}
       {{- with $keywords | uniq -}}{{- $record = merge $record (dict "keywords" .) -}}{{- end -}}
-      {{- with index hugo.Data.textbooks $course.id -}}
-        {{- $body = .intro | truncate 180 -}}
-      {{- else -}}
+      {{- if ne .Layout "book-chapter" -}}
         {{- $body = $course.intro | truncate 180 -}}
       {{- end -}}
     {{- else if ne .Layout "book-chapter" -}}

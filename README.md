@@ -6,7 +6,7 @@ Skyrim 的个人学社与技术博客，公开地址：<https://skyrim86.github.
 
 ## 这里有什么
 
-- **课程 / 回归分析**：Penn State STAT 501《Regression Methods》中文读本。当前公开范围以 `data/textbooks/regression-analysis.yaml` 与已审校清单为准，首页只展示真正上线到章节。
+- **课程 / 回归分析**：Penn State STAT 501《Regression Methods》中文读本。课程目录与多读本结构以 schema v2 的 `data/course-catalog.yaml` 为准，章节正文在 `course-chapters/`，发布范围以已审校清单为准；当前 4 / 18 个单元公开。见[课程内容模型](docs/course-collection/content-model.md)。
 - **手记**：学习时的疑问、做东西时的取舍与随笔；没有文章时如实留白，不用假稿撑门面。
 - **工坊**：CMC2026 的数学建模档案，以及这个博客自身的工程档案。
 - **学社别册 / 关于**：品牌、两位主持者、建筑房间与版权页；现行视觉规范见 [`docs/ITERLIGHT-Visual-Identity-and-Design-System.md`](docs/ITERLIGHT-Visual-Identity-and-Design-System.md)，实施与验收见 [`docs/ITERLIGHT-Implementation-and-Acceptance-Report.md`](docs/ITERLIGHT-Implementation-and-Acceptance-Report.md)。旧 [`docs/interlinear.md`](docs/interlinear.md) 只作历史回看。
@@ -15,6 +15,8 @@ Skyrim 的个人学社与技术博客，公开地址：<https://skyrim86.github.
 ## 写作与发布
 
 日常写作打开仓库里的本地校勘台（Windows 双击 **`启动管理页.bat`**，或 `bash tools/admin/start.sh`）。它是零前端依赖的本地 Node 服务，由 **案头 / 文稿 / 发布 / 库务** 四个工作区和常驻体检状态组成；新口令、Markdown 工具条、保存版本检查、浏览器暂存、409 冲突保留、已保存版本的预览、审阅范围发布和快照恢复都在里面。界面细节见 [`docs/admin.md`](docs/admin.md)。
+
+维护课程目录、资源分组、读本与章节用**课程工作台**（Windows 双击 **`启动课程工作台.bat`**，或 `python tools/course-studio/server.py`，本地 <http://127.0.0.1:1416>）。它直接读写 schema v2 文件，保存前备份、写后过课程门禁，失败回滚；内置 Hugo 预览，编辑章节时可选择 Markdown 源码或 OpenMarkdown 即时排版（值安全，不是会改写自定义语法的块级 WYSIWYG）。它只监听本机，不进入公开构建。见 [`docs/course-studio.md`](docs/course-studio.md)。
 
 ```bash
 bash tools/admin/start.sh            # 本地校勘台（推荐日常写作）
