@@ -1,0 +1,258 @@
+schema: course-manifest-v1
+course_id: time-series-analysis
+course:
+  title: 'STAT 510: Applied Time Series Analysis — official online notes'
+  title_zh: 时间序列分析
+  institution: Pennsylvania State University
+  code: STAT 510
+  term: 当前官方在线版（2026-12-21 访问快照；官网标注笔记更新 2026-08-25）
+  instructors:
+  - Megan Romer
+  source_authors:
+  - Pennsylvania State University Department of Statistics
+  - Megan Romer
+  - Bob Heckhard
+edition: 当前官方在线版（2026-12-21 访问快照；官网标注笔记更新 2026-08-25）
+sources:
+- id: stat510-online-2026-12-21
+  title: 'STAT 510: Applied Time Series Analysis — official online notes'
+  authors:
+  - Pennsylvania State University Department of Statistics
+  - Megan Romer
+  - Bob Heckhard
+  edition: 官方在线版（2026-12-21 访问快照；官网页面标注更新日期 2026-08-25）
+  publication_date: 在线笔记持续更新；官网页面标注更新 2026-08-25；本次快照归档日期 2026-12-21
+  accessed_at: '2026-12-21'
+  official_url: https://online.stat.psu.edu/stat510/
+  file_name: stat510-online-2026-12-21.zip
+  local_archive: ../../courseforge-library/courses/time-series-analysis/originals/stat510-online-2026-12-21/stat510-online-2026-12-21.zip
+  sha256: d91acabbf35b747a661f2900491d0fcef3d16ffac992984552c4e98e7bc369cf
+  bytes: 2733065
+  rights:
+    license: CC BY-NC 4.0
+    license_url: https://creativecommons.org/licenses/by-nc/4.0/
+    evidence_url: https://online.stat.psu.edu/stat510/
+    evidence_note: 主页 “About this course” 写明：“These notes are free to use under Creative Commons license
+      CC BY-NC 4.0.” 全站页脚写明：“Except where otherwise noted, content on this site is licensed under a CC
+      BY-NC 4.0 license.” 课程由 Penn State Department of Statistics 设计开发；主页 Contributors 写明在线笔记由 Professors
+      Bob Heckhard 与 Megan Romer 创建，目前由 Professor Megan Romer 维护。2026-12-21 快照保存了主页、Lesson01–14、图与数据文件（158
+      文件；归档 manifest.json 记录逐文件 SHA-256）。CC BY-NC 4.0 允许非商业翻译、改编与公开传播，须署名、附许可链接并注明修改。中文译本与编辑说明按 CC BY-NC-SA
+      4.0 共享；原课页面 “Except where otherwise noted” 的第三方/单独标注内容未发现，若后续识别将逐项处理。
+    private_use: ALLOWED
+    translation: ALLOWED
+    adaptation: ALLOWED
+    public_distribution: ALLOWED
+    reviewed_by: lead
+    reviewed_at: '2026-12-21'
+    attribution_required: true
+    share_alike: false
+chapters:
+- id: lesson-01
+  kind: lesson
+  original_number: '1'
+  original_title: Time Series Basics
+  source_id: stat510-online-2026-12-21
+  source_locator: stat510/Lesson01.html
+  source_url: https://online.stat.psu.edu/stat510/Lesson01.html
+  translation:
+    status: approved
+    manuscript_sha256: 71e82dcfd172797584a1358ff71cdbf59b34fab413f60bae34ff9309f34980d8
+  review:
+    fidelity: passed
+    mathematics: passed
+    language: passed
+  publication:
+    status: published
+- id: lesson-02
+  kind: lesson
+  original_number: '2'
+  original_title: MA Models, Partial Autocorrelation, Notational Conventions
+  source_id: stat510-online-2026-12-21
+  source_locator: stat510/Lesson02.html
+  source_url: https://online.stat.psu.edu/stat510/Lesson02.html
+  translation:
+    status: approved
+    manuscript_sha256: a2502e97b0e31f55b0966728d57b26a4caece9792af3a87a4d7c65a9ed142481
+  review:
+    fidelity: passed
+    mathematics: passed
+    language: passed
+  publication:
+    status: published
+- id: lesson-03
+  kind: lesson
+  original_number: '3'
+  original_title: Identifying and Estimating ARIMA models; Using ARIMA models to forecast future values
+  source_id: stat510-online-2026-12-21
+  source_locator: stat510/Lesson03.html
+  source_url: https://online.stat.psu.edu/stat510/Lesson03.html
+  translation:
+    status: approved
+    manuscript_sha256: 7a4d42d0dc5fd532265a3e1027758fc92ee61d8b5d4ebb0ed180afb052ec8f67
+  review:
+    fidelity: passed
+    mathematics: passed
+    language: passed
+  publication:
+    status: published
+- id: lesson-04
+  kind: lesson
+  original_number: '4'
+  original_title: Seasonal Models
+  source_id: stat510-online-2026-12-21
+  source_locator: stat510/Lesson04.html
+  source_url: https://online.stat.psu.edu/stat510/Lesson04.html
+  translation:
+    status: approved
+    manuscript_sha256: 1d09a38fdeac8c6c832b764a62cd49dd53ac58ae04871801460fb88cc8315569
+  review:
+    fidelity: passed
+    mathematics: passed
+    language: passed
+  publication:
+    status: published
+- id: lesson-05
+  kind: lesson
+  original_number: '5'
+  original_title: Smoothing and Decomposition Methods and More Practice with ARIMA Models
+  source_id: stat510-online-2026-12-21
+  source_locator: stat510/Lesson05.html
+  source_url: https://online.stat.psu.edu/stat510/Lesson05.html
+  translation:
+    status: approved
+    manuscript_sha256: e4bfaa20b5b82f33b207e090f289c68f686ebace89b379a78ca0350c3f460e9e
+  review:
+    fidelity: passed
+    mathematics: passed
+    language: passed
+  publication:
+    status: published
+- id: lesson-06
+  kind: lesson
+  original_number: '6'
+  original_title: The Periodogram
+  source_id: stat510-online-2026-12-21
+  source_locator: stat510/Lesson06.html
+  source_url: https://online.stat.psu.edu/stat510/Lesson06.html
+  translation:
+    status: approved
+    manuscript_sha256: 8f8c0daad52d0d795631a4a88523fd4046f02f02c26977a10f4f28133106e666
+  review:
+    fidelity: passed
+    mathematics: passed
+    language: passed
+  publication:
+    status: published
+- id: lesson-08
+  kind: lesson
+  original_number: '8'
+  original_title: Regression with ARIMA errors, Cross correlation functions, and Relationships between
+    2 Time Series
+  source_id: stat510-online-2026-12-21
+  source_locator: stat510/Lesson08.html
+  source_url: https://online.stat.psu.edu/stat510/Lesson08.html
+  translation:
+    status: approved
+    manuscript_sha256: efbbf35c6a7789f37c61c2f1615f9485e58f709c28c70c5775442619a34d5684
+  review:
+    fidelity: passed
+    mathematics: passed
+    language: passed
+  publication:
+    status: published
+- id: lesson-09
+  kind: lesson
+  original_number: '9'
+  original_title: Prewhitening; Intervention Analysis
+  source_id: stat510-online-2026-12-21
+  source_locator: stat510/Lesson09.html
+  source_url: https://online.stat.psu.edu/stat510/Lesson09.html
+  translation:
+    status: approved
+    manuscript_sha256: 2c63c82f5ab03452f2a2ce7822943ddf3e906b18d937ed42f7bfdf08b093b349
+  review:
+    fidelity: passed
+    mathematics: passed
+    language: passed
+  publication:
+    status: published
+- id: lesson-10
+  kind: lesson
+  original_number: '10'
+  original_title: Longitudinal Analysis/ Repeated Measures
+  source_id: stat510-online-2026-12-21
+  source_locator: stat510/Lesson10.html
+  source_url: https://online.stat.psu.edu/stat510/Lesson10.html
+  translation:
+    status: approved
+    manuscript_sha256: 07ecb9fae36734eaff28e5191374b07e675760e9b4b64af086f3b5dabec79a87
+  review:
+    fidelity: passed
+    mathematics: passed
+    language: passed
+  publication:
+    status: published
+- id: lesson-11
+  kind: lesson
+  original_number: '11'
+  original_title: Vector Autoregressive Models/ ARCH Models
+  source_id: stat510-online-2026-12-21
+  source_locator: stat510/Lesson11.html
+  source_url: https://online.stat.psu.edu/stat510/Lesson11.html
+  translation:
+    status: approved
+    manuscript_sha256: 7909cdea1fd17f110e80699fb944fa444d8a52366a9f9d32f9690cc8d799c5cf
+  review:
+    fidelity: passed
+    mathematics: passed
+    language: passed
+  publication:
+    status: published
+- id: lesson-12
+  kind: lesson
+  original_number: '12'
+  original_title: Spectral Analysis
+  source_id: stat510-online-2026-12-21
+  source_locator: stat510/Lesson12.html
+  source_url: https://online.stat.psu.edu/stat510/Lesson12.html
+  translation:
+    status: approved
+    manuscript_sha256: 2cb20695365f692c35229c102934cc5badb1d89ad940c441c52d3c28cba9b086
+  review:
+    fidelity: passed
+    mathematics: passed
+    language: passed
+  publication:
+    status: published
+- id: lesson-13
+  kind: lesson
+  original_number: '13'
+  original_title: Fractional Differencing and Threshold Models
+  source_id: stat510-online-2026-12-21
+  source_locator: stat510/Lesson13.html
+  source_url: https://online.stat.psu.edu/stat510/Lesson13.html
+  translation:
+    status: approved
+    manuscript_sha256: 2dc3140a011f1596365445e0f8bf360e6c800407580aa8f80a8c600e090392f9
+  review:
+    fidelity: passed
+    mathematics: passed
+    language: passed
+  publication:
+    status: published
+- id: lesson-14
+  kind: lesson
+  original_number: '14'
+  original_title: Review
+  source_id: stat510-online-2026-12-21
+  source_locator: stat510/Lesson14.html
+  source_url: https://online.stat.psu.edu/stat510/Lesson14.html
+  translation:
+    status: approved
+    manuscript_sha256: dc23770cacbf57c9fe0580994f2378839c66f762bf7f7b1e7f924992807e7666
+  review:
+    fidelity: passed
+    mathematics: passed
+    language: passed
+  publication:
+    status: published

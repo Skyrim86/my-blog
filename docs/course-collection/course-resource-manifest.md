@@ -5,9 +5,9 @@
 
 按学科编排的课程目录。每一门课以一套公开讲义为主线，逐步校订成可连续阅读的中文读本。
 
-- 已发布课程：**1** 门
-- 已发布读本：**1** 份
-- 学科：统计学
+- 已发布课程：**2** 门
+- 已发布读本：**2** 份
+- 学科：统计学、统计学
 
 ## 课程
 
@@ -26,6 +26,23 @@
 
 - [STAT 501 · Regression Methods](https://online.stat.psu.edu/stat501/) · link — Penn State 官方现行在线课程与原始笔记（英文）。
 - [STAT 462 · Applied Regression Analysis](https://online.stat.psu.edu/stat462/) · link — Penn State 另一套应用回归课程资料（英文，供延伸查阅）。
+
+
+### 时间序列分析
+
+- 标识：`time-series-analysis`
+- 学科：统计学
+- 简介：唯一主来源为 Penn State STAT 510 官方在线笔记 2026-12-21 快照。成品含 13 章：Lesson 1–6、Lesson 8–13 十二个实质教学单元，以及 Lesson 14 Review（复习总结）；Lesson 7 Exam Week 仅行政通知（11 词，无讲义），不作为章节，在出版说明与来源说明中明示。逐章按原课小节顺序忠实翻译；不拼接其他教材，不新增原课没有的章节、定理、例题、习题、学习目标或 AI 总结。
+
+**主要学习资源**
+
+- [时间序列分析](/courses/time-series-analysis/) · 站内读本（主资源） — 唯一主来源为 Penn State STAT 510 官方在线笔记 2026-12-21 快照。成品含 13 章：Lesson 1–6、Lesson 8–13 十二个实质教学单元，以及 Lesson 14 Review（复习总结）；Lesson 7 Exam Week 仅行政通知（11 词，无讲义），不作为章节，在出版说明与来源说明中明示。逐章按原课小节顺序忠实翻译；不拼接其他教材，不新增原课没有的章节、定理、例题、习题、学习目标或 AI 总结。
+- [时间序列分析 PDF](/downloads/courses/time-series-analysis-notes.pdf) · download — 与在线读本同源的 A4 打印版，含来源与许可、目录、页码与公式排版。
+
+**官方资料与参考书**
+
+- [STAT 510: Applied Time Series Analysis — official online notes](https://online.stat.psu.edu/stat510/) · link — 官方在线版（2026-12-21 访问快照；官网页面标注更新日期 2026-08-25）；Pennsylvania State University Department of Statistics / Megan Romer / Bob Heckhard
+- [来源许可 · CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) · link — STAT 510: Applied Time Series Analysis — official online notes 的许可说明。
 
 
 ---
