@@ -23,7 +23,10 @@ body.il-page :where(h1, h2, h3, h4) {
   letter-spacing: -0.045em; text-wrap: balance; margin-top: 0;
 }
 body.il-page code, body.il-page pre, body.il-page kbd, body.il-page samp { font-family: var(--il-mono); }
-body.il-page p { margin: 0; }
+/* Zero specificity: component classes such as .il-hero-lede must be able to
+   restore their own top margin.  The old 0-2-1 selector silently beat every
+   plain `.class { margin-top: … }` paragraph rule and collapsed heading gaps. */
+:where(body.il-page p) { margin: 0; }
 body.il-page > .main, body.il-page > main { width: 100%; max-width: none; flex: 1; padding: 0; }
 body.il-page .skip-link {
   position: fixed; z-index: 500; left: 14px; top: 10px; transform: translateY(-180%);

@@ -204,6 +204,9 @@ Instrument Serif 仅留给旧功能表的历史调用；新页面不使用。字
   `iterlight-styles.html` 按页生成 `home` / `courses` / `journal` / `workshop` / `about` /
   `pages` bundle，页面只加载一个 family；`node scripts/check-css-split.mjs` 是阻断门禁
   （当前：扫 76 个 HTML，检查 61 页 = 首页 1 + 旧功能页 6，跳过 15 个重定向）。
+- **段落 reset 守卫**：`10-core.css` 的 `:where(body.il-page p)` 必须保持零特异度。
+  若写回 `body.il-page p { margin: 0; }`（0-2-1），会静默压过所有 `<p class="il-*">`
+  的 `margin-top`（课程英文名、引语 lead 与标题撞字的根因）；`check-css-split.mjs` 已加断言。
 - **模板入口**：`layouts/home.html`；`layouts/courses/{catalog,book-home}.html`；
   `layouts/posts/{journal,single}.html`；`layouts/projects/{list,project-home,single}.html`；
   `layouts/taxonomy.html` + `layouts/_default/term.html`；`layouts/_default/{quotes,notebook,

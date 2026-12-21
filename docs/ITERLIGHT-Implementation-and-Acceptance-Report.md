@@ -46,6 +46,11 @@ CMC 夜间版概念图已生成但没有页面使用；没有新公开文章。�
    到处出现；CMC 封面换成有数学组织逻辑的 TDOA 相位图版；其他数学研究不上线。
 5. **文案减负。** 先审计再改：删掉“自由与秩序”式宣言、重复定位语、装饰英文副题、
    01/02 编号、过度文学化的“卷首语”与假“待刊”。剩下的文案只交代事实、出处、许可与操作。
+6. **排版复位的特异性修复（第二轮补遗）。** 10-core 旧的 `body.il-page p { margin:0 }`
+   以 0-2-1 压过组件写在 `<p>` 上的 `margin-top`（课程英文名、语录 lead、关于 lead 等
+   都被静默清零，768 审查时仍会撞字）。改为零特异度 `:where(body.il-page p)` 后，
+   34px 课程英文间距、28px 语录 lead 间距与各页说明段全部恢复；768/360 再截屏复查，
+   审计与 40 项交互重跑通过。
 
 ## 3. 逐页发生了什么
 
@@ -90,7 +95,7 @@ CMC 夜间版概念图已生成但没有页面使用；没有新公开文章。�
 | 校验 | 最终结果 |
 | --- | --- |
 | `hugo --minify --gc --cleanDestinationDir` | 通过：92 pages、3 paginator、13 aliases（共 15 重定向）、76 HTML；0 WARN |
-| `node scripts/check-css-split.mjs` | 通过：扫 76 HTML，检查 61 页（首页 1、旧功能页 6、跳过重定向 15）；公共壳与拆包契约一致 |
+| `node scripts/check-css-split.mjs` | 通过：扫 76 HTML，检查 61 页（首页 1、旧功能页 6、跳过重定向 15）；公共壳与拆包契约一致；新增“段落 reset 不得用高特异度”守卫 |
 | `check-consistency` / 管理端单测 | 通过；`node --test` **31 pass / 0 fail** |
 | `check-i18n.mjs` | 通过：152 模板、908 字面量调用、1050 个键 |
 | `check-content-dates`, `check-search`, `check-links` | 通过；sitemap 54 条；常用查询 Top 3 6/6，首包 **175.3 KiB gzip**；76 页/2742 条站内链接，**2 条旧锚点 warning**（见限制） |
@@ -104,13 +109,12 @@ CMC 夜间版概念图已生成但没有页面使用；没有新公开文章。�
 | `work/iterlight/functional.cjs` | **40/40** 通过：主题、持久化、OS、URL 覆盖、手机 index、音乐、搜索、读本、无 JS |
 | `python -X utf8 tools/test_content_pipeline.py` | 4 tests OK |
 
-审计脚本/原始结果/截图在过程区 `work/iterlight/round2/`：`audit-03.log`（最终主要页 60 状态）、
-`audit-final.log`（字体重跑后的 126 状态最终全量）、`audit-360.log`（360 的 20 状态）、
-`functional-02.log`（40 项）、`shots-08/`（本轮视觉截图）、
-`copy-audit.md`（文案审计）。最终截图覆盖 1440、390、亮暗，关键页面含全页截图；
-`shots-06/` 保留了收尾前的 1440/390 截图作对照。768 档做了完整审计并记在日志里，
-未另存一套截图。审计不是只看代码：页面在真实 Edge 中加载、
-滚到全页、等待字体与图片，再量 `scrollWidth`、visible overflow、破图、h1、axe 与点击目标。
+审计脚本/原始结果/截图在过程区 `work/iterlight/round2/`：`audit-r2-01.log`（补遗后的 126
+状态全量）、`audit-r2-360.log`（360 的 20 状态）、`functional-r2-01.log`（40 项）、
+`shots-10/`（主页面 1440/768 亮暗）、`shots-12/`（390 亮暗）、`shots-11/`（360 首页与
+about 768）、`copy-audit.md`（文案审计）；补遗前的 `shots-08/` 留作对照。审计不是
+只看代码：页面在真实 Edge 中加载、滚到全页、等待字体与图片，再量 `scrollWidth`、
+visible overflow、破图、h1、axe 与点击目标。
 
 ## 6. 未解决 / 实现限制（必须读）
 
@@ -156,5 +160,6 @@ CMC 夜间版概念图已生成但没有页面使用；没有新公开文章。�
   `tools/iterlight/README.md` 更新；旧 `field-cmc` 与生成器删除。
 - 文档：本报告与设计系统已按第二轮重写（取代第一轮描述）；`AGENTS.md` 的 ITERLIGHT 规则
   更新为现行页型与 guard。
-- 验证命令与输出见 `work/iterlight/round2/final-*.log`；截图见 `shots-08/`。提交后即可用
-  仓库固定入口验证部署与线上页面（见最终回复中的提交/部署结果）。
+- 验证命令与输出见 `work/iterlight/round2/final-*.log`、`audit-r2-*.log`、
+  `functional-r2-01.log`；截图见 `shots-10/` 与 `shots-11/`。提交后即可用仓库固定入口
+  验证部署与线上页面（见最终回复中的提交/部署结果）。

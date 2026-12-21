@@ -121,6 +121,21 @@ for (const lesson of ['lesson-01', 'lesson-02', 'lesson-03', 'lesson-04']) {
   }
 }
 
+// Paragraph reset guard: `body.il-page p { margin: 0 }` (0-2-1) silently beats
+// every plain `.class { margin-top }` rule on <p>; the component classes look
+// present in source but do nothing.  Keep the reset at zero specificity.
+try {
+  const coreCss = readFileSync(new URL('../assets/css/iterlight/10-core.css', import.meta.url), 'utf8');
+  if (/(^|\n)\s*body\.il-page\s+p\s*\{/.test(coreCss)) {
+    errors.push('10-core.css 的段落 reset 特异度太高（body.il-page p）：会静默压过 .il-* 的 margin-top；请用 :where(body.il-page p)。');
+  }
+  if (!coreCss.includes(':where(body.il-page p)')) {
+    errors.push('10-core.css 缺少零特异度段落 reset :where(body.il-page p)。');
+  }
+} catch (error) {
+  errors.push(`无法核对 10-core.css 段落 reset：${error.message}`);
+}
+
 const sizeOf = (file) => {
   const buf = readFileSync(join(cssDir, file));
   return `${file.replace(/\.min\.[0-9a-f]{64}\.css$/, '')}：${(buf.length / 1024).toFixed(1)} KB raw / ${(gzipSync(buf, { level: 6 }).length / 1024).toFixed(1)} KB gzip`;
