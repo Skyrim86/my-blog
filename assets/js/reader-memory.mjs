@@ -88,12 +88,26 @@ export function initReaderMemory() {
     } catch { /* 私密模式或配额已满：位置记忆是可选增强 */ }
   }
   function alreadyThere() {
-    if (!saved) return false;
+    // On history traversal the browser can restore scroll after this module
+    // starts, and the previous page's pagehide may have refreshed localStorage
+    // since load. Compare against the latest saved state, never only the
+    // load-time snapshot, so a restored position does not show the prompt.
+    let latest = saved;
+    try {
+      latest = JSON.parse(storage?.getItem(key) || '{}')?.[readerId] || saved;
+    } catch { /* use the load-time snapshot */ }
+    if (!latest) return false;
     const here = snapshot();
-    if (saved.headingId && here.headingId === saved.headingId) {
-      return Math.abs(Number(saved.offset || 0) - here.offset) < 160;
+    if (latest.headingId && here.headingId === latest.headingId) {
+      return Math.abs(Number(latest.offset || 0) - here.offset) < 160;
     }
-    return !saved.headingId && Math.abs(here.y - saved.y) < 160;
+    return !latest.headingId && Math.abs(here.y - Number(latest.y || 0)) < 160;
+  }
+
+  function hidePromptIfAlreadyThere() {
+    if (banner && !banner.hidden && sameChapter && !hash && alreadyThere()) {
+      banner.hidden = true;
+    }
   }
 
   if (sameChapter && !hash && !alreadyThere()) {
@@ -123,6 +137,10 @@ export function initReaderMemory() {
   }
 
   setTimeout(() => { armed = true; }, 1000);
+  window.addEventListener('pageshow', () => {
+    requestAnimationFrame(() => requestAnimationFrame(hidePromptIfAlreadyThere));
+  });
+  window.addEventListener('scroll', hidePromptIfAlreadyThere, { passive: true });
   window.addEventListener('scroll', scheduleSave, { passive: true });
   window.addEventListener('pagehide', persist);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') persist(); });
