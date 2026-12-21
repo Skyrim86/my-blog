@@ -1,5 +1,6 @@
 {{ define "main" }}
 {{ $items := hugo.Data.concepts }}
+{{ if $items }}
 {{ $subjects := hugo.Data.knowledge.subjects }}
 {{ $catalog := slice }}
 {{ range $items }}
@@ -8,16 +9,10 @@
     {{ $catalog = $catalog | append (dict "branch" . "topic" $entry.topic "entry" $entry) }}
   {{ end }}
 {{ end }}
-<article class="knowledge folio-page folio-library{{ if not $items }} folio-library--empty{{ end }}">
+<article class="knowledge folio-page folio-library">
   <header class="folio-masthead">
-    <span class="folio-signet" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h4v16H3zM3 8h4M10 3v17M10 16h2M14 5l4-1 4 15-4 1zM17 16l4-1"/></svg></span>
-    <div class="folio-masthead-body">
-      <h1>{{ .Title }}</h1>
-      {{ with .Description }}<p class="folio-deck">{{ . }}</p>{{ end }}
-    </div>
-    <span class="folio-folio" aria-hidden="true">II</span>
+    <div class="folio-masthead-body"><h1>{{ .Title }}</h1>{{ with .Description }}<p class="folio-deck">{{ . }}</p>{{ end }}</div>
   </header>
-  {{ if $items }}
   <div class="kb-mode" hidden>
     <button data-view="list" aria-pressed="true">{{ i18n "kbList" }}</button>
     <button data-view="graph" aria-pressed="false">{{ i18n "kbGraph" }}</button>
@@ -25,85 +20,48 @@
   <form class="kb-tools" hidden role="search">
     <div class="kb-fields">
       <label class="kb-query"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" aria-label="{{ i18n "knowledgeSearch" }}" placeholder="{{ i18n "knowledgeSearch" }}" autocomplete="off"><kbd>/</kbd></label>
-      <select aria-label="{{ i18n "knowledgeBranch" }}">
-        <option value="">{{ i18n "knowledgeBranch" }}</option>
-        {{ range $subjects }}
-        <optgroup label="{{ .name }}" data-subject="{{ .key }}">
-          {{ range .branches }}{{ if where $catalog "branch" . }}<option>{{ . }}</option>{{ end }}{{ end }}
-        </optgroup>
-        {{ end }}
-      </select>
-      <select aria-label="{{ i18n "kbTopic" }}">
-        <option value="">{{ i18n "kbTopic" }}</option>
-        {{ range uniq (collections.Apply $items "index" "." "topic") }}<option>{{ . }}</option>{{ end }}
-      </select>
-      <select aria-label="{{ i18n "conceptKind" }}">
-        <option value="">{{ i18n "conceptKind" }}</option>
-        {{ range uniq (collections.Apply $items "index" "." "kind") }}<option>{{ . }}</option>{{ end }}
-      </select>
+      <select aria-label="{{ i18n "knowledgeBranch" }}"><option value="">{{ i18n "knowledgeBranch" }}</option>{{ range $subjects }}<optgroup label="{{ .name }}" data-subject="{{ .key }}">{{ range .branches }}{{ if where $catalog "branch" . }}<option>{{ . }}</option>{{ end }}{{ end }}</optgroup>{{ end }}</select>
+      <select aria-label="{{ i18n "kbTopic" }}"><option value="">{{ i18n "kbTopic" }}</option>{{ range uniq (collections.Apply $items "index" "." "topic") }}<option>{{ . }}</option>{{ end }}</select>
+      <select aria-label="{{ i18n "conceptKind" }}"><option value="">{{ i18n "conceptKind" }}</option>{{ range uniq (collections.Apply $items "index" "." "kind") }}<option>{{ . }}</option>{{ end }}</select>
     </div>
-    <div class="kb-tabs">
-      <button type="button" data-field="">{{ i18n "knowledgeAll" }}</button>
-      {{ range $subjects }}<button type="button" data-field="{{ .key }}">{{ .name }}</button>{{ end }}
-      <output aria-live="polite"></output>
-      <button type="reset">{{ i18n "knowledgeClear" }}</button>
-    </div>
+    <div class="kb-tabs"><button type="button" data-field="">{{ i18n "knowledgeAll" }}</button>{{ range $subjects }}<button type="button" data-field="{{ .key }}">{{ .name }}</button>{{ end }}<output aria-live="polite"></output><button type="reset">{{ i18n "knowledgeClear" }}</button></div>
     <p hidden>{{ i18n "knowledgeEmpty" }}</p>
   </form>
   <div class="kb-matches" hidden></div>
   <section class="kb-graph" hidden>
-    <details class="kb-overview">
-      <summary>{{ i18n "kbOverview" }}</summary>
-      <p>{{ i18n "kbOverviewHelp" }}</p>
-      <div class="kb-scroll" tabindex="0" role="region" aria-label="{{ i18n "kbOverview" }}"></div>
-    </details>
-    <div class="kb-focus">
-      <button type="button" class="kb-prev" hidden>← {{ i18n "kbPrev" }}</button>
-      <select aria-label="{{ i18n "kbFocus" }}"></select>
-      <button type="button" class="kb-chain" aria-pressed="false">{{ i18n "kbChain" }}</button>
-      <a data-concept>{{ i18n "kbRead" }} ↗</a>
-    </div>
-    <div class="kb-map"></div>
-    <div class="kb-route" hidden></div>
-    <div class="kb-neighbors"></div>
-    <p>{{ i18n "kbHelp" }}</p>
+    <details class="kb-overview"><summary>{{ i18n "kbOverview" }}</summary><p>{{ i18n "kbOverviewHelp" }}</p><div class="kb-scroll" tabindex="0" role="region" aria-label="{{ i18n "kbOverview" }}"></div></details>
+    <div class="kb-focus"><button type="button" class="kb-prev" hidden>← {{ i18n "kbPrev" }}</button><select aria-label="{{ i18n "kbFocus" }}"></select><button type="button" class="kb-chain" aria-pressed="false">{{ i18n "kbChain" }}</button><a data-concept>{{ i18n "kbRead" }} ↗</a></div>
+    <div class="kb-map"></div><div class="kb-route" hidden></div><div class="kb-neighbors"></div><p>{{ i18n "kbHelp" }}</p>
   </section>
   <div class="kb-shelves">
-    {{ range $subjects }}
-    <section id="{{ .key }}" class="kb-shelf">
-      <h2>{{ .name }} <small></small></h2>
-      {{ $subject := . }}
-      {{ range .branches }}
-        {{ $branch := . }}
-        {{ $entries := where $catalog "branch" . }}
-        {{ if $entries }}
-        <section data-branch="{{ . }}">
-          <h3>{{ . }}</h3>
-          {{ range uniq (collections.Apply $entries "index" "." "topic") }}
-          <div class="kb-topic" data-topic="{{ . }}">
-            <h4>{{ . }}</h4>
-            {{ range where $entries "topic" . }}
-            {{ with .entry }}
-            <a data-id="{{ .id }}" data-need="{{ delimit .requires " " }}" data-derived="{{ delimit (.derivedFrom | default slice) " " }}" data-branches="{{ delimit .cross " " }}" data-related="{{ delimit .related " " }}"
-               data-concept data-kind="{{ .kind }}" {{ if ne .branch $branch }}data-cross title="{{ .branch }} · {{ .topic }}"{{ end }}
-               data-name="{{ .title }}" data-alias="{{ .keywords }}" data-path="{{ .branch }} · {{ .topic }}" data-course="{{ .course }}"
-               data-terms="{{ $subject.name }} {{ .branch }} {{ .topic }} {{ delimit .cross " " }} {{ .kind }} {{ .title }} {{ .keywords }} {{ .course }} {{ .body }} {{ .reason }} {{ .example }} {{ range .variants }}{{ .course }} {{ .body }} {{ .reason }} {{ .example }} {{ end }}"
-               href="{{ printf "library/%s/" .id | relLangURL }}">
-              <span>{{ .title }}{{ if ne .branch $branch }}<em aria-label="{{ i18n "kbCross" }}"> ↗</em>{{ end }}</span><small>{{ .kind }}</small>
-            </a>
-            {{ end }}
-            {{ end }}
-          </div>
-          {{ end }}
-        </section>
-        {{ end }}
-      {{ end }}
+    {{ range $subjects }}{{ $subject := . }}
+    <section id="{{ .key }}" class="kb-shelf"><h2>{{ .name }} <small></small></h2>
+      {{ range .branches }}{{ $branch := . }}{{ $entries := where $catalog "branch" . }}{{ if $entries }}
+      <section data-branch="{{ . }}"><h3>{{ . }}</h3>
+        {{ range uniq (collections.Apply $entries "index" "." "topic") }}<div class="kb-topic" data-topic="{{ . }}"><h4>{{ . }}</h4>
+          {{ range where $entries "topic" . }}{{ with .entry }}<a data-id="{{ .id }}" data-need="{{ delimit .requires " " }}" data-derived="{{ delimit (.derivedFrom | default slice) " " }}" data-branches="{{ delimit .cross " " }}" data-related="{{ delimit .related " " }}" data-concept data-kind="{{ .kind }}" {{ if ne .branch $branch }}data-cross title="{{ .branch }} · {{ .topic }}"{{ end }} data-name="{{ .title }}" data-alias="{{ .keywords }}" data-path="{{ .branch }} · {{ .topic }}" data-course="{{ .course }}" data-terms="{{ $subject.name }} {{ .branch }} {{ .topic }} {{ delimit .cross " " }} {{ .kind }} {{ .title }} {{ .keywords }} {{ .course }} {{ .body }} {{ .reason }} {{ .example }} {{ range .variants }}{{ .course }} {{ .body }} {{ .reason }} {{ .example }} {{ end }}" href="{{ printf "library/%s/" .id | relLangURL }}"><span>{{ .title }}{{ if ne .branch $branch }}<em aria-label="{{ i18n "kbCross" }}"> ↗</em>{{ end }}</span><small>{{ .kind }}</small></a>{{ end }}{{ end }}
+        </div>{{ end }}
+      </section>{{ end }}{{ end }}
     </section>
     {{ end }}
   </div>
-  {{ else }}
-    {{ range $subjects }}<span id="{{ .key }}" class="kb-anchor" aria-hidden="true"></span>{{ end }}
-    {{ partial "study-empty.html" . }}
-  {{ end }}
 </article>
+{{ else }}
+<article class="il-blank il-shell">
+  <header class="il-blank-head">
+    <h1>{{ .Title }}</h1>
+    <p class="il-blank-lead">{{ i18n "ilLibraryLead" }}</p>
+  </header>
+  <div class="il-blank-panel">
+    <div>
+      <h2>{{ i18n "ilLibraryEmptyTitle" }}</h2>
+      <p>{{ i18n "ilLibraryEmptyBody" }}</p>
+    </div>
+    <div class="il-blank-actions">
+      <a class="il-btn" href="{{ "courses/" | relURL }}">{{ i18n "roomNavCourses" }} <span class="il-arrow" aria-hidden="true">→</span></a>
+      <a class="il-link" href="{{ "search/" | relURL }}">{{ i18n "roomNavSearch" }} <span class="il-arrow" aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+</article>
+{{ end }}
 {{ end }}

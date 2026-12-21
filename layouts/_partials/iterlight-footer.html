@@ -4,41 +4,31 @@
       <div>
         <div class="il-footer-brandrow">
           <img class="il-footer-mark" src="{{ "iterlight/brand/brand-mark-paper.svg" | relURL }}" width="64" height="64" alt="">
-          <div>
-            <p class="il-footer-name">{{ i18n "ixBrandName" }}</p>
-            <p class="il-footer-latin" lang="en">{{ i18n "ilBrandLatin" }} · {{ i18n "ilFooterTheme" }}</p>
-          </div>
+          <p class="il-footer-name">ITERLIGHT <span>{{ i18n "ilHeroCn" }}</span></p>
         </div>
         <p class="il-footer-note">{{ i18n "ilFooterNote" }}</p>
       </div>
-      <nav class="il-footer-nav" aria-label="{{ i18n "ilFooterIndex" }}">
-        <div>
-          <p>{{ i18n "ilFooterRead" }}</p>
+      <div>
+        <nav class="il-footer-nav" aria-label="{{ i18n "ilFooterIndex" }}">
           <a href="{{ "courses/" | relURL }}">{{ i18n "roomNavCourses" }}</a>
           <a href="{{ "posts/" | relURL }}">{{ i18n "roomNavPosts" }}</a>
           <a href="{{ "projects/" | relURL }}">{{ i18n "roomNavProjects" }}</a>
           <a href="{{ "about/" | relURL }}">{{ i18n "roomNavAbout" }}</a>
-        </div>
-        <div>
-          <p>{{ i18n "ilFooterIndex" }}</p>
-          <a href="{{ "library/" | relURL }}">{{ i18n "roomNavLibrary" }}</a>
           <a href="{{ "tags/" | relURL }}">{{ i18n "roomNavTags" }}</a>
-          <a href="{{ "collection/" | relURL }}">{{ i18n "roomNavCollection" }}</a>
+          <a href="{{ "quotes/" | relURL }}">{{ i18n "roomNavQuotes" }}</a>
           <a href="{{ "search/" | relURL }}">{{ i18n "roomNavSearch" }}</a>
-        </div>
-        <div>
-          <p>{{ i18n "ilFooterMeta" }}</p>
-          <button class="il-footer-linkbtn" type="button" data-music-open>{{ i18n "ilFooterMusic" }} <span aria-hidden="true">♪</span></button>
           <a href="{{ "projects/my-blog/" | relURL }}">{{ i18n "ilFooterSource" }} <span aria-hidden="true">↗</span></a>
-          <a href="{{ "index.xml" | relLangURL }}">RSS <span aria-hidden="true">↗</span></a>
-          <a href="#top">{{ i18n "ilTopLink" }} <span aria-hidden="true">↑</span></a>
+        </nav>
+        <div class="il-footer-meta">
+          <button class="il-footer-linkbtn" type="button" data-music-open>{{ i18n "ilFooterMusic" }} <span aria-hidden="true">♪</span></button>
+          <a class="il-footer-linkbtn" href="{{ "index.xml" | relLangURL }}">RSS <span aria-hidden="true">↗</span></a>
+          <a class="il-footer-linkbtn" href="#top">{{ i18n "ilTopLink" }} <span aria-hidden="true">↑</span></a>
         </div>
-      </nav>
+      </div>
     </div>
     <div class="il-footer-bottom">
       <span>© {{ now.Year }} {{ i18n "ixBrandName" }} / Skyrim</span>
-      <span lang="en">ITERLIGHT · REFRACTION EDITION</span>
-      <span lang="en">Hugo + KaTeX · self-hosted</span>
+      <span lang="en">Hugo · KaTeX · GitHub Pages</span>
     </div>
   </div>
 </footer>

@@ -1,0 +1,89 @@
+{
+  "generated_by": [
+    "scripts/generate_cover.py",
+    "scripts/generate_motif.py",
+    "scripts/generate_spectrum_tile.py"
+  ],
+  "files": [
+    {
+      "file": "bipolar-weave-midnight.png",
+      "bytes": 211834,
+      "sha256": "083e73e88cd37f9c3f8797658afb855071129103b1b6e73cc2f8aaef32da88a9",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "bipolar-weave-midnight.svg",
+      "bytes": 84934,
+      "sha256": "93a6ba45072c6f537c81604d142c0c0f670f23f3e4611c7cd0d0f523590cb604"
+    },
+    {
+      "file": "bipolar-weave-paper.png",
+      "bytes": 190915,
+      "sha256": "317852e14ddf19bb2df30b47e632e8ac530cc577edf644c8ee76c8039e2f18e8",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "bipolar-weave-paper.svg",
+      "bytes": 84934,
+      "sha256": "a712a68fd17057af6a6044468bd9f5128e5841ba2e9de00dd8c9c4c896656823"
+    },
+    {
+      "file": "cmc2026-phase-plate-midnight-820.png",
+      "bytes": 293978,
+      "sha256": "ce835bc174bfc87be1f31384b630332fd91e433834637697a655026a66b659ef",
+      "width": 820,
+      "height": 640
+    },
+    {
+      "file": "cmc2026-phase-plate-midnight.png",
+      "bytes": 692420,
+      "sha256": "de1888e2e8a4641c268d13be44e742a03934a0312a23dde16d868e25e42b906c",
+      "width": 1640,
+      "height": 1280
+    },
+    {
+      "file": "cmc2026-phase-plate-paper-820.png",
+      "bytes": 251911,
+      "sha256": "4b1c1d0249c1df6e192488de633b7b32238a89f11806ad3e7d1c65a8306b38df",
+      "width": 820,
+      "height": 640
+    },
+    {
+      "file": "cmc2026-phase-plate-paper.png",
+      "bytes": 576712,
+      "sha256": "5fbb95f80f2971dfb6b798e965d206c26cfdb7d1ac8a276f8e7992d3cb52fbb8",
+      "width": 1640,
+      "height": 1280
+    },
+    {
+      "file": "spectrum-bloom-tile-night-1000.png",
+      "bytes": 143294,
+      "sha256": "ce4ce9e627cb9797e8ad536d6eb4bae6d498c6f844e982dafa3cdaa42bd83ee2",
+      "width": 1000,
+      "height": 1000
+    },
+    {
+      "file": "spectrum-bloom-tile-night.png",
+      "bytes": 324266,
+      "sha256": "fdba161252c9555790a127e1cb23e6ef1597c3b707778cd1aad9eeae3c2e2e73",
+      "width": 2000,
+      "height": 2000
+    },
+    {
+      "file": "spectrum-bloom-tile-paper-1000.png",
+      "bytes": 139813,
+      "sha256": "a97526f860e4cd006951ab84f6fbe93d62046407ec3cfa407164741705dacee3",
+      "width": 1000,
+      "height": 1000
+    },
+    {
+      "file": "spectrum-bloom-tile-paper.png",
+      "bytes": 319416,
+      "sha256": "4d19282dfc5e5d7dd9db9dfa0992f8a626a9663a753b167366649e7a15253e82",
+      "width": 2000,
+      "height": 2000
+    }
+  ]
+}

@@ -20,3 +20,6 @@ __pycache__/
 /data/vaultpreview.json
 /assets/vault-preview/
 /.notes-*.tmp
+
+# math-art archived generator font cache
+tools/iterlight/math-art/.fontcache/

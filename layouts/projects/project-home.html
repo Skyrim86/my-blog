@@ -15,7 +15,7 @@
           {{ partial "il-project-meta.html" . }}
         </div>
         <figure class="il-project-hero-figure">
-          <img src="{{ "iterlight/art/field-cmc.svg" | relURL }}" width="820" height="640" alt="{{ i18n "ilFieldArtAlt" }}" decoding="async">
+          <img src="{{ "iterlight/art/field-phase-day.webp" | relURL }}" srcset="{{ "iterlight/art/field-phase-day-820.webp" | relURL }} 820w, {{ "iterlight/art/field-phase-day.webp" | relURL }} 1640w" sizes="(max-width: 860px) 92vw, 56vw" width="1640" height="1280" alt="{{ i18n "ilFieldArtAlt" }}" decoding="async">
           <figcaption>{{ i18n "ilFieldCaption" }}</figcaption>
         </figure>
       </div>
@@ -24,24 +24,20 @@
   <div class="il-shell il-project-body">
     {{- if .Content }}
     <section class="il-project-about" aria-labelledby="il-project-about-title">
-      <header><p class="il-kicker il-kicker--blue">{{ i18n "ilProjectAbout" }}</p><h2 id="il-project-about-title">{{ i18n "ilProjectAboutTitle" }}</h2></header>
+      <header><h2 id="il-project-about-title">{{ i18n "ilProjectAbout" }}</h2></header>
       <div class="il-project-about-copy post-content">{{ .Content }}</div>
     </section>
     {{- end }}
     <section class="il-doc-index" aria-labelledby="il-doc-index-title">
       <header class="il-doc-index-head">
-        <div>
-          <p class="il-kicker il-kicker--blue">{{ i18n "ilProjectDocsKicker" }}</p>
-          <h2 id="il-doc-index-title">{{ i18n "ilProjectDocsTitle" }}</h2>
-        </div>
+        <h2 id="il-doc-index-title">{{ i18n "ilProjectDocsTitle" }}</h2>
         <p>{{ i18n "ilProjectDocsNote" (dict "sections" $parts "docs" $docs) }}</p>
       </header>
       <div class="il-doc-groups">
-        {{- range $i, $sec := .Sections.ByWeight }}
+        {{- range $sec := .Sections.ByWeight }}
         {{- $secDocs := len $sec.RegularPagesRecursive }}
         <article class="il-doc-group">
           <header class="il-doc-group-head">
-            <span class="il-doc-group-no" aria-hidden="true">{{ printf "%02d" (add $i 1) }}</span>
             <div>
               <h3><a href="{{ $sec.RelPermalink }}">{{ $sec.Title }}</a></h3>
               {{- with $sec.Description }}<p>{{ . }}</p>{{ end }}
@@ -57,7 +53,6 @@
     </section>
     <nav class="il-project-foot">
       <a class="il-link" href="{{ "projects/" | relURL }}"><span aria-hidden="true">←</span> {{ i18n "ilProjectBack" }}</a>
-      {{- with .GetTerms "tags" }}{{ end }}
     </nav>
   </div>
 </article>
@@ -66,7 +61,6 @@
 <article class="il-docs il-shell">
   {{ partial "il-breadcrumb.html" . }}
   <header class="il-docs-head">
-    <p class="il-kicker il-kicker--blue">{{ i18n "ilProjectDocsKicker" }}</p>
     <h1>{{ .Title }}</h1>
     {{- with .Description }}<p class="il-docs-lead">{{ . }}</p>{{ end }}
     {{- with .Content }}<div class="il-docs-intro post-content">{{ . }}</div>{{ end }}

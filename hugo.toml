@@ -268,7 +268,7 @@ pagerSize = 10
 
 [[menu.main]]
   identifier = 'tags'
-  name = '标签索引'
+  name = '标签'
   pre = '<span class="nav-px np-tags" aria-hidden="true"></span>'
   weight = 60
   url = '/tags/'

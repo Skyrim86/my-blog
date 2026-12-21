@@ -6,22 +6,15 @@
     {{ partial "il-breadcrumb.html" . }}
     <header class="il-project-file-head">
       <div class="il-project-file-title">
-        <p class="il-kicker il-kicker--blue">{{ i18n "ilProjectBlogTag" }}</p>
         <h1>{{ .Title }}</h1>
         {{- with .Description }}<p class="il-project-lead">{{ . }}</p>{{ end }}
       </div>
-      <span class="il-project-file-index" aria-hidden="true">{{ i18n "ilProjectKicker" }}</span>
     </header>
     <div class="il-project-file-meta">
       {{ partial "il-project-meta.html" . }}
       {{- if not .Date.IsZero }}<p class="il-project-date"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time></p>{{ end }}
     </div>
     <div class="il-project-file-grid">
-      <aside class="il-project-file-aside" aria-hidden="true">
-        <span class="il-project-file-dot"></span>
-        <span class="il-project-file-rule"></span>
-        <p lang="en">ITERLIGHT<br>FIELD NOTES</p>
-      </aside>
       <div class="il-project-file-content">
         {{- with .Content }}<div class="post-content il-detail-body">{{ partial "anchored_headings.html" . }}</div>{{ end }}
         {{- partial "related-content.html" . }}
@@ -33,13 +26,13 @@
   </div>
 </article>
 {{- else -}}
-{{- /* Nested long-form document: quiet academic reading page. */ -}}
+{{- /* Nested long-form document: quiet reading page. */ -}}
 {{- $content := .Content -}}
 {{- $content = replaceRE `^\s*<h1([^>]*)>(.*?)</h1>` `<h2 class="il-doc-content-title"$1>$2</h2>` $content -}}
 <article class="il-doc il-shell">
   {{ partial "il-breadcrumb.html" . }}
   <header class="il-doc-head">
-    <p class="il-kicker il-kicker--blue">{{ i18n "ilProjectKicker" }}</p>
+    <p class="il-kicker">{{ i18n "ilProjectKicker" }}</p>
     <h1>{{ .Title }}</h1>
     {{- if .Description }}<p class="il-doc-lead">{{ .Description }}</p>{{ end }}
     <div class="il-doc-meta">

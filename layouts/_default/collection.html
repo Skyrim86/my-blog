@@ -1,6 +1,21 @@
 {{- define "main" }}
 {{- if not (index hugo.Data "home-cards") }}
-{{ partial "bell-gallery.html" . }}
+<article class="il-blank il-shell">
+  <header class="il-blank-head">
+    <h1>{{ .Title }}</h1>
+    <p class="il-blank-lead">{{ i18n "ilCollectionLead" }}</p>
+  </header>
+  <div class="il-blank-panel il-blank-panel--pink">
+    <div>
+      <h2>{{ i18n "ilCollectionEmptyTitle" }}</h2>
+      <p>{{ i18n "ilCollectionEmptyBody" }}</p>
+    </div>
+    <div class="il-blank-actions">
+      <a class="il-btn" href="{{ "projects/" | relURL }}">{{ i18n "roomNavProjects" }} <span class="il-arrow" aria-hidden="true">↗</span></a>
+      <a class="il-link" href="{{ "about/" | relURL }}">{{ i18n "roomNavAbout" }} <span class="il-arrow" aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+</article>
 {{- else }}
 {{- $items := partialCached "deck-manifest.html" nil }}
 {{- $albums := slice }}
@@ -15,16 +30,10 @@
 {{- end }}
 <article class="post-single collection-page">
   <section class="album-shelf" hidden aria-labelledby="albums-title">
-    <div class="album-heading">
-      <div><h1 id="albums-title">角色图册</h1><p>{{ len $albums }} 本图册 · {{ len $items }} 张收藏卡</p></div>
-      <a class="album-all" href="{{ $.RelPermalink }}?view=all">全部 {{ len $items }} 张 →</a>
-    </div>
+    <div class="album-heading"><div><h1 id="albums-title">角色图册</h1><p>{{ len $albums }} 本图册 · {{ len $items }} 张收藏卡</p></div><a class="album-all" href="{{ $.RelPermalink }}?view=all">全部 {{ len $items }} 张 →</a></div>
     <div class="album-covers">
       {{- range sort $albums "count" "desc" }}
-      <a href="{{ $.RelPermalink }}?series={{ .series | urlquery }}" data-album="{{ .series }}">
-        <span class="album-art"><img src="{{ .cover.t }}" width="412" height="618" alt=""></span>
-        <strong>{{ .series }}</strong><small>{{ .count }} 张</small>
-      </a>
+      <a href="{{ $.RelPermalink }}?series={{ .series | urlquery }}" data-album="{{ .series }}"><span class="album-art"><img src="{{ .cover.t }}" width="412" height="618" alt=""></span><strong>{{ .series }}</strong><small>{{ .count }} 张</small></a>
       {{- end }}
     </div>
   </section>
@@ -32,13 +41,8 @@
     <a class="album-back" href="{{ .RelPermalink }}" hidden>← 角色图册</a>
     {{ partial "page-head.html" (dict "page" .) }}
     {{ partial "deck-wall.html" . }}
-    {{ with .Content }}
-    <details class="deck-intro"><summary>{{ i18n "deckIntroSummary" }}</summary>
-      <div class="post-content md-content">{{ partial "anchored_headings.html" . }}</div>
-    </details>
-    {{ end }}
+    {{ with .Content }}<details class="deck-intro"><summary>{{ i18n "deckIntroSummary" }}</summary><div class="post-content md-content">{{ partial "anchored_headings.html" . }}</div></details>{{ end }}
   </div>
 </article>
 {{- end }}
-
 {{ end }}

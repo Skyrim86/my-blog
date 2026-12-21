@@ -1,24 +1,17 @@
-{{- define "head" -}}
-  {{- partial "head.html" . | replaceRE `<meta name="robots" content="[^"]*">` `<meta name="robots" content="noindex">` | safeHTML -}}
-{{- end -}}
 {{- define "main" }}
 <div class="il-notfound il-shell">
   <div class="il-notfound-copy">
-    <p class="il-kicker il-kicker--pink">404 / NOT FOUND</p>
+    <p class="il-notfound-kicker">{{ i18n "notFoundKicker" }}</p>
     <h1>404</h1>
     <p class="il-notfound-hint">{{ i18n "notFoundHint" }}</p>
     <nav class="il-notfound-links" aria-label="{{ i18n "notFoundLinks" }}">
       <a class="il-btn" href="{{ site.Home.RelPermalink }}">{{ i18n "notFoundHome" }} <span class="il-arrow" aria-hidden="true">→</span></a>
       <a class="il-link" href="{{ "search/" | relLangURL }}">{{ i18n "notFoundSearch" }} <span class="il-arrow" aria-hidden="true">↗</span></a>
-      {{- with site.GetPage "/library" }}<a class="il-link" href="{{ .RelPermalink }}">{{ .Title }} <span class="il-arrow" aria-hidden="true">↗</span></a>{{ end }}
+      <a class="il-link" href="{{ "courses/" | relURL }}">{{ i18n "roomNavCourses" }} <span class="il-arrow" aria-hidden="true">↗</span></a>
     </nav>
   </div>
   <div class="il-notfound-art" aria-hidden="true">
-    <span class="il-notfound-disc"></span>
-    <span class="il-notfound-ring"></span>
-    <span class="il-notfound-ring il-notfound-ring--two"></span>
-    <span class="il-notfound-slash"></span>
-    <span class="il-notfound-word il-italic" lang="en">Lost<br>in light.</span>
+    <img class="il-only-light" src="{{ "iterlight/brand/brand-mark.svg" | relURL }}" width="440" height="440" alt=""><img class="il-only-dark" src="{{ "iterlight/brand/brand-mark-paper.svg" | relURL }}" width="440" height="440" alt="">
   </div>
 </div>
 {{- end }}

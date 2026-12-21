@@ -2,14 +2,10 @@
 {{- $posts := where .RegularPages "Draft" false -}}
 <article class="il-journal">
   <header class="il-journal-head il-shell">
-    <div class="il-journal-head-main">
-      <p class="il-kicker il-kicker--pink"><span class="il-kicker-line" aria-hidden="true"></span>{{ i18n "ilJournalPageKicker" }}</p>
-      <h1>{{ .Title }}</h1>
-      <p class="il-journal-latin il-italic" lang="en">{{ i18n "ilJournalLatin" }}</p>
-    </div>
+    <h1>{{ .Title }}</h1>
     <div class="il-journal-head-note">
-      {{- with .Description }}<p class="il-journal-desc">{{ . }}</p>{{ end }}
-      <p class="il-journal-count">{{ if $posts }}{{ i18n "ilJournalPublishedCount" (dict "count" (len $posts)) }}{{ else }}{{ i18n "ilJournalUnpublishedCount" }}{{ end }}</p>
+      <p class="il-journal-desc">{{ i18n "ilJournalLead" }}</p>
+      <p class="il-journal-count">{{ if $posts }}{{ i18n "ilJournalCount" (dict "count" (len $posts)) }}{{ else }}{{ i18n "ilJournalEmptyCount" }}{{ end }}</p>
     </div>
   </header>
 
@@ -30,33 +26,16 @@
     {{- end }}
   </section>
   {{- else }}
-  <div class="il-journal-treatment">
-    <section class="il-shell il-journal-empty" aria-labelledby="il-journal-empty-title">
-      <div class="il-journal-empty-copy">
-        <p class="il-kicker il-kicker--pink">{{ i18n "ilJournalEmptyKicker" }}</p>
-        <h2 id="il-journal-empty-title">{{ i18n "ilJournalEmptyTitleA" }}<em class="il-italic">{{ i18n "ilJournalEmptyTitleB" }}</em></h2>
-        <p class="il-journal-empty-lead">{{ i18n "ilJournalEmptyLead" }}</p>
-        <p class="il-journal-empty-body">{{ i18n "ilJournalEmptyBody" }}</p>
-        <div class="il-journal-empty-actions">
-          <a class="il-btn" href="{{ "courses/" | relURL }}">{{ i18n "ilJournalCtaCourse" }} <span class="il-arrow" aria-hidden="true">→</span></a>
-          <a class="il-link" href="{{ "projects/" | relURL }}">{{ i18n "ilJournalCtaWorkshop" }} <span class="il-arrow" aria-hidden="true">↗</span></a>
-        </div>
-        <p class="il-journal-empty-note"><span aria-hidden="true">↳</span> {{ i18n "ilJournalEmptyNote" }}</p>
-      </div>
-      <div class="il-journal-empty-art" aria-hidden="true">
-        <span class="il-journal-empty-disc"></span>
-        <span class="il-journal-empty-ring"></span>
-        <div class="il-journal-empty-card">
-          <span class="il-journal-empty-label" lang="en">JOURNAL · BLANK FOLIO / 01</span>
-          <span class="il-journal-empty-italic il-italic" lang="en">Not yet<br>printed.</span>
-          <span class="il-journal-empty-cn">{{ i18n "ixJournalEmptyCoverTitle" }}</span>
-          <span class="il-journal-empty-lines"><i></i><i></i><i></i><i></i></span>
-          <span class="il-journal-empty-deck">{{ i18n "ixJournalEmptyCoverDeck" }}</span>
-        </div>
-        <span class="il-journal-empty-strip"></span>
-      </div>
-    </section>
-  </div>
+  <section class="il-journal-empty il-shell" aria-labelledby="il-journal-empty-title">
+    <div class="il-journal-empty-copy">
+      <h2 id="il-journal-empty-title">{{ i18n "ilJournalEmptyLine" }}</h2>
+      <p>{{ i18n "ilJournalEmptyBody" }}</p>
+    </div>
+    <div class="il-journal-empty-actions">
+      <a class="il-btn" href="{{ "courses/" | relURL }}">{{ i18n "ilJournalCtaCourse" }} <span class="il-arrow" aria-hidden="true">→</span></a>
+      <a class="il-link" href="{{ "projects/" | relURL }}">{{ i18n "ilJournalCtaWorkshop" }} <span class="il-arrow" aria-hidden="true">↗</span></a>
+    </div>
+  </section>
   {{- end }}
 
   <footer class="il-journal-foot il-shell">

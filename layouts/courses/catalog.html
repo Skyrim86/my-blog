@@ -4,17 +4,11 @@
   <div class="il-shell">
     <header class="il-courses-hero">
       <div class="il-courses-title">
-        <p class="il-kicker il-kicker--blue"><span class="il-kicker-line" aria-hidden="true"></span>{{ i18n "ilCoursesKicker" }}</p>
         <h1>{{ $data.meta.title }}</h1>
-        <p class="il-courses-latin il-italic" lang="en">{{ i18n "ilCoursesLatin" }}</p>
       </div>
       <div class="il-courses-intro">
-        <p class="il-courses-lead">{{ $data.meta.intro }}</p>
-        <dl class="il-courses-index">
-          <div><dt>{{ i18n "ilCoursesIndexCourses" }}</dt><dd>{{ $data.meta.accepted }} / {{ $data.meta.total }}</dd></div>
-          <div><dt>{{ i18n "ilCoursesIndexForm" }}</dt><dd>{{ i18n "ilCoursesIndexFormValue" }}</dd></div>
-          <div><dt>{{ i18n "ilCoursesIndexChecked" }}</dt><dd>{{ $data.meta.updated }}</dd></div>
-        </dl>
+        <p class="il-courses-lead">{{ i18n "ilCoursesLead" }}</p>
+        <p class="il-courses-count">{{ i18n "ilCoursesCount" (dict "count" (len $data.courses)) }} · {{ i18n "courseCheckedAt" (dict "date" $data.meta.updated) }}</p>
       </div>
     </header>
 
@@ -25,42 +19,37 @@
       {{- $category := index (where $data.categories "id" $course.category) 0 -}}
       <section class="il-catalog-feature" aria-labelledby="course-{{ $course.id }}-title">
         <div class="il-catalog-dossier">
-          <p class="il-catalog-no"><span aria-hidden="true">{{ printf "%02d" (add $i 1) }}</span><span>{{ $course.university }} · {{ $course.code }}</span></p>
+          <p class="il-catalog-no">{{ $course.university }} · {{ $course.code }}</p>
           <h2 id="course-{{ $course.id }}-title"><a href="{{ $home }}">{{ $course.title_zh }}</a></h2>
-          <p class="il-catalog-en il-italic" lang="en">{{ $book.name }}</p>
-          <p class="il-catalog-desc">{{ $course.intro | truncate 180 }}</p>
+          <p class="il-catalog-en" lang="en">{{ $book.name }}</p>
+          <p class="il-catalog-desc">{{ i18n "ilCatalogCourseSummary" }}</p>
           <div class="il-catalog-actions">
             {{ with $progress.first }}<a class="il-btn" href="{{ printf "courses/%s/%s/" $course.id .slug | relLangURL }}">{{ i18n "courseStart" }} <span class="il-arrow" aria-hidden="true">→</span></a>{{ end }}
-            <a class="il-link" href="{{ $home }}">{{ i18n "courseViewHome" }} <span class="il-arrow" aria-hidden="true">↗</span></a>
+            <a class="il-link" href="{{ $home }}">{{ i18n "ilCatalogHome" }} <span class="il-arrow" aria-hidden="true">↗</span></a>
           </div>
           <dl class="il-catalog-meta">
-            <div><dt>{{ i18n "ilCatalogMetaBranch" }}</dt><dd>{{ with $category }}{{ .zh }}{{ end }} · {{ $course.branch }}</dd></div>
-            <div><dt>{{ i18n "courseFormatLabel" }}</dt><dd>{{ i18n "courseAvailableBadge" }}</dd></div>
-            <div><dt>{{ i18n "coursePublishedLabel" }}</dt><dd>{{ i18n "courseProgressValue" (dict "published" $progress.published "total" $progress.total) }}</dd></div>
+            <div><dt>{{ i18n "ilCatalogMetaCategory" }}</dt><dd>{{ with $category }}{{ .zh }}{{ end }} · {{ $course.branch }}</dd></div>
             <div><dt>{{ i18n "courseUpdatedLabel" }}</dt><dd>{{ $progress.updated }}</dd></div>
+            <div><dt>{{ i18n "ilCatalogMetaProgress" }}</dt><dd>{{ i18n "courseProgressValue" (dict "published" $progress.published "total" $progress.total) }}</dd></div>
+            <div><dt>{{ i18n "ilCatalogMetaSource" }}</dt><dd>{{ i18n "courseAvailableBadge" }}</dd></div>
           </dl>
           <p class="il-catalog-note">{{ i18n "ilCatalogLicenseNote" }}</p>
         </div>
 
         <div class="il-catalog-syllabus">
           <span class="il-catalog-disc" aria-hidden="true"></span>
-          <span class="il-catalog-slash" aria-hidden="true"></span>
           <header class="il-syllabus-head">
-            <div>
-              <p class="il-kicker il-kicker--bright">{{ i18n "ilCatalogContentsKicker" }}</p>
-              <h3>{{ i18n "ilCatalogContents" }}</h3>
-            </div>
+            <h3>{{ i18n "ilCatalogSectionTitle" }}</h3>
             <span class="il-syllabus-count">{{ $progress.published }} / {{ $progress.total }}</span>
           </header>
           <div class="il-course-meter il-catalog-meter" role="img" aria-label="{{ i18n "courseProgressValue" (dict "published" $progress.published "total" $progress.total) }}">
             {{ range seq 1 $progress.total }}<i{{ if le . $progress.published }} class="is-on"{{ end }}></i>{{ end }}
           </div>
           <ol class="il-syllabus-list">
-            {{ range $j, $ch := $book.chapters }}
+            {{ range $ch := $book.chapters }}
             <li>
               <a href="{{ printf "courses/%s/%s/" $course.id $ch.slug | relLangURL }}">
-                <span class="il-syllabus-no" aria-hidden="true">{{ printf "%02d" (add $j 1) }}</span>
-                <span class="il-syllabus-copy"><strong>{{ $ch.title }}</strong><small>{{ $ch.description | truncate 70 }}</small></span>
+                <span class="il-syllabus-copy"><strong>{{ $ch.title }}</strong>{{ with $ch.published }}<small>{{ i18n "coursePublishedLabel" }} {{ . }}</small>{{ end }}</span>
                 <span class="il-syllabus-go" aria-hidden="true">↗</span>
               </a>
             </li>
@@ -76,7 +65,7 @@
 
     <footer class="il-courses-foot">
       <p>{{ i18n "ilCoursesFootNote" }}</p>
-      <p>{{ i18n "courseCheckedAt" (dict "date" $data.meta.updated) }} · <a href="#top">{{ i18n "ilTopLink" }} <span aria-hidden="true">↑</span></a></p>
+      <p><a href="#top">{{ i18n "ilTopLink" }} <span aria-hidden="true">↑</span></a></p>
     </footer>
   </div>
 </article>

@@ -1,7 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="行间学社 · 行间折光标志">
-  <g fill="#17132C"><path d="M8 40V8h19v6H14v26Z"/><path d="M56 24v32H37v-6h16V24Z"/></g>
-  <path d="M20 50 38 16h7L27 50Z" fill="#273AFF"/>
-  <path d="M29 50 47 16h5L34 50Z" fill="#FF4D9A"/>
-  <path d="M16 50 34 16h3L19 50Z" fill="#18D5DF"/>
-  <circle cx="39" cy="25" r="3.2" fill="#DDF43A"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs><clipPath id="lens-b"><circle cx="39" cy="32" r="21"/></clipPath></defs>
+  <circle cx="25" cy="32" r="21" fill="#1F3BFF"/><circle cx="39" cy="32" r="21" fill="#FF3F83"/>
+  <g clip-path="url(#lens-b)"><circle cx="25" cy="32" r="21" fill="#101118"/></g>
+  <circle cx="32" cy="32" r="6.2" fill="#DFFF3F"/>
 </svg>

@@ -700,16 +700,16 @@ other = "未分组"
 
 # ---------- 404 页（见 layouts/404.html，覆盖主题那份只有「404」三个字的模板） ----------
 [notFoundHint]
-other = "这个地址下没有内容。可能是链接旧了，或者路径拼错了。"
+other = "页面不存在，可能是链接有误或内容已移动。"
 
 [notFoundLinks]
-other = "可以试试这些入口"
+other = "其他入口"
 
 [notFoundHome]
 other = "回到首页"
 
 [notFoundSearch]
-other = "搜一下"
+other = "搜索"
 
 # ---------- 搜索结果与索引状态 ----------
 [searchResultCount]
@@ -1544,7 +1544,7 @@ other = "手记"
 other = "收藏馆"
 
 [roomNavTags]
-other = "标签索引"
+other = "标签"
 
 [roomNavAbout]
 other = "关于"
@@ -1732,7 +1732,7 @@ other = "同节条目"
 other = "返回索引"
 
 [bookMaterials]
-other = "课程资料"
+other = "来源与资料"
 [bookOriginal]
 other = "原课分篇"
 [bookSource]
@@ -1787,7 +1787,7 @@ other = "最近发布"
 [courseAvailableBadge]
 other = "站内中文读本"
 [courseProgressValue]
-other = "{{ .published }} / {{ .total }} 个单元"
+other = "已上线 {{ .published }} / {{ .total }} 课"
 [courseMode]
 other = "阅读方式"
 [courseWhole]
@@ -1801,7 +1801,7 @@ other = "上一节"
 [courseNext]
 other = "下一节"
 [courseScope]
-other = "其余 {{ . }} 个单元 · 中文读本未发布"
+other = "其余 {{ . }} 课（未发布）"
 [courseLessons]
 other = "正课"
 [courseOptional]
@@ -1809,19 +1809,19 @@ other = "选读专题"
 [courseAppendix]
 other = "附录"
 [courseReadingGuide]
-other = "按 STAT 501 官方笔记的原文顺序翻译。先看每课的概述和学习目标，再随正文阅读例题、练习与解答。"
+other = "按 STAT 501 官方笔记原文顺序翻译。"
 [courseLatestUnit]
 other = "已到最新发布单元"
 [courseUnitNav]
 other = "单元导航"
 [courseChapterPosition]
-other = "已上线 {{ .published }} / {{ .total }} 个单元"
+other = "已上线 {{ .published }} / {{ .total }} 课"
 [courseReaderSearchHint]
 other = "试试「最小二乘」「决定系数」「残差」…"
 [courseMaterialsLead]
 other = "本读本的来源、许可与课程说明。"
 [courseViewHome]
-other = "查看课程目录"
+other = "课程主页"
 [courseStart]
 other = "从第 1 课开始"
 [courseCheckedAt]
@@ -2301,22 +2301,22 @@ other = "从哪一页开始？"
 other = "四个房间"
 
 [ilIndexMore]
-other = "继续翻阅"
+other = "更多"
 
 [ilIndexFoot]
-other = "ITERLIGHT · 迭光 — 自由与秩序"
+other = "行间学社 · Skyrim"
 
 [ilFooterRead]
 other = "阅读"
 
 [ilFooterIndex]
-other = "索引"
+other = "站点索引"
 
 [ilFooterMeta]
 other = "学社"
 
 [ilFooterNote]
-other = "Skyrim 的个人数字空间。科学、艺术、思想与个人创作在这里并置：安静地读一页，也可以大胆地做一件作品。"
+other = "Skyrim 的个人网站，收录课程读本、建模项目与工程记录。"
 
 [ilFooterTheme]
 other = "ITERLIGHT · 迭光"
@@ -2328,7 +2328,7 @@ other = "源码"
 other = "音乐"
 
 [ilSearchLabel]
-other = "检索"
+other = "搜索"
 
 [ilViewAll]
 other = "查看全部"
@@ -2348,10 +2348,10 @@ other = "回到顶部"
 # ---- 首页 / Home ----
 
 [ilHomeTitle]
-other = "行间学社 · ITERLIGHT 迭光"
+other = "ITERLIGHT · 迭光 — Skyrim 的个人网站"
 
 [ilHomeDescription]
-other = "行间学社是 Skyrim 的个人数字空间。这里有回归分析中文读本、学习手记、数学建模与工程工坊，以及司昼、司夜两位原创角色。"
+other = "行间学社是 Skyrim 的个人网站：回归分析中文读本、CMC2026 建模记录、本站工程说明，以及司昼与司夜两位原创角色。"
 
 [ilHeroOverlinePlace]
 other = "Skyrim 的个人数字空间"
@@ -2366,7 +2366,7 @@ other = "Iterlight"
 other = "把喜欢的颜色、人物和问题放在一起。"
 
 [ilHeroLede]
-other = "这里读一点，写一点，也把正在想的事慢慢做出来——不急着把一切整理成同一个答案。"
+other = "课程读本、数学建模与本站工程记录。"
 
 [ilHeroCtaCourse]
 other = "从课程读起"
@@ -2381,13 +2381,13 @@ other = "原创角色 · 科学 · 艺术 · 创作"
 other = "日间艺术"
 
 [ilHeroCaptionDayName]
-other = "司昼 · 朝凪澪《光先落在她眼里》"
+other = "司昼 · 朝凪澪"
 
 [ilHeroCaptionNightLabel]
 other = "夜间艺术"
 
 [ilHeroCaptionNightName]
-other = "司夜 · 塞莱斯特《夜棱镜回望》"
+other = "司夜 · 塞莱斯特"
 
 [ilHeroAltDay]
 other = "司昼 · 朝凪澪的日间人物艺术：蓝黑长卷发与发顶弯翘，澄蓝眼睛，仰起脸露出明亮好奇的笑；晴青与群青的色场里，她穿白底蓝牵牛花和服与深蓝腰带，蓝蝴蝶结、白花和玻璃风铃在她自己的左侧，橙、桃、柠檬色的光带从身后穿过。"
@@ -2438,7 +2438,7 @@ other = "工坊"
 other = "读本 / TEXTBOOK"
 
 [ilCourseDesc]
-other = "Penn State STAT 501《Regression Methods》官方在线笔记的中文编校读本。从一条最简单的线开始，先读懂它为什么成立。"
+other = "Penn State STAT 501《Regression Methods》官方笔记的中文译本。"
 
 [ilCourseEnter]
 other = "进入课程目录"
@@ -2483,13 +2483,13 @@ other = "数学建模、本博客的工程档案，还有仍在探索中的实�
 other = "查看全部作品"
 
 [ilProjectCmcTag]
-other = "数学建模 · CMC2026"
+other = "数学建模"
 
 [ilProjectCmcEnter]
 other = "打开项目档案"
 
 [ilFieldArtAlt]
-other = "深蓝底上的热湿扩散波前、观测交会弧与三站连线示意；这是概念构图，不是实验数据"
+other = "三站时差定位概念图：三条双曲线容差色带交于一点 P；不是实验数据或计算结果。"
 
 [ilProjectBlogTag]
 other = "工程档案 / THIS SITE"
@@ -2518,7 +2518,7 @@ other = "读学社别册"
 # ---- 课程目录与课程主页 ----
 
 [ilCoursesKicker]
-other = "课程目录 / CATALOGUE"
+other = "课程"
 
 [ilCoursesLatin]
 other = "Curriculum"
@@ -2539,7 +2539,7 @@ other = "核验日期"
 other = "学科 / 分支"
 
 [ilCatalogLicenseNote]
-other = "原文与译本均保留原许可：官方笔记 CC BY-NC 4.0，中文译本 CC BY-NC-SA 4.0。"
+other = "原文 CC BY-NC 4.0；中文译本 CC BY-NC-SA 4.0。"
 
 [ilCatalogContentsKicker]
 other = "目录 / SYLLABUS"
@@ -2548,43 +2548,43 @@ other = "目录 / SYLLABUS"
 other = "已上线的四讲"
 
 [ilCatalogSyllabusNote]
-other = "只列正式站已上线的单元；未上线部分不在此预写标题。"
+other = "仅列已上线章节。"
 
 [ilCatalogOfficial]
 other = "官方课程页"
 
 [ilCoursesFootNote]
-other = "读本按 Penn State STAT 501《Regression Methods》官方现行笔记的原文顺序忠实翻译；进度、来源与许可均取自公开数据。"
+other = "课程按 Penn State STAT 501《Regression Methods》官方笔记原文顺序翻译。"
 
 [ilCrumbLabel]
 other = "面包屑导航"
 
 [ilBookSeeChapters]
-other = "查看四讲目录"
+other = "查看目录"
 
 [ilBookLedger]
-other = "读本进度 / PROGRESS"
+other = "读本进度"
 
 [ilBookFactSource]
-other = "来源 / SOURCE"
+other = "来源"
 
 [ilBookFactLanguage]
-other = "形式 / FORM"
+other = "形式"
 
 [ilBookFactUpdated]
-other = "更新 / UPDATED"
+other = "更新"
 
 [ilBookChaptersKicker]
-other = "READING ORDER / 阅读顺序"
+other = "阅读顺序"
 
 [ilBookChaptersNote]
-other = "从第 1 讲开始，沿原课顺序往下读；每讲都可以单独打开。"
+other = "按原课顺序排列，每课可单独打开。"
 
 [ilBookOpenChapter]
-other = "进入本讲"
+other = "阅读"
 
 [ilBookSourcesKicker]
-other = "编校记录 / SOURCE NOTE"
+other = "编校记录"
 
 # ---- 手记 ----
 
@@ -2595,7 +2595,7 @@ other = "Marginalia"
 other = "手记 / JOURNAL"
 
 [ilJournalPublishedCount]
-other = "已刊 {{ .count }} 篇"
+other = "{{ .count }} 篇"
 
 [ilJournalUnpublishedCount]
 other = "公开文章 · 待刊"
@@ -2616,19 +2616,19 @@ other = "还在落笔。"
 other = "目前还没有公开的文章。等第一篇真正写完、校过一遍，会出现在这里。"
 
 [ilJournalEmptyBody]
-other = "现在可以先到课程里读一页，或去工坊看看正在做的项目。手记会比课程慢一点，但它们会从同一个地方长出来。"
+other = "草稿尚未发布，可以先看课程或项目。"
 
 [ilJournalEmptyNote]
 other = "草稿先留在抽屉里；公开之前，不在这里预支标题。"
 
 [ilJournalCtaCourse]
-other = "去读课程"
+other = "浏览课程"
 
 [ilJournalCtaWorkshop]
-other = "去工坊看看"
+other = "查看项目"
 
 [ilJournalFootNote]
-other = "本页只列正式发表的手记；未完成的内容不在这里出现。"
+other = "仅列已发布文章。"
 
 [ilArticleBack]
 other = "返回手记"
@@ -2645,13 +2645,13 @@ other = "工坊 / ATELIER"
 other = "Fields in making"
 
 [ilAtelierLead]
-other = "做过的东西，以及它们的实现方式。这里收着数学建模的完整推演、本博客自身的工程档案，也会放下以后完成的作品。"
+other = "数学建模与本站工程记录。"
 
 [ilAtelierCount]
-other = "公开档案 {{ .count }} 件"
+other = "{{ .count }} 个项目"
 
 [ilAtelierFeatured]
-other = "主项目 / 01"
+other = "数学建模"
 
 [ilAtelierOthers]
 other = "其他项目"
@@ -2663,19 +2663,19 @@ other = "工程档案 / 02"
 other = "一份关于现实建模的完整档案：从分析思路、公式与证明，到问题三、问题四的算法与参考实现。"
 
 [ilAtelierOpen]
-other = "打开项目档案"
+other = "查看项目"
 
 [ilProjectKicker]
-other = "工坊档案 / PROJECT"
+other = "项目文档"
 
 [ilProjectDocsKicker]
 other = "档案目录 / ARCHIVE INDEX"
 
 [ilProjectDocsTitle]
-other = "子项目与文档"
+other = "文档目录"
 
 [ilProjectDocsNote]
-other = "按分析顺序排列，共 {{ .sections }} 个部分、{{ .docs }} 篇文档。每篇文档都可以直接打开。"
+other = "共 {{ .sections }} 组、{{ .docs }} 篇文档。"
 
 [ilDocCount]
 other = "{{ .count }} 篇文档"
@@ -2705,21 +2705,21 @@ other = "下载源码 ZIP"
 other = "下载成品"
 
 [ilFieldCaption]
-other = "概念图版 · 由公开选题说明抽象而成，不是实验数据或计算结果。"
+other = "概念图版 · 三站时差双曲线示意，由公开选题方向抽象而来，不是实验数据或计算结果。"
 
 [ilToc]
-other = "本篇目录"
+other = "目录"
 
 # ---- 关于 / 学社别册 ----
 
 [ilAboutKicker]
-other = "关于 / ABOUT"
+other = "行间学社"
 
 [ilAboutLatin]
 other = "Academy of Interlinear Studies"
 
 [ilAboutLead]
-other = "把认真读过的东西收好，也允许想象比字句走得更远。"
+other = "Skyrim 的个人网站，收录课程读本、数学建模项目与原创角色设定。"
 
 [ilAboutOpening1]
 other = "行间学社是 Skyrim 的个人数字空间。它不隶属于任何机构，也不是一份写给所有人的出版物；它更像我给自己留的一间书房：读书、写东西、做项目，也把偶尔冒出来的想象放在一起。"
@@ -2773,10 +2773,10 @@ other = "它们并不互相取消：自由让内容有自己的生命，秩序�
 other = "原创角色 / ORIGINAL CHARACTERS"
 
 [ilAboutFiguresTitle]
-other = "司昼与司夜，两种光。"
+other = "原创角色"
 
 [ilAboutFiguresIntro]
-other = "司昼 · 朝凪澪与司夜 · 塞莱斯特是行间学社的两位原创角色。她们不属于课程体系，也不为栏目作拟人说明；她们是独立的人物艺术，也是 ITERLIGHT 两套主题各自的主角。"
+other = "司昼 · 朝凪澪与司夜 · 塞莱斯特。"
 
 [ilAboutMioRole]
 other = "司昼 / DAY"
@@ -2791,7 +2791,7 @@ other = "Asanagi Mio"
 other = "《光先落在她眼里》"
 
 [ilAboutMioBody]
-other = "蓝黑长卷发、澄蓝眼睛，白底蓝牵牛花和服配深蓝腰带；她自己的左侧有蓝蝴蝶结、白花与玻璃风铃。她代表白昼：明亮、清透，像刚被一束光点亮的瞬间。"
+other = "蓝黑长卷发、蓝眼睛，白底蓝牵牛花和服；佩蓝色蝴蝶结、白花与玻璃风铃。"
 
 [ilAboutMioCanon]
 other = "日系大小姐，温和好奇，容易被一件小事吸引而走神。蓝蝴蝶结、白花与风铃在她自己的左侧；这些细节不随画面镜像改动。"
@@ -2809,7 +2809,7 @@ other = "Céleste de Valmont"
 other = "《夜棱镜回望》"
 
 [ilAboutCelesteBody]
-other = "银白偏淡紫长卷发与编辫、石榴红眼睛，左眼尾下方有一颗小痣；黑色高领长裙、象牙白层叠领褶、金边红宝石领针与酒红金纹披风。她代表夜晚：深邃、宁静，清冷里留着一点克制的暖。"
+other = "银白长卷发、石榴红眼，黑裙与酒红披风；佩红宝石领针、蔷薇与黑丝带。"
 
 [ilAboutCelesteCanon]
 other = "西方大小姐，清冷敏锐，骄傲又容易害羞。红蔷薇与黑丝带在她自己的左侧，披风在左肩；这些细节同样不随画面镜像改动。"
@@ -2818,40 +2818,40 @@ other = "西方大小姐，清冷敏锐，骄傲又容易害羞。红蔷薇与�
 other = "两幅作品都是为 ITERLIGHT 新绘的独立角色艺术，不是同一张图的明暗反相。角色设定以第四版原案为准，未更改核心身份特征。"
 
 [ilAboutColophonKicker]
-other = "卷末 / COLOPHON"
+other = "本站"
 
 [ilAboutColophonTitle]
-other = "这间书房是怎样搭起来的。"
+other = "本站"
 
 [ilAboutColophonBody]
-other = "本站用 Hugo 构建、GitHub Pages 发布；数学公式由自托管 KaTeX 在构建时排成真正的 HTML。主题、课程读本与本地校勘工具都在同一个仓库里维护，课程内容与主题样式保持解耦。"
+other = "本站使用 Hugo 构建，并在 GitHub Pages 发布；公式由 KaTeX 在构建时渲染。"
 
 [ilAboutColophonLink]
-other = "翻开本博客的工程档案"
+other = "查看本站工程说明"
 
 [ilAboutFactBuild]
-other = "构建 / BUILD"
+other = "构建"
 
 [ilAboutFactBuildValue]
 other = "Hugo 0.165 · GitHub Pages"
 
 [ilAboutFactType]
-other = "字体 / TYPE"
+other = "字体"
 
 [ilAboutFactTypeValue]
-other = "Noto Serif SC · Noto Sans SC · Instrument Serif · DM Mono"
+other = "Noto Serif SC · Noto Sans SC · Archivo · DM Mono"
 
 [ilAboutFactTheme]
-other = "主题 / THEME"
+other = "主题"
 
 [ilAboutFactThemeValue]
-other = "ITERLIGHT · 迭光 / Refraction"
+other = "ITERLIGHT · 迭光"
 
 [ilAboutFactMath]
-other = "数学 / MATH"
+other = "公式"
 
 [ilAboutFactMathValue]
-other = "构建期 KaTeX · 生成式 SVG 轨道图"
+other = "KaTeX · 生成式 SVG"
 
 # ---- 检索 / 索引 ----
 
@@ -2859,7 +2859,241 @@ other = "构建期 KaTeX · 生成式 SVG 轨道图"
 other = "检索 / SEARCH"
 
 [ilSearchLead]
-other = "在课程、项目、手记、知识库里找一个词。直接输入，或从下面的入口慢慢翻。"
+other = "搜索课程、项目、手记与知识库。"
 
 [ilScrollRegion]
 other = "横向滚动查看完整内容"
+
+[roomNavQuotes]
+other = "语录"
+
+[ilAboutStatPublished]
+other = "已上线"
+
+[ilAboutStatsLabel]
+other = "站点内容统计"
+
+[ilHeroCaption]
+other = "Skyrim 的个人空间"
+
+[ilHeroCtaWork]
+other = "查看项目"
+
+[ilHeroCaptionNightShort]
+other = "塞莱斯特"
+
+[ilDayRoleShort]
+other = "司昼"
+
+[ilNightRoleShort]
+other = "司夜"
+
+[ilHeroCredit]
+other = "回归分析已上线 {{ .published }} / {{ .total }} 课　·　CMC2026 建模记录"
+
+[ilHeroScroll]
+other = "向下浏览"
+
+[ilHomeRailLabel]
+other = "内容索引"
+
+[ilHomeRailCourse]
+other = "课程"
+
+[ilHomeRailWork]
+other = "工坊"
+
+[ilHomeRailWorkValue]
+other = "数学建模"
+
+[ilHomeRailBlog]
+other = "档案"
+
+[ilHomeRailBlogValue]
+other = "本站工程"
+
+[ilHomeRailJournal]
+other = "手记"
+
+[ilHomeRailJournalEmpty]
+other = "暂无公开文章"
+
+[ilHomeProgressCompact]
+other = "{{ .published }} / {{ .total }} 课已上线"
+
+[ilHomeCoursesAll]
+other = "全部课程"
+
+[ilHomeCourseStart]
+other = "开始阅读"
+
+[ilHomeCourseHome]
+other = "课程主页"
+
+[ilHomeProgressLabel]
+other = "已上线 {{ .published }} / {{ .total }} 课 · 更新于 {{ .updated }}"
+
+[ilHomeLessonsHeading]
+other = "已上线章节"
+
+[ilHomeCoursesFoot]
+other = "按原课顺序排列。未发布的章节不在首页列出。"
+
+[ilHomePostsAll]
+other = "全部手记"
+
+[ilHomeProjectsAll]
+other = "全部项目"
+
+[ilHomeFeatureTag]
+other = "数学建模"
+
+[ilHomeFeatureMeta]
+other = "{{ .sections }} 组 · {{ .docs }} 篇文档"
+
+[ilHomeFeatureOpen]
+other = "查看项目"
+
+[ilHomeAboutTitle]
+other = "行间学社"
+
+[ilHomeAboutLine]
+other = "Skyrim 的个人网站，记录课程读本、项目与原创角色设定。"
+
+[ilHomeAboutLink]
+other = "查看关于"
+
+[ilCoursesCount]
+other = "{{ .count }} 门课程"
+
+[ilBookChaptersTitle]
+other = "课程目录"
+
+[ilBookFactCredits]
+other = "作者"
+
+[ilBookLedgerNote]
+other = "中文读本"
+
+[ilJournalLead]
+other = "学习记录与项目随记。"
+
+[ilJournalCount]
+other = "{{ .count }} 篇公开文章"
+
+[ilJournalEmptyLine]
+other = "还没有公开文章。"
+
+[ilCoursesLead]
+other = "目前收录回归分析一门课程，内容为 Penn State STAT 501《Regression Methods》官方笔记的中文译本。"
+
+[ilCatalogCourseSummary]
+other = "官方在线笔记的中文译本，含讲义、例题、练习与 Minitab/R 示例。"
+
+[ilCatalogHome]
+other = "课程主页"
+
+[ilCatalogMetaCategory]
+other = "分类"
+
+[ilCatalogMetaProgress]
+other = "进度"
+
+[ilCatalogMetaSource]
+other = "形式"
+
+[ilCatalogSectionTitle]
+other = "已上线课程"
+
+[read_time]
+other = "{{ . }} 分钟"
+
+[ilJournalEmptyCount]
+other = "暂无公开文章"
+
+[ilSearchPlaceholder]
+other = "输入关键词"
+
+[notFoundKicker]
+other = "页面不存在"
+
+[ilLibraryLead]
+other = "学习笔记中的定义、定理与算法。"
+
+[ilLibraryEmptyTitle]
+other = "暂无收录内容。"
+
+[ilLibraryEmptyBody]
+other = "目前还没有公开的知识条目。"
+
+[ilNotesLead]
+other = "公开的学习笔记。"
+
+[ilNotesEmptyTitle]
+other = "暂无公开笔记。"
+
+[ilNotesEmptyBody]
+other = "笔记仍在整理中，可以先读课程。"
+
+[ilCollectionLead]
+other = "收藏卡片与图像。"
+
+[ilCollectionEmptyTitle]
+other = "暂无收藏内容。"
+
+[ilCollectionEmptyBody]
+other = "还没有公开的收藏卡片。"
+
+[ilQuotesLead]
+other = "读过之后还想再读一遍的句子。"
+
+[ilQuotesSearchLabel]
+other = "搜索原句、作者或作品"
+
+[ilQuotesSearchPlaceholder]
+other = "搜索原句、作者或作品"
+
+[ilQuotesLangLabel]
+other = "原文语言"
+
+[ilQuotesLangAll]
+other = "全部语言"
+
+[ilQuotesCurrent]
+other = "当前句"
+
+[ilQuotesNone]
+other = "没有匹配的语录。"
+
+[ilQuotesCopy]
+other = "复制"
+
+[ilQuotesCopied]
+other = "已复制"
+
+[ilQuotesSelected]
+other = "已选中"
+
+[ilQuotesLangZh]
+other = "中文"
+
+[ilNotesPreviewTitle]
+other = "本地 Markdown"
+
+[ilTermCount]
+other = "{{ .count }} 项"
+
+[ilTermEmptyTitle]
+other = "暂无内容。"
+
+[ilTermEmptyBody]
+other = "这个标签下还没有公开内容。"
+
+[ilPagerLabel]
+other = "分页"
+
+[ilPagerPrev]
+other = "上一页"
+
+[ilPagerNext]
+other = "下一页"

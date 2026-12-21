@@ -54,6 +54,10 @@ function family(rel) {
   if (rel.startsWith('posts/')) return 'journal';
   if (rel.startsWith('projects/')) return 'workshop';
   if (/^courses\//.test(rel)) return 'courses';
+  // 2026-12-21 second pass: empty secondary pages and the quotes index are
+  // rebuilt on the fresh ITERLIGHT shell (they no longer load legacy sheets).
+  if (['library/index.html', 'notes/index.html', 'collection/index.html', 'quotes/index.html', 'tags/index.html', 'categories/index.html', 'series/index.html'].includes(rel)) return 'pages';
+  if (/^(tags|categories|series)\/[^/]+\/(index|page\/\d+\/index)\.html$/.test(rel)) return 'pages';
   return 'legacy';
 }
 const isFreshCourse = (rel) => rel === 'courses/index.html' || /^courses\/[^/]+\/index\.html$/.test(rel);
@@ -99,7 +103,7 @@ for (const p of pages) {
     if (/\/css\/folio\/(?:30-courses|40-directories)\.min\./.test(t)) errors.push(`${rel} 是新主题页面，不应加载旧功能版式表。`);
   }
   if (kind === 'home') {
-    for (const needle of ['il-hero', 'il-course-spread', 'il-journal-band', 'il-workshop-band', 'il-home-close', 'iterlight/art/mio-day-', 'iterlight/art/celeste-night-']) {
+    for (const needle of ['il-hero', 'il-rail', 'il-home-courses', 'il-home-work', 'il-home-about', 'il-hero-portrait', 'iterlight/art/mio-day-', 'iterlight/art/celeste-night-', 'iterlight/art/field-phase-day']) {
       if (!t.includes(needle)) errors.push(`首页缺少 ITERLIGHT 首页构件/主视觉：${needle}`);
     }
     if (/\/css\/folio\/30-courses\.min\./.test(t) || /\/css\/interlinear\.min\./.test(t)) errors.push('首页不应加载内页或旧版式表。');

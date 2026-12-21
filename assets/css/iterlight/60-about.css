@@ -1,113 +1,89 @@
 /* ==========================================================================
-   ITERLIGHT · 迭光 — about / 学社别册
+   ITERLIGHT · 迭光 — about: identity, real counts, the two character works.
+   Long manifesto removed; the page is now an index of what actually exists.
    ========================================================================== */
-.il-about { padding-top: clamp(28px, 3.4vw, 48px); }
-.il-about-hero { padding-bottom: clamp(28px, 3.8vw, 48px); border-bottom: 1px solid var(--il-hair-strong); }
-.il-about-hero h1 { margin: 15px 0 0; font: 900 clamp(4.7rem, 10.8vw, 11rem)/0.9 var(--il-serif); letter-spacing: -0.085em; }
-.il-about-hero-row { display: grid; grid-template-columns: minmax(0, 0.64fr) minmax(0, 1fr); gap: clamp(22px, 5vw, 70px); align-items: end; margin-top: 12px; }
-.il-about-latin { color: var(--il-blue-ink); font-size: clamp(1.9rem, 3.4vw, 3.45rem); line-height: 1.06; }
-.il-about-lead { color: var(--il-ink); font: 650 clamp(1.3rem, 2.1vw, 2.08rem)/1.55 var(--il-serif); letter-spacing: -0.035em; text-wrap: balance; }
-.il-about-opening { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(22px, 5vw, 72px); max-width: 1020px; margin: clamp(26px, 3.8vw, 44px) 0 0 auto; }
-.il-about-opening p { color: var(--il-muted); font-size: 15px; line-height: 2.04; }
-.il-about-opening p:first-child { color: var(--il-body); font: 400 clamp(1rem, 1.3vw, 1.14rem)/2 var(--il-serif); letter-spacing: -0.012em; }
-
-.il-about-now { position: relative; overflow: hidden; margin-top: clamp(34px, 4.8vw, 62px); background: #273aff; color: #fff; }
-html[data-theme="dark"] .il-about-now { background: #1e31cb; }
-.il-about-now-inner {
-  position: relative; isolation: isolate; display: grid; grid-template-columns: 150px minmax(0, 1fr) 160px;
-  gap: 8px clamp(20px, 4vw, 60px); align-items: start; padding-block: clamp(30px, 4.2vw, 58px);
+.il-about { padding-top: 0; }
+.il-about-hero {
+  display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(210px, 0.48fr);
+  gap: clamp(24px, 4vw, 64px); align-items: center;
+  padding: clamp(30px, 4vw, 58px) 0 clamp(34px, 4.4vw, 62px);
+  border-bottom: 2px solid var(--il-ink);
 }
-.il-about-now-inner .il-kicker { padding-top: 8px; }
-.il-about-now-text { grid-column: 2; grid-row: 1; max-width: 33em; color: #fff; font: 600 clamp(1.18rem, 1.85vw, 1.8rem)/1.75 var(--il-serif); letter-spacing: -0.028em; }
-.il-about-now-note { grid-column: 2; grid-row: 2; margin-top: 8px; color: #dfe3ff; font: 400 11px/1.9 var(--il-mono); letter-spacing: 0.01em; }
-.il-about-now-disc { position: absolute; z-index: -1; right: -110px; top: -160px; width: 330px; aspect-ratio: 1; border-radius: 50%; background: var(--il-cyan); }
-.il-about-now-slash { position: absolute; z-index: -1; right: 62px; bottom: -150px; width: 72px; height: 380px; background: var(--il-acid); transform: rotate(27deg); }
+.il-about-kicker { margin: 0; color: var(--il-blue-ink); font: 600 13px/1.6 var(--il-sans); letter-spacing: 0.12em; }
+.il-about-hero h1 { display: flex; flex-direction: column; align-items: flex-start; margin: 15px 0 0; }
+.il-about-zh { font: 900 clamp(6.2rem, 13.6vw, 12rem)/0.86 var(--il-sans); letter-spacing: -0.085em; }
+.il-about-en { margin-top: 14px; color: var(--il-blue-ink); font: 850 clamp(2.2rem, 4.5vw, 4.4rem)/1 var(--il-display); letter-spacing: -0.055em; }
+.il-about-lead { max-width: 27em; margin-top: clamp(22px, 2.8vw, 36px); color: var(--il-body); font: 600 clamp(1.08rem, 1.55vw, 1.32rem)/1.85 var(--il-sans); letter-spacing: -0.015em; }
+.il-about-mark { margin: 0; justify-self: end; display: flex; flex-direction: column; align-items: center; gap: 11px; transform: rotate(-7deg); }
+.il-about-mark img { width: clamp(170px, 21vw, 292px); height: auto; }
+.il-about-mark figcaption { color: var(--il-muted); font: 500 10px/1.6 var(--il-mono); letter-spacing: 0.06em; }
 
-.il-about-principles { padding-top: clamp(46px, 6vw, 88px); }
-.il-about-section-head { max-width: 840px; margin-bottom: clamp(24px, 3vw, 38px); }
-.il-about-section-head h2 { margin: 11px 0 0; font: 850 clamp(2.25rem, 4.1vw, 4.1rem)/1.18 var(--il-serif); letter-spacing: -0.055em; }
-.il-principles-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 2px solid var(--il-ink); }
-.il-principle { padding: 23px clamp(22px, 3.2vw, 46px) 26px 0; border-right: 1px solid var(--il-hair-strong); }
-.il-principle + .il-principle { padding-left: clamp(22px, 3.2vw, 46px); padding-right: 0; border-right: 0; }
-.il-principle-label { display: flex; align-items: baseline; gap: 12px; color: var(--il-pink-ink); font: 700 14px var(--il-serif); letter-spacing: 0.06em; }
-.il-principle--order .il-principle-label { color: var(--il-blue-ink); }
-.il-principle-label em { font-size: 1.55rem; font-weight: 400; letter-spacing: -0.01em; }
-.il-principle h3 { margin: 15px 0 0; font: 800 clamp(1.42rem, 2.08vw, 2.04rem)/1.45 var(--il-serif); letter-spacing: -0.035em; }
-.il-principle > p:last-child { max-width: 31em; margin-top: 14px; color: var(--il-muted); font-size: 14px; line-height: 2; }
-.il-about-principles-note { margin: 20px 0 0; padding-left: 16px; border-left: 3px solid var(--il-pink); color: var(--il-muted); font: 500 12.5px/1.9 var(--il-serif); }
 
-.il-about-figures { margin-top: clamp(48px, 6.4vw, 88px); padding-block: clamp(42px, 5.4vw, 78px); overflow: hidden; background: var(--il-night); color: #fff8ed; }
-html[data-theme="dark"] .il-about-figures { background: #060a1b; border-block: 1px solid var(--il-hair); }
-.il-about-figures-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.7fr); gap: 22px clamp(30px, 7vw, 100px); align-items: end; margin-bottom: clamp(28px, 4vw, 54px); }
-.il-about-figures-head h2 { margin: 11px 0 0; color: #fff8ed; font: 900 clamp(2.25rem, 4.2vw, 4.15rem)/1.16 var(--il-serif); letter-spacing: -0.055em; }
-.il-about-figures-head > p { max-width: 31em; color: var(--il-night-muted); font-size: 14px; line-height: 1.96; }
-.il-figure { display: grid; grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr); gap: clamp(26px, 5vw, 76px); align-items: center; }
-.il-figure--celeste { grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr); margin-top: clamp(36px, 5vw, 76px); }
-.il-figure-art { position: relative; margin: 0; min-width: 0; }
-.il-figure-art img {
-  position: relative; z-index: 1; display: block; width: 100%; height: auto; aspect-ratio: 4 / 5;
-  object-fit: cover; object-position: 52% 35%;
+/* real content counts instead of a prose "now" section */
+.il-about-stats { background: var(--il-ink); color: var(--il-paper); transition: background-color 0.28s var(--il-ease), color 0.28s var(--il-ease); }
+.il-about-stats-inner { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0 auto; }
+.il-about-stats-inner > div { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; padding: 17px 0 15px 22px; border-left: 1px solid color-mix(in srgb, currentColor 20%, transparent); }
+.il-about-stats-inner > div:first-child { padding-left: 0; border-left: 0; }
+.il-about-stats dt { color: inherit; font: 600 12px/1.5 var(--il-sans); letter-spacing: 0.08em; opacity: 0.76; }
+.il-about-stats dd { margin: 0; color: inherit; font: 800 clamp(2.2rem, 3.4vw, 3.3rem)/0.9 var(--il-display); letter-spacing: -0.05em; }
+.il-about-stats dd span { margin-left: 4px; font: 500 13px/1 var(--il-mono); opacity: 0.7; letter-spacing: 0; }
+
+.il-about-figures { padding-top: clamp(42px, 5.5vw, 78px); }
+.il-about-figures-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; padding-bottom: 15px; border-bottom: 2px solid var(--il-ink); }
+.il-about-figures-head h2 { margin: 0; font: 900 clamp(2rem, 3.6vw, 3.4rem)/1.08 var(--il-sans); letter-spacing: -0.055em; }
+.il-about-figures-head p { max-width: 29em; color: var(--il-muted); font-size: 13.5px; line-height: 1.9; }
+.il-about-diptych { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(20px, 4vw, 52px); padding-top: clamp(24px, 3.4vw, 44px); }
+.il-figure { display: flex; flex-direction: column; min-width: 0; }
+.il-figure-art { margin: 0; overflow: hidden; background: var(--il-surface-2); border: 1px solid var(--il-hair); }
+.il-figure-art img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; transition: transform 0.5s var(--il-ease); }
+.il-figure:hover .il-figure-art img { transform: scale(1.015); }
+.il-figure--mio .il-figure-art { background: #02A6EE; }
+.il-figure--celeste .il-figure-art { background: #0D082C; }
+.il-figure-copy { padding-top: 15px; }
+.il-figure-role { margin: 0; color: var(--il-blue-ink); font: 700 11.5px/1.6 var(--il-sans); letter-spacing: 0.13em; }
+.il-figure--celeste .il-figure-role { color: var(--il-pink-ink); }
+.il-figure-copy h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px 13px; margin: 6px 0 0; font: 850 clamp(1.7rem, 2.6vw, 2.45rem)/1.3 var(--il-sans); letter-spacing: -0.04em; }
+.il-figure-copy h3 small { color: var(--il-muted); font: 600 12px/1.4 var(--il-display); letter-spacing: 0.01em; }
+.il-figure-body { max-width: 31em; margin-top: 8px; color: var(--il-muted); font-size: 14px; line-height: 1.9; }
+.il-figure-arttitle { margin-top: 9px; color: var(--il-ink); font: 600 13px/1.7 var(--il-sans); }
+
+.il-about-colophon {
+  display: grid; grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  gap: clamp(26px, 5vw, 76px); align-items: start;
+  margin-top: clamp(44px, 5.6vw, 80px); padding-top: clamp(24px, 3vw, 40px); border-top: 2px solid var(--il-ink);
 }
-.il-figure--mio .il-figure-art img { border-radius: 3px 3px 58px 3px; }
-.il-figure--celeste .il-figure-art img { border-radius: 3px 3px 3px 58px; }
-.il-figure-echo { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
-.il-figure--mio .il-figure-echo { transform: translate(13px, 13px); border-radius: 3px 3px 58px 3px; background: var(--il-cyan); }
-.il-figure--celeste .il-figure-echo { transform: translate(-13px, 13px); border-radius: 3px 3px 3px 58px; background: var(--il-pink); }
-.il-figure-copy { min-width: 0; padding-block: 10px; }
-.il-figure--celeste .il-figure-copy { padding-left: 0; }
-.il-figure-role { color: var(--il-cyan); font: 500 10.5px/1.7 var(--il-mono); letter-spacing: 0.09em; text-transform: uppercase; }
-.il-figure--celeste .il-figure-role { color: var(--il-pink); }
-.il-figure h3 { margin: 10px 0 0; color: #fff8ed; font: 850 clamp(2rem, 3.6vw, 3.55rem)/1.16 var(--il-serif); letter-spacing: -0.05em; }
-.il-figure h3 small { display: block; margin-top: 6px; color: var(--il-acid); font: italic 400 clamp(1.25rem, 1.8vw, 1.66rem)/1.2 var(--il-display); letter-spacing: -0.015em; }
-.il-figure--celeste h3 small { color: var(--il-cyan); }
-.il-figure-arttitle { margin-top: 14px; color: #d9ddf5; font: 500 14px/1.7 var(--il-serif); letter-spacing: 0.035em; }
-.il-figure-body { max-width: 31em; margin-top: 15px; color: #e1dff5; font-size: 14.5px; line-height: 1.98; }
-.il-figure-canon { max-width: 32em; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--il-night-line); color: var(--il-night-muted); font-size: 12px; line-height: 1.9; }
-.il-about-figures-note { max-width: 70em; margin-top: clamp(30px, 4vw, 50px); padding-top: 16px; border-top: 1px solid var(--il-night-line); color: var(--il-night-muted); font: 500 11px/1.85 var(--il-mono); }
-
-.il-about-colophon { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr); gap: clamp(28px, 6vw, 92px); padding-top: clamp(44px, 6vw, 86px); }
-.il-about-colophon h2 { margin: 11px 0 0; font: 850 clamp(2.1rem, 3.7vw, 3.75rem)/1.2 var(--il-serif); letter-spacing: -0.05em; }
-.il-about-colophon-copy > p { max-width: 33em; margin-top: 18px; color: var(--il-muted); font-size: 14.5px; line-height: 2; }
-.il-about-colophon-copy .il-link { margin-top: 9px; }
-.il-about-facts { margin: 0; padding: 0; border-top: 2px solid var(--il-ink); align-self: start; }
-.il-about-facts > div { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 12px 22px; padding: 13px 0 14px; border-bottom: 1px solid var(--il-hair); }
-.il-about-facts dt { color: var(--il-muted); font: 500 9.5px/1.8 var(--il-mono); letter-spacing: 0.07em; text-transform: uppercase; }
-.il-about-facts dd { margin: 0; color: var(--il-ink); font-size: 13.5px; font-weight: 600; line-height: 1.75; }
+.il-about-colophon h2 { margin: 6px 0 0; font: 900 clamp(1.9rem, 3.2vw, 3rem)/1.12 var(--il-sans); letter-spacing: -0.05em; }
+.il-about-colophon-copy > p:not(.il-section-tag) { max-width: 32em; margin-top: 13px; color: var(--il-muted); font-size: 14px; line-height: 1.95; }
+.il-about-colophon-copy .il-link { margin-top: 8px; }
+.il-about-facts { margin: 0; border-top: 1px solid var(--il-hair-strong); }
+.il-about-facts > div { display: grid; grid-template-columns: 100px minmax(0, 1fr); gap: 10px 18px; padding: 10px 0; border-bottom: 1px solid var(--il-hair); }
+.il-about-facts dt { color: var(--il-muted); font: 600 11px/1.7 var(--il-sans); letter-spacing: 0.04em; }
+.il-about-facts dd { margin: 0; color: var(--il-ink); font: 600 12.5px/1.7 var(--il-sans); overflow-wrap: anywhere; }
 
 @media (max-width: 980px) {
-  .il-about-hero-row { grid-template-columns: 1fr; gap: 10px; align-items: start; }
-  .il-about-opening { grid-template-columns: 1fr; gap: 12px; margin-left: 0; padding-top: 8px; }
-  .il-about-now-inner { grid-template-columns: 1fr; gap: 10px; padding-right: 80px; }
-  .il-about-now-inner .il-kicker { grid-column: 1; grid-row: 1; padding-top: 0; }
-  .il-about-now-text { grid-column: 1; grid-row: 2; }
-  .il-about-now-note { grid-column: 1; grid-row: 3; margin-top: 4px; }
-  .il-about-now-disc { width: 230px; right: -110px; top: -120px; }
-  .il-about-now-slash { right: 18px; bottom: -150px; height: 300px; width: 50px; }
-  .il-principles-grid { grid-template-columns: 1fr; }
-  .il-principle { padding: 22px 0 24px; border-right: 0; border-bottom: 1px solid var(--il-hair-strong); }
-  .il-principle + .il-principle { padding-left: 0; border-bottom: 0; }
-  .il-about-figures-head { grid-template-columns: 1fr; gap: 13px; align-items: start; }
-  .il-figure, .il-figure--celeste { grid-template-columns: 1fr; gap: 28px; }
-  .il-figure-art { max-width: 560px; }
-  .il-figure--celeste .il-figure-art { margin-left: 0; }
-  .il-about-colophon { grid-template-columns: 1fr; gap: 26px; }
+  .il-about-hero { grid-template-columns: minmax(0, 1fr) 180px; gap: 22px; }
+  .il-about-mark img { width: 170px; }
+  .il-about-figures-head { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .il-about-colophon { grid-template-columns: 1fr; gap: 22px; }
+}
+@media (max-width: 860px) {
+  .il-about-hero { grid-template-columns: 1fr; }
+  .il-about-mark { display: none; }
+  .il-about-zh { font-size: clamp(5.8rem, 23vw, 9rem); }
+  .il-about-stats-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .il-about-stats-inner > div { padding: 15px 0 14px 18px; }
+  .il-about-stats-inner > div:nth-child(odd) { padding-left: 0; border-left: 0; }
+  .il-about-stats-inner > div:nth-child(n+3) { border-top: 1px solid color-mix(in srgb, currentColor 20%, transparent); }
+  .il-about-diptych { grid-template-columns: 1fr; gap: 38px; }
+  .il-figure-art img { aspect-ratio: 4 / 4.7; object-position: 50% 20%; }
 }
 @media (max-width: 560px) {
-  .il-about-hero h1 { font-size: clamp(4.2rem, 23vw, 6rem); }
-  .il-about-latin { font-size: 2.1rem; }
-  .il-about-lead { font-size: 1.38rem; }
-  .il-about-opening p { font-size: 14.5px; }
-  .il-about-now-inner { padding-right: 30px; padding-block: 30px; }
-  .il-about-now-text { font-size: 1.15rem; line-height: 1.8; }
-  .il-about-now-disc { width: 190px; right: -130px; top: -110px; }
-  .il-about-now-slash { right: -20px; height: 260px; width: 42px; }
-  .il-about-section-head h2 { font-size: clamp(2rem, 9.4vw, 2.8rem); }
-  .il-principle h3 { font-size: 1.46rem; }
-  .il-about-figures-head h2 { font-size: clamp(2rem, 9.5vw, 2.9rem); }
-  .il-figure h3 { font-size: 2.35rem; }
-  .il-figure-body { font-size: 14px; }
-  .il-about-figures-note { font-size: 10px; }
-  .il-about-colophon h2 { font-size: clamp(2rem, 9vw, 2.7rem); }
-  .il-about-facts > div { grid-template-columns: 105px minmax(0, 1fr); gap: 10px 14px; }
-  .il-about-facts dd { font-size: 12.5px; }
+  .il-about-hero { padding-top: 28px; }
+  .il-about-zh { font-size: clamp(5.7rem, 26vw, 7.5rem); }
+  .il-about-en { font-size: 2.2rem; }
+  .il-about-lead { font-size: 16.5px; }
+  .il-about-figures-head h2 { font-size: 2.15rem; }
+  .il-figure-art img { aspect-ratio: 4 / 4.8; }
+  .il-figure-copy h3 { font-size: 1.75rem; }
+  .il-about-facts > div { grid-template-columns: 78px minmax(0, 1fr); gap: 8px 12px; }
 }

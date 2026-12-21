@@ -9,7 +9,6 @@
       <span aria-current="page">{{ .Title }}</span>
     </nav>
     <header class="il-essay-head">
-      <p class="il-kicker il-kicker--pink">{{ i18n "ilJournalPageKicker" }}</p>
       <h1>{{ .Title }}</h1>
       {{- with .Summary }}<p class="il-essay-lead">{{ . | plainify | htmlUnescape }}</p>{{ end }}
       <div class="il-essay-meta">
@@ -25,7 +24,6 @@
       {{- partial "anchored_headings.html" .Content }}
     </div>
     <aside class="il-essay-colophon">
-      <span class="il-essay-end" aria-hidden="true">{{ i18n "ilArticleEnd" }}</span>
       <a class="il-textlink" href="{{ "posts/" | relURL }}">← {{ i18n "ilArticleBack" }}</a>
     </aside>
   </div>

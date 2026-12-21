@@ -1,201 +1,160 @@
-# ITERLIGHT · 迭光 — 实施与验收报告
+# ITERLIGHT · 迭光 — 第二轮实施与验收报告
 
-日期：2026-12-21（Asia/Shanghai）· 适用站点：`https://skyrim86.github.io/my-blog/`
+日期：2026-12-21（Asia/Shanghai）· 站点：`https://skyrim86.github.io/my-blog/`
 设计规范：[ITERLIGHT Visual Identity & Design System](ITERLIGHT-Visual-Identity-and-Design-System.md)
 
-## 1. 结论
+## 1. 结论摘要
 
-行间学社正式 Hugo Blog 的公开装帧已从 **PALIMPSEST** 重构为 **ITERLIGHT · 迭光**。
-本轮完成了公共壳、首页、课程目录/课程首页、手记、工坊总览/CMC2026/本博客、关于、检索、
-404 的重写，并让尚未重写的功能模块（读本正文、library、notes、collection、quotes、tags 等）
-通过 token 别名与兼容层接入同一套纸墨、字体与色彩。旧的首页/封面骨架与旧主视觉文件已移除。
+本轮不是给第一轮换色：首页、课程目录/课程主页、手记、工坊/CMC/本博客、关于、搜索、
+404 以及所有空态与语录/标签索引都重新排了版；公共壳、品牌标记、OG、根图标与字体表也
+重新做了。文案按逐页审计大幅删减，删除了空宣言、装饰英文、卷次编号、假占位与大空块；
+空手记不再在首页占一屏。
 
-关键结果：
+**最高优先级的“两套新角色艺术”没有完成。** 本轮没有新的司昼/司夜插画，首页与关于页仍用
+第一轮已审阅的正式原图（只重排构图与字体）。这是最重要的未交付项，不能把版权排版的改进
+等同于新原画；详见第 6 节。
 
-- 桌面 1440、平板 768、手机 390 与 360 五档的最终审计：**210/210 状态**无横向溢出、无破图、
-  无 JS/请求错误、主题状态正确（当前运行记录见第 7 节）。
-- axe-core WCAG 2.0/2.1/2.2 A+AA 全页扫描（关键面）**0 违规**。
-- 功能回归：主题切换/持久/跨页、夜景图、手机目录、检索、读本设置与练习 dialog、无 JS 基线全部通过。
-- 生产构建 `hugo --minify --gc --cleanDestinationDir`：92 pages、61 个公开 HTML（其余为分页/别名、
-  站内 15 个重定向）；0 WARN。`check-*`、体积预算等校验均通过（第 6 节）。
-- 搜索首包 **176 KiB gzip ≤ 180 KiB** 预算；没有增加索引体积。首页 IR 新主视觉增量未改变既有课程/正文。
+主要结果：
 
-## 2. 为什么改：改造前的可见问题
+- 最终全量：21 页 × 1440/768/390 × 亮/暗 = **126/126** 状态通过溢出、破图、h1 与 axe WCAG 2
+  A/AA 扫描（**0 violations**）。主要 10 页另测 360 的亮/暗 **20/20** 干净。
+- 交互核验 **40/40**：主题切换/持久/OS 偏好、移动目录与 Esc 焦点、音乐面板、搜索（结果、
+  零结果、范围筛选、`/`）、读本设置/专注模式/随堂练习、无 JS 基线。
+- 生产构建：92 pages、61 个公开检查页 + 15 个保留的重定向、76 个 HTML、0 WARN；
+  `check-css-split`、全部内容/公式/搜索/链接/体积/一致性检查通过（第 5 节）。
+- 页面拆包保持原预算：搜索首包 **175.3 KiB gzip**（≤180），整站 26,444 KB raw /
+  14,146 KB gzip，单页最大 848 KB raw / 75 KB gzip。
 
-两份审计在过程区：`../../work/iterlight/audit-site.md`（PALIMPSEST 基线与全站）、
-`../../work/iterlight/audit-v2.md`（ITERLIGHT v2 原型复核）。要点：
+**保留限制（简表）**：新角色原画未生成；4 个读本章节、`materials`、`toolbox` 共 6 页仍走
+旧功能样式表（token 已统一、功能已验）；2 条指向已空知识库的旧锚点仍有 warning；
+CMC 夜间版概念图已生成但没有页面使用；没有新公开文章。没有编造评分或“已完成”的假象。
 
-1. 旧首页像“纸本编辑 + 四章”，识别力来自角色大图，但层级偏叙事，课程与真实进度不够抢眼；
-   深色面（工坊）缺一块真正的色彩事件。
-2. v2 原型中，P3 棱镜/柱体以 z-index 直接压在人像上，视觉上像贴纸；轨道与角色抢焦点。
-   移动端菜单越界、主题按钮在 ≤880px 消失、亮色几何带压文案。
-3. 旧公共壳对内容页面很强，但课程/项目/手记/关于之间缺少“下一层”的版式差异；目录、搜索、
-   tags 等次级页仍带旧式圆形装饰与罗马数字饰件。
-4. 空态（手记/知识库/笔记/收藏馆）已有真实留白与插画，但壳与卡片语言没统一到新主题。
+## 2. 本轮主线
 
-本轮接受的方向：**不重生成角色，重排构图与版式**。用椭圆透镜、共用圆心的轨道与折光 echo
-把数学变成空间结构；让颜色承担页面分区（蓝=课程、粉=手记、深蓝=工坊、纸=关于与档案）；
-让旧功能页只换皮不丢功能。
+第一轮 ITERLIGHT 已把主题换名、换色、换字，但多数页面仍像“同一套纸本的几章”：首页
+有大宣言与大空段，读本内页还由旧 serif 规则压住 H1；手记没有内容却占一整块粉色版位；
+课程、工坊、关于之间缺少真正不同的构图。第二轮改为：
 
-## 3. 最终艺术方向与设计决定
+1. **一张海报一个主角。** 首页做满幅的日间青场（夜间换成深紫墨 + 塞莱斯特在左）；课程是
+   大型读本封面 + 蓝底课表；工坊是深场 CMC 概念海报；关于是双透镜 + 双联原画 + 四格数字。
+2. **字面换成当代艺术字排。** 中文大标题从衬线改为 Noto Sans SC 900，英文由 Archivo
+   承担，不再用 Instrument Serif 斜体做通用栏目标题；只有读本正文保留 Noto Serif 阅读面。
+3. **色彩是面积，不是点缀。** 日间 `#F4F0E7` 暖纸 + `#101118` 墨 + `#1F3BFF` / `#02A6EE`
+   / `#FF3F83` / `#DFFF3F`；夜间 `#0B0822` 底、暖白字、提亮的同族光谱。大色块彼此直接
+   切换，不再加玻璃、阴影、渐变边框。
+4. **装饰退场。** 双透镜（Double Lens）取代旧“行间折光”；免费的海报字与轨道线不再
+   到处出现；CMC 封面换成有数学组织逻辑的 TDOA 相位图版；其他数学研究不上线。
+5. **文案减负。** 先审计再改：删掉“自由与秩序”式宣言、重复定位语、装饰英文副题、
+   01/02 编号、过度文学化的“卷首语”与假“待刊”。剩下的文案只交代事实、出处、许可与操作。
 
-- **标志 C“行间折光 / Interval”**：两条支架 + 三束折光 + 酸绿点。已取代 PALIMPSEST 的印章式
-  顶部标记，并同步 favicon、apple-touch、页脚、OG。
-- **首页**：暖纸 → 蓝色大课表（4/18、四讲）→ 粉色手记留白 → 深色工坊 CMC 概念图 → 关于短句。
-  叙事长度从旧版四章压到一屏多；CTA 可直接进读本或工坊。
-- **人物**：沿用审阅通过的 Mio 日图与 Céleste 夜图；`srcset` 增加 560/840/1122 三档（从既有
-  1122×1402 绘景派生，1122 档是 WebP→WebP 重编码，不冒充原始 PNG）。日/夜主图按主题切换，
-  首屏只预取当前主题图。关于页两位主持者各占整栏，不再用卡片墙挤在 About 顶端。
-- **每页有“一眼可记”的结构**：课程蓝课表、手记粉色 `il-journal-empty`、工坊 `il-atelier-feature`
-  深蓝主档、关于双栏 Hero + 数字事实、检索的 74px 大字输入与结果行、404 的 “Lost in light.”
-  几何折光图。
-- 旧 `interlinear*.css` 的首页/封面两包退役；保留 `interlinear.css` 仅作未迁移功能的兼容层。
+## 3. 逐页发生了什么
 
-## 4. 资产：保留、重做与不做的
-
-| 类别 | 处理 | 证据 / 说明 |
-| --- | --- | --- |
-| 两位角色原图 | **保留**，不重生成 | 原角色图审过；重生成有身份漂移风险。原图在过程区 prototype/art-source；站点只放派生 WebP |
-| 角色响应式档 | **重做** | 560 / 840 / 1122：约 116 / 218 / 355 KB（Mio）与 111 / 210 / 361 KB（Céleste） |
-| CMC 项目封面 | **重做（SVG）** | `static/iterlight/art/field-cmc.svg`，820×640，约 5.9 KB；`tools/iterlight/make-field-art.py` 可复跑。概念示意，模板图注明确“不是实验数据” |
-| 工坊主档图 | **新增** | 同上图，在深色块中作主视觉；不再手绘旧帆船/等高线封面 |
-| Logo | **新选 C** | `static/iterlight/brand/brand-mark*.svg`；候选 A/B/D 仅留过程区 |
-| favicon / apple-touch | **重做** | 由 favicon.svg 光栅化；ico 6777 B，16px 710 B，32px 1401 B，apple-touch 6417 B |
-| OG 分享图 | **新增** | `static/iterlight/og-1200x630.jpg`，约 191 KB，1200×630；源模板 `tools/iterlight/og-source.html` |
-| 字体 | **新增/自托管** | Noto Serif SC 子集 665 KB、Noto Sans SC 子集 511 KB、Instrument Serif ×2、DM Mono ×2；OFL 原文在 `static/fonts/iterlight/licenses/` |
-| 旧 PALIMPSEST 主视觉与封面 | **退役** | `static/interlinear/`（约 915 KB）与 `interlinear-home.css` / `interlinear-covers.css` 删除；对应 dead partials 一并删除 |
-| 课程/文章正文、数据 | **未改** | 不新增公开文章，不公开草稿，不恢复归档课程 |
-
-## 5. 实现与架构变化
-
-### 5.1 新增与新写
-
-- 公共壳：`layouts/_partials/iterlight-{header,footer,styles,about}.html`；
-  `il-breadcrumb.html`、`il-project-meta.html`、`il-doc-tree.html`。
-- 页面模板：`layouts/home.html`、`layouts/courses/{catalog,book-home}.html`、
-  `layouts/posts/{journal,single}.html`、`layouts/projects/{list,project-home,single}.html`、
-  `layouts/search.html`、`layouts/404.html`。
-- 设计系统 CSS（`assets/css/iterlight/`，合计约 123 KB 未压缩源、按页拆成 6 个 bundle）：
-  `00-tokens.css`、`10-core.css`、`20-home.css`、`30-courses.css`、`40-journal.css`、
-  `50-workshop.css`、`60-about.css`、`70-pages.css`。
-- 主题脚本：`assets/js/home-tone.js`、`static/bell/tone.js`、`assets/js/music.js` 与
-  `assets/css/music/player.css` 的主题适配。
-- 资产：`static/iterlight/`（品牌、art、og）、`static/fonts/iterlight/`、
-  `tools/iterlight/{subset-fonts.py,make-field-art.py,og-source.html}`。
-- 门禁：`scripts/check-css-split.mjs` 重写为 ITERLIGHT 契约；`check-content-dates.mjs` 不再依赖
-  已不存在的 `#ix-courses`，改从真实首页链接核对最新课程单元。
-
-### 5.2 关键机制
-
-1. **按页样式拆分不会串包**：`iterlight-styles.html` 给 `resources.Concat` 不同目标名（home、courses、
-   journal、workshop、about、pages）。此前同名目标导致 Hugo 缓存让所有页共用第一个 bundle，
-   部分新页变黑字/无样式——已修并由门禁查「每页只带其一」。
-2. **新旧样式隔离**：新主页跳过旧 `interlinear.css` 与 `30/40` 功能表；旧功能页仍加载它们，
-   且 token 文件把 `--f-*`、`--ix-*` 映射到 `--il-*`，所以读本、library、notes、collection 等
-   不需要各自重写也能换到同一纸墨与字体。`check-css-split.mjs` 锁死 fresh 页不得加载旧层、
-   旧功能页必须保留兼容层。
-3. **主题状态**：`skyrim-tone-v1` 唯一键，兼容 `pref-theme`；`?tone=`/`#night` 仅覆盖本次会话。
-   首绘前 `home-tone.js` 写 `data-theme`；`tone.js` 驱动按钮 `aria-pressed`、可见标签、
-   View Transition 与跨页 tone 参数。首屏夜图按 with CSS/HTML 切换，弱网不先下昼图再用夜图覆盖。
-4. **音乐不抢阅读**：默认隐藏悬浮盘，页脚「音乐」按钮经 `data-music-open` 打开既有 shadow DOM
-   乐器面板；开始播放才显示右下小盘。读本 “Aa” 控件不再被压住，手机页头不再出现突兀圆盘。
-5. **可访问性补丁**：tone.js 在 DOM/字体就绪及 resize 时检查 `.katex-display`、内容表/代码是否
-   真溢出，若溢出再补 `tabindex=0`、`role=group` 与 i18n `aria-label`；不增加无意义的 Tab 停靠。
-6. **i18n**：新增 `il*` 键覆盖所有新文案；`check-i18n.mjs` 通过。模板中不再输出旧关于页/旧首页
-   文案；旧的 `content/about.md` 不再被渲染。
-7. **404 重写**：仍由 `layouts/404.html` 输出（原有意覆盖之一），保留 noindex、单 h1、
-   返回首页/搜索/知识库三入口；修复旧 404 提示文字与巨大数字重叠的问题。
-
-### 5.3 旧骨架清退
-
-删除：`layouts/_partials/{folio-footer,folio-styles,bell-about,ix-project-card,ix-cover,room-header,room-nav-script}.html`、
-`assets/css/{interlinear-home,interlinear-covers}.css`、`assets/js/home-cover.js`、
-`static/interlinear/` 全部旧图、`static/iterlight/brand/candidate-*.svg`。
-保留：`assets/css/interlinear.css`（注记为兼容层，只服务未迁移功能页）、
-`interlinear/` 之外的旧 PaperMod 功能资源。
-
-## 6. 自动化验证
-
-运行环境：Hugo 0.165.0 extended、Node 24、Edge 143（Playwright/CDP）、Git Bash
-`D:\DevEnv\toolchains\Git\bin\bash.exe`；本地静态产物由 `work/iterlight/serve-public.mjs 4311` 提供，
-路径前缀 `/my-blog/`。构建目录 `public/` 已用 `--cleanDestinationDir` 清空后重建。
-
-| 校验 | 结果 |
+| 页面 / 区域 | 本轮的实际变化 |
 | --- | --- |
-| `hugo --minify --gc --cleanDestinationDir` | 通过；92 pages、61 个公开 HTML + 15 重定向、0 WARN |
-| `node scripts/check-css-split.mjs` | 通过；首页 1、旧功能页 29、检查 61 HTML |
-| `node scripts/check-content-dates.mjs` | 通过；sitemap 54 条、课程页 8 条；最新 2026-12-18 已列首页 |
-| `node scripts/check-links.mjs` | 通过；76 页面、3548 条站内链接、锚点全命中 |
-| `node scripts/check-search.mjs` | 通过；常用查询 6/6；首包 175.3→**176 KiB gzip**（预算 180） |
-| `node scripts/check-i18n.mjs` | 通过；字面量 key 全部存在且非空（1010 调用 / 968 键量级） |
-| `node scripts/check-prose.mjs`,`check-seo.mjs`,`check-textbooks.mjs` | 全部通过；SEO 未改坏 JSON-LD/sitemap/RSS/robots |
-| `node scripts/check-consistency.mjs` | 通过；CI、push-blog、体检面板 22/21/21 项一致 |
-| `bash scripts/report-size.sh` | 通过；整站 26,464 KB raw / 13,956 KB gzip（预算 55,296 / 29,696）；单页最大 849 KB raw / 76 KB gzip；搜索 176≤180 |
-| `check-sections.sh`,`check-frontmatter.sh`,`check-tags.sh`,`check-katex-pairing.sh` | 通过 |
-| `check-course-catalog.mjs`,`check-consistency`,`check-editor-schema` 等 | 通过 |
+| 首页 hero | 满幅青场；左侧巨大「迭光 / ITERLIGHT」，右侧司昼原画，两枚入口与真实 4/18 credit；五格 rail 取代花哨索引；严格只留“课程读本、数学建模与本站工程记录”。**暗色反转为紫墨场，塞莱斯特在左、标题在右**，不再与日间镜像；手机 390 暗色小圆章已移出标题区。 |
+| 首页 hero 之后 | 直接进入「课程」：回归分析大标题、进度与四讲；**空手记大版块被删**（无公开文章时整段不出现）；工坊深场用 CMC 相位图版；关于只留一句与链接；无第二套大宣言。 |
+| 课程目录 | 大 H1「课程」；左侧课程主卡（校名/课号/中英课名/真实摘要/4/18/两个行动），右侧蓝底 syllabus 只列已上线四讲；分类/最新发布/形式作为真实事实行；底注与来源。旧 H1 上的英文斜体叠字已去掉。 |
+| 课程主页 | 纸面 H1；深色进度牌 4/18、来源、更新、作者、许可链接；课节目录只列已上线章，未发布章折叠可展；底部“原课与编校”。 |
+| 读本 4 课 | H1 重设行高并断开英文叠字；标题/正文/侧栏字族恢复到 Sans 标题 + Serif 正文（由 30-courses 覆盖）；修好练习题标签对比与 opacity；深浅主题、390 宽度实际截图检查。布局保留原有读本骨架。 |
+| 手记 | 紧凑空态：粉色小面板“还没有公开文章”、两个出口、无假封面；标题下方只保留“学习记录与项目随记”。有真文章时才出现列表。 |
+| 工坊 | 深场 CMC 主档：整幅 **CMC Phase Plate** 概念海报（含“概念图版 · 非实测数据”图注）、标题、摘要、标签与入口；下面「其他项目」两行（本博客的说明、标签与下载/源码链接已清理）。 |
+| CMC2026 | 深场 H1 CMC2026、标签、整幅相位图版与明确图注；项目说明；2 列 16 篇文档目录按章节分组；手机 H1 已缩到不裁字。 |
+| 本博客 | 去掉旧式装饰侧栏；文件式大标题 + 一句说明 + 技术标签/源码/ZIP/日期；正文保留；移动端可读。 |
+| 关于 | 大「关于」+ 蓝 ITERLIGHT + 双透镜大图；四格真实数字（1 门课 / 4·18 / 2 项目 / 0 手记）；司昼与司夜双联原画与缩短的档案；真实刊记与来源许可。 |
+| 搜索 | 新 H1 与输入框；索引加载前保持禁用；快速入口只收 6 个真页面（去掉空的知识库/收藏等）；真实检索、命中数、零结果与范围筛选由原脚本驱动；`/` 快捷键仍到输入框。 |
+| 404 | 深/浅两套 Double Lens 几何图 + 巨大 404；去掉英文口号；首页/搜索/课程三个出口；`noindex` 保留。 |
+| 知识库 / 笔记 / 收藏馆 | 空态统一成 `il-blank`：小粉面板 + 一句事实 + 两个真实出口，不再用旧大型空态；旧功能模板仍在数据非空时保留。笔记的本地 Markdown 预览按钮与安全说明保留。 |
+| 语录 | 40 条引文重新排版：大 H1、搜索与语言筛选、计数、衬线引文、复制按钮与反馈；H1 与 lead 的叠字间距已修。 |
+| 标签 / 分类 / 系列 / 词条页 | 总览改为 4 列词典式索引 + 原生筛选（terms-filter）；词条页改为新列表模板、每页 10 条并保留旧 `/page/1/` 重定向；旧的总览 serif 版式已移除。 |
+| 页脚 / 公共壳 | 新 Double Lens + 刊名；主题键名/可见标签；移动菜单 popover 与键盘焦点；夜墨页脚在旧功能页上也被强制回正确对比（修了链接变深蓝的低对比问题）。 |
+| 其余旧页 | 材料索引、toolbox 与读本内部仍加载旧功能 CSS；只换 token，未重写版式（已知限制）。 |
 
-体积增量来自两张头像的响应式档与新 OG/字体；旧 `static/interlinear/` 约 915 KB 已抵消一部分。
-所有预算保持原值，没有为了让检查变绿而抬高上限或删检查。
+## 4. 资产与品牌
 
-## 7. 浏览器与视觉验收
+| 资产 | 本轮处理 | 证据 / 边界 |
+| --- | --- | --- |
+| 品牌标记 | **重新设计**：Double Lens / 双透镜 | `static/iterlight/brand/brand-mark{,-paper,-mono}.svg`、`favicon.svg`；`make-brand-icons.py` 同几何生成根图标 |
+| 根图标 | **重做**：ico 16/32/48、16/32 PNG、180 Apple icon、Safari mask | `python tools/iterlight/make-brand-icons.py`；旧的肖像吉祥物图标不再被引用 |
+| OG 分享图 | **重做**：1200×630，日间青场 + 司昼 + Archivo/Sans 字排 | `static/iterlight/og-1200x630.jpg`（约 152 KB）；源/渲染器 `tools/iterlight/{og-source.html,render-og.cjs}` |
+| 新字体 | **新增 Archivo**（拉丁 display），`--il-display` 改读 Archivo | `static/fonts/iterlight/files/archivo-latin-wght-normal.woff2` + OFL 许可；Noto SC 子集重跑；Instrument Serif 仅旧表使用 |
+| CMC 概念图 | **换成数学生成图版 CMC Phase Plate**（纸面日版为主） | `static/iterlight/art/field-phase-day{,-820}.webp`；`tools/iterlight/math-art/` 脚本、manifest 与 README；**概念图版，非数据/非计算结果**；night 版未接线 |
+| 旧 field-cmc.svg | **删除**（含旧生成器） | 模板与样式已零引用；git 历史保留 |
+| 司昼 / 司夜原画 | **沿用第一轮原图，没有重生成** | 560/840/1122 WebP；来源 `prototype/art-source/iterlight-v2/GENERATION_LOG.md`；本轮没有任何新原画可宣称 |
+| 正文、课程内容、数据 | **未改** | 没有新增公开文章、没有恢复归档课程；只改模板/样式/i18n 文案/`data/workshop.yaml` 的自环 |
 
-测试脚本（过程区）：`work/iterlight/audit.cjs`（Playwright + axe-core，5 档视口 × 亮暗、
-全页滚动加载、溢出/破图/错误/对比/焦点区域检查）、`work/iterlight/functional.cjs`
-（真实点击与键盘流）。最终一次运行的结果存 `work/iterlight/audit-results.json`、
-`functional-results.json`；截图在 `work/iterlight/r1…r9`、`m1`。
+## 5. 自动化验证（2026-12-21 最终一轮）
 
-页面集（21 类）：首页、/courses/、课程主页、lesson-01/03（读本正文）、/posts/、/projects/、
-CMC 项目、本博客项目、/about/、/search/、/tags/、/library/、/notes/、/collection/、/quotes/、
-materials、CMC 子目录、CMC 文档、CMC 解法文档、404。
+环境：Hugo 0.165.0 extended（Windows）、Node 24、Edge + playwright-core。预览
+`http://127.0.0.1:4311/my-blog/`（`work/iterlight/serve-public.mjs`）读取 `public/`。
 
-视口 × 主题：1440、1280、768、390、360 × light/dark。
-检查项：无 JS 异常/请求错误（本地 Giscus 与 favicon 除外判读）、无破图、无横向溢出、
-字体加载、主题正确、单 h1、axe-core A/AA（颜色对比、target-size、scrollable-region-focusable、
-label-content-name-mismatch 等）。
+| 校验 | 最终结果 |
+| --- | --- |
+| `hugo --minify --gc --cleanDestinationDir` | 通过：92 pages、3 paginator、13 aliases（共 15 重定向）、76 HTML；0 WARN |
+| `node scripts/check-css-split.mjs` | 通过：扫 76 HTML，检查 61 页（首页 1、旧功能页 6、跳过重定向 15）；公共壳与拆包契约一致 |
+| `check-consistency` / 管理端单测 | 通过；`node --test` **31 pass / 0 fail** |
+| `check-i18n.mjs` | 通过：152 模板、908 字面量调用、1050 个键 |
+| `check-content-dates`, `check-search`, `check-links` | 通过；sitemap 54 条；常用查询 Top 3 6/6，首包 **175.3 KiB gzip**；76 页/2742 条站内链接，**2 条旧锚点 warning**（见限制） |
+| `check-course-catalog`, `check-textbooks`, `check-cards`, `check-deck` | 通过（卡片组按空清单正常跳过） |
+| `check-math-syntax`, `check-math-katex` | 通过：全站 52 文件 / 6774 个数学区 / 2434 条去重均可解析 |
+| `check-prose`, `check-seo`, `check-katex-pairing` | 通过；JSON-LD / sitemap / RSS / robots / 订阅产物正常 |
+| `check-frontmatter`, `check-sections`, `check-tags`, `check-editor-schema` | 通过；52 文件、31 sections、6 标签；无漂移 |
+| `report-size.sh` | 通过：整站 26,444 KB raw / 14,146 KB gzip；单页最大 848 KB raw / 75 KB gzip；搜索 176 KB ≤ 180 |
+| 布局 + axe 审计（全 21 页×1440/768/390×亮暗） | **126/126** clean；0 axe violations；无横向溢出/破图/缺 h1 |
+| 布局 + axe 审计（主 10 页×360×亮暗） | **20/20** clean；无溢出 |
+| `work/iterlight/functional.cjs` | **40/40** 通过：主题、持久化、OS、URL 覆盖、手机 index、音乐、搜索、读本、无 JS |
+| `python -X utf8 tools/test_content_pipeline.py` | 4 tests OK |
 
-功能回归（Playwright，40 项断言，最终运行 **40/40 通过**）覆盖：
+审计脚本/原始结果/截图在过程区 `work/iterlight/round2/`：`audit-03.log`（最终主要页 60 状态）、
+`audit-final.log`（字体重跑后的 126 状态最终全量）、`audit-360.log`（360 的 20 状态）、
+`functional-02.log`（40 项）、`shots-08/`（本轮视觉截图）、
+`copy-audit.md`（文案审计）。最终截图覆盖 1440、390、亮暗，关键页面含全页截图；
+`shots-06/` 保留了收尾前的 1440/390 截图作对照。768 档做了完整审计并记在日志里，
+未另存一套截图。审计不是只看代码：页面在真实 Edge 中加载、
+滚到全页、等待字体与图片，再量 `scrollWidth`、visible overflow、破图、h1、axe 与点击目标。
 
-- 首页点击主题 → `data-theme=dark`、`skyrim-tone-v1=dark`、按钮可见标签“日间”、`aria-pressed=true`、
-  Celeste 夜图显示、昼图隐藏；刷新与跨页保持；切回 light 持久；新访客无存储、OS dark → 夜间；
-  `?tone=light` 临时覆盖不写偏好。
-- 手机（390）目录按钮 → `#il-index` 原生 popover 在视口内、10 个链接；Esc 关闭并归还焦点；
-  外点关闭；切夜间后夜图显示；悬浮音乐盘初始隐藏。
-- 检索输入启用、空查询 9 个真实快捷入口、“回归分析”18 条结果、`qwertyuiopasdf` 0 条提示、
-  `Hugo` + projects 过滤到本博客；`/` 快捷键跳转并聚焦搜索框。
-- 读本设置面板、专注模式、练习 dialog 开关、目录链接存在；无 JS 下首页/课程/手记/关于/工坊
-  仍单 h1、无溢出、内容可读。
-- 页脚「音乐」打开真实播放器面板；关闭后页面不残留悬浮小盘。
+## 6. 未解决 / 实现限制（必须读）
 
-截图人工复核：1440 亮/暗、390 亮/暗关键页全页；重点确认：课表块不压字、移动端长标题与
-文档描述换行、404 数字与提示不重叠、关于页两位角色宽幅排版、嵌套 CMC 文档的公式/表格可读。
+### 6.1 最高优先级未交付：没有新角色原画
 
-**明确没有做的浏览器/设备**：Safari、Firefox、iOS/Android 真机、读屏实机（VoiceOver/NVDA）。
-axe 与 Playwright 的通过不等同于真机无障碍认证；部署后以 Chrome/Edge 桌面 + 缩放 200% 再抽查。
+- 现有司昼/司夜原画仍是第一轮审阅通过的版本。它们在版式上被重新组织（满幅、日夜反转、
+  关于页双联），但**插画本身没有改变**；对“更靠近 Mika Pikazo 的清澈色彩、平面构成、
+  实验感与成熟人物姿态”的要求，现有图仍偏精致商业二次元插画。字体与色场不会把这个问题
+  变成已完成。
+- 图像服务已建立计划（`ITERLIGHT 2.0 · 司昼 · 向日面`，high 请求，1536×1024，
+  identity 参考 `blog-mio-day-v2`），但 `image_studio arm` 返回
+  `waitingForUser: true` / `consent: false`。此前聊天内的选择“允许生图，直接生成”属于
+  问答控件，图像服务没有把它识别为当轮的用户消息；没有调用 `studio_generate`，没有绕过
+  门槛，也没有用其他模型/API 或低质量替代品假冒。
+- **解除条件很简单**：用户在下一条普通聊天消息里直接写「允许生图，直接生成」；即可在同一
+  计划上继续做司昼/司夜的新原画、多轮比较与正式的 identity 审阅。当前工作区与验收结果不
+  冒充这一步已完成。
 
-## 8. 限制与后续建议
+### 6.2 旧功能页残留（已验但未完全重写）
 
-1. **未迁移功能页**（library / notes / collection / quotes / tags / 读本正文等）仍是旧模板配
-   token 兼容层：视觉已统一到暖纸、紫墨、自托管字体，但部分次级组件（空态外框、旧分页、
-   老筛选条）仍有旧结构痕迹。下一轮宜逐页把模板迁到 `layouts/` 新壳并在 `check-css-split.mjs`
-   加 fresh 规则，再删旧规则。
-2. **compat 层与 PaperMod 旧壳仍在首屏加载**：新页 body/header/footer 已替换，但 `extend_head.html`
-   仍会合并旧 `stylesheet` / 部分旧脚本。本轮没有动主题 hook 的全局加载顺序以降低功能回归风险；
-   后续可在新页面排除无用旧 JS/CSS，进一步减首屏。
-3. **音乐面板依赖 Shadow DOM 与原功能脚本**：未改歌单/音频资源；只调整入口与悬浮位置。
-   未验证每个浏览器/设备的 autoplay 限制（开始播放仍需用户手势，符合现状）。
-4. **原角色图分辨率 1122×1402**：大屏 2x 下 Hero 为放大使用；1122 档是重编码派生，不是重新
-   生成的高分辨率原图。若以后需要更清晰的 Hero，应另立角色一致性审阅，不静默换图。
-5. **首页 CMC 图是概念构图**，已在图注/alt 明确，不应当被引用为实验数据；后续如需数据图，
-   另做可溯源数据可视化替换，保留“概念图”标签直到有真实数据。
-6. **内容依赖**：首页四讲与 4/18、课程页 18 单元等均由真实数据驱动。未来新增单元/文章后
-   要重拍截图并重跑字体子集（新字符）与相关日期/链接/搜索门禁；不要手填假数量。
-7. **Giscus**：本地预览的 404 来自 giscus.app（无法为 127.0.0.1 找到讨论），线上以正式域名验证；
-   自动化已把 giscus 响应与真实站内 404 区分。部署后需查看真实评论区主题同步。
+- 6 个页面仍走旧样式表：`courses/regression-analysis/lesson-01…04`、`materials`、`toolbox`。
+  它们已继承新 token，H1/正文/按钮有本轮覆盖，读本功能与主题切换实测通过；但阅读器里
+  的旧控件、折叠组件与部分工具栏细节仍是旧材质，属于看得见的残留。旧版 `30-courses` /
+  `interlinear` 此时仍不可删；等逐页迁移后再移出页型表。其他页面（含知识库空态、语录、
+  标签、空收藏馆、手记空态）已切成新壳。
 
-## 9. 提交与部署
+### 6.3 已知小问题
 
-本轮变更将随同一个常规提交进入 `main`；随后 GitHub Actions `validate → build → deploy`
-（Pages）执行上线。最终提交哈希、Actions 运行号与线上实测结果记在本轮交付的最终说明中。
-回滚：本主题变更集中在 `layouts/`、`assets/css/iterlight/`、`assets/js/{home-tone.js,music.js}`、
-`static/iterlight/`、`static/fonts/iterlight/`、`static/bell/tone.js`、`i18n/zh.toml`、门禁与文档；
-如需回退，整提交 revert 即可恢复 PALIMPSEST 旧模板、旧首页与旧图片（旧图在本轮提交父节点仍可取得）。
+- `check-links` 的两条 warning：`toolbox` 指向 `/library/#math`、旧 `cs` 页指向
+  `/library/#cs`。知识库为空，页面不再渲染这两个锚点；链接本身可打开。没有通过恢复空
+  内容或修改正文来强行消 warning。
+- 关于页没有生成新角色；`field-phase-night` 生成了但没有页面使用（当前深场用纸面海报）。
+  `Bipolar Weave` / `Spectrum Bloom` 没有上线，不占页面。
+- 本轮没有新公开文章；首页的手记只通过 rail 进入，未占大区块。
+- 审计的视觉溢出检查豁免了 `katex` 等正式内容的内层滚动；公式/表格依靠原有脚本补
+  `tabindex`。axe 不等于完整 WCAG 认证。
+- 页面间的旧“归档”路由（`/page/1/`）保持重定向；15 个重定向不删。
+
+## 7. 变更、发布
+
+- 全部改动在 `my-blog` 工作区（主分支），本轮**未改正文内容文件**。
+- 生成/工具：`tools/iterlight/make-brand-icons.py`、`render-og.cjs`、`math-art/` 归档；
+  `tools/iterlight/README.md` 更新；旧 `field-cmc` 与生成器删除。
+- 文档：本报告与设计系统已按第二轮重写（取代第一轮描述）；`AGENTS.md` 的 ITERLIGHT 规则
+  更新为现行页型与 guard。
+- 验证命令与输出见 `work/iterlight/round2/final-*.log`；截图见 `shots-08/`。提交后即可用
+  仓库固定入口验证部署与线上页面（见最终回复中的提交/部署结果）。

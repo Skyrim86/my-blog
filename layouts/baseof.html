@@ -28,6 +28,7 @@
 
 <!DOCTYPE html>
 {{- $theme := site.Params.defaultTheme | default "auto" }}
+{{- $isFresh := partial "iterlight-is-fresh.html" . }}
 {{- if eq $theme "dark" }}
 <html lang="{{ site.Language.Locale }}" dir="{{ .Language.Direction | default "auto" }}" data-theme="dark">
 {{- else if eq $theme "light" }}
@@ -37,10 +38,16 @@
 {{- end }}
 
 <head>
+    {{- if $isFresh }}
+    {{ partial "iterlight-head.html" . }}
+    {{- else }}
     {{- block "head" . }}{{ partial "head.html" . }}{{ end }}
+    {{- end }}
     <link rel="icon" href="{{ "iterlight/brand/favicon.svg" | relURL }}" type="image/svg+xml">
     <link rel="stylesheet" href="{{ "fonts/iterlight/fonts.css" | relURL }}">
+    {{- if not $isFresh }}
     {{ partialCached "bell-styles.html" (slice "study" "finish") "inner" }}
+    {{- end }}
     {{ partial "iterlight-styles.html" . }}
     {{- /* Publish a stable name for the static quotes page as well. */}}
     {{ $early := resources.FromString "bell/initial-tone.js" (resources.Get "js/home-tone.js" | minify).Content }}

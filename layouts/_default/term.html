@@ -1,0 +1,41 @@
+{{ define "main" }}
+<article class="il-term il-shell">
+  {{ partial "il-breadcrumb.html" . }}
+  <header class="il-term-head">
+    <h1>{{ .Title }}</h1>
+    {{- with .Description }}<p class="il-term-lead">{{ . }}</p>{{ end }}
+    <p class="il-term-count">{{ i18n "ilTermCount" (dict "count" (len .Pages)) }}</p>
+  </header>
+  {{- $paginator := .Paginate (.Pages.ByDate.Reverse) 10 }}
+  {{- with $paginator.Pages }}
+  <ol class="il-term-list">
+    {{- range . }}
+    <li>
+      <a href="{{ .RelPermalink }}">
+        <span class="il-term-main">
+          <strong>{{ .Title }}</strong>
+          {{- with .Summary }}<span>{{ . | plainify | htmlUnescape | truncate 130 }}</span>{{ end }}
+        </span>
+        <span class="il-term-side">
+          {{- if not .Date.IsZero }}<time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>{{ end }}
+          <b aria-hidden="true">↗</b>
+        </span>
+      </a>
+    </li>
+    {{- end }}
+  </ol>
+  {{- else }}
+  <div class="il-blank-panel"><div><h2>{{ i18n "ilTermEmptyTitle" }}</h2><p>{{ i18n "ilTermEmptyBody" }}</p></div></div>
+  {{- end }}
+  {{- if gt $paginator.TotalPages 1 }}
+  <nav class="il-pager" aria-label="{{ i18n "ilPagerLabel" }}">
+    {{- if $paginator.HasPrev }}<a href="{{ $paginator.Prev.URL }}">← {{ i18n "ilPagerPrev" }}</a>{{ else }}<span></span>{{ end }}
+    <span>{{ $paginator.PageNumber }} / {{ $paginator.TotalPages }}</span>
+    {{- if $paginator.HasNext }}<a href="{{ $paginator.Next.URL }}">{{ i18n "ilPagerNext" }} →</a>{{ else }}<span></span>{{ end }}
+  </nav>
+  {{- end }}
+  <nav class="il-term-foot">
+    <a class="il-link" href="{{ .Parent.RelPermalink }}"><span aria-hidden="true">←</span> {{ .Parent.Title }}</a>
+  </nav>
+</article>
+{{ end }}

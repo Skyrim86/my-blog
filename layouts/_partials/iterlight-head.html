@@ -1,0 +1,76 @@
+{{- /* Clean head for fresh ITERLIGHT pages: metadata + social cards + the new
+       stylesheet bundle only. No PaperMod core CSS and no legacy study sheets. */ -}}
+{{- $description := "" -}}
+{{- with .Description }}{{ $description = . | plainify | htmlUnescape }}{{ else }}{{ with .Summary }}{{ $description = . | plainify | htmlUnescape }}{{ else }}{{ $description = site.Params.description | default site.Title }}{{ end }}{{ end -}}
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ if .IsHome }}{{ site.Title }}{{ else if eq .Kind "404" }}404 | {{ site.Title }}{{ else }}{{ .Title }} | {{ site.Title }}{{ end }}</title>
+<meta name="description" content="{{ trim $description "\n\r\t " }}">
+<link rel="canonical" href="{{ .Permalink }}">
+<meta name="robots" content="{{ if eq .Kind "404" }}noindex{{ else }}index, follow{{ end }}">
+<meta name="author" content="Skyrim">
+<link rel="alternate" type="application/rss+xml" href="{{ "index.xml" | absURL }}" title="{{ site.Title }}">
+<meta name="theme-color" content="#F4F0E7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0B0822" media="(prefers-color-scheme: dark)">
+{{- if hugo.IsProduction | or (eq site.Params.env "production") }}
+{{- partial "templates/opengraph.html" . }}
+{{- partial "templates/twitter_cards.html" . }}
+{{- partial "templates/schema_json.html" . }}
+{{- end }}
+{{- $vt := resources.Get "css/view-transition.css" | fingerprint }}
+<link rel="stylesheet" href="{{ $vt.RelPermalink }}" integrity="{{ $vt.Data.Integrity }}" crossorigin="anonymous">
+{{- $needsMath := or site.Params.math .Params.math (strings.Contains (string .Content) "class=\"katex") }}
+{{- if $needsMath }}
+<link rel="stylesheet" href="{{ "katex/katex.min.css" | relURL }}">
+{{- end }}
+{{- if eq .Kind "taxonomy" }}
+{{- $termsFilter := resources.Get "js/terms-filter.js" | minify | fingerprint }}
+<script defer src="{{ $termsFilter.RelPermalink }}" integrity="{{ $termsFilter.Data.Integrity }}" crossorigin="anonymous"
+  data-placeholder="{{ i18n "termsFilterPlaceholder" (dict "name" .Title) }}"
+  data-empty="{{ i18n "termsFilterEmpty" }}" data-result="{{ i18n "termsFilterResult" }}"></script>
+{{- end }}
+{{- if eq .Layout "notebook" }}
+{{- $local := resources.Get "js/notebook.js" | minify | fingerprint }}
+<script defer src="{{ $local.RelPermalink }}" integrity="{{ $local.Data.Integrity }}" crossorigin="anonymous"
+  data-parser="{{ "bell/note-parser.js" | relURL }}?v=03" data-math="{{ "bell/katex.min.js" | relURL }}" data-style="{{ "katex/katex.min.css" | relURL }}"
+  data-close="{{ i18n "paperClose" }}" data-empty="{{ i18n "paperEmpty" }}" data-limit="{{ i18n "paperLimit" }}" data-error="{{ i18n "paperError" }}"></script>
+{{- end }}
+{{- if eq .Layout "quotes" }}
+<script defer src="{{ "bell/quotes.js" | relURL }}"></script>
+<script defer src="{{ "bell/translation.js" | relURL }}"></script>
+{{- $quotesJS := resources.Get "js/quotes-page.js" | minify | fingerprint }}
+<script defer src="{{ $quotesJS.RelPermalink }}" integrity="{{ $quotesJS.Data.Integrity }}" crossorigin="anonymous"
+  data-copy="{{ i18n "ilQuotesCopy" }}" data-copied="{{ i18n "ilQuotesCopied" }}" data-selected="{{ i18n "ilQuotesSelected" }}"
+  data-empty="{{ i18n "ilQuotesNone" }}" data-lang-zh="{{ i18n "ilQuotesLangZh" }}" data-lang-en="English"
+  data-lang-ja="日本語" data-lang-de="Deutsch" data-lang-fr="Français" data-lang-la="Latina"></script>
+{{- end }}
+{{- if eq .Layout "search" }}
+<link rel="preload" as="fetch" href="{{ "index.json" | relURL }}">
+{{- $fastsearch := resources.Get "js/fastsearch.js" | js.Build (dict "params" (dict "fuseOpts" site.Params.fuseOpts)) | resources.Minify }}
+{{- $fusejs := resources.Get "js/fuse.basic.min.js" }}
+{{- $licenseJS := resources.Get "js/license.js" }}
+{{- $search := (slice $fusejs $licenseJS $fastsearch) | resources.Concat "assets/js/search.js" | fingerprint }}
+<script defer crossorigin="anonymous" src="{{ $search.RelPermalink }}" integrity="{{ $search.Data.Integrity }}"></script>
+{{- end }}
+{{- $searchKey := resources.Get "js/search-shortcut.js" | minify | fingerprint }}
+<script defer src="{{ $searchKey.RelPermalink }}" integrity="{{ $searchKey.Data.Integrity }}" crossorigin="anonymous"
+  data-search-url="{{ "search/" | relLangURL }}"
+  {{- if eq .Layout "search" }}
+  {{- $routes := slice }}
+  {{- range site.Menus.main }}
+    {{- if not (in (slice "search" "collection" "library" "notes") .Identifier) }}
+      {{- $routes = $routes | append (dict "title" .Name "permalink" .URL "key" .Identifier) }}
+    {{- end }}
+  {{- end }}
+  data-routes="{{ $routes | jsonify }}"
+  data-scope="{{ i18n "findScope" }}" data-all="{{ i18n "findAll" }}" data-quick="{{ i18n "findQuick" }}"
+  data-terms-index="{{ partialCached "term-search-index.html" . }}"
+  data-search-index="{{ "index.json" | relLangURL }}"
+  data-books-index="{{ partialCached "textbook-search-index.html" . "textbooks" }}"
+  data-count="{{ i18n "searchResultCount" }}"
+  data-none="{{ i18n "searchNoResult" }}"
+  data-loading="{{ i18n "searchIndexLoading" }}"
+  data-index-error="{{ i18n "searchIndexError" }}"
+  data-retry="{{ i18n "searchRetry" }}"
+  data-partial="{{ i18n "searchIndexPartial" }}"
+  {{- end }}></script>

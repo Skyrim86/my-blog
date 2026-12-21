@@ -1,0 +1,15 @@
+{{- /* ITERLIGHT fresh pages: no PaperMod stylesheet, no legacy study sheets.
+       Kept in one place so baseof, iterlight-styles and the CSS contract agree. */ -}}
+{{- $isCourseNew := and (eq .Section "courses") (in (slice "catalog" "book-home") .Layout) -}}
+{{- $isProjectTop := eq .Section "projects" -}}
+{{- $isPostsNew := eq .Section "posts" -}}
+{{- $isAbout := eq .RelPermalink (relURL "about/") -}}
+{{- $isSearch := eq .Layout "search" -}}
+{{- $is404 := eq .Kind "404" -}}
+{{- $isEmptyLibrary := and (eq .Layout "library-topics") (not hugo.Data.concepts) -}}
+{{- $isNotes := eq .Layout "notebook" -}}
+{{- $isQuotes := eq .Layout "quotes" -}}
+{{- $isEmptyCollection := and (eq .Layout "collection") (not (index hugo.Data "home-cards")) -}}
+{{- $isTaxonomy := eq .Kind "taxonomy" -}}
+{{- $isTerm := eq .Kind "term" -}}
+{{- return (or $isCourseNew $isProjectTop $isPostsNew $isAbout $isSearch $is404 $isEmptyLibrary $isNotes $isQuotes $isEmptyCollection $isTaxonomy $isTerm) -}}

@@ -9,10 +9,9 @@
   {{- $isCourseNew := and (eq .Section "courses") (in (slice "catalog" "book-home") .Layout) -}}
   {{- $isProjectTop := eq .Section "projects" -}}
   {{- $isPostsNew := eq .Section "posts" -}}
-  {{- $isAbout := eq .RelPermalink (relURL "about/") -}}
+  {{- $isFresh := partial "iterlight-is-fresh.html" . -}}
   {{- $isSearch := eq .Layout "search" -}}
   {{- $is404 := eq .Kind "404" -}}
-  {{- $isFresh := or $isCourseNew $isProjectTop $isPostsNew $isAbout $isSearch $is404 -}}
   {{- /* Legacy functional layout sheets are loaded only where a legacy
          template still needs them (reader, library, search, nested docs).
          The fresh ITERLIGHT templates above do not inherit their overrides. */ -}}
