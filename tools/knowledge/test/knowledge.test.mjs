@@ -5,6 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtemp, cp, mkdir, readFile, writeFile, rm, readdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { join, resolve, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
@@ -27,6 +28,30 @@ async function workspace() {
 }
 
 const quote = '我确认把这段自己整理的学习笔记收入个人知识库。';
+
+test('CLI confirm passes --vault through and writes only the isolated KB_ROOT', async () => {
+  const w = await workspace();
+  try {
+    const output = execFileSync(process.execPath, [
+      join(ROOT, 'tools', 'knowledge', 'kb.mjs'), 'confirm',
+      '--vault', w.vault, '--note', NOTE_REL, '--id', 'tsa-cli-confirm',
+      '--title', '自相关函数', '--quote', quote, '--json',
+    ], {
+      env: { ...process.env, KB_ROOT: w.root }, encoding: 'utf8',
+    });
+    const payload = JSON.parse(output);
+    assert.equal(payload.ok, true);
+    assert.equal(payload.notes, 1);
+    assert.equal(payload.concepts, 1);
+    const registry = await loadRegistry(w.root);
+    assert.equal(registry.entries[0].id, 'tsa-cli-confirm');
+    const concepts = JSON.parse(await readFile(join(w.root, 'data', 'concepts.json'), 'utf8'));
+    assert.equal(concepts[0].title, '自相关函数');
+    // The note really was written in the isolated copy, not the real vault.
+    const raw = await readFile(join(w.vault, NOTE_REL), 'utf8');
+    assert.ok(raw.includes('<!-- kb:tsa-cli-confirm -->'));
+  } finally { await w.cleanup(); }
+});
 
 test('only an explicitly marked callout becomes a confirmed concept; text is reused verbatim', async () => {
   const w = await workspace();

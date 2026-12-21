@@ -28,7 +28,9 @@ import { join, resolve, relative, basename, isAbsolute, dirname, sep } from 'nod
 import { createHash, randomUUID } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
+export const ROOT = process.env.KB_ROOT
+  ? resolve(process.env.KB_ROOT)
+  : resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const DEFAULT_VAULT = resolve(ROOT, '../../../../01_Learning/Notes');
 export const REGISTRY = 'data/knowledge-registry.json';
 export const NOTEBOOK = 'data/notebook.json';
@@ -498,7 +500,11 @@ async function main(argv) {
     return;
   }
   if (cmd === 'confirm') {
-    const result = await confirmEntry({ note: flags.note, id: flags.id, title: flags.title, quote: flags.quote, by: flags.by || 'Skyrim', aliases: flags.alias || [] });
+    const result = await confirmEntry({
+      vault: flags.vault || DEFAULT_VAULT,
+      note: flags.note, id: flags.id, title: flags.title, quote: flags.quote,
+      by: flags.by || 'Skyrim', aliases: flags.alias || [],
+    });
     console.log(flags.json ? JSON.stringify(result, null, 2) : `已确认收录：${flags.id}（${result.notes} 篇笔记 / ${result.concepts} 个知识点）`);
   } else if (cmd === 'sync') {
     const result = await sync(ROOT, flags.vault || DEFAULT_VAULT);
