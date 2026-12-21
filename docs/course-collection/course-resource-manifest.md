@@ -19,7 +19,8 @@
 
 **主要学习资源**
 
-- [回归分析中文读本](/courses/regression-analysis/) · 站内读本（主资源） — 按 STAT 501 官方笔记的原文顺序翻译，可逐章连续阅读。
+- [回归分析中文读本](/courses/regression-analysis/) · 站内读本（主资源） — 按 STAT 501 官方笔记的原文顺序翻译，可逐章连续阅读，也可下载已公开 4 课的 A4 打印版 PDF。
+- [回归分析读本 PDF · 第 1–4 课](/downloads/courses/regression-analysis-notes.pdf) · download — 与在线读本同源的 A4 打印版，含来源与许可说明、目录、页码与公式排版；当前收录已公开的 4 / 18 个单元。
 
 **官方资料与参考书**
 

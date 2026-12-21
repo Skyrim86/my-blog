@@ -138,7 +138,7 @@ chapters:
 
 - `to_blog_body(text, chapter_number=…)` 将练习标记与学术 fenced div 转成 Blog 短代码，编号与 PDF 对齐（Proof 除外不编号规则一致）。
 - `prepare_blog_change` 输出 schema v2 `data/course-catalog.yaml`、每 reader 的 `data/textbooks/<reader>.yaml` 与文件化 `course-chapters/<reader>/<slug>.md`；已存在课程不得被覆盖。
-- 目前适配器的 Blog 输出尚未包含 PDF 资源条目；发布 PDF 前请在 `resources` 增加 `kind: download`、`url: /downloads/courses/…pdf`，并把 PDF 放到 `static/downloads/courses/`，再跑完整门禁。
+- 适配器的 Blog 输出不会自动创建 PDF 资源条目：完整教材由 CourseForge 的 `build` 产出 PDF 后，把文件放到 `static/downloads/courses/`，在 `resources` 增加 `kind: download`、`status: published`、`url: /downloads/courses/…pdf` 并 `export_manifest.py` 更新快照；Aa 面板与课程门页会自动显示下载入口。当前 `regression-analysis-notes.pdf` 仅含已公开 4 / 18 单元（191 页，A4，封面/出版说明/目录/页码），不是全书。
 - CourseForge 构建仍要求自己的批准链（`build` / `release_approval` / `release_ready`）。Blog 的审核状态是网站展示与发布门禁，两者不可互相冒名；迁移既有内容时要保留真实审阅证据。
 
 ## 7. 本地管理（Course Studio）

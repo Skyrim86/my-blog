@@ -113,15 +113,17 @@
               </li>
             {{- else }}
               {{- $external := hasPrefix .url "http" }}
+              {{- $href := .url }}
+              {{- if not $external }}{{- $href = strings.TrimPrefix "/" .url | relURL }}{{- end }}
               <li class="il-resource-card">
                 <div class="il-resource-copy">
                   <p class="il-resource-kind">{{ if eq .kind "download" }}{{ i18n "ilCourseResourceDownload" }}{{ else }}{{ i18n "ilCourseResourceLink" }}{{ end }}</p>
                   {{- if $external }}
-                  <h4><a href="{{ .url }}" target="_blank" rel="noopener noreferrer">{{ .title }} <span aria-hidden="true">↗</span></a></h4>
+                  <h4><a href="{{ $href }}" target="_blank" rel="noopener noreferrer">{{ .title }} <span aria-hidden="true">↗</span></a></h4>
                   {{- else if eq .kind "download" }}
-                  <h4><a href="{{ .url | relURL }}" download>{{ .title }} <span aria-hidden="true">↓</span></a></h4>
+                  <h4><a href="{{ $href }}" download>{{ .title }} <span aria-hidden="true">↓</span></a></h4>
                   {{- else }}
-                  <h4><a href="{{ .url | relURL }}">{{ .title }} <span aria-hidden="true">↗</span></a></h4>
+                  <h4><a href="{{ $href }}">{{ .title }} <span aria-hidden="true">↗</span></a></h4>
                   {{- end }}
                   <p>{{ .description }}</p>
                 </div>

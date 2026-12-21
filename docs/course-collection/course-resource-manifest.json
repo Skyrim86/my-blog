@@ -46,10 +46,19 @@
           "group": "main",
           "kind": "reader",
           "title": "回归分析中文读本",
-          "description": "按 STAT 501 官方笔记的原文顺序翻译，可逐章连续阅读。",
+          "description": "按 STAT 501 官方笔记的原文顺序翻译，可逐章连续阅读，也可下载已公开 4 课的 A4 打印版 PDF。",
           "status": "published",
           "reader": "regression-analysis",
           "primary": true
+        },
+        {
+          "id": "regression-analysis-pdf",
+          "group": "main",
+          "kind": "download",
+          "title": "回归分析读本 PDF · 第 1–4 课",
+          "description": "与在线读本同源的 A4 打印版，含来源与许可说明、目录、页码与公式排版；当前收录已公开的 4 / 18 个单元。",
+          "status": "published",
+          "url": "/downloads/courses/regression-analysis-notes.pdf"
         },
         {
           "id": "stat501-official",

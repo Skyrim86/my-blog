@@ -33,6 +33,11 @@ class CatalogTest(unittest.TestCase):
                 target = repo / name
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(ROOT / name, target)
+            # The catalog now links a published PDF download; the generator
+            # checks that the static file exists (content is checked elsewhere).
+            pdf_target = repo / "static/downloads/courses/regression-analysis-notes.pdf"
+            pdf_target.parent.mkdir(parents=True, exist_ok=True)
+            pdf_target.write_bytes(b"%PDF-1.4\n")
 
             def run(*flags):
                 return subprocess.run([sys.executable, "-X", "utf8", str(repo / generator), *flags],

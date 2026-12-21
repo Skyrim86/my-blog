@@ -1,7 +1,7 @@
 {{- $pdf := "" -}}
 {{- with index (where (index hugo.Data "course-catalog").courses "id" .Params.courseId) 0 -}}
   {{- range .resources -}}
-    {{- if and (eq .kind "download") (eq .status "published") -}}{{- $pdf = .url -}}{{- end -}}
+    {{- if and (eq .kind "download") (eq .status "published") -}}{{- $pdf = strings.TrimPrefix "/" .url -}}{{- end -}}
   {{- end -}}
 {{- end -}}
 <div class="reading-controls" hidden data-exit="{{ i18n "readExit" }}" data-focus="{{ i18n "readFocus" }}" data-copied="{{ i18n "readCopied" }}" data-manual="{{ i18n "readManual" }}" data-loading="{{ i18n "readLoading" }}" data-retry="{{ i18n "readRetry" }}" data-hide-contents="{{ i18n "readHideContents" }}" data-show-contents="{{ i18n "readShowContents" }}">

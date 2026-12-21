@@ -24,6 +24,7 @@
 - `/courses/regression-analysis/<slug>/`：主读本正文；补充读本在 `/courses/regression-analysis/read/<reader>/<slug>/`。正文页侧栏有全书目录（默认折叠，打开后只列当前章的 h2，避免公式源码污染目录）、随滚动高亮、上一单元/下一单元、读本搜索（`/` 或 `Ctrl/⌘+K`）。
 - 阅读器设置：Aa 面板可调字号（百分比）、正文字宽（620 / 728 / 880 px）、专注模式、复制公式源码、打印；桌面端可折叠侧栏，窄屏保留抽屉。设置保存在浏览器本地（`reading-controls` 的既有键 + 新 `reader-width`、`reader-sidebar`），不写服务器。
 - **续读位置只在本机**：`assets/js/reader-memory.mjs` 在 `localStorage` 的 `ais-reader-position:v1` 中按 reader 记录最近一次章节、标题锚点、滚动偏移与文本片段；同一章且没有 hash 时显示“回到上次阅读位置”条，`?resume=1` 自动恢复。只用于当前浏览器，不上传、不做账号同步、不参与推荐；用户可点“从头开始”清除该条，清站点数据也会清掉。
+- **PDF 下载**：`static/downloads/courses/regression-analysis-notes.pdf` 是仅含已公开 4 课（不是 18 单元全书）的 A4 打印版，191 页，由 CourseForge 从同一批 `course-chapters/` 内容的迁移转换稿用 Pandoc + XeLaTeX 排版；含独立封面、出版说明（来源与 CC BY-NC / CC BY-NC-SA 许可）、目录、页码、公式/图片/表格/代码与练习。统一登记在目录 `kind: download` 的 `regression-analysis-pdf` 资源；Aa 面板的下载链接与课程门页资源卡都读这条记录。文件校验 `export_manifest.py` 的站内路径检查。
 - 随堂实践仍按 `reader-exercise` 发布，带编号、来源和「已理解 / 待回看」自评；自评只在当前页面内存中，刷新/离开即清空。练习专注面板与「本课讨论」保持不变（Giscus 按 pathname）。
 - `/courses/regression-analysis/materials/`：宿主页 alias → `/courses/regression-analysis/`；旧 `data/textbooks` 内联正文不再被模板读取；`produce.py` 的正文导入链属于遗留工具，新内容走 Course Studio / CourseForge 并在保存前过 `check_textbooks`。
 - 在 Aa 设置中仍可切换整课与分节阅读；分节只隐藏其他小节，打印与无 JS 阅读保留整课。课程门的未发布范围只显示清单中的英文原题与编号，不生成链接。
