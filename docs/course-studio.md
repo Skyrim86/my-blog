@@ -39,7 +39,7 @@ Windows 也可以双击仓库根目录的 `启动课程工作台.bat`（纯 ASCI
    - `configureEditorEnvironment({language:'zh'})` 与 `resolveImage` 已接入；不引 CDN，全部资源本地。
 - 保存时服务端再次做权威校验：`export_manifest.py`、`check_textbooks`（课程门禁）。**服务端校验不替代学术复核**：保存通过只说明格式、状态、哈希一致，不代表数学或翻译正确。
 - 状态机：保存章节 → `translation.status: in_review`、`publication.status: not_published`、`translation.manuscript_sha256` 更新、三向审校字段撤回；发布 → `approved` + 三向 passed + `published`。新章节从 `sources` 继承来源，只写 `draft`。草稿/审阅中章节不进入公开页面或搜索。
-- 知识卡片：本轮不新增强制概念提取/自动插入；`reader-block` 的 `title` 仍可触发既有 glossary 术语弹卡，章节编辑不会自动改动术语表。
+- 知识卡片：知识库由既有 Study 笔记 → notebook 审批流程维护（`data/notebook.json`、`data/concepts.json`），本控制台不编辑它们，也不在章节保存时自动改术语表。`data/concepts.json` 非空时，读本正文里首次出现的词条标题会变成 `.concept-inline`，点击弹出卡片；Esc 关闭后保持滚动位置。详见课程维护说明的「知识库关联」。
 
 ## API 摘要
 

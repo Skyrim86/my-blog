@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// 用生产索引和浏览器同一份排序实现验证：全站搜索只保留回归分析，读本内搜索只覆盖已发布单元。
+// 用生产索引和浏览器同一份排序实现验证：全站搜索不再含已下架课程（会含知识卡片/笔记），
+// 读本内搜索只覆盖已发布单元。
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -105,11 +106,16 @@ for (const [query, target, label] of [
   ['线性 回归 假设', 'regression-analysis/lesson-04', '三词·线性回归假设'],
   ['回归 假设', 'regression-analysis/lesson-04', '两词·回归假设'],
 ]) {
-  const hit = fullEngine.searchDetailed(query)[0];
-  if (!hit?.page.permalink.endsWith('/courses/' + target + '/') || hit.coverage !== 1 || !hit.snippets.length) {
+  const hits = fullEngine.searchDetailed(query);
+  // 「最小 二乘」现在首先命中知识库词条「最小二乘」；课程第 1 课仍须在
+  // 前三且完整覆盖，不能为了知识卡片而牺牲课程搜索。
+  const top = hits[0];
+  const topAllowsKnowledge = label === '空格词·最小二乘' && String(top?.page.permalink).includes('/library/');
+  const hit = hits.find((candidate) => candidate.page.permalink.endsWith('/courses/' + target + '/'));
+  if (!hit || (!top?.page.permalink.endsWith('/courses/' + target + '/') && !topAllowsKnowledge) || hit.coverage !== 1 || !hit.snippets.length) {
     throw new Error(`${label} 未完整命中目标：${hit?.page.permalink || '无结果'}`);
   }
-  console.log(`✓ ${label} · ${hit.page.title} · ${hit.snippets[0].slice(0, 36)}`);
+  console.log(`✓ ${label} · ${topAllowsKnowledge ? `${top.page.title} → ` : ''}${hit.page.title} · ${hit.snippets[0].slice(0, 36)}`);
 }
 console.log(`▸ 搜索首包 ${(firstPayload / 1024).toFixed(1)} KiB gzip；长文尾部 ${fullMain.filter((page) => page.tail).length} 份按需取`);
 

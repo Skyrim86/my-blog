@@ -47,7 +47,7 @@ const OLD_EFFECTS = ['/js/folio-ritual', '/js/folio-tide', '/js/folio-garden', '
 
 // Bundle family + secondary axis: fresh ITERLIGHT templates vs legacy functional modules.
 // Fresh: home, courses catalogue/frontispiece, all posts, all projects, about, search, 404.
-function family(rel) {
+function family(rel, html = '') {
   if (rel === 'index.html') return 'home';
   if (rel === '404.html' || rel === 'search/index.html') return 'pages';
   if (rel === 'about/index.html') return 'about';
@@ -56,6 +56,10 @@ function family(rel) {
   if (/^courses\//.test(rel)) return 'courses';
   // 2026-12-21 second pass: empty secondary pages and the quotes index are
   // rebuilt on the fresh ITERLIGHT shell (they no longer load legacy sheets).
+  // The empty knowledge base is on the fresh shell. Once concepts exist,
+  // library-topics is an existing functional module (kb shelves + graph) and
+  // deliberately loads the legacy folio sheets, just like its concept pages.
+  if (rel === 'library/index.html' && /class=["']?knowledge\b/.test(html)) return 'legacy';
   if (['library/index.html', 'notes/index.html', 'collection/index.html', 'quotes/index.html', 'tags/index.html', 'categories/index.html', 'series/index.html'].includes(rel)) return 'pages';
   if (/^(tags|categories|series)\/[^/]+\/(index|page\/\d+\/index)\.html$/.test(rel)) return 'pages';
   return 'legacy';
@@ -78,7 +82,7 @@ for (const p of pages) {
   const t = read(p);
   if (/http-equiv=["']?refresh/i.test(t) || /^google[0-9a-f]+\.html$/i.test(rel)) { skipped++; continue; }
   checked++;
-  const kind = family(rel);
+  const kind = family(rel, t);
   const legacy = kind === 'legacy' || (kind === 'courses' && !isFreshCourse(rel));
   if (kind === 'home') homeCount++;
   if (legacy) legacyCount++;

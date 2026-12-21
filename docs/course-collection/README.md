@@ -50,6 +50,16 @@
 - 维护：新发布的练习只要继续用 `reader-exercise` 短代码并带 `source`、用 `<!-- solution -->` 分隔解答，就会自动进入编号、自评与面板；不要手写编号或另存一份题目清单。若给 `reader-exercise` 增加结构，保持这两个数据属性与 `.practice-rate` 的兄弟位置（CSS 用 `details[open] ~ .practice-rate` 控制自评栏显示）。
 - 校验：除 `check-textbooks.mjs`、`check-search.mjs`、`check-css-split.mjs` 等原有门禁外，2026-12-20 已在 Edge（Playwright）对最新生产构建做桌面 1440×1000 / 手机 390×844 与 360×800、暗色、打印、无 JS、分节阅读及 Giscus 实际渲染验证，70 / 70 通过；覆盖焦点环（26 次 Tab 不离开模态、到达首末题时焦点交给对侧按钮、Esc / 遮罩关闭、抽屉让位、焦点恢复）、键盘进入讨论的 2px 焦点描边、当前题号在横向列表和纵向列表自动滚入可视区、11 题解答全部展开无 KaTeX 错误和图裂、原文定位顶边 132px、自评同步与刷新清空、无存储写入、390px 无横向溢出。验证脚本、`report.json` 与截图在过程区 `../work/课程制作/regression-analysis/验证/2026-12-20-讨论与实践/` 与 `../work/样张/course-ux-20261220/`。
 
+## 知识库关联（2026-12-21）
+
+知识库原来只是空样张；本轮从真实课程笔记启用了四张有来源的知识卡片，同时没有改动读本正文的定义与定理：
+
+- 来源笔记：`D:\Workspace\01_Learning\Notes\Study\Statistics\STAT501_Simple_Linear_Regression.md`（`slug: stat501-linear-regression-core`）。由既有 `tools/admin/lib/notes.mjs` 的 notebook 流程同步并逐条 approve，写入 `data/notebook.json`；四条被批准词条写入 `data/concepts.json`：**最小二乘**（方法）、**简单线性回归模型**（模型）、**决定系数**（概念）、**预测区间**（概念）。未把例题独立收录为词条（例题仍随所属词条折叠显示）。
+- 卡片正文是据 STAT 501 已公开中文读本 4 课写的学习笔记，不是新编教材、未逐字替代原文；正文末尾链接回对应 Study 笔记。修改概念请继续走 notebook 审批流程或 `tools/admin` 的「知识库」，不要手改 `data/concepts.json`（会绕过审核与 note 绑定）。
+- 读本 `book-chapter` 页面在 `data/concepts.json` 非空时加载 `reader-terms` 模板与 `assets/js/lookup.js`：标题词在正文 `.Plain` 中首次出现的位置成为 `.concept-inline`（带 `title` = 类型），点击后 `lookup.js` 用 modal `<dialog>` 显示卡片摘要、示例/理由折叠、完整卡片与图谱入口；Esc/关闭后滚动位置不变。本轮浏览器实测：第 1 课有 4 个 inline 链接（最小二乘、简单线性回归模型、决定系数、预测区间）；点最小二乘后 dialog 有 4 个 KaTeX 公式、关闭后 scrollY 仍 500、URL 未变。截图在过程区 `work/course-refactor-20261221/shots/reader-concept-dialog.png`。
+- `/library/` 在 concepts 非空时进入既有的 `library-topics` 功能页（学科/专题/类型筛选、关系图谱），四张词条页由 `content/library/_content.gotmpl` 自动生成于 `/library/<concept-id>/`。因此 `scripts/check-css-split.mjs` 对该页按「有知识数据的旧功能模块」分类（正常加载 interlinear/folio 功能表 + ITERLIGHT 公共壳）；空库时仍是原来的空状态新壳。`scripts/check-search.mjs` 的空格词测试现在接受「最小二乘」词条排第 1、第 1 课仍排第 2 且完整覆盖。
+- 仍待做：Course Studio 不编辑概念/笔记（使用既有 `tools/admin` 的 knowledge 流程）；`data/concepts.json` 的其余 0 张工具卡/CS 卡仍未启用。只说本轮真实启用了四张，不能声称知识库全站填满。
+
 ## STAT 501 分课制作
 
 使用 [生产规范](authoring.md) 和 [术语表](stat501-terms.yaml)。第 3 课起先在仓库外写独立 Markdown，再按 SHA-256 复核。优先采用已核准的中文表达，保留原意、论证、语气与结构。确认的错误就地加经复核的译者注，疑点记入[勘误档案](stat501-errata.md)。可用英文原图保留原件，翻译图题、图注与替代文字。
