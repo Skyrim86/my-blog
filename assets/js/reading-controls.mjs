@@ -5,6 +5,7 @@ export function initReading() {
   if (!tools || !article) return;
   const get = s => tools.querySelector(s);
   const shell = article.closest('.reader-shell');
+  const side = shell?.querySelector('.reader-side') || document.getElementById('book-contents');
   const panel = get('#reading-panel');
   const open = get('.reading-open');
   const focus = get('[data-focus-mode]');
@@ -14,12 +15,15 @@ export function initReading() {
   const compact = matchMedia('(max-width: 900px)');
   const prefs = 'reader-font-percent';
   const widthPrefs = 'reader-width';
+  const leadingPrefs = 'reader-leading';
   const sidePrefs = 'reader-sidebar';
   const scale = [90, 100, 110, 120, 130, 140];
-  const widths = ['narrow', 'standard', 'wide'];
+  const widths = ['standard', 'wide', 'max'];
+  const leadings = ['compact', 'normal', 'relaxed'];
   const sideButtons = [...document.querySelectorAll('[data-side-toggle], .study-collapse')];
   let timer;
   let sidebarShown = true;
+  let focusSideOpen = false;
 
   function readPref(key, fallback) {
     try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; }
@@ -54,8 +58,9 @@ export function initReading() {
   resize(initial);
   get('[data-reset-size]').onclick = () => save(100);
 
-  // 正文宽度：窄 / 标准 / 宽，只改变版心；普通段落仍受可读行长约束。
+  // 正文宽度：标准 / 宽屏 / 最大化，只改变版心；普通段落仍受可读行长约束。
   function setWidth(value, persist = true) {
+    if (value === 'narrow') value = 'standard';
     if (!widths.includes(value)) value = 'standard';
     if (shell) shell.dataset.width = value;
     for (const button of tools.querySelectorAll('[data-reader-width]')) {
@@ -63,9 +68,23 @@ export function initReading() {
     }
     if (persist) writePref(widthPrefs, value);
   }
-  setWidth(widths.includes(readPref(widthPrefs, 'standard')) ? readPref(widthPrefs, 'standard') : 'standard', false);
+  setWidth(readPref(widthPrefs, 'standard'), false);
   for (const button of tools.querySelectorAll('[data-reader-width]')) {
     button.onclick = () => setWidth(button.dataset.readerWidth);
+  }
+
+  // 行距：紧凑 / 适中 / 宽松。写入阅读器内层，标题与公式间距保持比例。
+  function setLeading(value, persist = true) {
+    if (!leadings.includes(value)) value = 'normal';
+    article.dataset.leading = value;
+    for (const button of tools.querySelectorAll('[data-reader-leading]')) {
+      button.setAttribute('aria-pressed', String(button.dataset.readerLeading === value));
+    }
+    if (persist) writePref(leadingPrefs, value);
+  }
+  setLeading(readPref(leadingPrefs, 'normal'), false);
+  for (const button of tools.querySelectorAll('[data-reader-leading]')) {
+    button.onclick = () => setLeading(button.dataset.readerLeading);
   }
 
   // 桌面端目录显隐；窄屏仍使用原生 dialog 抽屉，不把同一棵树复制两份。
@@ -87,6 +106,7 @@ export function initReading() {
   applySidebar(sidebarShown);
   for (const button of sideButtons) {
     button.onclick = () => {
+      if (document.body.classList.contains('reading-focus')) { toggleFocusSide(); return; }
       const drawer = button.closest('.study-drawer');
       if (drawer) { drawer.close(); return; }
       if (compact.matches) return;
@@ -96,14 +116,58 @@ export function initReading() {
   }
   compact.addEventListener('change', () => applySidebar(sidebarShown));
 
+  // 专注模式下的目录是覆盖在正文上的抽屉；普通模式侧栏偏好不被改写。
+  function syncFocusSide() {
+    if (!shell) return;
+    shell.classList.toggle('is-focus-side-open', focusSideOpen);
+    for (const button of sideButtons) {
+      if (document.body.classList.contains('reading-focus')) {
+        button.setAttribute('aria-expanded', String(focusSideOpen));
+      }
+    }
+  }
+  function toggleFocusSide(open = !focusSideOpen) {
+    focusSideOpen = Boolean(open);
+    syncFocusSide();
+    if (focusSideOpen) {
+      get('.study-close')?.focus({ preventScroll: true });
+    } else {
+      get('.reading-side-btn')?.focus({ preventScroll: true });
+    }
+  }
+  side?.addEventListener('click', event => {
+    if (!focusSideOpen || !event.target.closest('a[href]')) return;
+    focusSideOpen = false;
+    syncFocusSide();
+  });
+  // Clicking the scrim closes the focus-mode contents overlay without
+  // activating anything underneath it.
+  document.addEventListener('click', event => {
+    if (!focusSideOpen) return;
+    if (side?.contains(event.target) || event.target.closest('.reading-controls, .study-drawer')) return;
+    event.preventDefault();
+    event.stopPropagation();
+    toggleFocusSide(false);
+  }, true);
+
+  const focusExit = get('[data-focus-exit]');
   function setFocus(on) {
+    // Toggling chrome changes layout height; keep the first visible reading line anchored.
+    const anchor = [...article.querySelectorAll('h2, h3, p, .reading-block, .reading-exercise')]
+      .find(el => el.getBoundingClientRect().bottom > 8);
+    const anchorTop = anchor?.getBoundingClientRect().top;
     document.body.classList.toggle('reading-focus', on);
+    if (on) focusSideOpen = false;
+    syncFocusSide();
     focus.textContent = on ? tools.dataset.exit : tools.dataset.focus;
     focus.setAttribute('aria-pressed', String(on));
+    if (focusExit) focusExit.hidden = !on;
     expand(false);
-    open.focus({ preventScroll: true });
+    if (anchor) window.scrollBy({ top: anchor.getBoundingClientRect().top - anchorTop, behavior: 'instant' });
+    (on ? focusExit || open : open).focus({ preventScroll: true });
   }
   focus.onclick = () => setFocus(!document.body.classList.contains('reading-focus'));
+  focusExit.onclick = () => setFocus(false);
 
   // Only expose original TeX. Imported PDF glyphs do not carry a reliable TeX source.
   const tex = '.katex:has(annotation[encoding="application/x-tex"])';
@@ -151,7 +215,18 @@ export function initReading() {
     if (!panel.hidden && !tools.contains(event.target)) expand(false);
   });
   document.addEventListener('keydown', event => {
-    if (event.key !== 'Escape' || event.defaultPrevented || document.querySelector('dialog[open], .reader-search:not([hidden])')) return;
+    if (event.defaultPrevented || document.querySelector('dialog[open], .reader-search:not([hidden])')) return;
+    if (event.altKey && !event.ctrlKey && !event.metaKey && event.key.toLowerCase() === 'f' &&
+        !event.target.closest('input, textarea, select, [contenteditable]')) {
+      event.preventDefault();
+      setFocus(!document.body.classList.contains('reading-focus'));
+      return;
+    }
+    if (event.key !== 'Escape') return;
+    if (document.body.classList.contains('reading-focus') && focusSideOpen) {
+      toggleFocusSide(false);
+      return;
+    }
     if (!choose.hidden || !panel.hidden) {
       stopCopy();
       expand(false);

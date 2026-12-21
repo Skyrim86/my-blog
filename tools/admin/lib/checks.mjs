@@ -26,6 +26,15 @@ const ITEMS = [
     hint: 'CI / push-blog / 本面板三处的校验清单、阻断口径、时区、front matter 键表是否已分叉',
   },
   {
+    id: 'knowledge-prep',
+    label: '个人知识库准备',
+    runtime: 'node',
+    argv: ['scripts/prepare-knowledge.mjs'],
+    fast: true,
+    blocking: true,
+    hint: '从用户明确确认的笔记块编译个人知识词条，并在 .cache/ 生成至多每章每词条一处、不重复的阅读链接；没有确认内容时保持空库',
+  },
+  {
     id: 'sections',
     label: '分区结构',
     runtime: 'bash',
@@ -236,6 +245,16 @@ const ITEMS = [
     blocking: true,
     needsBuild: true,
     hint: 'manifest 来源/章节/许可与公开教材一致，无禁用补充标签或无来源习题；公开页面与两种搜索索引一致，教材公式已过 KaTeX',
+  },
+  {
+    id: 'knowledge',
+    label: '个人知识库与读本引用',
+    runtime: 'node',
+    argv: ['scripts/check-knowledge.mjs'],
+    needsBuild: true,
+    fast: false,
+    blocking: true,
+    hint: '个人知识库只来自已确认笔记：核对词条/笔记页、稳定锚点、生成链接位置、至多一次/章以及移除后的安全降级',
   },
   {
     id: 'css-split',

@@ -14,7 +14,9 @@
     {{- with .Params.searchSection -}}{{- $record = merge $record (dict "section" .) -}}{{- end -}}
     {{- if eq .Layout "library-entry" -}}
       {{- $term := index (where hugo.Data.concepts "id" .Params.concept) 0 -}}
-      {{- $index = $index | append (merge $record (dict "summary" .Description "content" $term.keywords)) -}}
+      {{- $aliasText := delimit ($term.aliases | default slice) " " -}}
+      {{- $bodyText := printf "%s %s %s" $aliasText (partial "search-text.html" ($term.body | default "")) (partial "search-text.html" (printf "%s %s" ($term.reason | default "") ($term.example | default ""))) -}}
+      {{- $index = $index | append (merge $record (dict "summary" .Description "content" (strings.TrimSpace $bodyText) "keywords" ($term.aliases | default slice))) -}}
       {{- continue -}}
     {{- end -}}
     {{- $course := false -}}

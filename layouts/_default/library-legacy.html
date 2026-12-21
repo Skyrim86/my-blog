@@ -1,3 +1,3 @@
 {{ define "main" }}
-{{ with site.GetPage "/library" }}<a href="{{ .RelPermalink }}#cs">{{ .Title }} → {{ i18n "knowledgeCS" }}</a>{{ end }}
+{{ with site.GetPage "/library" }}<a href="{{ .RelPermalink }}">{{ .Title }} → {{ i18n "knowledgeCS" }}</a>{{ end }}
 {{ end }}

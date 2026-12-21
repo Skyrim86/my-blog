@@ -11,12 +11,16 @@
 {{- $home := printf "courses/%s/" $course.id | relLangURL -}}
 {{- $readerOnly := .Params.readerOnly | default false -}}
 {{- $readerId := .Params.readerId | default $primary.reader -}}
-{{- $readerResource := false -}}
-{{- range $course.resources -}}{{- if eq .reader $readerId -}}{{- $readerResource = . -}}{{- end -}}{{- end -}}
 {{- $readerProgress := partial "course-progress.html" $readerId -}}
 {{- $readerBook := index hugo.Data.textbooks $readerId -}}
+{{- $readerResource := false -}}
+{{- range $course.resources -}}{{- if eq .reader $readerId -}}{{- $readerResource = . -}}{{- end -}}{{- end -}}
+{{- $download := false -}}
+{{- range $course.resources -}}
+  {{- if and (eq .kind "download") (eq .status "published") (not $download) -}}{{- $download = . -}}{{- end -}}
+{{- end -}}
 <article class="il-book{{ if $readerOnly }} il-book--reader{{ end }}">
-  <div class="il-shell">
+  <div class="il-shell il-course-shell">
     <nav class="il-crumb" aria-label="{{ i18n "ilCrumbLabel" }}">
       <a href="{{ site.Home.RelPermalink }}">{{ i18n "roomNavStart" }}</a><span aria-hidden="true">/</span>
       <a href="{{ "courses/" | relURL }}">{{ i18n "roomNavCourses" }}</a><span aria-hidden="true">/</span>
@@ -29,133 +33,70 @@
     </nav>
 
     {{- if $readerOnly }}
-    <header class="il-book-hero il-book-hero--reader">
-      <div class="il-book-title">
-        <p class="il-book-meta">{{ $subject.name }} · {{ $course.title }}</p>
-        <h1>{{ .Title }}</h1>
-        <p class="il-book-lead">{{ $readerResource.description }}</p>
-        <div class="il-book-actions">
-          {{- with $readerProgress.first }}
-          <a class="il-btn" href="{{ printf "%s/%s/" $readerProgress.chapterBase .slug | relLangURL }}">{{ i18n "courseStart" }} <span class="il-arrow" aria-hidden="true">→</span></a>
-          {{- end }}
-          <a class="il-link" href="{{ $home }}">{{ i18n "ilCourseBackOverview" }} <span aria-hidden="true">↗</span></a>
-        </div>
+    <header class="il-course-head il-course-head--reader">
+      <p class="il-course-subject">{{ $subject.name }} · {{ $course.title }}</p>
+      <h1>{{ .Title }}</h1>
+      <p class="il-course-intro">{{ $readerResource.description }}</p>
+      <div class="il-course-actions">
+        {{- with $readerProgress.first }}
+        <a class="il-btn" href="{{ printf "%s/%s/" $readerProgress.chapterBase .slug | relLangURL }}">{{ i18n "courseStart" }} <span class="il-arrow" aria-hidden="true">→</span></a>
+        {{- end }}
+        <a class="il-link" href="{{ $home }}">{{ i18n "ilCourseBackOverview" }} <span aria-hidden="true">↗</span></a>
       </div>
     </header>
     {{- else }}
-    <header class="il-book-hero il-course-portal-head">
-      <div class="il-book-title">
-        <p class="il-book-meta">{{ $subject.name }}</p>
-        <h1>{{ $course.title }}</h1>
-        <p class="il-book-lead">{{ $course.intro }}</p>
-        <div class="il-book-actions">
-          {{- with $primaryProgress.first }}
-          <a class="il-btn" href="{{ printf "%s/%s/" $primaryProgress.chapterBase .slug | relLangURL }}">{{ i18n "courseStart" }} <span class="il-arrow" aria-hidden="true">→</span></a>
-          {{- end }}
-          <a class="il-link" href="#resources">{{ i18n "ilCourseSeeResources" }} <span aria-hidden="true">↓</span></a>
-        </div>
+    <header class="il-course-head">
+      <p class="il-course-subject">{{ $subject.name }}</p>
+      <h1>{{ $course.title }}</h1>
+      <p class="il-course-intro">{{ $course.intro }}</p>
+      <div class="il-course-actions">
+        {{- with $primaryProgress.first }}
+        <a class="il-btn il-btn--primary" href="{{ printf "%s/%s/" $primaryProgress.chapterBase .slug | relLangURL }}">{{ i18n "courseStart" }} <span class="il-arrow" aria-hidden="true">→</span></a>
+        {{- end }}
+        {{- with $download }}
+        <a class="il-btn il-btn--quiet" href="{{ strings.TrimPrefix "/" .url | relURL }}" download aria-label="{{ .title }}">{{ i18n "readPrintPdf" }} <span aria-hidden="true">↓</span></a>
+        {{- end }}
       </div>
-      <aside class="il-course-portal-note" aria-label="{{ i18n "ilCourseContentsLabel" }}">
-        <p class="il-course-portal-kicker">{{ i18n "ilCourseAtAGlance" }}</p>
-        <dl>
-          <div><dt>{{ i18n "ilCatalogMetaCategory" }}</dt><dd>{{ $subject.name }}</dd></div>
-          <div><dt>{{ i18n "ilCourseReaderLabel" }}</dt><dd>{{ $primary.title }}</dd></div>
-          <div><dt>{{ i18n "ilCourseChaptersLabel" }}</dt><dd>{{ i18n "ilCoursePublishedChapters" (dict "count" $primaryProgress.published) }}</dd></div>
-        </dl>
-      </aside>
     </header>
     {{- end }}
 
-    {{- if $readerOnly }}
-    <section class="il-book-chapters" id="chapters" aria-labelledby="il-reader-chapters-title">
-      <header class="il-book-section-head">
-        <h2 id="il-reader-chapters-title">{{ i18n "ilBookChaptersTitle" }}</h2>
-        <p>{{ i18n "ilBookChaptersNote" }}</p>
+    <section class="il-course-chapters" id="chapters" aria-labelledby="course-chapters-title">
+      <header class="il-course-section-head">
+        <h2 id="course-chapters-title">{{ i18n "ilBookChaptersTitle" }}</h2>
       </header>
-      {{- partial "course-chapter-list.html" (dict "book" $readerBook "progress" $readerProgress) }}
-    </section>
-    {{- else }}
-    <section class="il-course-resources" id="resources" aria-labelledby="il-course-resources-title">
-      <header class="il-book-section-head">
-        <h2 id="il-course-resources-title">{{ i18n "ilCourseResourcesTitle" }}</h2>
-        <p>{{ i18n "ilCourseResourcesNote" }}</p>
-      </header>
-      {{- range $group := $course.resource_groups }}
-        {{- $members := slice }}
-        {{- range $course.resources }}
-          {{- if and (eq .group $group.id) (eq .status "published") }}{{- $members = $members | append . }}{{- end }}
-        {{- end }}
-        {{- with $members }}
-        <section class="il-resource-group{{ if eq $group.id "reference" }} il-resource-group--reference{{ end }}" id="group-{{ $group.id }}" aria-labelledby="group-title-{{ $group.id }}">
-          <header class="il-resource-group-head">
-            <h3 id="group-title-{{ $group.id }}">{{ $group.title }}</h3>
-            <span aria-hidden="true">{{ len . }}</span>
-          </header>
-          <ul class="il-resource-list">
-            {{- range . }}
-            {{- $resource := . }}
-            {{- if eq .kind "reader" }}
-              {{- $rp := partial "course-progress.html" .reader }}
-              {{- $url := partial "course-reader-url.html" (dict "course" $course "resource" .) }}
-              <li class="il-resource-card il-resource-card--reader{{ if .primary }} is-primary{{ end }}">
-                <div class="il-resource-copy">
-                  <p class="il-resource-kind">{{ i18n "ilCourseResourceReader" }}{{ if .primary }} · {{ i18n "ilCourseResourcePrimary" }}{{ end }}</p>
-                  <h4><a href="{{ $url }}">{{ .title }}</a></h4>
-                  <p>{{ .description }}</p>
-                </div>
-                <div class="il-resource-actions">
-                  {{- with $rp.first }}
-                  <a class="il-btn" href="{{ printf "%s/%s/" $rp.chapterBase .slug | relLangURL }}">{{ i18n "courseStart" }} <span class="il-arrow" aria-hidden="true">→</span></a>
-                  {{- end }}
-                  <a class="il-link" href="{{ $url }}">{{ i18n "ilCourseOpenReader" }} <span aria-hidden="true">↗</span></a>
-                </div>
-                <p class="il-resource-meta">{{ i18n "ilCourseReaderMeta" (dict "count" $rp.published) }}</p>
-              </li>
-            {{- else }}
-              {{- $external := hasPrefix .url "http" }}
-              {{- $href := .url }}
-              {{- if not $external }}{{- $href = strings.TrimPrefix "/" .url | relURL }}{{- end }}
-              <li class="il-resource-card">
-                <div class="il-resource-copy">
-                  <p class="il-resource-kind">{{ if eq .kind "download" }}{{ i18n "ilCourseResourceDownload" }}{{ else }}{{ i18n "ilCourseResourceLink" }}{{ end }}</p>
-                  {{- if $external }}
-                  <h4><a href="{{ $href }}" target="_blank" rel="noopener noreferrer">{{ .title }} <span aria-hidden="true">↗</span></a></h4>
-                  {{- else if eq .kind "download" }}
-                  <h4><a href="{{ $href }}" download>{{ .title }} <span aria-hidden="true">↓</span></a></h4>
-                  {{- else }}
-                  <h4><a href="{{ $href }}">{{ .title }} <span aria-hidden="true">↗</span></a></h4>
-                  {{- end }}
-                  <p>{{ .description }}</p>
-                </div>
-              </li>
-            {{- end }}
-            {{- end }}
-          </ul>
-        </section>
-        {{- end }}
+      {{- if $readerOnly }}
+        {{- partial "course-chapter-list.html" (dict "book" $readerBook "progress" $readerProgress) }}
+      {{- else }}
+        {{- partial "course-chapter-list.html" (dict "book" $primaryBook "progress" $primaryProgress) }}
       {{- end }}
     </section>
 
-    <section class="il-book-chapters" id="chapters" aria-labelledby="il-book-chapters-title">
-      <header class="il-book-section-head">
-        <h2 id="il-book-chapters-title">{{ i18n "ilBookChaptersTitle" }}</h2>
-        <p>{{ i18n "ilBookChaptersNote" }}</p>
-      </header>
-      {{- partial "course-chapter-list.html" (dict "book" $primaryBook "progress" $primaryProgress) }}
-    </section>
-
-    <section class="il-book-sources" id="sources" aria-labelledby="il-book-sources-title">
-      <div>
-        <p class="il-kicker">{{ i18n "ilBookSourcesKicker" }}</p>
-        <h2 id="il-book-sources-title">{{ i18n "bookSource" }}</h2>
+    {{- if not $readerOnly }}
+    {{- $links := slice -}}
+    {{- range $primaryBook.links -}}{{- $links = $links | append (dict "name" .name "url" .url) -}}{{- end -}}
+    {{- range $course.resources -}}
+      {{- if and (eq .group "reference") (eq .status "published") -}}
+        {{- $r := . -}}
+        {{- $dupe := false -}}
+        {{- range $links -}}{{- if eq .url $r.url -}}{{- $dupe = true -}}{{- end -}}{{- end -}}
+        {{- if not $dupe -}}{{- $links = $links | append (dict "name" $r.title "url" $r.url) -}}{{- end -}}
+      {{- end -}}
+    {{- end -}}
+    <details class="il-course-reference" id="reference">
+      <summary>
+        <span class="il-course-reference-title">{{ i18n "ilCourseReferenceTitle" }}</span>
+        <span class="il-course-reference-hint">{{ i18n "ilCourseReferenceHint" }}</span>
+        <i aria-hidden="true">+</i>
+      </summary>
+      <div class="il-course-reference-body">
+        {{- with $primaryBook.source }}<p class="il-course-reference-source">{{ . }}</p>{{ end }}
+        {{- with $links }}
+        <nav class="il-course-reference-links" aria-label="{{ i18n "ilCourseReferenceLinks" }}">
+          {{- range . }}<a href="{{ .url }}" target="_blank" rel="noopener noreferrer">{{ .name }} <span aria-hidden="true">↗</span></a>{{ end }}
+        </nav>
+        {{- end }}
       </div>
-      <div class="il-book-source-copy">
-        <p>{{ $primaryBook.source }}</p>
-        <div class="il-book-source-links">
-          {{- range $primaryBook.links }}<a href="{{ .url | relURL }}" target="_blank" rel="noopener noreferrer">{{ .name }} <span aria-hidden="true">↗</span></a>{{ end }}
-        </div>
-      </div>
-    </section>
+    </details>
     {{- end }}
   </div>
 </article>

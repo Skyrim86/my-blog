@@ -1,0 +1,757 @@
+/* ==========================================================================
+   ITERLIGHT · 迭光 — academic reader (2026-12-21)
+   Loaded only on course chapters (bundle: reader) after the legacy functional
+   study sheet. One reading system: serif body / sans structure, restrained
+   weights, explicit measure, generous line-height, quiet controls, and a real
+   immersive focus mode that fills the viewport instead of another centered card.
+   ========================================================================== */
+
+/* ── Tokens / measure controls ─────────────────────────────────────────── */
+.study-reader {
+  --reader-measure: var(--il-type-size-reader-standard);
+  --reader-art-pad: clamp(22px, 3vw, 46px);
+  --reader-page-pad: clamp(14px, 3.2vw, 44px);
+  --reader-side-w: 252px;
+  --reader-gap: clamp(24px, 3.2vw, 48px);
+  --reader-leading: var(--il-type-leading-body);
+  --reader-body-size: clamp(17.4px, 0.34vw + 16.4px, 19.2px);
+  --reader-accent: var(--il-blue-ink);
+}
+.study-reader[data-width="standard"] { --reader-measure: var(--il-type-size-reader-standard); }
+.study-reader[data-width="wide"] { --reader-measure: var(--il-type-size-reader-wide); }
+.study-reader[data-width="max"] { --reader-measure: var(--il-type-size-reader-max); }
+
+/* ── Normal reading canvas ─────────────────────────────────────────────── */
+html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) {
+  width: 100%; max-width: none; margin: 0; padding: 0 0 clamp(40px, 5vw, 68px);
+}
+html[data-theme] body.il-page .main .reader-shell.study-reader {
+  display: grid;
+  grid-template-columns: var(--reader-side-w) minmax(0, 1fr);
+  column-gap: var(--reader-gap);
+  align-items: start;
+  justify-content: center;
+  width: min(
+    calc(100% - 2 * var(--reader-page-pad)),
+    calc(var(--reader-side-w) + var(--reader-gap) + var(--reader-measure) + 2 * var(--reader-art-pad))
+  );
+  max-width: none;
+  margin: 0 auto;
+  padding: clamp(20px, 3vw, 38px) 0 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+html[data-theme] body.il-page .reader-shell.study-reader.is-side-hidden {
+  width: min(
+    calc(100% - 2 * var(--reader-page-pad)),
+    calc(var(--reader-measure) + 2 * var(--reader-art-pad))
+  );
+  grid-template-columns: minmax(0, 1fr);
+}
+html[data-theme] body.il-page .reader-shell.study-reader.is-side-hidden > .reader-side { display: none; }
+
+/* ── Course contents rail (sticky, independently scrollable) ───────────── */
+html[data-theme] body.il-page .study-reader > .reader-side {
+  display: flex;
+  flex-direction: column;
+  align-self: start;
+  position: sticky;
+  top: calc(var(--il-header-h) + 16px);
+  max-height: calc(100dvh - var(--il-header-h) - 32px);
+  min-width: 0;
+  padding: 2px 16px 22px 2px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--il-hair-strong) transparent;
+  background: transparent;
+  border: 0;
+  border-right: 1px solid var(--il-hair);
+  border-radius: 0;
+  color: var(--il-body);
+  font-family: var(--il-sans);
+}
+.study-reader .study-side-head {
+  display: flex; align-items: center; gap: 8px;
+  margin: 0 0 12px; padding: 0 0 12px;
+  border-bottom: 1px solid var(--il-hair);
+}
+.study-reader .reader-side-home {
+  flex: 1 1 auto; min-width: 0; display: inline-flex; align-items: center;
+  color: var(--il-ink); text-decoration: none;
+}
+.study-reader .reader-side-title {
+  display: inline-flex; align-items: center; gap: 7px;
+  min-width: 0;
+  color: var(--il-ink);
+  font: 650 14px/1.45 var(--il-sans);
+  letter-spacing: .015em;
+}
+.study-reader .reader-side-title svg { flex: none; color: var(--il-blue-ink); }
+.study-reader .reader-side-home:is(:hover, :focus-visible) .reader-side-title { color: var(--il-blue-ink); }
+.study-reader .study-collapse {
+  display: inline-grid; place-items: center; flex: none;
+  width: 32px; height: 32px; padding: 0;
+  color: var(--il-muted); background: transparent;
+  border: 1px solid var(--il-hair); border-radius: 2px;
+  font: 500 17px/1 var(--il-sans); cursor: pointer;
+}
+.study-reader .study-collapse:hover { color: var(--il-blue-ink); border-color: var(--il-blue-ink); }
+.study-reader .study-close { display: none; }
+
+.study-reader .study-actions {
+  display: grid; gap: 2px;
+  margin: 0 0 12px; padding: 0 0 10px;
+  border-bottom: 1px solid var(--il-hair);
+}
+.study-reader .study-action {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  width: 100%; min-height: 36px; margin: 0; padding: 6px 8px;
+  color: var(--il-ink); background: transparent; border: 0; border-left: 2px solid transparent;
+  font: 600 12.5px/1.5 var(--il-sans); letter-spacing: .02em; text-align: left; cursor: pointer;
+}
+.study-reader .study-action:hover { color: var(--il-blue-ink); background: var(--il-wash); border-left-color: var(--il-blue-ink); }
+.study-reader .study-action-count { color: var(--il-blue-ink); font: 600 11px/1.5 var(--il-sans); white-space: nowrap; }
+
+.study-reader .book-navigation { display: flex; flex-direction: column; gap: 1px; }
+.study-reader .book-navigation > .study-guide {
+  display: block; padding: 9px 10px 9px 13px;
+  color: var(--il-muted); background: transparent;
+  border-left: 2px solid transparent;
+  font: 500 13px/1.58 var(--il-sans); letter-spacing: .005em;
+  text-decoration: none; transition: color .18s, background-color .18s, border-color .18s;
+}
+.study-reader .book-navigation > .study-guide:is(:hover, :focus-visible) {
+  color: var(--il-ink); background: var(--il-wash); border-left-color: var(--il-hair-strong);
+}
+.study-reader .study-outline { margin: 0; padding: 0; border: 0; border-left: 2px solid var(--il-blue-ink); background: var(--il-wash); }
+.study-reader .study-outline > summary {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+  padding: 9px 9px 8px 12px;
+  color: var(--il-blue-ink); list-style: none; cursor: pointer;
+  font: 650 13px/1.58 var(--il-sans); letter-spacing: .008em;
+}
+.study-reader .study-outline > summary::-webkit-details-marker { display: none; }
+.study-reader .study-outline > summary:focus-visible { outline: 2px solid var(--il-focus); outline-offset: -2px; }
+.study-reader .study-outline > summary i { flex: none; margin-top: 1px; font: 500 15px/1.4 var(--il-mono); font-style: normal; transition: transform .18s; }
+.study-reader .study-outline[open] > summary i { transform: rotate(180deg); }
+.study-reader .study-outline-sections { padding: 2px 4px 10px 10px; }
+.study-reader .study-outline-sections nav > ul {
+  margin: 0; padding: 0 0 0 9px; list-style: none;
+  border-left: 1px solid var(--il-hair);
+}
+.study-reader .study-outline-sections nav > ul > li { margin: 0; }
+.study-reader .study-outline-sections nav ul ul { display: none; }
+.study-reader .study-outline-sections nav a {
+  display: block; padding: 5px 5px 5px 9px; margin-left: -10px;
+  color: var(--il-muted); border-left: 2px solid transparent;
+  font: 500 12.4px/1.56 var(--il-sans); letter-spacing: .006em;
+  text-decoration: none; overflow-wrap: anywhere;
+}
+.study-reader .study-outline-sections nav a:is(:hover, :focus-visible) { color: var(--il-ink); }
+.study-reader .study-outline-sections nav a:is(.is-active, [aria-current="location"]) {
+  color: var(--il-blue-ink); font-weight: 650; border-left-color: var(--il-blue-ink);
+}
+.study-reader .study-outline-sections nav a:focus-visible { outline: 2px solid var(--il-focus); outline-offset: 2px; }
+
+/* Mobile drawer is the same navigation tree in a native modal. */
+dialog.study-drawer {
+  width: min(360px, 88vw); max-width: none; height: 100dvh; max-height: 100dvh;
+  margin: 0; padding: 0; color: var(--il-body); background: var(--il-surface);
+  border: 0; border-right: 1px solid var(--il-hair-strong);
+  box-shadow: 16px 0 50px -28px rgba(9, 8, 25, .65);
+}
+dialog.study-drawer::backdrop { background: rgba(9, 8, 25, .5); }
+dialog.study-drawer .reader-side {
+  position: static; display: flex; flex-direction: column;
+  width: 100%; height: 100%; max-height: none; padding: 20px 18px 28px;
+  overflow-y: auto; border: 0; background: var(--il-surface);
+}
+html[data-theme] body.il-page.reading-focus dialog.study-drawer[open] > #book-contents { display: flex !important; }
+dialog.study-drawer .study-collapse { display: none; }
+dialog.study-drawer .study-close {
+  display: inline-grid; place-items: center; flex: none;
+  width: 40px; height: 40px; margin-left: 2px;
+  color: var(--il-ink); text-decoration: none; font: 400 24px/1 var(--il-sans);
+  border: 1px solid var(--il-hair); border-radius: 50%;
+}
+
+/* ── Article sheet and typographic hierarchy ───────────────────────────── */
+html[data-theme] body.il-page .reader-shell.study-reader > .reader-main {
+  display: block;
+  min-width: 0;
+  width: 100%; max-width: none;
+  margin: 0 !important;
+  padding: clamp(28px, 3.7vw, 52px) var(--reader-art-pad) clamp(32px, 4.4vw, 60px);
+  color: var(--il-body);
+  background: var(--il-surface);
+  border: 1px solid var(--il-hair);
+  border-top: 2px solid var(--il-ink);
+  border-radius: 2px;
+  box-shadow: none;
+  font-family: var(--il-serif);
+  font-size: calc(var(--reader-body-size) * var(--reader-zoom, 1));
+  font-weight: var(--il-type-weight-regular);
+  line-height: var(--reader-leading);
+  letter-spacing: var(--il-type-tracking-body);
+  font-kerning: normal;
+  font-variant-numeric: lining-nums;
+  font-feature-settings: "kern" 1, "liga" 1;
+  text-rendering: optimizeLegibility;
+}
+html[data-theme="dark"] body.il-page .reader-shell.study-reader > .reader-main {
+  background: var(--il-surface); color: var(--il-body);
+}
+.reader-main[data-leading="compact"] { --reader-leading: 1.72; }
+.reader-main[data-leading="normal"] { --reader-leading: 1.88; }
+.reader-main[data-leading="relaxed"] { --reader-leading: 2.08; }
+
+html[data-theme] body.il-page .reader-shell.study-reader > .reader-main .reader-head {
+  margin: 0 0 1.55em; padding: 0 0 1.15em;
+  border: 0; border-bottom: 1px solid var(--il-hair);
+}
+.reader-main .reader-head::before,
+.reader-main .reader-head::after { display: none !important; content: none !important; }
+html[data-theme] body.il-page .reader-shell.study-reader > .reader-main .reader-head h1 {
+  margin: 0; padding: 0;
+  color: var(--il-ink);
+  font-family: var(--il-serif);
+  font-size: clamp(1.82em, 1.35em + 1.05vw, 2.25em);
+  font-weight: var(--il-type-weight-display);
+  line-height: 1.3;
+  letter-spacing: var(--il-type-tracking-heading);
+  text-wrap: balance;
+}
+.reader-main .reading-credit,
+.reader-main .reader-meta { display: none !important; }
+
+html[data-theme] body.il-page .reader-main .post-content,
+html[data-theme] body.il-page .reader-main .reader-content {
+  color: var(--il-body);
+  font-family: var(--il-serif);
+  font-size: inherit;
+  font-weight: var(--il-type-weight-regular);
+  line-height: inherit;
+  letter-spacing: inherit;
+  overflow-wrap: break-word;
+}
+html[data-theme] body.il-page .reader-main .post-content > :first-child { margin-top: 0; }
+html[data-theme] body.il-page .reader-main .post-content > :last-child { margin-bottom: 0; }
+
+html[data-theme] body.il-page .reader-main .post-content h2,
+html[data-theme] body.il-page .reader-main .post-content h3,
+html[data-theme] body.il-page .reader-main .post-content h4,
+html[data-theme] body.il-page .reader-main .post-content h5,
+html[data-theme] body.il-page .reader-main .post-content h6 {
+  color: var(--il-ink);
+  font-family: var(--il-serif);
+  text-wrap: balance;
+}
+html[data-theme] body.il-page .reader-main .post-content h2 {
+  margin: 2.35em 0 .82em; padding: 0 0 .42em;
+  border: 0; border-bottom: 1px solid var(--il-hair-strong);
+  font-size: 1.38em; font-weight: var(--il-type-weight-display);
+  line-height: 1.42; letter-spacing: .012em;
+}
+html[data-theme] body.il-page .reader-main .post-content h2::before,
+html[data-theme] body.il-page .reader-main .post-content h2::after { display: none !important; content: none !important; }
+html[data-theme] body.il-page .reader-main .post-content h3 {
+  margin: 1.85em 0 .52em; padding: 0; border: 0;
+  font-size: 1.14em; font-weight: var(--il-type-weight-section);
+  line-height: 1.5; letter-spacing: .018em;
+}
+html[data-theme] body.il-page .reader-main .post-content h4 {
+  display: block; margin: 1.55em 0 .45em; padding: 0;
+  font-size: 1.01em; font-weight: var(--il-type-weight-section);
+  line-height: 1.55; letter-spacing: .02em;
+}
+html[data-theme] body.il-page .reader-main .post-content h4::before { display: none !important; content: none !important; }
+html[data-theme] body.il-page .reader-main .post-content :is(h5, h6) {
+  margin: 1.35em 0 .4em; font-family: var(--il-sans); font-size: .86em;
+  font-weight: var(--il-type-weight-label); letter-spacing: .05em;
+}
+html[data-theme] body.il-page .reader-main .post-content :is(h2, h3, h4, h5, h6) a { color: inherit; text-decoration: none; }
+
+html[data-theme] body.il-page .reader-main .post-content p { margin: 0 0 .78em; line-height: inherit; text-wrap: pretty; }
+html[data-theme] body.il-page .reader-main .post-content :is(p, li, dd, td, th) { overflow-wrap: anywhere; }
+html[data-theme] body.il-page .reader-main .post-content strong,
+html[data-theme] body.il-page .reader-main .post-content b {
+  color: var(--il-ink);
+  font-weight: var(--il-type-weight-emphasis);
+}
+html[data-theme] body.il-page .reader-main .post-content em { font-style: italic; font-weight: inherit; }
+html[data-theme] body.il-page .reader-main .post-content a {
+  color: var(--il-blue-ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, var(--il-blue-ink) 48%, transparent);
+  text-underline-offset: .22em;
+  overflow-wrap: anywhere;
+}
+html[data-theme] body.il-page .reader-main .post-content a:is(:hover, :focus-visible) {
+  color: var(--il-blue-deep); text-decoration-color: currentColor;
+}
+html[data-theme] body.il-page .reader-main .post-content a.concept-inline {
+  color: inherit; font: inherit; font-weight: inherit;
+  text-decoration: underline dotted var(--il-blue-ink);
+  text-decoration-thickness: 1px; text-underline-offset: .24em;
+}
+
+html[data-theme] body.il-page .reader-main .post-content :is(ul, ol) { margin: 0 0 1.05em; padding-left: 1.55em; }
+html[data-theme] body.il-page .reader-main .post-content li { margin: .3em 0; padding-left: .1em; line-height: inherit; }
+html[data-theme] body.il-page .reader-main .post-content li > p { margin: .32em 0; }
+html[data-theme] body.il-page .reader-main .post-content :is(ul, ol) :is(ul, ol) { margin: .26em 0 .34em; }
+html[data-theme] body.il-page .reader-main .post-content li::marker {
+  color: var(--il-blue-ink);
+  font-family: var(--il-sans); font-weight: 550; font-variant-numeric: lining-nums;
+}
+
+html[data-theme] body.il-page .reader-main .post-content blockquote {
+  margin: 1.3em 0; padding: .25em 0 .25em 1.15em;
+  color: var(--il-muted); background: transparent;
+  border: 0; border-left: 2px solid var(--il-hair-strong); border-radius: 0;
+  font-size: .96em; line-height: inherit;
+}
+html[data-theme] body.il-page .reader-main .post-content blockquote p:last-child { margin-bottom: 0; }
+html[data-theme] body.il-page .reader-main .post-content blockquote strong { color: var(--il-ink); }
+
+html[data-theme] body.il-page .reader-main .post-content hr {
+  margin: 2.2em 0; border: 0; border-top: 1px solid var(--il-hair-strong);
+}
+
+html[data-theme] body.il-page .reader-main .post-content code,
+html[data-theme] body.il-page .reader-main .post-content kbd,
+html[data-theme] body.il-page .reader-main .post-content samp {
+  font-family: var(--il-mono); font-size: .84em; letter-spacing: 0;
+  color: var(--il-ink); background: var(--il-wash);
+  border: 1px solid var(--il-hair); border-radius: 2px;
+  padding: .08em .3em;
+}
+html[data-theme] body.il-page .reader-main .post-content pre {
+  max-width: 100%; margin: 1.25em 0; padding: 1em 1.15em;
+  overflow-x: auto; overscroll-behavior-x: contain;
+  color: var(--il-code-ink); background: var(--il-code-bg);
+  border: 1px solid var(--il-hair-strong); border-radius: 2px;
+  font: 400 .82em/1.72 var(--il-mono); letter-spacing: 0;
+  tab-size: 2;
+}
+html[data-theme] body.il-page .reader-main .post-content pre code {
+  padding: 0; color: inherit; background: transparent; border: 0; border-radius: 0; font-size: inherit;
+}
+html[data-theme] body.il-page .reader-main .post-content div.highlight,
+html[data-theme] body.il-page .reader-main .post-content .code-block { margin: 1.25em 0; }
+html[data-theme] body.il-page .reader-main .post-content .code-block pre { margin: 0; }
+
+/* Tables get an explicit scroll region in the template; no page-level overflow. */
+html[data-theme] body.il-page .reader-main .post-content .table-scroll {
+  max-width: 100%; margin: 1.25em 0; overflow-x: auto; overscroll-behavior-x: contain;
+  border: 1px solid var(--il-hair); border-radius: 2px;
+}
+html[data-theme] body.il-page .reader-main .post-content .table-scroll > table { margin: 0; border: 0; }
+html[data-theme] body.il-page .reader-main .post-content table {
+  width: auto; max-width: none; margin: 1.25em 0; border-collapse: collapse;
+  color: var(--il-ink); background: transparent;
+  font: 400 .82em/1.62 var(--il-sans); letter-spacing: .005em;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+html[data-theme] body.il-page .reader-main .post-content :is(th, td) {
+  padding: 8px 12px; border: 0; border-bottom: 1px solid var(--il-hair);
+  text-align: left; vertical-align: top;
+}
+html[data-theme] body.il-page .reader-main .post-content thead th {
+  color: var(--il-ink); background: var(--il-paper);
+  border-top: 1px solid var(--il-hair-strong); border-bottom: 1px solid var(--il-hair-strong);
+  font-weight: 600; white-space: nowrap;
+}
+html[data-theme] body.il-page .reader-main .post-content tbody tr:nth-child(even) td,
+html[data-theme="dark"] body.il-page .reader-main .post-content tbody tr:nth-child(even) td { background: transparent; }
+html[data-theme] body.il-page .reader-main .post-content tbody tr:hover td { background: var(--il-wash); }
+
+/* Figures: plots/outputs are reference material, captions follow the sans UI. */
+html[data-theme] body.il-page .reader-main .post-content figure,
+html[data-theme] body.il-page .reader-main .post-content .reader-figure {
+  margin: 1.65em 0; padding: 0; background: transparent; border: 0; border-radius: 0;
+}
+html[data-theme] body.il-page .reader-main .post-content figure img,
+html[data-theme] body.il-page .reader-main .post-content .reader-figure img,
+html[data-theme] body.il-page .reader-main .post-content img {
+  display: block; max-width: 100%; height: auto; margin: 0 auto;
+  background: #fff; border: 1px solid var(--il-hair); border-radius: 2px;
+}
+html[data-theme] body.il-page .reader-main .post-content figcaption {
+  margin-top: .68em; color: var(--il-muted);
+  font: 500 .72em/1.65 var(--il-sans); letter-spacing: .02em; text-align: center;
+}
+
+/* Math: keep KaTeX's metrics and baseline; only make long display lines scroll. */
+html[data-theme] body.il-page .reader-main .post-content .katex { font-size: 1.06em; }
+html[data-theme] body.il-page .reader-main .post-content .katex-display {
+  margin: 1.05em 0; padding: .15em 0; overflow-x: auto; overflow-y: hidden;
+  overscroll-behavior-x: contain; scrollbar-width: thin;
+}
+html[data-theme] body.il-page .reader-main .post-content p .katex { white-space: nowrap; }
+html[data-theme] body.il-page .reader-main .post-content .katex .text { font-family: KaTeX_Main, "Times New Roman", "ITERLIGHT Serif", "Noto Serif SC", serif; }
+
+/* Academic blocks: one quiet surface, kind distinguished by rule, not louder weight. */
+html[data-theme] body.il-page .study-reader .reader-main .post-content .reading-block {
+  margin: 1.3em 0 1.55em; padding: .92em 1.15em .98em;
+  color: var(--il-ink); background: var(--il-paper);
+  border: 1px solid var(--il-hair); border-left: 2px solid var(--il-blue-ink); border-radius: 2px;
+  box-shadow: none; font-size: .97em; line-height: 1.82;
+}
+html[data-theme] body.il-page .study-reader .reader-main .post-content .reading-block[data-kind="Theorem"],
+html[data-theme] body.il-page .study-reader .reader-main .post-content .reading-block[data-kind="Lemma"],
+html[data-theme] body.il-page .study-reader .reader-main .post-content .reading-block[data-kind="Proposition"],
+html[data-theme] body.il-page .study-reader .reader-main .post-content .reading-block[data-kind="Corollary"] {
+  border-left-color: var(--il-ink);
+}
+html[data-theme] body.il-page .study-reader .reader-main .post-content .reading-block[data-kind="Proof"] {
+  padding: .4em 0 .4em 1.15em; color: var(--il-muted);
+  background: transparent; border: 0; border-left: 1px solid var(--il-hair-strong); border-radius: 0;
+  font-size: .94em;
+}
+html[data-theme] body.il-page .study-reader .reader-main .post-content .reading-block[data-kind="Example"] {
+  border-left-color: var(--il-pink-ink); background: var(--il-wash);
+}
+html[data-theme] body.il-page .study-reader .reader-main .post-content .reading-block[data-kind="Remark"],
+html[data-theme] body.il-page .study-reader .reader-main .post-content .reading-block[data-kind="Note"] {
+  border-left-color: var(--il-hair-strong);
+}
+html[data-theme] body.il-page .study-reader .reader-main .post-content .reading-block h3 {
+  margin: 0 0 .48em; padding: 0; color: var(--il-ink); border: 0;
+  font: 650 .94em/1.52 var(--il-sans); letter-spacing: .04em;
+}
+html[data-theme] body.il-page .study-reader .reader-main .post-content .reading-block .reading-tag {
+  color: var(--il-blue-ink);
+}
+html[data-theme] body.il-page .study-reader .reader-main .post-content .reading-block[data-kind="Proof"] h3 { color: var(--il-muted); }
+html[data-theme="dark"] body.il-page .study-reader .reader-main .post-content .reading-block { background: var(--il-paper-2); }
+
+/* Inline exercises: plain editorial disclosure, not a gamified widget. */
+html[data-theme] body.il-page .reader-main .post-content .reading-exercise {
+  margin: 1.35em 0; padding: .85em 1.1em; background: transparent;
+  border: 1px solid var(--il-hair); border-left: 2px solid var(--il-hair-strong); border-radius: 2px;
+  font-size: .96em;
+}
+html[data-theme] body.il-page .reader-main .post-content .reading-exercise .practice-index {
+  color: var(--il-muted); font: 600 .74em/1.6 var(--il-sans); letter-spacing: .06em;
+}
+html[data-theme] body.il-page .reader-main .post-content details { margin: .6em 0; }
+html[data-theme] body.il-page .reader-main .post-content summary {
+  color: var(--il-blue-ink); font: 600 .82em/1.65 var(--il-sans); cursor: pointer;
+}
+
+/* Resume: a quiet inline note, only when there is a real saved position. */
+.reader-resume {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 18px;
+  margin: 0 0 1.65em; padding: 9px 0;
+  color: var(--il-muted); background: transparent;
+  border: 0; border-top: 1px solid var(--il-hair); border-bottom: 1px solid var(--il-hair); border-radius: 0;
+  font-family: var(--il-sans);
+}
+.reader-resume[hidden] { display: none !important; }
+.reader-resume-copy { flex: 1 1 240px; min-width: 0; }
+.reader-resume-text {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 8px;
+  margin: 0; color: var(--il-muted); font: 500 12.5px/1.65 var(--il-sans); letter-spacing: .01em;
+  overflow-wrap: anywhere;
+}
+.reader-resume-kicker { flex: none; color: var(--il-blue-ink); font-weight: 650; letter-spacing: .03em; }
+.reader-resume-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; }
+.reader-resume-actions button {
+  min-height: 34px; padding: 4px 0; color: var(--il-muted); background: transparent;
+  border: 0; border-radius: 0; cursor: pointer;
+  font: 550 12.5px/1.5 var(--il-sans); letter-spacing: .008em;
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em;
+  text-decoration-color: var(--il-hair-strong);
+}
+.reader-resume-actions button[data-reader-resume-go],
+.reader-resume-actions button[data-reader-resume-top] {
+  color: var(--il-blue-ink); font-weight: 650; text-decoration-color: var(--il-blue-ink);
+}
+.reader-resume-actions button:is(:hover, :focus-visible) { color: var(--il-blue-ink); text-decoration-color: currentColor; }
+.reader-resume-actions button.reader-resume-plain { color: var(--il-muted); font-weight: 500; }
+.reader-resume-actions button:focus-visible { outline: 2px solid var(--il-focus); outline-offset: 3px; }
+
+.reader-study-strip { display: none; }
+html[data-theme] body.il-page .reader-shell.study-reader > .reader-main > .mode-bar { display: none !important; }
+
+/* Unit navigation: two generous links at the foot; no decorative home duplicate. */
+html[data-theme] body.il-page .reader-main .reader-pager {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 2.6em 0 0; padding: 0; border: 0; border-top: 1px solid var(--il-hair-strong);
+  gap: 0;
+}
+html[data-theme] body.il-page .reader-main .reader-pager > a,
+html[data-theme] body.il-page .reader-main .reader-pager-link {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
+  min-width: 0; padding: 15px 16px 10px 0;
+  color: var(--il-ink); background: transparent; border: 0; border-radius: 0;
+  font-family: var(--il-sans); text-decoration: none;
+  transition: color .18s;
+}
+html[data-theme] body.il-page .reader-main .reader-pager > a + a,
+html[data-theme] body.il-page .reader-main .reader-pager-link.is-next {
+  align-items: flex-end; padding: 15px 0 10px 16px; border-left: 1px solid var(--il-hair); text-align: right;
+}
+html[data-theme] body.il-page .reader-main .reader-pager-link .reader-pager-label {
+  color: var(--il-muted); font: 600 10.5px/1.6 var(--il-sans); letter-spacing: .09em;
+}
+html[data-theme] body.il-page .reader-main .reader-pager-link .reader-pager-title {
+  color: var(--il-ink); font: 600 .82em/1.55 var(--il-serif); letter-spacing: .005em;
+  transition: color .18s;
+}
+html[data-theme] body.il-page .reader-main .reader-pager-link:is(:hover, :focus-visible) .reader-pager-title { color: var(--il-blue-ink); }
+html[data-theme] body.il-page .reader-main .reader-pager-link:focus-visible { outline: 2px solid var(--il-focus); outline-offset: 4px; }
+html[data-theme] body.il-page .reader-main .part-links { margin: 1.4em 0 0; border-top: 1px solid var(--il-hair); padding-top: 12px; }
+html[data-theme] body.il-page .reader-main .part-links a { font-family: var(--il-sans); font-size: 13px; }
+
+/* ── Reading controls: quiet fixed tray; full settings panel ─────────────
+   Scoped with the full reader ancestry so legacy course sheets cannot win by
+   specificity (their selectors are html[data-theme] .main:has(...) > ...). */
+html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls {
+  position: fixed; right: clamp(14px, 2.4vw, 32px); bottom: clamp(14px, 2.5vh, 28px); left: auto; top: auto;
+  z-index: 55; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: flex-end; gap: 6px;
+  width: auto; height: auto; max-width: calc(100vw - 24px); margin: 0; padding: 0;
+  background: transparent; border: 0; box-shadow: none;
+  color: var(--il-ink); font: 500 13px/1.5 var(--il-sans);
+}
+html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls[hidden], html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls [hidden] { display: none !important; }
+html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls > button,
+html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls > .reading-open,
+html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls > .study-menu,
+html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls > .reading-focus-exit {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  width: auto; min-height: 40px; height: 40px; padding: 0 12px; margin: 0;
+  color: var(--il-ink); background: var(--il-surface);
+  border: 1px solid var(--il-hair-strong); border-radius: 2px;
+  box-shadow: 0 10px 24px -20px rgba(16, 17, 24, .55);
+  font: 600 12px/1 var(--il-sans); letter-spacing: .02em; text-decoration: none; cursor: pointer;
+  transition: color .18s, background-color .18s, border-color .18s;
+}
+html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls > button:is(:hover, :focus-visible),
+html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls > .reading-open:is(:hover, :focus-visible, [aria-expanded="true"]),
+html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls > .study-menu:is(:hover, :focus-visible) {
+  color: var(--il-blue-ink); border-color: var(--il-blue-ink); background: var(--il-surface);
+}
+html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls > .reading-open { width: 40px; padding: 0; font: 600 16px/1 Georgia, "Times New Roman", serif; }
+html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls > .reading-search-btn::before { content: "⌕"; font: 500 17px/1 var(--il-sans); }
+html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls > .study-menu { display: none; }
+html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls > .reading-side-btn { display: inline-flex; }
+html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls > .reading-side-btn[aria-expanded="false"] { color: var(--il-muted); }
+html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls > .reading-side-btn[aria-expanded="true"] { color: var(--il-blue-ink); border-color: var(--il-blue-ink); }
+html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls > .reading-focus-exit {
+  color: var(--il-paper); background: var(--il-ink); border-color: var(--il-ink);
+}
+html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls > .reading-focus-exit kbd {
+  padding: 2px 5px; color: inherit; background: transparent; border: 1px solid currentColor; border-radius: 2px;
+  font: 500 10px/1 var(--il-mono); opacity: .76;
+}
+html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls > .reading-focus-exit:is(:hover, :focus-visible) {
+  color: #fff; background: var(--il-blue-ink); border-color: var(--il-blue-ink);
+}
+html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls > button:focus-visible { outline: 2px solid var(--il-focus); outline-offset: 2px; }
+
+html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls #reading-panel {
+  position: absolute; right: 0; bottom: calc(100% + 9px); left: auto; top: auto;
+  display: grid; gap: 3px; width: min(282px, calc(100vw - 24px));
+  max-height: min(72dvh, 590px); overflow-y: auto; overscroll-behavior: contain;
+  padding: 11px; color: var(--il-ink); background: var(--il-surface);
+  border: 1px solid var(--il-hair-strong); border-radius: 3px;
+  box-shadow: 0 24px 56px -30px rgba(10, 8, 30, .62);
+}
+html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls #reading-panel > [role="group"] {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  padding: 0 0 7px; margin: 0 0 2px; border-bottom: 1px solid var(--il-hair);
+}
+html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls #reading-panel > [role="group"] button {
+  flex: 1; min-height: 36px; padding: 4px 6px;
+  color: var(--il-ink); background: transparent; border: 1px solid transparent; border-radius: 2px;
+  font: 550 12.5px/1.4 var(--il-sans); cursor: pointer;
+}
+html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls #reading-panel > [role="group"] button:hover { color: var(--il-blue-ink); background: var(--il-wash); }
+html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls #reading-panel > [role="group"] button[aria-label] { font-family: var(--il-serif); font-size: 13px; }
+html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls #reading-panel .reading-field { display: grid; gap: 4px; padding: 5px 0 8px; border-bottom: 1px solid var(--il-hair); }
+html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls #reading-panel .reading-field-label { color: var(--il-muted); font: 600 10.5px/1.5 var(--il-sans); letter-spacing: .08em; }
+html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls #reading-panel .reading-segmented { display: flex; gap: 3px; padding: 0; border: 0; }
+html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls #reading-panel .reading-segmented button {
+  flex: 1; min-height: 34px; padding: 4px 6px;
+  color: var(--il-muted); background: var(--il-paper); border: 1px solid transparent; border-radius: 2px;
+  font: 550 12px/1.35 var(--il-sans); cursor: pointer;
+}
+html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls #reading-panel .reading-segmented button[aria-pressed="true"] {
+  color: var(--il-paper); background: var(--il-ink); border-color: var(--il-ink);
+}
+html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls #reading-panel .reading-segmented button:focus-visible { outline: 2px solid var(--il-focus); outline-offset: 1px; }
+html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls #reading-panel > button,
+html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls #reading-panel > a {
+  display: flex; align-items: center; justify-content: flex-start; gap: 7px;
+  width: 100%; min-height: 38px; padding: 6px 9px; margin: 0;
+  color: var(--il-ink); background: transparent; border: 0; border-radius: 2px;
+  font: 550 12.5px/1.5 var(--il-sans); text-align: left; text-decoration: none; cursor: pointer;
+}
+html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls #reading-panel > :is(button, a):is(:hover, :focus-visible) { color: var(--il-blue-ink); background: var(--il-wash); }
+html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls #reading-panel > button:disabled { opacity: .4; cursor: default; }
+html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls #reading-panel > .reading-pdf { color: var(--il-blue-ink); font-weight: 650; }
+html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls #reading-panel .mode-bar { display: block; padding: 2px 0 6px; border-bottom: 1px solid var(--il-hair); }
+html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls #reading-panel .mode-bar[hidden] { display: none !important; }
+html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls #reading-panel .mode-switch { display: flex; gap: 3px; margin-bottom: 5px; }
+html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls #reading-panel .mode-switch a {
+  flex: 1; display: inline-flex; justify-content: center; padding: 6px 8px; color: var(--il-muted);
+  border: 1px solid transparent; border-radius: 2px; font: 550 12px/1.4 var(--il-sans); text-decoration: none;
+}
+html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls #reading-panel .mode-switch a[aria-current="true"] { color: var(--il-paper); background: var(--il-ink); }
+html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls #reading-panel .mode-bar select {
+  width: 100%; min-height: 36px; padding: 5px 8px; color: var(--il-ink); background: var(--il-paper);
+  border: 1px solid var(--il-hair); border-radius: 2px; font: 500 12px/1.4 var(--il-sans);
+}
+html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls :is(.reading-choose, .reading-status) {
+  position: absolute; right: 0; bottom: calc(100% + 9px); left: auto; top: auto;
+  max-width: min(290px, calc(100vw - 24px)); padding: 9px 12px;
+  color: var(--il-ink); background: var(--il-surface);
+  border: 1px solid var(--il-hair-strong); border-radius: 2px;
+  font: 500 12px/1.65 var(--il-sans);
+  box-shadow: 0 18px 40px -28px rgba(10, 8, 30, .5);
+}
+html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls .reading-status:empty { display: none; }
+html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls .reading-choose button { margin-left: 8px; padding: 2px 4px; color: var(--il-blue-ink); background: transparent; border: 0; font: inherit; text-decoration: underline; cursor: pointer; }
+
+/* ── Focus mode: true viewport canvas, no site chrome, no card ─────────── */
+html[data-theme] body.reading-focus {
+  background: var(--il-paper) !important; color: var(--il-body);
+}
+html[data-theme] body.reading-focus :is(.il-header, .il-footer, .skip-link, #music-host, .top-link, .mascot) {
+  display: none !important;
+}
+html[data-theme] body.reading-focus .main:has(> .reader-shell.study-reader) { padding: 0 !important; max-width: none !important; }
+html[data-theme] body.reading-focus .main .reader-shell.study-reader {
+  display: block; width: auto; max-width: none; margin: 0 clamp(8px, 2vw, 36px); padding: 0;
+}
+html[data-theme] body.reading-focus .study-reader[data-width="standard"] { --reader-measure: 900px; }
+html[data-theme] body.reading-focus .study-reader[data-width="wide"] { --reader-measure: 1040px; }
+html[data-theme] body.reading-focus .study-reader[data-width="max"] { --reader-measure: 1200px; }
+html[data-theme] body.reading-focus .reader-main,
+html[data-theme="dark"] body.reading-focus .reader-main,
+html[data-theme] body.il-page.reading-focus .reader-shell.study-reader > .reader-main {
+  width: 100%; max-width: none; min-height: 100dvh; margin: 0 !important;
+  padding: calc(70px + clamp(12px, 2.4vh, 28px)) max(clamp(20px, 4vw, 64px), calc((100% - var(--reader-measure)) / 2)) clamp(30px, 4vh, 52px);
+  background: transparent !important; border: 0 !important; border-radius: 0; box-shadow: none !important;
+  color: var(--il-body);
+}
+html[data-theme] body.il-page.reading-focus .reader-shell.study-reader > .reader-main .reader-head { margin-bottom: 1.35em; padding-bottom: .95em; border-color: var(--il-hair); }
+html[data-theme] body.il-page.reading-focus .reader-shell.study-reader > .reader-main .reader-head h1 { font-size: clamp(1.6em, 1.2em + .8vw, 1.96em); }
+html[data-theme] body.reading-focus .reader-main .reader-pager {
+  display: grid !important; margin-top: 2.35em;
+}
+html[data-theme] body.reading-focus :is(.reader-study-strip, .mode-bar, .study-actions) { display: none !important; }
+html[data-theme] body.reading-focus .main .study-reader .reader-resume { margin-bottom: 1.4em; }
+
+/* Focus chrome is fixed to the viewport top; the panel opens downward. */
+html[data-theme] body.il-page.reading-focus .main:has(> .reader-shell.study-reader) > .reading-controls {
+  position: fixed; top: clamp(10px, 1.8vh, 18px); right: clamp(10px, 2vw, 28px); bottom: auto; left: auto;
+  z-index: 80; display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end;
+  width: auto; height: auto; padding: 5px; gap: 4px;
+  background: var(--il-paper); background: color-mix(in srgb, var(--il-paper) 91%, transparent);
+  border: 1px solid var(--il-hair); border-radius: 3px;
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  box-shadow: 0 10px 30px -24px rgba(10, 8, 30, .55);
+}
+html[data-theme] body.il-page.reading-focus .main:has(> .reader-shell.study-reader) > .reading-controls > button,
+html[data-theme] body.il-page.reading-focus .main:has(> .reader-shell.study-reader) > .reading-controls > .reading-open,
+html[data-theme] body.il-page.reading-focus .main:has(> .reader-shell.study-reader) > .reading-controls > .study-menu { min-height: 38px; height: 38px; padding: 0 11px; background: var(--il-surface); box-shadow: none; }
+html[data-theme] body.il-page.reading-focus .main:has(> .reader-shell.study-reader) > .reading-controls > .reading-open { width: 38px; padding: 0; }
+html[data-theme] body.il-page.reading-focus .main:has(> .reader-shell.study-reader) > .reading-controls > .reading-focus-exit { min-height: 38px; height: 38px; box-shadow: none; }
+html[data-theme] body.il-page.reading-focus .main:has(> .reader-shell.study-reader) > .reading-controls #reading-panel,
+html[data-theme] body.il-page.reading-focus .main:has(> .reader-shell.study-reader) > .reading-controls :is(.reading-choose, .reading-status) { top: calc(100% + 9px); bottom: auto; right: 0; }
+html[data-theme] body.il-page.reading-focus .main:has(> .reader-shell.study-reader) > .reading-controls .reading-status { background: var(--il-surface); }
+
+@media (min-width: 901px) {
+  html[data-theme] body.reading-focus .study-reader > .reader-side { display: none; }
+  html[data-theme] body.reading-focus .study-reader.is-focus-side-open::before {
+    content: ""; position: fixed; inset: 0; z-index: 65; background: rgba(9, 8, 25, .48);
+  }
+  html[data-theme] body.il-page.reading-focus .study-reader.is-focus-side-open > #book-contents {
+    display: flex !important; position: fixed; z-index: 70; inset: 0 auto 0 0;
+    width: min(344px, 86vw); height: 100dvh; max-height: none;
+    padding: 22px 20px 30px; overflow-y: auto;
+    background: var(--il-surface); border: 0; border-right: 1px solid var(--il-hair-strong);
+    box-shadow: 18px 0 54px -30px rgba(9, 8, 25, .65);
+  }
+  html[data-theme] body.reading-focus .study-reader.is-focus-side-open > .reader-side .study-close {
+    display: inline-grid; place-items: center; width: 36px; height: 36px; color: var(--il-ink);
+    text-decoration: none; font: 400 22px/1 var(--il-sans); border: 1px solid var(--il-hair); border-radius: 50%;
+  }
+  html[data-theme] body.reading-focus .study-reader.is-focus-side-open > .reader-side .study-collapse { display: none; }
+}
+
+/* ── Small screens: same content, drawer navigation, edge-to-edge reading ─ */
+@media (max-width: 900px) {
+  html[data-theme] body.il-page .main .reader-shell.study-reader,
+  html[data-theme] body.il-page .reader-shell.study-reader.is-side-hidden {
+    display: block; width: 100%; max-width: none; margin: 0; padding: 0;
+  }
+  html[data-theme] body.il-page .study-reader > .reader-side { display: none; }
+  html[data-theme] body.il-page .reader-shell.study-reader > .reader-main {
+    margin: 12px 10px 0 !important;
+    padding: 24px clamp(17px, 4.8vw, 26px) 28px;
+    border-radius: 2px;
+  }
+  .study-reader { --reader-body-size: 17.3px; }
+  html[data-theme] body.il-page .reader-shell.study-reader > .reader-main .reader-head { margin-bottom: 1.35em; padding-bottom: 1em; }
+  html[data-theme] body.il-page .reader-shell.study-reader > .reader-main .reader-head h1 { font-size: clamp(1.55em, 1.24em + 1.35vw, 1.95em); }
+  html[data-theme] body.il-page .reader-main .post-content h2 { margin-top: 2em; font-size: 1.3em; }
+  html[data-theme] body.il-page .reader-main .post-content h3 { margin-top: 1.6em; font-size: 1.11em; }
+  html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls {
+    right: max(10px, 2.5vw); bottom: max(10px, 2vh); gap: 5px; align-items: center;
+  }
+  html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls > .reading-side-btn { display: none !important; }
+  html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls > .study-menu { display: inline-flex; }
+  html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls > button,
+  html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls > .reading-open,
+  html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls > .study-menu,
+  html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls > .reading-focus-exit { min-height: 40px; padding: 0 10px; font-size: 11.5px; }
+  html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls > .study-menu svg { width: 15px; height: 15px; }
+  html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls > .reading-open { width: 40px; padding: 0; }
+  html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls #reading-panel { width: min(292px, calc(100vw - 20px)); }
+  html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls #reading-panel > button, html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls #reading-panel > a { min-height: 42px; }
+  html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls #reading-panel .reading-segmented button { min-height: 38px; }
+  .reader-resume { align-items: flex-start; gap: 2px 12px; }
+  .reader-resume-actions { gap: 0 12px; }
+  .reader-resume-actions button { min-height: 38px; }
+  html[data-theme] body.il-page .reader-main .reader-pager { margin-top: 2.1em; }
+  html[data-theme] body.il-page .reader-main .reader-pager-link { padding-top: 13px; }
+  html[data-theme] body.il-page .reader-main .reader-pager-link .reader-pager-title { font-size: .78em; }
+  .reader-study-strip {
+    display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 1.1em;
+  }
+  .reader-study-link {
+    display: inline-flex; align-items: center; justify-content: space-between; gap: 12px;
+    min-height: 40px; padding: 7px 11px; color: var(--il-ink); background: transparent;
+    border: 1px solid var(--il-hair); border-radius: 2px; font: 600 12.5px/1.5 var(--il-sans); cursor: pointer;
+  }
+  .reader-study-count { color: var(--il-blue-ink); font-size: 11.5px; }
+  body.reading-focus .reader-study-strip { display: none !important; }
+  body.reading-focus .reader-main,
+  html[data-theme] body.il-page.reading-focus .reader-shell.study-reader > .reader-main {
+    margin: 0 !important; padding: 72px clamp(17px, 5vw, 30px) 28px; min-height: 100dvh;
+  }
+  html[data-theme] body.il-page.reading-focus .main:has(> .reader-shell.study-reader) > .reading-controls { right: 10px; top: 8px; left: auto; max-width: calc(100vw - 20px); padding: 4px; gap: 3px; }
+  html[data-theme] body.il-page.reading-focus .main:has(> .reader-shell.study-reader) > .reading-controls > button,
+  html[data-theme] body.il-page.reading-focus .main:has(> .reader-shell.study-reader) > .reading-controls > .reading-open,
+  html[data-theme] body.il-page.reading-focus .main:has(> .reader-shell.study-reader) > .reading-controls > .study-menu,
+  html[data-theme] body.il-page.reading-focus .main:has(> .reader-shell.study-reader) > .reading-controls > .reading-focus-exit { min-height: 38px; padding: 0 9px; font-size: 11px; }
+  html[data-theme] body.il-page.reading-focus .main:has(> .reader-shell.study-reader) > .reading-controls > .reading-focus-exit kbd { display: none; }
+  html[data-theme] body.il-page.reading-focus #reading-controls > .study-menu { display: inline-flex !important; }
+}
+
+@media (max-width: 420px) {
+  html[data-theme] body.il-page .reader-shell.study-reader > .reader-main { margin: 8px 6px 0 !important; padding: 22px 17px 26px; }
+  html[data-theme] body.il-page.reading-focus .main:has(> .reader-shell.study-reader) > .reading-controls { right: 6px; top: 6px; }
+  body.reading-focus .reader-main { padding-left: 17px !important; padding-right: 17px !important; }
+  html[data-theme] body.il-page .reader-main .post-content h2 { font-size: 1.26em; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .study-reader *, .reading-controls *, .reader-resume * { scroll-behavior: auto !important; transition: none !important; }
+}

@@ -5,25 +5,20 @@
 {{- $js := resources.Get "js/course-catalog.js" | minify | fingerprint -}}
 <script defer src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" crossorigin="anonymous"></script>
 <article class="il-courses il-directory">
-  <div class="il-shell">
+  <div class="il-shell il-directory-shell">
     <header class="il-directory-head">
       <div class="il-directory-title">
-        <p class="il-directory-kicker">{{ i18n "ilCoursesKicker" }} <span lang="en">Curriculum</span></p>
+        <p class="il-directory-kicker">{{ i18n "ilCoursesKicker" }}</p>
         <h1>{{ $catalog.meta.title }}</h1>
       </div>
-      <div class="il-directory-intro">
-        <p>{{ $catalog.meta.intro }}</p>
-        <p class="il-directory-count">{{ i18n "ilCoursesCount" (dict "count" (len $courses)) }}</p>
-      </div>
+      <p class="il-directory-intro">{{ $catalog.meta.intro }}</p>
     </header>
 
     <div class="il-directory-tools" hidden
       data-course-tools
-      data-empty="{{ i18n "ilCourseDirectoryEmpty" }}"
-      data-result-template="{{ i18n "ilCourseDirectoryResultTemplate" }}"
-      data-total="{{ len $courses }}">
+      data-result-template="{{ i18n "ilCourseDirectoryResultTemplate" }}">
       <label class="il-directory-search">
-        <span class="il-directory-search-label">{{ i18n "ilCourseDirectorySearch" }}</span>
+        <span class="ix-sr">{{ i18n "ilCourseDirectorySearch" }}</span>
         <input type="search" id="course-directory-search" data-course-search autocomplete="off" spellcheck="false"
           placeholder="{{ i18n "ilCourseDirectorySearchPlaceholder" }}" aria-controls="course-directory-list">
         <span class="il-directory-search-icon" aria-hidden="true">⌕</span>
@@ -46,39 +41,21 @@
     </div>
 
     <div class="il-directory-list" id="course-directory-list" data-course-list>
-      {{- range $subjects }}
-        {{- $subject := . }}
-        {{- $items := where $courses "subject" $subject.id }}
-        {{- with $items }}
-        <section class="il-directory-subject" data-course-section="{{ $subject.id }}" aria-labelledby="subject-{{ $subject.id }}">
-          <header class="il-directory-subject-head">
-            <h2 id="subject-{{ $subject.id }}">{{ $subject.name }}</h2>
-            <span aria-hidden="true">{{ len . }}</span>
-          </header>
-          <ul class="il-directory-grid">
-            {{- range . }}
-            {{- $summary := .intro | plainify | htmlUnescape -}}
-            <li data-course-card data-subject="{{ .subject }}" data-search="{{ printf "%s %s %s" .title $subject.name $summary | lower }}">
-              <a href="{{ printf "courses/%s/" .id | relLangURL }}"
-                 aria-label="{{ .title }} · {{ $subject.name }}">
-                <span class="il-course-card-subject">{{ $subject.name }}</span>
-                <span class="il-course-card-title">{{ .title }}</span>
-                <span class="il-course-card-go" aria-hidden="true">↗</span>
-              </a>
-            </li>
-            {{- end }}
-          </ul>
-        </section>
+      <ul class="il-directory-grid">
+        {{- range $courses }}
+          {{- $subject := index (where $subjects "id" .subject) 0 }}
+          {{- $summary := .intro | plainify | htmlUnescape }}
+          <li data-course-card data-subject="{{ .subject }}" data-search="{{ printf "%s %s %s" .title $subject.name $summary | lower }}">
+            <a href="{{ printf "courses/%s/" .id | relLangURL }}" aria-label="{{ .title }} · {{ $subject.name }}">
+              <span class="il-course-card-subject">{{ $subject.name }}</span>
+              <span class="il-course-card-title">{{ .title }}</span>
+              <span class="il-course-card-go" aria-hidden="true">→</span>
+            </a>
+          </li>
         {{- end }}
-      {{- end }}
+      </ul>
+      <p class="il-directory-empty" data-course-empty hidden role="status">{{ i18n "ilCourseDirectoryEmpty" }}</p>
     </div>
-
-    <p class="il-directory-empty" data-course-empty hidden role="status">{{ i18n "ilCourseDirectoryEmpty" }}</p>
-
-    <footer class="il-directory-foot">
-      <p>{{ i18n "ilCourseDirectoryNote" }}</p>
-      <p><a href="#top">{{ i18n "ilTopLink" }} <span aria-hidden="true">↑</span></a></p>
-    </footer>
   </div>
 </article>
 {{ end }}

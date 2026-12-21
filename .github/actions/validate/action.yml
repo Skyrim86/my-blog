@@ -148,6 +148,12 @@ runs:
       shell: bash
       run: node scripts/check-editor-schema.mjs || echo "::warning title=编辑器字段表::archetypes 与管理页字段表已分叉，详见日志"
 
+    # 个人知识库：仅从用户确认的笔记块编译词条与内联引用（写 .cache/，不改课程正文）。
+    # CI 没有本机 vault 时沿用仓库里已确认的快照；没有确认内容时保持空库。
+    - name: 个人知识库同步与引用解析（阻断）
+      shell: bash
+      run: node scripts/prepare-knowledge.mjs
+
     - name: 构建
       shell: bash
       run: hugo --minify --gc --cleanDestinationDir
@@ -158,6 +164,10 @@ runs:
     - name: 课程读本清单、内容与站点索引（阻断）
       shell: bash
       run: node scripts/check-textbooks.mjs
+
+    - name: 个人知识库与课程内联引用（阻断）
+      shell: bash
+      run: node scripts/check-knowledge.mjs
 
     # 公式本体的排版正确性只取决于「CSS 与 Hugo 内嵌 KaTeX 是否同套类名」，
     # 而这件事只有拿真实 Hugo 构建完才知道 —— 所以这条只能在构建后跑。

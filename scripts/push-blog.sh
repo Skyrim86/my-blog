@@ -360,6 +360,18 @@ if [[ -n "$dirty" || "$validate_only" == true ]]; then
 
   # --cleanDestinationDir 不能省：hugo 默认不清目标目录，曾经跑过 hugo -D 的话
   # public/ 里会留下草稿页等陈旧产物，后面链接/体积检查量的就是错的东西。
+  if [ -f scripts/prepare-knowledge.mjs ]; then
+    echo "▸ 个人知识库同步与引用解析"
+    if ! kb_prepare_log="$(node scripts/prepare-knowledge.mjs 2>&1)"; then
+      printf '%s\n' "$kb_prepare_log" | sed 's/^/  /'
+      echo "✗ 个人知识库准备失败，已中止（未提交、未推送）。"
+      exit 1
+    fi
+    printf '%s\n' "$kb_prepare_log" | sed 's/^/  /'
+  fi
+
+  # --cleanDestinationDir 不能省：hugo 默认不清目标目录，曾经跑过 hugo -D 的话
+  # public/ 里会留下草稿页等陈旧产物，后面链接/体积检查量的就是错的东西。
   echo "▸ 构建校验（hugo --minify --gc --cleanDestinationDir）"
   build_log="$(mktemp)"
   if ! hugo --minify --gc --cleanDestinationDir >"$build_log" 2>&1; then
@@ -420,6 +432,16 @@ if [[ -n "$dirty" || "$validate_only" == true ]]; then
       exit 1
     fi
     printf '%s\n' "$textbooks_log" | tail -2 | sed 's/^/  /'
+  fi
+
+  if [ -f scripts/check-knowledge.mjs ]; then
+    echo "▸ 个人知识库与课程内联引用"
+    if ! knowledge_log="$(node scripts/check-knowledge.mjs 2>&1)"; then
+      printf '%s\n' "$knowledge_log" | sed 's/^/  /'
+      echo "✗ 个人知识库校验失败，已中止（未提交、未推送）。"
+      exit 1
+    fi
+    printf '%s\n' "$knowledge_log" | sed 's/^/  /'
   fi
 
   if [ -f scripts/check-css-split.mjs ]; then

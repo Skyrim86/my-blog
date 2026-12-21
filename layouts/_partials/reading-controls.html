@@ -4,11 +4,13 @@
     {{- if and (eq .kind "download") (eq .status "published") -}}{{- $pdf = strings.TrimPrefix "/" .url -}}{{- end -}}
   {{- end -}}
 {{- end -}}
-<div class="reading-controls" hidden data-exit="{{ i18n "readExit" }}" data-focus="{{ i18n "readFocus" }}" data-copied="{{ i18n "readCopied" }}" data-manual="{{ i18n "readManual" }}" data-loading="{{ i18n "readLoading" }}" data-retry="{{ i18n "readRetry" }}" data-hide-contents="{{ i18n "readHideContents" }}" data-show-contents="{{ i18n "readShowContents" }}">
+<div class="reading-controls" id="reading-controls" hidden data-exit="{{ i18n "readExit" }}" data-focus="{{ i18n "readFocus" }}" data-copied="{{ i18n "readCopied" }}" data-manual="{{ i18n "readManual" }}" data-loading="{{ i18n "readLoading" }}" data-retry="{{ i18n "readRetry" }}" data-hide-contents="{{ i18n "readHideContents" }}" data-show-contents="{{ i18n "readShowContents" }}">
   <button type="button" class="reading-side-btn" data-side-toggle aria-controls="book-contents" aria-expanded="true" aria-label="{{ i18n "readContents" }}" title="{{ i18n "readContents" }}">
     <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 3h14M1 8h14M1 13h14"/></svg>
     <span>{{ i18n "readContents" }}</span>
   </button>
+  <button type="button" class="reading-search-btn js-reader-search" hidden aria-label="{{ i18n "readerSearchLabel" }}">{{ i18n "readSearch" }}</button>
+  <button type="button" class="reading-focus-exit" data-focus-exit hidden title="{{ i18n "readExit" }} · Esc">{{ i18n "readExit" }} <kbd>Esc</kbd></button>
   <button type="button" class="reading-open" aria-expanded="false" aria-label="{{ i18n "readTools" }}" aria-controls="reading-panel" title="{{ i18n "readTools" }}">Aa</button>
   <div id="reading-panel" hidden>
     <div role="group" aria-label="{{ i18n "readTextSize" }}">
@@ -19,9 +21,17 @@
     <div class="reading-field">
       <span class="reading-field-label" id="reading-width-label">{{ i18n "readTextWidth" }}</span>
       <div class="reading-segmented" role="group" aria-labelledby="reading-width-label">
-        <button type="button" data-reader-width="narrow" aria-pressed="false">{{ i18n "readWidthNarrow" }}</button>
         <button type="button" data-reader-width="standard" aria-pressed="true">{{ i18n "readWidthStandard" }}</button>
         <button type="button" data-reader-width="wide" aria-pressed="false">{{ i18n "readWidthWide" }}</button>
+        <button type="button" data-reader-width="max" aria-pressed="false">{{ i18n "readWidthMax" }}</button>
+      </div>
+    </div>
+    <div class="reading-field">
+      <span class="reading-field-label" id="reading-leading-label">{{ i18n "readLineHeight" }}</span>
+      <div class="reading-segmented" role="group" aria-labelledby="reading-leading-label">
+        <button type="button" data-reader-leading="compact" aria-pressed="false">{{ i18n "readLeadingCompact" }}</button>
+        <button type="button" data-reader-leading="normal" aria-pressed="true">{{ i18n "readLeadingNormal" }}</button>
+        <button type="button" data-reader-leading="relaxed" aria-pressed="false">{{ i18n "readLeadingRelaxed" }}</button>
       </div>
     </div>
     <button type="button" data-focus-mode aria-pressed="false">{{ i18n "readFocus" }}</button>

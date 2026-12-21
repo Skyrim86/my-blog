@@ -1,11 +1,17 @@
 #!/usr/bin/env python3
-"""Build the two small self-hosted CJK variable fonts used by ITERLIGHT.
+"""Build the two self-hosted CJK variable fonts used by ITERLIGHT.
 
 The source fonts are the OFL Noto Sans SC / Noto Serif SC variable TTFs.
-This keeps public pages from downloading 10+ MB of unicode-range slices.
-Only the characters the site actually uses are kept; unusual future glyphs
-fall back to the system Songti / sans stack, and re-running this script after
-adding content refreshes coverage.
+This keeps public pages from downloading 20+ MB of unicode-range slices.
+The subset always keeps printable ASCII (including U+0020 SPACE), the
+punctuation/Greek/maths used by the site, GB 2312 level-1 Han characters,
+and every character currently used by the rendered site or course readers.
+Unusual future glyphs may still fall back to the system stack; re-running
+this script after adding content refreshes coverage.
+
+2026-12-21 fix: the previous collector dropped every whitespace character
+(``c.isspace()``), so mixed headings like "第 1 课" split their runs between
+the bundled face and a system font. Keep U+0020 / U+00A0 / U+3000.
 
 Usage:
   python tools/iterlight/subset-fonts.py \
@@ -25,22 +31,31 @@ OUT = ROOT / "static" / "fonts" / "iterlight"
 
 EXTRA = (
     "，。、；：？！“”‘’（）《》〈〉「」『』【】〔〕—…·•–‑∞≤≥×÷±→←↑↓↗↘"
-    "∑∫√≈≠∈∂∆∇αβγδεζηθλμπρστφχψωΓΔΘΛΞΠΣΦΨΩ"
+    "∑∏∫√≈≠∈∉⊂⊆∪∩∂∆∇αβγδεζηθλμπρστφχψωΓΔΘΛΞΠΣΦΨΩ"
     "āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜüńňǹ"
-    "■□◆◇●○◎★☆✓✗●"
+    "₀₁₂₃₄₅₆₇₈₉⁰¹²³⁴⁵⁶⁷⁸⁹■□◆◇●○◎★☆✓✗"
 )
 
 
 def collect_chars() -> str:
     chars: set[str] = set(chr(i) for i in range(0x20, 0x7F))
     chars.update(EXTRA)
+    # GB 2312 level-1 Han characters (3755): covers virtually all modern
+    # academic Chinese, so a newly authored course does not depend on the
+    # visitor's system font for ordinary prose.
+    for hi in range(0xB0, 0xD8):
+        for lo in range(0xA1, 0xFF):
+            try:
+                chars.add(bytes((hi, lo)).decode("gb2312"))
+            except UnicodeDecodeError:
+                pass
     # Rendered output is the best evidence of which glyphs public pages use.
     public = ROOT / "public"
     if public.exists():
         for p in public.rglob("*.html"):
             chars.update(p.read_text(encoding="utf-8", errors="ignore"))
     # Source text catches new copy before a build has rendered it.
-    for folder in ("content", "i18n", "layouts"):
+    for folder in ("content", "course-chapters", "i18n", "layouts"):
         base = ROOT / folder
         for p in base.rglob("*"):
             if p.is_file() and p.suffix in {".md", ".toml", ".html", ".yaml"}:
@@ -48,8 +63,9 @@ def collect_chars() -> str:
     for p in (ROOT / "data").rglob("*"):
         if p.is_file() and p.suffix in {".yaml", ".yml", ".json"} and p.stat().st_size < 4_000_000:
             chars.update(p.read_text(encoding="utf-8", errors="ignore"))
-    # Strip control chars and normalize to unique printable characters.
-    return "".join(sorted(c for c in chars if c >= " " and c != "\x7f" and not c.isspace()))
+    # Strip control chars; keep printable ASCII and Unicode spaces such as
+    # U+00A0 / U+3000. Newlines are only line breaks, never mapped glyphs.
+    return "".join(sorted(c for c in chars if ord(c) >= 0x20 and ord(c) != 0x7F and c not in "\r\n"))
 
 
 def subset(src: Path, dst: Path, text_file: Path) -> None:

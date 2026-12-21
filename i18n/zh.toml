@@ -1165,6 +1165,14 @@ other = "关联知识"
 other = "本讲速查"
 [conceptKind]
 other = "全部类型"
+[conceptDialogLabel]
+other = "个人知识卡片"
+[conceptClose]
+other = "关闭知识卡片"
+[conceptOpenNote]
+other = "查看完整笔记"
+[conceptOpenEntry]
+other = "独立词条页"
 
 [kbList]
 other = "学科目录"
@@ -1478,6 +1486,8 @@ other = "常用课程"
 
 [readTools]
 other = "阅读设置"
+[readSearch]
+other = "搜索"
 [readTextSize]
 other = "正文字号"
 [readSmaller]
@@ -1487,7 +1497,7 @@ other = "放大字号"
 [readReset]
 other = "恢复默认字号"
 [readFocus]
-other = "专注阅读"
+other = "沉浸专注"
 [readExit]
 other = "退出专注"
 [readPrint]
@@ -1823,7 +1833,7 @@ other = "本读本的来源、许可与课程说明。"
 [courseViewHome]
 other = "课程主页"
 [courseStart]
-other = "从第 1 课开始"
+other = "开始阅读"
 [courseCheckedAt]
 other = "核验于 {{ .date }}"
 [courseBackReader]
@@ -1831,7 +1841,7 @@ other = "返回中文读本"
 [courseOfficialEntry]
 other = "官方课程入口"
 
-# ---------- 课程讨论与实践（2026-12-20） ----------
+# ---------- 随堂实践（2026-12-21 起课程讨论已移除，只保留原书练习的专注阅读） ----------
 [practiceLabel]
 other = "随堂练习"
 [practiceSidebar]
@@ -1876,16 +1886,6 @@ other = "已理解"
 other = "待回看"
 [chapterPracticeCount]
 other = "随堂实践 {{ . }} 题"
-[discussionKicker]
-other = "DISCUSSION"
-[discussionSidebar]
-other = "本课讨论"
-[discussionStrip]
-other = "参与讨论"
-[discussionTitle]
-other = "本课讨论"
-[discussionIntro]
-other = "对这一课有疑问，或想分享自己的理解？在下方留言，与读者继续讨论。讨论由 GitHub Discussions 提供，登录 GitHub 后即可发言。"
 
 [roomNavMenu]
 other = "目录"
@@ -3106,10 +3106,10 @@ other = "全部"
 other = "搜索课程"
 
 [ilCourseDirectorySearchPlaceholder]
-other = "输入课程名称或简介"
+other = "搜索课程或简介"
 
 [ilCourseDirectorySubjectFilter]
-other = "按学科筛选"
+other = "学科"
 
 [ilCourseDirectoryClear]
 other = "清除筛选"
@@ -3149,6 +3149,12 @@ other = "学习资源"
 
 [ilCourseResourcesNote]
 other = "主要读本优先；官方资料与参考书列在最后。"
+[ilCourseReferenceTitle]
+other = "官方资料与参考书"
+[ilCourseReferenceHint]
+other = "来源、许可与延伸阅读"
+[ilCourseReferenceLinks]
+other = "来源与参考资料"
 
 [ilCourseResourceReader]
 other = "站内读本"
@@ -3194,7 +3200,22 @@ other = "窄"
 other = "标准"
 
 [readWidthWide]
-other = "宽"
+other = "宽屏"
+
+[readWidthMax]
+other = "最大化"
+
+[readLineHeight]
+other = "行距"
+
+[readLeadingCompact]
+other = "紧凑"
+
+[readLeadingNormal]
+other = "适中"
+
+[readLeadingRelaxed]
+other = "宽松"
 
 [readSidebar]
 other = "侧栏"
@@ -3204,6 +3225,8 @@ other = "记住阅读位置"
 
 [readResumeTitle]
 other = "回到上次阅读位置"
+[readResumeLabel]
+other = "上次读到"
 
 [readResumeSection]
 other = "上次读到：{{ .section }}"

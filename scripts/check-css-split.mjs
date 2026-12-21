@@ -36,7 +36,7 @@ if (!existsSync(cssDir)) {
 }
 const bundles = readdirSync(cssDir).filter((n) => n.endsWith('.css'));
 const byKind = (kind) => bundles.find((n) => new RegExp(`^${kind}\\.min\\.[0-9a-f]{64}\\.css$`).test(n));
-const KINDS = ['home', 'courses', 'journal', 'workshop', 'about', 'pages'];
+const KINDS = ['home', 'courses', 'reader', 'journal', 'workshop', 'about', 'pages'];
 for (const kind of KINDS) if (!byKind(kind)) errors.push(`缺少按页拆分的 ITERLIGHT 样式：css/iterlight/${kind}.min.<hash>.css`);
 const paths = (kind) => `/css/iterlight/${kind}\\.min\\.[0-9a-f]{64}\\.css`;
 const RE = Object.fromEntries(KINDS.map((k) => [k, new RegExp(paths(k))]));
@@ -53,6 +53,7 @@ function family(rel, html = '') {
   if (rel === 'about/index.html') return 'about';
   if (rel.startsWith('posts/')) return 'journal';
   if (rel.startsWith('projects/')) return 'workshop';
+  if (/^courses\//.test(rel) && /class=["']?reader-shell\b/.test(html)) return 'reader';
   if (/^courses\//.test(rel)) return 'courses';
   // 2026-12-21 second pass: empty secondary pages and the quotes index are
   // rebuilt on the fresh ITERLIGHT shell (they no longer load legacy sheets).
@@ -67,7 +68,7 @@ function family(rel, html = '') {
 const isFreshCourse = (rel) => rel === 'courses/index.html' || /^courses\/[^/]+\/index\.html$/.test(rel);
 const EXPECT = {
   'courses/index.html': ['il-courses', 'il-directory', 'il-directory-head', 'il-directory-grid'],
-  'courses/regression-analysis/index.html': ['il-book', 'il-book-hero', 'il-course-portal-head', 'il-resource-group'],
+  'courses/regression-analysis/index.html': ['il-book', 'il-course-head', 'il-course-chapters', 'il-course-reference'],
   'posts/index.html': ['il-journal', 'il-journal-empty'],
   'projects/index.html': ['il-atelier', 'il-atelier-feature', 'il-atelier-row'],
   'projects/cmc2026/index.html': ['il-project--cmc', 'il-project-hero', 'il-doc-groups'],
@@ -75,7 +76,7 @@ const EXPECT = {
   'about/index.html': ['il-about', 'il-about-figures', 'il-figure--mio', 'il-figure--celeste'],
   'search/index.html': ['il-search', 'searchbox', 'searchResults'],
 };
-const FAMILY = { courses: 'courses', journal: 'journal', workshop: 'workshop', about: 'about', pages: 'pages', legacy: 'pages', home: 'home' };
+const FAMILY = { courses: 'courses', reader: 'reader', journal: 'journal', workshop: 'workshop', about: 'about', pages: 'pages', legacy: 'pages', home: 'home' };
 let checked = 0, homeCount = 0, legacyCount = 0, skipped = 0;
 for (const p of pages) {
   const rel = relative(OUT, p).split(sep).join('/');
@@ -83,7 +84,7 @@ for (const p of pages) {
   if (/http-equiv=["']?refresh/i.test(t) || /^google[0-9a-f]+\.html$/i.test(rel)) { skipped++; continue; }
   checked++;
   const kind = family(rel, t);
-  const legacy = kind === 'legacy' || (kind === 'courses' && !isFreshCourse(rel));
+  const legacy = kind === 'legacy' || kind === 'reader' || (kind === 'courses' && !isFreshCourse(rel));
   if (kind === 'home') homeCount++;
   if (legacy) legacyCount++;
   const target = FAMILY[kind];
@@ -145,7 +146,7 @@ const sizeOf = (file) => {
   return `${file.replace(/\.min\.[0-9a-f]{64}\.css$/, '')}：${(buf.length / 1024).toFixed(1)} KB raw / ${(gzipSync(buf, { level: 6 }).length / 1024).toFixed(1)} KB gzip`;
 };
 console.log(`▸ ITERLIGHT 装帧契约：扫 ${pages.length} 个 HTML，检查 ${checked} 页（首页 ${homeCount}，旧功能页 ${legacyCount}，跳过重定向 ${skipped}）`);
-for (const b of bundles.filter((n) => /^(home|courses|journal|workshop|about|pages)\.min\./.test(n))) console.log('  · ' + sizeOf(b));
+for (const b of bundles.filter((n) => /^(home|courses|reader|journal|workshop|about|pages)\.min\./.test(n))) console.log('  · ' + sizeOf(b));
 if (errors.length) {
   console.log();
   for (const line of [...new Set(errors)]) console.log(`✗ ${line}`);

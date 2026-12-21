@@ -1,0 +1,17 @@
+{{- /* Single global dialog for knowledge cards (reader, library and notes).
+       Labels arrive as data-* so scripts never hard-code Chinese copy. */ -}}
+<dialog class="concept-dialog" id="conceptLookup" aria-label="{{ i18n "conceptDialogLabel" }}">
+  <div class="concept-dialog-panel">
+    <header class="concept-dialog-head">
+      <p class="concept-dialog-kicker">{{ i18n "kbQuick" }}</p>
+      <button type="button" class="concept-dialog-close" data-concept-close aria-label="{{ i18n "conceptClose" }}" data-label="{{ i18n "conceptClose" }}">×</button>
+    </header>
+    <div class="concept-dialog-scroll" tabindex="-1">
+      <div class="concept-dialog-body" data-concept-body></div>
+    </div>
+    <footer class="concept-dialog-foot">
+      <a class="il-btn concept-open-note" data-concept-note href="#" data-label="{{ i18n "conceptOpenNote" }}">{{ i18n "conceptOpenNote" }} <span aria-hidden="true">↗</span></a>
+      <a class="il-link" data-concept-page href="#" data-label="{{ i18n "conceptOpenEntry" }}">{{ i18n "conceptOpenEntry" }} <span aria-hidden="true">↗</span></a>
+    </footer>
+  </div>
+</dialog>

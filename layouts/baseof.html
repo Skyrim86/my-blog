@@ -30,11 +30,11 @@
 {{- $theme := site.Params.defaultTheme | default "auto" }}
 {{- $isFresh := partial "iterlight-is-fresh.html" . }}
 {{- if eq $theme "dark" }}
-<html lang="{{ site.Language.Locale }}" dir="{{ .Language.Direction | default "auto" }}" data-theme="dark">
+<html lang="{{ site.Language.Locale }}" dir="{{ .Language.Direction | default "auto" }}" data-theme="dark" data-kb-no-match="{{ i18n "knowledgeEmpty" }}">
 {{- else if eq $theme "light" }}
-<html lang="{{ site.Language.Locale }}" dir="{{ .Language.Direction | default "auto" }}" data-theme="light">
+<html lang="{{ site.Language.Locale }}" dir="{{ .Language.Direction | default "auto" }}" data-theme="light" data-kb-no-match="{{ i18n "knowledgeEmpty" }}">
 {{- else }}
-<html lang="{{ site.Language.Locale }}" dir="{{ .Language.Direction | default "auto" }}" data-theme="auto">
+<html lang="{{ site.Language.Locale }}" dir="{{ .Language.Direction | default "auto" }}" data-theme="auto" data-kb-no-match="{{ i18n "knowledgeEmpty" }}">
 {{- end }}
 
 <head>
@@ -82,6 +82,7 @@
       {{ $script := resources.Get "js/knowledge.js" | minify | fingerprint }}
       <script defer src="{{ $script.RelPermalink }}" integrity="{{ $script.Data.Integrity }}"></script>
     {{ end }}
+    {{ if hugo.Data.concepts }}{{ partial "concept-dialog.html" . }}{{ end }}
     {{ if not .IsHome }}{{ partial "music.html" false }}{{ end }}
     {{ partial "iterlight-footer.html" . }}
     <script src="{{ "bell/tone.js" | relURL }}?v=05" data-scroll-label="{{ i18n "ilScrollRegion" }}"></script>

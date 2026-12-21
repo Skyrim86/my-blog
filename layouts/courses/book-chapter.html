@@ -13,9 +13,10 @@
 {{ $prev := false }}{{ $next := false }}
 {{ if gt $index 0 }}{{ $prev = index $chapters (sub $index 1) }}{{ end }}
 {{ if lt $position (len $chapters) }}{{ $next = index $chapters $position }}{{ end }}
-{{ $content := .Content }}
+{{- /* Wide tables scroll inside their own region; the page itself never grows
+       a horizontal scrollbar. Figure captions and math keep their own rules. */ -}}
+{{ $content := .Content | replaceRE `<table\b` `<div class="table-scroll" role="region" tabindex="0"><table` | replaceRE `</table>` `</table></div>` | safeHTML }}
 {{ $practiceCount := len (findRE `class="reading-exercise"` $content) }}
-{{ $discuss := and site.Params.giscus (.Param "comments") }}
 <div class="reader-shell study-reader" data-reader-id="{{ $readerId }}">
 <a class="study-menu" href="#book-contents" aria-controls="book-contents" aria-haspopup="dialog">
   <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 3h14M1 8h14M1 13h14"/></svg>
@@ -29,28 +30,19 @@
     <button type="button" class="study-collapse js-side-toggle" aria-expanded="true" aria-controls="book-contents" title="{{ i18n "readHideContents" }}"><span aria-hidden="true">‹</span><span class="ix-sr">{{ i18n "readHideContents" }}</span></button>
     <a href="#study-text" class="study-close" aria-label="{{ i18n "readerCloseContents" }}">×</a>
   </div>
-  <button type="button" class="reader-side-search js-reader-search" hidden>{{ i18n "readerSearchLabel" }} <kbd>/</kbd></button>
-  {{- if or (gt $practiceCount 0) $discuss }}
+  {{- if gt $practiceCount 0 }}
   <div class="study-actions">
-    {{- if gt $practiceCount 0 }}
     <button type="button" class="study-action study-action--practice js-practice-open" hidden>
       <span>{{ i18n "practiceSidebar" }}</span>
       <span class="study-action-count">{{ i18n "practiceQuestionCount" $practiceCount }}</span>
     </button>
-    {{- end }}
-    {{- if $discuss }}
-    <a class="study-action study-action--talk" href="#discussion">
-      <span>{{ i18n "discussionSidebar" }}</span>
-      <span aria-hidden="true">↘</span>
-    </a>
-    {{- end }}
   </div>
   {{- end }}
   <div class="book-navigation">
     {{ range $i, $ch := $chapters }}
       {{ $path := printf "%s/%s/" $progress.chapterBase $ch.slug | relLangURL }}
       {{ if eq $path $.RelPermalink }}
-        <details class="study-outline is-current">
+        <details class="study-outline is-current" open>
           <summary aria-current="page"><span>{{ $ch.title }}</span><i aria-hidden="true">⌄</i></summary>
           {{- with $.TableOfContents }}
           <div class="study-outline-sections" aria-label="{{ i18n "readSectionOutline" }}">{{ . }}</div>
@@ -63,26 +55,13 @@
 <article id="study-text" class="reader-main reader-supplement">
   <header class="reader-head">
     <h1>{{ .Title }}</h1>
-    <p class="reading-credit">{{ $book.credit }}</p>
-    <p class="reader-meta">{{ i18n "readerChapterPosition" (dict "position" $position "published" $progress.published) }}</p>
   </header>
-  <div class="reader-compact-controls">
-    <button type="button" class="reader-search-open reader-compact-search js-reader-search" hidden>{{ i18n "readerSearchLabel" }}</button>
-  </div>
-  {{- if or (gt $practiceCount 0) $discuss }}
+  {{- if gt $practiceCount 0 }}
   <div class="reader-study-strip">
-    {{- if gt $practiceCount 0 }}
     <button type="button" class="reader-study-link js-practice-open" hidden>
       <span>{{ i18n "practiceSidebar" }}</span>
       <span class="reader-study-count">{{ i18n "practiceQuestionCount" $practiceCount }}</span>
     </button>
-    {{- end }}
-    {{- if $discuss }}
-    <a class="reader-study-link" href="#discussion">
-      <span>{{ i18n "discussionStrip" }}</span>
-      <span class="reader-study-arrow" aria-hidden="true">↘</span>
-    </a>
-    {{- end }}
   </div>
   {{- end }}
   <div class="mode-bar" hidden>
@@ -96,8 +75,7 @@
     data-label-section="{{ i18n "readResumeSection" (dict "section" "{section}") }}"
     data-label-top="{{ i18n "readResumeAtTop" }}">
     <div class="reader-resume-copy">
-      <p class="reader-resume-kicker">{{ i18n "readResumeTitle" }}</p>
-      <p class="reader-resume-text" data-reader-resume-text></p>
+      <p class="reader-resume-text"><span class="reader-resume-kicker">{{ i18n "readResumeLabel" }}</span><span data-reader-resume-text></span></p>
     </div>
     <div class="reader-resume-actions">
       <button type="button" data-reader-resume-go>{{ i18n "readResumeAction" }}</button>
@@ -119,7 +97,6 @@
     {{- else with $next }}
     <a class="reader-pager-link is-prev" href="{{ $home }}#chapters">← {{ i18n "courseViewHome" }}</a>
     {{- end }}
-    {{- if and $prev $next }}<a href="{{ $home }}#chapters">{{ i18n "courseViewHome" }}</a>{{ end }}
     {{- with $next }}
     <a class="reader-pager-link is-next" href="{{ printf "%s/%s/" $progress.chapterBase .slug | relLangURL }}">
       <span class="reader-pager-label">{{ i18n "readerNextUnit" }}</span>
@@ -132,16 +109,6 @@
     </a>
     {{- end }}
   </nav>
-  {{- if $discuss }}
-  <section class="reader-discussion" id="discussion" tabindex="-1" aria-labelledby="discussionTitle">
-    <header class="discussion-head">
-      <p class="discussion-kicker">{{ i18n "discussionKicker" }}</p>
-      <h2 id="discussionTitle">{{ i18n "discussionTitle" }}</h2>
-      <p class="discussion-intro">{{ i18n "discussionIntro" }}</p>
-    </header>
-    {{ partial "comments.html" . }}
-  </section>
-  {{- end }}
 </article>
 {{- if gt $practiceCount 0 }}
 <dialog class="practice-dialog" id="studyPractice" aria-labelledby="practiceTitle"
@@ -183,6 +150,6 @@
 </dialog>
 {{- end }}
 </div>
-{{ if hugo.Data.concepts }}{{ partial "reader-terms.html" (dict "text" .Plain) }}{{ end }}
+{{ if hugo.Data.concepts }}{{ partial "reader-terms.html" . }}{{ end }}
 {{ partial "reader-search.html" . }}
 {{ end }}

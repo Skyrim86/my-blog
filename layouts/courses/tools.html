@@ -62,7 +62,7 @@
   <div class="folio-blank folio-blank--tools">
     <div class="folio-blank-copy">
       <div class="folio-blank-exits">
-        {{- with site.GetPage "/library" }}<a class="folio-exit-primary" href="{{ .RelPermalink }}#math">{{ .Title }} <span aria-hidden="true">→</span></a>{{ end }}
+        {{- with site.GetPage "/library" }}<a class="folio-exit-primary" href="{{ .RelPermalink }}">{{ .Title }} <span aria-hidden="true">→</span></a>{{ end }}
       </div>
       <nav class="folio-blank-elsewhere" aria-label="{{ i18n "roomNavMenuLabel" }}">
         {{- with .Parent }}<a href="{{ .RelPermalink }}">{{ i18n "courseHomeLink" }}</a>{{ end }}

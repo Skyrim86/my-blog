@@ -53,6 +53,25 @@
   --il-sans: "ITERLIGHT Sans", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
   --il-display: "Archivo", "ITERLIGHT Sans", "Noto Sans SC", "Segoe UI", sans-serif;
   --il-mono: "DM Mono", "Cascadia Mono", Consolas, monospace;
+  /* typography roles: weights are deliberate, not inherited defaults.
+     Body/strong are serif; structural headings and navigation are sans.
+     Academic blocks keep the section weight and only distinguish kind by rule. */
+  --il-type-weight-regular: 400;
+  --il-type-weight-emphasis: 600;
+  --il-type-weight-section: 600;
+  --il-type-weight-display: 660;
+  --il-type-weight-nav: 550;
+  --il-type-weight-label: 600;
+  --il-type-leading-body: 1.88;
+  --il-type-leading-heading: 1.42;
+  --il-type-leading-ui: 1.6;
+  --il-type-tracking-body: .012em;
+  --il-type-tracking-heading: -.012em;
+  --il-type-tracking-label: .075em;
+  --il-type-size-body: 18.5px;
+  --il-type-size-reader-standard: 680px;
+  --il-type-size-reader-wide: 820px;
+  --il-type-size-reader-max: 980px;
   /* shape + space */
   --il-gutter: clamp(20px, 3.4vw, 48px);
   --il-max: 1440px;
@@ -122,6 +141,7 @@
   --ix-header-h: var(--il-header-h);
   --ix-radius: 2px;
   --ix-max: var(--il-max);
+  font-synthesis: style;
 }
 
 html[data-theme="dark"] {

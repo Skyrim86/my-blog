@@ -26,7 +26,8 @@
 
   {{- $pageSheet := "css/iterlight/70-pages.css" -}}
   {{- $bundleKey := "pages" -}}
-  {{- if eq .Section "courses" -}}{{ $pageSheet = "css/iterlight/30-courses.css" -}}{{- $bundleKey = "courses" -}}
+  {{- if eq .Layout "book-chapter" -}}{{ $pageSheet = "css/iterlight/31-reader.css" -}}{{- $bundleKey = "reader" -}}
+  {{- else if eq .Section "courses" -}}{{ $pageSheet = "css/iterlight/30-courses.css" -}}{{- $bundleKey = "courses" -}}
   {{- else if eq .Section "posts" -}}{{ $pageSheet = "css/iterlight/40-journal.css" -}}{{- $bundleKey = "journal" -}}
   {{- else if eq .Section "projects" -}}{{ $pageSheet = "css/iterlight/50-workshop.css" -}}{{- $bundleKey = "workshop" -}}
   {{- else if eq .RelPermalink (relURL "about/") -}}{{ $pageSheet = "css/iterlight/60-about.css" -}}{{- $bundleKey = "about" -}}

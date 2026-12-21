@@ -545,9 +545,16 @@ def audit(root: Path, *, check_site: bool = True, check_math: bool = True):
                                 errors.append(f'{suffix}: 正文有练习但缺少{label}（{needle}）')
                     elif re.search(r'id=(?:"studyPractice"|studyPractice)(?=[\s>])', page_html):
                         errors.append(f'{suffix}: 正文无练习却输出随堂实践面板')
-                    if ('reader-discussion' not in page_html
-                            or 'giscus-wrapper' not in page_html):
-                        errors.append(f'{suffix}: 正文末尾缺少本课讨论区（reader-discussion / giscus-wrapper）')
+                    # 课程页明确不接入讨论：Blog 手记仍可使用 Giscus，但读本
+                    # 不得再输出讨论锚点、评论区容器或第三方评论脚本。
+                    for forbidden, label in {
+                        'reader-discussion': '课程讨论区',
+                        'giscus-wrapper': 'Giscus 评论区',
+                        'giscus.app/client.js': 'Giscus 脚本',
+                        'id="discussion"': '讨论锚点',
+                    }.items():
+                        if forbidden in page_html:
+                            errors.append(f'{suffix}: 课程讨论已停用，页面却仍含{label}（{forbidden}）')
                 if suffix not in main_by:
                     errors.append(f'主搜索索引缺少公开教材章节：{suffix}')
                 else:

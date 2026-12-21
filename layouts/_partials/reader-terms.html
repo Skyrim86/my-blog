@@ -1,18 +1,16 @@
-{{- /* Only embed entries already collected from notes and mentioned in this lesson. */ -}}
-{{- $text := .text -}}
-{{- range hugo.Data.concepts -}}
+{{- /* Personal knowledge cards for reader pages.
+       Placement is resolved at build time from confirmed note blocks; this
+       partial only supplies one card template per active concept. The single
+       dialog lives in concept-dialog.html on the shared shell. */ -}}
+{{- if hugo.Data.concepts -}}
+{{- range hugo.Data.concepts }}
   {{- $entry := . -}}
-  {{- $names := slice -}}
-  {{- range (slice . | append (.variants | default slice)) -}}
-    {{- if and .note (ge (strings.RuneCount .title) 2) (strings.Contains $text .title) -}}
-      {{- $names = $names | append .title -}}
-    {{- end -}}
+  {{- with site.GetPage (printf "/library/%s" $entry.id) }}
+    {{- $noteURL := "" -}}
+    {{- with site.GetPage (printf "/notes/%s" $entry.note) }}{{- $noteURL = printf "%s#%s" .RelPermalink $entry.anchor -}}{{- end -}}
+    <template data-concept-template="{{ $entry.id }}" data-concept-url="{{ .RelPermalink }}" data-concept-note="{{ $noteURL }}" data-concept-title="{{ $entry.title }}">
+      {{ partialCached "concept-body.html" . .RelPermalink }}
+    </template>
   {{- end -}}
-  {{- if $names -}}
-    {{- with site.GetPage (printf "/library/%s" .id) -}}
-      <template data-library="{{ "library/" | relLangURL }}" data-reader-term="{{ uniq $names | jsonify }}" data-url="{{ .RelPermalink }}" data-kind="{{ $entry.kind }}">
-        {{ partialCached "concept-body.html" . .RelPermalink }}
-      </template>
-    {{- end -}}
-  {{- end -}}
+{{- end -}}
 {{- end -}}

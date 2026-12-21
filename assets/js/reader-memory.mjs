@@ -79,15 +79,29 @@ export function initReaderMemory() {
   const hash = location.hash;
   const autoResume = new URL(location.href).searchParams.get('resume') === '1';
   const sameChapter = saved && saved.slug === slug && (saved.y > 260 || saved.headingId);
+  function writeState(state) {
+    if (!storage) return;
+    try {
+      if (state) states[readerId] = state;
+      else delete states[readerId];
+      storage.setItem(key, JSON.stringify(states));
+    } catch { /* 私密模式或配额已满：位置记忆是可选增强 */ }
+  }
+  function alreadyThere() {
+    if (!saved) return false;
+    const here = snapshot();
+    if (saved.headingId && here.headingId === saved.headingId) {
+      return Math.abs(Number(saved.offset || 0) - here.offset) < 160;
+    }
+    return !saved.headingId && Math.abs(here.y - saved.y) < 160;
+  }
 
-  if (sameChapter && !hash) {
+  if (sameChapter && !hash && !alreadyThere()) {
     if (autoResume) {
       // 让首屏内容和字体先就位，再恢复位置。
       requestAnimationFrame(() => requestAnimationFrame(() => scrollToSaved(saved)));
     } else if (banner) {
-      const text = saved.text
-        ? banner.dataset.labelSection.replace('{section}', saved.text)
-        : banner.dataset.labelTop;
+      const text = saved.text || banner.dataset.labelTop;
       banner.querySelector('[data-reader-resume-text]').textContent = text;
       banner.hidden = false;
       banner.querySelector('[data-reader-resume-go]').onclick = () => {
@@ -96,11 +110,14 @@ export function initReaderMemory() {
         const heading = saved.headingId ? document.getElementById(saved.headingId) : null;
         if (heading) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
       };
-      banner.querySelector('[data-reader-resume-dismiss]').onclick = () => { banner.hidden = true; };
+      banner.querySelector('[data-reader-resume-dismiss]').onclick = () => {
+        banner.hidden = true;
+        writeState(snapshot());
+      };
       banner.querySelector('[data-reader-resume-top]').onclick = () => {
         banner.hidden = true;
         window.scrollTo({ top: 0, behavior: 'instant' });
-        persist();
+        writeState(null);
       };
     }
   }

@@ -24,6 +24,10 @@ echo "  baseURL 指向本机：菜单、favicon 这些 absURL 才落在预览里
 echo "  （本地改了图标/样式看不到，点菜单还会跳走）。"
 echo "  改文件会自动刷新；Ctrl+C 退出。"
 
+# Resolve personal-note snapshots and build-time knowledge links (only writes
+# .cache/ + confirmed-note snapshots; course-chapters/ stays untouched).
+node scripts/prepare-knowledge.mjs
+
 # 用环境变量而不是 --baseURL：--baseURL 只在**首次**构建生效，watch 触发的重建会退回
 # hugo.toml 里的 baseURL（实测：改一个文件后菜单与 favicon 又指向线上站点）。
 # HUGO_BASEURL 每次构建都读，重建也保持本机地址。

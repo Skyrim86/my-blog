@@ -31,7 +31,7 @@
 <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}" crossorigin="anonymous">
 {{ end }}
 {{- if eq .Layout "library-legacy" }}
-<meta http-equiv="refresh" content="0; url={{ "library/" | relLangURL }}#cs">
+<meta http-equiv="refresh" content="0; url={{ "library/" | relLangURL }}">
 {{- end }}
 {{- /* 自定义 JS 统一放 assets/js/，此处只做接线：minify + fingerprint（内容 hash 自动 cache-bust） */ -}}
 

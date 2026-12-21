@@ -72,6 +72,13 @@
       {{- range where $book.chapters "status" "published" -}}
         {{- $unitDate := time.AsTime (.published | default $book.published) -}}
         {{- $chapterBody := os.ReadFile (printf "course-chapters/%s/%s.md" $readerId .slug) -}}
+        {{- /* Knowledge links are resolved lazily by tools/knowledge/gen-links.mjs into an
+               ephemeral copy. Raw course-chapters/ stays the single source of truth and its
+               manifest hash never changes. With no confirmed concepts, always read raw. */ -}}
+        {{- if hugo.Data.concepts -}}
+          {{- $linked := printf ".cache/knowledge/chapters/%s/%s.md" $readerId .slug -}}
+          {{- if fileExists $linked -}}{{- $chapterBody = os.ReadFile $linked -}}{{- end -}}
+        {{- end -}}
         {{- $.AddPage (dict
             "path" (printf "%s/%s" $base .slug)
             "kind" "page"
@@ -85,7 +92,6 @@
               "readerLesson" true
               "hiddenInRss" true
               "math" true
-              "comments" true
               "searchSection" $course.title
             )
             "content" (dict "mediaType" "text/markdown" "value" $chapterBody)

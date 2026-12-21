@@ -3,16 +3,13 @@
 {{- $progress := .progress -}}
 <ol class="il-book-list">
   {{- range $ch := where $book.chapters "status" "published" }}
-  {{- $body := os.ReadFile (printf "course-chapters/%s/%s.md" $progress.id $ch.slug) }}
-  {{- $practiceCount := len (findRE `\{\{<\s*reader-exercise\b` $body) }}
   <li>
     <a href="{{ printf "%s/%s/" $progress.chapterBase $ch.slug | relLangURL }}">
       <span class="il-book-chapter-copy">
-        <strong>{{ $ch.title }}</strong>
-        <span>{{ $ch.description }}</span>
-        <small>{{ i18n "coursePublishedLabel" }} {{ $ch.published }}{{ if gt $practiceCount 0 }} · {{ i18n "chapterPracticeCount" $practiceCount }}{{ end }}</small>
+        <strong class="il-book-chapter-title">{{ $ch.title }}</strong>
+        <span class="il-book-chapter-desc">{{ $ch.description }}</span>
       </span>
-      <span class="il-book-go" aria-hidden="true"><i>{{ i18n "ilBookOpenChapter" }}</i><b>↗</b></span>
+      <span class="il-book-go" aria-hidden="true"><i>{{ i18n "ilBookOpenChapter" }}</i><b>→</b></span>
     </a>
   </li>
   {{- end }}

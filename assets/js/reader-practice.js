@@ -1,35 +1,8 @@
-/* 随堂实践与本课讨论：练习的专注视图 + 讨论锚点的即时定位。
+/* 随堂实践：练习的专注视图。课程讨论已移除，本脚本只服务原书练习与解答。
    只在内存中保存本轮自评，不写 localStorage / sessionStorage，刷新即清空。
    无 JS 时，原文里的练习与「查看解答」保持原样可用。 */
 (() => {
   'use strict';
-
-  function initDiscussion() {
-    const target = document.getElementById('discussion');
-    if (!target) return;
-    const links = document.querySelectorAll('.study-action[href="#discussion"], .reader-study-link[href="#discussion"]');
-    if (!links.length) return;
-
-    function go() {
-      if (location.hash !== '#discussion') history.pushState(null, '', '#discussion');
-      // 即时定位：长文里的平滑滚动会一路触发懒加载图片，目标会随版面位移。
-      target.scrollIntoView({ behavior: 'instant', block: 'start' });
-      target.focus({ preventScroll: true });
-    }
-
-    links.forEach((link) => {
-      link.addEventListener('click', (event) => {
-        if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-        event.preventDefault();
-        event.stopPropagation();
-        go();
-      });
-    });
-
-    if (location.hash === '#discussion') {
-      window.requestAnimationFrame(go);
-    }
-  }
 
   function initPractice() {
     const originals = Array.from(document.querySelectorAll('.reader-main .reader-content .reading-exercise'));
@@ -278,7 +251,6 @@
   }
 
   function initStudy() {
-    initDiscussion();
     initPractice();
   }
 

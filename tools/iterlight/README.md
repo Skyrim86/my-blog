@@ -5,22 +5,26 @@ They are build-time helpers, not part of the generated site.
 
 ## Fonts
 
-`subset-fonts.py` scans the built site + `content/`, `i18n/`, `layouts/`, `data/` for
-characters actually used and regenerates the two variable Noto SC subsets. Run from the
-repository root after adding new visitor-facing copy:
+`subset-fonts.py` scans the built site + `content/`, `course-chapters/`, `i18n/`,
+`layouts/`, `data/` for characters actually used and regenerates the two variable Noto SC
+subsets. It keeps printable ASCII (including U+0020), Greek/maths/punctuation, GB 2312
+level-1 Han characters, and the site's actual text. Run from the repository root after
+adding new visitor-facing copy:
 
 ```powershell
 python tools/iterlight/subset-fonts.py `
-  --sans  ..\work\iterlight\fonts-src\NotoSansSC-VF.ttf `
-  --serif ..\work\iterlight\fonts-src\NotoSerifSC-VF.ttf
+  --sans  C:\Windows\Fonts\NotoSansSC-VF.ttf `
+  --serif C:\Windows\Fonts\NotoSerifSC-VF.ttf
 ```
 
 Source families: Noto Sans SC / Noto Serif SC (google/fonts, SIL OFL 1.1). The static
 Latin faces and all licence texts live under `static/fonts/iterlight/`. The current
 display Latin role is **Archivo** (`files/archivo-latin-wght-normal.woff2`, OFL); the
-Instrument Serif files remain only for old legacy pages that still request them, and
-DM Mono stays the technical-notes face. If a character is missing after a copy change,
-rerun the subset tool; the browser falls back to system fonts before then.
+Instrument Serif files remain only for old legacy pages that still request them (and as
+the Latin italic face in the course reader), and DM Mono stays the technical-notes face.
+The 2026-12-21 rebuild includes whitespace, fixing mixed-title run splitting and
+eliminating the system-font fallback for spaces. If a character is missing after a copy
+change, rerun the subset tool; the browser falls back to system fonts before then.
 
 ## Mathematical cover art (Phase Plate)
 

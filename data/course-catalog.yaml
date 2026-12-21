@@ -4,7 +4,7 @@
 schema_version: 2
 meta:
   title: 课程
-  intro: 以完整的在线讲义为主体的个人课程库。按学科浏览课程，在课程页查看主要读本、补充资料与原始课程来源。
+  intro: 按学科编排的课程目录。每一门课以一套公开讲义为主线，逐步校订成可连续阅读的中文读本。
   updated: '2026-12-21'
 subjects:
 - id: mathematics
@@ -19,7 +19,7 @@ courses:
 - id: regression-analysis
   title: 回归分析
   subject: statistics
-  intro: Penn State STAT 501《Regression Methods》官方在线笔记的中文读本，按原文顺序忠实翻译： 从简单线性回归、参数估计与假设检验，到模型假定、残差诊断与模型验证。
+  intro: 以 Penn State STAT 501《Regression Methods》官方在线笔记为底本的中文读本：从简单线性回归、参数估计与假设检验，到模型假定、残差诊断与预测。
   status: published
   resource_groups:
   - id: main

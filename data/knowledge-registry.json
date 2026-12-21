@@ -1,0 +1,5 @@
+{
+  "schema_version": 1,
+  "description": "Confirmed personal knowledge points. Managed with tools/knowledge/kb.mjs after the user explicitly confirms a note block; never auto-filled from a course.",
+  "entries": []
+}
