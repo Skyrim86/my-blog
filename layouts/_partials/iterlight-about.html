@@ -44,9 +44,9 @@
       <div class="il-about-diptych">
         <article class="il-figure il-figure--mio">
           <figure class="il-figure-art">
-            <img src="{{ "iterlight/art/mio-day-840.webp" | relURL }}"
-              srcset="{{ "iterlight/art/mio-day-560.webp" | relURL }} 560w, {{ "iterlight/art/mio-day-840.webp" | relURL }} 840w, {{ "iterlight/art/mio-day-1122.webp" | relURL }} 1122w"
-              sizes="(max-width: 860px) 92vw, 44vw" width="1122" height="1402"
+            <img src="{{ "iterlight/art/mio-day-r3-840.webp" | relURL }}"
+              srcset="{{ "iterlight/art/mio-day-r3-560.webp" | relURL }} 560w, {{ "iterlight/art/mio-day-r3-840.webp" | relURL }} 840w, {{ "iterlight/art/mio-day-r3-1536.webp" | relURL }} 1536w"
+              sizes="(max-width: 860px) 92vw, 44vw" width="1536" height="1024"
               alt="{{ i18n "ilHeroAltDay" }}" loading="lazy" decoding="async">
           </figure>
           <div class="il-figure-copy">
@@ -59,9 +59,9 @@
 
         <article class="il-figure il-figure--celeste">
           <figure class="il-figure-art">
-            <img src="{{ "iterlight/art/celeste-night-840.webp" | relURL }}"
-              srcset="{{ "iterlight/art/celeste-night-560.webp" | relURL }} 560w, {{ "iterlight/art/celeste-night-840.webp" | relURL }} 840w, {{ "iterlight/art/celeste-night-1122.webp" | relURL }} 1122w"
-              sizes="(max-width: 860px) 92vw, 44vw" width="1122" height="1402"
+            <img src="{{ "iterlight/art/celeste-night-r3-840.webp" | relURL }}"
+              srcset="{{ "iterlight/art/celeste-night-r3-560.webp" | relURL }} 560w, {{ "iterlight/art/celeste-night-r3-840.webp" | relURL }} 840w, {{ "iterlight/art/celeste-night-r3-1536.webp" | relURL }} 1536w"
+              sizes="(max-width: 860px) 92vw, 44vw" width="1536" height="1024"
               alt="{{ i18n "ilHeroAltNight" }}" loading="lazy" decoding="async">
           </figure>
           <div class="il-figure-copy">
@@ -72,6 +72,20 @@
           </div>
         </article>
       </div>
+
+      <figure class="il-about-study">
+        <div class="il-about-study-art">
+          <img src="{{ "iterlight/art/double-lens-study-840.webp" | relURL }}"
+            srcset="{{ "iterlight/art/double-lens-study-560.webp" | relURL }} 560w, {{ "iterlight/art/double-lens-study-840.webp" | relURL }} 840w, {{ "iterlight/art/double-lens-study-1536.webp" | relURL }} 1536w"
+            sizes="(max-width: 860px) 92vw, 58vw" width="1536" height="1024"
+            alt="{{ i18n "ilAboutStudyAlt" }}" loading="lazy" decoding="async">
+        </div>
+        <figcaption class="il-about-study-copy">
+          <p class="il-figure-role">{{ i18n "ilAboutStudyKicker" }}</p>
+          <h3>{{ i18n "ilAboutStudyTitle" }}</h3>
+          <p>{{ i18n "ilAboutStudyBody" }}</p>
+        </figcaption>
+      </figure>
     </div>
   </section>
 

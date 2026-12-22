@@ -54,12 +54,12 @@
   <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}" crossorigin="anonymous">
   <script src="{{ $early.RelPermalink }}" integrity="{{ $early.Data.Integrity }}" crossorigin="anonymous"
     data-home="true"
-    data-day="{{ "iterlight/art/mio-day-r2-1536.webp" | relURL }}"
-    data-day-mid="{{ "iterlight/art/mio-day-r2-840.webp" | relURL }}"
-    data-day-small="{{ "iterlight/art/mio-day-r2-560.webp" | relURL }}"
-    data-night="{{ "iterlight/art/celeste-night-1122.webp" | relURL }}"
-    data-night-mid="{{ "iterlight/art/celeste-night-840.webp" | relURL }}"
-    data-night-small="{{ "iterlight/art/celeste-night-560.webp" | relURL }}"></script>
+    data-day="{{ "iterlight/art/mio-day-r3-1536.webp" | relURL }}"
+    data-day-mid="{{ "iterlight/art/mio-day-r3-840.webp" | relURL }}"
+    data-day-small="{{ "iterlight/art/mio-day-r3-560.webp" | relURL }}"
+    data-night="{{ "iterlight/art/celeste-night-r3-1536.webp" | relURL }}"
+    data-night-mid="{{ "iterlight/art/celeste-night-r3-840.webp" | relURL }}"
+    data-night-small="{{ "iterlight/art/celeste-night-r3-560.webp" | relURL }}"></script>
 </head>
 <body class="il-page il-home" id="top" data-night-hero="true">
   <a class="skip-link" href="#main-content">{{ i18n "skipToContent" }}</a>
@@ -67,14 +67,17 @@
   <main class="il-main" id="main-content" tabindex="-1">
     <section class="il-hero" aria-labelledby="il-hero-title">
       <figure class="il-hero-art il-art-pair">
-        <img class="il-hero-portrait il-art-day" src="{{ "iterlight/art/mio-day-r2-840.webp" | relURL }}"
-          srcset="{{ "iterlight/art/mio-day-r2-560.webp" | relURL }} 560w, {{ "iterlight/art/mio-day-r2-840.webp" | relURL }} 840w, {{ "iterlight/art/mio-day-r2-1536.webp" | relURL }} 1536w"
+        <img class="il-hero-portrait il-art-day" data-src="{{ "iterlight/art/mio-day-r3-840.webp" | relURL }}"
+          data-srcset="{{ "iterlight/art/mio-day-r3-560.webp" | relURL }} 560w, {{ "iterlight/art/mio-day-r3-840.webp" | relURL }} 840w, {{ "iterlight/art/mio-day-r3-1536.webp" | relURL }} 1536w"
           sizes="100vw" width="1536" height="1024"
           alt="{{ i18n "ilHeroAltDay" }}" fetchpriority="high" decoding="async">
-        <img class="il-hero-portrait il-art-night" data-src="{{ "iterlight/art/celeste-night-840.webp" | relURL }}"
-          data-srcset="{{ "iterlight/art/celeste-night-560.webp" | relURL }} 560w, {{ "iterlight/art/celeste-night-840.webp" | relURL }} 840w, {{ "iterlight/art/celeste-night-1122.webp" | relURL }} 1122w"
-          sizes="(max-width: 860px) 100vw, 56vw" width="1122" height="1402"
+        <img class="il-hero-portrait il-art-night" data-src="{{ "iterlight/art/celeste-night-r3-840.webp" | relURL }}"
+          data-srcset="{{ "iterlight/art/celeste-night-r3-560.webp" | relURL }} 560w, {{ "iterlight/art/celeste-night-r3-840.webp" | relURL }} 840w, {{ "iterlight/art/celeste-night-r3-1536.webp" | relURL }} 1536w"
+          sizes="100vw" width="1536" height="1024"
           alt="{{ i18n "ilHeroAltNight" }}" decoding="async">
+        <noscript><img class="il-hero-portrait il-art-day" src="{{ "iterlight/art/mio-day-r3-840.webp" | relURL }}"
+          srcset="{{ "iterlight/art/mio-day-r3-560.webp" | relURL }} 560w, {{ "iterlight/art/mio-day-r3-840.webp" | relURL }} 840w, {{ "iterlight/art/mio-day-r3-1536.webp" | relURL }} 1536w"
+          sizes="100vw" width="1536" height="1024" alt="{{ i18n "ilHeroAltDay" }}"></noscript>
         <figcaption class="il-hero-art-credit">
           <span class="il-only-light">{{ i18n "ilHeroCaptionDayName" }}</span>
           <span class="il-only-dark">{{ i18n "ilHeroCaptionNightName" }}</span>
@@ -105,7 +108,7 @@
         <a href="{{ "library/" | relURL }}"><span>{{ i18n "roomNavLibrary" }}</span><b>{{ if $concepts }}{{ i18n "ilHomeRailLibraryValue" (dict "count" (len $concepts)) }}{{ else }}{{ i18n "ilHomeRailLibraryEmpty" }}{{ end }}</b></a>
         <a href="{{ "posts/" | relURL }}"><span>{{ i18n "roomNavPosts" }}</span><b>{{ if $posts }}{{ i18n "ilJournalPublishedCount" (dict "count" (len $posts)) }}{{ else }}{{ i18n "ilHomeRailJournalEmpty" }}{{ end }}</b></a>
         <a href="{{ "projects/" | relURL }}"><span>{{ i18n "roomNavProjects" }}</span><b>{{ i18n "ilAtelierCount" (dict "count" (len $projects)) }}</b></a>
-        <a class="il-rail-go" href="#courses" aria-label="{{ i18n "ilHeroScroll" }}"><span aria-hidden="true">↓</span></a>
+        <a class="il-rail-go" href="#courses"><span>↓</span><span class="il-sr">{{ i18n "ilHeroScroll" }}</span></a>
       </div>
     </nav>
 

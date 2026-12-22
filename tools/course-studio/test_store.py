@@ -2,12 +2,14 @@
 from __future__ import annotations
 
 import shutil
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
 
 import yaml
 
+import server
 from studio_store import StoreError, StudioStore
 
 REPO = Path(__file__).resolve().parents[2]
@@ -211,6 +213,112 @@ class StudioStoreTest(unittest.TestCase):
         # A second registration without an explicit title keeps the previous title.
         resource = next(r for r in after["course"]["resources"] if r["id"] == after["pdf"]["resourceId"])
         self.assertEqual(resource["title"], "回归分析读本 PDF · 测试构建")
+
+
+def _git(repo: Path, *args: str, check: bool = True) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        ["git", "-C", str(repo), *args],
+        check=check,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+
+
+class GitStatusPorcelainTest(unittest.TestCase):
+    """`git status --porcelain=v1 -z` 的解析回归（首行/空格/引号/重命名）。"""
+
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory(prefix="course-studio-git-")
+        self.addCleanup(self.temp.cleanup)
+        self.repo = Path(self.temp.name) / "repo"
+        self.repo.mkdir()
+        _git(self.repo, "init", "-q")
+        self.files = {
+            "course-chapters/regression-analysis/lesson-01.md": "# Lesson 1\n\nbody\n",
+            "course-chapters/space name.md": "# Space\n",
+            "course-chapters/it's a lesson.md": "# Apostrophe\n",
+            "content/about.md": "# About\n",
+        }
+        for relative, text in self.files.items():
+            target = self.repo / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(text, encoding="utf-8", newline="\n")
+        _git(self.repo, "add", "-A")
+        _git(
+            self.repo,
+            "-c", "user.name=Course Studio Test",
+            "-c", "user.email=test@example.invalid",
+            "-c", "commit.gpgsign=false",
+            "commit", "-q", "-m", "fixture",
+        )
+        # 确保每个用例看到的都是已提交的干净仓库。
+        self.addCleanup(lambda: _git(self.repo, "reset", "--hard", "-q", check=False))
+
+    def test_parser_keeps_leading_space_quotes_spaces_and_rename_destination(self):
+        raw = (
+            " M course-chapters/regression-analysis/lesson-01.md\0"
+            "?? course-chapters/space name.md\0"
+            "?? course-chapters/it's a lesson.md\0"
+            # 与真实 git 2.55 的 -z 输出一致：XY 记录里是目标路径，随后 NUL token 是原路径。
+            "R  course-chapters/new name.md\0course-chapters/old name.md\0"
+            " M content/about.md\0"
+        )
+        entries = server.parse_porcelain_z(raw.encode("utf-8"))
+        self.assertEqual(entries, [
+            (" M", "course-chapters/regression-analysis/lesson-01.md"),
+            ("??", "course-chapters/space name.md"),
+            ("??", "course-chapters/it's a lesson.md"),
+            ("R ", "course-chapters/new name.md"),
+            (" M", "content/about.md"),
+        ])
+        # 末尾没有 NUL 也不能丢条目。
+        self.assertEqual(server.parse_porcelain_z("A  course-chapters/x.md"), [("A ", "course-chapters/x.md")])
+
+    def test_first_line_course_path_is_kept_intact_and_allowed(self):
+        target = self.repo / "course-chapters/regression-analysis/lesson-01.md"
+        target.write_text(target.read_text(encoding="utf-8") + "changed\n", encoding="utf-8", newline="\n")
+        state = server.git_status(self.repo)
+        self.assertTrue(state["onlyCoursePaths"])
+        self.assertEqual(state["changed"][0], {
+            "code": " M",
+            "path": "course-chapters/regression-analysis/lesson-01.md",
+            "allowed": True,
+        })
+        self.assertIn("course-chapters/regression-analysis/lesson-01.md", state["output"])
+        self.assertTrue(state["output"].startswith(" M course-chapters/"))
+        self.assertNotIn(" M ourse-chapters", state["output"])
+
+    def test_non_course_first_line_is_blocked_with_real_path(self):
+        lesson = self.repo / "course-chapters/regression-analysis/lesson-01.md"
+        lesson.write_text(lesson.read_text(encoding="utf-8") + "changed\n", encoding="utf-8", newline="\n")
+        about = self.repo / "content/about.md"
+        about.write_text(about.read_text(encoding="utf-8") + "changed\n", encoding="utf-8", newline="\n")
+        space = self.repo / "course-chapters/space name.md"
+        space.write_text(space.read_text(encoding="utf-8") + "changed\n", encoding="utf-8", newline="\n")
+        apostrophe = self.repo / "course-chapters/it's a lesson.md"
+        apostrophe.write_text(apostrophe.read_text(encoding="utf-8") + "changed\n", encoding="utf-8", newline="\n")
+        state = server.git_status(self.repo)
+        self.assertFalse(state["onlyCoursePaths"])
+        # git 按路径排序：content/about.md 排在 course-chapters/ 之前，正好覆盖“首行非课程路径”。
+        self.assertEqual(state["changed"][0], {"code": " M", "path": "content/about.md", "allowed": False})
+        by_path = {item["path"]: item for item in state["changed"]}
+        self.assertEqual(by_path["course-chapters/space name.md"]["allowed"], True)
+        self.assertEqual(by_path["course-chapters/it's a lesson.md"]["allowed"], True)
+        self.assertEqual(by_path["course-chapters/regression-analysis/lesson-01.md"]["allowed"], True)
+        self.assertTrue(all(not path.startswith("ontent/") for path in by_path))
+
+    def test_rename_uses_destination_and_keeps_course_allowance(self):
+        _git(self.repo, "mv", "course-chapters/space name.md", "course-chapters/renamed space.md")
+        state = server.git_status(self.repo)
+        self.assertEqual(state["changed"], [{
+            "code": "R ",
+            "path": "course-chapters/renamed space.md",
+            "allowed": True,
+        }])
+        self.assertTrue(state["onlyCoursePaths"])
+        self.assertNotIn(" -> ", state["output"])
 
 
 if __name__ == "__main__":

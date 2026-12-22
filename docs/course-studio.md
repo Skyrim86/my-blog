@@ -17,10 +17,11 @@ Windows 也可以双击仓库根目录的 `启动课程工作台.bat`（纯 ASCI
 
 统一入口是仓库根目录的 `启动 ITERLIGHT Studio.bat`（`node tools/studio/launch.mjs`）：它同时启动管理页（`127.0.0.1:1414`）与本工作台（`127.0.0.1:1416`），本工作台以 `--no-preview --no-browser --disable-publish` 运行并强制 `PYTHONUTF8=1`。管理页的「课程」工作区用 iframe 嵌入 `http://127.0.0.1:1416/?embed=1&theme=light|dark`（管理页侧地址可用 `COURSE_STUDIO_URL` 覆盖）。
 
-- **`?embed=1`**：纯前端外壳模式，隐藏本页自己的顶栏与侧栏，并在主区顶部显示「← 课程库」返回按钮；不改变任何数据接口，所有课程编辑 / 校验 / PDF 接口照旧。
+- **`?embed=1`**：纯前端外壳模式，隐藏本页自己的顶栏与侧栏，并在主区顶部显示「← 课程库」返回按钮；不改变任何数据接口，所有课程编辑 / 校验 / PDF 接口照旧。管理页「新标签打开」也使用这个外壳，不再打开带旧发布表单的完整旧壳。
 - **主题**：`?theme=light|dark` 或父窗口 `postMessage({ type: 'iterlight-theme', theme })` 写到 `<html data-theme>`；未指定时跟随系统 `prefers-color-scheme`。`ui/course-studio.css` 现在有完整的 `html[data-theme="dark"]` 令牌（深紫墨 `#0b0822`、暖纸字、提亮电光蓝），与公开站 ITERLIGHT 同源；不加载外部字体。
-- **统一启动下的预览**：`--no-preview` 时 `/api/overview` 返回 `preview.enabled: false`，嵌入模式直接隐藏本页预览栏（`html.embed.embed-no-preview`），编辑区占满整宽；独立启动仍保留自己的 Hugo 预览（默认 1317，`--preview-port` 可改）。
-- **统一发布**：嵌入模式（或 `/api/overview` 的 `publishDisabled: true`）下本页隐藏发布表单，改为说明「发布统一在 ITERLIGHT Studio 完成」，`POST /api/publish` 返回 `403 PUBLISH_DISABLED`。**只有服务端带 `--disable-publish` 才停用**——统一启动器会传；独立运行 `python tools/course-studio/server.py` 或旧 `启动课程工作台.bat` 不传，旧的「校验并发布」（`push-blog.sh --all`）流程保持不变。嵌入时课程文件改动统一到管理页「发布」工作区：勾选、看差异、隔离副本校验、提交推送与重试。
+- **统一启动下的预览**：管理页的「课程」tab 保留右侧父页预览栏（`tools/admin/ui/studio.css` 不再隐藏它）。嵌入 iframe 的课程工作台隐藏自己的预览栏，只把当前站内路径（如 `/courses/time-series-analysis/lesson-01/`）用 `postMessage({ type: 'iterlight-course-preview', path, dirty, hash })` 上报；父页按当前 HugoPreview 端口加载 `/my-blog/<path>` 的真实 Hugo 页面，并同步 `#preview-frame` 与 `#preview-open`。切换章节、点「预览读本」会改路径；章节有未保存修改时父页显示「未含未保存改动」而仍只预览上次保存到磁盘的版本。预览停止/未运行时父页显示「预览未运行（点「重启」启动）」并移除 iframe `src`；`--no-preview` 时子页显示 `preview.enabled: false` 的说明，不再给无效的「启动本地预览」按钮。独立启动仍保留自己的 Hugo 预览（默认 1317，`--preview-port` 可改）。
+- **统一发布**：`publishLocked()` 以 `STUDIO_EMBEDDED || overview.publishDisabled` 为准——嵌入模式，或服务端带 `--disable-publish`（统一启动器固定传）时，即使直接打开 1416（非嵌入）也隐藏旧 `.publish-form` 并显示「发布统一走 ITERLIGHT Studio 管理页」；旧 `--all` 指导文字同步替换。`POST /api/publish` 返回 `403 PUBLISH_DISABLED`（服务端判断未改）。**独立运行 `python tools/course-studio/server.py` 或旧 `启动课程工作台.bat`（不带 `--disable-publish`）的旧入口仍保留原来的「校验并发布」（`push-blog.sh --all`）表单与能力。** 统一启动下课程文件改动走管理页「发布」工作区：勾选、看差异、隔离副本校验、提交推送与重试。
+- **git 状态**：`GET /api/git-status` 用 `git status --porcelain=v1 -z` 的原始输出解析（不 `strip`）：保留状态码前导空格；空格、引号（以及 -z 下不转义的路径）与重命名目标路径都能正确返回，首行不再丢第一个字符。
 - `启动 ITERLIGHT Studio.bat` 不会自动改 `--preview-port` 或写任何课程数据；`server.py` 启动时把 stdout / stderr 重配为 UTF-8，避免 Windows 下 stdout 被重定向到管道时打印 `▸` 触发 GBK `UnicodeEncodeError`。
 - 课程数据层测试的夹具按仓库当前课程库复制全部 `data/textbooks/*.yaml` 与 `docs/course-collection/manifests/*.yaml`，并断言按课程 id 取摘要，不再假设在架只有一门课。
 
@@ -34,7 +35,7 @@ Windows 也可以双击仓库根目录的 `启动课程工作台.bat`（纯 ASCI
 - **保存与发布**：保存章节可选择「草稿」或「审阅中」；保存为审阅中会写清单 `in_review/not_published`，任何修改都使旧审校失效。发布必须勾选三项复核确认，写 `approved/passed/published`。发布只改本地文件；公开站点仍需“修改与发布”中显式推送。
 - **校验**：快速校验 = `export_manifest.py --check` + `check_textbooks.mjs --no-site --no-math --no-self-test`；完整校验再调用 `scripts/push-blog.sh --validate-only`。错误输出原样显示。
 - **修改与发布**：显示 git 状态；只允许课程路径（`data/course-catalog.yaml`、`data/textbooks/`、`course-chapters/`、`docs/course-collection/`、`static/downloads/courses/`）。存在范围外改动时拒绝发布，需先在常规工作流中提交或处理。发布调用 `scripts/push-blog.sh --all "<message>"`（校验 → 构建 → 提交 → 推送 → CI 复核）。
-- **本地预览**：内嵌启动 `hugo server`（默认 1317），右侧 iframe 显示**已保存**的页面；未保存的编辑器内容不会出现在预览。首次打开可能需要几秒；预览未运行时右侧有“启动本地预览”按钮。Hugo 的实时重载可能让 iframe 在重建时短暂 404，这属于预览时序，不是构建失败。
+- **本地预览（独立旧入口）**：内嵌启动 `hugo server`（默认 1317），右侧 iframe 显示**已保存**的页面；未保存的编辑器内容不会出现在预览。首次打开可能需要几秒；预览未运行时右侧有“启动本地预览”按钮。统一 Studio 中此栏由管理页提供（见上）。Hugo 的实时重载可能让 iframe 在重建时短暂 404，这属于预览时序，不是构建失败。
 - **备份与回滚**：每次写文件前把涉及文件复制到 `.course-studio/backups/<id>/`，保存失败（校验器非零退出或版本冲突）自动恢复；备份目录与预览日志在 `.gitignore` 中被忽略。写操作使用版本哈希（catalog 的 `version`、章节的 `bodyVersion`/`metaVersion`），外部改动后旧页面保存会被 409 拒绝。写文件为原子替换。
 
 数据模型与门禁细节见 [课程内容模型](course-collection/content-model.md)。
@@ -77,7 +78,7 @@ Windows 也可以双击仓库根目录的 `启动课程工作台.bat`（纯 ASCI
 
 ```powershell
 cd my-blog
-python tools/course-studio/test_store.py        # 7 个数据层/回滚/发布/PDF 登记测试，在临时副本上跑真实门禁
+python tools/course-studio/test_store.py        # 11 个数据层/回滚/发布/PDF 登记与 git status 回归测试，在临时副本上跑真实门禁
 python -X utf8 tools/test_content_pipeline.py
 python tools/admin/test/test_course_shortcuts.py
 ```

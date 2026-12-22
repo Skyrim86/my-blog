@@ -8,9 +8,10 @@
   'use strict';
 
   // tab id 保持旧值（#create / #edit/<path> / #deck …）—— 旧深链、历史记录与快捷键都还认它。
-  // ITERLIGHT Studio：案头 / 文稿 / 课程 / 知识确认 / 发布 + 库务（收藏库、卡片库、旧版知识库、
-  // 旧版笔记、歌单）+ 常驻体检。旧 hash 全部保留，并新增 #course 与 #knowledge。
-  const TAB_ORDER = ['create', 'edit', 'course', 'knowledge', 'publish', 'deck', 'cards', 'notes', 'concepts', 'music', 'check'];
+  // ITERLIGHT Studio：案头 / 文稿 / 课程 / 知识确认 / 发布 + 外观（艺术资源、主题）+ 库务
+  // （收藏库、卡片库、旧版知识库、旧版笔记、歌单）+ 常驻体检。旧 hash 全部保留，并新增
+  // #course、#knowledge、#art 与 #theme。
+  const TAB_ORDER = ['create', 'edit', 'course', 'knowledge', 'publish', 'art', 'theme', 'deck', 'cards', 'notes', 'concepts', 'music', 'check'];
   const LIBRARY_TABS = ['deck', 'cards', 'notes', 'concepts', 'music'];
   const TAB_META = {
     create: { group: 'desk', primary: '案头', label: '新建', title: '案头', eyebrow: 'ITERLIGHT STUDIO / 起草', sub: '新建内容、导入 Markdown、词表' },
@@ -18,6 +19,8 @@
     course: { group: 'course', primary: '课程', label: '课程', title: '课程', eyebrow: 'ITERLIGHT STUDIO / 课程', sub: '课程目录、读本、章节、PDF 出版（Course Studio）' },
     knowledge: { group: 'knowledge', primary: '知识确认', label: '知识确认', title: '知识确认', eyebrow: 'ITERLIGHT STUDIO / 知识', sub: '笔记块确认、撤销、sync 与 check（kb.mjs）' },
     publish: { group: 'publish', primary: '发布', label: '发布', title: '发布', eyebrow: 'ITERLIGHT STUDIO / 付梓', sub: '核对差异、校验、提交与推送（含课程改动）' },
+    art: { group: 'appearance', primary: '外观', label: '艺术资源', title: '艺术资源', eyebrow: 'ITERLIGHT STUDIO / 外观', sub: '已发布资产只读清单：真实尺寸、哈希、引用与候选占位' },
+    theme: { group: 'appearance', primary: '外观', label: '主题', title: '主题', eyebrow: 'ITERLIGHT STUDIO / 主题', sub: '预设、壁纸与蒙版高频参数；备份、版本冲突与 Hugo 构建校验' },
     deck: { group: 'library', primary: '库务', label: '收藏库', title: '收藏库', eyebrow: '库务 / 首页卡片', sub: '首页卡片墙清单' },
     cards: { group: 'library', primary: '库务', label: '卡片库', title: '卡片库', eyebrow: '库务 / 知识卡片', sub: '数学库 / CS 库卡片' },
     notes: { group: 'library', primary: '库务', label: '旧版笔记', title: '旧版笔记', eyebrow: '库务 / 旧版', sub: '旧版 Obsidian 同步（写入默认停用）' },
@@ -33,6 +36,8 @@
     course: 'course', courses: 'course', curriculum: 'course',
     knowledge: 'knowledge', kb: 'knowledge', confirm: 'knowledge',
     publish: 'publish',
+    art: 'art', arts: 'art', artwork: 'art', artworks: 'art', gallery: 'art',
+    theme: 'theme', themes: 'theme', appearance: 'theme', tokens: 'theme',
     library: 'deck', archives: 'deck', archive: 'deck', deck: 'deck', collection: 'deck',
     cards: 'cards', notes: 'notes', concepts: 'concepts', music: 'music',
     checkup: 'check', qa: 'check', check: 'check',

@@ -53,28 +53,28 @@
     return;
   }
 
-  // Preload only the artwork for the active theme. The other theme is fetched
-  // lazily after load or on the first theme switch (handled in tone.js).
+  // Attach src/srcset only to the artwork for the active theme, as soon as
+  // that image is parsed. No <link rel=preload> is used: with a separate
+  // preload, setting the image source later can fetch the same file twice in
+  // a cold cache. The image's own fetchpriority=high starts the fetch at the
+  // same parse point, and the other theme stays dormant until tone.js warms it.
   if (!script) return;
   const artKey = dark ? 'night' : 'day';
-  const src = script.dataset[artKey];
-  if (!src && !script.dataset.day) return;
-  const link = document.createElement('link');
-  link.rel = 'preload';
-  link.as = 'image';
-  link.fetchPriority = 'high';
-  const candidates = [
-    [script.dataset[artKey + 'Small'], 560],
-    [script.dataset[artKey + 'Mid'], 840],
-    [src, dark ? 1122 : 1536],
-  ].filter(([href]) => href);
-  if (candidates.length > 1) {
-    link.imageSrcset = candidates.map(([href, w]) => href + ' ' + w + 'w').join(', ');
-    link.imageSizes = '100vw';
-    link.href = script.dataset[artKey + 'Mid'] || src;
-  } else {
-    link.href = src;
-  }
-  if (link.href) document.head.append(link);
-  document.addEventListener('DOMContentLoaded', () => syncButton(document.documentElement.dataset.theme === 'dark'));
+  const activateArt = () => {
+    const img = document.querySelector('img.il-art-' + artKey + '[data-src]');
+    if (!img) return false;
+    if (img.dataset.srcset) img.srcset = img.dataset.srcset;
+    img.src = img.dataset.src;
+    img.dataset.activated = '1';
+    return true;
+  };
+  const observer = new MutationObserver(() => {
+    if (activateArt()) observer.disconnect();
+  });
+  if (!activateArt()) observer.observe(document.documentElement, { childList: true, subtree: true });
+  document.addEventListener('DOMContentLoaded', () => {
+    activateArt();
+    observer.disconnect();
+    syncButton(document.documentElement.dataset.theme === 'dark');
+  }, { once: true });
 })();

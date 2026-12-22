@@ -74,6 +74,8 @@ import { fixMathEscapes } from '../../scripts/fix-math-escapes.mjs';
 import { acquireInstanceLock, stateDirectory } from './lib/instance-lock.mjs';
 import { createSnapshot, listSnapshots, restoreSnapshot, verifySnapshot } from './lib/backup.mjs';
 import { parseDeckCount, readWorkbenchStatus } from './lib/workbench.mjs';
+import { artOverview, resolvePublishedArtFile, verifyArtAsset } from './lib/art.mjs';
+import { restoreTheme, saveTheme, themeOverview } from './lib/theme.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const UI_DIR = path.join(HERE, 'ui');
@@ -902,6 +904,43 @@ async function serveStatic(res, urlPath) {
 // ---------------- 路由 ----------------
 
 const courseWrites = new Set();
+
+// 艺术资源：只回传已发布清单内的图片字节；SVG 加 CSP，禁止脚本/外链。
+async function serveArtFile(res, rel) {
+  const file = await resolvePublishedArtFile(REPO_ROOT, rel);
+  const data = await fs.readFile(file.abs);
+  const headers = {
+    'Content-Type': file.mime,
+    'Content-Length': String(data.length),
+    'Cache-Control': 'no-store',
+    'X-Content-Type-Options': 'nosniff',
+  };
+  if (file.mime === 'image/svg+xml') {
+    headers['Content-Security-Policy'] = "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; script-src 'none'; object-src 'none'";
+  }
+  res.writeHead(200, headers);
+  res.end(data);
+}
+
+// 主题保存/回滚后刷新本服务托管的 Hugo 预览（--no-preview 或未运行时跳过）。
+async function refreshPreviewAfterTheme() {
+  const before = preview.status();
+  const urlOf = (st) => (st?.ready && st.port ? `http://127.0.0.1:${st.port}${BASE_PATH}` : null);
+  if (!args.preview) {
+    return { attempted: false, ok: false, skipped: true, reason: '本次启动未启用预览（--no-preview）；保存已通过独立 Hugo 构建校验', preview: before, url: null };
+  }
+  if (!before.running) {
+    return { attempted: false, ok: false, skipped: true, reason: '预览当前未运行；保存已通过独立 Hugo 构建校验，可稍后点「重启预览」', preview: before, url: null };
+  }
+  try {
+    await preview.stop();
+    const st = await preview.start(args.previewPort);
+    return { attempted: true, ok: Boolean(st.ready), skipped: false, preview: st, url: urlOf(st), error: st.error ?? null };
+  } catch (err) {
+    return { attempted: true, ok: false, skipped: false, preview: preview.status(), url: null, error: err.message };
+  }
+}
+
 async function courseData(req, script) {
   const save = req.method === 'POST';
   if (save && courseWrites.has(script)) throw Object.assign(new Error('正在保存，请稍后重试'), { status: 409 });
@@ -1259,6 +1298,55 @@ const server = http.createServer(async (req, res) => {
       case 'POST /api/preview/stop':
         json(res, 200, await preview.stop());
         return;
+      case 'GET /api/art/overview':
+        json(res, 200, await artOverview(REPO_ROOT, { basePath: BASE_PATH }));
+        return;
+      case 'GET /api/art/file': {
+        const rel = searchParams.get('path') ?? '';
+        if (!rel) {
+          fail(res, 400, '缺少 path 参数');
+          return;
+        }
+        await serveArtFile(res, rel);
+        return;
+      }
+      case 'POST /api/art/verify':
+        json(res, 200, await verifyArtAsset(REPO_ROOT, await readJsonBody(req)));
+        return;
+      case 'GET /api/theme/overview':
+        json(res, 200, await themeOverview(REPO_ROOT, {
+          stateDir: STATE_DIR,
+          basePath: BASE_PATH,
+          previewEnabled: args.preview,
+          previewStatus: preview.status(),
+        }));
+        return;
+      case 'POST /api/theme/save':
+      case 'POST /api/theme/restore': {
+        try {
+          const body = await readJsonBody(req);
+          const result = route === 'POST /api/theme/save'
+            ? await saveTheme(REPO_ROOT, body, { stateDir: STATE_DIR })
+            : await restoreTheme(REPO_ROOT, body, { stateDir: STATE_DIR });
+          const previewRefresh = result.changed
+            ? await refreshPreviewAfterTheme()
+            : { attempted: false, ok: false, skipped: true, reason: '没有改动，无需刷新预览', preview: preview.status(), url: null };
+          json(res, 200, { ...result, previewRefresh, preview: preview.status(), previewEnabled: args.preview });
+        } catch (err) {
+          const status = err?.status ?? 500;
+          if (status >= 500) console.error(`[admin] ${route} 失败：`, err);
+          json(res, status, {
+            error: err?.message ?? String(err),
+            ...(err?.code ? { code: err.code } : {}),
+            ...(err?.details ? { details: err.details } : {}),
+            ...(err?.currentVersion ? { version: err.currentVersion } : {}),
+            ...(err?.build ? { build: err.build } : {}),
+            ...(err?.rolledBack !== undefined ? { rolledBack: Boolean(err.rolledBack) } : {}),
+            ...(err?.backup ? { backup: err.backup } : {}),
+          });
+        }
+        return;
+      }
       case 'GET /api/ping':
         json(res, 200, { ok: true });
         return;

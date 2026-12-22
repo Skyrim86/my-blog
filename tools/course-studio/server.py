@@ -110,22 +110,59 @@ def _run(argv: list[str], *, cwd: Path = ROOT, timeout: int = 300, env: dict | N
         return {"ok": False, "code": 1, "output": str(exc), "seconds": round(time.time() - started, 2)}
 
 
-def _git(args: list[str], timeout: int = 60) -> dict:
-    return _run(["git", "-C", str(ROOT), *args], timeout=timeout)
+def _git(args: list[str], timeout: int = 60, root: Path | None = None) -> dict:
+    return _run(["git", "-C", str(root or ROOT), *args], timeout=timeout)
 
 
-def git_status() -> dict:
-    branch = _git(["rev-parse", "--abbrev-ref", "HEAD"])
-    porcelain = _git(["status", "--porcelain=v1"])
-    changed = []
-    for line in porcelain.get("output", "").splitlines():
-        if not line.strip():
+def _git_raw(args: list[str], root: Path, timeout: int = 60) -> bytes | None:
+    """Run git without text decoding or stripping: porcelain -z needs exact bytes."""
+    try:
+        completed = subprocess.run(
+            ["git", "-C", str(root), *args],
+            capture_output=True,
+            timeout=timeout,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    if completed.returncode != 0:
+        return None
+    return completed.stdout or b""
+
+
+def parse_porcelain_z(raw: bytes | str) -> list[tuple[str, str]]:
+    """Parse `git status --porcelain=v1 -z` into ``(XY, path)`` pairs.
+
+    -z never C-quotes paths and separates records with NUL. The leading status
+    space is data (" M" means a worktree modification), so callers must not
+    strip the stream. A rename/copy record keeps the destination path in the
+    XY record and puts the source path in the following NUL token (verified
+    with git 2.55: ``R  new name\\0old name\\0``).
+    """
+    text = raw.decode("utf-8", "surrogateescape") if isinstance(raw, bytes) else raw
+    tokens = text.split("\0")
+    entries: list[tuple[str, str]] = []
+    index = 0
+    while index < len(tokens):
+        token = tokens[index]
+        index += 1
+        if len(token) < 4:
             continue
-        code = line[:2]
-        path = line[3:].strip()
-        if " -> " in path:
-            path = path.split(" -> ", 1)[1]
-        path = path.strip('"').replace("\\", "/")
+        code = token[:2]
+        path = token[3:]
+        if code[0] in ("R", "C") or code[1] in ("R", "C"):
+            index += 1  # skip the source-path token; `path` is the destination
+        entries.append((code, path))
+    return entries
+
+
+def git_status(root: Path | None = None) -> dict:
+    repo = Path(root) if root is not None else ROOT
+    branch = _git(["rev-parse", "--abbrev-ref", "HEAD"], root=repo)
+    raw = _git_raw(["status", "--porcelain=v1", "-z"], repo)
+    entries = parse_porcelain_z(raw or b"")
+    changed = []
+    for code, path in entries:
+        path = path.replace("\\", "/")
         allowed = any(path == p or (p.endswith("/") and path.startswith(p)) for p in ALLOWED_PUBLISH_PREFIXES)
         changed.append({"code": code, "path": path, "allowed": allowed})
     return {
@@ -133,7 +170,7 @@ def git_status() -> dict:
         "changed": changed,
         "clean": len(changed) == 0,
         "onlyCoursePaths": all(item["allowed"] for item in changed),
-        "output": porcelain.get("output", ""),
+        "output": "\n".join(f"{code} {path}" for code, path in entries),
     }
 
 

@@ -764,6 +764,50 @@ html[data-theme] body.il-page.reading-focus .main:has(> .reader-shell.study-read
   html[data-theme] body.il-page .reader-main .post-content h2 { font-size: 1.26em; }
 }
 
+/* 901–1439px: the horizontal bottom dock reaches into the article column
+   (1024px: 144px overlap; 1280px: 51px). Keep the same three controls as a
+   quiet vertical rail outside the sheet, and reserve that gutter. At 1440px
+   and above the centered article already leaves room for the bottom dock. */
+@media (min-width: 901px) and (max-width: 1439px) {
+  html[data-theme] body.il-page .main .reader-shell.study-reader {
+    width: min(
+      calc(100% - 2 * var(--reader-page-pad) - 64px),
+      calc(var(--reader-side-w) + var(--reader-gap) + var(--reader-measure) + 2 * var(--reader-art-pad))
+    );
+    margin-left: auto; margin-right: 64px;
+  }
+  html[data-theme] body.il-page .reader-shell.study-reader.is-side-hidden {
+    width: min(
+      calc(100% - 2 * var(--reader-page-pad) - 64px),
+      calc(var(--reader-measure) + 2 * var(--reader-art-pad))
+    );
+  }
+  html[data-theme] body.il-page:not(.reading-focus) .main:has(> .reader-shell.study-reader) > .reading-controls {
+    right: 8px; top: 50%; bottom: auto; left: auto; transform: translateY(-50%);
+    flex-direction: column; flex-wrap: nowrap; align-items: center; justify-content: center;
+    gap: 6px; max-width: 44px; background: transparent; border: 0; box-shadow: none;
+  }
+  html[data-theme] body.il-page:not(.reading-focus) .main:has(> .reader-shell.study-reader) > .reading-controls > button,
+  html[data-theme] body.il-page:not(.reading-focus) .main:has(> .reader-shell.study-reader) > .reading-controls > .reading-open,
+  html[data-theme] body.il-page:not(.reading-focus) .main:has(> .reader-shell.study-reader) > .reading-controls > .reading-side-btn,
+  html[data-theme] body.il-page:not(.reading-focus) .main:has(> .reader-shell.study-reader) > .reading-controls > .study-menu {
+    width: 40px; min-height: 44px; height: 44px; padding: 0;
+    background: var(--il-surface);
+    box-shadow: 0 10px 24px -20px rgba(16, 17, 24, .55);
+  }
+  html[data-theme] body.il-page:not(.reading-focus) .main:has(> .reader-shell.study-reader) > .reading-controls > .reading-side-btn > span { display: none; }
+  html[data-theme] body.il-page:not(.reading-focus) .main:has(> .reader-shell.study-reader) > .reading-controls > .reading-search-btn { width: 40px; padding: 0; font-size: 0; }
+  html[data-theme] body.il-page:not(.reading-focus) .main:has(> .reader-shell.study-reader) > .reading-controls > .reading-search-btn::before { font-size: 18px; }
+  html[data-theme] body.il-page:not(.reading-focus) .main:has(> .reader-shell.study-reader) > .reading-controls #reading-panel {
+    position: fixed; right: 56px; bottom: max(12px, env(safe-area-inset-bottom)); top: auto; left: auto;
+    width: min(282px, calc(100vw - 68px));
+    max-height: min(76dvh, 590px);
+  }
+  html[data-theme] body.il-page:not(.reading-focus) .main:has(> .reader-shell.study-reader) > .reading-controls :is(.reading-choose, .reading-status) {
+    position: fixed; right: 56px; bottom: max(12px, env(safe-area-inset-bottom)); top: auto; left: auto;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .study-reader *, .reading-controls *, .reader-resume * { scroll-behavior: auto !important; transition: none !important; }
 }

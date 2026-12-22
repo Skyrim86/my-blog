@@ -35,7 +35,7 @@
 .il-about-diptych { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(20px, 4vw, 52px); padding-top: clamp(24px, 3.4vw, 44px); }
 .il-figure { display: flex; flex-direction: column; min-width: 0; }
 .il-figure-art { margin: 0; overflow: hidden; background: var(--il-surface-2); border: 1px solid var(--il-hair); }
-.il-figure-art img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; transition: transform 0.5s var(--il-ease); }
+.il-figure-art img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; object-position: 50% 0%; transition: transform 0.5s var(--il-ease); }
 .il-figure:hover .il-figure-art img { transform: scale(1.015); }
 .il-figure--mio .il-figure-art { background: #02A6EE; }
 .il-figure--celeste .il-figure-art { background: #0D082C; }
@@ -46,6 +46,17 @@
 .il-figure-copy h3 small { color: var(--il-muted); font: 600 12px/1.4 var(--il-display); letter-spacing: 0.01em; }
 .il-figure-body { max-width: 31em; margin-top: 8px; color: var(--il-muted); font-size: 14px; line-height: 1.9; }
 .il-figure-arttitle { margin-top: 9px; color: var(--il-ink); font: 600 13px/1.7 var(--il-sans); }
+
+.il-about-study {
+  display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
+  gap: clamp(20px, 3.5vw, 48px); align-items: end;
+  margin-top: clamp(32px, 4.5vw, 64px); padding-top: clamp(22px, 2.8vw, 36px);
+  border-top: 1px solid var(--il-hair-strong);
+}
+.il-about-study-art { margin: 0; overflow: hidden; border: 1px solid var(--il-hair); background: var(--il-paper-2); }
+.il-about-study-art img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+.il-about-study-copy h3 { margin: 6px 0 0; font: 850 clamp(1.6rem, 2.3vw, 2.25rem)/1.3 var(--il-sans); letter-spacing: -0.04em; }
+.il-about-study-copy > p:last-child { max-width: 28em; margin-top: 10px; color: var(--il-muted); font-size: 14px; line-height: 1.9; }
 
 .il-about-colophon {
   display: grid; grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
@@ -75,7 +86,7 @@
   .il-about-stats-inner > div:nth-child(odd) { padding-left: 0; border-left: 0; }
   .il-about-stats-inner > div:nth-child(n+3) { border-top: 1px solid color-mix(in srgb, currentColor 20%, transparent); }
   .il-about-diptych { grid-template-columns: 1fr; gap: 38px; }
-  .il-figure-art img { aspect-ratio: 4 / 4.7; object-position: 50% 20%; }
+  .il-about-study { grid-template-columns: 1fr; gap: 14px; align-items: start; }
 }
 @media (max-width: 560px) {
   .il-about-hero { padding-top: 28px; }
@@ -83,7 +94,6 @@
   .il-about-en { font-size: 2.2rem; }
   .il-about-lead { font-size: 16.5px; }
   .il-about-figures-head h2 { font-size: 2.15rem; }
-  .il-figure-art img { aspect-ratio: 4 / 4.8; }
   .il-figure-copy h3 { font-size: 1.75rem; }
   .il-about-facts > div { grid-template-columns: 78px minmax(0, 1fr); gap: 8px 12px; }
 }

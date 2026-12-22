@@ -19,4 +19,8 @@
 
 {{- $readerJS := resources.Get "js/reader.js" | js.Build | minify | fingerprint }}
 <script src="{{ $readerJS.RelPermalink }}" integrity="{{ $readerJS.Data.Integrity }}" crossorigin="anonymous" defer></script>
-{{- partialCached "reading-controls.html" . }}
+{{- /* reading-controls 依当前课程的元数据渲染 PDF 入口；partialCached 只按模板名 + variants
+      缓存，不把页面上下文当键，所以必须把课程 id 作为 variant 传入（否则首个渲染课程的面板
+      会被所有课程复用）。 */ -}}
+{{- $controlsKey := printf "course:%s" (.Params.courseId | default "") -}}
+{{- partialCached "reading-controls.html" . $controlsKey }}

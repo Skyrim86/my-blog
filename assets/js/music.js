@@ -29,8 +29,66 @@
     audio.volume = Math.min(1, Math.max(0, Number(saved.volume ?? .5) || 0))
     audio.muted = saved.muted === true
     let attempt = 0, generation = 0, lastSave = 0, wanted = false, stallTimer
+    // Recovery/loading flags owned by this controller. They are combined with the
+    // media element's own state (never with the copy) in mediaPhase() below.
+    let blocked = false, playFailed = false, started = false, awaiting = false
     const listeners = new Set()
     const render = () => listeners.forEach(fn => fn())
+
+    function hasSource() { return audio.hasAttribute('src') }
+
+    // The one source of truth for every visible/accessible state. Priority matters:
+    // a real error wins over everything; ended only when the element is actually
+    // ended+paused; loading/buffering/playing only while not paused; and the paused
+    // family distinguishes autoplay-blocked and saved-position states from plain pause.
+    function mediaPhase() {
+      if (audio.error || playFailed || (hasSource() && audio.networkState === 3)) return 'error'
+      if (audio.ended && audio.paused) return 'ended'
+      if (!audio.paused) {
+        if (audio.readyState >= 3 && !awaiting) return 'playing'
+        if (started || audio.readyState === 2) return 'buffering'
+        return 'loading'
+      }
+      if (blocked) return 'blocked'
+      if (wanted) return 'loading'
+      if (!hasSource() || (audio.readyState === 0 && audio.networkState === 0)) {
+        return resume > 0 ? 'resume' : 'unloaded'
+      }
+      return 'paused'
+    }
+
+    function setSource(url) {
+      started = false
+      awaiting = false
+      audio.src = url
+    }
+
+    // Keep a saved position pending until the media is actually seekable. Chromium can
+    // clamp a seek to 0 when seekable is [0,0] (a plain 200 without Range support); only
+    // seek after HAVE_FUTURE_DATA and when seekable covers the target. player.time keeps
+    // showing the saved position while this is pending.
+    function resumeTarget() {
+      if (!Number.isFinite(audio.duration) || audio.duration <= 0) return resume
+      return Math.max(0, Math.min(resume, audio.duration - 0.05))
+    }
+    function canSeekTo(target) {
+      for (let i = 0; i < audio.seekable.length; i++) {
+        if (target >= audio.seekable.start(i) - 0.05 && target <= audio.seekable.end(i) + 0.05) return true
+      }
+      return false
+    }
+    function applyResume() {
+      // Wait for HAVE_FUTURE_DATA and a seekable range that covers the target. Seeking
+      // an early or non-seekable source can be clamped, stall loading, or loop forever.
+      if (!(resume > 0) || audio.readyState < 3) return
+      const target = resumeTarget()
+      if (Math.abs(audio.currentTime - target) < 0.25) { resume = 0; return }
+      // A plain 200 with no Range support exposes seekable [0,0] in Chromium. Do not
+      // keep requesting a seek that can never land: give up the saved position and
+      // let the UI show the real 0 instead of lying or getting stuck in seeking.
+      if (!canSeekTo(target)) { resume = 0; return }
+      try { audio.currentTime = target } catch {}
+    }
 
     function save() {
       const data = {
@@ -53,11 +111,13 @@
       state.index = 0
       state.message = ''
       attempt = resume = 0
+      blocked = playFailed = awaiting = false
       generation++
       if (wanted) {
-        audio.src = track().src
+        setSource(track().src)
         play()
       } else {
+        started = false
         audio.removeAttribute('src')
         audio.load()
       }
@@ -66,10 +126,12 @@
 
     function play(backup = false) {
       wanted = true
+      blocked = false
+      playFailed = false
       state.message = backup === true ? labels.backup : ''
       if (!audio.hasAttribute('src') || audio.error) {
         attempt = 0
-        audio.src = track().src
+        setSource(track().src)
       }
       render()
       // Observe the play promise so blocked automatic resumes have a visible retry.
@@ -78,6 +140,8 @@
       audio.play().catch(error => {
         if (id !== generation || error.name === 'AbortError' || audio.error) return
         wanted = false
+        blocked = error.name === 'NotAllowedError'
+        if (!blocked) playFailed = true
         state.message = error.name === 'NotAllowedError' ? labels.retry : labels.error
         update()
       })
@@ -87,7 +151,9 @@
       if (index !== state.index) {
         state.index = index
         resume = attempt = 0
-        audio.src = track().src
+        blocked = playFailed = awaiting = false
+        state.message = ''
+        setSource(track().src)
       }
       play()
     }
@@ -102,11 +168,12 @@
       if (next) {
         resume ||= audio.currentTime
         attempt++
-        audio.src = next
+        setSource(next)
         play(true)
       } else {
         resume ||= audio.currentTime
         wanted = false
+        playFailed = true
         state.message = labels.error
         update()
       }
@@ -121,17 +188,29 @@
         if (id === generation && wanted && audio.readyState < 3) switchSource()
       }, 12000)
     }
-    audio.addEventListener('waiting', armFallback)
+    audio.addEventListener('waiting', () => { awaiting = true; armFallback(); render() })
     audio.addEventListener('playing', () => clearTimeout(stallTimer))
+    audio.addEventListener('loadstart', () => { started = false; awaiting = false; render() })
+    audio.addEventListener('emptied', () => { started = false; awaiting = false; render() })
+    audio.addEventListener('loadeddata', render)
+    audio.addEventListener('canplay', () => { awaiting = false; applyResume(); render() })
+    audio.addEventListener('seeking', render)
+    audio.addEventListener('stalled', render)
     audio.onloadedmetadata = () => {
-      if (resume && resume < audio.duration) audio.currentTime = resume
-      resume = 0
       render()
     }
     audio.onvolumechange = render
-    audio.onplaying = () => { wanted = true; state.message = ''; update() }
+    audio.onplaying = () => {
+      started = true; awaiting = false; wanted = true; blocked = false; playFailed = false
+      state.message = ''
+      applyResume()
+      update()
+    }
     audio.onpause = () => {
-      if (audio.paused && !audio.error && !audio.ended) { wanted = false; update() }
+      if (audio.paused && !audio.error && !audio.ended) {
+        wanted = false; blocked = false; playFailed = false; awaiting = false; state.message = ''
+        update()
+      }
     }
     audio.onended = () => state.loop === 1 ? play() : step(1)
     // Native timeupdate replaces media-chrome's store subscription: keep the
@@ -141,7 +220,10 @@
       if (wanted && Date.now() - lastSave > 2000) save()
     })
     audio.addEventListener('durationchange', render)
-    audio.addEventListener('seeked', () => { save(); render() })
+    audio.addEventListener('seeked', () => {
+      if (resume > 0 && Math.abs(audio.currentTime - resumeTarget()) < 0.75) resume = 0
+      save(); render()
+    })
 
     // System media controls follow the one audio owner, never the nested documents.
     if ('mediaSession' in navigator) {
@@ -152,6 +234,7 @@
         nexttrack: () => step(1),
         seekto: event => {
           if (Number.isFinite(event.seekTime)) {
+            resume = 0
             try { audio.currentTime = event.seekTime } catch {}
             render()
           }
@@ -189,10 +272,10 @@
       if (index !== state.index || audio.getAttribute('src') !== tracks[index].src) {
         attempt = 0
         state.index = index
-        audio.src = track().src
+        setSource(track().src)
       }
       resume = recent.time || 0
-      if (audio.readyState) { audio.currentTime = resume; resume = 0 }
+      applyResume()
       if (recent.playing) play()
       else audio.pause()
       render()
@@ -203,6 +286,12 @@
       get playlist() { return playlist },
       get active() { return wanted || !audio.paused },
       get time() { return resume || audio.currentTime },
+      get phase() { return mediaPhase() },
+      seek(seconds) {
+        resume = 0
+        if (Number.isFinite(seconds)) { try { audio.currentTime = seconds } catch {} }
+        render()
+      },
       watch(fn) { listeners.add(fn); fn(); return () => listeners.delete(fn) }
     }
   }
@@ -430,7 +519,7 @@
   const panel = get('.panel')
   const panelRefs = {
     mini: get('.mini'), ring: get('.mini-ring-value'), close: get('.close'),
-    title: get('[data-title]'), byline: get('[data-byline]'), kind: get('[data-kind]'), index: get('[data-index]'),
+    now: get('[data-now]'), title: get('[data-title]'), byline: get('[data-byline]'), kind: get('[data-kind]'), index: get('[data-index]'),
     progress: get('.progress-range'), elapsed: get('[data-elapsed]'), length: get('[data-length]'),
     play: get('.play'), previous: get('.prev'), next: get('.next'), repeat: get('.repeat'), repeatLabel: get('[data-repeat]'),
     mute: get('.mute'), volume: get('.volume-range'), vol: get('.vol'),
@@ -462,12 +551,11 @@
   panelRefs.next.title = labels.next
   panelRefs.progress.setAttribute('aria-label', labels.progress)
   panelRefs.volume.setAttribute('aria-label', labels.volume)
-  get('[data-now]').textContent = labels.now
   get('[data-queue]').textContent = labels.queue
   get('[data-source]').textContent = labels.source
 
   let currentList = null, choices = [], chooser = null
-  let panelOpen = false, opener = null, lastTrack, lastMuted, lastPlaying
+  let panelOpen = false, opener = null, lastTrack, lastMuted, lastAction
 
   function populate(list) {
     currentList = list
@@ -555,27 +643,47 @@
         else item.removeAttribute('aria-current')
       })
     }
-    const paused = audio.paused
-    if (paused !== lastPlaying) {
-      lastPlaying = paused
-      panelRefs.play.innerHTML = paused ? iconPlay : iconPause
+    const phase = player.phase
+    host.dataset.state = phase
+    const nowText = {
+      unloaded: labels.nowIdle, loading: labels.nowLoading, buffering: labels.nowBuffering,
+      playing: labels.now, paused: labels.nowPaused, resume: labels.nowResume,
+      blocked: labels.nowResume, error: labels.nowError, ended: labels.nowEnded
+    }[phase]
+    panelRefs.now.textContent = nowText
+    panelRefs.now.dataset.state = phase
+
+    const action = phase === 'error' ? 'retry' : phase === 'ended' ? 'replay'
+      : (phase === 'playing' || phase === 'loading' || phase === 'buffering') ? 'pause' : 'play'
+    const actionLabel = action === 'retry' ? labels.retryAction : action === 'replay' ? labels.replay
+      : action === 'pause' ? labels.pause : labels.play
+    if (action !== lastAction) {
+      lastAction = action
+      panelRefs.play.innerHTML = action === 'pause' ? iconPause : iconPlay
     }
-    panelRefs.play.setAttribute('aria-label', paused ? labels.play : labels.pause)
-    panelRefs.play.title = paused ? labels.play : labels.pause
+    panelRefs.play.dataset.action = action
+    panelRefs.play.setAttribute('aria-label', actionLabel)
+    panelRefs.play.title = actionLabel
 
     const mode = modes[state.loop]
     const nextMode = modes[(state.loop + 1) % modes.length]
     panelRefs.repeatLabel.textContent = mode
     panelRefs.repeat.setAttribute('aria-label', mode + ' · ' + labels.switch + nextMode)
     panelRefs.repeat.title = mode + ' · ' + labels.switch + nextMode
-    panelRefs.status.textContent = state.message || ''
+    const phaseMessage = {
+      loading: labels.loading, buffering: labels.buffering, error: labels.error,
+      ended: labels.ended, blocked: labels.retry, resume: labels.retry
+    }[phase] || ''
+    panelRefs.status.textContent = state.message || phaseMessage
 
     const duration = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : NaN
-    const time = Number.isFinite(player.time) ? player.time : 0
-    const progress = duration ? Math.min(1, Math.max(0, time / duration)) : 0
+    const time = Number.isFinite(player.time) ? Math.max(0, player.time) : 0
+    const canSeek = Number.isFinite(duration) && phase !== 'error'
+    const progress = canSeek ? Math.min(1, Math.max(0, time / duration)) : 0
     if (!panelRefs.progress.matches(':active')) panelRefs.progress.value = String(Math.round(progress * 1000))
     panelRefs.progress.style.setProperty('--pos', (progress * 100).toFixed(1) + '%')
-    panelRefs.progress.setAttribute('aria-valuetext', clock(time) + ' / ' + clock(duration))
+    panelRefs.progress.disabled = !canSeek
+    panelRefs.progress.setAttribute('aria-valuetext', clock(time) + ' / ' + (canSeek ? clock(duration) : labels.unknownDuration))
     panelRefs.elapsed.textContent = clock(time)
     panelRefs.length.textContent = clock(duration)
     panelRefs.ring.style.strokeDashoffset = String(100 - progress * 100)
@@ -619,8 +727,8 @@
     player.update()
   }
   panelRefs.progress.oninput = () => {
-    if (Number.isFinite(audio.duration)) {
-      try { audio.currentTime = audio.duration * Number(panelRefs.progress.value) / 1000 } catch {}
+    if (!panelRefs.progress.disabled && Number.isFinite(audio.duration)) {
+      player.seek(audio.duration * Number(panelRefs.progress.value) / 1000)
     }
     render()
   }

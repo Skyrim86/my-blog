@@ -10,6 +10,8 @@ const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;
 
 const STUDIO_PARAMS = new URLSearchParams(location.search);
 const STUDIO_EMBEDDED = STUDIO_PARAMS.get('embed') === '1';
+// 只有真正嵌入管理页 iframe 时，预览才统一由父页右栏提供；新标签里打开 ?embed=1 仍是独立页面。
+const STUDIO_IN_FRAME = STUDIO_EMBEDDED && window.parent !== window;
 function applyStudioTheme(theme) {
   if (theme === 'dark' || theme === 'light') document.documentElement.dataset.theme = theme;
 }
@@ -53,6 +55,7 @@ const S = {
   visualModule: null,
   previewRunning: false,
   previewBase: '',
+  previewPath: null,
   previewCollapsed: false,
   lastHash: location.hash || '#courses',
   validateBusy: false,
@@ -83,6 +86,9 @@ async function api(path, { method = 'GET', body } = {}) {
   try {
     response = await fetch(path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
   } catch (err) {
+    if (STUDIO_IN_FRAME) {
+      try { window.parent.postMessage({ type: 'iterlight-course-offline' }, '*'); } catch { /* 父窗口不可达时忽略 */ }
+    }
     throw new Error('无法连接本地 Course Studio 服务。请确认 server.py 仍在运行。');
   }
   let data = null;
@@ -152,21 +158,67 @@ function modalError(dialog, message) {
 /* ---------- preview ---------- */
 function previewChip() {
   const chip = $('#previewChip');
-  chip.textContent = S.previewRunning ? '预览运行中' : '预览未启动';
+  const link = $('#siteLink');
+  if (STUDIO_IN_FRAME) {
+    // 统一 Studio 只有管理页右侧一个预览栏，子页不再自己加载旧端口。
+    chip.textContent = '预览：已统一到管理页';
+    chip.classList.add('is-on');
+    chip.classList.remove('is-off');
+    if (link) {
+      link.href = '#';
+      link.textContent = '管理页右侧预览';
+      link.title = '预览统一显示在 ITERLIGHT Studio 管理页右侧（已保存版本）';
+    }
+    return;
+  }
+  const disabled = S.overview && S.overview.preview && S.overview.preview.enabled === false;
+  chip.textContent = S.previewRunning ? '预览运行中' : (disabled ? '预览已关闭' : '预览未启动');
   chip.classList.toggle('is-on', S.previewRunning);
   chip.classList.toggle('is-off', !S.previewRunning);
-  $('#siteLink').href = (S.previewRunning ? S.previewBase : 'http://127.0.0.1:1317') + '/courses/';
+  if (link) {
+    if (disabled) {
+      link.href = '#';
+      link.title = '这个课程工作台以 --no-preview 启动；预览由 ITERLIGHT Studio 管理页提供';
+    } else {
+      link.href = (S.previewRunning ? S.previewBase : 'http://127.0.0.1:1317') + '/courses/';
+    }
+  }
 }
 function currentPreviewPath() {
   if (S.view === 'chapter' && S.chapter) return `${S.chapter.route}${S.chapter.slug}/`;
   if (S.view === 'course' && S.course) return `/courses/${S.course.course.id}/`;
   return '/courses/';
 }
-function setPreview(path = currentPreviewPath()) {
-  if (STUDIO_EMBEDDED && S.overview && S.overview.preview && S.overview.preview.enabled === false) {
-    // 嵌入模式下父窗口（ITERLIGHT Studio）没有为课程工作台另起 Hugo 预览时，
-    // 不显示一块永远起不来的空预览；直接让编辑区占满宽度。
+function updateEmbedPreviewState() {
+  const el = $('#embedPreviewState');
+  if (!el) return;
+  if (!STUDIO_IN_FRAME) { el.textContent = '独立标签'; return; }
+  const path = S.previewPath || currentPreviewPath();
+  const dirty = Boolean(S.dirty || (S.view === 'course' && courseDirty()));
+  el.textContent = `预览：管理页右侧 · ${path}${dirty ? ' · 未含未保存改动' : ''}`;
+  el.title = '右侧预览由 ITERLIGHT Studio 管理页提供，只显示上次保存到磁盘的版本。';
+}
+function reportPreview({ refresh = false } = {}) {
+  if (!STUDIO_IN_FRAME) return;
+  updateEmbedPreviewState();
+  try {
+    window.parent.postMessage({
+      type: 'iterlight-course-preview',
+      path: S.previewPath || currentPreviewPath(),
+      dirty: Boolean(S.dirty || (S.view === 'course' && courseDirty())),
+      view: S.view,
+      hash: location.hash || '',
+      refresh: refresh ? Date.now() : 0,
+    }, '*');
+  } catch { /* 父窗口不可达时忽略 */ }
+}
+function setPreview(path = currentPreviewPath(), { refresh = false } = {}) {
+  S.previewPath = path;
+  if (STUDIO_IN_FRAME) {
+    // 嵌入管理页：隐藏自己这块起不来的预览，只上报当前站内路径，由父页右栏渲染真实 Hugo 页面。
     document.documentElement.classList.add('embed-no-preview');
+    updateEmbedPreviewState();
+    reportPreview({ refresh });
     return;
   }
   document.documentElement.classList.remove('embed-no-preview');
@@ -174,6 +226,15 @@ function setPreview(path = currentPreviewPath()) {
   const fallback = $('#previewFallback');
   const urlLabel = $('#previewUrl');
   previewChip();
+  if (S.overview && S.overview.preview && S.overview.preview.enabled === false && !S.previewRunning) {
+    // --no-preview（统一启动器的固定参数）：说明预览在哪，不再显示点了也没用的「启动本地预览」。
+    frame.hidden = true;
+    frame.removeAttribute('src');
+    fallback.hidden = false;
+    urlLabel.textContent = '本服务已关闭预览（--no-preview）';
+    fallback.innerHTML = '<p>这个课程工作台以 <code>--no-preview</code> 启动，自己没有预览服务。统一启动时，预览显示在 ITERLIGHT Studio 管理页右侧（只含已保存版本）。</p><p class="muted-note">请从管理页的「课程」工作区进入；直接打开本页不会自动获得预览。</p>';
+    return;
+  }
   if (S.previewRunning && S.previewBase) {
     fallback.hidden = true;
     frame.hidden = false;
@@ -191,6 +252,11 @@ function setPreview(path = currentPreviewPath()) {
   }
 }
 async function startPreview() {
+  if (STUDIO_IN_FRAME) { reportPreview({ refresh: true }); return; }
+  if (S.overview && S.overview.preview && S.overview.preview.enabled === false) {
+    toast('这个课程工作台以 --no-preview 启动；统一启动时请在 ITERLIGHT Studio 管理页右侧查看预览。', true);
+    return;
+  }
   try {
     const result = await api('/api/preview/start', { method: 'POST', body: {} });
     await refreshOverview();
@@ -198,9 +264,10 @@ async function startPreview() {
     else if (result.error) toast(result.error, true);
   } catch (err) { toast(err.message, true); }
 }
-function refreshPreview() { setPreview(); }
+function refreshPreview() { setPreview(S.previewPath || currentPreviewPath(), { refresh: true }); }
 async function pollPreview() {
-  if (S.previewRunning) return;
+  if (STUDIO_IN_FRAME || S.previewRunning) return;
+  if (S.overview && S.overview.preview && S.overview.preview.enabled === false) return;
   try {
     const status = await api('/api/preview/status');
     if (status.running) {
@@ -223,6 +290,7 @@ async function refreshOverview() {
   renderCourseList();
   if (S.view === 'courses') renderCoursesHome();
   if (S.view === 'publish') renderPublish();
+  applyPublishUi();
 }
 function renderCourseList() {
   const list = $('#courseList');
@@ -435,7 +503,10 @@ function renderCourseInfo(panel) {
     <div class="form-actions"><button type="button" class="btn primary" id="saveCourseBtn">保存课程信息</button><span class="spacer"></span><span class="muted-note" id="courseSaveHint">只修改课程元数据；资源与读本可在其他标签页管理。</span></div>`;
   panel.oninput = event => {
     const field = event.target.dataset.courseField;
-    if (field) S.courseDraft[field] = event.target.value;
+    if (field) {
+      S.courseDraft[field] = event.target.value;
+      reportPreview();
+    }
   };
   const save = $('#saveCourseBtn');
   if (save) save.onclick = () => saveCourse();
@@ -508,6 +579,7 @@ function renderCourseResources(panel) {
       const group = course.resource_groups.find(g => g.id === event.target.dataset.groupTitle);
       if (group) group.title = event.target.value;
     } else if (event.target.matches('[data-res-field]')) updateResourceField(event.target, false);
+    reportPreview();
   };
   panel.onchange = event => {
     if (event.target.matches('[data-res-field]')) {
@@ -520,11 +592,13 @@ function renderCourseResources(panel) {
         renderCourseResources(panel);
       }
     }
+    reportPreview();
   };
   panel.onclick = event => {
     const button = event.target.closest('[data-action]');
     if (!button) return;
     handleResourceAction(button, panel);
+    reportPreview();
   };
   $('#saveResourcesBtn').onclick = () => saveCourse();
 }
@@ -832,6 +906,7 @@ function openNewChapterModal(readerId) {
 async function loadChapter(reader, slug) {
   const data = await api(`/api/chapter?reader=${encodeURIComponent(reader)}&slug=${encodeURIComponent(slug)}`);
   await ensureCourseForChapter(data);
+  clearChapterConflict();
   S.chapter = data;
   S.draft = { title: data.title || '', description: data.description || '', body: data.body || '' };
   S.dirty = false;
@@ -876,6 +951,7 @@ function fillChapterView() {
 function setDirty(value) {
   S.dirty = Boolean(value);
   updateDirtyUI();
+  reportPreview();
 }
 function updateDirtyUI() {
   const el = $('#editorStatus');
@@ -976,7 +1052,15 @@ async function saveChapter(mode = null, { silent = false } = {}) {
     metaVersion: S.chapter.metaVersion,
   };
   if (!payload.title || !payload.body.trim()) throw new Error('章节标题与正文不能为空。');
-  const data = await api('/api/chapter/save', { method: 'POST', body: payload });
+  let data;
+  try {
+    data = await api('/api/chapter/save', { method: 'POST', body: payload });
+  } catch (err) {
+    // 409 不自动重试、不合并、不覆盖磁盘：本地草稿保留，给一条持续可操作的恢复条。
+    if (err.code === 'VERSION_CONFLICT') showChapterConflict(err);
+    throw err;
+  }
+  clearChapterConflict();
   S.chapter = data.chapter;
   S.draft = { title: data.chapter.title, description: data.chapter.description, body: data.chapter.body };
   S.dirty = false;
@@ -986,6 +1070,81 @@ async function saveChapter(mode = null, { silent = false } = {}) {
   }
   refreshPreview();
   return data.chapter;
+}
+
+/* ---------- 409 外部修改冲突：持续恢复条（只读重载 / 复制本地正文，不破坏本地草稿） ---------- */
+let chapterConflictNode = null;
+function ensureChapterConflictBar() {
+  if (chapterConflictNode && chapterConflictNode.isConnected) return chapterConflictNode;
+  const view = $('#view-chapter');
+  if (!view) return null;
+  chapterConflictNode = document.createElement('div');
+  chapterConflictNode.id = 'chapterConflict';
+  chapterConflictNode.className = 'chapter-conflict';
+  chapterConflictNode.hidden = true;
+  chapterConflictNode.setAttribute('role', 'alert');
+  chapterConflictNode.innerHTML = `
+    <div class="conflict-copy">
+      <strong>磁盘已被其他程序修改，本次保存没有写入</strong>
+      <p>你的本地编辑仍保留在下方编辑器中。可以先复制本地正文，再重新载入磁盘版本；重载会丢弃未保存的本地修改。</p>
+    </div>
+    <div class="conflict-actions">
+      <button type="button" class="btn small" id="chapterConflictCopy">复制本地正文</button>
+      <button type="button" class="btn small ghost" id="chapterConflictReload">重新载入磁盘正文</button>
+      <button type="button" class="btn small ghost" id="chapterConflictDismiss">关闭提示</button>
+    </div>`;
+  const anchor = view.querySelector('.chapter-meta-grid');
+  if (anchor) anchor.before(chapterConflictNode); else view.append(chapterConflictNode);
+  chapterConflictNode.querySelector('#chapterConflictCopy').onclick = () => void copyLocalChapterBody();
+  chapterConflictNode.querySelector('#chapterConflictReload').onclick = () => void reloadChapterFromDisk();
+  chapterConflictNode.querySelector('#chapterConflictDismiss').onclick = () => { chapterConflictNode.hidden = true; };
+  return chapterConflictNode;
+}
+function showChapterConflict(err) {
+  const bar = ensureChapterConflictBar();
+  if (!bar) return;
+  const p = bar.querySelector('p');
+  if (p) {
+    p.textContent = `${err && err.message ? err.message : '章节或章节清单已被其他程序修改，请重新加载后再保存'} 你的本地编辑仍保留在下方编辑器中。可以先复制本地正文，再重新载入磁盘版本；重载会丢弃未保存的本地修改。`;
+  }
+  bar.hidden = false;
+}
+function clearChapterConflict() {
+  if (chapterConflictNode) chapterConflictNode.hidden = true;
+}
+async function copyTextToClipboard(text) {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch { /* fall through to legacy textarea copy */ }
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.append(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    return ok;
+  } catch { return false; }
+}
+async function copyLocalChapterBody() {
+  const body = getCurrentBody();
+  const ok = await copyTextToClipboard(body);
+  toast(ok ? `已复制本地正文（${body.length} 字符）；未保存的修改仍留在编辑器里。` : '复制失败：浏览器不允许访问剪贴板，请在编辑器中手动全选复制。', !ok);
+}
+async function reloadChapterFromDisk() {
+  if (!S.chapter) return;
+  if (!window.confirm('重新载入会用磁盘上的版本替换当前编辑器，未保存的本地修改会丢失。建议先点「复制本地正文」。继续吗？')) return;
+  const { reader, slug } = S.chapter;
+  try {
+    await loadChapter(reader, slug);
+    toast('已重新载入磁盘上的章节版本。');
+  } catch (err) { toast(err.message, true); }
 }
 async function publishChapter() {
   if (S.dirty) {
@@ -1167,35 +1326,57 @@ function updatePublishControls() {
   updatePublishButton();
 }
 
-/* ---------- 嵌入 ITERLIGHT Studio：统一外壳下的导航与发布说明 ---------- */
-function setupEmbedUi() {
-  if (!STUDIO_EMBEDDED || $('#embedNav')) return;
-  const main = $('.main');
-  if (main && !main.querySelector('h1')) {
-    const heading = document.createElement('h1');
-    heading.className = 'sr-only';
-    heading.textContent = '课程工作台';
-    main.prepend(heading);
-  }
-  const nav = document.createElement('div');
-  nav.id = 'embedNav';
-  nav.className = 'embed-nav';
-  nav.innerHTML = '<button type="button" class="btn ghost small" id="embedHomeBtn">← 课程库</button><span>课程工作台 · 嵌入 ITERLIGHT Studio</span>';
-  if (main) main.prepend(nav);
-  const home = $('#embedHomeBtn');
-  if (home) home.onclick = () => go('#courses');
+/* ---------- 嵌入 ITERLIGHT Studio：统一外壳下的导航、预览状态与发布说明 ---------- */
+// 发布是否收口只认 publishLocked()：嵌入模式，或服务端 /api/overview 的 publishDisabled=true
+// （统一启动器带 --disable-publish）。独立旧入口两者都不满足时保留原发布表单与 --all 说明。
+function applyPublishUi() {
   const view = $('#view-publish');
-  const form = $('.publish-form');
-  if (form) form.hidden = true;
-  if (view) {
-    const note = document.createElement('div');
-    note.className = 'embed-publish-note';
-    note.innerHTML = '<strong>发布统一在 ITERLIGHT Studio 完成</strong><p>嵌入模式已停用这里的直接 <code>--all</code> 发布按钮。课程目录、读本与章节文件的改动会出现在管理页「发布」工作区的改动清单里，经审阅差异、隔离快照校验与提交推送。校验、预览、PDF 出版与章节发布仍然可用。</p>';
-    const head = $('.page-head', view);
-    if (head) head.after(note); else view.prepend(note);
-    const desc = $('.page-head p', view);
-    if (desc) desc.textContent = '只读查看课程相关改动。嵌入 ITERLIGHT Studio 后，发布统一在管理页「发布」工作区完成。';
+  if (!view) return;
+  const locked = publishLocked();
+  const form = $('.publish-form', view);
+  const head = $('.page-head', view);
+  // 注意第一段 <p> 是 eyebrow（“发布”），正文说明是其后不带 .eyebrow 的那段。
+  const desc = $('.page-head p:not(.eyebrow)', view);
+  let note = $('.embed-publish-note', view);
+  if (!locked) {
+    if (form) form.hidden = false;
+    if (note) note.remove();
+    return;
   }
+  if (form) form.hidden = true;
+  if (!note) {
+    note = document.createElement('div');
+    note.className = 'embed-publish-note';
+    if (head) head.after(note); else view.prepend(note);
+  }
+  note.innerHTML = '<strong>发布统一走 ITERLIGHT Studio 管理页</strong><p>发布统一在 ITERLIGHT Studio 完成：这里的直接 <code>--all</code> 发布在此模式下已停用（服务端 <code>--disable-publish</code> 或嵌入模式）。课程目录、读本与章节文件的改动会出现在管理页「发布」工作区的改动清单里，经审阅差异、隔离快照校验与提交推送。校验、预览、PDF 出版与章节发布仍然可用。</p>';
+  if (desc) desc.textContent = '只读查看课程相关改动。发布统一走 ITERLIGHT Studio 管理页的「发布」工作区完成。';
+}
+function setupEmbedUi() {
+  if (STUDIO_EMBEDDED && !$('#embedNav')) {
+    const main = $('.main');
+    if (main && !main.querySelector('h1')) {
+      const heading = document.createElement('h1');
+      heading.className = 'sr-only';
+      heading.textContent = '课程工作台';
+      main.prepend(heading);
+    }
+    const nav = document.createElement('div');
+    nav.id = 'embedNav';
+    nav.className = 'embed-nav';
+    nav.innerHTML = '<button type="button" class="btn ghost small" id="embedHomeBtn">← 课程库</button><span>课程工作台 · 嵌入 ITERLIGHT Studio</span>';
+    if (STUDIO_IN_FRAME) {
+      const state = document.createElement('span');
+      state.id = 'embedPreviewState';
+      state.className = 'embed-preview-state';
+      state.textContent = '预览：管理页右侧';
+      nav.append(state);
+    }
+    if (main) main.prepend(nav);
+    const home = $('#embedHomeBtn');
+    if (home) home.onclick = () => go('#courses');
+  }
+  applyPublishUi();
 }
 
 /* ---------- boot + wiring ---------- */
@@ -1205,13 +1386,23 @@ function wireStatic() {
     button.onclick = () => go(`#${button.dataset.view}`);
   });
   $('#siteLink').onclick = event => {
+    if (STUDIO_IN_FRAME) {
+      event.preventDefault();
+      reportPreview({ refresh: true });
+      return;
+    }
     if (!S.previewRunning) return;
     event.preventDefault();
-    window.open(S.previewBase + currentPreviewPath(), '_blank', 'noopener');
+    window.open(S.previewBase + (S.previewPath || currentPreviewPath()), '_blank', 'noopener');
   };
   $('#previewReload').onclick = async () => {
-    if (!S.previewRunning) { await startPreview(); return; }
-    setPreview();
+    if (STUDIO_IN_FRAME) { reportPreview({ refresh: true }); return; }
+    if (!S.previewRunning) {
+      if (S.overview && S.overview.preview && S.overview.preview.enabled === false) return;
+      await startPreview();
+      return;
+    }
+    setPreview(S.previewPath || currentPreviewPath(), { refresh: true });
   };
   $('#previewCollapse').onclick = () => {
     S.previewCollapsed = !S.previewCollapsed;
@@ -1272,7 +1463,9 @@ async function boot() {
   try {
     await refreshOverview();
     await router();
-    if (!S.previewRunning) {
+    if (STUDIO_IN_FRAME) {
+      reportPreview();
+    } else if (!S.previewRunning) {
       await new Promise(resolve => setTimeout(resolve, 800));
       await pollPreview();
       setPreview();
@@ -1281,6 +1474,8 @@ async function boot() {
     $('#view-courses').innerHTML = `<div class="empty-state">无法连接 Course Studio 服务：${esc(err.message)}</div>`;
     toast(err.message, true);
   }
-  setInterval(() => { if (!S.previewRunning) void pollPreview(); }, 2600);
+  if (!STUDIO_IN_FRAME && !(S.overview && S.overview.preview && S.overview.preview.enabled === false)) {
+    setInterval(() => { if (!S.previewRunning) void pollPreview(); }, 2600);
+  }
 }
 void boot();

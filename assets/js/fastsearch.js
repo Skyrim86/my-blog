@@ -1,5 +1,5 @@
 // 全站搜索。普通页索引只带短首包，尾部由独立指纹资源按需补入；所有来源先合并再排序。
-import { analyzeQuery, createSearchEngine, indexLoader } from './search-rank.mjs';
+import { analyzeQuery, createSearchEngine, findHighlights, highlightParts, indexLoader } from './search-rank.mjs';
 
 const config = document.querySelector('[data-search-index]').dataset;
 const box = document.getElementById('searchbox');
@@ -9,7 +9,7 @@ const scope = document.createElement('select');
 const routes = JSON.parse(config.routes);
 const params = new URLSearchParams(location.search);
 let resume = history.state?.searchHit;
-let terms = [];
+let parsedQuery = analyzeQuery('');
 let currentQuery = '';
 let version = 0;
 let timer;
@@ -131,41 +131,29 @@ async function deepen(docs) {
     return failed;
 }
 
-function escapeRegExp(text) {
-    return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-function appendHighlighted(parent, text, words) {
+// 高亮范围由 search-rank 用同一套词边界/课程号规则算出；不在这里另写一条正则。
+function appendHighlighted(parent, text, allowWords) {
     const source = String(text ?? '');
-    const unique = [...new Set(words.filter(Boolean))].sort((a, b) => b.length - a.length);
-    if (!source || !unique.length || typeof document === 'undefined') {
+    if (!source || typeof document === 'undefined') {
         parent.append(source);
         return;
     }
-    let pattern;
-    try {
-        pattern = new RegExp(unique.map(escapeRegExp).join('|'), 'giu');
-    } catch {
-        parent.append(source);
-        return;
-    }
-    let at = 0;
-    for (const match of source.matchAll(pattern)) {
-        if (!match[0]) break;
-        if (match.index > at) parent.append(source.slice(at, match.index));
+    for (const part of highlightParts(source, parsedQuery, allowWords)) {
+        if (!part.text) continue;
+        if (!part.mark) {
+            parent.append(part.text);
+            continue;
+        }
         const mark = document.createElement('mark');
-        mark.textContent = match[0];
+        mark.textContent = part.text;
         parent.append(mark);
-        at = match.index + match[0].length;
     }
-    if (at < source.length) parent.append(source.slice(at));
 }
 
 function locator(snippet) {
     const clean = String(snippet || '').replace(/^…|…$/g, '').trim();
-    const lower = clean.normalize('NFKC').toLowerCase();
-    const positions = terms.map((term) => lower.indexOf(term)).filter((at) => at >= 0);
-    const at = positions.length ? Math.min(...positions) : 0;
+    const ranges = findHighlights(clean, parsedQuery);
+    const at = ranges.length ? ranges[0].start : 0;
     return clean.slice(Math.max(0, at - 12), Math.max(0, at - 12) + 48).trim();
 }
 
@@ -178,7 +166,7 @@ function resultURL(page, query, snippet) {
 }
 
 function renderQuick() {
-    terms = [];
+    parsedQuery = analyzeQuery('');
     const pages = routes.filter((route) => scope.value === 'all' || scope.value === route.key);
     render(pages.map((page) => ({ page, snippets: [] })), '', false, true);
     feedback.textContent = config.quick;
@@ -191,6 +179,8 @@ function render(hits, message = '', append = false, quick = false) {
     const rows = document.createDocumentFragment();
     for (const hit of hits) {
         const page = hit.page;
+        // 整短语命中的结果不在标题里退到分词高亮（“偏自相关”≠“自相关函数”的命中）。
+        const allowWords = hit.matchType === 'words' || hit.matchType === 'partial';
         const item = document.createElement('li');
         const arrow = document.createElement('span');
         arrow.setAttribute('aria-hidden', 'true');
@@ -205,11 +195,11 @@ function render(hits, message = '', append = false, quick = false) {
             section.textContent = page.section;
             label.append(section);
         }
-        appendHighlighted(label, page.title, terms);
+        appendHighlighted(label, page.title, allowWords);
         for (const snippet of (hit.snippets || []).slice(0, 2)) {
             const context = document.createElement('span');
             context.className = 'search-snippet';
-            appendHighlighted(context, snippet, terms);
+            appendHighlighted(context, snippet, allowWords);
             label.append(context);
         }
         const accessible = [page.title, page.section, (hit.snippets || []).join(' ')].filter(Boolean).join(' · ');
@@ -249,10 +239,11 @@ async function update(query, request) {
     const field = scope.value;
     const includeBooks = !!loadBooks && (field === 'all' || field === 'courses');
     const parsed = analyzeQuery(query);
-    terms = parsed.terms;
+    parsedQuery = parsed;
     currentQuery = query;
     try {
         let docs = await loadDocs(field);
+        const baseDocs = docs;
         if (request !== version) return;
         let engine = createSearchEngine(docs, Fuse);
         let hits = engine.searchDetailed(query);
@@ -272,6 +263,13 @@ async function update(query, request) {
         // indexes implicated by the lightweight site index.  A reader page's
         // own search remains a separate, single-book request.
         if (includeBooks) {
+            const useLoadedBooks = () => {
+                const loaded = loadedBookDocs();
+                if (!loaded.length) return;
+                docs = baseDocs.concat(loaded);
+                engine = createSearchEngine(docs, Fuse);
+                hits = engine.searchDetailed(query);
+            };
             let candidateIds = booksMap ? candidateCourseIds(hits) : [];
             if (booksMap && field === 'courses' && !candidateIds.length) candidateIds = allBookCourseIds();
             let urls = booksMap ? bookUrlsFor(candidateIds) : ['__combined'];
@@ -282,13 +280,15 @@ async function update(query, request) {
                 try {
                     await loadBookUrls(pending);
                     if (request !== version) return;
-                    docs = docs.concat(loadedBookDocs());
-                    engine = createSearchEngine(docs, Fuse);
-                    hits = engine.searchDetailed(query);
                 } catch {
                     if (!hits.length) throw new Error(config.indexError);
                     incomplete = true;
                 }
+            }
+            if (loadedBookDocs().length) {
+                // 第二次搜索时两门课的分片都已在缓存里，或者本次取新片失败但旧片仍在：
+                // 都要把已取到的分片并回索引，不能只拿主索引重查而悄悄丢掉正文。
+                useLoadedBooks();
             }
             // If the candidate pass still has no complete hit, widen once to
             // the remaining course indexes (the long-tail search guarantee).
@@ -300,9 +300,7 @@ async function update(query, request) {
                     try {
                         await loadBookUrls(bookUrlsFor(remainingIds));
                         if (request !== version) return;
-                        docs = docs.concat(loadedBookDocs());
-                        engine = createSearchEngine(docs, Fuse);
-                        hits = engine.searchDetailed(query);
+                        useLoadedBooks();
                     } catch {
                         if (!hits.length) throw new Error(config.indexError);
                         incomplete = true;

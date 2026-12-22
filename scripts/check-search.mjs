@@ -6,10 +6,11 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { runInNewContext } from 'node:vm';
 import { gzipSync } from 'node:zlib';
-import { createSearch, createSearchEngine, findReaderPages, shouldLoadReader } from '../assets/js/search-rank.mjs';
+import { createSearch, createSearchEngine, findHighlights, findReaderPages, shouldLoadReader } from '../assets/js/search-rank.mjs';
 
 // 排序、摘录与旧索引兼容先跑不依赖构建的测试；构建产物成立后再核对真实数据。
 execFileSync(process.execPath, ['scripts/check-search-engine.mjs'], { stdio: 'inherit' });
+execFileSync(process.execPath, ['scripts/check-search-fix.mjs'], { stdio: 'inherit' });
 
 const [out = 'public', baseline] = process.argv.slice(2);
 const read = (dir, name) => JSON.parse(readFileSync(join(dir, name), 'utf8'));
@@ -125,6 +126,46 @@ if (baseEngine.searchDetailed(deepQuery)[0]?.page.permalink === deepTarget) {
 if (fullEngine.searchDetailed(deepQuery)[0]?.page.permalink !== deepTarget) {
   throw new Error('补入长文尾部后仍没有命中对应页面：' + deepQuery);
 }
+
+// ITERLIGHT 2.3：课程号、英文词边界、别名和摘录高亮必须用同一套匹配规则。
+// 这里用正式索引（含两门读本全文）核对，不是 fixture。
+const pageText = (page) => [page.title, page.summary, page.content, page.headings, (page.keywords || []).join(' '), (page.tags || []).join(' ')].filter(Boolean).join(' ');
+const sameCourse = (hits, course) => hits.length > 0 && hits.every((hit) => hit.page.permalink.includes(`/courses/${course}/`));
+const stat501 = fullEngine.searchDetailed('STAT 501');
+if (!sameCourse(stat501, 'regression-analysis')) {
+  throw new Error('STAT 501 只应返回回归分析课程：' + stat501.map((hit) => hit.page.permalink).join(' | '));
+}
+if (stat501.some((hit) => hit.coverage !== 1 || !findHighlights(hit.snippets.join(' '), 'STAT 501').length)) {
+  throw new Error('STAT 501 的结果必须完整覆盖课程号，并在摘录里高亮真正的 STAT 501');
+}
+const stat510 = fullEngine.searchDetailed('STAT 510');
+if (!sameCourse(stat510, 'time-series-analysis') || stat510.some((hit) => hit.coverage !== 1 || !findHighlights(hit.snippets.join(' '), 'STAT 510').length)) {
+  throw new Error('STAT 510 只应返回时间序列分析课程并高亮真正的 STAT 510');
+}
+const statToken = fullEngine.searchDetailed('stat');
+if (!statToken.length || statToken.some((hit) => !findHighlights(pageText(hit.page), 'stat').length)) {
+  throw new Error('stat 只能命中整词 stat，不能拿 State/Statistics 的纯子串凑结果');
+}
+const methodsAlias = fullEngine.searchDetailed('Regression Methods');
+if (!sameCourse(methodsAlias, 'regression-analysis')) {
+  throw new Error('Regression Methods 关键词别名应指向回归分析课程');
+}
+const tsaAlias = fullEngine.searchDetailed('Applied Time Series Analysis');
+if (!sameCourse(tsaAlias, 'time-series-analysis')) {
+  throw new Error('Applied Time Series Analysis 关键词别名应指向时间序列分析课程');
+}
+const leastSquares = fullEngine.searchDetailed('最小二乘');
+if (!leastSquares[0]?.page.permalink.endsWith('/courses/regression-analysis/lesson-01/') ||
+    !findHighlights(leastSquares[0].snippets.join(' '), '最小二乘').length) {
+  throw new Error('最小二乘应把回归分析第 1 课排第一，并在摘录里高亮短语：' + (leastSquares[0]?.page.permalink || '无结果'));
+}
+const autocorrelation = fullEngine.searchDetailed('自相关函数');
+if (!autocorrelation[0]?.page.permalink.includes('/courses/time-series-analysis/') ||
+    autocorrelation.some((hit) => hit.page.permalink.includes('/courses/regression-analysis/'))) {
+  throw new Error('自相关函数不应被回归分析课程或 State/Statistics 片段干扰：' + autocorrelation.map((hit) => hit.page.permalink).join(' | '));
+}
+console.log(`✓ 2.3 课程号/边界/别名/高亮 · STAT 501=${stat501.length} 条全在回归分析，STAT 510=${stat510.length} 条全在时间序列分析，stat=${statToken.length} 条整词`);
+
 for (const [query, target, label] of [
   ['最小 二乘', 'regression-analysis/lesson-01', '空格词·最小二乘'],
   ['估计 预测', 'regression-analysis/lesson-03', '空格词·估计预测'],

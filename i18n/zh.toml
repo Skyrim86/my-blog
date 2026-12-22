@@ -1662,6 +1662,45 @@ other = "关闭音乐播放器"
 [musicNow]
 other = "正在播放"
 
+[musicNowIdle]
+other = "未播放"
+
+[musicNowLoading]
+other = "正在加载"
+
+[musicNowBuffering]
+other = "缓冲中"
+
+[musicNowPaused]
+other = "已暂停"
+
+[musicNowResume]
+other = "待继续"
+
+[musicNowError]
+other = "播放失败"
+
+[musicNowEnded]
+other = "已结束"
+
+[musicLoading]
+other = "正在加载音频，请稍候…"
+
+[musicBuffering]
+other = "缓冲中，请稍候…"
+
+[musicEnded]
+other = "已播放完毕，点击播放可重新开始"
+
+[musicUnknownDuration]
+other = "未知时长"
+
+[musicRetryAction]
+other = "重试播放"
+
+[musicReplay]
+other = "重新播放"
+
 [musicPrev]
 other = "上一曲"
 
@@ -2417,10 +2456,10 @@ other = "夜间艺术"
 other = "司夜 · 塞莱斯特"
 
 [ilHeroAltDay]
-other = "司昼 · 朝凪澪的日间人物艺术：蓝黑长卷发在白色、电光青与柠檬黄的大色块间甩开，发顶一束弯翘；她穿白底蓝牵牛花和服与深蓝腰带，一臂向左上高高举起，另一臂向右下伸展。蓝色大结、白花和玻璃风铃在她自己的左侧（观者右）；橙、桃、柠檬色的光带与蓝色大圆盘穿过画面。"
+other = "司昼 · 朝凪澪的日间人物艺术《昼棱镜 · 潮光》：蓝黑长卷发与发顶弯翘，澄蓝双眼，白底蓝牵牛花和服与深蓝腰带；本人左侧（观者右）佩戴蓝色大结、白花与带浪纹的玻璃风铃。她半身居右，身后是一轮青蓝日轮与橙粉、柠檬色斜向棱镜光带，左侧是暖纸白留白。"
 
 [ilHeroAltNight]
-other = "司夜 · 塞莱斯特的夜间人物艺术：银白偏淡紫长卷发与编辫，石榴红眼睛，左眼尾下方一颗小痣，清冷而克制的闭唇浅笑；午夜蓝与茄紫的玻璃折光中，她穿黑色高领长裙、象牙白层叠领褶、金边红宝石领针，酒红金纹披风与黑丝带、深红蔷薇在她自己的左侧。"
+other = "司夜 · 塞莱斯特的夜间人物艺术《夜棱镜 · 静潮》：银白偏淡紫长卷发与编辫，石榴红眼睛，左眼尾下方一颗小痣；黑色高领长裙、象牙白层叠领褶、金框红宝石领针，酒红金纹披风与黑丝带、深红蔷薇在她自己的左侧（观者右）。她半身居右，身后是冷青、玫红与紫罗兰折光透镜，左侧是深色留白。"
 
 [ilIntroKicker]
 other = "A private space, kept open"
@@ -2815,7 +2854,7 @@ other = "朝凪澪"
 other = "Asanagi Mio"
 
 [ilAboutMioArtTitle]
-other = "《光先落在她眼里》"
+other = "《昼棱镜 · 潮光》"
 
 [ilAboutMioBody]
 other = "蓝黑长卷发、蓝眼睛，白底蓝牵牛花和服；佩蓝色蝴蝶结、白花与玻璃风铃。"
@@ -2833,7 +2872,7 @@ other = "塞莱斯特·德·瓦尔蒙"
 other = "Céleste de Valmont"
 
 [ilAboutCelesteArtTitle]
-other = "《夜棱镜回望》"
+other = "《夜棱镜 · 静潮》"
 
 [ilAboutCelesteBody]
 other = "银白长卷发、石榴红眼，黑裙与酒红披风；佩红宝石领针、蔷薇与黑丝带。"
@@ -2843,6 +2882,18 @@ other = "西方大小姐，清冷敏锐，骄傲又容易害羞。红蔷薇与�
 
 [ilAboutFiguresNote]
 other = "两幅作品都是为 ITERLIGHT 新绘的独立角色艺术，不是同一张图的明暗反相。角色设定以第四版原案为准，未更改核心身份特征。"
+
+[ilAboutStudyKicker]
+other = "抽象习作 / DOUBLE LENS STUDY"
+
+[ilAboutStudyTitle]
+other = "《双透镜习作》"
+
+[ilAboutStudyBody]
+other = "由两枚交叠透镜、三束斜向折光与一枚酸橙绿中心点构成的平面几何图版，是品牌标记的延伸，不是数据图表。"
+
+[ilAboutStudyAlt]
+other = "《双透镜习作》：暖纸白底上，一枚电光蓝圆与一枚亮玫红圆左右交叠，交叠处为深墨色，中心有一枚酸橙绿小圆点；冷青、暖橙、柠檬黄三条细光带从左下斜向右上穿过圆形。"
 
 [ilAboutColophonKicker]
 other = "本站"
@@ -2872,7 +2923,7 @@ other = "Noto Serif SC · Noto Sans SC · Archivo · DM Mono"
 other = "主题"
 
 [ilAboutFactThemeValue]
-other = "ITERLIGHT 2.2 · 迭光"
+other = "ITERLIGHT 2.3 · 迭光"
 
 [ilAboutFactMath]
 other = "公式"

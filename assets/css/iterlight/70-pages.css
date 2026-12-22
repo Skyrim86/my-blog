@@ -299,6 +299,11 @@ html[data-theme="dark"] .il-blank-panel--pink { background: #241331; }
 .il-quotes-list li.current { padding-inline: 12px; background: var(--il-wash); box-shadow: inset 3px 0 var(--il-pink); }
 .il-quotes-list small { color: var(--il-pink-ink); font: 500 12px/1.6 var(--il-mono); }
 .il-quotes-list blockquote { margin: 0; color: var(--il-ink); font: 400 clamp(1.18rem, 1.8vw, 1.5rem)/1.7 var(--il-serif); text-wrap: pretty; overflow-wrap: anywhere; }
+.il-quotes-list blockquote button.quote-original { display: block; width: 100%; padding: 0; margin: 0; border: 0; background: none; color: inherit; font: inherit; line-height: inherit; letter-spacing: inherit; text-align: left; text-wrap: pretty; overflow-wrap: anywhere; cursor: pointer; }
+.il-quotes-list .quote-hint { display: inline-block; margin-inline-start: 0.55em; padding: 0 0.34em; border: 1px solid var(--il-hair-strong); border-radius: 1px; color: var(--il-blue-ink); font: 500 11px/1.55 var(--il-sans); letter-spacing: 0; vertical-align: 0.14em; white-space: nowrap; }
+.il-quotes-list .quote-original:is(:hover, :focus-visible, [aria-expanded="true"]) .quote-hint { color: var(--il-paper); background: var(--il-blue); border-color: var(--il-blue); }
+.il-quotes-list .quote-original:focus-visible { outline: 2px solid var(--il-focus); outline-offset: 4px; border-radius: 2px; }
+.il-quotes-list .quote-translation:not([hidden]) { display: block; margin-top: 10px; color: var(--il-muted); font: 400 15px/1.8 var(--il-serif); letter-spacing: 0.01em; text-wrap: pretty; }
 .il-quotes-list p { margin: 7px 0 0; color: var(--il-muted); font-size: 12.5px; line-height: 1.8; }
 .il-quotes-list li > button { border: 0; padding: 8px 4px; background: none; color: var(--il-blue-ink); font: 600 12px var(--il-sans); cursor: pointer; }
 .il-quotes-list li > button:hover { color: var(--il-pink-ink); text-decoration: underline; }

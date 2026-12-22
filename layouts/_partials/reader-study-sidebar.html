@@ -10,7 +10,7 @@
     <a class="reader-side-home" href="{{ printf "courses/%s/" $book.site.catalog_id | relLangURL }}" aria-label="{{ i18n "courseHomeLink" }} · {{ $book.site.short_title }}">
       <span class="reader-side-title"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 18 18" aria-hidden="true"><path d="M1 9 9 2l8 7M4 7v9h4v-5h2v5h4V7"/></svg> {{ $book.site.short_title }}</span>
     </a>
-    <a href="#study-text" class="study-close" aria-label="{{ i18n "readerCloseContents" }}">×</a>
+    <a href="#study-text" class="study-close" aria-label="× {{ i18n "readerCloseContents" }}">×</a>
   </div>
   <button type="button" class="reader-side-search js-reader-search" hidden>{{ i18n "readerSearchLabel" }} <kbd>/</kbd></button>
   {{ with site.GetPage (printf "%s/glossary" $section.Path) }}

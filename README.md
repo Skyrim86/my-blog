@@ -9,7 +9,7 @@ Skyrim 的个人学社与技术博客，公开地址：<https://skyrim86.github.
 - **课程**：Penn State STAT 501《Regression Methods》与 STAT 510《Applied Time Series Analysis》两套中文读本，共 17 个公开读本单元（回归 4 章、时间序列 13 章）。课程目录与读本结构以 schema v2 的 `data/course-catalog.yaml` 为准，编辑顺序与短摘要在 `data/course-editorial.yaml`，章节正文在 `course-chapters/`，发布范围以已审校清单为准。见[课程内容模型](docs/course-collection/content-model.md)。
 - **手记**：学习时的疑问、做东西时的取舍与随笔；没有文章时如实留白，不用假稿撑门面。
 - **工坊**：CMC2026 的数学建模档案，以及这个博客自身的工程档案。
-- **学社别册 / 关于**：品牌、两位主持者、建筑房间与版权页；现行视觉规范见 [`docs/ITERLIGHT-Visual-Identity-and-Design-System.md`](docs/ITERLIGHT-Visual-Identity-and-Design-System.md)，2.2 实施与验收见 [`docs/ITERLIGHT-2.2-Acceptance-Report.md`](docs/ITERLIGHT-2.2-Acceptance-Report.md)，第二轮基线见 [`docs/ITERLIGHT-Implementation-and-Acceptance-Report.md`](docs/ITERLIGHT-Implementation-and-Acceptance-Report.md)。旧 [`docs/interlinear.md`](docs/interlinear.md) 只作历史回看。
+- **学社别册 / 关于**：品牌、两位主持者、建筑房间与版权页；现行视觉规范见 [`docs/ITERLIGHT-Visual-Identity-and-Design-System.md`](docs/ITERLIGHT-Visual-Identity-and-Design-System.md)，2.3 实施与验收见 [`docs/ITERLIGHT-2.3-Acceptance-Report.md`](docs/ITERLIGHT-2.3-Acceptance-Report.md)，2.2 记录见 [`docs/ITERLIGHT-2.2-Acceptance-Report.md`](docs/ITERLIGHT-2.2-Acceptance-Report.md)，第二轮基线见 [`docs/ITERLIGHT-Implementation-and-Acceptance-Report.md`](docs/ITERLIGHT-Implementation-and-Acceptance-Report.md)。旧 [`docs/interlinear.md`](docs/interlinear.md) 只作历史回看。
 - **收藏馆**：正式馆藏尚未启用。空态不虚构数量、不加载破图；卡面、清单与 3D 机制保留，真实数据就绪后由原本的清单驱动。
 
 ## 写作与发布

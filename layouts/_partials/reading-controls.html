@@ -1,7 +1,8 @@
 {{- $pdf := "" -}}
 {{- with index (where (index hugo.Data "course-catalog").courses "id" .Params.courseId) 0 -}}
   {{- range .resources -}}
-    {{- if and (eq .kind "download") (eq .status "published") -}}{{- $pdf = strings.TrimPrefix "/" .url -}}{{- end -}}
+    {{- /* 与 book-home 主下载按钮同口径：取资源顺序里第一个 published download；没有则不输出链接。 */ -}}
+    {{- if and (eq .kind "download") (eq .status "published") (not $pdf) -}}{{- $pdf = strings.TrimPrefix "/" .url -}}{{- end -}}
   {{- end -}}
 {{- end -}}
 <div class="reading-controls" id="reading-controls" hidden data-exit="{{ i18n "readExit" }}" data-focus="{{ i18n "readFocus" }}" data-copied="{{ i18n "readCopied" }}" data-manual="{{ i18n "readManual" }}" data-loading="{{ i18n "readLoading" }}" data-retry="{{ i18n "readRetry" }}" data-hide-contents="{{ i18n "readHideContents" }}" data-show-contents="{{ i18n "readShowContents" }}">
@@ -15,12 +16,12 @@
   </button>
   <button type="button" class="reading-search-btn js-reader-search" hidden aria-label="{{ i18n "readerSearchLabel" }}">{{ i18n "readSearch" }}</button>
   <button type="button" class="reading-focus-exit" data-focus-exit hidden title="{{ i18n "readExit" }} · Esc">{{ i18n "readExit" }} <kbd>Esc</kbd></button>
-  <button type="button" class="reading-open" aria-expanded="false" aria-label="{{ i18n "readTools" }}" aria-controls="reading-panel" title="{{ i18n "readTools" }}">Aa</button>
+  <button type="button" class="reading-open" aria-expanded="false" aria-controls="reading-panel" title="{{ i18n "readTools" }}">Aa<span class="il-sr"> {{ i18n "readTools" }}</span></button>
   <div id="reading-panel" hidden>
     <div role="group" aria-label="{{ i18n "readTextSize" }}">
-      <button type="button" data-step-size="-1">A−<span class="sr-only">{{ i18n "readSmaller" }}</span></button>
-      <button type="button" data-reset-size title="{{ i18n "readReset" }}"><output>100%</output><span class="sr-only">{{ i18n "readReset" }}</span></button>
-      <button type="button" data-step-size="1">A+<span class="sr-only">{{ i18n "readLarger" }}</span></button>
+      <button type="button" data-step-size="-1">A−<span class="il-sr">{{ i18n "readSmaller" }}</span></button>
+      <button type="button" data-reset-size title="{{ i18n "readReset" }}"><output>100%</output><span class="il-sr">{{ i18n "readReset" }}</span></button>
+      <button type="button" data-step-size="1">A+<span class="il-sr">{{ i18n "readLarger" }}</span></button>
     </div>
     <div class="reading-field">
       <span class="reading-field-label" id="reading-width-label">{{ i18n "readTextWidth" }}</span>

@@ -1,0 +1,435 @@
+# data/art-assets.yaml — 已发布艺术资产的人工说明清单（公开安全，仅登记已发布资产）。
+# 事实源仍是磁盘：路径、像素、字节、SHA-256、模板/样式/脚本引用由 tools/admin/lib/art.mjs 实时计算。
+# 候选 / 原图不得写进 assets；候选只在 candidates 里留安全占位（不含路径、文件名、缩略图）。
+# 本文件由 tools/admin/lib/art.mjs 读取；编辑后刷新管理页「艺术资源」即可核对。
+version: 1
+
+assets:
+  - path: static/iterlight/art/mio-day-r3-1536.webp
+    title: 昼棱镜 · 潮光 · 1536 原图
+    work: 昼棱镜 · 潮光
+    character: 司昼 / Asanagi Mio
+    category: character
+    tone: day
+    variants: 1536×1024 原图；560×373 / 840×560 衍生
+    source: 官方 Codex 内置 image_gen（ChatGPT Plus）· 1536×1024（过程区原图 sha256 da4e687d…）
+    license: 项目原创（docs §11 来源与许可；官方 Codex 生图）
+    usage: 首页 hero 日间主图（data-day）；关于页双联左图
+    notes: 2026-12-22 ITERLIGHT 2.3 新作；与司夜《夜棱镜 · 静潮》成对。
+    order: 1
+  - path: static/iterlight/art/mio-day-r3-840.webp
+    title: 昼棱镜 · 潮光 · 840 衍生
+    work: 昼棱镜 · 潮光
+    character: 司昼 / Asanagi Mio
+    category: character
+    tone: day
+    variants: 840×560 衍生
+    source: 由官方 Codex 原图 1536×1024 转码
+    license: 项目原创（docs §11 来源与许可；官方 Codex 生图）
+    usage: 首页 hero 日间中宽（data-day-mid）与关于页 src 默认档
+    notes: 与 560 / 1536 同源，内容一致。
+    order: 2
+  - path: static/iterlight/art/mio-day-r3-560.webp
+    title: 昼棱镜 · 潮光 · 560 衍生
+    work: 昼棱镜 · 潮光
+    character: 司昼 / Asanagi Mio
+    category: character
+    tone: day
+    variants: 560×373 衍生
+    source: 由官方 Codex 原图 1536×1024 转码
+    license: 项目原创（docs §11 来源与许可；官方 Codex 生图）
+    usage: 首页 hero 日间小宽（data-day-small）与 srcset 560w
+    notes: 移动端省流量档。
+    order: 3
+  - path: static/iterlight/art/celeste-night-r3-1536.webp
+    title: 夜棱镜 · 静潮 · 1536 原图
+    work: 夜棱镜 · 静潮
+    character: 司夜 / Céleste de Valmont
+    category: character
+    tone: night
+    variants: 1536×1024 原图；560×373 / 840×560 衍生
+    source: 官方 Codex 内置 image_gen（ChatGPT Plus）· 1536×1024（过程区原图 sha256 f609ef26…）
+    license: 项目原创（docs §11 来源与许可；官方 Codex 生图）
+    usage: 首页 hero 夜间主图（data-night）；关于页双联右图
+    notes: 2026-12-22 ITERLIGHT 2.3 新作；与司昼《昼棱镜 · 潮光》成对。
+    order: 4
+  - path: static/iterlight/art/celeste-night-r3-840.webp
+    title: 夜棱镜 · 静潮 · 840 衍生
+    work: 夜棱镜 · 静潮
+    character: 司夜 / Céleste de Valmont
+    category: character
+    tone: night
+    variants: 840×560 衍生
+    source: 由官方 Codex 原图 1536×1024 转码
+    license: 项目原创（docs §11 来源与许可；官方 Codex 生图）
+    usage: 首页 hero 夜间中宽（data-night-mid）与关于页 src 默认档
+    notes: 与 560 / 1536 同源，内容一致。
+    order: 5
+  - path: static/iterlight/art/celeste-night-r3-560.webp
+    title: 夜棱镜 · 静潮 · 560 衍生
+    work: 夜棱镜 · 静潮
+    character: 司夜 / Céleste de Valmont
+    category: character
+    tone: night
+    variants: 560×373 衍生
+    source: 由官方 Codex 原图 1536×1024 转码
+    license: 项目原创（docs §11 来源与许可；官方 Codex 生图）
+    usage: 首页 hero 夜间小宽（data-night-small）与 srcset 560w
+    notes: 移动端省流量档。
+    order: 6
+  - path: static/iterlight/art/double-lens-study-1536.webp
+    title: 双透镜习作 · 1536 原图
+    work: 双透镜习作
+    character: ""
+    category: abstract
+    tone: day
+    variants: 1536×1024 原图；560×373 / 840×560 衍生
+    source: 官方 Codex 内置 image_gen（ChatGPT Plus）· 1536×1024（过程区原图 sha256 1e5285da…）
+    license: 项目原创（docs §11 来源与许可；官方 Codex 生图）
+    usage: 关于页品牌抽象习作（1536w）
+    notes: 两枚透镜、三条折光与酸橙绿中心点；不是数据图表。
+    order: 7
+  - path: static/iterlight/art/double-lens-study-840.webp
+    title: 双透镜习作 · 840 衍生
+    work: 双透镜习作
+    character: ""
+    category: abstract
+    tone: day
+    variants: 840×560 衍生
+    source: 由官方 Codex 原图 1536×1024 转码
+    license: 项目原创（docs §11 来源与许可；官方 Codex 生图）
+    usage: 关于页品牌抽象习作（src 默认档 / 840w）
+    notes: 与 560 / 1536 同源。
+    order: 8
+  - path: static/iterlight/art/double-lens-study-560.webp
+    title: 双透镜习作 · 560 衍生
+    work: 双透镜习作
+    character: ""
+    category: abstract
+    tone: day
+    variants: 560×373 衍生
+    source: 由官方 Codex 原图 1536×1024 转码
+    license: 项目原创（docs §11 来源与许可；官方 Codex 生图）
+    usage: 关于页品牌抽象习作（560w）
+    notes: 窄屏省流量档。
+    order: 9
+  - path: static/iterlight/art/mio-day-r2-1536.webp
+    title: 向日面 · 1536 原图
+    work: 向日面
+    character: 司昼 / Asanagi Mio
+    category: character
+    tone: day
+    variants: 1536×1024 原图；560×373 / 840×560 衍生
+    source: 第二轮新绘 · 1536×1024（过程区原图 sha256 75b8f15b…）
+    license: 项目原创（docs §11 来源与许可）
+    usage: 历史版本；2026-12-22 起由 r3《昼棱镜 · 潮光》取代，保留归档
+    notes: 第二轮《向日面》历史版本；当前模板未引用。
+    order: 10
+  - path: static/iterlight/art/mio-day-r2-840.webp
+    title: 向日面 · 840 衍生
+    work: 向日面
+    character: 司昼 / Asanagi Mio
+    category: character
+    tone: day
+    variants: 840×560 衍生
+    source: 由 1536×1024 原图转码
+    license: 项目原创（docs §11 来源与许可）
+    usage: 历史版本；当前首页使用 r3 840
+    notes: 与 560 / 1536 同源；保留归档。
+    order: 11
+  - path: static/iterlight/art/mio-day-r2-560.webp
+    title: 向日面 · 560 衍生
+    work: 向日面
+    character: 司昼 / Asanagi Mio
+    category: character
+    tone: day
+    variants: 560×373 衍生
+    source: 由 1536×1024 原图转码
+    license: 项目原创（docs §11 来源与许可）
+    usage: 历史版本；当前首页使用 r3 560
+    notes: 移动端省流量历史档。
+    order: 12
+  - path: static/iterlight/art/mio-day-1122.webp
+    title: 光先落在她眼里 · 1122 原图
+    work: 光先落在她眼里
+    character: 司昼 / Asanagi Mio
+    category: character
+    tone: day
+    variants: 1122×1402 原图；560×700 / 840×1050 衍生
+    source: 第一轮已审阅原图（过程区 art-source）
+    license: 项目原创（docs §11 来源与许可）
+    usage: 历史版本；当前关于页使用 r3 横幅，保留归档
+    notes: 第一轮关于页双联日间一侧。
+    order: 20
+  - path: static/iterlight/art/mio-day-840.webp
+    title: 光先落在她眼里 · 840 衍生
+    work: 光先落在她眼里
+    character: 司昼 / Asanagi Mio
+    category: character
+    tone: day
+    variants: 840×1050 衍生
+    source: 由 1122×1402 原图转码
+    license: 项目原创（docs §11 来源与许可）
+    usage: 历史版本；当前关于页使用 r3 840
+    notes: 第一轮关于页默认加载历史档。
+    order: 21
+  - path: static/iterlight/art/mio-day-560.webp
+    title: 光先落在她眼里 · 560 衍生
+    work: 光先落在她眼里
+    character: 司昼 / Asanagi Mio
+    category: character
+    tone: day
+    variants: 560×700 衍生
+    source: 由 1122×1402 原图转码
+    license: 项目原创（docs §11 来源与许可）
+    usage: 历史版本；当前关于页使用 r3 560
+    notes: 第一轮窄屏省流量历史档。
+    order: 22
+  - path: static/iterlight/art/celeste-night-1122.webp
+    title: 夜棱镜回望 · 1122 原图
+    work: 夜棱镜回望
+    character: 司夜 / Céleste de Valmont
+    category: character
+    tone: night
+    variants: 1122×1402 原图；560×700 / 840×1050 衍生
+    source: 第一轮已审阅原图（过程区 art-source）
+    license: 项目原创（docs §11 来源与许可）
+    usage: 历史版本；2026-12-22 起由 r3《夜棱镜 · 静潮》取代，保留归档
+    notes: 第一轮《夜棱镜回望》历史版本；当前模板未引用。
+    order: 30
+  - path: static/iterlight/art/celeste-night-840.webp
+    title: 夜棱镜回望 · 840 衍生
+    work: 夜棱镜回望
+    character: 司夜 / Céleste de Valmont
+    category: character
+    tone: night
+    variants: 840×1050 衍生
+    source: 由 1122×1402 原图转码
+    license: 项目原创（docs §11 来源与许可）
+    usage: 历史版本；当前首页与关于页使用 r3 840
+    notes: 与 560 / 1122 同源；保留归档。
+    order: 31
+  - path: static/iterlight/art/celeste-night-560.webp
+    title: 夜棱镜回望 · 560 衍生
+    work: 夜棱镜回望
+    character: 司夜 / Céleste de Valmont
+    category: character
+    tone: night
+    variants: 560×700 衍生
+    source: 由 1122×1402 原图转码
+    license: 项目原创（docs §11 来源与许可）
+    usage: 历史版本；当前首页与关于页使用 r3 560
+    notes: 窄屏省流量历史档。
+    order: 32
+  - path: static/iterlight/art/field-phase-day.webp
+    title: CMC Phase Plate · 纸面版 1640
+    work: CMC Phase Plate
+    character: ""
+    category: abstract
+    tone: day
+    variants: 1640×1280 原图；820×640 衍生
+    source: 数学艺术研究 · CMC Phase Plate 概念图版（非实测数据）
+    license: 项目原创（确定性计算绘制；docs §11 来源与许可）
+    usage: 首页工坊段 / 工坊页 CMC 主档 / CMC 项目页（纸面印刷海报）
+    notes: 概念图版，非实测数据；生成脚本与 manifest 归档在 tools/iterlight/math-art/。
+    order: 40
+  - path: static/iterlight/art/field-phase-day-820.webp
+    title: CMC Phase Plate · 纸面版 820
+    work: CMC Phase Plate
+    character: ""
+    category: abstract
+    tone: day
+    variants: 820×640 衍生
+    source: 数学艺术研究 · CMC Phase Plate 概念图版（非实测数据）
+    license: 项目原创（确定性计算绘制；docs §11 来源与许可）
+    usage: CMC 相关卡片的 820 宽档（视模板 srcset/尺寸接线）
+    notes: 概念图版，非实测数据。
+    order: 41
+  - path: static/iterlight/art/field-phase-night.webp
+    title: CMC Phase Plate · 夜间版 1640
+    work: CMC Phase Plate
+    character: ""
+    category: abstract
+    tone: night
+    variants: 1640×1280 夜间版；820×640 衍生
+    source: 数学艺术研究 · CMC Phase Plate 概念图版（非实测数据）
+    license: 项目原创（确定性计算绘制；docs §11 来源与许可）
+    usage: 预留给暗色深场；当前模板未直接接线
+    notes: 概念图版，非实测数据；不是死资源宣称，属预留夜间版。
+    order: 42
+  - path: static/iterlight/art/field-phase-night-820.webp
+    title: CMC Phase Plate · 夜间版 820
+    work: CMC Phase Plate
+    character: ""
+    category: abstract
+    tone: night
+    variants: 820×640 衍生
+    source: 数学艺术研究 · CMC Phase Plate 概念图版（非实测数据）
+    license: 项目原创（确定性计算绘制；docs §11 来源与许可）
+    usage: 预留给暗色深场；当前模板未直接接线
+    notes: 概念图版，非实测数据。
+    order: 43
+  - path: static/iterlight/brand/brand-mark.svg
+    title: 双透镜品牌标记（纸面深墨版）
+    work: Double Lens / 双透镜
+    character: ""
+    category: brand
+    tone: neutral
+    variants: SVG（viewBox 0 0 64 64）
+    source: 原创几何标记：电光蓝 + 粉两枚透镜、酸绿圆点
+    license: 项目原创（docs §11 来源与许可）
+    usage: 关于页等纸面底的品牌标记（layouts/_partials/iterlight-about.html）
+    notes: 最小高度 22px；不旋转、不拉伸、不加投影。
+    order: 50
+  - path: static/iterlight/brand/brand-mark-paper.svg
+    title: 双透镜品牌标记（深底反白版）
+    work: Double Lens / 双透镜
+    character: ""
+    category: brand
+    tone: neutral
+    variants: SVG（viewBox 0 0 64 64）
+    source: 原创几何标记反白版
+    license: 项目原创（docs §11 来源与许可）
+    usage: 深色底反白版（页脚等处按底色使用）
+    notes: 与纸面版同几何，仅配色适配深底。
+    order: 51
+  - path: static/iterlight/brand/brand-mark-mono.svg
+    title: 双透镜品牌标记（单色轮廓版）
+    work: Double Lens / 双透镜
+    character: ""
+    category: brand
+    tone: neutral
+    variants: SVG（viewBox 0 0 64 64）
+    source: 原创几何标记单色版
+    license: 项目原创（docs §11 来源与许可）
+    usage: 小尺寸单色印刷；当前模板未直接引用
+    notes: 只用两个菱形轮廓。
+    order: 52
+  - path: static/iterlight/brand/favicon.svg
+    title: 双透镜 favicon 母图
+    work: Double Lens / 双透镜
+    character: ""
+    category: brand
+    tone: neutral
+    variants: SVG（viewBox 0 0 64 64）
+    source: 原创几何标记 64px 圆角纸底版
+    license: 项目原创（docs §11 来源与许可）
+    usage: 站点 favicon / 品牌图标管线（layout baseof、home 等）
+    notes: 与 tools/iterlight/make-brand-icons.py 的栅格图标同源。
+    order: 53
+  - path: static/iterlight/og-1200x630.jpg
+    title: Open Graph 分享卡 1200×630
+    work: 昼棱镜 · 潮光 · 分享卡
+    character: 司昼 / Asanagi Mio
+    category: brand
+    tone: day
+    variants: JPEG 1200×630
+    source: 全幅《昼棱镜 · 潮光》+ 左下墨色刊名板（tools/iterlight/render-og.cjs）
+    license: 项目原创（docs §11 来源与许可）
+    usage: 首页 Open Graph / Twitter 分享图（hugo.toml [params].images）
+    notes: 源模板 tools/iterlight/og-source.html 已改用 mio-day-r3-1536.webp；改图后需重跑 render-og.cjs。
+    order: 54
+  - path: assets/images/snow-castle.webp
+    title: 雪城（外观预设 · 日间壁纸）
+    work: 雪城与绯月
+    character: ""
+    category: site
+    tone: day
+    variants: 2172×724 横幅
+    source: 站点外观预设 snow-rose 的 light 壁纸（hugo.toml [params.appearance.presets]）；站点既有素材，原出处未在本仓文档登记
+    license: 未单独登记（沿用既有站点素材；发布/再分发前人工核对授权）
+    usage: 日间站点背景 --bg-image-light（经 Hugo 资源管线，带内容指纹）
+    notes: 与绯月成对构成「雪城与绯月」；主题面板可切换日/夜档。
+    order: 60
+  - path: assets/images/rose-moon.webp
+    title: 绯月（外观预设 · 夜间壁纸）
+    work: 雪城与绯月
+    character: ""
+    category: site
+    tone: night
+    variants: 2172×724 横幅
+    source: 站点外观预设 snow-rose 的 dark 壁纸（hugo.toml [params.appearance.presets]）；站点既有素材，原出处未在本仓文档登记
+    license: 未单独登记（沿用既有站点素材；发布/再分发前人工核对授权）
+    usage: 夜间站点背景 --bg-image-dark（经 Hugo 资源管线，带内容指纹）
+    notes: 与雪城成对；蒙版顶/中/底三档见主题面板。
+    order: 61
+  - path: assets/images/mascot.webp
+    title: 看板娘（右下角透明底）
+    work: 看板娘
+    character: ""
+    category: site
+    tone: neutral
+    variants: 366×720 透明 WebP
+    source: tools/backgrounds/make-mascot.py 由 tools/icons/source-ojou-chibi.png 白底抠出（站点图标同源素材；生成产物不要手改）
+    license: 未单独登记（站点图标同源素材；见 tools/icons/，发布前人工核对授权）
+    usage: 页脚右下角看板娘（layouts/_partials/extend_footer.html，经资源管线）
+    notes: 2026-09-18 重做右位抠图；左下角那位已移除。
+    order: 62
+  - path: assets/images/avatar.jpg
+    title: 站点头像
+    work: 站点形象
+    character: ""
+    category: site
+    tone: neutral
+    variants: 240×240 JPEG
+    source: 站点个人资料头像（仓库既有资源）
+    license: 未单独登记（沿用既有站点素材；发布/再分发前人工核对授权）
+    usage: 个人资料 / 首页头像（资源管线）
+    notes: 小尺寸位图。
+    order: 63
+  - path: assets/images/camellia.svg
+    title: 山茶花线稿（日间花饰）
+    work: 花饰蒙版
+    character: ""
+    category: site
+    tone: day
+    variants: SVG（viewBox -110 -26 220 52）
+    source: 站点花饰素材（仓库既有资源；原出处未在本仓文档登记）
+    license: 未单独登记（沿用既有站点素材；发布/再分发前人工核对授权）
+    usage: 日间菜单花饰 / 装饰蒙版（extend_head 的 --flourish；旧功能页 bell 样式）
+    notes: 旧版 --ornament 也用同一 SVG。
+    order: 64
+  - path: assets/images/rose.svg
+    title: 蔷薇线稿（夜间花饰）
+    work: 花饰蒙版
+    character: ""
+    category: site
+    tone: night
+    variants: SVG（viewBox -110 -26 220 52）
+    source: 站点花饰素材（仓库既有资源；原出处未在本仓文档登记）
+    license: 未单独登记（沿用既有站点素材；发布/再分发前人工核对授权）
+    usage: 夜间菜单花饰 / 装饰蒙版（extend_head 的 --flourish）
+    notes: 与山茶花成对。
+    order: 65
+  - path: assets/images/covers/cmc2026.webp
+    title: CMC 2026 封面
+    work: CMC 2026
+    character: ""
+    category: site
+    tone: neutral
+    variants: 1200×600 WebP
+    source: 工坊/课程封面素材（仓库既有资源；原出处未在本仓文档登记）
+    license: 未单独登记（沿用既有站点素材；发布/再分发前人工核对授权）
+    usage: CMC 2026 封面（内容 front matter cover.image 数据驱动，不在模板文本里硬编码）
+    notes: 数据驱动引用，因此只读文本搜索「未发现直接引用」不等于未使用。
+    order: 70
+  - path: assets/images/covers/my-blog.webp
+    title: 行间学社 · 站点默认封面
+    work: 站点封面
+    character: ""
+    category: site
+    tone: neutral
+    variants: 1200×600 WebP
+    source: 站点默认封面素材（仓库既有资源；原出处未在本仓文档登记）
+    license: 未单独登记（沿用既有站点素材；发布/再分发前人工核对授权）
+    usage: 站点/列表默认封面（数据驱动）
+    notes: 数据驱动引用，文本搜索不到不等于未使用。
+    order: 71
+
+candidates:
+  - id: math-art-unreleased
+    label: 数学艺术研究候选（未上线）
+    note: Bipolar Weave 与 Spectrum Bloom 未上线，仅本机研究件；这里只出安全占位，不列出路径或缩略图。
+    category: abstract
+    tone: both
+    count: 12

@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="/style.css">
 <link rel="stylesheet" href="/workbench.css">
 <link rel="stylesheet" href="/studio.css">
+<link rel="stylesheet" href="/art-theme.css">
 <!-- 必须是同步脚本：主题属性要在首屏绘制前写进 <html>，加 defer 会闪一下 -->
 <script src="/theme.js"></script>
 </head>
@@ -53,6 +54,17 @@
         <button type="button" data-tab="publish">
           <span class="nav-glyph" aria-hidden="true">印</span>
           <span class="nav-text"><strong>发布</strong><small>差异 · 提交 · 推送</small></span>
+        </button>
+      </div>
+      <div class="nav-section">
+        <span class="nav-label">外观 / APPEARANCE</span>
+        <button type="button" data-tab="art">
+          <span class="nav-glyph" aria-hidden="true">艺</span>
+          <span class="nav-text"><strong>艺术资源</strong><small>资产清单 · 只读</small></span>
+        </button>
+        <button type="button" data-tab="theme">
+          <span class="nav-glyph" aria-hidden="true">色</span>
+          <span class="nav-text"><strong>主题</strong><small>预设 · 令牌 · 回滚</small></span>
         </button>
       </div>
       <div class="nav-section">
@@ -532,6 +544,127 @@
           <div id="music-rows"></div>
         </section>
 
+        <!-- ============ 外观：艺术资源（只读清单；候选只显示安全占位） ============ -->
+        <section class="panel" id="panel-art" aria-labelledby="art-title">
+          <div class="panel-head">
+            <h2 id="art-title">艺术资源</h2>
+            <span class="hint">扫描已发布目录的真实文件：实际像素、字节、SHA-256、引用位置与许可说明。仅查看；候选与参考不自动公开。</span>
+            <button type="button" id="art-refresh" class="ghost">刷新清单</button>
+          </div>
+          <div class="art-banner" id="art-banner" role="note">正在读取艺术资源清单…</div>
+          <div class="art-toolbar">
+            <label class="art-search">
+              <span class="sr-only">搜索艺术资源</span>
+              <input type="search" id="art-search" placeholder="搜索标题 / 作品 / 角色 / 路径…" autocomplete="off" spellcheck="false">
+            </label>
+            <div class="art-filter-row" role="group" aria-label="按分类筛选" id="art-category-filters"></div>
+            <div class="art-filter-row" role="group" aria-label="按昼夜筛选" id="art-tone-filters"></div>
+            <label class="art-check"><input type="checkbox" id="art-referenced-only"> <span>仅已引用</span></label>
+          </div>
+          <div id="art-status" class="art-status" role="status" aria-live="polite"></div>
+          <div class="art-layout">
+            <div class="art-results">
+              <div id="art-grid" class="art-grid" role="list" aria-label="已发布艺术资产"></div>
+              <div id="art-empty" class="art-empty" hidden>
+                <strong>没有匹配的资产</strong>
+                <span>试试别的关键词，或清空筛选条件。</span>
+                <button type="button" id="art-empty-reset" class="ghost">清空筛选</button>
+              </div>
+            </div>
+            <aside id="art-detail" class="art-detail" aria-label="资产详情" tabindex="-1">
+              <div class="art-detail-empty">选择左侧任意资产查看真实尺寸、哈希、引用位置与预览。</div>
+            </aside>
+          </div>
+          <section class="art-candidates" aria-labelledby="art-candidates-title">
+            <div class="art-section-head">
+              <h3 id="art-candidates-title">仅本地候选 / 参考（不自动公开）</h3>
+              <span class="hint" id="art-candidates-note">这里只显示安全占位：不列出私有路径、文件名、哈希或缩略图。上线前必须走人工审阅与授权。</span>
+            </div>
+            <div id="art-candidates" class="art-candidate-grid"></div>
+          </section>
+        </section>
+
+        <!-- ============ 外观：主题（只改 [params.appearance] 高频字段） ============ -->
+        <section class="panel" id="panel-theme" aria-labelledby="theme-title">
+          <div class="panel-head">
+            <h2 id="theme-title">主题</h2>
+            <span class="hint">只改 hugo.toml <code>[params.appearance]</code> 内已存在的高频参数：默认预设、壁纸、位置与蒙版。保存前备份、版本冲突检查、真实 Hugo 构建校验，失败自动回滚；CSS 令牌只读。</span>
+            <button type="button" id="theme-reload" class="ghost">重载配置</button>
+          </div>
+          <div class="theme-statusbar" role="status" aria-live="polite">
+            <span id="theme-save-state" class="theme-pill" data-tone="idle">尚未读取</span>
+            <span id="theme-version" class="theme-version" title="hugo.toml 整文件 SHA-256"></span>
+            <span id="theme-preview-state" class="theme-pill" data-tone="idle">预览状态…</span>
+            <a id="theme-open-site" class="theme-link-btn" target="_blank" rel="noopener" hidden>打开站点 ↗</a>
+          </div>
+          <div class="theme-layout">
+            <div class="theme-main">
+              <section class="theme-card" aria-labelledby="theme-preset-title">
+                <div class="theme-card-head">
+                  <h3 id="theme-preset-title">站点预设与默认选择</h3>
+                  <span class="hint">defaultPreset 必须是下方已存在预设之一</span>
+                </div>
+                <div id="theme-presets" class="theme-preset-row" role="radiogroup" aria-label="默认预设"></div>
+                <div id="theme-preset-fields" class="theme-fields"></div>
+              </section>
+              <section class="theme-card" aria-labelledby="theme-sample-title">
+                <div class="theme-card-head">
+                  <h3 id="theme-sample-title">实时预览（按当前表单值）</h3>
+                  <div class="theme-view-toggle" role="group" aria-label="预览明暗">
+                    <button type="button" data-theme-view="light" class="active" aria-pressed="true">日间</button>
+                    <button type="button" data-theme-view="dark" aria-pressed="false">夜间</button>
+                  </div>
+                </div>
+                <div id="theme-sample" class="theme-sample" aria-label="主题实时预览示意"></div>
+                <p class="hint" id="theme-sample-note">壁纸、取景位置与三档蒙版来自表单草稿；只示意首屏观感，真实整站效果见「公开站预览」。</p>
+              </section>
+              <section class="theme-card" aria-labelledby="theme-tokens-title">
+                <div class="theme-card-head">
+                  <h3 id="theme-tokens-title">已定义 CSS 令牌（只读）</h3>
+                  <span class="hint">来源 <code>assets/css/iterlight/00-tokens.css</code> · 本版不写 CSS</span>
+                </div>
+                <div id="theme-tokens" class="theme-tokens"></div>
+              </section>
+              <section class="theme-card" aria-labelledby="theme-roles-title">
+                <div class="theme-card-head">
+                  <h3 id="theme-roles-title">主页 / 关于页角色作品（只读）</h3>
+                  <button type="button" id="theme-go-art" class="ghost tiny">去艺术资源 →</button>
+                </div>
+                <div id="theme-roles" class="theme-roles"></div>
+              </section>
+            </div>
+            <div class="theme-side">
+              <section class="theme-card theme-save-card" aria-labelledby="theme-save-title">
+                <div class="theme-card-head"><h3 id="theme-save-title">保存与校验</h3></div>
+                <div id="theme-errors" class="theme-errors" role="alert" hidden></div>
+                <div id="theme-save-feedback" class="theme-feedback" role="status" aria-live="polite">正在读取当前配置…</div>
+                <div class="theme-actions">
+                  <button type="button" id="theme-save" class="primary" disabled>保存主题并校验构建</button>
+                  <button type="button" id="theme-reset" class="ghost" disabled>放弃未保存改动</button>
+                </div>
+                <details class="theme-build-log" id="theme-build-log-wrap" hidden>
+                  <summary>最近一次构建日志</summary>
+                  <pre id="theme-build-log"></pre>
+                </details>
+              </section>
+              <section class="theme-card theme-preview-card" aria-labelledby="theme-site-preview-title">
+                <div class="theme-card-head">
+                  <h3 id="theme-site-preview-title">公开站预览</h3>
+                  <button type="button" id="theme-reload-preview" class="ghost tiny">刷新预览</button>
+                </div>
+                <div id="theme-site-preview" class="theme-site-preview"></div>
+              </section>
+              <section class="theme-card theme-backups-card" aria-labelledby="theme-backups-title">
+                <div class="theme-card-head">
+                  <h3 id="theme-backups-title">最近备份与回滚</h3>
+                  <button type="button" id="theme-backups-refresh" class="ghost tiny">刷新</button>
+                </div>
+                <div id="theme-backups" class="theme-backups"></div>
+              </section>
+            </div>
+          </div>
+        </section>
+
         <!-- ============ 体检（常驻状态入口 / 工作区） ============ -->
         <section class="panel" id="panel-check">
           <div class="panel-head">
@@ -607,6 +740,8 @@
 <script src="/concepts.js"></script>
 <script src="/knowledge.js"></script>
 <script src="/studio.js"></script>
+<script src="/art.js"></script>
+<script src="/theme-panel.js"></script>
 <script src="/app.js"></script>
 </body>
 </html>

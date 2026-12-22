@@ -1,7 +1,7 @@
 import { initCourseMode } from './course-mode.mjs';
 import { followPage, reveal, setupStudyRail } from './reader-rail.mjs';
 /* 读本搜索：首次查询时读取共享章节索引。 */
-import { findReaderPages, indexLoader, normalizeQuery } from './search-rank.mjs';
+import { analyzeQuery, findHighlights, findReaderPages, highlightParts, indexLoader, normalizeQuery } from './search-rank.mjs';
 (function () {
   'use strict';
 
@@ -19,20 +19,31 @@ import { findReaderPages, indexLoader, normalizeQuery } from './search-rank.mjs'
   var sel = -1;
   var opener = null;
 
-  function escapeHtml(s) {
-    return String(s).replace(/[&<>"]/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+  function appendMarked(parent, text, parsed, allowWords) {
+    highlightParts(String(text == null ? '' : text), parsed, allowWords).forEach(function (part) {
+      if (!part.text) return;
+      if (!part.mark) {
+        parent.appendChild(document.createTextNode(part.text));
+        return;
+      }
+      var mark = document.createElement('mark');
+      mark.textContent = part.text;
+      parent.appendChild(mark);
     });
   }
 
-  function snippet(text, q) {
-    var i = text.toLowerCase().indexOf(q);
-    if (i < 0) return escapeHtml(text.slice(0, 86)) + (text.length > 86 ? '…' : '');
-    var start = Math.max(0, i - 26);
-    var frag = (start > 0 ? '…' : '') + text.slice(start, i + q.length + 64);
-    var out = escapeHtml(frag);
-    var re = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'ig');
-    return out.replace(re, function (m) { return '<mark>' + m + '</mark>'; });
+  // 读本结果也带上 find/hit，跳到目标章节后由 search-landing 用同一规则标出命中块。
+  function hitURL(page, query, snippetText, parsed) {
+    var url = new URL(page.permalink, location.href);
+    url.searchParams.set('find', query);
+    var clean = String(snippetText || '').replace(/^…|…$/g, '').trim();
+    var ranges = findHighlights(clean, parsed);
+    if (ranges.length) {
+      var start = Math.max(0, ranges[0].start - 12);
+      var near = clean.slice(start, start + 48).trim();
+      if (near) url.searchParams.set('hit', near);
+    }
+    return url.href;
   }
 
   function message(text, className) {
@@ -51,12 +62,24 @@ import { findReaderPages, indexLoader, normalizeQuery } from './search-rank.mjs'
         message('没有找到「' + query + '」', 'reader-search-empty');
         return;
       }
-      results.innerHTML = hits.map(function (page) {
-        return '<a class="reader-search-hit" href="' + escapeHtml(page.permalink) + '">' +
-          '<span class="hit-title">' + snippet(page.title, query) + '</span>' +
-          '<span class="hit-desc">' + snippet(page.snippet || page.summary || page.content, query) + '</span>' +
-          '</a>';
-      }).join('');
+      var parsed = analyzeQuery(query);
+      var fragment = document.createDocumentFragment();
+      hits.forEach(function (page) {
+        var snippetText = page.snippet || page.summary || page.content || '';
+        var link = document.createElement('a');
+        link.className = 'reader-search-hit';
+        link.href = hitURL(page, query, snippetText, parsed);
+        var title = document.createElement('span');
+        title.className = 'hit-title';
+        var allowWords = page.matchType === 'words' || page.matchType === 'partial';
+        appendMarked(title, page.title, parsed, allowWords);
+        var desc = document.createElement('span');
+        desc.className = 'hit-desc';
+        appendMarked(desc, snippetText, parsed, allowWords);
+        link.append(title, desc);
+        fragment.append(link);
+      });
+      results.replaceChildren(fragment);
     } catch {
       if (request === version && !modal.hidden) message(modal.dataset.indexError, 'reader-search-empty');
     }

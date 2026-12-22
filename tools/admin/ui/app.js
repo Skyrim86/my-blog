@@ -368,7 +368,7 @@ $('music-save').onclick=async()=>{
   }catch(e){toast(e.message,'error')}
 };
 
-const TABS = ['create', 'edit', 'course', 'knowledge', 'publish', 'deck', 'cards', 'notes', 'concepts', 'music', 'check'];
+const TABS = ['create', 'edit', 'course', 'knowledge', 'publish', 'art', 'theme', 'deck', 'cards', 'notes', 'concepts', 'music', 'check'];
 
 $('tabs').addEventListener('click', (ev) => {
   const btn = ev.target.closest('button[data-tab]');
@@ -382,6 +382,9 @@ function activateTab(name, { silent = false, reuseList = false } = {}) {
   store.tab = name;
   if (shell?.syncNav) shell.syncNav(name);
   else for (const b of $('tabs').querySelectorAll('button')) b.classList.toggle('active', b.dataset.tab === name);
+  // On narrow screens the tab strip scrolls horizontally; keep the active
+  // tab (including one reached from the command palette or a hash) in view.
+  $('tabs').querySelector('button.active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   for (const p of document.querySelectorAll('.panel')) p.classList.toggle('active', p.id === `panel-${name}`);
   if (!silent) setHash(name);
   if (name === 'edit') return loadTree(reuseList);
@@ -398,6 +401,8 @@ function activateTab(name, { silent = false, reuseList = false } = {}) {
   if (name === 'concepts') return window.loadConcepts();
   if (name === 'music') loadMusic();
   if (name === 'deck') loadDeck();
+  if (name === 'art') { window.ArtPanel?.activate?.(); return; }
+  if (name === 'theme') { window.ThemePanel?.activate?.(); return; }
   if (name === 'check') loadCheckItems();
 }
 
@@ -3124,6 +3129,8 @@ const PALETTE_ACTIONS = [
   { label: '去「编辑」', run: () => activateTab('edit') },
   { label: '去「课程」工作区（嵌入 Course Studio）', run: () => activateTab('course') },
   { label: '去「知识确认」（kb.mjs 确认 / 撤销 / sync / check）', run: () => activateTab('knowledge') },
+  { label: '去「艺术资源」（已发布资产只读清单）', run: () => activateTab('art') },
+  { label: '去「主题」（预设与高频参数）', run: () => activateTab('theme') },
   { label: '编辑单变量微积分补充章与习题', run: () => {
     activateTab('edit');
     readerEdit.open = true;
@@ -4563,6 +4570,8 @@ function initExtras() {
   initWikiPublish();
   initCardLib();
   initDeck();
+  window.ArtPanel?.init?.();
+  window.ThemePanel?.init?.();
   // 正文里直接粘贴截图：插图最顺手的路径，不必先存成文件再拖进来
   $('editor').addEventListener('paste', (ev) => {
     const items = [...(ev.clipboardData?.items ?? [])];

@@ -15,8 +15,10 @@
   const isNight = () => root.dataset.theme === 'dark';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let running = null;
-  let nightWarmed = false;
-  let nightPromise = null;
+  let switching = false;
+  let pendingToggle = false;
+  const warmed = { day: false, night: false };
+  const warming = { day: null, night: null };
 
   // Keep the floating music player's fallback discs pointing at current art.
   const discBase = new URL('./', brand ? brand.href : location.href);
@@ -52,21 +54,21 @@
 
   // Only the active theme's art is fetched up front.  The other theme is
   // warmed on pointer/focus intent and awaited before the reveal begins.
-  function warmNight() {
-    if (nightWarmed) return Promise.resolve();
-    if (nightPromise) return nightPromise;
-    const imgs = Array.from(document.querySelectorAll('img.il-art-night[data-src]'));
-    if (!imgs.length) { nightWarmed = true; return Promise.resolve(); }
-    nightPromise = Promise.all(imgs.map((img) => {
+  function warmArt(kind) {
+    if (warmed[kind]) return Promise.resolve();
+    if (warming[kind]) return warming[kind];
+    const imgs = Array.from(document.querySelectorAll('img.il-art-' + kind + '[data-src]'));
+    if (!imgs.length) { warmed[kind] = true; return Promise.resolve(); }
+    warming[kind] = Promise.all(imgs.map((img) => {
       if (img.dataset.activated === '1' && img.complete) return Promise.resolve();
       if (img.dataset.srcset) img.srcset = img.dataset.srcset;
       img.src = img.dataset.src;
       img.dataset.activated = '1';
       return img.decode ? img.decode().catch(() => {}) : Promise.resolve();
-    })).then(() => { nightWarmed = true; });
-    return nightPromise;
+    })).then(() => { warmed[kind] = true; });
+    return warming[kind];
   }
-  if (isNight()) warmNight();
+  warmArt(isNight() ? 'night' : 'day');
 
   const button = header && header.querySelector('.toggle');
   // Wide equations, code blocks and data tables are horizontal scroll regions.
@@ -113,43 +115,65 @@
   }
 
   async function switchTheme(event) {
-    if (running) {
-      try { running.skipTransition(); } catch {}
-      running = null;
-      commit(!isNight());
-      return;
-    }
-    const nextDark = !isNight();
-    if (nextDark) await warmNight();
-    if (reduced.matches || !document.startViewTransition || document.hidden) {
-      commit(nextDark);
-      return;
-    }
-    const { x, y, r } = eclipseOrigin(event);
-    root.style.setProperty('--il-eclipse-x', x + 'px');
-    root.style.setProperty('--il-eclipse-y', y + 'px');
-    root.style.setProperty('--il-eclipse-r', r + 'px');
-    root.style.setProperty('--il-eclipse-duration', document.body.classList.contains('il-home') ? '600ms' : '460ms');
-    // Reader / focus mode uses a quiet crossfade; other pages use the eclipse.
-    const quiet = document.body.classList.contains('reading-focus') || !!document.querySelector('.study-reader');
-    root.classList.add('theme-switching', quiet ? 'theme-quiet' : 'theme-reveal');
-    let transition;
+    // Two clicks in one task can arrive while the first is still waiting for
+    // the other theme's art. Queue that second intent instead of starting two
+    // View Transitions; the last click still wins.
+    if (switching) { pendingToggle = true; return; }
+    switching = true;
     try {
-      transition = document.startViewTransition(() => commit(nextDark));
-    } catch {
-      root.classList.remove('theme-switching', 'theme-quiet', 'theme-reveal');
-      commit(nextDark);
-      return;
+      if (running) {
+        try { running.skipTransition(); } catch {}
+        running = null;
+        commit(!isNight());
+        return;
+      }
+      const nextDark = !isNight();
+      await warmArt(nextDark ? 'night' : 'day');
+      if (reduced.matches || !document.startViewTransition || document.hidden) {
+        commit(nextDark);
+        return;
+      }
+      const { x, y, r } = eclipseOrigin(event);
+      root.style.setProperty('--il-eclipse-x', x + 'px');
+      root.style.setProperty('--il-eclipse-y', y + 'px');
+      root.style.setProperty('--il-eclipse-r', r + 'px');
+      root.style.setProperty('--il-eclipse-duration', document.body.classList.contains('il-home') ? '600ms' : '460ms');
+      // Reader / focus mode uses a quiet crossfade; other pages use the eclipse.
+      const quiet = document.body.classList.contains('reading-focus') || !!document.querySelector('.study-reader');
+      root.classList.add('theme-switching', quiet ? 'theme-quiet' : 'theme-reveal');
+      let transition;
+      try {
+        transition = document.startViewTransition(() => commit(nextDark));
+      } catch {
+        root.classList.remove('theme-switching', 'theme-quiet', 'theme-reveal');
+        commit(nextDark);
+        return;
+      }
+      running = transition;
+      // A second click may skip the transition before its snapshots are ready;
+      // that rejection is expected and must not surface as a page error.
+      transition.ready.catch(() => {});
+      const finish = () => {
+        root.classList.remove('theme-switching', 'theme-quiet', 'theme-reveal');
+        if (running === transition) running = null;
+      };
+      transition.finished.then(finish, finish);
+    } finally {
+      switching = false;
+      if (pendingToggle) {
+        pendingToggle = false;
+        // Wait until the first transition's commit has actually flipped the
+        // theme, otherwise the queued click would toggle from the old state.
+        const wait = running && running.updateCallbackDone
+          ? running.updateCallbackDone.catch(() => {})
+          : Promise.resolve();
+        wait.then(() => queueMicrotask(() => switchTheme()));
+      }
     }
-    running = transition;
-    const finish = () => {
-      root.classList.remove('theme-switching', 'theme-quiet', 'theme-reveal');
-      if (running === transition) running = null;
-    };
-    transition.finished.then(finish, finish);
   }
   button.addEventListener('click', switchTheme);
-  button.addEventListener('pointerenter', warmNight, { passive: true });
-  button.addEventListener('pointerdown', warmNight, { passive: true });
-  button.addEventListener('focus', warmNight);
+  const warmNext = () => warmArt(isNight() ? 'day' : 'night');
+  button.addEventListener('pointerenter', warmNext, { passive: true });
+  button.addEventListener('pointerdown', warmNext, { passive: true });
+  button.addEventListener('focus', warmNext);
 })();

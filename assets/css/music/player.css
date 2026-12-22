@@ -217,6 +217,14 @@
 .progress-range::-moz-range-track { height: 3px; border-radius: 1px; background: var(--il-hair-strong, rgba(16, 17, 24, 0.42)); }
 .progress-range::-moz-range-progress { height: 3px; border-radius: 1px; background: var(--il-ink, #101118); }
 .progress-range::-moz-range-thumb { width: 8px; height: 16px; border: 2px solid var(--il-surface, #FFFDF8); border-radius: 1px; background: var(--il-ink, #101118); }
+/* No basis for a relative position when the total duration is unknown. Keep the
+   44px hit box intact, but make the non-interactive state visually explicit. */
+.progress-range:disabled { cursor: default; }
+.progress-range:disabled::-webkit-slider-runnable-track { opacity: 0.7; }
+.progress-range:disabled::-webkit-slider-thumb { opacity: 0.4; }
+.progress-range:disabled::-moz-range-track,
+.progress-range:disabled::-moz-range-progress { opacity: 0.7; }
+.progress-range:disabled::-moz-range-thumb { opacity: 0.4; }
 .volume-range::-webkit-slider-runnable-track {
   height: 2px;
   border-radius: 1px;

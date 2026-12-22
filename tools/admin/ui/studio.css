@@ -314,11 +314,13 @@ html[data-theme="dark"] .topbar-actions #palette-btn:hover { color: #0B0822; bac
   gap: 0 16px;
   padding: 22px 24px 38px;
 }
-body[data-tab="course"] #main,
+/* 课程 tab 保留右侧预览栏：课程工作台在 iframe 内上报站内路径，由本页用同一个
+   HugoPreview 渲染（真实 Hugo、已保存版本）。知识确认仍不需要预览。 */
+body[data-tab="course"] #main:not(.preview-hidden) {
+  grid-template-columns: minmax(0, 1fr) 8px var(--preview-w, 29vw);
+}
 body[data-tab="knowledge"] #main { grid-template-columns: minmax(0, 1fr); }
-body[data-tab="course"] .gutter, body[data-tab="course"] .preview,
 body[data-tab="knowledge"] .gutter, body[data-tab="knowledge"] .preview { display: none !important; }
-body[data-tab="course"] #preview-toggle,
 body[data-tab="knowledge"] #preview-toggle { display: none; }
 
 .panel {
@@ -490,6 +492,21 @@ summary { cursor: pointer; }
 .preview-stage { background: var(--bg); }
 .preview-status[data-tone="busy"]::before { background: var(--accent); }
 .preview-dirty { border-color: color-mix(in srgb, var(--seal) 50%, var(--border)); color: var(--seal); background: var(--seal-soft); }
+.preview-stage[data-preview="course-starting"]:has(#preview-frame:not([src]))::after {
+  content: "课程预览 · 启动中\A\A Hugo 正在启动，就绪后会自动载入当前课程页面\A 预览只显示上次保存到磁盘的版本";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 2px;
+  padding: 24px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.9;
+  white-space: pre-wrap;
+  text-align: center;
+  pointer-events: none;
+}
 
 .log, .diff {
   background: var(--log-bg);
@@ -776,8 +793,9 @@ html[data-theme="dark"] .toast.ok { color: #062216; }
   .brand-mark { width: 30px; height: 30px; }
   .brand-title { font-size: 13px; letter-spacing: .01em; }
   .brand-sub, .brand-tag, .sidebar-foot, .nav-label { display: none; }
-  .nav { flex-direction: row; align-items: center; flex: 1; min-width: 0; gap: 4px; overflow-x: auto; scrollbar-width: none; padding-bottom: 1px; flex-wrap: nowrap; }
-  .nav::-webkit-scrollbar { display: none; }
+  .nav { flex-direction: row; align-items: center; flex: 1; min-width: 0; gap: 4px; overflow-x: auto; scrollbar-width: thin; scrollbar-color: rgba(248, 242, 233, .34) transparent; padding-bottom: 4px; flex-wrap: nowrap; }
+  .nav::-webkit-scrollbar { height: 4px; }
+  .nav::-webkit-scrollbar-thumb { background: rgba(248, 242, 233, .34); border-radius: 2px; }
   .nav-section { flex-direction: row; align-items: center; gap: 3px; flex: none; }
   .nav-sub { flex-direction: row; margin: 0; padding: 0 0 0 3px; border-left: 0; gap: 1px; flex: none; }
   #tabs button[data-tab], #tabs button[data-nav] { width: auto; padding: 6px 8px; white-space: nowrap; border-radius: 2px; }
