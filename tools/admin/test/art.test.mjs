@@ -108,7 +108,10 @@ test('艺术清单：真实路径/URL/字节/像素/SHA-256/引用/分类，全�
   assert.equal(mioR3.tone, 'day');
   assert.match(mioR3.title, /昼棱镜/);
   assert.equal(mioR3.referenced, true);
-  assert.ok(mioR3.references.some((ref) => ref.file === 'layouts/home.html'));
+  // 2.4：首页 / 关于页主视觉改由 [params.appearance].il* 槽位 + il-art-family.html 解析，
+  // 引用证据来自 hugo.toml 的槽位值（模板不再逐字写死文件名）。
+  assert.ok(mioR3.references.some((ref) => ref.file === 'hugo.toml' && /ilHomeDay/.test(ref.text)));
+  assert.ok(mioR3.references.some((ref) => ref.file === 'hugo.toml' && /ilAboutDay/.test(ref.text)));
 
   const nightR3 = byId.get('static/iterlight/art/celeste-night-r3-1536.webp');
   assert.equal(nightR3.width, 1536);
@@ -117,8 +120,8 @@ test('艺术清单：真实路径/URL/字节/像素/SHA-256/引用/分类，全�
   assert.equal(nightR3.tone, 'night');
   assert.match(nightR3.title, /夜棱镜/);
   assert.equal(nightR3.referenced, true);
-  assert.ok(nightR3.references.some((ref) => ref.file === 'layouts/home.html'));
-  assert.ok(nightR3.references.some((ref) => ref.file === 'layouts/_partials/iterlight-about.html'));
+  assert.ok(nightR3.references.some((ref) => ref.file === 'hugo.toml' && /ilHomeNight/.test(ref.text)));
+  assert.ok(nightR3.references.some((ref) => ref.file === 'hugo.toml' && /ilAboutNight/.test(ref.text)));
 
   const studyR3 = byId.get('static/iterlight/art/double-lens-study-1536.webp');
   assert.equal(studyR3.width, 1536);
@@ -126,7 +129,7 @@ test('艺术清单：真实路径/URL/字节/像素/SHA-256/引用/分类，全�
   assert.equal(studyR3.category, 'abstract');
   assert.equal(studyR3.tone, 'day');
   assert.equal(studyR3.referenced, true);
-  assert.ok(studyR3.references.some((ref) => ref.file === 'layouts/_partials/iterlight-about.html'));
+  assert.ok(studyR3.references.some((ref) => ref.file === 'hugo.toml' && /ilAboutStudy/.test(ref.text)));
 
   const phaseDay = byId.get('static/iterlight/art/field-phase-day.webp');
   assert.equal(phaseDay.category, 'abstract');

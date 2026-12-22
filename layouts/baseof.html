@@ -29,12 +29,13 @@
 <!DOCTYPE html>
 {{- $theme := site.Params.defaultTheme | default "auto" }}
 {{- $isFresh := partial "iterlight-is-fresh.html" . }}
+{{- $ilLook := partial "il-appearance.html" . }}
 {{- if eq $theme "dark" }}
-<html lang="{{ site.Language.Locale }}" dir="{{ .Language.Direction | default "auto" }}" data-theme="dark" data-kb-no-match="{{ i18n "knowledgeEmpty" }}">
+<html lang="{{ site.Language.Locale }}" dir="{{ .Language.Direction | default "auto" }}" data-theme="dark" data-il-palette="{{ $ilLook.palette }}" data-il-contrast="{{ $ilLook.contrast }}" data-kb-no-match="{{ i18n "knowledgeEmpty" }}">
 {{- else if eq $theme "light" }}
-<html lang="{{ site.Language.Locale }}" dir="{{ .Language.Direction | default "auto" }}" data-theme="light" data-kb-no-match="{{ i18n "knowledgeEmpty" }}">
+<html lang="{{ site.Language.Locale }}" dir="{{ .Language.Direction | default "auto" }}" data-theme="light" data-il-palette="{{ $ilLook.palette }}" data-il-contrast="{{ $ilLook.contrast }}" data-kb-no-match="{{ i18n "knowledgeEmpty" }}">
 {{- else }}
-<html lang="{{ site.Language.Locale }}" dir="{{ .Language.Direction | default "auto" }}" data-theme="auto" data-kb-no-match="{{ i18n "knowledgeEmpty" }}">
+<html lang="{{ site.Language.Locale }}" dir="{{ .Language.Direction | default "auto" }}" data-theme="auto" data-il-palette="{{ $ilLook.palette }}" data-il-contrast="{{ $ilLook.contrast }}" data-kb-no-match="{{ i18n "knowledgeEmpty" }}">
 {{- end }}
 
 <head>

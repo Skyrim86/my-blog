@@ -64,11 +64,13 @@
     {{- end -}}
   {{- end -}}
 {{- end -}}
-{{- $fastsearch := resources.Get "js/fastsearch.js" | js.Build (dict "params" (dict "fuseOpts" site.Params.fuseOpts)) | resources.Minify }}
-{{- $fusejs := resources.Get "js/fuse.basic.min.js" }}
-{{- $licenseJS := resources.Get "js/license.js" }}
-{{- $search := (slice $fusejs $licenseJS $fastsearch) | resources.Concat "assets/js/search.js" | fingerprint }}
-<script defer crossorigin="anonymous" src="{{ $search.RelPermalink }}" integrity="{{ $search.Data.Integrity }}"></script>
+{{- /* The search bundle is loaded at the end of layouts/search.html (inside
+       the parsed #searchbox markup) instead of deferred here: fastsearch.js
+       fills the quick-link list synchronously on first run, and a deferred
+       script can execute after first paint — which shifted the footer by
+       224px (CLS 0.06). Keeping it parser-ordered before first paint removes
+       that layout shift without hiding content. The data-* config below is
+       still read by fastsearch.js from this element. */ -}}
 {{- end }}
 {{- $searchKey := resources.Get "js/search-shortcut.js" | minify | fingerprint }}
 <script defer src="{{ $searchKey.RelPermalink }}" integrity="{{ $searchKey.Data.Integrity }}" crossorigin="anonymous"

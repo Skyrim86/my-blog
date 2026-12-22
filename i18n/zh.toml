@@ -3371,3 +3371,12 @@ other = "数据表"
 
 [readerSearchClose]
 other = "关闭搜索"
+
+[ilArtAltGeneric]
+other = "ITERLIGHT 主视觉：{{ .work }}"
+
+[ilArtWorkFallback]
+other = "未命名作品"
+
+[ilArtGenericLabel]
+other = "主视觉"

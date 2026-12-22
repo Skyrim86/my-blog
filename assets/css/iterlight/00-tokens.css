@@ -215,3 +215,152 @@ html[data-theme="dark"] {
   --f-shadow: 0 26px 72px rgba(0, 0, 0, 0.42);
   --f-shadow-soft: 0 10px 28px rgba(0, 0, 0, 0.3);
 }
+
+/* ==========================================================================
+   ITERLIGHT 2.4 — controlled appearance presets (Studio 「主题 / 外观」)
+   Source of truth for the allowed values: tools/admin/lib/theme.mjs
+   (ITERLIGHT_ART_KEYS / PALETTES / CONTRASTS) and layouts/_partials/il-appearance.html.
+   html[data-il-palette] / [data-il-contrast] are emitted by baseof.html and home.html
+   from hugo.toml [params.appearance].ilPalette / ilContrast. Defaults (no attr or
+   "spectrum" / "standard") are the untouched 2.3 tokens above.
+
+   Palette presets swap the warm-paper + accent families but keep the same semantic
+   roles and all measured text/background pairs >= 4.5:1 (light: ink/paper 16.1,
+   body/paper 13.6, muted/paper 7.0, blue-ink/paper 6.2, cyan on night 9.6,
+   white on blue 5.2; dark: ink/paper 17.2, muted/paper 10.4, blue-ink/paper 10.6).
+   No preset changes layout, fonts, reading width or motion. Contrast "high" only
+   deepens body/muted text and hairlines via color-mix on the active palette.
+   ========================================================================== */
+html[data-il-palette="vermilion"] {
+  --il-paper: #F5EEE1;
+  --il-paper-2: #FCF6EA;
+  --il-surface: #FFF9EF;
+  --il-surface-2: #F0E5D4;
+  --il-ink: #18120F;
+  --il-body: #2C211C;
+  --il-muted: #5E4D43;
+  --il-faint: #6E5B4F;
+  --il-hair: rgba(24, 18, 15, 0.18);
+  --il-hair-strong: rgba(24, 18, 15, 0.44);
+  --il-wash: rgba(198, 58, 28, 0.06);
+  --il-wash-strong: rgba(198, 58, 28, 0.12);
+  --il-blue: #C63A1C;
+  --il-blue-deep: #A52B11;
+  --il-blue-ink: #A52B11;
+  --il-cyan: #FFA064;
+  --il-cyan-ink: #075E64;
+  --il-acid: #F6D44F;
+  --il-pink: #B0285C;
+  --il-pink-soft: #FBE2D9;
+  --il-pink-ink: #8F1645;
+  --il-coral: #D4572B;
+  --il-coral-ink: #983513;
+  --il-orange: #E07A25;
+  --il-iris: #8B3A7A;
+  --il-iris-ink: #6E2860;
+  --il-focus: #A52B11;
+  --il-selection: #F6D44F;
+  --il-grad: linear-gradient(90deg, #C63A1C 0%, #E07A25 32%, #F6D44F 58%, #B0285C 80%, #8B3A7A 100%);
+}
+html[data-theme="dark"][data-il-palette="vermilion"] {
+  --il-paper: #170E0B;
+  --il-paper-2: #20140F;
+  --il-surface: #291911;
+  --il-surface-2: #332016;
+  --il-ink: #FBF2E6;
+  --il-body: #EFE0D2;
+  --il-muted: #D2BBAC;
+  --il-faint: #BEA391;
+  --il-hair: rgba(251, 242, 230, 0.2);
+  --il-hair-strong: rgba(251, 242, 230, 0.44);
+  --il-wash: rgba(255, 138, 88, 0.1);
+  --il-wash-strong: rgba(255, 138, 88, 0.18);
+  --il-blue: #FF8A58;
+  --il-blue-deep: #FFA67E;
+  --il-blue-ink: #FFAE85;
+  --il-cyan: #FFB07A;
+  --il-cyan-ink: #93EEE3;
+  --il-acid: #FFDF6A;
+  --il-pink: #FF86AE;
+  --il-pink-soft: #3A1D24;
+  --il-pink-ink: #FFACC8;
+  --il-coral: #FFAC8A;
+  --il-coral-ink: #FFC1A8;
+  --il-orange: #FFBD88;
+  --il-iris: #D4A5FF;
+  --il-iris-ink: #DFBAFF;
+  --il-on-vivid: #170E0B;
+  --il-focus: #FFE070;
+  --il-selection: #FFDF6A;
+  --il-grad: linear-gradient(90deg, #FF8A58 0%, #FFBD88 32%, #FFDF6A 58%, #FF86AE 80%, #D4A5FF 100%);
+}
+html[data-il-palette="jade"] {
+  --il-paper: #F1F1EA;
+  --il-paper-2: #F8F8F2;
+  --il-surface: #FDFDF8;
+  --il-surface-2: #E4ECE7;
+  --il-ink: #0D1A18;
+  --il-body: #20302D;
+  --il-muted: #495D59;
+  --il-faint: #566C66;
+  --il-hair: rgba(13, 26, 24, 0.18);
+  --il-hair-strong: rgba(13, 26, 24, 0.44);
+  --il-wash: rgba(14, 124, 107, 0.07);
+  --il-wash-strong: rgba(14, 124, 107, 0.13);
+  --il-blue: #0E7C6B;
+  --il-blue-deep: #0A6255;
+  --il-blue-ink: #0A6255;
+  --il-cyan: #46CDB8;
+  --il-cyan-ink: #135D75;
+  --il-acid: #E6D36A;
+  --il-pink: #A5365E;
+  --il-pink-soft: #F6E0E7;
+  --il-pink-ink: #832549;
+  --il-coral: #B95332;
+  --il-coral-ink: #87361B;
+  --il-orange: #BE7124;
+  --il-iris: #6550B5;
+  --il-iris-ink: #4D3B99;
+  --il-focus: #0E7C6B;
+  --il-selection: #E6D36A;
+  --il-grad: linear-gradient(90deg, #0E7C6B 0%, #135D75 32%, #E6D36A 58%, #A5365E 80%, #6550B5 100%);
+}
+html[data-theme="dark"][data-il-palette="jade"] {
+  --il-paper: #071413;
+  --il-paper-2: #0E1E1C;
+  --il-surface: #142623;
+  --il-surface-2: #1A302C;
+  --il-ink: #F3F6EF;
+  --il-body: #E1EAE4;
+  --il-muted: #B6C9C2;
+  --il-faint: #A1B6AE;
+  --il-hair: rgba(243, 246, 239, 0.2);
+  --il-hair-strong: rgba(243, 246, 239, 0.44);
+  --il-wash: rgba(105, 215, 189, 0.09);
+  --il-wash-strong: rgba(105, 215, 189, 0.16);
+  --il-blue: #69D7BD;
+  --il-blue-deep: #8BE6D0;
+  --il-blue-ink: #90EBD5;
+  --il-cyan: #75D9EF;
+  --il-cyan-ink: #8FE7F3;
+  --il-acid: #EFE081;
+  --il-pink: #F390B3;
+  --il-pink-soft: #32202B;
+  --il-pink-ink: #FFB3CE;
+  --il-coral: #F4A384;
+  --il-coral-ink: #FFBCA3;
+  --il-orange: #F6B47A;
+  --il-iris: #C8B3FF;
+  --il-iris-ink: #D8C7FF;
+  --il-on-vivid: #071413;
+  --il-focus: #F2E38B;
+  --il-selection: #EFE081;
+  --il-grad: linear-gradient(90deg, #69D7BD 0%, #75D9EF 32%, #EFE081 58%, #F390B3 80%, #C8B3FF 100%);
+}
+html[data-il-contrast="high"] {
+  --il-body: color-mix(in srgb, var(--il-ink) 92%, var(--il-paper));
+  --il-muted: color-mix(in srgb, var(--il-ink) 80%, var(--il-paper));
+  --il-faint: color-mix(in srgb, var(--il-ink) 74%, var(--il-paper));
+  --il-hair: color-mix(in srgb, var(--il-ink) 30%, transparent);
+  --il-hair-strong: color-mix(in srgb, var(--il-ink) 58%, transparent);
+}

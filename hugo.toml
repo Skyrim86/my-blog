@@ -168,6 +168,17 @@ pagerSize = 10
 # 只启用「雪城与绯月」。昼夜跟随站点主题，首页飘雪和花瓣可独立暂停。
 [params.appearance]
   defaultPreset = 'snow-rose'
+  # ITERLIGHT 2.4 — 新站外观（Studio「艺术资源」外观工位可写；白名单/范围见 tools/admin/lib/theme.mjs）。
+  # ilPalette: spectrum（默认）/ vermilion / jade → html[data-il-palette]（00-tokens.css 末尾）
+  # ilContrast: standard（默认）/ high → html[data-il-contrast]
+  # 主视觉槽位取 static/iterlight/art/<家族>-{560,840,1536}.webp 齐全的家族；缺文件时模板自动回退默认。
+  ilPalette = 'spectrum'
+  ilContrast = 'standard'
+  ilHomeDay = 'mio-day-r3'
+  ilHomeNight = 'celeste-night-r3'
+  ilAboutDay = 'mio-day-r3'
+  ilAboutNight = 'celeste-night-r3'
+  ilAboutStudy = 'double-lens-study'
 
 [[params.appearance.presets]]
   id = 'snow-rose'

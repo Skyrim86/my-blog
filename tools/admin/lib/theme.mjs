@@ -15,12 +15,16 @@ import { createHash, randomBytes, randomUUID } from 'node:crypto';
 
 import { run } from './exec.mjs';
 import { readArtManifest } from './art.mjs';
+import {
+  ART_SLOTS, CONTRASTS, ITERLIGHT_KEYS, PALETTES,
+  normalizeIterlight, readArtFamilies, validateIterlight,
+} from './iterlight-look.mjs';
 
 const TOML_REL = 'hugo.toml';
 const TOKENS_REL = 'assets/css/iterlight/00-tokens.css';
 const BACKUP_SUBDIR = 'theme-backups';
 const MANAGED_PRESET_KEYS = ['name', 'light', 'dark', 'position', 'maskLight', 'maskDark'];
-const EDITABLE_KEYS = new Set(['defaultPreset', 'presets']);
+const EDITABLE_KEYS = new Set(['defaultPreset', 'presets', 'iterlight']);
 const PRESET_KEYS = new Set(['id', 'name', 'light', 'dark', 'position', 'maskLight', 'maskDark']);
 const PRESET_ID_RE = /^[a-z0-9-]+$/;
 const POSITION_RE = /^(left|center|right|top|bottom)$|^(\d{1,3})%$/;
@@ -225,6 +229,8 @@ export function parseAppearanceToml(raw) {
     current.keys[km.key] = { value: parseTomlScalar(km.raw), raw: km.raw, lineIndex: i, indent: km.indent };
   }
   const pick = (keys, key) => (Object.prototype.hasOwnProperty.call(keys, key) ? keys[key].value : undefined);
+  const iterlight = {};
+  for (const key of ITERLIGHT_KEYS) iterlight[key] = pick(base.keys, key) ?? null;
   const settings = {
     defaultPreset: pick(base.keys, 'defaultPreset') ?? null,
     presets: presets.map((section) => ({
@@ -237,7 +243,7 @@ export function parseAppearanceToml(raw) {
       maskDark: pick(section.keys, 'maskDark') ?? null,
     })),
   };
-  return { lines, eol, headerIndex, blockEnd, base, presets, settings };
+  return { lines, eol, headerIndex, blockEnd, base, presets, settings, iterlight };
 }
 
 function formatNumber(n) {
@@ -307,6 +313,24 @@ export function renderAppearanceEdits(raw, settings) {
     }
   }
 
+  // ITERLIGHT 2.4 — new-site look keys live in the base [params.appearance]
+  // section only (never inside [[params.appearance.presets]]). Missing keys
+  // are appended after the last base key; existing comments stay untouched.
+  const wantedIl = settings.iterlight;
+  const baseAnchors = Object.values(parsed.base.keys).map((entry) => entry.lineIndex);
+  const ilAnchor = baseAnchors.length ? Math.max(...baseAnchors) : parsed.headerIndex;
+  for (const key of (wantedIl ? ITERLIGHT_KEYS : [])) {
+    const value = wantedIl[key];
+    if (typeof value !== 'string') continue;
+    const existing = parsed.base.keys[key];
+    const formatted = formatTomlValue(key, value);
+    if (existing) {
+      if (existing.value !== value) replacements.set(existing.lineIndex, replaceValueLine(lines[existing.lineIndex], key, formatted));
+    } else {
+      addInsert(ilAnchor, `  ${key} = ${formatted}${cr}`);
+    }
+  }
+
   const out = [];
   for (let i = 0; i < lines.length; i += 1) {
     out.push(replacements.get(i) ?? lines[i]);
@@ -319,7 +343,8 @@ export function renderAppearanceEdits(raw, settings) {
   if (!nextRaw.startsWith(before) || (after && !nextRaw.endsWith(after))) {
     throw httpError(500, '主题改写越过了 [params.appearance] 区段边界，已中止', { code: 'THEME_BOUNDARY_VIOLATION' });
   }
-  const reparsed = parseAppearanceToml(nextRaw).settings;
+  const reparsedFull = parseAppearanceToml(nextRaw);
+  const reparsed = wantedIl ? { ...reparsedFull.settings, iterlight: reparsedFull.iterlight } : reparsedFull.settings;
   if (!sameSettings(reparsed, settings)) {
     throw httpError(500, '生成的 hugo.toml 未通过回读校验，已中止', { code: 'THEME_READBACK_MISMATCH' });
   }
@@ -340,6 +365,11 @@ function sameSettings(a, b) {
       if (x[key] !== y[key]) return false;
     }
     if (!sameMask(x.maskLight, y.maskLight) || !sameMask(x.maskDark, y.maskDark)) return false;
+  }
+  if (a.iterlight && b.iterlight) {
+    for (const key of ITERLIGHT_KEYS) {
+      if ((a.iterlight[key] ?? null) !== (b.iterlight[key] ?? null)) return false;
+    }
   }
   return true;
 }
@@ -414,8 +444,9 @@ function validatePosition(value, label, errors) {
   return tokens.join(' ');
 }
 
-// 校验并归一化主题设置。context: { current: parseAppearanceToml 结果, assetChoices: 可用壁纸值[] }
-export function validateThemeSettings(input, { current, assetChoices = [] } = {}) {
+// 校验并归一化主题设置。context: { current: parseAppearanceToml 结果, assetChoices: 可用壁纸值[],
+// families: 可用的完整图族[]（null = 不做图族存在性检查，供只读/回滚路径使用） }
+export function validateThemeSettings(input, { current, assetChoices = [], families = null } = {}) {
   const errors = [];
   if (!isPlainObject(input)) return { ok: false, errors: ['settings 必须是对象'], settings: null };
   checkUnknownKeys(input, EDITABLE_KEYS, '', errors);
@@ -472,12 +503,44 @@ export function validateThemeSettings(input, { current, assetChoices = [] } = {}
       normalizedPresets.push({ id: expectedId, name, light, dark, position, maskLight, maskDark });
     });
   }
+  // ITERLIGHT 2.4 new-site look (ilPalette / ilContrast / il* art slots). Optional in
+  // the request: when omitted (legacy theme panel / no-op save) il* keys stay untouched.
+  let normalizedIterlight = null;
+  if (input.iterlight !== undefined) {
+    // families === null (rollback / direct callers): syntax-only check, so an old
+    // backup still restores even if an art family was removed from disk later.
+    const ilResult = families === null
+      ? validateIterlightLenient(input.iterlight)
+      : validateIterlight(input.iterlight, { families });
+    if (!ilResult.ok) {
+      errors.push(...ilResult.errors);
+    } else normalizedIterlight = ilResult.settings;
+  }
   const ok = errors.length === 0;
   return {
     ok,
     errors: [...new Set(errors)].slice(0, 24),
-    settings: ok ? { defaultPreset, presets: normalizedPresets } : null,
+    settings: ok ? { defaultPreset, presets: normalizedPresets, ...(normalizedIterlight ? { iterlight: normalizedIterlight } : {}) } : null,
   };
+}
+
+function validateIterlightLenient(input) {
+  if (!isPlainObject(input)) return { ok: false, errors: ['iterlight 必须是对象'], settings: null };
+  const errors = [];
+  for (const key of Object.keys(input)) if (!ITERLIGHT_KEYS.includes(key)) errors.push(`iterlight.${key}：不在白名单内`);
+  const out = normalizeIterlight({});
+  if (input.ilPalette == null) out.ilPalette = 'spectrum';
+  else if (!PALETTES.some((p) => p.id === input.ilPalette)) errors.push('ilPalette 非法');
+  else out.ilPalette = input.ilPalette;
+  if (input.ilContrast == null) out.ilContrast = 'standard';
+  else if (!CONTRASTS.some((c) => c.id === input.ilContrast)) errors.push('ilContrast 非法');
+  else out.ilContrast = input.ilContrast;
+  for (const slot of ART_SLOTS) {
+    if (input[slot.key] == null) out[slot.key] = slot.fallback;
+    else if (typeof input[slot.key] !== 'string' || !/^[a-z0-9][a-z0-9-]{0,60}$/.test(input[slot.key])) errors.push(`${slot.key} 非法`);
+    else out[slot.key] = input[slot.key];
+  }
+  return { ok: errors.length === 0, errors, settings: errors.length === 0 ? out : null };
 }
 
 // ---------------- 读取上下文 / 壁纸白名单 ----------------
@@ -765,51 +828,37 @@ async function commitWithBuild(root, targetRaw, { stateDir, kind, timeoutMs = BU
 
 // ---------------- 概览 ----------------
 
-async function readRoleReferences(root) {
+// 2.4: the five template slots are resolved from [params.appearance].il* (not from
+// a literal file scan anymore). This read-only view lists the three derivatives of
+// each currently effective family for the theme panel and acceptance evidence.
+async function readRoleReferences(root, iterlight, families = []) {
   const manifest = await readArtManifest(root);
-  const byFile = new Map();
-  for (const entry of manifest.assets) {
-    if (entry && typeof entry.path === 'string' && entry.path.startsWith('static/iterlight/art/')) {
-      byFile.set(entry.path.slice('static/'.length), entry);
-    }
-  }
-  const readRefs = async (rel) => {
-    try {
-      const text = await fs.readFile(path.join(root, ...rel.split('/')), 'utf8');
-      return [...new Set(text.match(/iterlight\/art\/[A-Za-z0-9][A-Za-z0-9._-]*\.(?:webp|png|jpg|jpeg|svg)/g) ?? [])];
-    } catch {
-      return [];
-    }
+  const available = new Set(families.map((family) => family.family));
+  const entries = (manifest.assets ?? []).filter((entry) => entry && typeof entry.path === 'string' && entry.path.startsWith('static/iterlight/art/'));
+  const listFor = (slot) => {
+    let family = iterlight?.[slot.key];
+    if (!family || (available.size && !available.has(family))) family = slot.fallback;
+    return entries.filter((entry) => entry.path.startsWith(`static/iterlight/art/${family}-`)).map((entry) => ({
+      file: entry.path,
+      previewUrl: `/api/art/file?path=${encodeURIComponent(entry.path)}`,
+      title: typeof entry.title === 'string' ? entry.title : path.posix.basename(entry.path),
+      work: typeof entry.work === 'string' ? entry.work : '',
+      character: typeof entry.character === 'string' ? entry.character : '',
+    }));
   };
-  const info = (ref) => {
-    const meta = byFile.get(ref) ?? {};
-    return {
-      file: `static/${ref}`,
-      previewUrl: `/api/art/file?path=${encodeURIComponent(`static/${ref}`)}`,
-      title: typeof meta.title === 'string' ? meta.title : path.posix.basename(ref),
-      work: typeof meta.work === 'string' ? meta.work : '',
-      character: typeof meta.character === 'string' ? meta.character : '',
-    };
-  };
-  const homeRefs = await readRefs('layouts/home.html');
-  const aboutRefs = await readRefs('layouts/_partials/iterlight-about.html');
-  const build = (refs, home) => ({
-    day: refs.filter((ref) => (home ? /\/mio-day-r3-/.test(ref) : /\/mio-day-/.test(ref))).map(info),
-    night: refs.filter((ref) => /\/celeste-night-/.test(ref)).map(info),
-  });
+  const byKey = Object.fromEntries(ART_SLOTS.map((slot) => [slot.key, listFor(slot)]));
   return {
     readOnly: true,
-    home: build(homeRefs, true),
-    about: build(aboutRefs, false),
-    sources: ['layouts/home.html', 'layouts/_partials/iterlight-about.html'],
-    note: '当前主页 / 关于页的角色作品引用来自模板只读扫描；本面板不改模板。更换作品需在模板审阅流程中处理。',
+    home: { day: byKey.ilHomeDay, night: byKey.ilHomeNight },
+    about: { day: byKey.ilAboutDay, night: byKey.ilAboutNight, study: byKey.ilAboutStudy },
+    sources: ['layouts/home.html', 'layouts/_partials/iterlight-about.html', 'layouts/_partials/il-art-family.html'],
+    note: '本面板只读展示模板里登记的默认图族引用；2.4 起首页 / 关于页主视觉由 [params.appearance].il* 槽位决定，请在「艺术资源 → ITERLIGHT 新站外观」预览与保存（模板对缺失图族自动回退默认）。',
   };
 }
 
 export async function themeOverview(root, { stateDir = null, basePath = '/', previewEnabled = false, previewStatus = null } = {}) {
   const context = await loadThemeContext(root);
   const tokens = await readTokens(root);
-  const roles = await readRoleReferences(root);
   const backups = await listThemeBackups(stateDir, 8);
   const ps = previewStatus ?? {};
   const base = String(basePath || '/');
@@ -846,6 +895,14 @@ export async function themeOverview(root, { stateDir = null, basePath = '/', pre
   if (!context.parsed.settings.defaultPreset || !presetIds.includes(context.parsed.settings.defaultPreset)) {
     warnings.push('defaultPreset 未设置或不在 presets 中；Hugo 构建时会告警并退回第一套。');
   }
+  const artFamilies = await readArtFamilies(root);
+  const familyIds = artFamilies.map((family) => family.family);
+  const iterlightCurrent = normalizeIterlight(context.parsed.iterlight ?? {}, { families: familyIds });
+  const roles = await readRoleReferences(root, iterlightCurrent, artFamilies);
+  for (const slot of ART_SLOTS) {
+    const raw = context.parsed.iterlight?.[slot.key];
+    if (raw && !familyIds.includes(raw)) warnings.push(`${slot.key} 指向缺失的图族 ${raw}；模板已回退 ${slot.fallback}。`);
+  }
   return {
     ok: true,
     file: TOML_REL,
@@ -862,14 +919,24 @@ export async function themeOverview(root, { stateDir = null, basePath = '/', pre
     },
     tokens,
     roles,
+    iterlight: {
+      enabled: true,
+      current: iterlightCurrent,
+      palettes: PALETTES,
+      contrasts: CONTRASTS,
+      slots: ART_SLOTS.map((slot) => ({ ...slot, value: iterlightCurrent[slot.key] })),
+      families: artFamilies,
+      note: 'ITERLIGHT 2.4 新站外观：[params.appearance].ilPalette / ilContrast / ilHomeDay / ilHomeNight / ilAboutDay / ilAboutNight / ilAboutStudy。界面在「艺术资源」面板的「ITERLIGHT 新站外观」工位；保存仍走版本冲突、备份、真实 Hugo 构建校验与失败自动回滚。',
+    },
     preview,
     backups,
     scope: {
       file: TOML_REL,
       section: '[params.appearance]',
-      editable: ['defaultPreset', 'presets[].name', 'presets[].light', 'presets[].dark', 'presets[].position', 'presets[].maskLight', 'presets[].maskDark'],
+      editable: ['defaultPreset', 'presets[].name', 'presets[].light', 'presets[].dark', 'presets[].position', 'presets[].maskLight', 'presets[].maskDark',
+        'ilPalette', 'ilContrast', ...ART_SLOTS.map((slot) => slot.key)],
       immutable: ['presets[].id', 'shaders', 'dynamicDefault'],
-      readOnly: ['CSS 令牌（assets/css/iterlight/00-tokens.css）', '模板中的角色作品选择', '站点默认明暗 [params].defaultTheme'],
+      readOnly: ['CSS 令牌母版（assets/css/iterlight/00-tokens.css 仅由代码维护；ilPalette/ilContrast 只切预设）', '站点默认明暗 [params].defaultTheme'],
       notes: '保存经版本冲突检查、写前备份、原子写入、真实 Hugo 构建校验与失败自动回滚；不写其他 section，不写 CSS / 模板。',
     },
     warnings: [...new Set(warnings)],
@@ -903,9 +970,13 @@ export async function saveTheme(root, body, { stateDir, timeoutMs = BUILD_TIMEOU
   try {
     const context = await loadThemeContext(root);
     if (context.version !== expectedVersion) throw conflictError(context.raw);
+    const familyIds = (await readArtFamilies(root)).map((family) => family.family);
     const validation = validateThemeSettings(body.settings, {
       current: context.parsed,
       assetChoices: context.assetChoices.filter((choice) => choice.exists).map((choice) => choice.value),
+      // A site without any complete art family (minimal fixtures / pre-art snapshots) keeps
+      // the legacy behaviour: art-slot ids are then only syntax-checked.
+      families: familyIds.length ? familyIds : null,
     });
     if (!validation.ok) {
       throw httpError(400, `主题参数校验失败：${validation.errors[0]}`, {

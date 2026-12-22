@@ -519,6 +519,30 @@ export async function artOverview(root, { basePath = '/', manifestRel = MANIFEST
   for (const asset of assets) {
     delete asset.order;
   }
+  // ITERLIGHT 2.4 — art slots now live in hugo.toml [params.appearance].il*
+  // and are resolved by layouts/_partials/il-art-family.html. Add those config
+  // references to the text-scan result so "referenced" stays truthful when the
+  // template no longer spells each file name literally.
+  try {
+    const tomlLines = (await fs.readFile(path.join(root, 'hugo.toml'), 'utf8')).split(/\r?\n/);
+    for (const slot of ['ilHomeDay', 'ilHomeNight', 'ilAboutDay', 'ilAboutNight', 'ilAboutStudy']) {
+      const re = new RegExp(`^\\s*${slot}\\s*=\\s*['"]([a-z0-9][a-z0-9-]*)['"]`);
+      for (let i = 0; i < tomlLines.length; i += 1) {
+        const m = re.exec(tomlLines[i]);
+        if (!m) continue;
+        const needle = `static/iterlight/art/${m[1]}-`;
+        for (const asset of assets) {
+          if (!asset.path.startsWith(needle)) continue;
+          if (asset.references.some((ref) => ref.file === 'hugo.toml' && ref.text.includes(`${slot} =`))) continue;
+          asset.referenceCount += 1;
+          asset.referenced = true;
+          if (asset.references.length < 24) {
+            asset.references.push({ file: 'hugo.toml', line: i + 1, text: `${tomlLines[i].trim().slice(0, 130)} → ${slot}（il-art-family.html 解析）`.slice(0, 180) });
+          }
+        }
+      }
+    }
+  } catch { /* 没有 hugo.toml 的孤立调用保持纯文本引用结果 */ }
   const candidates = await candidatePlaceholders(root, manifest);
 
   const countBy = (key, labels) => {
@@ -545,7 +569,7 @@ export async function artOverview(root, { basePath = '/', manifestRel = MANIFEST
     generatedAt: new Date().toISOString(),
     manifest: manifestRel,
     scope: '已发布资产：static/iterlight/{art,brand}、static/iterlight/og-1200x630.jpg、assets/images 顶层与 covers/、static/music 图片；引用搜索 layouts/、assets/、static/ 文本与 hugo.toml。',
-    policy: '仅查看：本版不开放替换、上传或自动上线。候选/原图/参考只显示安全占位，不列出私有路径、文件名或缩略图。',
+    policy: '只读总览：已发布资产可浏览与核对。替换 / 本地候选导入 / 衍生 / 真实预览 / 保存 / 回滚在「ITERLIGHT 新站外观」工位（/api/art/workbench 等）；清单候选/参考仍只显示安全占位，不列出私有路径、文件名或缩略图。',
     assets,
     candidates,
     summary: {

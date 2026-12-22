@@ -1,0 +1,42 @@
+{{- /* ITERLIGHT 2.4 — resolve one art family for a template slot.
+       Context: dict "id" <configured family> "fallback" <default family>.
+       A family is usable only when all three derivatives exist on disk under
+       static/iterlight/art/<family>-{560,840,1536}.webp. Otherwise the template
+       default is returned, so a bad config never leaves a broken <img>.
+       Title/work/character come from data/art-assets.yaml when registered. */ -}}
+{{- $id := .id | default "" -}}
+{{- $fallback := .fallback | default "mio-day-r3" -}}
+{{- $valid := false -}}
+{{- /* Studio draft preview builds point at candidate families whose derivatives
+       are staged outside the repo and copied into the build output afterwards.
+       Only the local preview override sets ilDraftPreview = true. */ -}}
+{{- $allowMissing := false -}}
+{{- with site.Params.appearance -}}{{- $allowMissing = .ilDraftPreview | default false -}}{{- end -}}
+{{- if and (eq (printf "%T" $id) "string") (findRE `^[a-z0-9][a-z0-9-]*$` $id) -}}
+  {{- if $allowMissing -}}
+    {{- $valid = true -}}
+  {{- else -}}
+    {{- $ok := true -}}
+    {{- range (slice "560" "840" "1536") -}}
+      {{- if not (fileExists (printf "static/iterlight/art/%s-%s.webp" $id .)) -}}{{- $ok = false -}}{{- end -}}
+    {{- end -}}
+    {{- $valid = $ok -}}
+  {{- end -}}
+{{- end -}}
+{{- $family := cond $valid $id $fallback -}}
+{{- $work := "" -}}{{- $character := "" -}}{{- $pwidth := 1536 -}}{{- $pheight := 1024 -}}
+{{- with (index hugo.Data "art-assets") -}}
+  {{- $needle := printf "static/iterlight/art/%s-840.webp" $family -}}
+  {{- range .assets -}}
+    {{- if eq .path $needle -}}
+      {{- $work = .work | default "" -}}{{- $character = .character | default "" -}}
+      {{- if and .width .height -}}{{- $pwidth = int .width -}}{{- $pheight = int .height -}}{{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return (dict
+  "family" $family "valid" $valid "usedFallback" (not $valid)
+  "small" (printf "iterlight/art/%s-560.webp" $family)
+  "mid" (printf "iterlight/art/%s-840.webp" $family)
+  "large" (printf "iterlight/art/%s-1536.webp" $family)
+  "work" $work "character" $character "width" $pwidth "height" $pheight) -}}

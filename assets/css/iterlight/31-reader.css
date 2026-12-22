@@ -567,7 +567,12 @@ html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading
 html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls #reading-panel {
   position: absolute; right: 0; bottom: calc(100% + 9px); left: auto; top: auto;
   display: grid; gap: 3px; width: min(282px, calc(100vw - 24px));
-  max-height: min(72dvh, 590px); overflow-y: auto; overscroll-behavior: contain;
+  /* Height follows the real viewport, not only width breakpoints. Above the
+     bottom dock only the space left after its inset, 40px height, 9px gap, the
+     sticky header (z-index 80, always on top in normal reading) and an 8px gap
+     is available; the panel scrolls internally when needed. */
+  max-height: min(590px, calc(100dvh - clamp(14px, 2.5vh, 28px) - 40px - 9px - var(--il-header-h) - 9px));
+  overflow-y: auto; overscroll-behavior: contain; scroll-padding-block: 6px;
   padding: 11px; color: var(--il-ink); background: var(--il-surface);
   border: 1px solid var(--il-hair-strong); border-radius: 3px;
   box-shadow: 0 24px 56px -30px rgba(10, 8, 30, .62);
@@ -676,6 +681,12 @@ html[data-theme] body.il-page.reading-focus .main:has(> .reader-shell.study-read
 html[data-theme] body.il-page.reading-focus .main:has(> .reader-shell.study-reader) > .reading-controls > .reading-focus-exit { color: var(--il-paper); background: var(--il-ink); border-color: var(--il-ink); }
 html[data-theme] body.il-page.reading-focus .main:has(> .reader-shell.study-reader) > .reading-controls #reading-panel,
 html[data-theme] body.il-page.reading-focus .main:has(> .reader-shell.study-reader) > .reading-controls :is(.reading-choose, .reading-status) { top: calc(100% + 9px); bottom: auto; right: 0; }
+html[data-theme] body.il-page.reading-focus .main:has(> .reader-shell.study-reader) > .reading-controls #reading-panel {
+  /* Focus mode opens downward from the top tray. The tray occupies at most
+     18px top inset + 50px height + 9px gap = 77px; 92px reserve leaves at
+     least 15px below the panel and the panel scrolls internally if needed. */
+  max-height: min(590px, calc(100dvh - 92px - env(safe-area-inset-bottom, 0px)));
+}
 html[data-theme] body.il-page.reading-focus .main:has(> .reader-shell.study-reader) > .reading-controls .reading-status { background: var(--il-surface); }
 
 @media (min-width: 901px) {
@@ -783,7 +794,13 @@ html[data-theme] body.il-page.reading-focus .main:has(> .reader-shell.study-read
     );
   }
   html[data-theme] body.il-page:not(.reading-focus) .main:has(> .reader-shell.study-reader) > .reading-controls {
-    right: 8px; top: 50%; bottom: auto; left: auto; transform: translateY(-50%);
+    /* Center the rail without transform/translate: a transformed fixed ancestor
+       becomes the containing block for position:fixed descendants, which pinned
+       the Aa panel (and copy/status notices) to this 40px rail instead of the
+       viewport. Auto block margins center the rail and keep descendants fixed
+       to the viewport. */
+    right: 8px; top: calc(var(--il-header-h) + 9px); bottom: max(8px, env(safe-area-inset-bottom, 0px)); left: auto;
+    height: fit-content; margin-block: auto; transform: none;
     flex-direction: column; flex-wrap: nowrap; align-items: center; justify-content: center;
     gap: 6px; max-width: 44px; background: transparent; border: 0; box-shadow: none;
   }
@@ -801,10 +818,13 @@ html[data-theme] body.il-page.reading-focus .main:has(> .reader-shell.study-read
   html[data-theme] body.il-page:not(.reading-focus) .main:has(> .reader-shell.study-reader) > .reading-controls #reading-panel {
     position: fixed; right: 56px; bottom: max(12px, env(safe-area-inset-bottom)); top: auto; left: auto;
     width: min(282px, calc(100vw - 68px));
-    max-height: min(76dvh, 590px);
+    /* Normal reading keeps the sticky header (z-index 80) above the controls
+       (55), so the panel must stay below it: reserve its height + 9px. */
+    max-height: min(590px, calc(100dvh - max(12px, env(safe-area-inset-bottom, 0px)) - var(--il-header-h) - 9px));
   }
   html[data-theme] body.il-page:not(.reading-focus) .main:has(> .reader-shell.study-reader) > .reading-controls :is(.reading-choose, .reading-status) {
     position: fixed; right: 56px; bottom: max(12px, env(safe-area-inset-bottom)); top: auto; left: auto;
+    max-width: min(290px, calc(100vw - 68px));
   }
 }
 
@@ -825,7 +845,9 @@ html[data-theme] body.il-page.reading-focus .main:has(> .reader-shell.study-read
     padding-bottom: 46px;
   }
   html[data-theme] body.il-page:not(.reading-focus) .main:has(> .reader-shell.study-reader) > .reading-controls {
-    right: 8px; top: 50%; bottom: auto; left: auto; transform: translateY(-50%);
+    /* No transform here either — see the 901–1439px rail rule above. */
+    right: 8px; top: calc(var(--il-header-h) + 9px); bottom: max(8px, env(safe-area-inset-bottom, 0px)); left: auto;
+    height: fit-content; margin-block: auto; transform: none;
     flex-direction: column; flex-wrap: nowrap; align-items: center; justify-content: center;
     gap: 6px; max-width: 44px; background: transparent; border: 0; box-shadow: none;
   }
@@ -844,10 +866,11 @@ html[data-theme] body.il-page.reading-focus .main:has(> .reader-shell.study-read
   html[data-theme] body.il-page:not(.reading-focus) .main:has(> .reader-shell.study-reader) > .reading-controls #reading-panel {
     position: fixed; right: 56px; bottom: max(10px, env(safe-area-inset-bottom)); top: auto; left: auto;
     width: min(282px, calc(100vw - 68px));
-    max-height: min(76dvh, 590px);
+    max-height: min(590px, calc(100dvh - max(10px, env(safe-area-inset-bottom, 0px)) - var(--il-header-h) - 9px));
   }
   html[data-theme] body.il-page:not(.reading-focus) .main:has(> .reader-shell.study-reader) > .reading-controls :is(.reading-choose, .reading-status) {
     position: fixed; right: 56px; bottom: max(10px, env(safe-area-inset-bottom)); top: auto; left: auto;
+    max-width: min(290px, calc(100vw - 68px));
   }
 }
 @media (max-width: 420px) {

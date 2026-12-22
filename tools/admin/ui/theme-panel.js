@@ -843,6 +843,13 @@
       else if (!state.dirty) void loadOverview();
       else void refreshSideState();
     },
+    // 艺术资源面板保存 / 回滚会改 hugo.toml：主题面板未打开过则等 activate；未脏则整页重读，
+    // 已脏则只刷新侧栏状态（绝不覆盖用户未保存的主题表单）。
+    reloadAfterExternalChange() {
+      if (!state.overview || state.saving || state.loading) return;
+      if (!state.dirty) void loadOverview();
+      else void refreshSideState();
+    },
     _state: state,
   };
 })();

@@ -285,3 +285,14 @@ Serif used 717,356 B；extra 分别为 589,300 B / 775,484 B，按缺字 `unicod
 | CMC Phase Plate | `tools/iterlight/math-art/scripts/generate_cover.py` 确定性计算绘制 | 项目原创；明确为概念图版，非数据/计算结果 |
 | Double Lens / OG 字排 | 本项目设计与栅格化 | 项目原创 |
 | 课程笔记、公式与项目文档 | 见 `data/textbooks/`、项目正文与原许可 | 本轮未改正文，许可不变 |
+
+## 12. 2.4 可配置外观层（Studio → 新站，未改变默认观感）
+
+- **唯一配置路径**：`hugo.toml [params.appearance]` 基础段新增 `ilPalette`、`ilContrast`、`ilHomeDay`、`ilHomeNight`、`ilAboutDay`、`ilAboutNight`、`ilAboutStudy`；白名单 / 默认值 / 合法范围在 `tools/admin/lib/iterlight-look.mjs`，模板消毒在 `layouts/_partials/il-appearance.html`。
+- **默认值**：`ilPalette = 'spectrum'`、`ilContrast = 'standard'`、五个槽位 = `mio-day-r3` / `celeste-night-r3` / `mio-day-r3` / `celeste-night-r3` / `double-lens-study`。默认输出与 2.3 逐字节等价（`00-tokens.css` 原 tokens 不动；新的 palette 规则只由 `html[data-il-palette]` 触发）。
+- **接线**：`layouts/baseof.html` 与 `layouts/home.html` 在 `<html>` 上输出 `data-il-palette` / `data-il-contrast`（非法值回退 `spectrum` / `standard`）；`layouts/_partials/il-art-family.html` 解析槽位 → `-{560,840,1536}.webp` 三档；三档不全或图族名非法则模板自动回退该槽位 `fallback`，并可从 `data/art-assets.yaml` 取 `work` 写入通用 alt / 图题（非默认图不再错用 2.3 作品名）。
+- **配色预设**（均含 `html[data-theme="dark"]` 对应套，位于 `00-tokens.css` 末尾）：`spectrum`（现行电光蓝 / 暖纸）；`vermilion`（暖纸 + 朱砂 / 铜橙 / 酸黄）；`jade`（冷纸 + 青玉绿 / 古金 / 青柠）。各套按语义令牌成对替换；关键对比对在 CSS 文件头注释列出（light: ink/paper 16.1、muted/paper 7.0、blue-ink/paper 6.2、cyan on night 9.6、white on blue 5.2 起；dark: ink/paper 17.2 等）。**不改变**字体、版式、阅读宽度、动效；仍有 axe incomplete（非自动通过）。
+- **对比预设**：`standard`（2.3 现行）与 `high`（`color-mix` 把正文 / muted / faint / hairline 加深，跟随当前 palette 与明暗，不写死颜色、不改布局）。
+- **槽位**：`ilHomeDay`、`ilHomeNight`（首页 3:2 主视觉 560/840/1536 srcset）；`ilAboutDay`、`ilAboutNight`、`ilAboutStudy`（关于页三图，3:2 裁切）。关于页说明文字仍为两位主持者与《双透镜习作》的固定文案；换用不同主题作品时需人工审阅文案（界面提示）。
+- **管理与验收**：Studio「艺术资源 → ITERLIGHT 新站外观」工位先写草稿，再真实预览（`hugo --config hugo.toml,override` 构建进状态目录，不写仓库），确认后保存（真实 Hugo 构建校验 + 失败回滚）；文档与接口见 `docs/admin.md` 2.4 bullet。**Art 槽位不是“已自动发布”**：保存只改工作区 / 待提交状态，上线仍走统一发布。
+- **保护边界**：该层不包含 OG 自动重生成、不写品牌标记 / 字体 / 布局；`ilOg`、`ilDensity` 等未实现，不声称可配。新立体主义候选（2.4 另一独立方向）不是此层的默认值，未进入生产 `hugo.toml`。

@@ -21,11 +21,15 @@
 {{- $projects := union $projectsRoot.Sections $projectsRoot.RegularPages -}}
 {{- $extras := $projects -}}
 {{- with $cmc }}{{ $extras = where $projects "RelPermalink" "ne" .RelPermalink }}{{ end -}}
+{{- $appearance := site.Params.appearance | default dict -}}
+{{- $ilLook := partial "il-appearance.html" . -}}
+{{- $homeDay := partial "il-art-family.html" (dict "id" $appearance.ilHomeDay "fallback" "mio-day-r3") -}}
+{{- $homeNight := partial "il-art-family.html" (dict "id" $appearance.ilHomeNight "fallback" "celeste-night-r3") -}}
 {{- $css := slice (resources.Get "css/iterlight/00-tokens.css") (resources.Get "css/iterlight/10-core.css") (resources.Get "css/iterlight/20-home.css") | resources.Concat "css/iterlight/home.css" | resources.Minify | fingerprint -}}
 {{- $early := resources.Get "js/home-tone.js" | minify | fingerprint -}}
 {{- $searchKey := resources.Get "js/search-shortcut.js" | minify | fingerprint -}}
 <!doctype html>
-<html lang="{{ site.Language.Locale }}" data-theme="light">
+<html lang="{{ site.Language.Locale }}" data-theme="light" data-il-palette="{{ $ilLook.palette }}" data-il-contrast="{{ $ilLook.contrast }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -54,12 +58,12 @@
   <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}" crossorigin="anonymous">
   <script src="{{ $early.RelPermalink }}" integrity="{{ $early.Data.Integrity }}" crossorigin="anonymous"
     data-home="true"
-    data-day="{{ "iterlight/art/mio-day-r3-1536.webp" | relURL }}"
-    data-day-mid="{{ "iterlight/art/mio-day-r3-840.webp" | relURL }}"
-    data-day-small="{{ "iterlight/art/mio-day-r3-560.webp" | relURL }}"
-    data-night="{{ "iterlight/art/celeste-night-r3-1536.webp" | relURL }}"
-    data-night-mid="{{ "iterlight/art/celeste-night-r3-840.webp" | relURL }}"
-    data-night-small="{{ "iterlight/art/celeste-night-r3-560.webp" | relURL }}"></script>
+    data-day="{{ $homeDay.large | relURL }}"
+    data-day-mid="{{ $homeDay.mid | relURL }}"
+    data-day-small="{{ $homeDay.small | relURL }}"
+    data-night="{{ $homeNight.large | relURL }}"
+    data-night-mid="{{ $homeNight.mid | relURL }}"
+    data-night-small="{{ $homeNight.small | relURL }}"></script>
 </head>
 <body class="il-page il-home" id="top" data-night-hero="true">
   <a class="skip-link" href="#main-content">{{ i18n "skipToContent" }}</a>
@@ -67,20 +71,20 @@
   <main class="il-main" id="main-content" tabindex="-1">
     <section class="il-hero" aria-labelledby="il-hero-title">
       <figure class="il-hero-art il-art-pair">
-        <img class="il-hero-portrait il-art-day" data-src="{{ "iterlight/art/mio-day-r3-840.webp" | relURL }}"
-          data-srcset="{{ "iterlight/art/mio-day-r3-560.webp" | relURL }} 560w, {{ "iterlight/art/mio-day-r3-840.webp" | relURL }} 840w, {{ "iterlight/art/mio-day-r3-1536.webp" | relURL }} 1536w"
-          sizes="100vw" width="1536" height="1024"
-          alt="{{ i18n "ilHeroAltDay" }}" fetchpriority="high" decoding="async">
-        <img class="il-hero-portrait il-art-night" data-src="{{ "iterlight/art/celeste-night-r3-840.webp" | relURL }}"
-          data-srcset="{{ "iterlight/art/celeste-night-r3-560.webp" | relURL }} 560w, {{ "iterlight/art/celeste-night-r3-840.webp" | relURL }} 840w, {{ "iterlight/art/celeste-night-r3-1536.webp" | relURL }} 1536w"
-          sizes="100vw" width="1536" height="1024"
-          alt="{{ i18n "ilHeroAltNight" }}" decoding="async">
-        <noscript><img class="il-hero-portrait il-art-day" src="{{ "iterlight/art/mio-day-r3-840.webp" | relURL }}"
-          srcset="{{ "iterlight/art/mio-day-r3-560.webp" | relURL }} 560w, {{ "iterlight/art/mio-day-r3-840.webp" | relURL }} 840w, {{ "iterlight/art/mio-day-r3-1536.webp" | relURL }} 1536w"
-          sizes="100vw" width="1536" height="1024" alt="{{ i18n "ilHeroAltDay" }}"></noscript>
+        <img class="il-hero-portrait il-art-day" data-src="{{ $homeDay.mid | relURL }}"
+          data-srcset="{{ $homeDay.small | relURL }} 560w, {{ $homeDay.mid | relURL }} 840w, {{ $homeDay.large | relURL }} 1536w"
+          sizes="100vw" width="{{ $homeDay.width }}" height="{{ $homeDay.height }}"
+          alt="{{ if $homeDay.usedFallback }}{{ i18n "ilHeroAltDay" }}{{ else }}{{ i18n "ilArtAltGeneric" (dict "work" ($homeDay.work | default (i18n "ilArtWorkFallback"))) }}{{ end }}" fetchpriority="high" decoding="async">
+        <img class="il-hero-portrait il-art-night" data-src="{{ $homeNight.mid | relURL }}"
+          data-srcset="{{ $homeNight.small | relURL }} 560w, {{ $homeNight.mid | relURL }} 840w, {{ $homeNight.large | relURL }} 1536w"
+          sizes="100vw" width="{{ $homeNight.width }}" height="{{ $homeNight.height }}"
+          alt="{{ if $homeNight.usedFallback }}{{ i18n "ilHeroAltNight" }}{{ else }}{{ i18n "ilArtAltGeneric" (dict "work" ($homeNight.work | default (i18n "ilArtWorkFallback"))) }}{{ end }}" decoding="async">
+        <noscript><img class="il-hero-portrait il-art-day" src="{{ $homeDay.mid | relURL }}"
+          srcset="{{ $homeDay.small | relURL }} 560w, {{ $homeDay.mid | relURL }} 840w, {{ $homeDay.large | relURL }} 1536w"
+          sizes="100vw" width="{{ $homeDay.width }}" height="{{ $homeDay.height }}" alt="{{ if $homeDay.usedFallback }}{{ i18n "ilHeroAltDay" }}{{ else }}{{ i18n "ilArtAltGeneric" (dict "work" ($homeDay.work | default (i18n "ilArtWorkFallback"))) }}{{ end }}"></noscript>
         <figcaption class="il-hero-art-credit">
-          <span class="il-only-light">{{ i18n "ilHeroCaptionDayName" }}</span>
-          <span class="il-only-dark">{{ i18n "ilHeroCaptionNightName" }}</span>
+          <span class="il-only-light">{{ if $homeDay.usedFallback }}{{ i18n "ilHeroCaptionDayName" }}{{ else }}{{ $homeDay.work | default (i18n "ilArtWorkFallback") }}{{ end }}</span>
+          <span class="il-only-dark">{{ if $homeNight.usedFallback }}{{ i18n "ilHeroCaptionNightName" }}{{ else }}{{ $homeNight.work | default (i18n "ilArtWorkFallback") }}{{ end }}</span>
         </figcaption>
       </figure>
       <div class="il-hero-copy">

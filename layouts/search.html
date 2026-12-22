@@ -13,4 +13,13 @@
     <ul id="searchResults" class="searchResults" aria-label="{{ i18n "searchResultsLabel" }}"></ul>
   </div>
 </article>
+{{- /* Parser-ordered (not defer) on purpose: runs after #searchbox exists and
+       before first paint so the quick-link list / scope select are in the
+       first layout. Deferring it let first paint happen with an empty list,
+       then the inserted 8 rows shifted the footer by 224px (CLS 0.06). */ -}}
+{{- $fastsearch := resources.Get "js/fastsearch.js" | js.Build (dict "params" (dict "fuseOpts" site.Params.fuseOpts)) | resources.Minify }}
+{{- $fusejs := resources.Get "js/fuse.basic.min.js" }}
+{{- $licenseJS := resources.Get "js/license.js" }}
+{{- $search := (slice $fusejs $licenseJS $fastsearch) | resources.Concat "assets/js/search.js" | fingerprint }}
+<script crossorigin="anonymous" src="{{ $search.RelPermalink }}" integrity="{{ $search.Data.Integrity }}"></script>
 {{ end }}

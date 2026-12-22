@@ -76,6 +76,11 @@ import { createSnapshot, listSnapshots, restoreSnapshot, verifySnapshot } from '
 import { parseDeckCount, readWorkbenchStatus } from './lib/workbench.mjs';
 import { artOverview, resolvePublishedArtFile, verifyArtAsset } from './lib/art.mjs';
 import { restoreTheme, saveTheme, themeOverview } from './lib/theme.mjs';
+import {
+  applyArtDraft, artWorkbench, ensureStaged, importArtCandidate, previewArtDraft,
+  removeArtCandidate, resetArtDraft, resolveCandidateFile, resolvePreviewFile,
+  restoreArtBackup, saveArtDraft,
+} from './lib/artworkbench.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const UI_DIR = path.join(HERE, 'ui');
@@ -979,12 +984,36 @@ const server = http.createServer(async (req, res) => {
   }
 
   try {
+    // ITERLIGHT 2.4 — real Hugo draft previews (built into the state dir, never the repo).
+    if (req.method === 'GET' && pathname.startsWith('/art-preview/')) {
+      const file = await resolvePreviewFile(STATE_DIR, pathname);
+      if (!file) { fail(res, 404, '找不到美术预览资源'); return; }
+      const data = await fs.readFile(file.abs);
+      res.writeHead(200, {
+        'Content-Type': file.mime, 'Content-Length': String(data.length),
+        'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff',
+      });
+      res.end(data);
+      return;
+    }
     if (!pathname.startsWith('/api/')) {
       if (req.method !== 'GET') {
         fail(res, 405, '只支持 GET');
         return;
       }
       await serveStatic(res, pathname);
+      return;
+    }
+
+    if (req.method === 'GET' && pathname.startsWith('/api/art/candidate/')) {
+      const id = decodeURIComponent(pathname.slice('/api/art/candidate/'.length));
+      const file = await resolveCandidateFile(STATE_DIR, id, searchParams.get('size'));
+      const data = await fs.readFile(file.abs);
+      res.writeHead(200, {
+        'Content-Type': file.mime, 'Content-Length': String(data.length),
+        'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff',
+      });
+      res.end(data);
       return;
     }
 
@@ -1313,6 +1342,58 @@ const server = http.createServer(async (req, res) => {
       case 'POST /api/art/verify':
         json(res, 200, await verifyArtAsset(REPO_ROOT, await readJsonBody(req)));
         return;
+      case 'GET /api/art/workbench': {
+        const pst = preview.status();
+        json(res, 200, await artWorkbench(REPO_ROOT, STATE_DIR, {
+          previewInfo: { enabled: args.preview, running: Boolean(pst.running), ready: Boolean(pst.ready), port: pst.port ?? null },
+        }));
+        return;
+      }
+      case 'POST /api/art/import':
+        json(res, 200, await importArtCandidate(REPO_ROOT, STATE_DIR, await readJsonBody(req, 32 * 1024 * 1024)));
+        return;
+      case 'POST /api/art/stage': {
+        const body = await readJsonBody(req);
+        const meta = await ensureStaged(REPO_ROOT, STATE_DIR, String(body?.id ?? ''));
+        json(res, 200, { ok: true, id: body.id, family: meta.family, warnings: meta.warnings ?? [], sizes: meta.outputs.map((o) => o.size) });
+        return;
+      }
+      case 'POST /api/art/draft':
+        json(res, 200, await saveArtDraft(REPO_ROOT, STATE_DIR, await readJsonBody(req)));
+        return;
+      case 'POST /api/art/draft/reset':
+        json(res, 200, await resetArtDraft(REPO_ROOT, STATE_DIR));
+        return;
+      case 'POST /api/art/preview': {
+        const body = await readJsonBody(req);
+        const origin = `http://${req.headers.host || `127.0.0.1:${args.port}`}`;
+        const result = await previewArtDraft(REPO_ROOT, STATE_DIR, body, { origin });
+        json(res, 200, result);
+        return;
+      }
+      case 'POST /api/art/apply': {
+        const body = await readJsonBody(req);
+        const result = await applyArtDraft(REPO_ROOT, STATE_DIR, body);
+        const previewRefresh = result.changed
+          ? await refreshPreviewAfterTheme()
+          : { attempted: false, ok: false, skipped: true, reason: '没有改动，无需刷新预览', preview: preview.status(), url: null };
+        json(res, 200, { ...result, previewRefresh, preview: preview.status(), previewEnabled: args.preview });
+        return;
+      }
+      case 'POST /api/art/restore': {
+        const body = await readJsonBody(req);
+        const result = await restoreArtBackup(REPO_ROOT, STATE_DIR, body);
+        const previewRefresh = result.changed
+          ? await refreshPreviewAfterTheme()
+          : { attempted: false, ok: false, skipped: true, reason: '没有改动，无需刷新预览', preview: preview.status(), url: null };
+        json(res, 200, { ...result, previewRefresh, preview: preview.status(), previewEnabled: args.preview });
+        return;
+      }
+      case 'POST /api/art/candidate/remove': {
+        const body = await readJsonBody(req);
+        json(res, 200, await removeArtCandidate(REPO_ROOT, STATE_DIR, body?.id));
+        return;
+      }
       case 'GET /api/theme/overview':
         json(res, 200, await themeOverview(REPO_ROOT, {
           stateDir: STATE_DIR,
@@ -1365,7 +1446,14 @@ const server = http.createServer(async (req, res) => {
       }
       return;
     }
-    fail(res, status, err?.message ?? String(err));
+    json(res, status, {
+      error: err?.message ?? String(err),
+      ...(err?.code ? { code: err.code } : {}),
+      ...(err?.details ? { details: err.details } : {}),
+      ...(err?.currentVersion ? { version: err.currentVersion } : {}),
+      ...(err?.build ? { build: err.build } : {}),
+      ...(err?.rolledBack !== undefined ? { rolledBack: Boolean(err.rolledBack) } : {}),
+    });
   }
 });
 

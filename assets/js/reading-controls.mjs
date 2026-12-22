@@ -38,6 +38,9 @@ export function initReading() {
   }
   function expand(show) {
     panel.hidden = !show;
+    // Reopening starts from the top: on short viewports the panel scrolls
+    // internally, and it must not stay halfway down from the previous visit.
+    if (show) panel.scrollTop = 0;
     open.setAttribute('aria-expanded', String(show));
   }
   function resize(value) {

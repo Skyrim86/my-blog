@@ -1,0 +1,10 @@
+{{- /* ITERLIGHT 2.4 — sanitized new-site appearance attributes.
+       Source of truth: hugo.toml [params.appearance].ilPalette / ilContrast.
+       Allowed ranges are repeated in assets/css/iterlight/00-tokens.css and
+       tools/admin/lib/theme.mjs; unknown values fall back to the template defaults. */ -}}
+{{- $app := site.Params.appearance | default dict -}}
+{{- $palette := $app.ilPalette | default "spectrum" -}}
+{{- if not (in (slice "spectrum" "vermilion" "jade") $palette) -}}{{- $palette = "spectrum" -}}{{- end -}}
+{{- $contrast := $app.ilContrast | default "standard" -}}
+{{- if not (in (slice "standard" "high") $contrast) -}}{{- $contrast = "standard" -}}{{- end -}}
+{{- return (dict "palette" $palette "contrast" $contrast) -}}

@@ -1,6 +1,7 @@
-/* ITERLIGHT Studio — 艺术资源面板（只读）。
+/* ITERLIGHT Studio — 艺术资源只读清单（已发布资产）。
    数据来自 GET /api/art/overview（真实扫描磁盘 + data/art-assets.yaml 人工说明）。
-   本面板不写任何文件：只浏览、筛选、复制、打开预览与核对当前文件哈希。 */
+   这里只浏览、筛选、复制、打开预览与核对当前文件哈希；候选导入 / 衍生 / 新站外观槽位 /
+   真实预览 / 保存 / 回滚在同面板上方的 art-workbench.js「ITERLIGHT 新站外观」工位。 */
 (function () {
   'use strict';
 
@@ -93,7 +94,7 @@
     }
     const s = state.data.summary;
     el.dataset.tone = 'ok';
-    el.innerHTML = `<strong>仅查看 · 只读</strong> · 已发布 <b>${s.published}</b> 项 · 检出引用 <b>${s.referenced}</b> 项 · 未检出引用 <b>${s.unreferenced}</b> 项 · 候选/参考安全占位 <b>${s.candidates}</b>（${s.candidateGroups} 组） · 不开放替换、上传或自动上线`;
+    el.innerHTML = `<strong>已发布资产总览</strong> · 已发布 <b>${s.published}</b> 项 · 检出引用 <b>${s.referenced}</b> 项 · 未检出引用 <b>${s.unreferenced}</b> 项 · 清单候选占位 <b>${s.candidates}</b>（${s.candidateGroups} 组） · 替换 / 本地候选 / 预览 / 保存见上方「ITERLIGHT 新站外观」工位`;
   }
 
   function renderFilters() {
@@ -184,10 +185,10 @@
     box.innerHTML = `
       <div class="art-detail-head">
         <div>
-          <p class="art-detail-kicker">已发布资产 · 只读</p>
+          <p class="art-detail-kicker">已发布资产 · 只读总览</p>
           <h3 id="art-detail-title">${esc(asset.title)}</h3>
         </div>
-        <span class="art-status-flag">只读 · 未开放替换</span>
+        <span class="art-status-flag">已发布 · 公开可用</span>
       </div>
       <a class="art-detail-preview" href="${esc(asset.previewUrl)}" target="_blank" rel="noopener" title="在新标签打开预览">
         <img src="${esc(asset.previewUrl)}" alt="${esc(asset.title)} 预览" decoding="async">
@@ -274,7 +275,7 @@
       state.verified.clear();
       if (!state.selectedId || !data.assets.some((asset) => asset.id === state.selectedId)) state.selectedId = data.assets[0]?.id ?? null;
       renderAll();
-      setStatus(`清单已更新：${data.summary.published} 项已发布，${data.summary.candidates} 项候选占位；仅查看，未发生任何写入。`, 'ok');
+      setStatus(`清单已更新：${data.summary.published} 项已发布，${data.summary.candidates} 项清单候选占位；只读总览，未写入任何文件。`, 'ok');
     } catch (err) {
       state.error = err.message;
       renderBanner();

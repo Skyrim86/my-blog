@@ -45,25 +45,44 @@ test('Studio 导航与壳层：艺术资源 / 主题两个新 tab、旧 hash 全
 
   const app = await read('tools/admin/ui/app.js');
   assert.match(app, /const TABS = \[[^\]]*'art'[^\]]*'theme'/);
-  assert.match(app, /if \(name === 'art'\) \{ window\.ArtPanel\?\.activate\?\.\(\); return; \}/);
+  assert.match(app, /if \(name === 'art'\) \{ window\.ArtPanel\?\.activate\?\.\(\); window\.ArtWorkbench\?\.activate\?\.\(\); return; \}/);
   assert.match(app, /if \(name === 'theme'\) \{ window\.ThemePanel\?\.activate\?\.\(\); return; \}/);
   assert.match(app, /window\.ArtPanel\?\.init\?\.\(\)/);
+  assert.match(app, /window\.ArtWorkbench\?\.init\?\.\(\)/);
   assert.match(app, /window\.ThemePanel\?\.init\?\.\(\)/);
   assert.match(app, /去「艺术资源」/);
   assert.match(app, /去「主题」/);
 });
 
-test('艺术资源前端：只读接口、真实校验/预览/复制，不出现写操作或上线按钮', async () => {
+test('艺术资源前端：只读总览保持安全；2.4 新站外观工位有完整草稿 / 预览 / 保存 / 回滚链路', async () => {
   const js = await read('tools/admin/ui/art.js');
   for (const needle of [
     "'/api/art/overview'", "'/api/art/verify'", "method: 'POST'", "'X-Admin-Request': '1'",
-    '仅查看', '只读', '候选', '不显示路径 / 缩略图', '新标签打开预览', '复制路径', '复制 SHA-256', '校验当前文件',
+    '只读总览', '候选', '不显示路径 / 缩略图', '新标签打开预览', '复制路径', '复制 SHA-256', '校验当前文件',
   ]) assert.ok(js.includes(needle), `art.js 缺少 ${needle}`);
-  assert.doesNotMatch(js, /\/api\/art\/(?:apply|upload|replace|delete|save)/, '本版不开放艺术资产写入接口');
+  assert.doesNotMatch(js, /\/api\/art\/(?:apply|upload|replace|delete|save|workbench|import|preview|restore)/, '只读总览脚本不发起写入 / 外观工位接口');
   assert.doesNotMatch(js, /contenteditable|draggable\s*=\s*["']true/);
   // 候选数据只按安全字段渲染，不读取 path/previewUrl。
   assert.match(js, /group\.label/);
   assert.doesNotMatch(js, /group\.(?:path|previewUrl|file|thumb)/);
+
+  const wb = await read('tools/admin/ui/art-workbench.js');
+  for (const needle of [
+    "'/api/art/workbench'", "'/api/art/import'", "'/api/art/stage'", "'/api/art/preview'",
+    "'/api/art/apply'", "'/api/art/restore'", "'/api/art/candidate/remove'", "'/api/art/draft'",
+    "'X-Admin-Request': '1'", '草稿预览已生成（未写入仓库）', '保存到仓库',
+    '再点一次确认回滚', '本地候选 · 未公开', '已自动回滚',
+  ]) assert.ok(wb.includes(needle), `art-workbench.js 缺少 ${needle}`);
+  assert.doesNotMatch(wb, /contenteditable|draggable\s*=\s*["']true|type="color"/);
+  assert.doesNotMatch(wb, /\/api\/art\/(?:upload|replace|delete)\b/, '不上传任意路径、不开放替换 / 删除已发布文件');
+  const html = await read('tools/admin/ui/index.html');
+  for (const id of ['art-appearance', 'ia-fields', 'ia-preview', 'ia-save', 'ia-reset', 'ia-backups', 'art-inbox', 'art-import-file', 'art-inbox-list']) {
+    assert.ok(html.includes(`id="${id}"`), `index.html 缺少 ${id}`);
+  }
+  for (const label of ['未保存草稿的真实 Hugo 预览', '保存到仓库并校验构建', '生成真实 Hugo 预览（不写入仓库）', '选择本地图片']) {
+    assert.ok(html.includes(label), `index.html 缺少 ${label}`);
+  }
+  assert.ok(html.includes('src="/art-workbench.js"'));
 });
 
 test('主题前端：真实 save/restore/overview 接口、客户端白名单预检与实时预览/回滚控件', async () => {

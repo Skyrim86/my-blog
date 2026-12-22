@@ -544,14 +544,53 @@
           <div id="music-rows"></div>
         </section>
 
-        <!-- ============ 外观：艺术资源（只读清单；候选只显示安全占位） ============ -->
+        <!-- ============ 外观：艺术资源（清单 + 候选导入 + 新站外观工位） ============ -->
         <section class="panel" id="panel-art" aria-labelledby="art-title">
           <div class="panel-head">
             <h2 id="art-title">艺术资源</h2>
-            <span class="hint">扫描已发布目录的真实文件：实际像素、字节、SHA-256、引用位置与许可说明。仅查看；候选与参考不自动公开。</span>
+            <span class="hint">浏览已发布资产；导入本地候选（原图留在仓库外）；在「ITERLIGHT 新站外观」里调配色、对比与五个主视觉槽位，先真实预览，再保存进仓库。候选与参考不自动公开。</span>
             <button type="button" id="art-refresh" class="ghost">刷新清单</button>
           </div>
           <div class="art-banner" id="art-banner" role="note">正在读取艺术资源清单…</div>
+
+          <!-- ITERLIGHT 2.4：新站外观工位（草稿 → 真实预览 → 保存 → 备份回滚） -->
+          <section class="ia-workbench" id="art-appearance" aria-labelledby="ia-title">
+            <div class="ia-head">
+              <div>
+                <h3 id="ia-title">ITERLIGHT 新站外观</h3>
+                <p class="hint">写 <code>hugo.toml</code> 的 <code>[params.appearance]</code>：<code>ilPalette</code>（配色）、<code>ilContrast</code>（对比）与五个 <code>il*</code> 主视觉槽位。草稿可先用真实 Hugo 预览（不写入仓库）；保存前备份、版本冲突检查、构建校验，失败自动回滚。</p>
+              </div>
+              <div class="ia-head-side">
+                <span class="theme-pill" id="ia-state" data-tone="idle">尚未读取</span>
+                <button type="button" id="ia-reload" class="ghost tiny">重载外观</button>
+              </div>
+            </div>
+            <div id="ia-fields" class="ia-fields" aria-live="off"></div>
+            <div class="ia-actions">
+              <button type="button" id="ia-preview" class="ghost" disabled>生成真实 Hugo 预览（不写入仓库）</button>
+              <button type="button" id="ia-save" class="primary" disabled>保存到仓库并校验构建</button>
+              <button type="button" id="ia-reset" class="ghost" disabled>放弃未保存改动</button>
+              <a id="ia-open-preview" class="theme-link-btn" target="_blank" rel="noopener" hidden>新标签打开草稿预览 ↗</a>
+            </div>
+            <div id="ia-feedback" class="theme-feedback ia-feedback" role="status" aria-live="polite">正在读取新站外观…</div>
+            <div id="ia-errors" class="theme-errors" role="alert" hidden></div>
+            <details id="ia-build-log-wrap" class="theme-build-log" hidden>
+              <summary>最近一次预览 / 构建日志</summary>
+              <pre id="ia-build-log"></pre>
+            </details>
+            <div id="ia-preview-wrap" class="ia-preview-wrap" hidden>
+              <div class="ia-preview-bar">
+                <strong>未保存草稿的真实 Hugo 预览</strong>
+                <span class="hint">来自草稿配置的独立构建；不是公开站点，也没有改动仓库。</span>
+              </div>
+              <iframe id="ia-preview-frame" title="ITERLIGHT 新站外观草稿预览" loading="lazy"></iframe>
+            </div>
+            <details class="ia-backups-wrap" id="ia-backups-wrap">
+              <summary>最近外观备份与回滚</summary>
+              <div id="ia-backups" class="ia-backups"></div>
+            </details>
+          </section>
+
           <div class="art-toolbar">
             <label class="art-search">
               <span class="sr-only">搜索艺术资源</span>
@@ -582,13 +621,26 @@
             </div>
             <div id="art-candidates" class="art-candidate-grid"></div>
           </section>
+          <section class="art-inbox" id="art-inbox" aria-labelledby="art-inbox-title">
+            <div class="art-section-head">
+              <h3 id="art-inbox-title">本地候选 · 导入、衍生与本机预览</h3>
+              <span class="hint">原图只在仓库外的管理状态目录 <code>art-inbox</code>；公开站只会收到确认保存后的 WebP 衍生（<code>local-&lt;id&gt;-*.webp</code>）。</span>
+            </div>
+            <div class="art-import-row">
+              <label class="art-btn" for="art-import-file">选择本地图片…</label>
+              <input type="file" id="art-import-file" accept="image/png,image/jpeg,image/webp" multiple hidden>
+              <span class="hint" id="art-import-name">支持 PNG / JPEG / WebP；单张 ≤20 MB，宽 ≥560px（推荐 1536×1024 横幅）。导入只在本机。</span>
+              <span id="art-import-status" class="art-status" role="status" aria-live="polite"></span>
+            </div>
+            <div id="art-inbox-list" class="art-inbox-list"></div>
+          </section>
         </section>
 
         <!-- ============ 外观：主题（只改 [params.appearance] 高频字段） ============ -->
         <section class="panel" id="panel-theme" aria-labelledby="theme-title">
           <div class="panel-head">
             <h2 id="theme-title">主题</h2>
-            <span class="hint">只改 hugo.toml <code>[params.appearance]</code> 内已存在的高频参数：默认预设、壁纸、位置与蒙版。保存前备份、版本冲突检查、真实 Hugo 构建校验，失败自动回滚；CSS 令牌只读。</span>
+            <span class="hint">本面板管理旧 PaperMod 页的壁纸预设（defaultPreset / 壁纸 / 位置 / 蒙版）。新 ITERLIGHT 首页 / 关于 / 工坊的配色（ilPalette）、对比（ilContrast）与主视觉槽位（il*）已接到「艺术资源」面板的「ITERLIGHT 新站外观」工位，两处共用同一个 <code>[params.appearance]</code> 与同一套备份 / 校验 / 回滚。</span>
             <button type="button" id="theme-reload" class="ghost">重载配置</button>
           </div>
           <div class="theme-statusbar" role="status" aria-live="polite">
@@ -627,7 +679,7 @@
               </section>
               <section class="theme-card" aria-labelledby="theme-roles-title">
                 <div class="theme-card-head">
-                  <h3 id="theme-roles-title">主页 / 关于页角色作品（只读）</h3>
+                  <h3 id="theme-roles-title">主页 / 关于页主视觉（由艺术资源面板管理）</h3>
                   <button type="button" id="theme-go-art" class="ghost tiny">去艺术资源 →</button>
                 </div>
                 <div id="theme-roles" class="theme-roles"></div>
@@ -741,6 +793,7 @@
 <script src="/knowledge.js"></script>
 <script src="/studio.js"></script>
 <script src="/art.js"></script>
+<script src="/art-workbench.js"></script>
 <script src="/theme-panel.js"></script>
 <script src="/app.js"></script>
 </body>

@@ -860,3 +860,87 @@ p.theme-sample-kicker { margin-bottom: 4px; }
 @media (prefers-reduced-motion: reduce) {
   .art-card, .art-btn, .theme-preset-option, .art-thumb img { transition: none !important; }
 }
+
+/* ==========================================================================
+   ITERLIGHT 2.4 — 新站外观工位（art-workbench.js） + 本地候选 inbox
+   ========================================================================== */
+.ia-workbench {
+  margin: 14px 0 18px;
+  padding: 14px 16px;
+  border: 2px solid var(--ink);
+  background: var(--bg-elevated);
+  border-radius: 2px;
+  min-width: 0;
+}
+.ia-head { display: flex; flex-wrap: wrap; gap: 10px 16px; justify-content: space-between; align-items: flex-start; }
+.ia-head > div:first-child { flex: 1 1 420px; min-width: 0; }
+.ia-head h3 { margin: 0 0 4px; font: 800 15px/1.35 var(--font-display); letter-spacing: -.005em; color: var(--fg); }
+.ia-head .hint { margin: 0; max-width: 92ch; }
+.ia-head-side { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex: none; }
+.ia-fields { display: grid; gap: 10px; margin-top: 12px; }
+.ia-group { margin: 0; padding: 6px 10px 10px; border: 1px solid var(--border); border-radius: 2px; min-width: 0; }
+.ia-group > legend { padding: 0 6px; font: 700 12px/1.4 var(--font-display); color: var(--fg); }
+.ia-group > legend code { font: 500 10.5px/1.4 var(--font-mono); color: var(--muted); }
+.ia-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 6px; }
+.ia-option {
+  display: flex; gap: 8px; align-items: flex-start; padding: 8px 9px;
+  border: 1px solid var(--border); border-radius: 2px; background: var(--card); cursor: pointer;
+}
+.ia-option input { margin-top: 2px; accent-color: var(--accent); }
+.ia-option > span { display: grid; gap: 2px; min-width: 0; }
+.ia-option strong { font-size: 12.5px; line-height: 1.5; color: var(--fg); }
+.ia-option small { font-size: 11px; line-height: 1.6; color: var(--muted); }
+.ia-option.is-on { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
+.ia-slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 8px; }
+.ia-slot {
+  display: grid; gap: 4px; padding: 8px 9px; min-width: 0;
+  border: 1px solid var(--border); border-radius: 2px; background: var(--card);
+}
+.ia-slot-head { display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: baseline; }
+.ia-slot-head strong { font-size: 12.5px; line-height: 1.5; color: var(--fg); }
+.ia-slot-head code { font: 500 10.5px/1.5 var(--font-mono); color: var(--muted); }
+.ia-slot-saved { margin-left: auto; font-size: 10.5px; color: var(--muted); overflow-wrap: anywhere; }
+.ia-slot-saved.is-changed { color: var(--warn-border); font-weight: 650; }
+.ia-slot-row { display: flex; gap: 8px; align-items: center; min-width: 0; }
+.ia-slot-thumb { width: 88px; height: 59px; flex: none; object-fit: cover; border: 1px solid var(--border); background: var(--bg); }
+.ia-slot-row select { flex: 1; min-width: 0; font-size: 12px; }
+.ia-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 12px; }
+.ia-feedback { margin-top: 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ia-preview-wrap { margin-top: 10px; border: 1px solid var(--border); background: var(--card); }
+.ia-preview-bar { display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; padding: 8px 11px; border-bottom: 1px solid var(--border); }
+.ia-preview-bar .hint { margin: 0; }
+.ia-preview-wrap iframe { display: block; width: 100%; height: 620px; max-height: 72vh; border: 0; background: var(--bg); }
+.ia-backups-wrap { margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--border); }
+.ia-backups-wrap summary { cursor: pointer; font-weight: 650; font-size: 12px; }
+.ia-backups { display: grid; gap: 6px; margin-top: 8px; }
+.ia-backup { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; padding: 7px 9px; border: 1px solid var(--border); background: var(--card); }
+.ia-backup-main { display: grid; gap: 2px; min-width: 0; }
+.ia-backup-main .hint { margin: 0; overflow-wrap: anywhere; }
+.ia-backup[data-status="ok"] { border-left: 3px solid var(--ok); }
+.ia-backup[data-status="rolled-back"], .ia-backup[data-status="error"] { border-left: 3px solid var(--danger); }
+.ia-backup[data-status="restored"] { border-left: 3px solid var(--warn-border); }
+
+.art-inbox { margin-top: 18px; padding-top: 14px; border-top: 2px solid var(--ink); min-width: 0; }
+.art-import-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 10px; }
+.art-import-row .art-btn { cursor: pointer; }
+.art-import-row #art-import-status:empty { display: none; }
+.art-inbox-list { display: grid; gap: 8px; }
+.ia-inbox-item { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 10px; padding: 10px; border: 1px solid var(--border); border-radius: 2px; background: var(--card); }
+.ia-inbox-thumb { display: block; aspect-ratio: 3 / 2; overflow: hidden; border: 1px solid var(--border); background: var(--bg); }
+.ia-inbox-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ia-inbox-body { display: grid; gap: 4px; align-content: start; min-width: 0; }
+.ia-inbox-body h4 { margin: 0; font: 750 13px/1.45 var(--font-display); color: var(--fg); overflow-wrap: anywhere; }
+.ia-inbox-body p { margin: 0; overflow-wrap: anywhere; }
+.ia-inbox-links { display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: 11.5px; }
+.ia-inbox-links a { color: var(--accent); }
+.ia-inbox-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 4px; }
+.ia-inbox-use { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--muted); }
+.ia-inbox-use select { min-width: 0; max-width: 250px; font-size: 11.5px; }
+
+@media (max-width: 640px) {
+  .ia-workbench { padding: 10px; }
+  .ia-head-side { flex-direction: row; align-items: center; }
+  .ia-preview-wrap iframe { height: 420px; }
+  .ia-inbox-item { grid-template-columns: 92px minmax(0, 1fr); }
+  .ia-slot-thumb { width: 68px; height: 46px; }
+}

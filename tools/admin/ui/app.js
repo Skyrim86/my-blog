@@ -401,7 +401,7 @@ function activateTab(name, { silent = false, reuseList = false } = {}) {
   if (name === 'concepts') return window.loadConcepts();
   if (name === 'music') loadMusic();
   if (name === 'deck') loadDeck();
-  if (name === 'art') { window.ArtPanel?.activate?.(); return; }
+  if (name === 'art') { window.ArtPanel?.activate?.(); window.ArtWorkbench?.activate?.(); return; }
   if (name === 'theme') { window.ThemePanel?.activate?.(); return; }
   if (name === 'check') loadCheckItems();
 }
@@ -4571,6 +4571,7 @@ function initExtras() {
   initCardLib();
   initDeck();
   window.ArtPanel?.init?.();
+  window.ArtWorkbench?.init?.();
   window.ThemePanel?.init?.();
   // 正文里直接粘贴截图：插图最顺手的路径，不必先存成文件再拖进来
   $('editor').addEventListener('paste', (ev) => {

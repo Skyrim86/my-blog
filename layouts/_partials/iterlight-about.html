@@ -12,6 +12,10 @@
 {{- $projects := union $projectRoot.Sections $projectRoot.RegularPages -}}
 {{- $posts := where (where site.RegularPages "Section" "posts") "Draft" false -}}
 {{- $project := site.GetPage "/projects/my-blog" -}}
+{{- $appearance := site.Params.appearance | default dict -}}
+{{- $aboutDay := partial "il-art-family.html" (dict "id" $appearance.ilAboutDay "fallback" "mio-day-r3") -}}
+{{- $aboutNight := partial "il-art-family.html" (dict "id" $appearance.ilAboutNight "fallback" "celeste-night-r3") -}}
+{{- $aboutStudy := partial "il-art-family.html" (dict "id" $appearance.ilAboutStudy "fallback" "double-lens-study") -}}
 <article class="il-about">
   <header class="il-about-hero il-shell">
     <div class="il-about-hero-copy">
@@ -44,45 +48,45 @@
       <div class="il-about-diptych">
         <article class="il-figure il-figure--mio">
           <figure class="il-figure-art">
-            <img src="{{ "iterlight/art/mio-day-r3-840.webp" | relURL }}"
-              srcset="{{ "iterlight/art/mio-day-r3-560.webp" | relURL }} 560w, {{ "iterlight/art/mio-day-r3-840.webp" | relURL }} 840w, {{ "iterlight/art/mio-day-r3-1536.webp" | relURL }} 1536w"
-              sizes="(max-width: 860px) 92vw, 44vw" width="1536" height="1024"
-              alt="{{ i18n "ilHeroAltDay" }}" loading="lazy" decoding="async">
+            <img src="{{ $aboutDay.mid | relURL }}"
+              srcset="{{ $aboutDay.small | relURL }} 560w, {{ $aboutDay.mid | relURL }} 840w, {{ $aboutDay.large | relURL }} 1536w"
+              sizes="(max-width: 860px) 92vw, 44vw" width="{{ $aboutDay.width }}" height="{{ $aboutDay.height }}"
+              alt="{{ if $aboutDay.usedFallback }}{{ i18n "ilHeroAltDay" }}{{ else }}{{ i18n "ilArtAltGeneric" (dict "work" ($aboutDay.work | default (i18n "ilArtWorkFallback"))) }}{{ end }}" loading="lazy" decoding="async">
           </figure>
           <div class="il-figure-copy">
             <p class="il-figure-role">{{ i18n "ilDayRoleShort" }}</p>
             <h3>{{ i18n "ilAboutMioName" }}<small lang="en">{{ i18n "ilAboutMioLatin" }}</small></h3>
             <p class="il-figure-body">{{ i18n "ilAboutMioBody" }}</p>
-            <p class="il-figure-arttitle">{{ i18n "ilAboutMioArtTitle" }}</p>
+            <p class="il-figure-arttitle">{{ if $aboutDay.usedFallback }}{{ i18n "ilAboutMioArtTitle" }}{{ else }}《{{ $aboutDay.work | default (i18n "ilArtWorkFallback") }}》{{ end }}</p>
           </div>
         </article>
 
         <article class="il-figure il-figure--celeste">
           <figure class="il-figure-art">
-            <img src="{{ "iterlight/art/celeste-night-r3-840.webp" | relURL }}"
-              srcset="{{ "iterlight/art/celeste-night-r3-560.webp" | relURL }} 560w, {{ "iterlight/art/celeste-night-r3-840.webp" | relURL }} 840w, {{ "iterlight/art/celeste-night-r3-1536.webp" | relURL }} 1536w"
-              sizes="(max-width: 860px) 92vw, 44vw" width="1536" height="1024"
-              alt="{{ i18n "ilHeroAltNight" }}" loading="lazy" decoding="async">
+            <img src="{{ $aboutNight.mid | relURL }}"
+              srcset="{{ $aboutNight.small | relURL }} 560w, {{ $aboutNight.mid | relURL }} 840w, {{ $aboutNight.large | relURL }} 1536w"
+              sizes="(max-width: 860px) 92vw, 44vw" width="{{ $aboutNight.width }}" height="{{ $aboutNight.height }}"
+              alt="{{ if $aboutNight.usedFallback }}{{ i18n "ilHeroAltNight" }}{{ else }}{{ i18n "ilArtAltGeneric" (dict "work" ($aboutNight.work | default (i18n "ilArtWorkFallback"))) }}{{ end }}" loading="lazy" decoding="async">
           </figure>
           <div class="il-figure-copy">
             <p class="il-figure-role">{{ i18n "ilNightRoleShort" }}</p>
             <h3>{{ i18n "ilAboutCelesteName" }}<small lang="en">{{ i18n "ilAboutCelesteLatin" }}</small></h3>
             <p class="il-figure-body">{{ i18n "ilAboutCelesteBody" }}</p>
-            <p class="il-figure-arttitle">{{ i18n "ilAboutCelesteArtTitle" }}</p>
+            <p class="il-figure-arttitle">{{ if $aboutNight.usedFallback }}{{ i18n "ilAboutCelesteArtTitle" }}{{ else }}《{{ $aboutNight.work | default (i18n "ilArtWorkFallback") }}》{{ end }}</p>
           </div>
         </article>
       </div>
 
       <figure class="il-about-study">
         <div class="il-about-study-art">
-          <img src="{{ "iterlight/art/double-lens-study-840.webp" | relURL }}"
-            srcset="{{ "iterlight/art/double-lens-study-560.webp" | relURL }} 560w, {{ "iterlight/art/double-lens-study-840.webp" | relURL }} 840w, {{ "iterlight/art/double-lens-study-1536.webp" | relURL }} 1536w"
-            sizes="(max-width: 860px) 92vw, 58vw" width="1536" height="1024"
-            alt="{{ i18n "ilAboutStudyAlt" }}" loading="lazy" decoding="async">
+          <img src="{{ $aboutStudy.mid | relURL }}"
+            srcset="{{ $aboutStudy.small | relURL }} 560w, {{ $aboutStudy.mid | relURL }} 840w, {{ $aboutStudy.large | relURL }} 1536w"
+            sizes="(max-width: 860px) 92vw, 58vw" width="{{ $aboutStudy.width }}" height="{{ $aboutStudy.height }}"
+            alt="{{ if $aboutStudy.usedFallback }}{{ i18n "ilAboutStudyAlt" }}{{ else }}{{ i18n "ilArtAltGeneric" (dict "work" ($aboutStudy.work | default (i18n "ilArtWorkFallback"))) }}{{ end }}" loading="lazy" decoding="async">
         </div>
         <figcaption class="il-about-study-copy">
           <p class="il-figure-role">{{ i18n "ilAboutStudyKicker" }}</p>
-          <h3>{{ i18n "ilAboutStudyTitle" }}</h3>
+          <h3>{{ if $aboutStudy.usedFallback }}{{ i18n "ilAboutStudyTitle" }}{{ else }}《{{ $aboutStudy.work | default (i18n "ilArtWorkFallback") }}》{{ end }}</h3>
           <p>{{ i18n "ilAboutStudyBody" }}</p>
         </figcaption>
       </figure>
