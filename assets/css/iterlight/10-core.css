@@ -274,3 +274,16 @@ html[data-theme="dark"] .il-art-pair > .il-art-night { display: block; }
   .il-index[popover] { margin-right: 10px; width: calc(100vw - 20px); }
   .il-index-grid { gap: 0 18px; }
 }
+
+/* 320–360px phones: keep header tools inside the 20px gutter. The brand mark+name
+   remain; the CN tag and the menu button's visible word hide (button keeps its
+   aria-label). Before this rule .il-tools ended at x=341 on a 320px viewport. */
+@media (max-width: 360px) {
+  .il-header-inner { gap: 6px; }
+  .il-brand { gap: 6px; }
+  .il-brand-cn { display: none; }
+  .il-tools { gap: 4px; }
+  .il-theme { padding-inline: 7px; }
+  .il-menu-btn { padding-inline: 8px; }
+  .il-menu-btn > span:not(.il-menu-bars) { display: none; }
+}

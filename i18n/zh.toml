@@ -3376,7 +3376,7 @@ other = "关闭搜索"
 other = "ITERLIGHT 主视觉：{{ .work }}"
 
 [ilArtWorkFallback]
-other = "未命名作品"
+other = "未定稿候选"
 
 [ilArtGenericLabel]
 other = "主视觉"
