@@ -123,7 +123,9 @@ Windows 需把 `.venv\Scripts` 放进 PATH，否则 MCP stdio 测试找不到 `c
   基础首包 120 KiB、单课程分片 71 KiB、全课程最坏 249 KiB（预算 280 KiB）。
 - Studio：`node --test tools/admin/test/*.test.mjs tools/studio/test/*.test.mjs` 45 通过；
   `python tools/course-studio/test_store.py` 7 通过；隔离 `KB_ROOT` 的
-  confirm → check → remove → sync 实测通过，真实 KB 无 diff。
+  confirm → check → remove → sync 实测通过，真实 KB 无 diff。实际启动统一入口后，
+  文件列表 52 项、打开手记正文并加载预览、UI 快检 14 项（1 项知识库本机非阻断警告）
+  均正常。
 - 体积：`report-size.sh` 通过（整站 42,836 KB raw / 25,936 KB gzip；单页最大
   847 KB raw / 74 KB gzip）。
 - 说明：音乐只在 Chromium/Edge 验证；Firefox/Safari 未测。新的夜间角色图未生成
