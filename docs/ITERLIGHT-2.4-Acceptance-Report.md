@@ -12,7 +12,7 @@
 | A 公开站 | 短视口 Aa 修复；搜索 CLS 0.06→0；320px 头部溢出修复；PDF/搜索/音乐/主题回归 |
 | B Studio | 艺术资源「本地候选 → 衍生 → 真实 Hugo 预览 → 保存 → 备份回滚」闭环；`ilPalette` / `ilContrast` / 五个主视觉槽位接到首页与关于页 |
 | C 图像工具 | 官方 Codex CLI `image_gen` 交接工具（`tools/art/codex-art.mjs` + skill）；官方 Images API adapter 仅离线；本工具真实生成 3 张新立体主义候选（本地） |
-| D 新立体主义 | 独立本地原型 <http://127.0.0.1:4410/neocubism/>；3 张候选原图 + 设计说明/对照/截图；**未上线、未定稿** |
+| D 新立体主义 | 独立本地原型 <http://127.0.0.1:4410/>；3 张候选原图 + 设计说明/对照/截图；**未上线、未定稿** |
 | 保护 | 未改真实课程/手记/知识库正文；未发布新艺术到生产；`themes/`、`content/`、`course-chapters/` 无 diff |
 
 ## 1. A · 公开站
@@ -51,8 +51,10 @@
 ## 4. D · 新立体主义探索（本地 / 未定稿）
 
 - 候选：`work/iterlight-2.4/neocubism/raw/`（01《折页与透镜》v0：解构不够；02《夜的两面》Céleste 夜；03《页即空间·习作 B》Mio 日）+ `CANDIDATES.md` 来源/自评/待定项。
-- 原型：<http://127.0.0.1:4410/neocubism/>（localhost，独立静态站，无 CDN）。页面：首页、关于·作品、工坊、课程、读本样张、对照 2.3。
+- 原型：<http://127.0.0.1:4410/>（localhost，独立静态站，无 CDN）。页面：首页、关于·作品、工坊、课程、读本样张、对照 2.3。
+- 检查：Edge + axe-core 4.14.1：**92/92 checks**，36/36 矩阵行（6 页 × 1440×900 / 1156×603 / 390×844 × 昼夜）无 pageerror / console error / 失败请求 / 横向溢出 / 破图；38 个内部目标全 200、24 个 hash 目标存在；主题跨页持久 8 步；reduced-motion 生效；截图 28 张。axe：violations = **0 节点**，**incomplete = 1668 节点（全部 color-contrast）**——来自 KaTeX 的 aria-hidden span、伪元素图版与装饰箭头，**不能据此宣称全站对比度通过**；另有独立令牌算术 35 对（正文最低 4.52:1、焦点环最低 4.86:1）只覆盖令牌组合。
 - 设计：受控几何解构（清晰网格 / 折面与视角驱动的不对称版式 / 高饱和大色面 + 纸白留白 / 读本保持安静）；昼夜两态；不沿用 2.3 的发光透镜/彩虹飘带语言。
-- 证据：`work/iterlight-2.4/neocubism/docs/{DESIGN-NOTE.md,COMPARISON.md,checks/,screenshots/}`。
+- 证据：`work/iterlight-2.4/neocubism/docs/{DESIGN-NOTE.md,COMPARISON.md,CHECK-REPORT.md,checks/,screenshots/}`；`README.md` 有复跑入口。
+- 限制：原型不含 2.3 的搜索索引、音乐、PDF、整本读本目录、专注/沉浸等，不能直接替换正式站；未测 Firefox/Safari/读屏；本地性能记录不能与线上比较；候选画作版权/许可清理未完成。
 - 状态：**未选画风、未部署、未进入正式 `hugo.toml` 槽位默认值**。需要所有者决定：新立体主义是否作为正式画风、解构强度、元素数量与系列方向。
 - 说明：计划提及的更早实验（《折叠的夜》《未翻过的一页》《页即空间》）未在工作区/可检索会话中找到文件，本轮未看过其原图；01–03 是依计划书面方向独立新做。
