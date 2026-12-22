@@ -172,3 +172,19 @@ node work/iterlight-2.2/baseline/measure.cjs --base=http://127.0.0.1:4313/my-blo
 ```
 
 （`work/…` 为过程区，不随仓库发布；截图、原图、日志与全部 JSON 在 `work/iterlight-2.3/`。）
+
+## 8. 部署记录
+
+- 代码提交：`9f2c7679c4900a6eac1e4d42982e2df62aaa463d`（`feat(iterlight): 2.3 official
+  Codex art, search/music/reader fixes, Studio art+theme panels`），已推送到
+  `Skyrim86/my-blog` 的 `main`。
+- CI：<https://github.com/Skyrim86/my-blog/actions/runs/51002256674> —
+  **Deploy Hugo Site to GitHub Pages · success**（push-blog 复核 111s）。
+- 线上抽查（2026-12-22 15:41–15:44 Asia/Shanghai）：首页、关于、TSA lesson-01、quotes、
+  search 均 HTTP 200；首页含 `mio-day-r3-1536`、关于含 `double-lens-study-840`；TSA
+  lesson-01 的 Aa 面板 PDF 指向 `time-series-analysis-notes.pdf`，不含回归 PDF；线上
+  搜索浏览器回归 48/48；线上暗色首屏只请求 `celeste-night-r3-1536.webp`（无日图）；读本
+  1024/1280/1366/1440 控件重叠 0 命中、主题切换 scrollY 保持 1400；线上音乐点击播放后
+  `正在播放` 与 `暂停` 图标/标签一致。证据：`work/iterlight-2.3/evidence/
+  search-browser-live.json` 与 `live-check.cjs`、`live-music-check.cjs`、`overlap-probe.cjs`
+  的实时输出。
