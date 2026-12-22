@@ -214,6 +214,22 @@ import { findReaderPages, indexLoader, normalizeQuery } from './search-rank.mjs'
     syncToc();
   }
 })();
+/* MathML headers are exposed to assistive tech, but axe still treats a <th>
+   containing only KaTeX as empty. Give those headers the source TeX label. */
+document.querySelectorAll('.reader-content th').forEach(function (th) {
+  if (th.hasAttribute('aria-label') || !th.querySelector('.katex')) return;
+  var annotation = th.querySelector('annotation[encoding="application/x-tex"]');
+  if (annotation && annotation.textContent.trim()) {
+    var label = annotation.textContent.trim();
+    th.setAttribute('aria-label', label);
+    var mathml = th.querySelector('.katex-mathml');
+    if (mathml) mathml.setAttribute('aria-hidden', 'true');
+    var sr = document.createElement('span');
+    sr.className = 'table-math-label';
+    sr.textContent = label;
+    th.appendChild(sr);
+  }
+});
 import { initReading } from './reading-controls.mjs';
 import { initReaderMemory } from './reader-memory.mjs';
 initReading();

@@ -43,12 +43,12 @@
   function sync(btn) {
     btn.textContent = name(next());
     btn.title = '切换到' + name(next()) + '模式';
+    btn.setAttribute('aria-label', '切换到' + name(next()) + '模式');
   }
 
   document.addEventListener('DOMContentLoaded', function () {
     var btn = document.getElementById('theme-toggle');
     if (!btn) return;
-    btn.setAttribute('aria-label', '切换夜间模式');
     sync(btn);
     btn.addEventListener('click', function () {
       var theme = next();

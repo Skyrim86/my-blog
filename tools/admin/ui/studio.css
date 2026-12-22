@@ -157,7 +157,7 @@ html[data-theme="dark"] body::before {
   padding: 4px 10px 5px;
   font: 600 9px/1.5 var(--font-mono);
   letter-spacing: .16em;
-  color: color-mix(in srgb, var(--nav-muted) 72%, transparent);
+  color: color-mix(in srgb, var(--nav-muted) 90%, transparent);
 }
 #tabs button[data-tab],
 #tabs button[data-nav] {
@@ -200,6 +200,8 @@ button.active .nav-glyph {
 }
 .nav-text strong { font-size: 13px; font-weight: 650; letter-spacing: .02em; }
 .nav-text small { font-size: 10px; opacity: .62; letter-spacing: .01em; }
+[data-tab][aria-current="page"] .nav-text small { opacity: .95; }
+.drop-zone .drop-hint { opacity: 1; }
 .nav-sub {
   margin: 2px 0 4px 22px;
   padding-left: 12px;
@@ -241,7 +243,7 @@ button.active .nav-glyph {
   font-size: 10px;
 }
 .sidebar-foot kbd { border-color: rgba(248, 242, 233, .22); color: #D8D2E8; background: rgba(248, 242, 233, .05); }
-.local-tag { letter-spacing: .14em; font-family: var(--font-mono); font-size: 9px; }
+.local-tag { letter-spacing: .14em; font-family: var(--font-mono); font-size: 9px; color: color-mix(in srgb, var(--nav-muted) 90%, transparent); }
 
 /* ---------- 顶栏：一条安静的纸面索引条 ---------- */
 .topbar {

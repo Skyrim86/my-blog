@@ -59,7 +59,7 @@
           {{- $summary := .intro | plainify | htmlUnescape }}
           {{- with $ed.summary }}{{ $summary = . | plainify | htmlUnescape }}{{ end }}
           <li data-course-card data-subject="{{ .subject }}" data-search="{{ printf "%s %s %s" .title $subject.name $summary | lower }}">
-            <a href="{{ printf "courses/%s/" .id | relLangURL }}" aria-label="{{ .title }} · {{ $subject.name }}">
+      <a href="{{ printf "courses/%s/" .id | relLangURL }}">
               <span class="il-course-card-top">
                 <span class="il-course-card-subject">{{ $subject.name }}</span>
                 {{- with $ed.code }}<span class="il-course-card-code" lang="en">{{ . }}</span>{{ end -}}

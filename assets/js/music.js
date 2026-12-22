@@ -384,10 +384,10 @@
   ui.innerHTML = `<button class="mini" type="button" hidden aria-controls="music-panel" aria-expanded="false">${mini}</button>
     <section class="panel" id="music-panel" role="dialog" aria-modal="false" aria-labelledby="music-title" hidden>
       <div class="spectrum-rule" aria-hidden="true"></div>
-      <header class="panel-head">
+      <div class="panel-head">
         <p class="masthead">ITERLIGHT <span aria-hidden="true">/</span> SOUND INDEX</p>
         <button class="icon-btn close" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/></svg></button>
-      </header>
+      </div>
       <div class="sleeve-row">
         <figure class="cover">${cover}</figure>
         <div class="track-copy">
@@ -465,7 +465,6 @@
   get('[data-now]').textContent = labels.now
   get('[data-queue]').textContent = labels.queue
   get('[data-source]').textContent = labels.source
-  panelRefs.queueToggle.setAttribute('aria-label', labels.queue)
 
   let currentList = null, choices = [], chooser = null
   let panelOpen = false, opener = null, lastTrack, lastMuted, lastPlaying

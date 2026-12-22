@@ -52,7 +52,7 @@
       jump.type = 'button';
       jump.className = 'practice-jump';
       jump.dataset.practiceJump = String(index);
-      jump.setAttribute('aria-label', fill(labels.jump, { n: pad(index + 1), source: source || label }));
+      jump.title = fill(labels.jump, { n: pad(index + 1), source: source || label });
       const number = document.createElement('span');
       number.className = 'jump-num';
       number.textContent = pad(index + 1);

@@ -1171,6 +1171,12 @@ function updatePublishControls() {
 function setupEmbedUi() {
   if (!STUDIO_EMBEDDED || $('#embedNav')) return;
   const main = $('.main');
+  if (main && !main.querySelector('h1')) {
+    const heading = document.createElement('h1');
+    heading.className = 'sr-only';
+    heading.textContent = '课程工作台';
+    main.prepend(heading);
+  }
   const nav = document.createElement('div');
   nav.id = 'embedNav';
   nav.className = 'embed-nav';

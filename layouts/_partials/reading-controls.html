@@ -18,9 +18,9 @@
   <button type="button" class="reading-open" aria-expanded="false" aria-label="{{ i18n "readTools" }}" aria-controls="reading-panel" title="{{ i18n "readTools" }}">Aa</button>
   <div id="reading-panel" hidden>
     <div role="group" aria-label="{{ i18n "readTextSize" }}">
-      <button type="button" data-step-size="-1" aria-label="{{ i18n "readSmaller" }}">A−</button>
-      <button type="button" data-reset-size title="{{ i18n "readReset" }}" aria-label="{{ i18n "readReset" }}"><output>100%</output></button>
-      <button type="button" data-step-size="1" aria-label="{{ i18n "readLarger" }}">A+</button>
+      <button type="button" data-step-size="-1">A−<span class="sr-only">{{ i18n "readSmaller" }}</span></button>
+      <button type="button" data-reset-size title="{{ i18n "readReset" }}"><output>100%</output><span class="sr-only">{{ i18n "readReset" }}</span></button>
+      <button type="button" data-step-size="1">A+<span class="sr-only">{{ i18n "readLarger" }}</span></button>
     </div>
     <div class="reading-field">
       <span class="reading-field-label" id="reading-width-label">{{ i18n "readTextWidth" }}</span>

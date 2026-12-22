@@ -106,7 +106,7 @@
         <section class="panel active" id="panel-create">
           <div class="panel-head">
             <h2>案头 · 新建内容</h2>
-            <div class="drop-zone compact" id="create-drop" tabindex="0" role="button" aria-label="拖入或选择 markdown 文件">
+<div class="drop-zone compact" id="create-drop" tabindex="0" role="button">
               <strong>拖入 .md</strong>
               <span class="drop-hint">正文替换骨架的占位正文，字段按文件里的值补全（缺的用骨架默认值）</span>
               <input type="file" id="create-file" accept=".md,text/markdown" hidden>
@@ -271,13 +271,15 @@
               <div id="commit-list" class="list"></div>
             </details>
             <details class="pub-col">
-              <summary>CI 状态（GitHub Actions）<button type="button" class="ghost tiny" id="ci-refresh">刷新</button></summary>
+              <summary>CI 状态（GitHub Actions）</summary>
+              <button type="button" class="ghost tiny" id="ci-refresh">刷新</button>
               <div id="ci-list" class="list"></div>
             </details>
           </div>
 
           <details class="pub-col" id="backup-box">
-            <summary>本机源码快照 <button type="button" class="ghost tiny" id="backup-refresh">刷新</button></summary>
+            <summary>本机源码快照</summary>
+            <button type="button" class="ghost tiny" id="backup-refresh">刷新</button>
             <p class="hint">快照保存已提交和未提交的站点源文件，排除生成物、缓存、凭据与管理状态。创建只读复制；试恢复先写入新的独立目录并生产构建，不改当前工作区。需要另存到其他设备才算独立备份。</p>
             <div class="actions">
               <button type="button" id="backup-create">创建快照</button>

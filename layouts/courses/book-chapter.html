@@ -15,7 +15,11 @@
 {{ if lt $position (len $chapters) }}{{ $next = index $chapters $position }}{{ end }}
 {{- /* Wide tables scroll inside their own region; the page itself never grows
        a horizontal scrollbar. Figure captions and math keep their own rules. */ -}}
-{{ $content := .Content | replaceRE `<table\b` `<div class="table-scroll" role="region" tabindex="0"><table` | replaceRE `</table>` `</table></div>` | safeHTML }}
+{{/* Content tables get their own horizontal scroll region. Chroma's line-number
+    tables also use <table>, but with a style attribute; wrapping those would
+    create a duplicate unnamed region and empty table headers. Wrap only the
+    plain content tables, which are the ones that can overflow the measure. */ -}}
+{{ $content := .Content | replaceRE `(?s)<table>.*?</table>` (printf `<div class="table-scroll" role="group" aria-label="%s" tabindex="0">${0}</div>` (i18n "ilDataTable")) | safeHTML }}
 {{ $practiceCount := len (findRE `class="reading-exercise"` $content) }}
 <div class="reader-shell study-reader" data-reader-id="{{ $readerId }}">
 <aside id="book-contents" class="reader-side study-side" aria-label="{{ i18n "readerBookContents" }}">

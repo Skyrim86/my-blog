@@ -59,7 +59,7 @@
         <a class="il-btn il-btn--primary" href="{{ printf "%s/%s/" $primaryProgress.chapterBase .slug | relLangURL }}">{{ i18n "courseStart" }} <span class="il-arrow" aria-hidden="true">→</span></a>
         {{- end }}
         {{- with $download }}
-        <a class="il-btn il-btn--quiet" href="{{ strings.TrimPrefix "/" .url | relURL }}" download aria-label="{{ .title }}">{{ i18n "readPrintPdf" }} <span aria-hidden="true">↓</span></a>
+        <a class="il-btn il-btn--quiet" href="{{ strings.TrimPrefix "/" .url | relURL }}" download>{{ i18n "readPrintPdf" }} <span aria-hidden="true">↓</span></a>
         {{- end }}
       </div>
     </header>

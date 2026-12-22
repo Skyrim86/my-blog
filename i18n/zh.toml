@@ -3314,3 +3314,9 @@ other = "这本读本的完整 PDF 正在整理。"
 
 [readerChapterPosition]
 other = "第 {{ .position }} 章 · 已收录 {{ .published }} 章"
+
+[ilDataTable]
+other = "数据表"
+
+[readerSearchClose]
+other = "关闭搜索"
