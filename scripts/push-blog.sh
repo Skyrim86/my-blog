@@ -454,6 +454,26 @@ if [[ -n "$dirty" || "$validate_only" == true ]]; then
     printf '%s\n' "$cs_log" | sed -n '/▸/,$p' | sed 's/^/  /'
   fi
 
+  if [ -f scripts/check-reader-outline.mjs ]; then
+    echo "▸ 读本两级折叠目录"
+    if ! ro_log="$(node scripts/check-reader-outline.mjs 2>&1)"; then
+      printf '%s\n' "$ro_log" | sed 's/^/  /'
+      echo "✗ 读本目录合同校验失败，已中止（未提交、未推送）。"
+      exit 1
+    fi
+    printf '%s\n' "$ro_log" | sed 's/^/  /'
+  fi
+
+  if [ -f scripts/check-motion.mjs ]; then
+    echo "▸ 公开站切页过渡合同"
+    if ! motion_log="$(node scripts/check-motion.mjs --site public 2>&1)"; then
+      printf '%s\n' "$motion_log" | sed 's/^/  /'
+      echo "✗ 切页过渡合同校验失败，已中止（未提交、未推送）。"
+      exit 1
+    fi
+    printf '%s\n' "$motion_log" | sed 's/^/  /'
+  fi
+
   # 正文与属性守卫（2026-10-03 加，阻断，与 CI 同口径）。两件事：
   #   1. 正文/meta 里出现字面 `**` —— goldmark emphasis 的 flanking 失配会把那对 ** 原样
   #      吐进 HTML，并经 .Summary 复制到 meta description、分类页/标签页摘要与搜索索引。

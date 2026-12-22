@@ -454,6 +454,25 @@ function previewChecks(buildDir, resolved) {
   })();
 }
 
+// 可做外观检查的真实页面入口：只有构建产物里确实存在才返回，前端不猜路由。
+async function previewPages(buildDir) {
+  const candidates = [
+    { id: 'home', label: '首页', path: '' },
+    { id: 'about', label: '关于', path: 'about/' },
+    { id: 'courses', label: '课程', path: 'courses/' },
+    { id: 'search', label: '搜索', path: 'search/' },
+  ];
+  const out = [];
+  for (const page of candidates) {
+    const file = path.join(buildDir, ...(page.path ? page.path.replace(/\/$/, '').split('/') : []), 'index.html');
+    try {
+      const st = await fs.stat(file);
+      if (st.isFile()) out.push(page);
+    } catch { /* 页面不在这份构建里就不提供入口 */ }
+  }
+  return out;
+}
+
 async function prunePreviews(stateDir) {
   const dir = path.join(stateDir, PREVIEW_DIR);
   let names = [];
@@ -518,13 +537,14 @@ export async function previewArtDraft(root, stateDir, body, { origin }) {
       }
     }
     const checks = await previewChecks(buildDir, resolved);
+    const pages = await previewPages(buildDir);
     const url = `${baseOrigin}/art-preview/${buildId}/my-blog/`;
-    const last = { ok: true, buildId, at: new Date().toISOString(), durationMs, url, draft, resolved, checks, command };
+    const last = { ok: true, buildId, at: new Date().toISOString(), durationMs, url, draft, resolved, checks, pages, command };
     await atomicWrite(path.join(previewRoot, 'last.json'), JSON.stringify(last, null, 2) + '\n');
     await prunePreviews(stateDir);
     const failedChecks = checks.filter((c) => !c.ok);
     return {
-      ok: true, buildId, url, durationMs, checks,
+      ok: true, buildId, url, durationMs, checks, pages,
       warnings: failedChecks.length ? [`预览构建有 ${failedChecks.length} 项检查未通过：${failedChecks.map((c) => c.id).join('、')}`] : [],
     };
   } finally {

@@ -61,6 +61,17 @@ export function initCourseMode() {
   if (!split) {
     document.addEventListener('course-section', e => setLinks(indexOf(document.getElementById(e.detail.id)) ?? 0));
   } else {
+    // 分节阅读时，全书目录中指向其他课的小节链接也保留分节模式：
+    // 目标 URL 形如 /.../lesson-02/?part=<heading-id>#<heading-id>。
+    for (const link of document.querySelectorAll('.study-outline-sections nav > ul > li > a[href*="#"]')) {
+      const target = new URL(link.href, location.href);
+      if (target.origin !== location.origin || target.pathname === location.pathname) continue;
+      let id = target.hash.slice(1);
+      try { id = decodeURIComponent(id); } catch { /* keep the literal fragment */ }
+      if (!id) continue;
+      target.searchParams.set('part', id);
+      link.href = target.href;
+    }
     function show(i) {
       setLinks(i);
       content.dataset.part = heads[i].id;
@@ -81,9 +92,20 @@ export function initCourseMode() {
       catch { return undefined; }
     }
     const sync = () => show(hashIndex(location.hash) ?? selected);
+    // In split mode a TOC/hash jump switches the visible part. Keep ?part= in
+    // step with that part (the hash itself is kept, including h3 anchors) so
+    // the address stays shareable and reload/forward land on the same section.
+    function syncURL() {
+      const i = hashIndex(location.hash);
+      if (i === undefined || i < 0) return;
+      const url = new URL(location.href);
+      if (url.searchParams.get('part') === heads[i].id) return;
+      url.searchParams.set('part', heads[i].id);
+      history.replaceState(history.state, '', url);
+    }
     sync();
-    addEventListener('popstate', sync);
-    addEventListener('hashchange', sync);
+    addEventListener('popstate', () => { sync(); syncURL(); });
+    addEventListener('hashchange', () => { sync(); syncURL(); });
     document.addEventListener('click', e => {
       // The theme measures the destination before calling history.pushState.
       const a = e.target.closest('a[href^="#"]');

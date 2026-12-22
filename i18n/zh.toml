@@ -3298,6 +3298,10 @@ other = "显示目录"
 [readSectionOutline]
 other = "本章小节"
 
+# 读本全书目录里标出当前正在阅读的那一课（只展开的那一课不一定是在读课）
+[readCurrentUnit]
+other = "在读"
+
 [readContents]
 other = "目录"
 

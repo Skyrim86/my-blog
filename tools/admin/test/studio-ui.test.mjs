@@ -12,6 +12,7 @@ test('ITERLIGHT Studio 壳层：新导航 + 旧标签与旧深链都在，新面
   assert.doesNotMatch(html, /行间 · 校勘台/)
   for (const needle of [
     'href="/studio.css"', 'src="/knowledge.js"', 'src="/studio.js"', 'src="/app.js"',
+    'href="/studio-25.css"', 'data-workspace="content"', 'data-workspace="course"', 'data-workspace="knowledge"', 'data-workspace="appearance"', 'data-workspace="publish"',
     'data-tab="create"', 'data-tab="edit"', 'data-tab="course"', 'data-tab="knowledge"', 'data-tab="publish"',
     'data-tab="deck"', 'data-tab="cards"', 'data-tab="notes"', 'data-tab="concepts"', 'data-tab="music"', 'data-tab="check"',
     'id="panel-course"', 'id="panel-knowledge"', 'id="course-frame"', 'id="course-retry"', 'id="course-reload"',
@@ -24,7 +25,9 @@ test('ITERLIGHT Studio 壳层：新导航 + 旧标签与旧深链都在，新面
   assert.doesNotMatch(html, /<(?:script|link)[^>]+(?:src|href)="https?:\/\//)
   assert.doesNotMatch(html, /fonts\.googleapis|fonts\.gstatic|cdn\./)
   // 旧版面板的停用说明与新工作区入口
-  assert.match(html, /旧版「学习笔记 \/ 知识库」面板怎么了/)
+  assert.match(html, /确认流程与旧版说明/)
+  assert.match(html, /旧版「学习笔记 \/ 知识库」面板的直写通道/)
+  assert.match(html, /data-tab="check" id="nav-check"/)
   assert.match(html, /data\/knowledge-registry\.json/)
   const kbJs = await read('tools/admin/ui/knowledge.js')
   assert.match(kbJs, /&lt;!-- kb:你的标识 --&gt;/)

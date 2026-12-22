@@ -26,6 +26,39 @@ export function setupStudyRail(side) {
   drawer.setAttribute('aria-label', side.getAttribute('aria-label'));
   side.before(drawer);
 
+  // Chapter titles are native <details>/<summary> disclosures. The markup opens
+  // only the current chapter; here we keep that choice user-driven: opening one
+  // chapter closes the others, and scrolling only updates the reading highlight
+  // (it never changes which chapter is expanded). aria-expanded mirrors the
+  // native open state for assistive tech; without JS the native disclosure works.
+  const outlines = [...side.querySelectorAll('.book-navigation > details.study-outline')];
+  const syncOutlineAria = () => {
+    for (const item of outlines) {
+      const summary = item.querySelector(':scope > summary');
+      if (summary) summary.setAttribute('aria-expanded', String(item.open));
+    }
+  };
+  for (const item of outlines) {
+    item.addEventListener('toggle', () => {
+      if (item.open) {
+        for (const other of outlines) if (other !== item && other.open) other.open = false;
+      }
+      syncOutlineAria();
+    });
+  }
+  syncOutlineAria();
+  // A bfcache/back-forward restore can bring back the DOM exactly as it was
+  // (another chapter expanded, current one closed). On such a history restore
+  // reset the tree to the page the reader is actually on: only the current
+  // chapter open. Same-document/hash history entries are untouched.
+  const currentChapterOutline = side.querySelector('.book-navigation > details.study-outline.is-current');
+  window.addEventListener('pageshow', event => {
+    if (!event.persisted || !currentChapterOutline) return;
+    for (const item of outlines) item.open = item === currentChapterOutline;
+    syncOutlineAria();
+    reveal(side, currentChapterOutline.querySelector(':scope > summary'));
+  });
+
   function resize() {
     if (compact.matches) {
       drawer.append(side);

@@ -124,46 +124,65 @@ html[data-theme] body.il-page .study-reader > .reader-side {
 .study-reader .study-action:hover { color: var(--il-blue-ink); background: var(--il-wash); border-left-color: var(--il-blue-ink); }
 .study-reader .study-action-count { color: var(--il-blue-ink); font: 600 11px/1.5 var(--il-sans); white-space: nowrap; }
 
-.study-reader .book-navigation { display: flex; flex-direction: column; gap: 1px; }
-.study-reader .book-navigation > .study-guide {
-  display: block; padding: 9px 10px 9px 13px;
-  color: var(--il-muted); background: transparent;
-  border-left: 2px solid transparent;
-  font: 500 13px/1.58 var(--il-sans); letter-spacing: .005em;
-  text-decoration: none; transition: color .18s, background-color .18s, border-color .18s;
+.study-reader .book-navigation { display: flex; flex-direction: column; gap: 2px; }
+.study-reader .study-outline {
+  margin: 0; padding: 0;
+  border: 0; border-left: 2px solid transparent; border-radius: 2px;
+  background: transparent;
+  transition: background-color .18s, border-color .18s;
 }
-.study-reader .book-navigation > .study-guide:is(:hover, :focus-visible) {
-  color: var(--il-ink); background: var(--il-wash); border-left-color: var(--il-hair-strong);
-}
-.study-reader .study-outline { margin: 0; padding: 0; border: 0; border-left: 2px solid var(--il-blue-ink); background: var(--il-wash); }
+/* Expanded ("browsing this chapter's sections") and current ("the chapter being
+   read") are separate states and can coexist. Only the current chapter gets the
+   blue rail + 在读 tag; any expanded chapter gets the wash and rotated chevron. */
+.study-reader .study-outline[open] { background: var(--il-wash); border-left-color: var(--il-hair-strong); }
+.study-reader .study-outline.is-current { border-left-color: var(--il-blue-ink); }
 .study-reader .study-outline > summary {
-  display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
-  padding: 9px 9px 8px 12px;
-  color: var(--il-blue-ink); list-style: none; cursor: pointer;
-  font: 650 13px/1.58 var(--il-sans); letter-spacing: .008em;
+  display: flex; align-items: flex-start; gap: 8px;
+  margin: 0; padding: 9px 8px 8px 11px;
+  color: var(--il-body); list-style: none; cursor: pointer;
+  font: 550 13px/1.58 var(--il-sans); letter-spacing: .008em;
+  transition: color .18s, background-color .18s;
 }
 .study-reader .study-outline > summary::-webkit-details-marker { display: none; }
+.study-reader .study-outline > summary:hover { color: var(--il-ink); background: var(--il-wash-strong); }
+.study-reader .study-outline[open] > summary { color: var(--il-ink); font-weight: 650; }
+.study-reader .study-outline.is-current > summary { color: var(--il-blue-ink); font-weight: 650; }
 .study-reader .study-outline > summary:focus-visible { outline: 2px solid var(--il-focus); outline-offset: -2px; }
+.study-reader .study-outline-label { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.study-reader .study-outline-flag {
+  flex: none; margin-top: 2px; padding: 0 5px;
+  color: var(--il-blue-ink);
+  border: 1px solid var(--il-hair-strong);
+  border-color: color-mix(in srgb, var(--il-blue-ink) 45%, transparent);
+  border-radius: 2px;
+  font: 650 10px/1.65 var(--il-sans); letter-spacing: .04em; white-space: nowrap;
+}
 .study-reader .study-outline > summary i { flex: none; margin-top: 1px; font: 500 15px/1.4 var(--il-mono); font-style: normal; transition: transform .18s; }
 .study-reader .study-outline[open] > summary i { transform: rotate(180deg); }
-.study-reader .study-outline-sections { padding: 2px 4px 10px 10px; }
+.study-reader .study-outline-sections { padding: 2px 6px 11px 12px; }
 .study-reader .study-outline-sections nav > ul {
   margin: 0; padding: 0 0 0 9px; list-style: none;
   border-left: 1px solid var(--il-hair);
 }
 .study-reader .study-outline-sections nav > ul > li { margin: 0; }
 .study-reader .study-outline-sections nav ul ul { display: none; }
-.study-reader .study-outline-sections nav a {
+.study-reader .study-outline-sections nav a,
+.study-reader .study-outline-start {
   display: block; padding: 5px 5px 5px 9px; margin-left: -10px;
   color: var(--il-muted); border-left: 2px solid transparent;
   font: 500 12.4px/1.56 var(--il-sans); letter-spacing: .006em;
   text-decoration: none; overflow-wrap: anywhere;
+  transition: color .18s, background-color .18s, border-color .18s;
 }
 .study-reader .study-outline-sections nav a:is(:hover, :focus-visible) { color: var(--il-ink); }
 .study-reader .study-outline-sections nav a:is(.is-active, [aria-current="location"]) {
   color: var(--il-blue-ink); font-weight: 650; border-left-color: var(--il-blue-ink);
+  background: color-mix(in srgb, var(--il-blue) 7%, transparent);
 }
-.study-reader .study-outline-sections nav a:focus-visible { outline: 2px solid var(--il-focus); outline-offset: 2px; }
+.study-reader .study-outline-sections nav a:focus-visible,
+.study-reader .study-outline-start:focus-visible { outline: 2px solid var(--il-focus); outline-offset: 2px; }
+.study-reader .study-outline-start { color: var(--il-blue-ink); font-weight: 650; }
+.study-reader .study-outline-start:is(:hover, :focus-visible) { color: var(--il-ink); background: var(--il-wash); }
 
 /* Mobile drawer is the same navigation tree in a native modal. */
 dialog.study-drawer {
@@ -517,6 +536,24 @@ html[data-theme] body.il-page .reader-main .reader-pager-link:is(:hover, :focus-
 html[data-theme] body.il-page .reader-main .reader-pager-link:focus-visible { outline: 2px solid var(--il-focus); outline-offset: 4px; }
 html[data-theme] body.il-page .reader-main .part-links { margin: 1.4em 0 0; border-top: 1px solid var(--il-hair); padding-top: 12px; }
 html[data-theme] body.il-page .reader-main .part-links a { font-family: var(--il-sans); font-size: 13px; }
+/* Split reading (?part=<h2-id>): course-mode tags every non-selected top-level
+   block with .part-off. The fresh ITERLIGHT reader does not load the legacy
+   reader-supplement.css, so restore the split layout here: only the selected
+   part shows, the part pager takes the place of the chapter pager until the
+   last part, and the chapter pager returns at the end. */
+html[data-theme] body.il-page .reader-main .reader-content > .part-off { display: none !important; }
+html[data-theme] body.il-page .reader-main .part-links:not([hidden]) {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+  color: var(--il-muted);
+}
+html[data-theme] body.il-page .reader-main .part-links a {
+  max-width: 48%; color: var(--il-blue-ink); text-decoration: none; line-height: 1.6;
+}
+html[data-theme] body.il-page .reader-main .part-links a[hidden] { display: none; }
+html[data-theme] body.il-page .reader-main .part-links a:last-child { margin-left: auto; text-align: right; }
+html[data-theme] body.il-page .reader-main .part-links strong { display: block; color: var(--il-ink); font: 600 0.98em/1.65 var(--il-serif); }
+html[data-theme] body.il-page .reader-main .part-links a:is(:hover, :focus-visible) strong { color: var(--il-blue-ink); }
+html[data-theme] body.il-page .reader-main .part-links:not([hidden]) + .reader-pager:not(.at-end) { display: none !important; }
 
 /* ── Reading controls: quiet fixed tray; full settings panel ─────────────
    Scoped with the full reader ancestry so legacy course sheets cannot win by
@@ -721,6 +758,11 @@ html[data-theme] body.il-page.reading-focus .main:has(> .reader-shell.study-read
     border-radius: 2px;
   }
   .study-reader { --reader-body-size: 17.3px; }
+  .study-reader .book-navigation { gap: 3px; }
+  .study-reader .study-outline > summary { padding: 11px 8px 10px 11px; font-size: 14px; }
+  .study-reader .study-outline-sections { padding: 2px 4px 12px 13px; }
+  .study-reader .study-outline-sections nav a,
+  .study-reader .study-outline-start { padding-top: 8px; padding-bottom: 8px; font-size: 13px; }
   html[data-theme] body.il-page .reader-shell.study-reader > .reader-main .reader-head { margin-bottom: 1.35em; padding-bottom: 1em; }
   html[data-theme] body.il-page .reader-shell.study-reader > .reader-main .reader-head h1 { font-size: clamp(1.55em, 1.24em + 1.35vw, 1.95em); }
   html[data-theme] body.il-page .reader-main .post-content h2 { margin-top: 2em; font-size: 1.3em; }

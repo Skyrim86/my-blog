@@ -255,6 +255,7 @@ test('artworkbench：导入→衍生→真实预览(不写仓库)→保存→幂
   assert.equal(preview.ok, true);
   assert.match(preview.url, /^http:\/\/127\.0\.0\.1:1427\/art-preview\/[a-z0-9-]+\/my-blog\/$/);
   assert.ok(preview.checks.length >= 8 && preview.checks.every((c) => c.ok), JSON.stringify(preview.checks.filter((c) => !c.ok)));
+  assert.deepEqual(preview.pages.map((p) => p.id), ['home', 'about', 'courses', 'search'], '预览必须只暴露构建里真实存在的页面入口');
   const htmlPath = new URL(preview.url).pathname;
   const file = await resolvePreviewFile(state, htmlPath);
   assert.ok(file && file.abs.endsWith('index.html'));
@@ -263,6 +264,10 @@ test('artworkbench：导入→衍生→真实预览(不写仓库)→保存→幂
   assert.ok(html.includes(`/iterlight/art/local-${id}-1536.webp`));
   const candImg = await resolvePreviewFile(state, new URL(preview.url).pathname + `iterlight/art/local-${id}-840.webp`);
   assert.ok(candImg && candImg.mime === 'image/webp');
+  for (const rel of ['about/', 'courses/', 'search/']) {
+    const pageFile = await resolvePreviewFile(state, new URL(preview.url).pathname + rel);
+    assert.ok(pageFile && pageFile.abs.endsWith('index.html'), `切页预览 ${rel} 应真实存在于草稿构建`);
+  }
   assert.equal(await readFile(path.join(site, 'hugo.toml'), 'utf8'), before, '预览不得改 hugo.toml');
   assert.equal(await readFile(path.join(site, 'data/art-assets.yaml'), 'utf8'), beforeManifest, '预览不得改清单');
   await assert.rejects(() => importArtCandidate(site, state, { name: 'x', dataBase64: 'data:image/png;base64,AAAA' }), (e) => e.status === 400);

@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="/workbench.css">
 <link rel="stylesheet" href="/studio.css">
 <link rel="stylesheet" href="/art-theme.css">
+<link rel="stylesheet" href="/studio-25.css">
 <!-- 必须是同步脚本：主题属性要在首屏绘制前写进 <html>，加 defer 会闪一下 -->
 <script src="/theme.js"></script>
 </head>
@@ -16,71 +17,43 @@
 <div class="app-shell">
   <aside class="sidebar" aria-label="ITERLIGHT Studio">
     <div class="brand-wrap">
-      <!-- h1：整页唯一的一级标题。标记与公开站 ITERLIGHT 的两枚透镜同源：电光蓝 + 粉，酸绿小点。 -->
-      <h1 class="brand"><a href="#create" title="回到案头">
-        <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
-          <rect width="40" height="40" rx="4" fill="#0D082C"/>
-          <circle cx="16" cy="20" r="8.5" fill="#1F3BFF"/>
-          <circle cx="24" cy="20" r="8.5" fill="#FF3F83" fill-opacity=".9"/>
-          <path d="M20 14.4a8.5 8.5 0 0 0 0 11.2 8.5 8.5 0 0 0 0-11.2z" fill="#F8F2E9"/>
-          <circle cx="32.5" cy="8.5" r="2.3" fill="#DFFF3F"/>
+      <!-- h1：整页唯一的一级标题。工作室自己的四块平面标记：钴蓝 / 纸白 / 朱红 / 酸黄。 -->
+      <h1 class="brand"><a href="#content" title="回到内容工作区">
+        <svg class="brand-mark" viewBox="0 0 44 44" aria-hidden="true">
+          <rect width="44" height="44" fill="#1D3BDB"/>
+          <rect x="22" width="22" height="22" fill="#F4F0E7"/>
+          <rect x="22" y="22" width="22" height="22" fill="#E6482E"/>
+          <rect y="22" width="22" height="22" fill="#E7DC4D"/>
+          <rect x="14" y="14" width="16" height="16" fill="#11100D"/>
         </svg>
         <span class="brand-word"><span class="brand-title">ITERLIGHT<i> Studio</i></span><span class="brand-sub">行间学社 · 本地工作台</span></span>
       </a></h1>
-      <p class="brand-tag">编辑、校对、确认、出版。</p>
+      <p class="brand-tag">内容、课程、知识与发布，在一处完成。</p>
     </div>
 
-    <!-- 主导航：案头 / 文稿 / 课程 / 知识确认 / 发布 + 库务（五个子项）+ 常驻体检。
-         旧 data-tab id 与旧 hash 深链全部保留。 -->
+    <!-- 主导航只保留五个语义工作区；子视图与旧工具在顶栏的上下文切换条里。
+         旧 data-tab id 与旧 hash 深链仍由 shell.js / app.js 兼容。 -->
     <nav id="tabs" class="nav" aria-label="主导航">
-      <div class="nav-section">
-        <span class="nav-label">工作台 / WORKBENCH</span>
-        <button type="button" data-tab="create" class="active">
-          <span class="nav-glyph" aria-hidden="true">稿</span>
-          <span class="nav-text"><strong>案头</strong><small>新建与导入</small></span>
-        </button>
-        <button type="button" data-tab="edit">
-          <span class="nav-glyph" aria-hidden="true">校</span>
-          <span class="nav-text"><strong>文稿</strong><small>编辑与校勘</small></span>
-        </button>
-        <button type="button" data-tab="course">
-          <span class="nav-glyph" aria-hidden="true">课</span>
-          <span class="nav-text"><strong>课程</strong><small>目录 · 读本 · PDF</small></span>
-        </button>
-        <button type="button" data-tab="knowledge">
-          <span class="nav-glyph" aria-hidden="true">识</span>
-          <span class="nav-text"><strong>知识确认</strong><small>确认笔记块并编译</small></span>
-        </button>
-        <button type="button" data-tab="publish">
-          <span class="nav-glyph" aria-hidden="true">印</span>
-          <span class="nav-text"><strong>发布</strong><small>差异 · 提交 · 推送</small></span>
-        </button>
-      </div>
-      <div class="nav-section">
-        <span class="nav-label">外观 / APPEARANCE</span>
-        <button type="button" data-tab="art">
-          <span class="nav-glyph" aria-hidden="true">艺</span>
-          <span class="nav-text"><strong>艺术资源</strong><small>资产清单 · 只读</small></span>
-        </button>
-        <button type="button" data-tab="theme">
-          <span class="nav-glyph" aria-hidden="true">色</span>
-          <span class="nav-text"><strong>主题</strong><small>预设 · 令牌 · 回滚</small></span>
-        </button>
-      </div>
-      <div class="nav-section">
-        <span class="nav-label">库务 / LIBRARY</span>
-        <button type="button" data-nav="library" id="nav-library">
-          <span class="nav-glyph" aria-hidden="true">藏</span>
-          <span class="nav-text"><strong>库务</strong><small>收藏 · 卡片 · 旧版笔记 · 歌单</small></span>
-        </button>
-        <div class="nav-sub" id="nav-library-sub" aria-label="库务子项">
-          <button type="button" data-tab="deck"><span>收藏库</span><span class="nav-pill" data-feature-pill="deck"></span></button>
-          <button type="button" data-tab="cards"><span>卡片库</span><span class="nav-pill" data-feature-pill="cards"></span></button>
-          <button type="button" data-tab="concepts"><span>旧版知识库</span><span class="nav-pill" data-feature-pill="concepts"></span></button>
-          <button type="button" data-tab="notes"><span>旧版笔记</span><span class="nav-pill" data-feature-pill="notes"></span></button>
-          <button type="button" data-tab="music"><span>昼夜歌单</span><span class="nav-pill" data-feature-pill="music"></span></button>
-        </div>
-      </div>
+      <button type="button" class="nav-item" data-workspace="content" data-default-tab="create">
+        <span class="nav-mark" aria-hidden="true"></span>
+        <span class="nav-text"><strong>内容</strong><small>新建 · 文稿 · 导入</small></span>
+      </button>
+      <button type="button" class="nav-item" data-workspace="course" data-default-tab="course">
+        <span class="nav-mark" aria-hidden="true"></span>
+        <span class="nav-text"><strong>课程</strong><small>目录 · 读本 · PDF</small></span>
+      </button>
+      <button type="button" class="nav-item" data-workspace="knowledge" data-default-tab="knowledge">
+        <span class="nav-mark" aria-hidden="true"></span>
+        <span class="nav-text"><strong>知识库</strong><small>确认 · 撤回 · 编译</small></span>
+      </button>
+      <button type="button" class="nav-item" data-workspace="appearance" data-default-tab="art">
+        <span class="nav-mark" aria-hidden="true"></span>
+        <span class="nav-text"><strong>外观</strong><small>配色 · 主视觉 · 真实预览</small></span>
+      </button>
+      <button type="button" class="nav-item" data-workspace="publish" data-default-tab="publish">
+        <span class="nav-mark" aria-hidden="true"></span>
+        <span class="nav-text"><strong>发布</strong><small>差异 · 校验 · 提交</small></span>
+      </button>
 
       <button type="button" data-tab="check" id="nav-check" class="check-entry" title="体检：尚未运行">
         <span class="check-dot" id="nav-check-dot" data-state="idle" aria-hidden="true"></span>
@@ -89,25 +62,69 @@
       </button>
     </nav>
 
-    <div class="sidebar-foot">
-      <span><kbd>Ctrl</kbd> <kbd>K</kbd> 命令面板 · <kbd>Ctrl</kbd> <kbd>S</kbd> 保存</span>
-      <span><kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>S</kbd> 保存并去发布 · <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>D</kbd> 收藏库</span>
-      <span class="local-tag">ITERLIGHT STUDIO · 本机 · 仅 127.0.0.1</span>
+    <div class="sidebar-tools">
+      <details class="shortcuts-help" id="shortcuts-help">
+        <summary>快捷键与帮助</summary>
+        <dl>
+          <div><dt><kbd>Ctrl</kbd> <kbd>K</kbd></dt><dd>命令与文件搜索</dd></div>
+          <div><dt><kbd>Ctrl</kbd> <kbd>S</kbd></dt><dd>保存当前文稿</dd></div>
+          <div><dt><kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>S</kbd></dt><dd>保存并去发布</dd></div>
+        </dl>
+      </details>
+      <span class="local-tag">仅本机 · 127.0.0.1</span>
     </div>
   </aside>
 
   <div class="main-col">
     <header class="topbar">
       <div class="top-title">
-        <span class="top-eyebrow" id="top-eyebrow">ITERLIGHT STUDIO / 起草</span>
-        <h2 id="top-title">案头</h2>
-        <span class="top-sub" id="top-sub">新建内容、导入 Markdown、词表</span>
+        <h2 id="top-title">内容</h2>
       </div>
+      <nav id="workspace-subnav" class="workspace-subnav" aria-label="工作区视图">
+        <div class="subnav-group" data-workspace="content">
+          <button type="button" data-tab="create" class="subnav-tab">新建</button>
+          <button type="button" data-tab="edit" class="subnav-tab">文稿</button>
+          <details class="subnav-more">
+            <summary>更多</summary>
+            <div class="subnav-more-menu">
+              <button type="button" data-tab="deck"><span>收藏库</span><span class="nav-pill" data-feature-pill="deck"></span></button>
+            </div>
+          </details>
+        </div>
+        <div class="subnav-group" data-workspace="course">
+          <button type="button" data-tab="course" class="subnav-tab">课程工作台</button>
+        </div>
+        <div class="subnav-group" data-workspace="knowledge">
+          <button type="button" data-tab="knowledge" class="subnav-tab">确认与编译</button>
+          <button type="button" data-tab="cards" class="subnav-tab">卡片库</button>
+          <details class="subnav-more">
+            <summary>旧版</summary>
+            <div class="subnav-more-menu">
+              <button type="button" data-tab="concepts"><span>旧版知识库</span><span class="nav-pill" data-feature-pill="concepts"></span></button>
+              <button type="button" data-tab="notes"><span>旧版笔记</span><span class="nav-pill" data-feature-pill="notes"></span></button>
+            </div>
+          </details>
+        </div>
+        <div class="subnav-group" data-workspace="appearance">
+          <button type="button" data-tab="art" class="subnav-tab">新站外观</button>
+          <button type="button" data-tab="theme" class="subnav-tab">旧主题</button>
+          <details class="subnav-more">
+            <summary>更多</summary>
+            <div class="subnav-more-menu">
+              <button type="button" data-tab="music"><span>昼夜歌单</span><span class="nav-pill" data-feature-pill="music"></span></button>
+            </div>
+          </details>
+        </div>
+        <div class="subnav-group" data-workspace="publish">
+          <button type="button" data-tab="publish" class="subnav-tab">发布</button>
+          <button type="button" data-tab="check" class="subnav-tab">体检</button>
+        </div>
+      </nav>
       <div id="chips" class="chips"></div>
       <div class="topbar-actions">
         <button type="button" id="palette-btn" class="ghost" title="搜索文件 / 正文 / 动作（Ctrl+K）">搜索 <kbd>Ctrl K</kbd></button>
-        <button type="button" id="preview-toggle" class="ghost" title="显示或隐藏右侧预览">预览</button>
-        <button type="button" id="theme-toggle" class="ghost">夜间</button>
+        <button type="button" id="preview-toggle" class="ghost" title="显示或隐藏右侧预览" aria-controls="preview-pane">预览</button>
+        <button type="button" id="theme-toggle" class="ghost" title="切换 Studio 昼夜">夜间</button>
       </div>
     </header>
 
@@ -116,17 +133,16 @@
 
         <!-- ============ 案头：新建 ============ -->
         <section class="panel active" id="panel-create">
-          <div class="panel-head">
-            <h2>案头 · 新建内容</h2>
-<div class="drop-zone compact" id="create-drop" tabindex="0" role="button">
+          <h2 class="sr-only">新建内容</h2>
+          <div class="create-top">
+            <div class="kind-picker" id="kind-picker" role="group" aria-label="内容类型"></div>
+            <div class="drop-zone compact" id="create-drop" tabindex="0" role="button">
               <strong>拖入 .md</strong>
               <span class="drop-hint">正文替换骨架的占位正文，字段按文件里的值补全（缺的用骨架默认值）</span>
               <input type="file" id="create-file" accept=".md,text/markdown" hidden>
             </div>
           </div>
           <div id="import-notice" class="import-notice" hidden></div>
-
-          <div class="kind-picker" id="kind-picker"></div>
 
           <form id="create-form" autocomplete="off">
             <div id="create-fields" class="fields"></div>
@@ -183,47 +199,50 @@
 
         <!-- ============ 文稿：编辑 ============ -->
         <section class="panel" id="panel-edit">
+          <h2 class="sr-only">文稿 · 编辑内容</h2>
           <div class="panel-head">
-            <h2>文稿 · 编辑内容</h2>
             <input type="search" id="tree-search" placeholder="搜索标题或路径…">
             <span class="hint" id="tree-count"></span>
             <button type="button" class="ghost tiny" id="export-post-drafts">导出文章暂存</button>
           </div>
-          <details class="more-options" id="course-shortcuts">
-            <summary>课程快捷入口<span class="hint">调整课程目录顶部的常用课程</span></summary>
-            <fieldset id="shortcut-fields" disabled>
-              <div id="shortcut-list"></div>
+          <details class="panel-advanced" id="edit-advanced">
+            <summary>高级工具<span class="hint">课程快捷入口 · 旧版补充章</span></summary>
+            <details class="more-options" id="course-shortcuts">
+              <summary>课程快捷入口<span class="hint">调整课程目录顶部的常用课程</span></summary>
+              <fieldset id="shortcut-fields" disabled>
+                <div id="shortcut-list"></div>
+                <div class="actions">
+                  <button type="button" class="ghost" id="shortcut-add">添加课程</button>
+                  <button type="button" class="primary" id="shortcut-save">保存到本地</button>
+                  <button type="button" class="ghost" id="shortcut-preview">预览课程目录</button>
+                </div>
+              </fieldset>
               <div class="actions">
-                <button type="button" class="ghost" id="shortcut-add">添加课程</button>
-                <button type="button" class="primary" id="shortcut-save">保存到本地</button>
-                <button type="button" class="ghost" id="shortcut-preview">预览课程目录</button>
+                <span class="hint" id="shortcut-status" role="status"></span>
+                <button type="button" class="ghost tiny" id="shortcut-reload">重新加载</button>
               </div>
-            </fieldset>
-            <div class="actions">
-              <span class="hint" id="shortcut-status" role="status"></span>
-              <button type="button" class="ghost tiny" id="shortcut-reload">重新加载</button>
-            </div>
-          </details>
-          <details class="more-options" id="reader-edit">
-            <summary>单变量微积分<span class="hint">补充章与综合习题</span></summary>
-            <fieldset id="reader-fields" disabled>
+            </details>
+            <details class="more-options" id="reader-edit">
+              <summary>单变量微积分<span class="hint">补充章与综合习题</span></summary>
+              <fieldset id="reader-fields" disabled>
+                <div class="actions">
+                  <select id="reader-chapter" aria-label="选择章节"></select>
+                  <select id="reader-section" aria-label="跳到小节"></select>
+                  <button type="button" class="ghost tiny" id="reader-insert-block">插入定义</button>
+                  <button type="button" class="ghost tiny" id="reader-insert-exercise">插入习题</button>
+                </div>
+                <textarea id="reader-body" aria-label="章节正文" spellcheck="false"></textarea>
+                <div class="actions">
+                  <button type="button" class="primary" id="reader-save">保存到本地</button>
+                  <button type="button" class="ghost" id="reader-preview">预览已保存的章节</button>
+                  <button type="button" class="ghost" id="reader-restore" hidden>恢复浏览器暂存</button>
+                </div>
+              </fieldset>
               <div class="actions">
-                <select id="reader-chapter" aria-label="选择章节"></select>
-                <select id="reader-section" aria-label="跳到小节"></select>
-                <button type="button" class="ghost tiny" id="reader-insert-block">插入定义</button>
-                <button type="button" class="ghost tiny" id="reader-insert-exercise">插入习题</button>
+                <span id="reader-status" role="status" class="hint"></span>
+                <button type="button" class="ghost tiny" id="reader-reload">重新加载</button>
               </div>
-              <textarea id="reader-body" aria-label="章节正文" spellcheck="false"></textarea>
-              <div class="actions">
-                <button type="button" class="primary" id="reader-save">保存到本地</button>
-                <button type="button" class="ghost" id="reader-preview">预览已保存的章节</button>
-                <button type="button" class="ghost" id="reader-restore" hidden>恢复浏览器暂存</button>
-              </div>
-            </fieldset>
-            <div class="actions">
-              <span id="reader-status" role="status" class="hint"></span>
-              <button type="button" class="ghost tiny" id="reader-reload">重新加载</button>
-            </div>
+            </details>
           </details>
           <div class="edit-layout">
             <aside class="tree">
@@ -244,9 +263,9 @@
 
         <!-- ============ 发布 ============ -->
         <section class="panel" id="panel-publish">
+          <h2 class="sr-only">发布</h2>
           <div class="panel-head">
-            <h2>发布</h2>
-            <span class="hint">勾选文件 → 审阅差异 → 校验并发布。课程工作台改动的课程文件也在这里统一走已审阅发布。</span>
+            <span class="hint">勾选改动 → 审阅差异 → 校验并发布。课程工作台改动的文件也在这里统一走已审阅发布。</span>
           </div>
           <div id="publish-versions" class="hint"></div>
 
@@ -305,20 +324,14 @@
 
         <!-- ============ 课程：嵌入 Course Studio（现成的课程后端 + 编辑器） ============ -->
         <section class="panel" id="panel-course">
-          <div class="panel-head course-head">
-            <div>
-              <p class="eyebrow">课程库 / COURSE STUDIO</p>
-              <h2>课程</h2>
-            </div>
-            <span class="hint">目录、资源、读本、章节、PDF 出版与课程校验仍由 <code>tools/course-studio/</code> 负责；这里只是把它嵌进同一间工作室。章节保存、门禁与回滚的规则没有第二份。</span>
+          <h2 class="sr-only">课程工作台</h2>
+          <div class="course-embed-bar">
+            <span class="chip" id="course-embed-state">正在连接课程工作台…</span>
+            <span class="hint">目录、读本、章节、PDF 与校验仍由 Course Studio 负责；发布统一走「发布」工作区。</span>
             <div class="course-head-actions">
               <button type="button" class="ghost tiny" id="course-open" title="在新标签页打开课程工作台">新标签打开 ↗</button>
               <button type="button" class="ghost tiny" id="course-reload" title="重新载入嵌入的课程工作台">重新载入</button>
             </div>
-          </div>
-          <div class="course-embed-bar">
-            <span class="chip" id="course-embed-state">正在连接课程工作台…</span>
-            <span class="hint">发布统一走本页「发布」工作区（已审阅范围、隔离副本校验、可重试）；嵌入模式已停用课程工作台自己的直接 <code>--all</code> 发布。独立启动的旧版课程工作台仍保留原发布能力。</span>
           </div>
           <div class="course-stage" id="course-stage">
             <div class="course-fallback" id="course-fallback">
@@ -333,21 +346,18 @@
 
         <!-- ============ 知识确认：kb.mjs 的确认 / 撤销 / sync / check ============ -->
         <section class="panel" id="panel-knowledge">
-          <div class="panel-head">
-            <div>
-              <p class="eyebrow">个人知识库 / KNOWLEDGE</p>
-              <h2>知识确认</h2>
+          <h2 class="sr-only">知识库 · 确认与编译</h2>
+          <div class="kb-intro">
+            <p><strong>只收录你亲自确认过的知识块。</strong>候选块来自 Obsidian 里的知识点 callout；确认原话必填，系统不代填、不揣测。确认与撤回都只走同一个知识库入口。</p>
+            <div class="kb-head-actions">
+              <button type="button" class="ghost tiny" id="kb-refresh">刷新</button>
             </div>
-            <span class="hint">只收录你在笔记里明确确认过的知识块。解析、标记、登记与编译全部交给 <code>tools/knowledge/kb.mjs</code>；确认原话必填，不替任何人编造确认。</span>
-            <button type="button" class="ghost tiny" id="kb-refresh">刷新</button>
-          </div>
-          <div class="kb-rule" id="kb-rule">
-            <span class="kb-rule-step"><b>01</b> 在 Obsidian 笔记里写知识点 callout</span>
-            <span class="kb-rule-step"><b>02</b> 在这里填标识与你的确认原话</span>
-            <span class="kb-rule-step"><b>03</b> <code>confirm</code> 写标记 / registry 并编译快照</span>
-            <span class="kb-rule-step"><b>04</b> <code>check</code> 核对快照与笔记一致</span>
           </div>
           <div class="kb-status" id="kb-status" role="status">正在读取知识库状态…</div>
+          <details class="kb-diag" id="kb-diag">
+            <summary>环境与诊断</summary>
+            <div class="kb-diag-body" id="kb-diagnostics"></div>
+          </details>
           <div class="kb-toolbar">
             <button type="button" class="primary" id="kb-sync">编译快照（sync）</button>
             <button type="button" id="kb-check">校验（check）</button>
@@ -371,8 +381,14 @@
             </div>
           </div>
           <details class="about kb-about">
-            <summary>旧版「学习笔记 / 知识库」面板怎么了？</summary>
-            <p>旧版笔记与概念直写（<code>tools/admin/lib/notes.mjs</code> 每 4 秒同步并直接改写 <code>data/notebook.json</code> / <code>data/concepts.json</code>）默认停用，写入接口返回 <code>410</code>；只有显式设置 <code>ADMIN_LEGACY_KB=1</code> 才恢复。知识库现在只有一个写入口：本页所调用的 <code>kb.mjs confirm / remove / sync</code>。旧版「知识库」面板保留只读查看。</p>
+            <summary>确认流程与旧版说明</summary>
+            <div class="kb-rule" id="kb-rule">
+              <span class="kb-rule-step"><b>01</b> 在 Obsidian 笔记里写知识点 callout</span>
+              <span class="kb-rule-step"><b>02</b> 在这里填标识与你的确认原话</span>
+              <span class="kb-rule-step"><b>03</b> <code>confirm</code> 写标记 / registry 并编译快照</span>
+              <span class="kb-rule-step"><b>04</b> <code>check</code> 核对快照与笔记一致</span>
+            </div>
+            <p>解析、标记、登记与编译全部交给 <code>tools/knowledge/kb.mjs</code>。旧版「学习笔记 / 知识库」面板的直写通道默认停用（接口返回 <code>410</code>；只有显式设置 <code>ADMIN_LEGACY_KB=1</code> 才恢复），旧数据仍可在顶栏「旧版」里只读查看。</p>
           </details>
         </section>
 
@@ -544,104 +560,150 @@
           <div id="music-rows"></div>
         </section>
 
-        <!-- ============ 外观：艺术资源（清单 + 候选导入 + 新站外观工位） ============ -->
+        <!-- ============ 外观：新站外观工位（控制 → 真实页面预览 → 保存 / 回滚） ============ -->
         <section class="panel" id="panel-art" aria-labelledby="art-title">
-          <div class="panel-head">
-            <h2 id="art-title">艺术资源</h2>
-            <span class="hint">浏览已发布资产；导入本地候选（原图留在仓库外）；在「ITERLIGHT 新站外观」里调配色、对比与五个主视觉槽位，先真实预览，再保存进仓库。候选与参考不自动公开。</span>
-            <button type="button" id="art-refresh" class="ghost">刷新清单</button>
-          </div>
-          <div class="art-banner" id="art-banner" role="note">正在读取艺术资源清单…</div>
-
-          <!-- ITERLIGHT 2.4：新站外观工位（草稿 → 真实预览 → 保存 → 备份回滚） -->
+          <h2 id="art-title" class="sr-only">新站外观</h2>
           <section class="ia-workbench" id="art-appearance" aria-labelledby="ia-title">
             <div class="ia-head">
               <div>
-                <h3 id="ia-title">ITERLIGHT 新站外观</h3>
-                <p class="hint">写 <code>hugo.toml</code> 的 <code>[params.appearance]</code>：<code>ilPalette</code>（配色）、<code>ilContrast</code>（对比）与五个 <code>il*</code> 主视觉槽位。草稿可先用真实 Hugo 预览（不写入仓库）；保存前备份、版本冲突检查、构建校验，失败自动回滚。</p>
+                <h3 id="ia-title">新站外观</h3>
+                <p class="hint">调配色、对比与五个主视觉位置，在右侧直接看真实 Hugo 页面。预览不写入仓库；确认保存时才备份并校验构建，失败自动回滚。</p>
               </div>
               <div class="ia-head-side">
                 <span class="theme-pill" id="ia-state" data-tone="idle">尚未读取</span>
-                <button type="button" id="ia-reload" class="ghost tiny">重载外观</button>
+                <button type="button" id="ia-reload" class="ghost tiny">重载</button>
               </div>
             </div>
-            <div id="ia-fields" class="ia-fields" aria-live="off"></div>
-            <div class="ia-actions">
-              <button type="button" id="ia-preview" class="ghost" disabled>生成真实 Hugo 预览（不写入仓库）</button>
-              <button type="button" id="ia-save" class="primary" disabled>保存到仓库并校验构建</button>
-              <button type="button" id="ia-reset" class="ghost" disabled>放弃未保存改动</button>
-              <a id="ia-open-preview" class="theme-link-btn" target="_blank" rel="noopener" hidden>新标签打开草稿预览 ↗</a>
-            </div>
-            <div id="ia-feedback" class="theme-feedback ia-feedback" role="status" aria-live="polite">正在读取新站外观…</div>
-            <div id="ia-errors" class="theme-errors" role="alert" hidden></div>
-            <details id="ia-build-log-wrap" class="theme-build-log" hidden>
-              <summary>最近一次预览 / 构建日志</summary>
-              <pre id="ia-build-log"></pre>
-            </details>
-            <div id="ia-preview-wrap" class="ia-preview-wrap" hidden>
-              <div class="ia-preview-bar">
-                <strong>未保存草稿的真实 Hugo 预览</strong>
-                <span class="hint">来自草稿配置的独立构建；不是公开站点，也没有改动仓库。</span>
+            <div class="ia-layout">
+              <div class="ia-controls">
+                <div id="ia-fields" class="ia-fields" aria-live="off"></div>
+                <div class="ia-actions">
+                  <button type="button" id="ia-preview" class="ghost" disabled>生成真实 Hugo 预览（不写入仓库）</button>
+                  <button type="button" id="ia-save" class="primary" disabled>保存到仓库并校验构建</button>
+                  <button type="button" id="ia-reset" class="ghost" disabled>放弃未保存改动</button>
+                </div>
+                <div id="ia-feedback" class="theme-feedback ia-feedback" role="status" aria-live="polite">正在读取新站外观…</div>
+                <div id="ia-errors" class="theme-errors" role="alert" hidden></div>
+                <section class="art-inbox ia-inbox" id="art-inbox" aria-labelledby="art-inbox-title">
+                  <div class="ia-inbox-head">
+                    <h4 id="art-inbox-title">本地候选</h4>
+                    <span class="hint">原图只留在本机；选中为草稿槽位不公开，保存后才生成仓库内的 WebP 衍生并纳入备份。</span>
+                  </div>
+                  <div class="art-import-row">
+                    <label class="art-btn" for="art-import-file">选择本地图片…</label>
+                    <input type="file" id="art-import-file" accept="image/png,image/jpeg,image/webp" multiple hidden>
+                    <span class="hint" id="art-import-name">PNG / JPEG / WebP · ≤20 MB · 宽 ≥560px</span>
+                    <span id="art-import-status" class="art-status" role="status" aria-live="polite"></span>
+                  </div>
+                  <div id="art-inbox-list" class="art-inbox-list"></div>
+                </section>
+                <details class="ia-backups-wrap" id="ia-backups-wrap">
+                  <summary>最近外观备份与回滚</summary>
+                  <div id="ia-backups" class="ia-backups"></div>
+                </details>
+                <details id="ia-build-log-wrap" class="theme-build-log" hidden>
+                  <summary>最近一次预览 / 构建日志</summary>
+                  <pre id="ia-build-log"></pre>
+                </details>
               </div>
-              <iframe id="ia-preview-frame" title="ITERLIGHT 新站外观草稿预览" loading="lazy"></iframe>
+
+              <div class="ia-preview-pane" id="ia-preview-pane">
+                <div class="ia-preview-head">
+                  <div class="ia-preview-title">
+                    <strong id="ia-preview-title">真实页面预览</strong>
+                    <span class="ia-preview-badge" id="ia-preview-badge" data-tone="idle">未生成</span>
+                    <span class="sr-only">未保存草稿的真实 Hugo 预览</span>
+                  </div>
+                  <div class="ia-preview-tools">
+                    <div class="ia-seg" id="ia-page-switch" role="group" aria-label="预览页面">
+                      <button type="button" data-ia-page="home" aria-pressed="true">首页</button>
+                      <button type="button" data-ia-page="about" aria-pressed="false">关于</button>
+                      <button type="button" data-ia-page="courses" aria-pressed="false">课程</button>
+                      <button type="button" data-ia-page="search" aria-pressed="false">搜索</button>
+                    </div>
+                    <div class="ia-seg" id="ia-tone-switch" role="group" aria-label="预览昼夜">
+                      <button type="button" data-ia-tone="light" aria-pressed="true">日间</button>
+                      <button type="button" data-ia-tone="dark" aria-pressed="false">夜间</button>
+                    </div>
+                    <div class="ia-seg" id="ia-device-switch" role="group" aria-label="预览尺寸">
+                      <button type="button" data-ia-device="desktop" aria-pressed="true">桌面</button>
+                      <button type="button" data-ia-device="narrow" aria-pressed="false">窄屏</button>
+                    </div>
+                    <span class="ia-tools-spacer" aria-hidden="true"></span>
+                    <button type="button" class="ia-tool-btn" id="ia-preview-refresh" data-ia-refresh disabled>刷新预览</button>
+                    <a id="ia-open-preview" class="theme-link-btn" target="_blank" rel="noopener" hidden>新标签 ↗</a>
+                  </div>
+                </div>
+                <div id="ia-preview-status" class="ia-preview-status" role="status">还没有生成真实页面预览。</div>
+                <div class="ia-preview-placeholder" id="ia-preview-placeholder">
+                  <strong>先确认这一版的气质。</strong>
+                  <p>选好配色与主视觉后生成草稿预览。它来自独立的 Hugo 构建，不会写入仓库，也不会公开候选图。</p>
+                  <div class="ia-preview-placeholder-actions">
+                    <button type="button" class="ghost tiny" data-ia-refresh>生成草稿预览</button>
+                    <span class="hint">生成后可切换页面、昼夜与桌面 / 窄屏。</span>
+                  </div>
+                </div>
+                <div id="ia-preview-wrap" class="ia-preview-wrap" hidden>
+                  <div class="ia-preview-stage" id="ia-preview-stage" data-device="desktop">
+                    <iframe id="ia-preview-frame" title="ITERLIGHT 新站外观草稿预览" loading="lazy"></iframe>
+                    <div id="ia-preview-loading" class="ia-preview-loading" hidden><strong>正在载入真实页面…</strong><span>同一份草稿预览构建，不会重新写入仓库。</span></div>
+                  </div>
+                </div>
+                <div class="ia-preview-foot">
+                  <span>真实 Hugo 构建 · 草稿独立目录；切换页面、昼夜和尺寸不改动仓库或草稿。</span>
+                  <span id="ia-preview-meta">本地预览</span>
+                </div>
+              </div>
             </div>
-            <details class="ia-backups-wrap" id="ia-backups-wrap">
-              <summary>最近外观备份与回滚</summary>
-              <div id="ia-backups" class="ia-backups"></div>
-            </details>
           </section>
 
-          <div class="art-toolbar">
-            <label class="art-search">
-              <span class="sr-only">搜索艺术资源</span>
-              <input type="search" id="art-search" placeholder="搜索标题 / 作品 / 角色 / 路径…" autocomplete="off" spellcheck="false">
-            </label>
-            <div class="art-filter-row" role="group" aria-label="按分类筛选" id="art-category-filters"></div>
-            <div class="art-filter-row" role="group" aria-label="按昼夜筛选" id="art-tone-filters"></div>
-            <label class="art-check"><input type="checkbox" id="art-referenced-only"> <span>仅已引用</span></label>
-          </div>
-          <div id="art-status" class="art-status" role="status" aria-live="polite"></div>
-          <div class="art-layout">
-            <div class="art-results">
-              <div id="art-grid" class="art-grid" role="list" aria-label="已发布艺术资产"></div>
-              <div id="art-empty" class="art-empty" hidden>
-                <strong>没有匹配的资产</strong>
-                <span>试试别的关键词，或清空筛选条件。</span>
-                <button type="button" id="art-empty-reset" class="ghost">清空筛选</button>
+          <details class="studio-tools-drawer" id="art-advanced">
+            <summary>高级：已发布资产、候选占位与诊断</summary>
+            <div class="studio-tools-drawer-body">
+              <div class="art-banner" id="art-banner" role="note">正在读取艺术资源清单…</div>
+              <div class="panel-actions-row">
+                <button type="button" id="art-refresh" class="ghost tiny">刷新清单</button>
               </div>
+              <div class="art-toolbar">
+                <label class="art-search">
+                  <span class="sr-only">搜索艺术资源</span>
+                  <input type="search" id="art-search" placeholder="搜索标题 / 作品 / 角色 / 路径…" autocomplete="off" spellcheck="false">
+                </label>
+                <div class="art-filter-row" role="group" aria-label="按分类筛选" id="art-category-filters"></div>
+                <div class="art-filter-row" role="group" aria-label="按昼夜筛选" id="art-tone-filters"></div>
+                <label class="art-check"><input type="checkbox" id="art-referenced-only"> <span>仅已引用</span></label>
+              </div>
+              <div id="art-status" class="art-status" role="status" aria-live="polite"></div>
+              <div class="art-layout">
+                <div class="art-results">
+                  <div id="art-grid" class="art-grid" role="list" aria-label="已发布艺术资产"></div>
+                  <div id="art-empty" class="art-empty" hidden>
+                    <strong>没有匹配的资产</strong>
+                    <span>试试别的关键词，或清空筛选条件。</span>
+                    <button type="button" id="art-empty-reset" class="ghost">清空筛选</button>
+                  </div>
+                </div>
+                <aside id="art-detail" class="art-detail" aria-label="资产详情" tabindex="-1">
+                  <div class="art-detail-empty">选择左侧任意资产查看真实尺寸、哈希、引用位置与预览。</div>
+                </aside>
+              </div>
+              <section class="art-candidates" aria-labelledby="art-candidates-title">
+                <div class="art-section-head">
+                  <h3 id="art-candidates-title">仅本地候选 / 参考（不自动公开）</h3>
+                  <span class="hint" id="art-candidates-note">这里只显示安全占位：不列出私有路径、文件名、哈希或缩略图。上线前必须走人工审阅与授权。</span>
+                </div>
+                <div id="art-candidates" class="art-candidate-grid"></div>
+              </section>
             </div>
-            <aside id="art-detail" class="art-detail" aria-label="资产详情" tabindex="-1">
-              <div class="art-detail-empty">选择左侧任意资产查看真实尺寸、哈希、引用位置与预览。</div>
-            </aside>
-          </div>
-          <section class="art-candidates" aria-labelledby="art-candidates-title">
-            <div class="art-section-head">
-              <h3 id="art-candidates-title">仅本地候选 / 参考（不自动公开）</h3>
-              <span class="hint" id="art-candidates-note">这里只显示安全占位：不列出私有路径、文件名、哈希或缩略图。上线前必须走人工审阅与授权。</span>
-            </div>
-            <div id="art-candidates" class="art-candidate-grid"></div>
-          </section>
-          <section class="art-inbox" id="art-inbox" aria-labelledby="art-inbox-title">
-            <div class="art-section-head">
-              <h3 id="art-inbox-title">本地候选 · 导入、衍生与本机预览</h3>
-              <span class="hint">原图只在仓库外的管理状态目录 <code>art-inbox</code>；公开站只会收到确认保存后的 WebP 衍生（<code>local-&lt;id&gt;-*.webp</code>）。</span>
-            </div>
-            <div class="art-import-row">
-              <label class="art-btn" for="art-import-file">选择本地图片…</label>
-              <input type="file" id="art-import-file" accept="image/png,image/jpeg,image/webp" multiple hidden>
-              <span class="hint" id="art-import-name">支持 PNG / JPEG / WebP；单张 ≤20 MB，宽 ≥560px（推荐 1536×1024 横幅）。导入只在本机。</span>
-              <span id="art-import-status" class="art-status" role="status" aria-live="polite"></span>
-            </div>
-            <div id="art-inbox-list" class="art-inbox-list"></div>
-          </section>
+          </details>
         </section>
 
         <!-- ============ 外观：主题（只改 [params.appearance] 高频字段） ============ -->
         <section class="panel" id="panel-theme" aria-labelledby="theme-title">
+          <h2 id="theme-title" class="sr-only">旧主题</h2>
           <div class="panel-head">
-            <h2 id="theme-title">主题</h2>
-            <span class="hint">本面板管理旧 PaperMod 页的壁纸预设（defaultPreset / 壁纸 / 位置 / 蒙版）。新 ITERLIGHT 首页 / 关于 / 工坊的配色（ilPalette）、对比（ilContrast）与主视觉槽位（il*）已接到「艺术资源」面板的「ITERLIGHT 新站外观」工位，两处共用同一个 <code>[params.appearance]</code> 与同一套备份 / 校验 / 回滚。</span>
-            <button type="button" id="theme-reload" class="ghost">重载配置</button>
+            <span class="hint">这里只管理旧 PaperMod 内页的壁纸预设。新站的配色、对比与主视觉请到「新站外观」。</span>
+            <button type="button" id="theme-reload" class="ghost tiny">重载配置</button>
           </div>
           <div class="theme-statusbar" role="status" aria-live="polite">
             <span id="theme-save-state" class="theme-pill" data-tone="idle">尚未读取</span>
@@ -679,8 +741,8 @@
               </section>
               <section class="theme-card" aria-labelledby="theme-roles-title">
                 <div class="theme-card-head">
-                  <h3 id="theme-roles-title">主页 / 关于页主视觉（由艺术资源面板管理）</h3>
-                  <button type="button" id="theme-go-art" class="ghost tiny">去艺术资源 →</button>
+                  <h3 id="theme-roles-title">主页 / 关于页主视觉（由新站外观管理）</h3>
+                  <button type="button" id="theme-go-art" class="ghost tiny">去「新站外观」 →</button>
                 </div>
                 <div id="theme-roles" class="theme-roles"></div>
               </section>

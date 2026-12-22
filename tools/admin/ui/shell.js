@@ -8,19 +8,32 @@
   'use strict';
 
   // tab id 保持旧值（#create / #edit/<path> / #deck …）—— 旧深链、历史记录与快捷键都还认它。
-  // ITERLIGHT Studio：案头 / 文稿 / 课程 / 知识确认 / 发布 + 外观（艺术资源、主题）+ 库务
-  // （收藏库、卡片库、旧版知识库、旧版笔记、歌单）+ 常驻体检。旧 hash 全部保留，并新增
-  // #course、#knowledge、#art 与 #theme。
+  // ITERLIGHT 2.5 把入口收拢成五个工作区；旧 tab 仍保留，只是变成工作区内的子视图或折叠工具。
   const TAB_ORDER = ['create', 'edit', 'course', 'knowledge', 'publish', 'art', 'theme', 'deck', 'cards', 'notes', 'concepts', 'music', 'check'];
   const LIBRARY_TABS = ['deck', 'cards', 'notes', 'concepts', 'music'];
+  const WORKSPACE_ORDER = ['content', 'course', 'knowledge', 'appearance', 'publish'];
+  const WORKSPACES = {
+    content: { label: '内容', hint: '新建 · 文稿 · 导入', defaultTab: 'create' },
+    course: { label: '课程', hint: '目录 · 读本 · PDF', defaultTab: 'course' },
+    knowledge: { label: '知识库', hint: '确认 · 撤回 · 编译', defaultTab: 'knowledge' },
+    appearance: { label: '外观', hint: '配色 · 主视觉 · 真实预览', defaultTab: 'art' },
+    publish: { label: '发布', hint: '差异 · 校验 · 提交', defaultTab: 'publish' },
+  };
+  const TAB_WORKSPACE = {
+    create: 'content', edit: 'content', deck: 'content',
+    course: 'course',
+    knowledge: 'knowledge', cards: 'knowledge', concepts: 'knowledge', notes: 'knowledge',
+    art: 'appearance', theme: 'appearance', music: 'appearance',
+    publish: 'publish', check: 'publish',
+  };
   const TAB_META = {
-    create: { group: 'desk', primary: '案头', label: '新建', title: '案头', eyebrow: 'ITERLIGHT STUDIO / 起草', sub: '新建内容、导入 Markdown、词表' },
-    edit: { group: 'manuscripts', primary: '文稿', label: '文稿', title: '文稿', eyebrow: 'ITERLIGHT STUDIO / 校勘', sub: '按文件编辑正文与元数据' },
-    course: { group: 'course', primary: '课程', label: '课程', title: '课程', eyebrow: 'ITERLIGHT STUDIO / 课程', sub: '课程目录、读本、章节、PDF 出版（Course Studio）' },
-    knowledge: { group: 'knowledge', primary: '知识确认', label: '知识确认', title: '知识确认', eyebrow: 'ITERLIGHT STUDIO / 知识', sub: '笔记块确认、撤销、sync 与 check（kb.mjs）' },
-    publish: { group: 'publish', primary: '发布', label: '发布', title: '发布', eyebrow: 'ITERLIGHT STUDIO / 付梓', sub: '核对差异、校验、提交与推送（含课程改动）' },
-    art: { group: 'appearance', primary: '外观', label: '艺术资源', title: '艺术资源', eyebrow: 'ITERLIGHT STUDIO / 外观', sub: '已发布资产只读清单：真实尺寸、哈希、引用与候选占位' },
-    theme: { group: 'appearance', primary: '外观', label: '主题', title: '主题', eyebrow: 'ITERLIGHT STUDIO / 主题', sub: '预设、壁纸与蒙版高频参数；备份、版本冲突与 Hugo 构建校验' },
+    create: { group: 'desk', primary: '内容', label: '新建', title: '新建内容', eyebrow: 'ITERLIGHT STUDIO / 内容', sub: '新建内容、导入 Markdown' },
+    edit: { group: 'manuscripts', primary: '内容', label: '文稿', title: '文稿', eyebrow: 'ITERLIGHT STUDIO / 内容', sub: '按文件编辑正文与元数据' },
+    course: { group: 'course', primary: '课程', label: '课程工作台', title: '课程', eyebrow: 'ITERLIGHT STUDIO / 课程', sub: '课程目录、读本、章节、PDF 出版（Course Studio）' },
+    knowledge: { group: 'knowledge', primary: '知识库', label: '确认与编译', title: '知识库', eyebrow: 'ITERLIGHT STUDIO / 知识', sub: '笔记块确认、撤销、sync 与 check（kb.mjs）' },
+    publish: { group: 'publish', primary: '发布', label: '发布', title: '发布', eyebrow: 'ITERLIGHT STUDIO / 发布', sub: '核对差异、校验、提交与推送（含课程改动）' },
+    art: { group: 'appearance', primary: '外观', label: '新站外观', title: '新站外观', eyebrow: 'ITERLIGHT STUDIO / 外观', sub: '配色、对比与主视觉槽位；真实 Hugo 草稿预览、保存与回滚' },
+    theme: { group: 'appearance', primary: '外观', label: '旧主题', title: '旧主题', eyebrow: 'ITERLIGHT STUDIO / 外观', sub: 'PaperMod 内页的预设、壁纸与蒙版；保留旧主题的保存与回滚' },
     deck: { group: 'library', primary: '库务', label: '收藏库', title: '收藏库', eyebrow: '库务 / 首页卡片', sub: '首页卡片墙清单' },
     cards: { group: 'library', primary: '库务', label: '卡片库', title: '卡片库', eyebrow: '库务 / 知识卡片', sub: '数学库 / CS 库卡片' },
     notes: { group: 'library', primary: '库务', label: '旧版笔记', title: '旧版笔记', eyebrow: '库务 / 旧版', sub: '旧版 Obsidian 同步（写入默认停用）' },
@@ -32,12 +45,14 @@
   // 新壳可用的地址别名，全部归一到旧 tab id。旧的 #tab 与 #edit/<path> 原样可用。
   const HASH_ALIASES = {
     desk: 'create', new: 'create', create: 'create',
+    content: 'create',
     manuscript: 'edit', manuscripts: 'edit', edit: 'edit',
     course: 'course', courses: 'course', curriculum: 'course',
     knowledge: 'knowledge', kb: 'knowledge', confirm: 'knowledge',
     publish: 'publish',
     art: 'art', arts: 'art', artwork: 'art', artworks: 'art', gallery: 'art',
-    theme: 'theme', themes: 'theme', appearance: 'theme', tokens: 'theme',
+    theme: 'theme', themes: 'theme', oldtheme: 'theme', tokens: 'theme',
+    appearance: 'art',
     library: 'deck', archives: 'deck', archive: 'deck', deck: 'deck', collection: 'deck',
     cards: 'cards', notes: 'notes', concepts: 'concepts', music: 'music',
     checkup: 'check', qa: 'check', check: 'check',
@@ -53,6 +68,18 @@
 
   function tabLabel(tab) {
     return TAB_META[tab]?.label ?? String(tab ?? '');
+  }
+
+  function workspaceOfTab(tab) {
+    return TAB_WORKSPACE[tab] ?? 'content';
+  }
+
+  function workspaceMeta(workspace) {
+    return WORKSPACES[workspace] ?? WORKSPACES.content;
+  }
+
+  function defaultTabOfWorkspace(workspace) {
+    return workspaceMeta(workspace).defaultTab;
   }
 
   // '#edit/content/posts/...' / '#library/cards' / '#desk' / '#library' → { tab, relPath }
@@ -143,24 +170,42 @@
   function syncNav(tab) {
     if (typeof document === 'undefined') return;
     const meta = TAB_META[tab] ?? TAB_META.create;
+    const workspace = workspaceOfTab(tab);
+    const wsMeta = workspaceMeta(workspace);
     document.body.dataset.tab = tab;
+    document.body.dataset.workspace = workspace;
     if (LIBRARY_TABS.includes(tab)) document.body.dataset.lastLibraryTab = tab;
+    for (const btn of document.querySelectorAll('#tabs [data-workspace]')) {
+      const active = btn.dataset.workspace === workspace;
+      btn.classList.toggle('active', active);
+      if (active) btn.setAttribute('aria-current', 'page');
+      else btn.removeAttribute('aria-current');
+    }
     for (const btn of document.querySelectorAll('#tabs [data-tab]')) {
       const active = btn.dataset.tab === tab;
       btn.classList.toggle('active', active);
       if (active) btn.setAttribute('aria-current', 'page');
       else btn.removeAttribute('aria-current');
     }
+    for (const btn of document.querySelectorAll('#workspace-subnav [data-tab]')) {
+      const active = btn.dataset.tab === tab;
+      btn.classList.toggle('active', active);
+      if (active) btn.setAttribute('aria-current', 'page');
+      else btn.removeAttribute('aria-current');
+    }
+    for (const group of document.querySelectorAll('#workspace-subnav .subnav-group')) {
+      group.hidden = group.dataset.workspace !== workspace;
+    }
     for (const btn of document.querySelectorAll('#tabs [data-nav]')) {
       const active = btn.dataset.nav === 'library' && LIBRARY_TABS.includes(tab);
       btn.classList.toggle('has-active', active);
     }
     const title = document.getElementById('top-title');
-    if (title) title.textContent = meta.title;
+    if (title) title.textContent = wsMeta.label;
     const eyebrow = document.getElementById('top-eyebrow');
     if (eyebrow) eyebrow.textContent = meta.eyebrow;
     const sub = document.getElementById('top-sub');
-    if (sub) sub.textContent = meta.sub;
+    if (sub) sub.textContent = wsMeta.hint;
   }
 
   function setCheckStatus({ state = 'idle', text = '尚未运行', badge = '—' } = {}) {
@@ -189,18 +234,9 @@
 
   function bindShell() {
     if (typeof document === 'undefined') return;
-    const lib = document.getElementById('nav-library');
-    if (lib) {
-      lib.addEventListener('click', () => {
-        const last = document.body.dataset.lastLibraryTab;
-        const target = LIBRARY_TABS.includes(last) ? last : 'deck';
-        if (typeof window !== 'undefined' && typeof window.activateTab === 'function') window.activateTab(target);
-        else location.hash = `#${target}`;
-      });
-    }
     document.addEventListener('keydown', (ev) => {
-      // 窄屏上侧栏是横向条：把焦点里的当前项滚进可见范围（不抢键盘行为）
-      const active = document.querySelector('#tabs [aria-current="page"]');
+      // 窄屏上导航是横向条：把焦点里的当前项滚进可见范围（不抢键盘行为）
+      const active = document.querySelector('#tabs [aria-current="page"], #workspace-subnav [aria-current="page"]');
       if (active && ev.key === 'Tab') active.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     });
   }
@@ -211,8 +247,9 @@
   }
 
   const api = {
-    TAB_ORDER, LIBRARY_TABS, TAB_META, HASH_ALIASES,
+    TAB_ORDER, LIBRARY_TABS, WORKSPACE_ORDER, WORKSPACES, TAB_WORKSPACE, TAB_META, HASH_ALIASES,
     tabOf, groupOfTab, tabLabel, resolveHashLocation,
+    workspaceOfTab, workspaceMeta, defaultTabOfWorkspace,
     formatDuration, resultTone, summarizeChecks,
     syncNav, setCheckStatus, setPreviewFact, bindShell,
   };

@@ -30,12 +30,15 @@
 {{- $theme := site.Params.defaultTheme | default "auto" }}
 {{- $isFresh := partial "iterlight-is-fresh.html" . }}
 {{- $ilLook := partial "il-appearance.html" . }}
+{{- /* Reader pages (book-chapter) get the quiet 120ms opacity-only variant of
+       the cross-document view transition. See assets/css/view-transition.css. */ -}}
+{{- $isReader := eq .Layout "book-chapter" }}
 {{- if eq $theme "dark" }}
-<html lang="{{ site.Language.Locale }}" dir="{{ .Language.Direction | default "auto" }}" data-theme="dark" data-il-palette="{{ $ilLook.palette }}" data-il-contrast="{{ $ilLook.contrast }}" data-kb-no-match="{{ i18n "knowledgeEmpty" }}">
+<html lang="{{ site.Language.Locale }}" dir="{{ .Language.Direction | default "auto" }}" data-theme="dark" data-il-palette="{{ $ilLook.palette }}" data-il-contrast="{{ $ilLook.contrast }}" data-kb-no-match="{{ i18n "knowledgeEmpty" }}"{{ if $isReader }} class="il-reader"{{ end }}>
 {{- else if eq $theme "light" }}
-<html lang="{{ site.Language.Locale }}" dir="{{ .Language.Direction | default "auto" }}" data-theme="light" data-il-palette="{{ $ilLook.palette }}" data-il-contrast="{{ $ilLook.contrast }}" data-kb-no-match="{{ i18n "knowledgeEmpty" }}">
+<html lang="{{ site.Language.Locale }}" dir="{{ .Language.Direction | default "auto" }}" data-theme="light" data-il-palette="{{ $ilLook.palette }}" data-il-contrast="{{ $ilLook.contrast }}" data-kb-no-match="{{ i18n "knowledgeEmpty" }}"{{ if $isReader }} class="il-reader"{{ end }}>
 {{- else }}
-<html lang="{{ site.Language.Locale }}" dir="{{ .Language.Direction | default "auto" }}" data-theme="auto" data-il-palette="{{ $ilLook.palette }}" data-il-contrast="{{ $ilLook.contrast }}" data-kb-no-match="{{ i18n "knowledgeEmpty" }}">
+<html lang="{{ site.Language.Locale }}" dir="{{ .Language.Direction | default "auto" }}" data-theme="auto" data-il-palette="{{ $ilLook.palette }}" data-il-contrast="{{ $ilLook.contrast }}" data-kb-no-match="{{ i18n "knowledgeEmpty" }}"{{ if $isReader }} class="il-reader"{{ end }}>
 {{- end }}
 
 <head>

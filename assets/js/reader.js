@@ -191,13 +191,22 @@ import { analyzeQuery, findHighlights, findReaderPages, highlightParts, indexLoa
   });
   modal.dataset.ready = 'true';
 
-  /* 本页目录随滚动高亮当前节 */
-  var tocLinks = Array.prototype.slice.call(document.querySelectorAll('.reader-toc nav a, .study-outline nav a'));
+  /* 本页目录随滚动高亮当前节。全书目录里只让「当前阅读课」的小节参与高亮，
+     其他课展开的目录只是浏览态，不随正文滚动抢回焦点或位置。目录中可见的
+     是顶层 h2 小节；指向更低级标题的深链由所属顶层小节承接高亮。 */
+  var currentOutline = document.querySelector('.study-outline.is-current');
+  var currentOutlineLinks = currentOutline
+    ? Array.prototype.slice.call(currentOutline.querySelectorAll('.study-outline-sections nav > ul > li > a'))
+    : [];
+  var tocLinks = Array.prototype.slice.call(document.querySelectorAll('.reader-toc nav a')).concat(currentOutlineLinks);
   if (tocLinks.length) {
     var collapsedToc = drawer ? null : window.matchMedia('(max-width: 1200px)');
     var tocHeads = tocLinks.map(function (a) {
-      var id = decodeURIComponent((a.getAttribute('href') || '').slice(1));
-      return document.getElementById(id);
+      var href = a.getAttribute('href') || '';
+      var at = href.indexOf('#');
+      var id = at < 0 ? '' : href.slice(at + 1);
+      try { id = decodeURIComponent(id); } catch (e) { /* keep the literal fragment */ }
+      return id ? document.getElementById(id) : null;
     });
     var ticking = false;
     var previous = -1;
@@ -218,12 +227,20 @@ import { analyzeQuery, findHighlights, findReaderPages, highlightParts, indexLoa
         });
         if (previous === active) return;
         tocLinks.forEach(function (a, i) {
-          a.classList.toggle('is-active', i === active);
-          if (i === active) a.setAttribute('aria-current','location');
-          else a.removeAttribute('aria-current');
+          if (i === active) {
+            a.classList.add('is-active');
+            a.setAttribute('aria-current','location');
+          } else {
+            a.classList.remove('is-active');
+            a.removeAttribute('aria-current');
+          }
         });
-        if (!drawer || previous !== -1) reveal(rail, tocLinks[active]);
-        if (drawer && tocHeads[active]) {
+        if (!drawer || previous !== -1) {
+          // Another chapter may be expanded for browsing. Leave the rail where
+          // the reader put it; the hidden highlight below still stays current.
+          if (!currentOutline || currentOutline.open) reveal(rail, tocLinks[active]);
+        }
+        if (drawer && tocHeads[active] && tocLinks[active]) {
           document.dispatchEvent(new CustomEvent('course-section', {
             detail: { id: tocHeads[active].id, label: tocLinks[active].textContent.trim() }
           }));

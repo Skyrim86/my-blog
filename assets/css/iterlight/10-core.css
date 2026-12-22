@@ -235,10 +235,9 @@ html:not(.js) [data-music-open] { display: none; }
 .il-art-pair > .il-art-night { display: none; }
 html[data-theme="dark"] .il-art-pair > .il-art-day { display: none; }
 html[data-theme="dark"] .il-art-pair > .il-art-night { display: block; }
-@media (prefers-reduced-motion: no-preference) {
-  .il-pagehead-title { animation: il-rise 0.55s var(--il-ease) both; }
-  @keyframes il-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-}
+/* The old 0.55s `.il-pagehead-title` rise was never used by any template and
+   would stack on top of the 170ms cross-document view transition; page entry
+   motion now lives only in assets/css/view-transition.css. */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto !important; }
   html, body.il-page, body.il-page *, body.il-page *::before, body.il-page *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }

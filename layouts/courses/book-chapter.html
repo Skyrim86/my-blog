@@ -41,14 +41,32 @@
   <div class="book-navigation">
     {{ range $i, $ch := $chapters }}
       {{ $path := printf "%s/%s/" $progress.chapterBase $ch.slug | relLangURL }}
-      {{ if eq $path $.RelPermalink }}
-        <details class="study-outline is-current" open>
-          <summary aria-current="page"><span>{{ $ch.title }}</span><i aria-hidden="true">⌄</i></summary>
-          {{- with $.TableOfContents }}
-          <div class="study-outline-sections" role="group" aria-label="{{ i18n "readSectionOutline" }}">{{ . }}</div>
-          {{- end }}
-        </details>
-      {{ else }}<a class="study-guide" href="{{ $path }}">{{ $ch.title }}</a>{{ end }}
+      {{- $isCurrent := eq $path $.RelPermalink -}}
+      {{- /* The TOC of every published chapter is Hugo's own .TableOfContents,
+             rendered at build time from the real chapter body. No hand-maintained
+             chapter/section lists and no runtime fetching of whole chapters. */ -}}
+      {{- $chapterPage := site.GetPage (printf "/%s/%s" $progress.chapterBase $ch.slug) -}}
+      {{- if not $chapterPage -}}{{- errorf "book-chapter: 找不到已发布章节页 %s/%s" $progress.chapterBase $ch.slug -}}{{- end -}}
+      {{- $toc := $chapterPage.TableOfContents -}}
+      {{- $hasToc := strings.Contains (string $toc) `href="#` -}}
+      {{- $sectionsId := printf "reader-outline-%s" $ch.slug -}}
+      {{- if $hasToc -}}
+        {{- $tocId := "TableOfContents" -}}
+        {{- if not $isCurrent -}}{{- $tocId = printf "TableOfContents-%s" $ch.slug -}}{{- end -}}
+        {{- $tocLabel := printf "%s · %s" $ch.title (i18n "readSectionOutline") | htmlEscape -}}
+        {{- $toc = replace $toc `<nav id="TableOfContents">` (printf `<nav id="%s" aria-label="%s">` $tocId $tocLabel) -}}
+        {{- if not $isCurrent -}}{{- $toc = replace $toc `href="#` (printf `href="%s#` $path) -}}{{- end -}}
+      {{- end -}}
+      <details class="study-outline{{ if $isCurrent }} is-current{{ end }}"{{ if $isCurrent }} open{{ end }} data-outline-chapter="{{ $ch.slug }}">
+        <summary{{ if $isCurrent }} aria-current="page"{{ end }} aria-controls="{{ $sectionsId }}"><span class="study-outline-label">{{ $ch.title }}</span>{{ if $isCurrent }}<span class="study-outline-flag">{{ i18n "readCurrentUnit" }}</span>{{ end }}<i aria-hidden="true">⌄</i></summary>
+        <div class="study-outline-sections" id="{{ $sectionsId }}" role="group" aria-label="{{ $ch.title }} · {{ i18n "readSectionOutline" }}">
+          {{- if $hasToc -}}
+            {{ $toc | safeHTML }}
+          {{- else -}}
+            <a class="study-outline-start" href="{{ $path }}">{{ i18n "courseStart" }} <span aria-hidden="true">→</span></a>
+          {{- end -}}
+        </div>
+      </details>
     {{ end }}
   </div>
 </aside>

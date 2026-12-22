@@ -226,12 +226,40 @@ async function setPreviewFor(relPath) {
   }
 }
 
-$('preview-toggle').addEventListener('click', () => {
+// 预览栏按场景出现：编辑文稿和课程工作台默认展开，其余工作区让出整幅宽度。
+// 每个可预览 tab 自己记住开关，不会因为「新建」不显示预览而丢掉用户在「文稿」里的选择。
+const PREVIEW_TABS = new Set(['edit', 'course']);
+const PREVIEW_PREFS_KEY = 'xingjian-preview-tabs-v25';
+let previewPrefs = {};
+try {
+  const raw = JSON.parse(localStorage.getItem(PREVIEW_PREFS_KEY) || '{}');
+  if (raw && typeof raw === 'object') previewPrefs = raw;
+} catch { /* 首次运行或存储不可用：用默认值 */ }
+
+function previewVisibleFor(tab) {
+  return PREVIEW_TABS.has(tab) && previewPrefs[tab] !== false;
+}
+
+function applyPreviewVisibility(tab) {
   const main = $('main');
-  main.classList.toggle('preview-hidden');
-  const hidden = main.classList.contains('preview-hidden');
-  $('preview-toggle').textContent = hidden ? '显示预览' : '预览';
-  $('preview-toggle').classList.toggle('active', !hidden);
+  const visible = previewVisibleFor(tab);
+  main?.classList.toggle('preview-hidden', !visible);
+  const toggle = $('preview-toggle');
+  if (!toggle) return;
+  toggle.hidden = !PREVIEW_TABS.has(tab);
+  toggle.textContent = visible ? '收起预览' : '预览';
+  toggle.title = visible ? '收起右侧网站预览' : '打开右侧已保存版本预览';
+  toggle.setAttribute('aria-expanded', String(visible));
+  toggle.classList.toggle('active', visible);
+}
+
+$('preview-toggle').addEventListener('click', () => {
+  const tab = store.tab = store.tab || 'create';
+  if (!PREVIEW_TABS.has(tab)) return;
+  previewPrefs[tab] = !previewVisibleFor(tab);
+  try { localStorage.setItem(PREVIEW_PREFS_KEY, JSON.stringify(previewPrefs)); } catch { /* ignore */ }
+  applyPreviewVisibility(tab);
+  if (previewVisibleFor(tab) && previewPath) $('preview-reload')?.click();
 });
 
 $('preview-reload').addEventListener('click', () => {
@@ -371,9 +399,28 @@ $('music-save').onclick=async()=>{
 const TABS = ['create', 'edit', 'course', 'knowledge', 'publish', 'art', 'theme', 'deck', 'cards', 'notes', 'concepts', 'music', 'check'];
 
 $('tabs').addEventListener('click', (ev) => {
+  const ws = ev.target.closest('button[data-workspace]');
+  if (ws) { activateWorkspace(ws.dataset.workspace); return; }
   const btn = ev.target.closest('button[data-tab]');
   if (btn) activateTab(btn.dataset.tab);
 });
+$('workspace-subnav')?.addEventListener('click', (ev) => {
+  const btn = ev.target.closest('button[data-tab]');
+  if (!btn) return;
+  const menu = btn.closest('.subnav-more');
+  if (menu) menu.open = false;
+  activateTab(btn.dataset.tab);
+});
+document.addEventListener('click', (ev) => {
+  for (const menu of document.querySelectorAll('#workspace-subnav .subnav-more[open]')) {
+    if (!menu.contains(ev.target)) menu.open = false;
+  }
+});
+
+function activateWorkspace(name) {
+  const tab = shell?.defaultTabOfWorkspace ? shell.defaultTabOfWorkspace(name) : ({ content: 'create', course: 'course', knowledge: 'knowledge', appearance: 'art', publish: 'publish' }[name] || 'create');
+  activateTab(tab);
+}
 
 // 切面板的唯一入口：tab 点击、URL hash（刷新/收藏）、命令面板都走这里，
 // 免得三处各写一遍「切 class + 拉数据」而漂移。silent 用于从 hash 恢复时不回写 hash。
@@ -381,11 +428,17 @@ function activateTab(name, { silent = false, reuseList = false } = {}) {
   if (!TABS.includes(name)) name = 'create';
   store.tab = name;
   if (shell?.syncNav) shell.syncNav(name);
-  else for (const b of $('tabs').querySelectorAll('button')) b.classList.toggle('active', b.dataset.tab === name);
+  else {
+    for (const b of $('tabs').querySelectorAll('button')) {
+      if (b.dataset.workspace) b.classList.toggle('active', shell?.workspaceOfTab?.(name) === b.dataset.workspace);
+      else b.classList.toggle('active', b.dataset.tab === name);
+    }
+  }
   // On narrow screens the tab strip scrolls horizontally; keep the active
   // tab (including one reached from the command palette or a hash) in view.
-  $('tabs').querySelector('button.active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  ($('tabs').querySelector('button.active') || $('workspace-subnav')?.querySelector('button.active'))?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   for (const p of document.querySelectorAll('.panel')) p.classList.toggle('active', p.id === `panel-${name}`);
+  applyPreviewVisibility(name);
   if (!silent) setHash(name);
   if (name === 'edit') return loadTree(reuseList);
   if (name === 'publish') {
@@ -3124,13 +3177,13 @@ function focusCreateForm() {
 }
 
 const PALETTE_ACTIONS = [
-  { label: '去「新建」', run: () => activateTab('create') },
+  { label: '去「内容 · 新建」', run: () => activateTab('create') },
   { label: '新建：切到表单并聚焦第一个字段', run: () => { activateTab('create'); focusCreateForm(); } },
-  { label: '去「编辑」', run: () => activateTab('edit') },
+  { label: '去「内容 · 文稿」', run: () => activateTab('edit') },
   { label: '去「课程」工作区（嵌入 Course Studio）', run: () => activateTab('course') },
-  { label: '去「知识确认」（kb.mjs 确认 / 撤销 / sync / check）', run: () => activateTab('knowledge') },
-  { label: '去「艺术资源」（已发布资产只读清单）', run: () => activateTab('art') },
-  { label: '去「主题」（预设与高频参数）', run: () => activateTab('theme') },
+  { label: '去「知识库 · 确认与编译」', run: () => activateTab('knowledge') },
+  { label: '去「新站外观」（真实 Hugo 预览 / 保存 / 回滚）', run: () => activateTab('art') },
+  { label: '去「旧主题」（PaperMod 内页预设与壁纸）', run: () => activateTab('theme') },
   { label: '编辑单变量微积分补充章与习题', run: () => {
     activateTab('edit');
     readerEdit.open = true;
@@ -3141,13 +3194,12 @@ const PALETTE_ACTIONS = [
     shortcuts.open = true;
     shortcuts.querySelector('summary').focus();
   } },
-  { label: '去「发布」', run: () => activateTab('publish') },
-  { label: '去「库务」', run: () => activateTab(document.body.dataset.lastLibraryTab || 'deck') },
-  { label: '去「收藏库」', run: () => activateTab('deck') },
-  { label: '去「卡片库」', run: () => activateTab('cards') },
+  { label: '去「发布」工作区', run: () => activateTab('publish') },
+  { label: '去「内容：收藏库」', run: () => activateTab('deck') },
+  { label: '去「知识库：卡片库」', run: () => activateTab('cards') },
   { label: '去「旧版知识库」（只读）', run: () => activateTab('concepts') },
   { label: '去「旧版笔记」', run: () => activateTab('notes') },
-  { label: '去「昼夜歌单」', run: () => activateTab('music') },
+  { label: '去「外观：昼夜歌单」', run: () => activateTab('music') },
   { label: '收藏库：重新加载（重算卡面明度）', run: () => { activateTab('deck'); loadDeck(true).catch(() => {}); } },
   { label: '收藏库：跑定级差异（rank-deck.py --check）', run: () => { activateTab('deck'); $('deck-rank-check').click(); } },
   { label: '去「体检」', run: () => activateTab('check') },
@@ -4583,7 +4635,10 @@ function initExtras() {
   });
   restoreFromHash({ reuseList: true })
     .then((restored) => {
-      if (!restored) shell?.syncNav?.(store.tab);
+      if (!restored) {
+        shell?.syncNav?.(store.tab);
+        applyPreviewVisibility(store.tab);
+      }
     })
     .catch(() => {});
   loadCheckItems().catch(() => {});

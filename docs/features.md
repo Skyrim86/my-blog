@@ -1664,6 +1664,8 @@ frostcrack」在注释里写着是普通，两档的清单里却漏了它 ——
 
 ### ㊻ 碎冰落地：分割线的霜晶 + 切页转场（2026-09-21）
 
+> **ITERLIGHT 2.5（2026-12-22）切页转场更新**：`assets/css/view-transition.css` 仍由 `iterlight-head.html` / `extend_head.html` / `home.html` 单独、不压缩地接线（`@view-transition { navigation:auto }` 不能被 minify 吞掉，原因见本节与 traps）。旧页不再淡出（完整垫在下面，避免闪底）；新页改为 **170ms + 4px 落定**，共享 `.il-header/.il-footer/.header/.footer` 直接换新快照无几何动画，`book-chapter` 页 `<html class="il-reader">` 只做 **120ms 透明度**；`prefers-reduced-motion` 关闭全部 group/pair/old/new 动画。昼夜 eclipse / quiet 仍由 `static/bell/tone.js` 驱动，不叠加切页动画；不新增 JS / 请求，不拦截链接。源 / 产物合同与实机证据：`node scripts/check-motion.mjs --site public`（已接入 CI 阻断项）、过程区 `work/iterlight-2.5/motion/`。
+
 这两项是**先出对比图、用户圈定后**才落地的（图在 `../work/结果/beautify/frost/`）。
 另外两项他圈的是「保持现状」，所以**没做**：封面（那些封面本身是脚本生成的渐变标题卡，
 比例天然统一、自带设计，加霜纹/渐隐是在和生成设计抢戏）、头像光环强度（保持 4px）。

@@ -8,11 +8,15 @@ import shell from '../ui/shell.js';
 const root = new URL('../../..', import.meta.url);
 const read = async (rel) => readFile(new URL(rel, root), 'utf8');
 
-test('Studio 导航与壳层：艺术资源 / 主题两个新 tab、旧 hash 全部保留、深链别名归一', async () => {
+test('Studio 导航与壳层：五工作区导航、外观两个子视图、旧 hash 全部保留且深链别名归一', async () => {
   const html = await read('tools/admin/ui/index.html');
   for (const needle of [
     'data-tab="art"', 'data-tab="theme"', 'id="panel-art"', 'id="panel-theme"',
     'href="/art-theme.css"', 'src="/art.js"', 'src="/theme-panel.js"',
+    'href="/studio-25.css"',
+    'data-workspace="content"', 'data-workspace="course"', 'data-workspace="knowledge"', 'data-workspace="appearance"', 'data-workspace="publish"',
+    'id="workspace-subnav"', 'id="ia-preview-stage"', 'id="ia-page-switch"', 'id="ia-tone-switch"', 'id="ia-device-switch"',
+    'id="ia-preview-status"', 'id="ia-preview-placeholder"', 'id="art-advanced"', 'id="shortcuts-help"',
     'id="art-search"', 'id="art-grid"', 'id="art-detail"', 'id="art-candidates"',
     'id="theme-presets"', 'id="theme-preset-fields"', 'id="theme-sample"', 'id="theme-tokens"',
     'id="theme-roles"', 'id="theme-save"', 'id="theme-errors"', 'id="theme-site-preview"', 'id="theme-backups"',
@@ -37,11 +41,24 @@ test('Studio 导航与壳层：艺术资源 / 主题两个新 tab、旧 hash 全
   }
   assert.deepEqual(shell.resolveHashLocation('#art'), { tab: 'art', relPath: null });
   assert.deepEqual(shell.resolveHashLocation('#theme'), { tab: 'theme', relPath: null });
-  assert.deepEqual(shell.resolveHashLocation('#appearance'), { tab: 'theme', relPath: null });
+  assert.deepEqual(shell.resolveHashLocation('#appearance'), { tab: 'art', relPath: null });
+  assert.deepEqual(shell.resolveHashLocation('#oldtheme'), { tab: 'theme', relPath: null });
+  assert.deepEqual(shell.resolveHashLocation('#content'), { tab: 'create', relPath: null });
   assert.deepEqual(shell.resolveHashLocation('#gallery'), { tab: 'art', relPath: null });
   assert.deepEqual(shell.resolveHashLocation('#edit/content/posts/demo/index.md'), { tab: 'edit', relPath: 'content/posts/demo/index.md' });
   assert.deepEqual(shell.resolveHashLocation('#library/cards'), { tab: 'cards', relPath: null });
   assert.equal(shell.resolveHashLocation('#nope'), null);
+  assert.deepEqual(shell.WORKSPACE_ORDER, ['content', 'course', 'knowledge', 'appearance', 'publish']);
+  assert.equal(shell.workspaceOfTab('create'), 'content');
+  assert.equal(shell.workspaceOfTab('edit'), 'content');
+  assert.equal(shell.workspaceOfTab('knowledge'), 'knowledge');
+  assert.equal(shell.workspaceOfTab('cards'), 'knowledge');
+  assert.equal(shell.workspaceOfTab('art'), 'appearance');
+  assert.equal(shell.workspaceOfTab('theme'), 'appearance');
+  assert.equal(shell.workspaceOfTab('publish'), 'publish');
+  assert.equal(shell.workspaceOfTab('check'), 'publish');
+  assert.equal(shell.defaultTabOfWorkspace('content'), 'create');
+  assert.equal(shell.defaultTabOfWorkspace('appearance'), 'art');
 
   const app = await read('tools/admin/ui/app.js');
   assert.match(app, /const TABS = \[[^\]]*'art'[^\]]*'theme'/);
@@ -50,8 +67,10 @@ test('Studio 导航与壳层：艺术资源 / 主题两个新 tab、旧 hash 全
   assert.match(app, /window\.ArtPanel\?\.init\?\.\(\)/);
   assert.match(app, /window\.ArtWorkbench\?\.init\?\.\(\)/);
   assert.match(app, /window\.ThemePanel\?\.init\?\.\(\)/);
-  assert.match(app, /去「艺术资源」/);
-  assert.match(app, /去「主题」/);
+  assert.match(app, /去「新站外观」/);
+  assert.match(app, /去「旧主题」/);
+  assert.match(app, /function activateWorkspace\(name\)/);
+  assert.match(app, /applyPreviewVisibility\(name\)/);
 });
 
 test('艺术资源前端：只读总览保持安全；2.4 新站外观工位有完整草稿 / 预览 / 保存 / 回滚链路', async () => {

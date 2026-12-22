@@ -1,137 +1,116 @@
 /* ============================================
-   切页转场（原生 View Transitions API，2026-09-21 加）
+   切页转场（原生 View Transitions API）· ITERLIGHT 2.5
 
-   一行 `@view-transition { navigation: auto }` 就能让跨文档导航有过渡，**零 JS、零依赖**：
-   静态站没有客户端路由、也没有客户端加载态，这是「加载动画」在这类站点上唯一真实的挂载点。
-   Chromium 126+ 生效；**其他浏览器完全忽略这个 at-rule** —— 这是它最大的好处：
-   最差情况就等于没加（不是「降级成半截效果」，是浏览器根本不知道有这回事）。
+   单独外链、**不压缩**：压缩器会把 `@view-transition` 整条丢掉（同一文件里的
+   view-transition-name 与 ::view-transition-* 却保留），转场永远不触发且不报错。
+   踩坑见 docs/features.md ㊻。浏览器范围（2026-12）：Chromium/Edge 126+、Safari 18.2+、
+   Firefox 162+（2026-12-08）。本机实机只测 Edge 159 / Chromium 159；Firefox/Safari 未安装。
 
-   **这个文件为什么不在 assets/css/extended/ 下**：那样会被主题的
-   `resources.Match "css/extended/*.css" | resources.Concat | resources.Minify` 串进
-   stylesheet.css，而压缩器**会把 `@view-transition` 整条丢掉** —— 实测产物里
-   `navigation:auto` 匹配数为 0，同一文件里的 `view-transition-name` 与
-   `::view-transition-*` 却都原样保留（名字和动画都在、转场永远不触发，而且不报任何错）。
-   所以它单独放 assets/css/、由 extend_head.html **不压缩**地外链
-   （与 css/bg-image.css、css/nav-icons.css 同一种接线）。
-
-   也试过老式的 `<meta name="view-transition" content="same-origin">` opt-in：
-   本机 Edge（headless、CDP）下**不生效** —— 探针监听旧页面的 `pageswap`，事件触发了
-   但 `event.viewTransition` 是 null。所以 opt-in 只能是上面那条 at-rule，
-   而它必须走不压缩的路。
-
-   **本文件里不要再手写 `/*` 注释以外的解释性文字**：2026-09-21 手改这里时把一段说明的
-   注释定界符丢了，几行中文成了裸 CSS token，解析器恢复时把紧随其后的 `.header { … }`
-   整条吞掉 —— 症状是 footer 的 view-transition-name 生效、header 的不生效，
-   而且不报任何错（浏览器只是把坏 token 丢掉）。
-
-   两处刻意的取舍：
-
-   一、**站点外壳不参与位移**。给 .header / .footer 起 view-transition-name 之后，
-      它们不再属于 root 那张快照，整页交叉淡入时顶栏与页脚是稳的。不这么做的话
-      每次翻页「整页都在闪」，包括每页都一样的顶栏 —— 那正是廉价转场的观感来源。
-      名字**必须唯一**：同一页上出现两个同名元素时浏览器会整条转场跳过并在控制台告警。
-
-   二、**只动 opacity 与 transform，不做全页模糊、不做 mask 扫过**。这两个是合成器能接管的量；
-      全页 blur / mask 每帧都要重新光栅化整屏，而这个站对帧预算一向逐项量过
-      （features.md 第 6 节）。想要「碎冰拼合」那种更狠的转场得走 mask 扫线，
-      代价明确、要单独量一次，先不做。
-
-   减少动效偏好：把四条 transition 伪元素的动画全关掉。这里不用
-   `@view-transition { navigation: none }` —— 把 at-rule 嵌进 @media 的支持面不稳，
-   而「animation: none」是各版本都认的写法。
+   取法：只做「新页轻轻落定」，旧页始终完整垫在下面。
+   - root 旧快照保持不透明（不淡出 → 不会透出浏览器底色，背景连续）；新快照 170ms 内从
+     0 → 1 透明度并上移 4px 落定。只动 opacity / transform，不做 blur / mask。
+   - 共享外壳（.il-header/.il-footer 与 PaperMod 的 .header/.footer）具名、不参与 root 位移，
+     直接换成新页快照：导航稳定，没有 250ms 的 group 位移或交叉淡化。
+   - 读本（baseof 给 book-chapter 的 <html> 加 .il-reader）：仅 120ms 透明度，不位移。
+   - 不拦截链接、不等网络：浏览器原生跨文档过渡；不支持 @view-transition 的浏览器忽略它。
+   - 明暗切换（static/bell/tone.js 的 eclipse / quiet）在下方用更具体的 theme-* 规则
+     覆盖为 none，不会叠加切页动画；reduced-motion 下 tone.js 直接提交。
    ============================================ */
 
 @view-transition {
   navigation: auto;
 }
 
-.header {
-  view-transition-name: site-header;
-}
-
-.footer {
-  view-transition-name: site-footer;
-}
-
+/* 共享外壳：各自具名，从 root 快照里拿出去（名字必须唯一，否则浏览器跳过整条转场）。 */
+.header { view-transition-name: site-header; }
+.footer { view-transition-name: site-footer; }
 .il-header { view-transition-name: il-site-header; }
 .il-footer { view-transition-name: il-site-footer; }
 
+/* 过渡层不接指针；背景用当前主题纸色，具名外壳留下的透明洞也不会露出浏览器底色。 */
+::view-transition {
+  pointer-events: none;
+  background: var(--il-paper, #F4F0E7);
+}
+
+/* ── 跨页导航：root ──────────────────────────────────────────────────────
+   旧 root 保持原样垫底（z-index:1），新 root 从透明淡入并上移 4px 落定（z-index:2）。
+   两者都用 normal 混合，不依赖 UA 的 plus-lighter 交叉淡化。 */
+::view-transition-group(root) { animation: none; }
+::view-transition-image-pair(root) { isolation: isolate; }
 ::view-transition-old(root) {
-  animation: vt-page-out .2s ease both;
-}
-
-::view-transition-new(root) {
-  animation: vt-page-in .26s cubic-bezier(.2, .7, .3, 1) both;
-}
-
-@keyframes vt-page-out {
-  to { opacity: 0; }
-}
-
-/* 新页从下方 6px 处落定：位移比纯淡入更能表达「翻到了下一页」，
-   幅度压得很小 —— 整屏位移一大就成了廉价幻灯片。 */
-@keyframes vt-page-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-}
-
-/* 顶栏与页脚只做一次快速交叉淡入（浏览器对具名组的默认行为），不位移：
-   它们每页都一样，跟着内容一起滑会显得整站都在晃。 */
-
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(root),
-  ::view-transition-new(root),
-  ::view-transition-group(site-header),
-  ::view-transition-group(site-footer),
-  ::view-transition-group(il-site-header),
-  ::view-transition-group(il-site-footer) {
-    animation: none !important;
-  }
-}
-
-/* 明暗切换只合成一张完整视图，不套用跨页导航的上移动画。 */
-html.theme-sweep :is(.header, .footer) { view-transition-name: none; }
-html.theme-sweep :is(.header, .header *, .home-hero-links a, .deck-group-toggle, .album-art) { transition: none !important; }
-html.theme-sweep::view-transition { pointer-events: none; }
-html.theme-sweep::view-transition-group(root) { animation: none; }
-html.theme-sweep::view-transition-old(root),
-html.theme-sweep::view-transition-new(root) {
+  z-index: 1;
   mix-blend-mode: normal;
   animation: none;
 }
-@media (prefers-reduced-motion: no-preference) {
-  html.theme-sweep::view-transition-new(root) {
-    animation: theme-appear .24s ease-out both;
-  }
-  @supports (mask-image: linear-gradient(90deg, transparent, black)) {
-    html.theme-landscape::view-transition-new(root) {
-      mask-image: linear-gradient(98deg, transparent 45%, black 55%);
-      mask-size: 300% 100%;
-      mask-repeat: no-repeat;
-      animation: theme-horizon .52s cubic-bezier(.35,.05,.24,1) both;
-    }
-    html.theme-landscape[data-theme="light"]::view-transition-new(root) {
-      mask-image: linear-gradient(98deg, black 45%, transparent 55%);
-      animation-direction: reverse;
-      animation-timing-function: cubic-bezier(.76,0,.65,.95);
-    }
-  }
+::view-transition-new(root) {
+  z-index: 2;
+  mix-blend-mode: normal;
+  animation: il-page-enter 170ms cubic-bezier(.22, .61, .36, 1) both;
 }
-@keyframes theme-appear {
-  from { opacity: 0; }
-}
-@keyframes theme-horizon {
-  from { mask-position: 0% 0%; }
-  to { mask-position: 100% 0%; }
+@keyframes il-page-enter {
+  from { opacity: 0; transform: translateY(4px); }
 }
 
-/* ── ITERLIGHT 2.2 · eclipse theme switch ────────────────────────────────
-   The incoming theme grows as a circle from the theme button.  The old
-   page stays fully painted underneath; the new page is never translucent,
-   so the artwork and text arrive together.  Reader pages use a quiet
-   crossfade instead (html.theme-quiet). */
+/* 读本：仅 120ms 透明度落定，不位移。 */
+html.il-reader::view-transition-new(root) {
+  animation: il-reader-enter 120ms ease-out both;
+}
+@keyframes il-reader-enter {
+  from { opacity: 0; }
+}
+
+/* ── 共享导航/页脚：直接换新快照 ─────────────────────────────────────────
+   默认的 group 几何动画（250ms）与 old/new 交叉淡化都不做：位置/尺寸/内容都立刻是新页的。 */
+::view-transition-group(il-site-header),
+::view-transition-group(il-site-footer),
+::view-transition-group(site-header),
+::view-transition-group(site-footer) {
+  animation: none;
+}
+::view-transition-image-pair(il-site-header),
+::view-transition-image-pair(il-site-footer),
+::view-transition-image-pair(site-header),
+::view-transition-image-pair(site-footer) {
+  isolation: isolate;
+}
+::view-transition-old(il-site-header),
+::view-transition-old(il-site-footer),
+::view-transition-old(site-header),
+::view-transition-old(site-footer) {
+  animation: none;
+  opacity: 0;
+  mix-blend-mode: normal;
+}
+::view-transition-new(il-site-header),
+::view-transition-new(il-site-footer),
+::view-transition-new(site-header),
+::view-transition-new(site-footer) {
+  animation: none;
+  opacity: 1;
+  mix-blend-mode: normal;
+}
+
+/* ── 减少动态 ───────────────────────────────────────────────────────────
+   不跑任何过渡：旧快照直接隐藏、新快照直接完整显示（动画 none 时 UA 的 plus-lighter
+   关键帧也不生效，这里显式写 normal 与 opacity，避免任何混合/叠影）。 */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-image-pair(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+  ::view-transition-old(*) { opacity: 0 !important; }
+  ::view-transition-new(*) { opacity: 1 !important; mix-blend-mode: normal !important; }
+}
+
+/* ── ITERLIGHT · eclipse theme switch ───────────────────────────────────
+   The incoming theme grows as a circle from the theme button. The old page
+   stays fully painted underneath; the new page is never translucent, so the
+   artwork and text arrive together. Reader pages use a quiet crossfade
+   (html.theme-quiet). 这些规则在切页规则之后，用更具体的选择器把 root 的
+   il-page-enter / il-reader-enter 覆盖为 none —— 明暗切换不会叠加切页动画。 */
 html.theme-switching :is(.il-header, .il-footer, .header, .footer) { view-transition-name: none; }
 html.theme-switching::view-transition { pointer-events: none; }
 html.theme-switching::view-transition-group(root) { animation: none; }

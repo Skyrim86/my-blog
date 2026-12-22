@@ -53,23 +53,33 @@
     if (!box) return;
     const snap = data.snapshots || {};
     const counts = data.counts || {};
-    const vaultText = data.vaultExists
-      ? `vault 已连接 · <code>${esc(data.vault)}</code>（来源 ${esc(data.vaultSource || 'default')}）`
-      : `未找到 vault：<code>${esc(data.vault)}</code>。可设置 <code>ADMIN_KB_VAULT</code> 后重启；已确认登记仍可查看 / 撤销。`;
-    box.innerHTML = `
-      <span class="kb-stat ${data.vaultExists ? 'is-ok' : 'is-warn'}">${vaultText}</span>
-      <span class="kb-stat">笔记 <b>${Number(counts.notes) || 0}</b> · 候选 <b>${Number(counts.candidates) || 0}</b> · 已确认 <b>${Number(counts.confirmed) || 0}</b></span>
-      <span class="kb-stat">快照 notebook <b>${snap.notebook ?? '—'}</b> / concepts <b>${snap.concepts ?? '—'}</b></span>
-      <span class="kb-stat">KB_ROOT <code>${esc(data.root)}</code></span>
-      <span class="kb-stat ${data.legacyKbEnabled ? 'is-warn' : 'is-ok'}">旧版直写 ${data.legacyKbEnabled ? '已启用（ADMIN_LEGACY_KB=1）' : '已停用'}</span>`;
-    if (data.registryError) {
-      box.innerHTML += `<span class="kb-stat is-err">registry 校验失败：${esc(data.registryError)}</span>`;
-    }
+    const primary = [];
+    primary.push(data.vaultExists
+      ? '<span class="kb-stat is-ok">vault 已连接</span>'
+      : '<span class="kb-stat is-warn">未连接 vault</span>');
+    primary.push(`<span class="kb-stat">笔记 <b>${Number(counts.notes) || 0}</b> 篇</span>`);
+    primary.push(`<span class="kb-stat">候选 <b>${Number(counts.candidates) || 0}</b> 块</span>`);
+    primary.push(`<span class="kb-stat">已确认 <b>${Number(counts.confirmed) || 0}</b> 块</span>`);
+    if (data.registryError) primary.push(`<span class="kb-stat is-err">登记表校验失败</span>`);
+    if (data.errorsTotal) primary.push(`<span class="kb-stat is-warn">${Number(data.errorsTotal)} 个笔记文件未进入候选 · 见下方「环境与诊断」</span>`);
+    if (data.truncated) primary.push('<span class="kb-stat is-warn">vault 文件数超过扫描上限，列表已截断</span>');
+    box.innerHTML = primary.join('');
+
+    const diag = $('kb-diagnostics');
+    if (!diag) return;
+    const details = [];
+    details.push(data.vaultExists
+      ? `<span class="kb-stat">vault <code>${esc(data.vault)}</code> · 来源 ${esc(data.vaultSource || 'default')}</span>`
+      : `<span class="kb-stat is-warn">未找到 vault：<code>${esc(data.vault)}</code>。可设置 <code>ADMIN_KB_VAULT</code> 后重启；已确认登记仍可查看 / 撤销。</span>`);
+    details.push(`<span class="kb-stat">快照 notebook <b>${snap.notebook ?? '—'}</b> / concepts <b>${snap.concepts ?? '—'}</b></span>`);
+    details.push(`<span class="kb-stat">KB_ROOT <code>${esc(data.root)}</code></span>`);
+    details.push(`<span class="kb-stat ${data.legacyKbEnabled ? 'is-warn' : 'is-ok'}">旧版直写 ${data.legacyKbEnabled ? '已启用（ADMIN_LEGACY_KB=1）' : '已停用'}</span>`);
+    if (data.registryError) details.push(`<span class="kb-stat is-err">registry 校验失败：${esc(data.registryError)}</span>`);
     if (data.errorsTotal) {
       const first = (data.errors || []).slice(0, 3).map((e) => `${e.path}：${e.message}`).join('；');
-      box.innerHTML += `<span class="kb-stat is-warn">${data.errorsTotal} 个 vault 文件未进入候选（缺 slug / publish / 结构不合规等）：${esc(first)}${data.errorsTotal > 3 ? ' …' : ''}</span>`;
+      details.push(`<span class="kb-stat is-warn">${esc(first)}${data.errorsTotal > 3 ? ' …' : ''}</span>`);
     }
-    if (data.truncated) box.innerHTML += '<span class="kb-stat is-warn">vault 文件数超过扫描上限，列表已截断。</span>';
+    diag.innerHTML = details.join('');
   }
 
   function renderCandidates(data) {
