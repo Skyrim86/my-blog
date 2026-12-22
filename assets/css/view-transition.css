@@ -53,6 +53,9 @@
   view-transition-name: site-footer;
 }
 
+.il-header { view-transition-name: il-site-header; }
+.il-footer { view-transition-name: il-site-footer; }
+
 ::view-transition-old(root) {
   animation: vt-page-out .2s ease both;
 }
@@ -81,7 +84,9 @@
   ::view-transition-old(root),
   ::view-transition-new(root),
   ::view-transition-group(site-header),
-  ::view-transition-group(site-footer) {
+  ::view-transition-group(site-footer),
+  ::view-transition-group(il-site-header),
+  ::view-transition-group(il-site-footer) {
     animation: none !important;
   }
 }
@@ -120,4 +125,38 @@ html.theme-sweep::view-transition-new(root) {
 @keyframes theme-horizon {
   from { mask-position: 0% 0%; }
   to { mask-position: 100% 0%; }
+}
+
+/* ── ITERLIGHT 2.2 · eclipse theme switch ────────────────────────────────
+   The incoming theme grows as a circle from the theme button.  The old
+   page stays fully painted underneath; the new page is never translucent,
+   so the artwork and text arrive together.  Reader pages use a quiet
+   crossfade instead (html.theme-quiet). */
+html.theme-switching :is(.il-header, .il-footer, .header, .footer) { view-transition-name: none; }
+html.theme-switching::view-transition { pointer-events: none; }
+html.theme-switching::view-transition-group(root) { animation: none; }
+html.theme-switching::view-transition-old(root),
+html.theme-switching::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation: none;
+}
+html.theme-switching::view-transition-old(root) { z-index: 1; }
+html.theme-switching::view-transition-new(root) { z-index: 2; }
+html.theme-reveal::view-transition-new(root) {
+  animation: il-eclipse-reveal var(--il-eclipse-duration, var(--il-dur-brand)) var(--il-ease-inout) both;
+}
+html.theme-quiet::view-transition-new(root) {
+  animation: il-theme-quiet 320ms var(--il-ease) both;
+}
+@keyframes il-eclipse-reveal {
+  from { clip-path: circle(0 at var(--il-eclipse-x, 92%) var(--il-eclipse-y, 50%)); }
+  to { clip-path: circle(var(--il-eclipse-r, 150vmax) at var(--il-eclipse-x, 92%) var(--il-eclipse-y, 50%)); }
+}
+@keyframes il-theme-quiet {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.theme-reveal::view-transition-new(root),
+  html.theme-quiet::view-transition-new(root) { animation: none !important; }
 }

@@ -98,6 +98,12 @@ export function initReaderMemory() {
     } catch { /* use the load-time snapshot */ }
     if (!latest) return false;
     const here = snapshot();
+    // Browser history restores the scroll position, then lazy figures / the
+    // resume strip itself may move content a little.  If the reader is at or
+    // past where they left off, offering to "go back" is noise.  Only offer
+    // the strip when the current position is meaningfully before the saved
+    // heading/offset (or the reader moved to a different heading).
+    if (Number(here.y || 0) >= Number(latest.y || 0) - 180) return true;
     if (latest.headingId && here.headingId === latest.headingId) {
       return Math.abs(Number(latest.offset || 0) - here.offset) < 160;
     }
@@ -139,6 +145,8 @@ export function initReaderMemory() {
   setTimeout(() => { armed = true; }, 1000);
   window.addEventListener('pageshow', () => {
     requestAnimationFrame(() => requestAnimationFrame(hidePromptIfAlreadyThere));
+    // Fonts and lazy images can settle slightly later on a history restore.
+    setTimeout(hidePromptIfAlreadyThere, 380);
   });
   window.addEventListener('scroll', hidePromptIfAlreadyThere, { passive: true });
   window.addEventListener('scroll', scheduleSave, { passive: true });

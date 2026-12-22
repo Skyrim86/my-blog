@@ -43,6 +43,9 @@ scope.addEventListener('change', () => { save(null); schedule(0); });
 const loadSite = indexLoader(config.searchIndex);
 const loadTerms = indexLoader(config.termsIndex);
 const loadBooks = config.booksIndex ? indexLoader(config.booksIndex) : null;
+const booksMap = config.booksMap ? JSON.parse(config.booksMap) : null;
+const bookLoaders = new Map();
+const booksByCourse = new Map();
 const tailLoaders = new Map();
 const deepLoaded = new Set();
 const docsByScope = new Map();
@@ -62,12 +65,52 @@ async function loadDocs(field) {
         ]);
         const selected = field === 'all' ? all : all.filter((page) => page.scope === field);
         const docs = selected.concat(includeTerms ? termsData : []);
-        if (includeTerms && loadBooks) docs.push(...await loadBooks());
         return docs;
     })();
     docsByScope.set(field, p);
     p.catch(() => docsByScope.delete(field));
     return p;
+}
+
+function bookUrlsFor(courseIds) {
+    if (!booksMap) return config.booksIndex ? ['__combined'] : [];
+    const urls = [];
+    for (const id of courseIds) {
+        const entry = booksMap[id];
+        for (const url of (Array.isArray(entry) ? entry : [entry])) {
+            if (url && !urls.includes(url)) urls.push(url);
+        }
+    }
+    return urls;
+}
+
+function allBookCourseIds() {
+    return booksMap ? Object.keys(booksMap) : [];
+}
+
+function candidateCourseIds(hits) {
+    if (!booksMap) return [];
+    const ids = new Set();
+    for (const hit of hits) {
+        if (hit.coverage !== 1) continue;
+        const match = String(hit.page?.permalink || '').match(/\/courses\/([^/]+)\//);
+        if (match && booksMap[match[1]]) ids.add(match[1]);
+    }
+    return [...ids];
+}
+
+function loadedBookDocs() {
+    return [...booksByCourse.values()].flat();
+}
+
+async function loadBookUrls(urls) {
+    const pending = urls.filter((url) => !booksByCourse.has(url));
+    if (!pending.length) return;
+    const loaded = await Promise.all(pending.map(async (url) => {
+        if (!bookLoaders.has(url)) bookLoaders.set(url, url === '__combined' ? loadBooks : indexLoader(url));
+        return [url, await bookLoaders.get(url)()];
+    }));
+    for (const [url, docs] of loaded) booksByCourse.set(url, docs);
 }
 
 // 内容尾部只在“现有首包没有完整命中”时补取；已取到的尾部在本页内复用。
@@ -178,6 +221,7 @@ function render(hits, message = '', append = false, quick = false) {
     const activeHref = active?.getAttribute('href');
     if (append) list.append(rows);
     else list.replaceChildren(rows);
+    list.dataset.mode = quick ? 'quick' : 'results';
     if (activeHref) {
         Array.from(list.querySelectorAll('a')).find((a) => a.getAttribute('href') === activeHref)?.focus();
     }
@@ -203,11 +247,12 @@ function render(hits, message = '', append = false, quick = false) {
 
 async function update(query, request) {
     const field = scope.value;
+    const includeBooks = !!loadBooks && (field === 'all' || field === 'courses');
     const parsed = analyzeQuery(query);
     terms = parsed.terms;
     currentQuery = query;
     try {
-        const docs = await loadDocs(field);
+        let docs = await loadDocs(field);
         if (request !== version) return;
         let engine = createSearchEngine(docs, Fuse);
         let hits = engine.searchDetailed(query);
@@ -221,6 +266,49 @@ async function update(query, request) {
             incomplete = failed;
             engine = createSearchEngine(docs, Fuse);
             hits = engine.searchDetailed(query);
+        }
+        // Full textbook bodies are a second tier.  They are fetched only when
+        // the user is searching courses / all, and then only for the course
+        // indexes implicated by the lightweight site index.  A reader page's
+        // own search remains a separate, single-book request.
+        if (includeBooks) {
+            let candidateIds = booksMap ? candidateCourseIds(hits) : [];
+            if (booksMap && field === 'courses' && !candidateIds.length) candidateIds = allBookCourseIds();
+            let urls = booksMap ? bookUrlsFor(candidateIds) : ['__combined'];
+            let pending = urls.filter((url) => !booksByCourse.has(url));
+            if (pending.length) {
+                if (!hits.length) render([], config.loading);
+                list.setAttribute('aria-busy', 'true');
+                try {
+                    await loadBookUrls(pending);
+                    if (request !== version) return;
+                    docs = docs.concat(loadedBookDocs());
+                    engine = createSearchEngine(docs, Fuse);
+                    hits = engine.searchDetailed(query);
+                } catch {
+                    if (!hits.length) throw new Error(config.indexError);
+                    incomplete = true;
+                }
+            }
+            // If the candidate pass still has no complete hit, widen once to
+            // the remaining course indexes (the long-tail search guarantee).
+            if (booksMap && (!hits.length || !hits.some((hit) => hit.coverage === 1))) {
+                const remainingIds = allBookCourseIds().filter((id) =>
+                    bookUrlsFor([id]).some((url) => !booksByCourse.has(url)));
+                if (remainingIds.length) {
+                    list.setAttribute('aria-busy', 'true');
+                    try {
+                        await loadBookUrls(bookUrlsFor(remainingIds));
+                        if (request !== version) return;
+                        docs = docs.concat(loadedBookDocs());
+                        engine = createSearchEngine(docs, Fuse);
+                        hits = engine.searchDetailed(query);
+                    } catch {
+                        if (!hits.length) throw new Error(config.indexError);
+                        incomplete = true;
+                    }
+                }
+            }
         }
         list.removeAttribute('aria-busy');
         if (incomplete && !hits.length) throw new Error(config.indexError);

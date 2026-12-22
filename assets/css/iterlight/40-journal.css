@@ -8,7 +8,7 @@
   gap: clamp(28px, 6vw, 96px); align-items: end;
   padding-bottom: clamp(24px, 3vw, 36px); border-bottom: 2px solid var(--il-ink);
 }
-.il-journal-head h1 { margin: 0; font: 900 clamp(5.4rem, 11vw, 10.6rem)/0.86 var(--il-sans); letter-spacing: -0.09em; }
+.il-journal-head h1 { margin: 0; font: 900 clamp(4.2rem, 8.8vw, 8.2rem)/0.9 var(--il-sans); letter-spacing: -0.085em; }
 .il-journal-head-note { padding-bottom: 3px; min-width: 0; }
 .il-journal-desc { max-width: 27em; color: var(--il-body); font: 500 clamp(1.05rem, 1.42vw, 1.26rem)/1.88 var(--il-sans); letter-spacing: -0.018em; }
 .il-journal-count { margin-top: 12px; color: var(--il-muted); font: 500 12px/1.7 var(--il-sans); }

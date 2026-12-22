@@ -212,18 +212,25 @@ check "整站输出（raw）" "$((total_b / 1024))" "$MAX_TOTAL_KB"
 check "单页最大（gzip）" "$comp_page" "$MAX_COMP_PAGE_KB"
 check "整站输出（gzip）" "$comp_total" "$MAX_COMP_TOTAL_KB"
 if [ -f "$DIR/index.json" ]; then
-  search_gzip="$(node -e '
+  search_values="$(node -e '
 const fs = require("fs"), path = require("path"), { gzipSync } = require("zlib");
-const root = process.argv[1], files = [path.join(root, "index.json")];
+const root = process.argv[1], base = [path.join(root, "index.json")], shards = [];
 const search = path.join(root, "search");
 if (fs.existsSync(search)) for (const name of fs.readdirSync(search)) {
-  if (/^(?:textbooks-reader|lecture-terms)\..*\.json$/.test(name)) files.push(path.join(search, name));
+  if (/^lecture-terms\..*\.json$/.test(name)) base.push(path.join(search, name));
+  if (/^.+?-book\.[0-9a-f]+\.json$/.test(name)) shards.push(path.join(search, name));
 }
-let bytes = 0;
-for (const file of files) bytes += gzipSync(fs.readFileSync(file)).length;
-console.log(Math.ceil(bytes / 1024));
-' "$NODE_ROOT")" || { echo "✗ 搜索首包测不出来（node 不可用？）" >&2; exit 1; }
-  check "搜索首包（gzip）" "$search_gzip" "$MAX_SEARCH_GZIP_KB"
+const gz = (file) => gzipSync(fs.readFileSync(file)).length;
+const baseBytes = base.reduce((sum, file) => sum + gz(file), 0);
+const shardBytes = shards.map(gz);
+const shardMax = shardBytes.length ? Math.max(...shardBytes) : 0;
+const worstBytes = baseBytes + shardBytes.reduce((sum, bytes) => sum + bytes, 0);
+console.log([baseBytes, shardMax, worstBytes].map((bytes) => Math.ceil(bytes / 1024)).join(" "));
+' "$NODE_ROOT")" || { echo "✗ 搜索分片体积测不出来（node 不可用？）" >&2; exit 1; }
+  read -r search_base search_shard search_worst <<< "$search_values"
+  check "搜索基础首包（gzip）" "$search_base" "${MAX_SEARCH_BASE_GZIP_KB:-160}"
+  check "搜索单课程分片（gzip）" "$search_shard" "${MAX_SEARCH_SHARD_GZIP_KB:-96}"
+  check "搜索全课程最坏合计（gzip）" "$search_worst" "$MAX_SEARCH_GZIP_KB"
 fi
 
 echo

@@ -750,7 +750,7 @@ kbd { font-family: var(--font-mono); }
 .preview-stage { background: var(--bg-elevated); }
 .preview-stage { position: relative; }
 .preview-stage:has(#preview-frame:not([src]))::after {
-  content: "预览 · 已保存版本\A\A 预览未运行或已关闭（--no-preview）\A 点「重启」启动 hugo server\A 预览只显示上次保存到磁盘的版本";
+  content: "预览 · 已保存版本\A\A 从左侧选择内容，或保存后再预览\A 预览只显示上次保存到磁盘的版本";
   position: absolute;
   inset: 0;
   display: grid;
@@ -763,6 +763,9 @@ kbd { font-family: var(--font-mono); }
   white-space: pre-wrap;
   text-align: center;
   pointer-events: none;
+}
+.preview-stage[data-preview="off"]:has(#preview-frame:not([src]))::after {
+  content: "预览 · 已保存版本\A\A 预览未运行或已关闭（--no-preview）\A 点「重启」启动 hugo server\A 预览只显示上次保存到磁盘的版本";
 }
 .preview-stage[data-device="tablet"] #preview-frame,
 .preview-stage[data-device="phone"] #preview-frame { border-color: var(--border); }

@@ -62,11 +62,11 @@ _build_fontcache()
 FONT_PATHS = {
     "serif_sc": _find(
         str(WORK / "iterlight/fonts-src/NotoSerifSC-VF.ttf"),
-        str(REPO / "static/fonts/iterlight/NotoSerifSC-VF-subset.woff2"),
+        str(REPO / "tools/iterlight/font-sources/NotoSerifSC-VF-subset.woff2"),
     ),
     "sans_sc": _find(
         str(WORK / "iterlight/fonts-src/NotoSansSC-VF.ttf"),
-        str(REPO / "static/fonts/iterlight/NotoSansSC-VF-subset.woff2"),
+        str(REPO / "tools/iterlight/font-sources/NotoSansSC-VF-subset.woff2"),
     ),
     "display": _find(
         str(ART_ROOT / ".fontcache/instrument-serif-400-normal.ttf"),

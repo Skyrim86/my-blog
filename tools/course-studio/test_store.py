@@ -14,11 +14,13 @@ REPO = Path(__file__).resolve().parents[2]
 COPY_DIRS = ("course-chapters",)
 COPY_FILES = (
     "data/course-catalog.yaml",
-    "data/textbooks/regression-analysis.yaml",
-    "docs/course-collection/manifests/regression-analysis.yaml",
     "tools/course-catalog/export_manifest.py",
     "tools/course-catalog/check_textbooks.py",
     "scripts/check-textbooks.mjs",
+)
+COPY_GLOBS = (
+    "data/textbooks/*.yaml",
+    "docs/course-collection/manifests/*.yaml",
 )
 
 
@@ -33,6 +35,12 @@ class StudioStoreTest(unittest.TestCase):
             target = self.root / relative
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(REPO / relative, target)
+        # 夹具跟着仓库当前课程库走：有几门在架课程就复制几份读本与清单。
+        for pattern in COPY_GLOBS:
+            for source in sorted(REPO.glob(pattern)):
+                target = self.root / source.relative_to(REPO)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(source, target)
         catalog = yaml.safe_load((self.root / "data/course-catalog.yaml").read_text(encoding="utf-8"))
         for course in catalog.get("courses", []):
             for resource in course.get("resources", []):
@@ -43,10 +51,13 @@ class StudioStoreTest(unittest.TestCase):
                     placeholder.write_bytes(b"%PDF-1.4\n% test fixture\n")
         self.store = StudioStore(self.root, self.root / ".course-studio")
 
+    def course_summary(self, course_id="regression-analysis"):
+        return next(course for course in self.store.overview()["courses"] if course["id"] == course_id)
+
     def test_overview_detail_and_chapter_versions(self):
         overview = self.store.overview()
-        self.assertEqual(len(overview["courses"]), 1)
-        self.assertEqual(overview["courses"][0]["publishedChapters"], 4)
+        self.assertGreaterEqual(len(overview["courses"]), 1)
+        self.assertEqual(self.course_summary()["publishedChapters"], 4)
         detail = self.store.course_detail("regression-analysis")
         reader = detail["readers"][0]
         self.assertEqual(reader["reader"], "regression-analysis")
@@ -83,7 +94,7 @@ class StudioStoreTest(unittest.TestCase):
         self.assertEqual(saved["status"], "reviewing")
         self.assertEqual(saved["manifestState"]["translation"], "in_review")
         self.assertEqual(saved["manifestState"]["publication"], "not_published")
-        self.assertEqual(self.store.overview()["courses"][0]["publishedChapters"], 3)
+        self.assertEqual(self.course_summary()["publishedChapters"], 3)
         # A stale pre-save version must be rejected.
         with self.assertRaises(StoreError) as caught:
             self.store.save_chapter({
@@ -101,7 +112,7 @@ class StudioStoreTest(unittest.TestCase):
         self.assertEqual(published["manifestState"]["translation"], "approved")
         self.assertEqual(published["manifestState"]["publication"], "published")
         self.assertEqual(published["manifestState"]["review"], {"fidelity": "passed", "mathematics": "passed", "language": "passed"})
-        self.assertEqual(self.store.overview()["courses"][0]["publishedChapters"], 4)
+        self.assertEqual(self.course_summary()["publishedChapters"], 4)
         manifest = self.store.load_manifest("regression-analysis")
         chapter = next(c for c in manifest["chapters"] if c["id"] == "lesson-03")
         self.assertEqual(chapter["translation"]["manuscript_sha256"], published["bodyVersion"])
@@ -154,7 +165,7 @@ class StudioStoreTest(unittest.TestCase):
         mc = next(c for c in manifest["chapters"] if c["id"] == "lesson-test")
         self.assertEqual(mc["translation"]["status"], "draft")
         # Draft chapters are not counted or published.
-        self.assertEqual(self.store.overview()["courses"][0]["publishedChapters"], 4)
+        self.assertEqual(self.course_summary()["publishedChapters"], 4)
         saved = self.store.save_chapter({
             "reader": "regression-analysis", "slug": "lesson-test", "title": "测试新章",
             "description": created["description"], "body": created["body"], "mode": "reviewing",
@@ -165,7 +176,7 @@ class StudioStoreTest(unittest.TestCase):
             "bodyVersion": saved["bodyVersion"], "metaVersion": saved["metaVersion"],
         })
         self.assertEqual(published["status"], "published")
-        self.assertEqual(self.store.overview()["courses"][0]["publishedChapters"], 5)
+        self.assertEqual(self.course_summary()["publishedChapters"], 5)
 
     def test_register_pdf_replaces_download_and_can_unpublish_it(self):
         source = Path(self.temp.name) / "built.pdf"

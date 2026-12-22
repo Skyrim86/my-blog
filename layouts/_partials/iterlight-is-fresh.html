@@ -1,6 +1,6 @@
 {{- /* ITERLIGHT fresh pages: no PaperMod stylesheet, no legacy study sheets.
        Kept in one place so baseof, iterlight-styles and the CSS contract agree. */ -}}
-{{- $isCourseNew := and (eq .Section "courses") (in (slice "catalog" "book-home") .Layout) -}}
+{{- $isCourseNew := and (eq .Section "courses") (in (slice "catalog" "book-home" "book-chapter") .Layout) -}}
 {{- $isProjectTop := eq .Section "projects" -}}
 {{- $isPostsNew := eq .Section "posts" -}}
 {{- $isAbout := eq .RelPermalink (relURL "about/") -}}

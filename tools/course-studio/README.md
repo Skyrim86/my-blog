@@ -8,6 +8,10 @@ python tools/course-studio/server.py            # http://127.0.0.1:1416
 
 需要 Python 3.10+、PyYAML；预览/完整校验需要 `hugo`、`node` 与 `bash`（Git for Windows；可用 `COURSE_STUDIO_BASH` 指定）。也可双击仓库根目录 `启动课程工作台.bat`。
 
+## ITERLIGHT Studio 嵌入（2026-12-22 起）
+
+仓库根目录 `启动 ITERLIGHT Studio.bat`（`node tools/studio/launch.mjs`）会以 `--no-preview --no-browser --disable-publish`（`PYTHONUTF8=1`）启动本服务；管理页「课程」工作区用 iframe 加载 `/?embed=1&theme=light|dark`，本页隐藏自己的顶栏 / 侧栏，主题跟随管理页，发布改为「统一到管理页『发布』」说明（`POST /api/publish` 返回 `403 PUBLISH_DISABLED`）。独立运行本命令或旧 `.bat` 时不带 `--disable-publish`，原有预览与课程发布流程不变。`ui/course-studio.css` 支持 `html[data-theme="dark"]`，令牌与公开站 ITERLIGHT 同源。
+
 ## 文件
 
 | 文件 | 职责 |

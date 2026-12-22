@@ -177,6 +177,9 @@ function renderPreviewStatus() {
     : { text: p ? (p.ready ? `预览就绪 :${p.port}` : p.running ? '预览启动中…' : '预览未运行') : '预览：未知', tone: 'idle', dirty: false };
   if (shell?.setPreviewFact) shell.setPreviewFact(fact);
   else $('preview-status').textContent = fact.text;
+  const frame = $('preview-frame');
+  const stage = frame?.closest('.preview-stage');
+  if (stage && !frame.getAttribute('src')) stage.dataset.preview = st.previewEnabled === false ? 'off' : 'empty';
 }
 
 // 把服务端给出的预览信息落到 iframe / 新标签链接上。refresh=true 时追加一次性参数，
@@ -185,6 +188,8 @@ function applyPreviewInfo(info, { refresh = false, bump = '', quiet = false } = 
   if (!info) return;
   previewInfo = info;
   $('preview-open').href = info.href ?? '#';
+  const previewStage = $('preview-frame')?.closest('.preview-stage');
+  if (previewStage) previewStage.dataset.preview = info.href ? 'ready' : (store.state?.previewEnabled === false ? 'off' : 'empty');
   if (info.href) {
     let src = info.href;
     if (refresh) {
@@ -363,7 +368,7 @@ $('music-save').onclick=async()=>{
   }catch(e){toast(e.message,'error')}
 };
 
-const TABS = ['create', 'edit', 'publish', 'deck', 'cards', 'notes', 'concepts', 'music', 'check'];
+const TABS = ['create', 'edit', 'course', 'knowledge', 'publish', 'deck', 'cards', 'notes', 'concepts', 'music', 'check'];
 
 $('tabs').addEventListener('click', (ev) => {
   const btn = ev.target.closest('button[data-tab]');
@@ -387,6 +392,8 @@ function activateTab(name, { silent = false, reuseList = false } = {}) {
     void refreshPublishTask();
   }
   if (name === 'cards') loadCards();
+  if (name === 'course') { window.initCourseWorkspace?.(); return; }
+  if (name === 'knowledge') { window.loadKnowledge?.(); return; }
   if (name === 'notes') return window.loadNotes();
   if (name === 'concepts') return window.loadConcepts();
   if (name === 'music') loadMusic();
@@ -3115,6 +3122,8 @@ const PALETTE_ACTIONS = [
   { label: '去「新建」', run: () => activateTab('create') },
   { label: '新建：切到表单并聚焦第一个字段', run: () => { activateTab('create'); focusCreateForm(); } },
   { label: '去「编辑」', run: () => activateTab('edit') },
+  { label: '去「课程」工作区（嵌入 Course Studio）', run: () => activateTab('course') },
+  { label: '去「知识确认」（kb.mjs 确认 / 撤销 / sync / check）', run: () => activateTab('knowledge') },
   { label: '编辑单变量微积分补充章与习题', run: () => {
     activateTab('edit');
     readerEdit.open = true;
@@ -3129,8 +3138,8 @@ const PALETTE_ACTIONS = [
   { label: '去「库务」', run: () => activateTab(document.body.dataset.lastLibraryTab || 'deck') },
   { label: '去「收藏库」', run: () => activateTab('deck') },
   { label: '去「卡片库」', run: () => activateTab('cards') },
-  { label: '去「知识库」', run: () => activateTab('concepts') },
-  { label: '去「学习笔记」', run: () => activateTab('notes') },
+  { label: '去「旧版知识库」（只读）', run: () => activateTab('concepts') },
+  { label: '去「旧版笔记」', run: () => activateTab('notes') },
   { label: '去「昼夜歌单」', run: () => activateTab('music') },
   { label: '收藏库：重新加载（重算卡面明度）', run: () => { activateTab('deck'); loadDeck(true).catch(() => {}); } },
   { label: '收藏库：跑定级差异（rank-deck.py --check）', run: () => { activateTab('deck'); $('deck-rank-check').click(); } },

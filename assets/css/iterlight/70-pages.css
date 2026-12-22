@@ -5,15 +5,16 @@
    ========================================================================== */
 
 /* ── search ─────────────────────────────────────────────────────────────── */
-.il-search { padding-top: clamp(28px, 3.4vw, 48px); }
+.il-search { padding-top: clamp(30px, 3.8vw, 54px); max-width: 1180px; }
 .il-search-head {
-  display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 0.8fr);
+  display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 0.9fr);
   gap: clamp(24px, 6vw, 90px); align-items: end;
-  padding-bottom: clamp(26px, 3vw, 38px); border-bottom: 2px solid var(--il-ink);
+  padding-bottom: clamp(20px, 2.4vw, 30px); border-bottom: 2px solid var(--il-ink);
 }
-.il-search-head h1 { margin: 0; font: 900 clamp(5.4rem, 11vw, 10.6rem)/0.86 var(--il-sans); letter-spacing: -0.09em; }
-.il-search-lead { max-width: 30em; margin-bottom: 3px; color: var(--il-body); font: 500 clamp(1.05rem, 1.42vw, 1.26rem)/1.88 var(--il-sans); letter-spacing: -0.018em; }
-.il-search-box { width: 100%; max-width: none; margin: clamp(28px, 4vw, 52px) 0 0; padding: 0; }
+.il-search-kicker { margin: 0 0 8px; color: var(--il-blue-ink); font: 650 11px/1.6 var(--il-sans); letter-spacing: 0.13em; }
+.il-search-head h1 { margin: 0; font: 900 clamp(4.2rem, 8.6vw, 7.8rem)/0.88 var(--il-sans); letter-spacing: -0.085em; }
+.il-search-lead { max-width: 27em; margin-bottom: 5px; color: var(--il-body); font: 500 clamp(1.03rem, 1.36vw, 1.22rem)/1.88 var(--il-sans); letter-spacing: -0.018em; }
+.il-search-box { width: 100%; max-width: none; margin: clamp(24px, 3.2vw, 40px) 0 0; padding: 0; }
 .il-search .local-fields {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px;
   border-bottom: 2px solid var(--il-ink); background: transparent;
@@ -39,6 +40,13 @@
   border-radius: 3px; background: transparent; color: var(--il-blue-ink); font: 650 13px var(--il-sans); cursor: pointer;
 }
 .il-search #searchResults { display: flex; flex-direction: column; width: 100%; max-width: none; margin: 0; padding: 0; list-style: none; }
+.il-search #searchResults[data-mode="quick"] {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(24px, 4.5vw, 64px);
+}
+.il-search #searchResults[data-mode="quick"] li { padding: 15px 0 16px; }
+.il-search #searchResults[data-mode="quick"] .search-title { font: 700 clamp(1.05rem, 1.45vw, 1.25rem)/1.4 var(--il-sans); letter-spacing: -0.02em; }
+.il-search #searchResults[data-mode="quick"] .search-title small { display: none; }
 .il-search #searchResults li {
   position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px;
   margin: 0; padding: 16px 0; border-top: 1px solid var(--il-hair); border-radius: 0;
@@ -171,6 +179,7 @@ html[data-theme="dark"] .il-notfound-art::before { border-color: var(--il-cyan);
 @media (max-width: 560px) {
   .il-search-head h1 { font-size: clamp(4rem, 24vw, 6rem); }
   .il-search-lead { font-size: 15px; }
+  .il-search #searchResults[data-mode="quick"] { grid-template-columns: 1fr; }
   .il-search #searchInput { height: 62px; font-size: 1.35rem; padding-right: 2px; }
   .il-search .local-fields { grid-template-columns: minmax(0, 1fr) auto; gap: 4px; }
   .il-search .local-fields select { font-size: 11.5px; padding-left: 8px; max-width: 104px; }
@@ -184,6 +193,50 @@ html[data-theme="dark"] .il-notfound-art::before { border-color: var(--il-cyan);
   .il-notfound-art img { width: min(72%, 300px); }
 }
 
+/* ==========================================================================
+   ITERLIGHT 2.2 — knowledge library (empty and future index shell)
+   An academic index, not a dashboard: four quiet forms of knowledge, one
+   honest empty state.  When hugo.Data.concepts is populated the existing
+   knowledge template takes over; this shell only replaces the blank page.
+   ========================================================================== */
+.il-library { padding-top: clamp(30px, 3.6vw, 52px); }
+.il-library-head { padding-bottom: clamp(20px, 2.6vw, 30px); border-bottom: 2px solid var(--il-ink); }
+.il-library-kicker { margin: 0 0 9px; color: var(--il-blue-ink); font: 650 11px/1.6 var(--il-sans); letter-spacing: 0.13em; }
+.il-library-title-row { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: clamp(20px, 5vw, 70px); align-items: end; }
+.il-library-head h1 { margin: 0; font: 900 clamp(4.4rem, 9.2vw, 8.4rem)/0.88 var(--il-sans); letter-spacing: -0.085em; }
+.il-library-lead { max-width: 27em; margin-bottom: 5px; color: var(--il-body); font: 500 clamp(1.03rem, 1.36vw, 1.22rem)/1.88 var(--il-sans); letter-spacing: -0.015em; }
+.il-library-empty {
+  display: grid; grid-template-columns: minmax(240px, 0.75fr) minmax(0, 1.25fr);
+  gap: clamp(24px, 4.5vw, 64px); align-items: stretch; margin-top: clamp(22px, 3vw, 36px);
+  border: 1px solid var(--il-hair-strong); border-left: 4px solid var(--il-blue);
+  background: var(--il-paper-2);
+}
+.il-library-empty-index {
+  display: grid; grid-template-columns: 1fr 1fr; align-content: stretch;
+  border-right: 1px solid var(--il-hair); background: var(--il-wash);
+}
+.il-library-empty-index span {
+  display: flex; align-items: center; justify-content: flex-start; min-height: 92px;
+  padding: 16px 20px; border-top: 1px solid var(--il-hair); border-left: 1px solid var(--il-hair);
+  color: var(--il-blue-ink); font: 550 clamp(1.4rem, 2.2vw, 1.9rem)/1.2 var(--il-sans); letter-spacing: 0.02em;
+}
+.il-library-empty-index span:nth-child(-n + 2) { border-top: 0; }
+.il-library-empty-index span:nth-child(odd) { border-left: 0; }
+.il-library-empty-copy { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: clamp(26px, 3.4vw, 44px) clamp(24px, 3.5vw, 46px) clamp(26px, 3.4vw, 44px) 0; }
+.il-library-empty-kicker { margin: 0 0 9px; color: var(--il-pink-ink); font: 600 11px/1.6 var(--il-mono); letter-spacing: 0.08em; }
+.il-library-empty-copy h2 { margin: 0; font: 850 clamp(1.8rem, 3vw, 2.7rem)/1.2 var(--il-sans); letter-spacing: -0.045em; }
+.il-library-empty-copy > p:not(.il-library-empty-kicker) { max-width: 37em; margin-top: 12px; color: var(--il-muted); font-size: 14.5px; line-height: 1.9; }
+.il-library-empty-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 20px; margin-top: 22px; }
+
+@media (max-width: 860px) {
+  .il-library-title-row { grid-template-columns: 1fr; gap: 12px; }
+  .il-library-head h1 { font-size: clamp(3.7rem, 15vw, 5.6rem); }
+  .il-library-empty { grid-template-columns: 1fr; }
+  .il-library-empty-index { border-right: 0; border-bottom: 1px solid var(--il-hair); }
+  .il-library-empty-index span { min-height: 72px; padding: 12px 18px; }
+  .il-library-empty-copy { padding: 26px 20px 28px; }
+}
+
 
 /* ── honest, compact empty pages (library / notes / collection) ─────────── */
 .il-blank { padding-top: clamp(28px, 3.4vw, 48px); }
@@ -192,7 +245,7 @@ html[data-theme="dark"] .il-notfound-art::before { border-color: var(--il-cyan);
   gap: clamp(24px, 6vw, 92px); align-items: end;
   padding-bottom: clamp(22px, 2.8vw, 34px); border-bottom: 2px solid var(--il-ink);
 }
-.il-blank-head h1 { margin: 0; font: 900 clamp(5rem, 10vw, 9.8rem)/0.86 var(--il-sans); letter-spacing: -0.09em; }
+.il-blank-head h1 { margin: 0; font: 900 clamp(4.2rem, 8.8vw, 8.2rem)/0.9 var(--il-sans); letter-spacing: -0.085em; }
 .il-blank-lead { max-width: 30em; padding-bottom: 3px; color: var(--il-body); font: 500 clamp(1.05rem, 1.42vw, 1.26rem)/1.88 var(--il-sans); letter-spacing: -0.018em; }
 .il-blank-panel {
   display: flex; align-items: center; justify-content: space-between; gap: 22px 46px;

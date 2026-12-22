@@ -1,4 +1,4 @@
-/* 行间 · 校勘台 — 壳层纯函数与导航接线。
+/* ITERLIGHT Studio — 壳层纯函数与导航接线。
    浏览器里挂到 window.XingjianShell；Node 测试用 CommonJS 默认导入（UMD，无构建步骤）。
    这里只放导航元数据、旧 hash 兼容、状态摘要与 DOM 接线；业务仍在 app.js。 */
 (function (root, factory) {
@@ -8,28 +8,33 @@
   'use strict';
 
   // tab id 保持旧值（#create / #edit/<path> / #deck …）—— 旧深链、历史记录与快捷键都还认它。
-  // 新壳把 9 个入口收束成：案头 / 文稿 / 发布 / 库务（子项：收藏库、卡片库、知识库、笔记、歌单）+ 常驻体检。
-  const TAB_ORDER = ['create', 'edit', 'publish', 'deck', 'cards', 'notes', 'concepts', 'music', 'check'];
+  // ITERLIGHT Studio：案头 / 文稿 / 课程 / 知识确认 / 发布 + 库务（收藏库、卡片库、旧版知识库、
+  // 旧版笔记、歌单）+ 常驻体检。旧 hash 全部保留，并新增 #course 与 #knowledge。
+  const TAB_ORDER = ['create', 'edit', 'course', 'knowledge', 'publish', 'deck', 'cards', 'notes', 'concepts', 'music', 'check'];
   const LIBRARY_TABS = ['deck', 'cards', 'notes', 'concepts', 'music'];
   const TAB_META = {
-    create: { group: 'desk', primary: '案头', label: '新建', title: '案头', eyebrow: '工作区 / 起草', sub: '新建内容、导入 Markdown、词表' },
-    edit: { group: 'manuscripts', primary: '文稿', label: '文稿', title: '文稿', eyebrow: '工作区 / 校勘', sub: '按文件编辑正文与元数据' },
-    publish: { group: 'publish', primary: '发布', label: '发布', title: '发布', eyebrow: '工作区 / 付梓', sub: '核对差异、校验、提交与推送' },
+    create: { group: 'desk', primary: '案头', label: '新建', title: '案头', eyebrow: 'ITERLIGHT STUDIO / 起草', sub: '新建内容、导入 Markdown、词表' },
+    edit: { group: 'manuscripts', primary: '文稿', label: '文稿', title: '文稿', eyebrow: 'ITERLIGHT STUDIO / 校勘', sub: '按文件编辑正文与元数据' },
+    course: { group: 'course', primary: '课程', label: '课程', title: '课程', eyebrow: 'ITERLIGHT STUDIO / 课程', sub: '课程目录、读本、章节、PDF 出版（Course Studio）' },
+    knowledge: { group: 'knowledge', primary: '知识确认', label: '知识确认', title: '知识确认', eyebrow: 'ITERLIGHT STUDIO / 知识', sub: '笔记块确认、撤销、sync 与 check（kb.mjs）' },
+    publish: { group: 'publish', primary: '发布', label: '发布', title: '发布', eyebrow: 'ITERLIGHT STUDIO / 付梓', sub: '核对差异、校验、提交与推送（含课程改动）' },
     deck: { group: 'library', primary: '库务', label: '收藏库', title: '收藏库', eyebrow: '库务 / 首页卡片', sub: '首页卡片墙清单' },
     cards: { group: 'library', primary: '库务', label: '卡片库', title: '卡片库', eyebrow: '库务 / 知识卡片', sub: '数学库 / CS 库卡片' },
-    notes: { group: 'library', primary: '库务', label: '学习笔记', title: '学习笔记', eyebrow: '库务 / 笔记', sub: 'Obsidian 笔记同步' },
-    concepts: { group: 'library', primary: '库务', label: '知识库', title: '知识库', eyebrow: '库务 / 知识点', sub: '知识点与交叉索引' },
+    notes: { group: 'library', primary: '库务', label: '旧版笔记', title: '旧版笔记', eyebrow: '库务 / 旧版', sub: '旧版 Obsidian 同步（写入默认停用）' },
+    concepts: { group: 'library', primary: '库务', label: '旧版知识库', title: '旧版知识库', eyebrow: '库务 / 旧版', sub: '旧版概念快照（只读；写入默认停用）' },
     music: { group: 'library', primary: '库务', label: '昼夜歌单', title: '昼夜歌单', eyebrow: '库务 / 歌单', sub: '昼夜歌单与音源' },
-    check: { group: 'check', primary: '体检', label: '体检', title: '体检', eyebrow: '常驻 / 校验', sub: '校验脚本与依赖状态' },
+    check: { group: 'check', primary: '体检', label: '体检', title: '体检', eyebrow: 'ITERLIGHT STUDIO / 体检', sub: '校验脚本与依赖状态' },
   };
 
   // 新壳可用的地址别名，全部归一到旧 tab id。旧的 #tab 与 #edit/<path> 原样可用。
   const HASH_ALIASES = {
     desk: 'create', new: 'create', create: 'create',
     manuscript: 'edit', manuscripts: 'edit', edit: 'edit',
+    course: 'course', courses: 'course', curriculum: 'course',
+    knowledge: 'knowledge', kb: 'knowledge', confirm: 'knowledge',
     publish: 'publish',
     library: 'deck', archives: 'deck', archive: 'deck', deck: 'deck', collection: 'deck',
-    cards: 'cards', notes: 'notes', concepts: 'concepts', knowledge: 'concepts', music: 'music',
+    cards: 'cards', notes: 'notes', concepts: 'concepts', music: 'music',
     checkup: 'check', qa: 'check', check: 'check',
   };
 

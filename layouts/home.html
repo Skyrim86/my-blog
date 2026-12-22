@@ -1,8 +1,20 @@
 {{- $catalog := index hugo.Data "course-catalog" -}}
+{{- $editorial := index hugo.Data "course-editorial" -}}
 {{- $courses := where $catalog.courses "status" "published" -}}
-{{- $leadCourse := index $courses 0 -}}
-{{- $leadPrimary := partial "course-primary-resource.html" $leadCourse -}}
-{{- $leadSubject := index (where $catalog.subjects "id" $leadCourse.subject) 0 -}}
+{{- $orderedCourses := slice -}}
+{{- range $editorial.order -}}
+  {{- $wanted := . -}}
+  {{- range where $courses "id" $wanted -}}{{- $orderedCourses = $orderedCourses | append . -}}{{- end -}}
+{{- end -}}
+{{- range $courses -}}
+  {{- if not (in $editorial.order .id) -}}{{- $orderedCourses = $orderedCourses | append . -}}{{- end -}}
+{{- end -}}
+{{- $chapterTotal := 0 -}}
+{{- range $courses -}}
+  {{- $primary := partial "course-primary-resource.html" . -}}
+  {{- with index hugo.Data.textbooks $primary.reader -}}{{- $chapterTotal = add $chapterTotal (len (where .chapters "status" "published")) -}}{{- end -}}
+{{- end -}}
+{{- $concepts := hugo.Data.concepts -}}
 {{- $posts := where (where site.RegularPages "Section" "posts") "Draft" false -}}
 {{- $cmc := site.GetPage "/projects/cmc2026" -}}
 {{- $projectsRoot := site.GetPage "/projects" -}}
@@ -35,14 +47,18 @@
   <meta property="og:image:alt" content="{{ i18n "ilHomeDescription" }}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="{{ "iterlight/og-1200x630.jpg" | absURL }}">
-  <link rel="preload" href="{{ $early.RelPermalink }}" as="script" fetchpriority="high">
+  <link rel="preload" href="{{ $early.RelPermalink }}" as="script" fetchpriority="high" integrity="{{ $early.Data.Integrity }}" crossorigin="anonymous">
   <link rel="stylesheet" href="{{ "fonts/iterlight/fonts.css" | relURL }}">
+  {{- $vt := resources.Get "css/view-transition.css" | fingerprint }}
+  <link rel="stylesheet" href="{{ $vt.RelPermalink }}" integrity="{{ $vt.Data.Integrity }}" crossorigin="anonymous">
   <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}" crossorigin="anonymous">
   <script src="{{ $early.RelPermalink }}" integrity="{{ $early.Data.Integrity }}" crossorigin="anonymous"
     data-home="true"
     data-day="{{ "iterlight/art/mio-day-r2-1536.webp" | relURL }}"
+    data-day-mid="{{ "iterlight/art/mio-day-r2-840.webp" | relURL }}"
     data-day-small="{{ "iterlight/art/mio-day-r2-560.webp" | relURL }}"
     data-night="{{ "iterlight/art/celeste-night-1122.webp" | relURL }}"
+    data-night-mid="{{ "iterlight/art/celeste-night-840.webp" | relURL }}"
     data-night-small="{{ "iterlight/art/celeste-night-560.webp" | relURL }}"></script>
 </head>
 <body class="il-page il-home" id="top" data-night-hero="true">
@@ -50,8 +66,6 @@
   {{ partial "iterlight-header.html" . }}
   <main class="il-main" id="main-content" tabindex="-1">
     <section class="il-hero" aria-labelledby="il-hero-title">
-      <span class="il-hero-sun" aria-hidden="true"></span>
-      <span class="il-hero-orb" aria-hidden="true"></span>
       <figure class="il-hero-art il-art-pair">
         <img class="il-hero-portrait il-art-day" src="{{ "iterlight/art/mio-day-r2-840.webp" | relURL }}"
           srcset="{{ "iterlight/art/mio-day-r2-560.webp" | relURL }} 560w, {{ "iterlight/art/mio-day-r2-840.webp" | relURL }} 840w, {{ "iterlight/art/mio-day-r2-1536.webp" | relURL }} 1536w"
@@ -59,8 +73,12 @@
           alt="{{ i18n "ilHeroAltDay" }}" fetchpriority="high" decoding="async">
         <img class="il-hero-portrait il-art-night" data-src="{{ "iterlight/art/celeste-night-840.webp" | relURL }}"
           data-srcset="{{ "iterlight/art/celeste-night-560.webp" | relURL }} 560w, {{ "iterlight/art/celeste-night-840.webp" | relURL }} 840w, {{ "iterlight/art/celeste-night-1122.webp" | relURL }} 1122w"
-          sizes="(max-width: 860px) 100vw, 62vw" width="1122" height="1402"
+          sizes="(max-width: 860px) 100vw, 56vw" width="1122" height="1402"
           alt="{{ i18n "ilHeroAltNight" }}" decoding="async">
+        <figcaption class="il-hero-art-credit">
+          <span class="il-only-light">{{ i18n "ilHeroCaptionDayName" }}</span>
+          <span class="il-only-dark">{{ i18n "ilHeroCaptionNightName" }}</span>
+        </figcaption>
       </figure>
       <div class="il-hero-copy">
         <p class="il-hero-kicker">{{ i18n "ilHeroCaption" }}</p>
@@ -73,65 +91,37 @@
           <a class="il-btn" href="#courses">{{ i18n "ilHeroCtaCourse" }} <span class="il-arrow" aria-hidden="true">→</span></a>
           <a class="il-link" href="{{ "projects/" | relURL }}">{{ i18n "ilHeroCtaWork" }} <span class="il-arrow" aria-hidden="true">↗</span></a>
         </div>
-        <p class="il-hero-credit">{{ i18n "ilHeroCredit" }}</p>
+        <ul class="il-hero-facts" aria-label="{{ i18n "ilHeroFactsLabel" }}">
+          <li><strong>{{ len $courses }}</strong><span>{{ i18n "roomNavCourses" }}</span></li>
+          <li><strong>{{ $chapterTotal }}</strong><span>{{ i18n "ilHeroFactsChapters" }}</span></li>
+          <li><strong>{{ len $projects }}</strong><span>{{ i18n "roomNavProjects" }}</span></li>
+        </ul>
       </div>
-      <p class="il-hero-stamp il-only-light" aria-hidden="true"><span>{{ i18n "ilDayRoleShort" }}</span><span>{{ i18n "ilAboutMioName" }}</span></p>
-      <p class="il-hero-stamp il-only-dark" aria-hidden="true"><span>{{ i18n "ilNightRoleShort" }}</span><span>{{ i18n "ilHeroCaptionNightShort" }}</span></p>
     </section>
 
     <nav class="il-rail" aria-label="{{ i18n "ilHomeRailLabel" }}">
       <div class="il-shell il-rail-inner">
-        {{- range first 1 $courses }}
-        <a href="{{ printf "courses/%s/" .id | relURL }}"><span>{{ i18n "ilHomeRailCourse" }} · {{ .title }}</span><b>{{ $leadSubject.name }}</b></a>
-        {{- end }}
-        {{- with $cmc }}<a href="{{ .RelPermalink }}"><span>{{ i18n "ilHomeRailWork" }} · {{ .Title }}</span><b>{{ i18n "ilHomeRailWorkValue" }}</b></a>{{ end }}
-        {{- with site.GetPage "/projects/my-blog" }}<a href="{{ .RelPermalink }}"><span>{{ i18n "ilHomeRailBlog" }} · {{ .Title }}</span><b>{{ i18n "ilHomeRailBlogValue" }}</b></a>{{ end }}
+        <a href="{{ "courses/" | relURL }}"><span>{{ i18n "roomNavCourses" }}</span><b>{{ i18n "ilCoursesCount" (dict "count" (len $courses)) }}</b></a>
+        <a href="{{ "library/" | relURL }}"><span>{{ i18n "roomNavLibrary" }}</span><b>{{ if $concepts }}{{ i18n "ilHomeRailLibraryValue" (dict "count" (len $concepts)) }}{{ else }}{{ i18n "ilHomeRailLibraryEmpty" }}{{ end }}</b></a>
         <a href="{{ "posts/" | relURL }}"><span>{{ i18n "roomNavPosts" }}</span><b>{{ if $posts }}{{ i18n "ilJournalPublishedCount" (dict "count" (len $posts)) }}{{ else }}{{ i18n "ilHomeRailJournalEmpty" }}{{ end }}</b></a>
+        <a href="{{ "projects/" | relURL }}"><span>{{ i18n "roomNavProjects" }}</span><b>{{ i18n "ilAtelierCount" (dict "count" (len $projects)) }}</b></a>
         <a class="il-rail-go" href="#courses" aria-label="{{ i18n "ilHeroScroll" }}"><span aria-hidden="true">↓</span></a>
       </div>
     </nav>
 
     <section class="il-home-courses il-shell" id="courses" aria-labelledby="il-home-courses-title">
       <header class="il-section-head">
-        <h2 id="il-home-courses-title">{{ i18n "roomNavCourses" }}</h2>
+        <div>
+          <p class="il-section-kicker">{{ i18n "ilHomeCoursesKicker" }}</p>
+          <h2 id="il-home-courses-title">{{ i18n "roomNavCourses" }}</h2>
+        </div>
         <a class="il-link" href="{{ "courses/" | relURL }}">{{ i18n "ilHomeCoursesAll" }} <span class="il-arrow" aria-hidden="true">↗</span></a>
       </header>
-      {{- range $i, $course := $courses }}
-      {{- $primary := partial "course-primary-resource.html" $course }}
-      {{- $progress := partial "course-progress.html" $primary.reader }}
-      {{- $book := index hugo.Data.textbooks $primary.reader }}
-      {{- $subject := index (where $catalog.subjects "id" $course.subject) 0 }}
-      <article class="il-home-course">
-        <div class="il-home-course-brief">
-          <p class="il-home-course-meta">{{ $subject.name }}</p>
-          <h3>{{ $course.title }}</h3>
-          <p class="il-home-course-en" lang="en">{{ $book.name }}</p>
-          <p class="il-home-course-desc">{{ $course.intro }}</p>
-          <div class="il-home-course-actions">
-            {{ with $progress.first }}<a class="il-btn" href="{{ printf "%s/%s/" $progress.chapterBase .slug | relLangURL }}">{{ i18n "ilHomeCourseStart" }} <span class="il-arrow" aria-hidden="true">→</span></a>{{ end }}
-            <a class="il-link" href="{{ printf "courses/%s/" $course.id | relURL }}">{{ i18n "ilHomeCourseHome" }} <span class="il-arrow" aria-hidden="true">↗</span></a>
-          </div>
-        </div>
-        <div class="il-home-lessons-wrap">
-          <div class="il-home-lessons-head">
-            <p>{{ i18n "ilHomeLessonsHeading" }}</p>
-            <span>{{ i18n "ilHomeChaptersCount" (dict "count" $progress.published) }}</span>
-          </div>
-          <ol class="il-home-lessons">
-            {{- range $j, $ch := (where $book.chapters "status" "published") }}
-            <li>
-              <a href="{{ printf "%s/%s/" $progress.chapterBase $ch.slug | relLangURL }}">
-                <span class="il-home-lesson-no" aria-hidden="true">{{ printf "%02d" (add $j 1) }}</span>
-                <strong>{{ $ch.title }}</strong>
-                <span class="il-home-lesson-go" aria-hidden="true">↗</span>
-              </a>
-            </li>
-            {{- end }}
-          </ol>
-        </div>
-      </article>
-      {{- end }}
-      <p class="il-home-course-foot">{{ i18n "ilHomeCoursesFoot" }}</p>
+      <div class="il-course-shelf">
+        {{- range $orderedCourses }}
+          {{ partial "il-home-course-card.html" . }}
+        {{- end }}
+      </div>
     </section>
 
     {{- with $posts }}

@@ -1,9 +1,39 @@
 /* 行间学社 · Course Studio 前端。原生 ES module，无构建步骤。
-   发布链与数据校验都在 Python 一侧；这里只管理状态、表单与预览。 */
+   发布链与数据校验都在 Python 一侧；这里只管理状态、表单与预览。
+   嵌入 ITERLIGHT Studio 时用 ?embed=1：隐藏自己的顶栏 / 侧栏，主题由 ?theme= 或父窗口
+   postMessage({ type: 'iterlight-theme', theme }) 驱动；直接 --all 发布按钮停用，
+   发布统一走管理页「发布」工作区的已审阅流程。独立打开（旧启动器）时一切照旧。 */
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 const clone = value => JSON.parse(JSON.stringify(value));
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const STUDIO_PARAMS = new URLSearchParams(location.search);
+const STUDIO_EMBEDDED = STUDIO_PARAMS.get('embed') === '1';
+function applyStudioTheme(theme) {
+  if (theme === 'dark' || theme === 'light') document.documentElement.dataset.theme = theme;
+}
+(function initStudioBridge() {
+  const asked = STUDIO_PARAMS.get('theme');
+  const prefersDark = Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  applyStudioTheme(asked === 'dark' || asked === 'light' ? asked : (prefersDark ? 'dark' : 'light'));
+  if (STUDIO_EMBEDDED) document.documentElement.classList.add('embed');
+  window.addEventListener('message', event => {
+    const data = event.data;
+    if (data && data.type === 'iterlight-theme') applyStudioTheme(data.theme);
+  });
+  if (!STUDIO_EMBEDDED && window.matchMedia) {
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', event => {
+      if (!STUDIO_PARAMS.get('theme')) applyStudioTheme(event.matches ? 'dark' : 'light');
+    });
+  }
+  const announce = () => {
+    if (!STUDIO_EMBEDDED || window.parent === window) return;
+    try { window.parent.postMessage({ type: 'iterlight-ready' }, '*'); } catch { /* 父窗口不可达时忽略 */ }
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', announce, { once: true });
+  else announce();
+})();
 
 const STATUS = { draft: '草稿', reviewing: '审阅中', published: '已发布' };
 const KIND = { reader: '站内读本', link: '外部链接', download: '下载文件', video: '视频' };
@@ -133,6 +163,13 @@ function currentPreviewPath() {
   return '/courses/';
 }
 function setPreview(path = currentPreviewPath()) {
+  if (STUDIO_EMBEDDED && S.overview && S.overview.preview && S.overview.preview.enabled === false) {
+    // 嵌入模式下父窗口（ITERLIGHT Studio）没有为课程工作台另起 Hugo 预览时，
+    // 不显示一块永远起不来的空预览；直接让编辑区占满宽度。
+    document.documentElement.classList.add('embed-no-preview');
+    return;
+  }
+  document.documentElement.classList.remove('embed-no-preview');
   const frame = $('#previewFrame');
   const fallback = $('#previewFallback');
   const urlLabel = $('#previewUrl');
@@ -1090,12 +1127,20 @@ async function renderPublish() {
 function updatePublishButton() {
   const button = $('#publishBtn');
   if (!button) return;
+  if (publishLocked()) { button.disabled = true; return; }
   const confirm = $('#publishConfirm').checked;
   const message = $('#publishMessage').value.trim();
   button.disabled = S.publishBusy || !confirm || message.length < 4;
 }
+function publishLocked() {
+  return STUDIO_EMBEDDED || Boolean(S.overview && S.overview.publishDisabled);
+}
 async function publishSite() {
   if (S.publishBusy) return;
+  if (publishLocked()) {
+    toast('嵌入模式下已停用课程工作台的直接发布；请在 ITERLIGHT Studio 的「发布」工作区统一发布。', true);
+    return;
+  }
   const message = $('#publishMessage').value.trim();
   if (!message) { toast('请填写提交说明。', true); return; }
   if (!$('#publishConfirm').checked) { toast('请先确认改动属于本次课程发布。', true); return; }
@@ -1120,6 +1165,31 @@ async function publishSite() {
 }
 function updatePublishControls() {
   updatePublishButton();
+}
+
+/* ---------- 嵌入 ITERLIGHT Studio：统一外壳下的导航与发布说明 ---------- */
+function setupEmbedUi() {
+  if (!STUDIO_EMBEDDED || $('#embedNav')) return;
+  const main = $('.main');
+  const nav = document.createElement('div');
+  nav.id = 'embedNav';
+  nav.className = 'embed-nav';
+  nav.innerHTML = '<button type="button" class="btn ghost small" id="embedHomeBtn">← 课程库</button><span>课程工作台 · 嵌入 ITERLIGHT Studio</span>';
+  if (main) main.prepend(nav);
+  const home = $('#embedHomeBtn');
+  if (home) home.onclick = () => go('#courses');
+  const view = $('#view-publish');
+  const form = $('.publish-form');
+  if (form) form.hidden = true;
+  if (view) {
+    const note = document.createElement('div');
+    note.className = 'embed-publish-note';
+    note.innerHTML = '<strong>发布统一在 ITERLIGHT Studio 完成</strong><p>嵌入模式已停用这里的直接 <code>--all</code> 发布按钮。课程目录、读本与章节文件的改动会出现在管理页「发布」工作区的改动清单里，经审阅差异、隔离快照校验与提交推送。校验、预览、PDF 出版与章节发布仍然可用。</p>';
+    const head = $('.page-head', view);
+    if (head) head.after(note); else view.prepend(note);
+    const desc = $('.page-head p', view);
+    if (desc) desc.textContent = '只读查看课程相关改动。嵌入 ITERLIGHT Studio 后，发布统一在管理页「发布」工作区完成。';
+  }
 }
 
 /* ---------- boot + wiring ---------- */
@@ -1191,6 +1261,7 @@ function wireStatic() {
   });
 }
 async function boot() {
+  setupEmbedUi();
   wireStatic();
   try {
     await refreshOverview();

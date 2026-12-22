@@ -5,6 +5,10 @@
   {{- end -}}
 {{- end -}}
 <div class="reading-controls" id="reading-controls" hidden data-exit="{{ i18n "readExit" }}" data-focus="{{ i18n "readFocus" }}" data-copied="{{ i18n "readCopied" }}" data-manual="{{ i18n "readManual" }}" data-loading="{{ i18n "readLoading" }}" data-retry="{{ i18n "readRetry" }}" data-hide-contents="{{ i18n "readHideContents" }}" data-show-contents="{{ i18n "readShowContents" }}">
+  <a class="study-menu" href="#book-contents" aria-controls="book-contents" aria-haspopup="dialog">
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 3h14M1 8h14M1 13h14"/></svg>
+    {{ i18n "readerBookContents" }}
+  </a>
   <button type="button" class="reading-side-btn" data-side-toggle aria-controls="book-contents" aria-expanded="true" aria-label="{{ i18n "readContents" }}" title="{{ i18n "readContents" }}">
     <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 3h14M1 8h14M1 13h14"/></svg>
     <span>{{ i18n "readContents" }}</span>

@@ -300,11 +300,11 @@ my-blog/
 
 ### 站内搜索
 
-`layouts/index.json` 从课程库 YAML 取课程号和正式资源名称；普通页正文由 `search-text.html` 从源 Markdown 去公式后取全文，单页前 12000 字随主索引下发，余下部分写成带指纹的 `search/deep/…json`，只在首包没有完整命中时补取。读本只从已发布教材数据生成 `search/textbooks-reader.<hash>.json`，与主索引按固定链接合并去重。搜索页首次查询才取读本索引（不在页面打开时下载），首包是主索引、术语与已发布读本索引，压缩合计不超过 280 KiB（两门课、17 个读本单元；2026-12-22 实测约 248 KiB）；不把按需长尾与同内容的读本别名算进首包。
+`layouts/index.json` 从课程库 YAML 取课程号和正式资源名称；普通页正文由 `search-text.html` 从源 Markdown 去公式后取全文，单页前 12000 字随主索引下发，余下部分写成带指纹的 `search/deep/…json`，只在当前索引没有完整命中时补取。读本只从已发布教材数据生成 `search/<reader>-book.<hash>.json`（`_partials/book-search-index-for.html`，同一份代码也生成合并兜底索引 `textbooks-reader`），与主索引按固定链接合并去重。2.2 起搜索页首屏**不预加载** `index.json`；第一次查询先取主索引与术语（约 120 KiB gzip），再按主索引完整命中指向的课程取对应读本分片（单课程最大约 71 KiB），必要时补其余课程；两门课全量最坏约 249 KiB gzip（预算 280 KiB）。主索引、术语与分片都不含按需长尾。搜索页用 `data-books-map` 绑定课程 → 分片的指纹 URL；无映射时仍可回退到合并读本索引。
 
-`assets/js/search-rank.mjs` 是排序、中文词项、摘录与旧字段兼容的唯一实现：归一后用分词器切词，连续单字合词、二元组在无分词器时兜底；多词先完整覆盖，再按标题、课程号、关键词、层级、摘要和正文计权，英数拼写错误仍只在精确结果为空时交给主题内置 Fuse。`fastsearch.js` 合并普通页、读本与术语并渲染至多两条上下文，结果链接带 `find` 与 `hit`；`search-landing.js` 只在落地页带 `find` 时运行，滚到对应块、聚焦并用 `mark` 标词，不动公式内部。全部文案走 i18n，查询只在网址和标签页历史里，不写存储。
+`assets/js/search-rank.mjs` 是排序、中文词项、摘录与旧字段兼容的唯一实现：归一后用分词器切词，连续单字合词、二元组在无分词器时兜底；多词先完整覆盖，再按标题、课程号、关键词、层级、摘要和正文计权，英数拼写错误仍只在精确结果为空时交给主题内置 Fuse。`fastsearch.js` 合并普通页、已取到的读本分片与术语并渲染至多两条上下文，结果链接带 `find` 与 `hit`；`search-landing.js` 只在落地页带 `find` 时运行，滚到对应块、聚焦并用 `mark` 标词，不动公式内部。全部文案走 i18n，查询只在网址和标签页历史里，不写存储。
 
-`scripts/check-search-engine.mjs` 是不依赖构建的排序／摘录回归，`check-search.mjs` 先运行它，再用正式产物验证首包预算、长尾按需命中、真实课程查询、下架内容隔离与旧导出兼容。`report-size.sh` 量的是同一份首包 gzip，不再量已被长尾替代的 `/index.json` 单文件大小。
+`scripts/check-search-engine.mjs` 是不依赖构建的排序／摘录回归，`check-search.mjs` 先运行它，再用正式产物验证基础首包/单课程分片/全课程最坏预算、按课程映射、长尾按需命中、真实课程查询、下架内容隔离与旧导出兼容。`report-size.sh` 量同一套三项 gzip，不再把合并读本索引当作首包。
 
 ## 4. 构建与部署
 

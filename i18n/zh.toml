@@ -1653,6 +1653,33 @@ other = "切换至"
 [musicBackup]
 other = "正在切换备用音源"
 
+[musicOpen]
+other = "打开音乐播放器"
+
+[musicClose]
+other = "关闭音乐播放器"
+
+[musicNow]
+other = "正在播放"
+
+[musicPrev]
+other = "上一曲"
+
+[musicNext]
+other = "下一曲"
+
+[musicQueue]
+other = "曲目"
+
+[musicProgress]
+other = "播放进度"
+
+[musicSource]
+other = "原曲"
+
+[musicNavLabel]
+other = "音乐持续播放中；按 Esc 返回"
+
 [paperSmaller]
 other = "缩小字号"
 
@@ -2295,13 +2322,13 @@ other = "目录"
 other = "全站目录 / INDEX"
 
 [ilIndexTitle]
-other = "从哪一页开始？"
+other = "从这里开始"
 
 [ilIndexMain]
-other = "四个房间"
+other = "五个房间"
 
 [ilIndexMore]
-other = "更多"
+other = "索引"
 
 [ilIndexFoot]
 other = "行间学社 · Skyrim"
@@ -2316,7 +2343,7 @@ other = "站点索引"
 other = "学社"
 
 [ilFooterNote]
-other = "Skyrim 的个人网站，收录课程读本、建模项目与工程记录。"
+other = "Skyrim 的个人数字空间。课程读本、工坊项目与手记。"
 
 [ilFooterTheme]
 other = "ITERLIGHT · 迭光"
@@ -2845,7 +2872,7 @@ other = "Noto Serif SC · Noto Sans SC · Archivo · DM Mono"
 other = "主题"
 
 [ilAboutFactThemeValue]
-other = "ITERLIGHT · 迭光"
+other = "ITERLIGHT 2.2 · 迭光"
 
 [ilAboutFactMath]
 other = "公式"
@@ -2874,7 +2901,7 @@ other = "已上线"
 other = "站点内容统计"
 
 [ilHeroCaption]
-other = "Skyrim 的个人空间"
+other = "行间学社 · 个人数字空间"
 
 [ilHeroCtaWork]
 other = "查看项目"
@@ -2917,6 +2944,21 @@ other = "手记"
 
 [ilHomeRailJournalEmpty]
 other = "暂无公开文章"
+
+[ilHomeRailLibraryValue]
+other = "{{ .count }} 条已确认"
+
+[ilHomeRailLibraryEmpty]
+other = "个人学术索引"
+
+[ilHeroFactsLabel]
+other = "站点内容"
+
+[ilHeroFactsChapters]
+other = "章读本"
+
+[ilHomeCoursesKicker]
+other = "阅读"
 
 [ilHomeProgressCompact]
 other = "{{ .published }} / {{ .total }} 课已上线"
@@ -3018,13 +3060,31 @@ other = "输入关键词"
 other = "页面不存在"
 
 [ilLibraryLead]
-other = "学习笔记中的定义、定理与算法。"
+other = "学习笔记中被明确确认的定义、定理与算法。"
+
+[ilLibraryKicker]
+other = "个人学术索引"
 
 [ilLibraryEmptyTitle]
-other = "暂无收录内容。"
+other = "尚未收录。"
 
 [ilLibraryEmptyBody]
-other = "目前还没有公开的知识条目。"
+other = "这里只收录经你明确确认的个人笔记。确认之后，下一次构建会在这里建立索引，并在相关课程中生成链接。"
+
+[ilLibraryEmptyKicker]
+other = "0 条已确认"
+
+[ilLibraryIndexDefinition]
+other = "定义"
+
+[ilLibraryIndexTheorem]
+other = "定理"
+
+[ilLibraryIndexProof]
+other = "证明"
+
+[ilLibraryIndexMethod]
+other = "方法"
 
 [ilNotesLead]
 other = "公开的学习笔记。"

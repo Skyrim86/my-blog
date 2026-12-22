@@ -1,5 +1,6 @@
 {{ define "main" }}
 {{- $catalog := index hugo.Data "course-catalog" -}}
+{{- $editorial := index hugo.Data "course-editorial" -}}
 {{- $course := index (where $catalog.courses "id" .Params.courseId) 0 -}}
 {{- if not $course -}}{{- errorf "book-home: 未知课程 %q" .Params.courseId -}}{{- end -}}
 {{- $subject := index (where $catalog.subjects "id" $course.subject) 0 -}}
@@ -8,6 +9,9 @@
 {{- if not $primary -}}{{- errorf "book-home: 课程 %s 没有已发布的 primary 读本" $course.id -}}{{- end -}}
 {{- $primaryBook := index hugo.Data.textbooks $primary.reader -}}
 {{- $primaryProgress := partial "course-progress.html" $primary.reader -}}
+{{- $ed := index $editorial.courses $course.id -}}
+{{- $summary := $course.intro -}}
+{{- with $ed.summary }}{{ $summary = . }}{{ end -}}
 {{- $home := printf "courses/%s/" $course.id | relLangURL -}}
 {{- $readerOnly := .Params.readerOnly | default false -}}
 {{- $readerId := .Params.readerId | default $primary.reader -}}
@@ -46,9 +50,10 @@
     </header>
     {{- else }}
     <header class="il-course-head">
-      <p class="il-course-subject">{{ $subject.name }}</p>
+      <p class="il-course-subject">{{ $subject.name }}{{ with $ed.code }} <span aria-hidden="true">/</span> {{ . }}{{ end }}</p>
       <h1>{{ $course.title }}</h1>
-      <p class="il-course-intro">{{ $course.intro }}</p>
+      {{- with $ed.latin }}<p class="il-course-latin" lang="en">{{ . }}</p>{{ end -}}
+      <p class="il-course-intro">{{ $summary }}</p>
       <div class="il-course-actions">
         {{- with $primaryProgress.first }}
         <a class="il-btn il-btn--primary" href="{{ printf "%s/%s/" $primaryProgress.chapterBase .slug | relLangURL }}">{{ i18n "courseStart" }} <span class="il-arrow" aria-hidden="true">→</span></a>
@@ -63,6 +68,7 @@
     <section class="il-course-chapters" id="chapters" aria-labelledby="course-chapters-title">
       <header class="il-course-section-head">
         <h2 id="course-chapters-title">{{ i18n "ilBookChaptersTitle" }}</h2>
+        <p class="il-course-section-count">{{ i18n "ilCoursePublishedChapters" (dict "count" $primaryProgress.published) }}</p>
       </header>
       {{- if $readerOnly }}
         {{- partial "course-chapter-list.html" (dict "book" $readerBook "progress" $readerProgress) }}

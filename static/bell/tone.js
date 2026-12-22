@@ -1,8 +1,14 @@
-/* ITERLIGHT theme controller: header button, saved tone, optional View Transition.
-   html[data-theme] + skyrim-tone-v1 remain the only state chain. */
+/* ITERLIGHT 2.2 — theme controller.
+   html[data-theme] + skyrim-tone-v1 remain the only state chain.
+   Theme switching uses one native View Transition: the new light (or night)
+   is revealed as a circle growing from the switch button.  Browsers without
+   the API get an honest, stable colour transition; reduced motion commits
+   immediately.  The other theme's art is decoded before it is revealed, so
+   the circle never uncovers a blank portrait. */
 (() => {
   const root = document.documentElement;
-  const scrollLabel = document.currentScript && document.currentScript.dataset.scrollLabel;
+  const script = document.currentScript;
+  const scrollLabel = script && script.dataset.scrollLabel;
   const header = document.querySelector('.il-header');
   const brand = header && header.querySelector('.il-brand');
   const base = brand ? new URL(brand.href, location.href).pathname : '/';
@@ -10,6 +16,7 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let running = null;
   let nightWarmed = false;
+  let nightPromise = null;
 
   // Keep the floating music player's fallback discs pointing at current art.
   const discBase = new URL('./', brand ? brand.href : location.href);
@@ -43,22 +50,23 @@
     a.href = withTone(url, isNight());
   }, true);
 
-  // Warm the other theme's artwork only after first paint or on intent.
+  // Only the active theme's art is fetched up front.  The other theme is
+  // warmed on pointer/focus intent and awaited before the reveal begins.
   function warmNight() {
-    if (nightWarmed) return;
-    nightWarmed = true;
-    document.querySelectorAll('img.il-art-night[data-src]').forEach((img) => {
-      if (img.dataset.activated === '1') return;
+    if (nightWarmed) return Promise.resolve();
+    if (nightPromise) return nightPromise;
+    const imgs = Array.from(document.querySelectorAll('img.il-art-night[data-src]'));
+    if (!imgs.length) { nightWarmed = true; return Promise.resolve(); }
+    nightPromise = Promise.all(imgs.map((img) => {
+      if (img.dataset.activated === '1' && img.complete) return Promise.resolve();
       if (img.dataset.srcset) img.srcset = img.dataset.srcset;
       img.src = img.dataset.src;
       img.dataset.activated = '1';
-    });
+      return img.decode ? img.decode().catch(() => {}) : Promise.resolve();
+    })).then(() => { nightWarmed = true; });
+    return nightPromise;
   }
   if (isNight()) warmNight();
-  if (document.body.dataset.nightHero && !reduced.matches) {
-    if ('requestIdleCallback' in window) requestIdleCallback(warmNight, { timeout: 2200 });
-    else setTimeout(warmNight, 1200);
-  }
 
   const button = header && header.querySelector('.toggle');
   // Wide equations, code blocks and data tables are horizontal scroll regions.
@@ -82,26 +90,66 @@
   addEventListener('load', syncScrollRegions);
   addEventListener('resize', syncScrollRegions, { passive: true });
   if (!button) return;
-  const commit = (dark) => window.applyBlogTone(dark, true);
-  function switchTheme() {
+
+  const commit = (dark) => {
+    window.applyBlogTone(dark, true);
+    // Once the user has made a choice, the saved preference is the source of
+    // truth.  A stale ?tone= transport parameter must not win after reload.
+    const url = new URL(location.href);
+    url.searchParams.delete('tone');
+    if (url.hash === '#night') url.hash = '';
+    if (url.href !== location.href) history.replaceState(history.state, '', url.href);
+  };
+
+  function eclipseOrigin(event) {
+    const rect = button.getBoundingClientRect();
+    let x = rect.left + rect.width / 2;
+    let y = rect.top + rect.height / 2;
+    if (event && event.detail && Number.isFinite(event.clientX) && Number.isFinite(event.clientY)) {
+      x = event.clientX; y = event.clientY;
+    }
+    const r = Math.ceil(Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)));
+    return { x, y, r };
+  }
+
+  async function switchTheme(event) {
     if (running) {
-      if (typeof running.skipTransition === 'function') running.skipTransition();
+      try { running.skipTransition(); } catch {}
+      running = null;
       commit(!isNight());
       return;
     }
     const nextDark = !isNight();
-    if (nextDark) warmNight();
-    if (reduced.matches || !document.startViewTransition || document.hidden) { commit(nextDark); return; }
+    if (nextDark) await warmNight();
+    if (reduced.matches || !document.startViewTransition || document.hidden) {
+      commit(nextDark);
+      return;
+    }
+    const { x, y, r } = eclipseOrigin(event);
+    root.style.setProperty('--il-eclipse-x', x + 'px');
+    root.style.setProperty('--il-eclipse-y', y + 'px');
+    root.style.setProperty('--il-eclipse-r', r + 'px');
+    root.style.setProperty('--il-eclipse-duration', document.body.classList.contains('il-home') ? '600ms' : '460ms');
+    // Reader / focus mode uses a quiet crossfade; other pages use the eclipse.
+    const quiet = document.body.classList.contains('reading-focus') || !!document.querySelector('.study-reader');
+    root.classList.add('theme-switching', quiet ? 'theme-quiet' : 'theme-reveal');
+    let transition;
     try {
-      const transition = document.startViewTransition(() => commit(nextDark));
-      running = transition;
-      const finish = () => { if (running === transition) running = null; };
-      transition.finished.then(finish, finish);
-    } catch { commit(nextDark); }
+      transition = document.startViewTransition(() => commit(nextDark));
+    } catch {
+      root.classList.remove('theme-switching', 'theme-quiet', 'theme-reveal');
+      commit(nextDark);
+      return;
+    }
+    running = transition;
+    const finish = () => {
+      root.classList.remove('theme-switching', 'theme-quiet', 'theme-reveal');
+      if (running === transition) running = null;
+    };
+    transition.finished.then(finish, finish);
   }
   button.addEventListener('click', switchTheme);
   button.addEventListener('pointerenter', warmNight, { passive: true });
+  button.addEventListener('pointerdown', warmNight, { passive: true });
   button.addEventListener('focus', warmNight);
-  const href = withTone(new URL(location.href), isNight());
-  if (href !== location.href) history.replaceState(history.state, '', href);
 })();

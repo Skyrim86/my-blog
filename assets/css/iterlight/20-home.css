@@ -1,94 +1,89 @@
 /* ==========================================================================
-   ITERLIGHT · 迭光 — home
-   The cover is one poster: a clear electric field, a living portrait, and
-   oversized wordforms sharing the same crop. Day opens toward the right;
-   night reverses the structure without mirroring the characters.
+   ITERLIGHT 2.2 · 迭光 — home
+   One cover spread, not a text block pasted on a picture: the portrait bleeds
+   across the page and dissolves into paper; the masthead lives in that same
+   light field.  Below it: a small index rail, the course shelf, the workshop
+   band, and one closing line.  Night uses the same architecture with the
+   Celeste plate and midnight paper.
    ========================================================================== */
 
-/* ── cover / hero ────────────────────────────────────────────────────────── */
+/* ── cover ───────────────────────────────────────────────────────────────── */
 .il-hero {
-  --hero-ink: #101118;
-  --hero-bg: #02A6EE;
-  --hero-pink: #FF3F83;
-  --hero-acid: #DFFF3F;
-  position: relative; isolation: isolate; overflow: hidden;
-  height: clamp(680px, calc(100svh - var(--il-header-h) - 78px), 790px);
-  min-height: 680px;
-  background: var(--hero-bg); color: var(--hero-ink);
-  transition: background-color 0.28s var(--il-ease);
+  --il-hero-pad: max(var(--il-gutter), calc((100vw - var(--il-max)) / 2 + var(--il-gutter)));
+  position: relative; isolation: isolate; overflow: clip;
+  min-height: 560px;
+  height: clamp(580px, calc(100svh - var(--il-header-h) - 76px), 790px);
+  background: var(--il-paper); color: var(--il-ink);
 }
-.il-hero-sun, .il-hero-orb { position: absolute; z-index: 1; border-radius: 50%; pointer-events: none; }
-.il-hero-sun { width: clamp(360px, 40vw, 600px); aspect-ratio: 1; right: -7%; top: -20%; background: var(--hero-pink); }
-.il-hero-orb { width: clamp(230px, 29vw, 440px); aspect-ratio: 1; right: 27%; top: -47%; background: var(--hero-acid); }
-.il-hero-art { position: absolute; inset: 0; z-index: 2; margin: 0; pointer-events: none; }
-.il-hero-portrait { position: absolute; top: 1.2%; right: -1.5vw; width: auto; height: 132%; max-width: none; }
-.il-art-pair > .il-hero-portrait.il-art-night { display: none; }
-html[data-theme="dark"] .il-art-pair > .il-hero-portrait.il-art-day { display: none; }
-html[data-theme="dark"] .il-art-pair > .il-hero-portrait.il-art-night { display: block; }
-.il-hero .il-art-day { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 21%, #000 100%); mask-image: linear-gradient(to right, transparent 0, #000 21%, #000 100%); }
-
+/* A paper veil fades the art into the text field.  This is one continuous
+   surface; there is no solid title box covering the character. */
+.il-hero::before {
+  content: ""; position: absolute; z-index: 3; inset: 0; pointer-events: none;
+  background: var(--il-paper);
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 34%, transparent 61%);
+  mask-image: linear-gradient(90deg, #000 0%, #000 34%, transparent 61%);
+}
+.il-hero-art { position: absolute; inset: 0; z-index: 1; margin: 0; pointer-events: none; }
+.il-hero-portrait {
+  position: absolute; top: 0; right: 0; width: 100%; height: 100%; max-width: none;
+  object-fit: cover; object-position: 57% 26%;
+}
+.il-hero-portrait.il-art-night {
+  width: 58%; height: 100%; object-fit: cover; object-position: 50% 14%;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 20%, #000 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 20%, #000 100%);
+}
+.il-hero-art-credit {
+  position: absolute; z-index: 6; right: var(--il-hero-pad); bottom: 22px;
+  padding: 4px 9px 5px; border: 1px solid var(--il-hair); background: var(--il-paper);
+  color: var(--il-muted); font: 500 10.5px/1.5 var(--il-mono); letter-spacing: 0.04em;
+}
 .il-hero-copy {
-  position: absolute; z-index: 5; inset: 0 auto 0 0; width: 68%; min-width: 0;
-  display: flex; flex-direction: column; align-items: flex-start;
-  padding: clamp(32px, 3.9vw, 54px) var(--il-gutter) 54px;
+  position: relative; z-index: 5; min-height: 100%;
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: center;
+  width: min(46%, 620px); margin-left: var(--il-hero-pad);
+  padding: clamp(32px, 4vw, 56px) 0;
 }
-.il-hero-kicker { margin: 0; font: 600 14px/1.5 var(--il-sans); letter-spacing: 0.09em; }
-.il-hero h1 { display: flex; flex-direction: column; align-items: flex-start; margin: clamp(14px, 1.7vw, 24px) 0 0; }
+.il-hero-kicker {
+  margin: 0; color: var(--il-blue-ink); font: 650 12px/1.6 var(--il-sans); letter-spacing: 0.11em;
+}
+.il-hero h1 { display: flex; flex-direction: column; align-items: flex-start; margin: clamp(16px, 2vw, 26px) 0 0; }
 .il-hero-cn {
-  display: block; margin-left: -0.045em; color: var(--hero-ink);
-  font: 900 clamp(7.2rem, 15.4vw, 13.8rem)/0.82 var(--il-sans); letter-spacing: -0.085em;
+  display: block; margin-left: -0.045em; color: var(--il-ink);
+  font: 900 clamp(5.5rem, 9.5vw, 9rem)/0.82 var(--il-sans); letter-spacing: -0.085em;
 }
 .il-hero-en {
-  display: block; margin-top: clamp(22px, 2.4vw, 36px); color: var(--hero-ink);
-  font: 850 clamp(5rem, 9.7vw, 8.75rem)/0.8 var(--il-display); letter-spacing: -0.068em; white-space: nowrap;
+  display: block; margin-top: clamp(8px, 1.1vw, 14px); color: var(--il-blue-ink);
+  font: 850 clamp(3.2rem, 5.5vw, 5.2rem)/0.88 var(--il-display); letter-spacing: -0.068em; white-space: nowrap;
 }
 .il-hero-lede {
-  max-width: 24em; margin-top: clamp(22px, 2.7vw, 36px);
-  color: var(--hero-ink); font: 500 clamp(1rem, 1.2vw, 1.12rem)/1.8 var(--il-serif); letter-spacing: 0.005em;
+  max-width: 25em; margin-top: clamp(20px, 2.4vw, 30px);
+  color: var(--il-body); font: 500 clamp(1rem, 1.22vw, 1.12rem)/1.85 var(--il-serif); letter-spacing: 0.005em;
 }
-.il-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; margin-top: 18px; }
+.il-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; margin-top: 20px; }
 .il-hero .il-btn { min-height: 44px; padding: 10px 18px; }
 .il-hero .il-link { min-height: 42px; }
-.il-hero-credit {
-  position: absolute; left: var(--il-gutter); bottom: 22px;
-  color: color-mix(in srgb, var(--hero-ink) 78%, transparent); font: 500 12px/1.5 var(--il-sans); letter-spacing: 0.02em;
+.il-hero-facts {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px clamp(18px, 2.4vw, 32px);
+  width: min(100%, 430px); margin: clamp(26px, 3vw, 40px) 0 0; padding: 14px 0 0;
+  border-top: 1px solid var(--il-hair-strong); list-style: none;
 }
-.il-hero-stamp {
-  position: absolute; z-index: 6; width: clamp(100px, 8vw, 118px); aspect-ratio: 1;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-  border-radius: 50%; text-align: center; font: 700 13px/1.25 var(--il-sans); letter-spacing: 0.08em;
-  pointer-events: none;
-}
-.il-hero-stamp::before { content: ""; position: absolute; inset: 7px; border: 1px solid currentColor; border-radius: 50%; opacity: 0.42; }
-.il-hero-stamp.il-only-light { right: clamp(40px, 8.5vw, 126px); top: clamp(72px, 7vw, 108px); background: #101118; color: #F8F2E9; transform: rotate(8deg); }
-.il-hero-stamp.il-only-dark { left: var(--il-gutter); top: clamp(66px, 7.5vw, 106px); background: #F4F0E7; color: #101118; transform: rotate(-8deg); }
-html[data-theme="dark"] .il-hero-stamp.il-only-dark { display: flex !important; }
-html[data-theme="dark"] .il-hero .il-only-light { display: none !important; }
+.il-hero-facts li { display: inline-flex; align-items: baseline; gap: 5px; }
+.il-hero-facts strong { color: var(--il-ink); font: 800 1.35rem/1 var(--il-display); letter-spacing: -0.04em; }
+.il-hero-facts span { color: var(--il-muted); font: 500 11px/1.5 var(--il-sans); }
 
-/* night: the same field turns inward, portrait left, type right */
-html[data-theme="dark"] .il-hero { --hero-ink: #F8F2E9; --hero-bg: #0D082C; --hero-pink: #FF3F83; --hero-acid: #E6FF67; }
-html[data-theme="dark"] .il-hero-sun { right: auto; left: -20%; top: 6%; width: clamp(380px, 46vw, 680px); }
-html[data-theme="dark"] .il-hero-orb { display: none; }
-html[data-theme="dark"] .il-hero-copy {
-  left: 54%; right: 0; top: 0; bottom: 0; width: auto; padding: clamp(34px, 4vw, 56px) var(--il-gutter) 54px;
+html[data-theme="dark"] .il-hero { color: var(--il-ink); }
+html[data-theme="dark"] .il-hero::before {
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 36%, transparent 64%);
+  mask-image: linear-gradient(90deg, #000 0%, #000 36%, transparent 64%);
 }
-html[data-theme="dark"] .il-hero-cn { color: #F8F2E9; font-size: clamp(7.2rem, 13.4vw, 12rem); }
-html[data-theme="dark"] .il-hero-en { color: #F8F2E9; font-size: clamp(4.5rem, 7.8vw, 7rem); margin-top: 32px; }
-@supports (-webkit-text-stroke: 1px #000) {
-  html[data-theme="dark"] .il-hero-en { color: transparent; -webkit-text-stroke: 1.7px #F8F2E9; }
-}
-html[data-theme="dark"] .il-hero-lede { color: #F8F2E9; }
-html[data-theme="dark"] .il-hero-credit { left: auto; right: var(--il-gutter); color: rgba(248, 242, 233, 0.76); }
-html[data-theme="dark"] .il-hero-portrait {
-  right: auto; left: -6%; height: 132%;
-  -webkit-mask-image: linear-gradient(to right, #000 80%, transparent 100%);
-  mask-image: linear-gradient(to right, #000 80%, transparent 100%);
-}
-html[data-theme="dark"] .il-hero .il-art-day { -webkit-mask-image: none; mask-image: none; }
+html[data-theme="dark"] .il-hero-kicker { color: var(--il-cyan-ink); }
+html[data-theme="dark"] .il-hero-en { color: var(--il-acid); }
+html[data-theme="dark"] .il-hero-lede { color: var(--il-body); }
 
-/* ── the index rail under the cover ──────────────────────────────────────── */
-.il-rail { background: var(--il-ink); color: var(--il-paper); transition: background-color 0.28s var(--il-ease), color 0.28s var(--il-ease); }
-.il-rail-inner { display: grid; grid-template-columns: 1.16fr 1fr 1fr 1.1fr 64px; min-height: 78px; margin-top: 0; }
+/* ── index rail ──────────────────────────────────────────────────────────── */
+.il-rail { background: var(--il-ink); color: var(--il-paper); transition: background-color var(--il-dur-base) var(--il-ease), color var(--il-dur-base) var(--il-ease); }
+.il-rail-inner { display: grid; grid-template-columns: 1.05fr 1.15fr 1fr 1fr 62px; min-height: 76px; margin-top: 0; }
 .il-rail a {
   display: flex; flex-direction: column; justify-content: center; gap: 4px; min-width: 0;
   padding: 12px 18px; border-left: 1px solid color-mix(in srgb, currentColor 18%, transparent);
@@ -96,58 +91,58 @@ html[data-theme="dark"] .il-hero .il-art-day { -webkit-mask-image: none; mask-im
 }
 .il-rail a:first-child { border-left: 0; padding-left: 0; }
 .il-rail a span { color: inherit; font: 600 13px/1.35 var(--il-sans); letter-spacing: 0.02em; }
-.il-rail a b { color: inherit; font: 500 11px/1.45 var(--il-mono); letter-spacing: 0.02em; opacity: 0.7; }
+.il-rail a b { color: inherit; font: 500 11px/1.45 var(--il-mono); letter-spacing: 0.02em; opacity: 0.72; }
 .il-rail a:not(.il-rail-go):hover span { text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: var(--il-pink); text-underline-offset: 0.28em; }
 .il-rail a:not(.il-rail-go):hover b { opacity: 1; }
 .il-rail .il-rail-go { align-items: center; padding: 0; font: 400 23px/1 var(--il-sans); border-left: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
+.il-rail .il-rail-go span { transition: transform var(--il-dur-base) var(--il-ease); }
 .il-rail .il-rail-go:hover span { transform: translateY(3px); }
 
-/* ── shared section header ───────────────────────────────────────────────── */
-.il-section-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 18px; padding-bottom: 16px; border-bottom: 2px solid var(--il-ink); }
+/* ── shared section head ─────────────────────────────────────────────────── */
+.il-section-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 18px; padding-bottom: 15px; border-bottom: 2px solid var(--il-ink); }
+.il-section-kicker { margin: 0 0 6px; color: var(--il-blue-ink); font: 650 11px/1.6 var(--il-sans); letter-spacing: 0.14em; }
 .il-section-tag { margin: 0 0 6px; color: var(--il-blue-ink); font: 700 11.5px/1.6 var(--il-sans); letter-spacing: 0.14em; }
 .il-section-head h2 { margin: 0; font: 900 clamp(2rem, 3.7vw, 3.6rem)/1.05 var(--il-sans); letter-spacing: -0.06em; }
 .il-section-head > .il-link { flex: none; min-height: 36px; font-size: 13px; margin-bottom: 2px; }
 
-/* ── courses ─────────────────────────────────────────────────────────────── */
-.il-home-courses { padding-block: clamp(44px, 5.8vw, 80px) clamp(26px, 3.4vw, 42px); }
-.il-home-course {
-  display: grid; grid-template-columns: minmax(0, 0.93fr) minmax(0, 1.07fr);
-  gap: clamp(26px, 5vw, 78px); align-items: start; padding-top: clamp(26px, 3.4vw, 48px);
+/* ── course shelf ────────────────────────────────────────────────────────── */
+.il-home-courses { padding-block: clamp(48px, 6vw, 86px) clamp(18px, 2.5vw, 34px); }
+.il-course-shelf { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 1.8vw, 24px); margin-top: clamp(24px, 3vw, 38px); }
+.il-shelf { min-width: 0; }
+.il-shelf-link {
+  position: relative; display: flex; flex-direction: column; height: 100%; min-height: 330px;
+  padding: clamp(22px, 2.8vw, 36px); border: 1px solid var(--il-hair-strong);
+  background: var(--il-paper-2); color: var(--il-ink) !important; text-decoration: none;
+  transition: transform var(--il-dur-base) var(--il-ease), border-color var(--il-dur-base), box-shadow var(--il-dur-base), background-color var(--il-dur-base);
 }
-.il-home-course-meta { margin: 0; color: var(--il-blue-ink); font: 600 12px/1.6 var(--il-sans); letter-spacing: 0.08em; }
-.il-home-course-brief h3 { margin: 12px 0 0; font: 900 clamp(3.8rem, 7.4vw, 7.2rem)/1.02 var(--il-sans); letter-spacing: -0.08em; }
-.il-home-course-en { margin-top: 34px; color: var(--il-blue-ink); font: 800 clamp(1.6rem, 2.9vw, 2.75rem)/1.05 var(--il-display); letter-spacing: -0.045em; }
-.il-home-course-desc { max-width: 31em; margin-top: 18px; color: var(--il-muted); font-size: 14.5px; line-height: 1.95; }
-.il-home-progress { margin-top: 24px; padding-top: 15px; border-top: 1px solid var(--il-hair-strong); max-width: 390px; }
-.il-home-progress-num { display: flex; align-items: baseline; gap: 7px; color: var(--il-ink); }
-.il-home-progress-num strong { font: 800 clamp(2.8rem, 4vw, 3.8rem)/0.95 var(--il-display); letter-spacing: -0.055em; color: var(--il-blue-ink); }
-.il-home-progress-num span { font: 500 15px/1 var(--il-mono); color: var(--il-muted); }
-.il-home-meter { display: grid; grid-template-columns: repeat(18, minmax(0, 1fr)); gap: 4px; margin-top: 9px; }
-.il-home-meter i { display: block; height: 7px; border-radius: 1px; background: var(--il-hair); }
-.il-home-meter i.is-on { background: var(--il-blue); }
-html[data-theme="dark"] .il-home-meter i.is-on { background: var(--il-acid); }
-.il-home-progress-note { margin-top: 9px; color: var(--il-muted); font: 500 11px/1.6 var(--il-sans); }
-.il-home-course-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 19px; margin-top: 18px; }
-.il-home-lessons-wrap { min-width: 0; }
-.il-home-lessons-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-bottom: 10px; border-bottom: 1px solid var(--il-hair-strong); }
-.il-home-lessons-head p { color: var(--il-ink); font: 700 14px/1.5 var(--il-sans); letter-spacing: 0.03em; }
-.il-home-lessons-head span { color: var(--il-muted); font: 500 11px/1.5 var(--il-mono); }
-.il-home-lessons { margin: 0; padding: 0; list-style: none; }
-.il-home-lessons li { border-bottom: 1px solid var(--il-hair); }
-.il-home-lessons a {
-  display: grid; grid-template-columns: 42px minmax(0, 1fr) auto; align-items: center; gap: 12px;
-  min-height: 78px; padding: 13px 0; color: var(--il-ink) !important; text-decoration: none;
-  transition: padding 0.22s var(--il-ease), background-color 0.22s var(--il-ease);
+.il-shelf-link::before {
+  content: ""; position: absolute; left: -1px; top: -1px; width: 0; height: 3px;
+  background: var(--il-blue); transition: width var(--il-dur-slow) var(--il-ease);
 }
-.il-home-lessons a:hover { padding-left: 10px; padding-right: 8px; background: var(--il-wash); }
-.il-home-lesson-no { color: var(--il-blue-ink); font: 500 13px/1.6 var(--il-mono); align-self: start; padding-top: 7px; }
-.il-home-lessons strong { font: 750 clamp(1.12rem, 1.55vw, 1.42rem)/1.45 var(--il-sans); letter-spacing: -0.025em; }
-.il-home-lessons a:hover strong { color: var(--il-blue-ink); }
-.il-home-lesson-go { color: var(--il-muted); font: 400 18px/1 var(--il-sans); transition: transform 0.2s var(--il-ease); }
-.il-home-lessons a:hover .il-home-lesson-go { color: var(--il-blue-ink); transform: translate(3px, -3px); }
-.il-home-course-foot { margin-top: 19px; color: var(--il-muted); font-size: 12px; line-height: 1.85; }
+.il-shelf:nth-child(3n + 2) .il-shelf-link::before { background: var(--il-pink); }
+.il-shelf:nth-child(3n) .il-shelf-link::before { background: var(--il-cyan); }
+.il-shelf-link:hover, .il-shelf-link:focus-visible {
+  transform: translateY(-3px); border-color: var(--il-ink); box-shadow: var(--il-shadow-1);
+  background: var(--il-surface);
+}
+.il-shelf-link:hover::before, .il-shelf-link:focus-visible::before { width: calc(100% + 2px); }
+.il-shelf-top { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.il-shelf-subject { color: var(--il-blue-ink); font: 650 11.5px/1.6 var(--il-sans); letter-spacing: 0.1em; }
+.il-shelf-code { color: var(--il-muted); font: 500 11px/1.6 var(--il-mono); letter-spacing: 0.04em; }
+.il-shelf h3 { margin: clamp(20px, 2.4vw, 34px) 0 0; font: 900 clamp(2.25rem, 4.3vw, 4.15rem)/1.02 var(--il-sans); letter-spacing: -0.075em; }
+.il-shelf-latin { margin-top: 17px; color: var(--il-blue-ink); font: 800 clamp(1.08rem, 1.55vw, 1.46rem)/1.2 var(--il-display); letter-spacing: -0.03em; }
+.il-shelf-summary { max-width: 32em; margin-top: 14px; color: var(--il-muted); font-size: 14px; line-height: 1.9; }
+.il-shelf-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px 20px; margin-top: auto; padding-top: 28px; }
+.il-shelf-progress { display: flex; flex-direction: column; gap: 8px; color: var(--il-muted); font: 500 11.5px/1.4 var(--il-sans); }
+.il-shelf-meter { display: flex; flex-wrap: wrap; gap: 3px; max-width: 220px; }
+.il-shelf-meter i { display: block; width: 8px; height: 4px; border-radius: 1px; background: var(--il-hair); }
+.il-shelf-meter i.is-on { background: var(--il-blue); }
+html[data-theme="dark"] .il-shelf-meter i.is-on { background: var(--il-acid); }
+.il-shelf-go { display: inline-flex; align-items: center; gap: 7px; color: var(--il-ink); font: 650 12.5px/1.4 var(--il-sans); white-space: nowrap; }
+.il-shelf-go b { color: var(--il-blue-ink); font-size: 17px; font-weight: 400; transition: transform var(--il-dur-base) var(--il-ease); }
+.il-shelf-link:hover .il-shelf-go b { transform: translateX(4px); }
 
-/* ── journal: only rendered when public posts exist ──────────────────────── */
+/* ── journal (only rendered when public posts exist) ─────────────────────── */
 .il-home-posts { padding-block: clamp(40px, 5vw, 68px) 0; }
 .il-home-post-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; padding-top: 24px; }
 .il-home-post-list article { border-top: 1px solid var(--il-hair-strong); padding-top: 15px; }
@@ -164,6 +159,7 @@ html[data-theme="dark"] .il-home-meter i.is-on { background: var(--il-acid); }
 }
 html[data-theme="dark"] .il-home-work { background: #07051B; border-block: 1px solid var(--il-hair); }
 .il-section-head--dark { border-bottom-color: rgba(248, 242, 233, 0.42); }
+.il-section-head--dark .il-section-kicker { color: var(--il-cyan); }
 .il-section-head--dark h2 { color: #F8F2E9; }
 .il-section-head--dark .il-link { color: #F8F2E9 !important; text-decoration-color: var(--il-acid); }
 .il-section-head--dark .il-link:hover { color: var(--il-acid) !important; }
@@ -175,7 +171,7 @@ html[data-theme="dark"] .il-home-work { background: #07051B; border-block: 1px s
 .il-home-feature-desc { max-width: 27em; margin-top: 17px; color: #D3CCE5; font-size: 14.5px; line-height: 1.95; }
 .il-home-feature-meta { margin-top: 10px; color: #A9A3C4; font: 500 11.5px/1.7 var(--il-sans); letter-spacing: 0.03em; }
 .il-home-feature .il-btn { margin-top: 18px; }
-.il-home-feature-art { position: relative; display: block; overflow: hidden; border: 1px solid rgba(248, 242, 233, 0.22); background: #100B31; transition: transform 0.28s var(--il-ease), border-color 0.28s; }
+.il-home-feature-art { position: relative; display: block; overflow: hidden; border: 1px solid rgba(248, 242, 233, 0.22); background: #100B31; transition: transform var(--il-dur-base) var(--il-ease), border-color var(--il-dur-base); }
 .il-home-feature-art:hover { transform: translateY(-3px); border-color: rgba(248, 242, 233, 0.55); }
 .il-home-feature-art img { display: block; width: 100%; height: auto; aspect-ratio: 1640 / 1280; object-fit: cover; }
 .il-home-feature-art > span { display: block; padding: 9px 12px 10px; color: #A9A3C4; font: 400 10px/1.6 var(--il-sans); border-top: 1px solid rgba(248, 242, 233, 0.15); }
@@ -184,7 +180,7 @@ html[data-theme="dark"] .il-home-work { background: #07051B; border-block: 1px s
 .il-home-projects a { display: grid; grid-template-columns: minmax(0, 0.5fr) minmax(0, 1fr) 30px; gap: 20px; align-items: center; min-height: 78px; padding: 15px 0; color: #F8F2E9 !important; text-decoration: none; }
 .il-home-projects strong { font: 800 1.25rem/1.35 var(--il-sans); letter-spacing: -0.025em; }
 .il-home-projects span { color: #C5BEDB; font-size: 13px; line-height: 1.8; }
-.il-home-projects i { color: var(--il-cyan); font: 400 20px/1 var(--il-sans); font-style: normal; justify-self: end; transition: transform 0.2s var(--il-ease); }
+.il-home-projects i { color: var(--il-cyan); font: 400 20px/1 var(--il-sans); font-style: normal; justify-self: end; transition: transform var(--il-dur-base) var(--il-ease); }
 .il-home-projects a:hover strong { color: var(--il-acid); }
 .il-home-projects a:hover i { transform: translate(3px, -3px); }
 
@@ -197,55 +193,61 @@ html[data-theme="dark"] .il-home-work { background: #07051B; border-block: 1px s
 .il-home-about p { max-width: 42em; color: var(--il-body); font: 400 clamp(1.02rem, 1.34vw, 1.2rem)/1.85 var(--il-serif); letter-spacing: -0.012em; }
 .il-home-about .il-link { min-height: 36px; font-size: 13px; }
 
-/* ── responsive ─────────────────────────────────────────────────────────── */
+/* ── responsive ──────────────────────────────────────────────────────────── */
 @media (max-width: 1120px) and (min-width: 861px) {
-  .il-hero-copy { width: 71%; }
-  .il-hero-stamp { width: 96px; font-size: 12px; }
-  .il-home-course { gap: 30px; }
-  .il-home-lessons a { grid-template-columns: 34px minmax(0, 1fr) auto; }
+  .il-hero-copy { width: min(48%, 560px); }
+  .il-hero-cn { font-size: clamp(5rem, 8.8vw, 7.2rem); }
+  .il-hero-en { font-size: clamp(2.8rem, 5vw, 4.1rem); }
+  .il-course-shelf { gap: 14px; }
+  .il-shelf-link { padding: 24px; }
 }
 @media (max-width: 980px) and (min-width: 861px) {
-  .il-rail-inner { grid-template-columns: 1.1fr 0.9fr 0.9fr 1fr 46px; }
+  .il-rail-inner { grid-template-columns: 1fr 1fr 1fr 1fr 44px; }
   .il-rail a { padding-inline: 11px; }
-  .il-home-course { grid-template-columns: 1fr; gap: 20px; }
-  .il-home-course-brief { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 0.7fr); column-gap: 28px; align-items: end; }
-  .il-home-course-brief > :not(.il-home-progress):not(.il-home-course-actions) { grid-column: 1; }
-  .il-home-progress { grid-column: 2; grid-row: 1 / span 4; margin-top: 0; align-self: end; }
-  .il-home-course-actions { grid-column: 1; }
+  .il-course-shelf { grid-template-columns: 1fr; }
   .il-home-feature { grid-template-columns: 1fr; }
 }
 
-/* Phones and small tablets: type first, then the portrait in full color. */
+/* Phones and small tablets: the art sits on top and fades into the paper;
+   the title and actions stay inside the first viewport. */
 @media (max-width: 860px) {
   .il-hero { height: auto; min-height: 0; display: flex; flex-direction: column; }
-  .il-hero-sun, .il-hero-orb { display: none; }
-  .il-hero-copy {
-    position: relative; inset: auto; order: 1; width: 100%;
-    padding: clamp(26px, 5vw, 42px) var(--il-gutter) 16px;
+  .il-hero::before { display: none; }
+  .il-hero-art {
+    position: relative; inset: auto; order: 1; width: 100%; height: clamp(280px, 63vw, 440px);
+    overflow: hidden; background: var(--il-paper-2);
   }
-  .il-hero-kicker { font-size: 13px; }
-  .il-hero-cn { font-size: clamp(5.9rem, 21vw, 10.5rem); }
-  .il-hero-en { font-size: clamp(4rem, 14.6vw, 7.3rem); margin-top: clamp(16px, 3vw, 26px); }
-  .il-hero-lede { margin-top: 20px; font-size: 15.5px; }
-  .il-hero-actions { margin-top: 14px; }
-  .il-hero-stamp, html[data-theme="dark"] .il-hero-stamp.il-only-dark { display: none !important; }
-  .il-hero-credit { position: static; margin-top: 20px; font-size: 11.5px; }
-  .il-hero-art { position: relative; inset: auto; order: 2; width: 100%; height: clamp(430px, 74vw, 620px); overflow: hidden; background: var(--hero-bg); }
+  .il-hero-art::after {
+    content: ""; position: absolute; inset: auto 0 0 0; z-index: 2; height: 34%;
+    background: linear-gradient(to bottom, transparent, var(--il-paper)); pointer-events: none;
+  }
   .il-hero-portrait, html[data-theme="dark"] .il-hero-portrait {
-    top: 0; left: 0; right: auto; width: 100%; height: 100%; max-width: 100%;
-    object-fit: cover; object-position: 50% 0; -webkit-mask-image: none; mask-image: none;
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; object-position: 56% 22%;
+    -webkit-mask-image: none; mask-image: none;
   }
-  html[data-theme="dark"] .il-hero-copy { position: relative; left: auto; right: auto; width: 100%; padding: clamp(26px, 5vw, 42px) var(--il-gutter) 16px; }
-  html[data-theme="dark"] .il-hero-cn { font-size: clamp(5.9rem, 21vw, 10.5rem); }
-  html[data-theme="dark"] .il-hero-en { font-size: clamp(4rem, 14.6vw, 7.3rem); margin-top: clamp(16px, 3vw, 26px); }
-  html[data-theme="dark"] .il-hero-credit { position: static; margin-top: 20px; }
+  .il-hero-portrait.il-art-night { object-position: 50% 15%; }
+  .il-hero-art-credit { display: none; }
+  .il-hero-copy {
+    position: relative; inset: auto; order: 2; width: 100%; min-height: 0; margin: 0;
+    padding: 0 var(--il-gutter) 30px;
+  }
+  .il-hero-kicker { font-size: 11.5px; }
+  .il-hero h1 { margin-top: 12px; }
+  .il-hero-cn { font-size: clamp(4.8rem, 20vw, 7.4rem); }
+  .il-hero-en { font-size: clamp(2.9rem, 12vw, 4.4rem); margin-top: 9px; }
+  .il-hero-lede { margin-top: 18px; font-size: 15.5px; }
+  .il-hero-actions { margin-top: 15px; }
+  .il-hero-facts { margin-top: 22px; padding-top: 12px; gap: 6px 20px; }
   .il-rail-inner { grid-template-columns: 1fr 1fr; min-height: 0; }
   .il-rail a { padding: 12px 0; border-left: 0; border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
   .il-rail a:nth-child(odd) { padding-right: 16px; }
   .il-rail a:nth-child(even) { padding-left: 16px; border-left: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
   .il-rail .il-rail-go { display: none; }
-  .il-home-course { grid-template-columns: 1fr; gap: 22px; }
-  .il-home-courses { padding-top: 36px; }
+  .il-course-shelf { grid-template-columns: 1fr; gap: 12px; }
+  .il-shelf-link { min-height: 0; padding: 24px; }
+  .il-shelf h3 { font-size: clamp(2.5rem, 11vw, 3.7rem); }
+  .il-home-courses { padding-top: 40px; }
   .il-home-feature { grid-template-columns: 1fr; gap: 26px; }
   .il-home-feature-art { order: -1; }
   .il-home-about { grid-template-columns: 1fr; gap: 9px; }
@@ -253,20 +255,18 @@ html[data-theme="dark"] .il-home-work { background: #07051B; border-block: 1px s
   .il-home-post-list { grid-template-columns: 1fr; gap: 18px; }
 }
 @media (max-width: 560px) {
-  .il-hero-art { height: clamp(410px, 114vw, 540px); }
+  .il-hero-art { height: clamp(270px, 76vw, 400px); }
   .il-hero-actions .il-btn { min-height: 42px; padding: 9px 14px; font-size: 13px; }
   .il-hero-actions .il-link { font-size: 13px; }
+  .il-hero-facts strong { font-size: 1.15rem; }
   .il-section-head { align-items: flex-end; gap: 12px; padding-bottom: 12px; }
   .il-section-head h2 { font-size: 2.25rem; }
   .il-section-head > .il-link { font-size: 12px; }
-  .il-home-course-brief h3 { font-size: clamp(3.6rem, 17.5vw, 4.8rem); }
-  .il-home-course-en { font-size: 1.75rem; margin-top: 24px; }
-  .il-home-course-desc { font-size: 14px; }
-  .il-home-lessons a { grid-template-columns: 31px minmax(0, 1fr) auto; gap: 8px; min-height: 68px; }
-  .il-home-lessons strong { font-size: 1.05rem; }
-  .il-home-lesson-no { font-size: 11px; }
-  .il-home-progress-num strong { font-size: 3rem; }
-  .il-home-course-foot { font-size: 11.5px; }
+  .il-shelf-link { padding: 21px 19px 20px; }
+  .il-shelf-latin { margin-top: 13px; }
+  .il-shelf-summary { font-size: 13.5px; }
+  .il-shelf-foot { padding-top: 24px; }
+  .il-shelf-meter i { width: 7px; }
   .il-home-work { padding-block: 36px 34px; }
   .il-home-feature h3 { font-size: clamp(3rem, 15.5vw, 4.2rem); }
   .il-home-feature-desc { font-size: 14px; }
@@ -276,72 +276,8 @@ html[data-theme="dark"] .il-home-work { background: #07051B; border-block: 1px s
   .il-home-about p { font-size: 16px; }
 }
 @media (max-width: 380px) {
-  .il-hero-cn { font-size: 5.5rem; }
-  .il-hero-en { font-size: 3.75rem; }
+  .il-hero-cn { font-size: 4.4rem; }
+  .il-hero-en { font-size: 2.65rem; }
   .il-rail-inner { grid-template-columns: 1fr; }
   .il-rail a:nth-child(even) { padding-left: 0; border-left: 0; }
-}
-
-
-/* ── 2026-12-21 second hero plate: 《向日面》 ───────────────────────────────
-   Day now opens with the new landscape artwork as one full-bleed poster and
-   an ink title block at lower left.  Night intentionally keeps the Celeste
-   fold until the matching night plate lands, so these rules are light-only. */
-html:not([data-theme="dark"]) .il-hero { background: var(--il-paper); }
-html:not([data-theme="dark"]) .il-hero-sun,
-html:not([data-theme="dark"]) .il-hero-orb,
-html:not([data-theme="dark"]) .il-hero-stamp { display: none !important; }
-html:not([data-theme="dark"]) .il-hero-art { z-index: 2; }
-html:not([data-theme="dark"]) .il-hero .il-art-day {
-  position: absolute; inset: 0; width: 100%; height: 100%; max-width: none;
-  object-fit: cover; object-position: center top;
-  -webkit-mask-image: none; mask-image: none;
-}
-html:not([data-theme="dark"]) .il-hero-copy {
-  inset: auto auto 34px 42px; width: 452px;
-  padding: 23px 28px 21px; background: #101118; color: #F4F0E7;
-  z-index: 8; gap: 0;
-}
-html:not([data-theme="dark"]) .il-hero-kicker { color: #DFFF3F; font-size: 13px; }
-html:not([data-theme="dark"]) .il-hero h1 { margin-top: 18px; }
-html:not([data-theme="dark"]) .il-hero-cn { color: #F8F2E9; font-size: 116px; line-height: 0.82; }
-html:not([data-theme="dark"]) .il-hero-en {
-  color: #F8F2E9; font-size: 52px; margin-top: 26px; line-height: 0.82;
-  letter-spacing: -0.04em; -webkit-text-stroke: 0;
-}
-html:not([data-theme="dark"]) .il-hero-lede { color: #F4F0E7; font-size: 15px; margin-top: 16px; line-height: 1.75; }
-html:not([data-theme="dark"]) .il-hero-actions { margin-top: 14px; }
-html:not([data-theme="dark"]) .il-hero .il-btn { background: #DFFF3F; color: #101118; }
-html:not([data-theme="dark"]) .il-hero .il-link { color: #DFFF3F; }
-html:not([data-theme="dark"]) .il-hero-copy :focus-visible { outline-color: #DFFF3F; }
-html:not([data-theme="dark"]) .il-hero-credit {
-  position: static; margin-top: 14px; color: #CBC6D8; font-size: 11px;
-}
-
-@media (max-width: 1120px) and (min-width: 861px) {
-  html:not([data-theme="dark"]) .il-hero-copy { width: 430px; left: 32px; bottom: 28px; }
-}
-@media (max-width: 860px) {
-  html:not([data-theme="dark"]) .il-hero { display: flex; flex-direction: column; height: auto; min-height: 0; }
-  html:not([data-theme="dark"]) .il-hero-art {
-    position: relative; inset: auto; order: 1; width: 100%; height: auto;
-    aspect-ratio: 1536 / 1024; overflow: hidden; background: #fff;
-  }
-  html:not([data-theme="dark"]) .il-hero .il-art-day {
-    position: absolute; inset: 0; width: 100%; height: 100%;
-    object-fit: cover; object-position: center top;
-  }
-  html:not([data-theme="dark"]) .il-hero-copy {
-    position: relative; inset: auto; order: 2; width: 100%;
-    padding: 26px var(--il-gutter) 26px; background: #101118;
-  }
-  html:not([data-theme="dark"]) .il-hero-cn { font-size: clamp(5.9rem, 21vw, 10.5rem); }
-  html:not([data-theme="dark"]) .il-hero-en { font-size: clamp(4rem, 14.6vw, 7.3rem); margin-top: clamp(18px, 3.2vw, 28px); }
-  html:not([data-theme="dark"]) .il-hero-lede { font-size: 15.5px; margin-top: 20px; }
-  html:not([data-theme="dark"]) .il-hero-actions { margin-top: 14px; }
-  html:not([data-theme="dark"]) .il-hero-credit { margin-top: 20px; font-size: 11.5px; }
-}
-@media (max-width: 380px) {
-  html:not([data-theme="dark"]) .il-hero-cn { font-size: 5.5rem; }
-  html:not([data-theme="dark"]) .il-hero-en { font-size: 3.75rem; }
 }

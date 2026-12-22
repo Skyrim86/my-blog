@@ -1,29 +1,33 @@
+{{- $nav := partial "il-nav-items.html" . -}}
 <footer class="il-footer">
   <div class="il-shell">
     <div class="il-footer-top">
-      <div>
+      <div class="il-footer-brand">
         <div class="il-footer-brandrow">
           <img class="il-footer-mark" src="{{ "iterlight/brand/brand-mark-paper.svg" | relURL }}" width="64" height="64" alt="">
           <p class="il-footer-name">ITERLIGHT <span>{{ i18n "ilHeroCn" }}</span></p>
         </div>
         <p class="il-footer-note">{{ i18n "ilFooterNote" }}</p>
-      </div>
-      <div>
-        <nav class="il-footer-nav" aria-label="{{ i18n "ilFooterIndex" }}">
-          <a href="{{ "courses/" | relURL }}">{{ i18n "roomNavCourses" }}</a>
-          <a href="{{ "posts/" | relURL }}">{{ i18n "roomNavPosts" }}</a>
-          <a href="{{ "projects/" | relURL }}">{{ i18n "roomNavProjects" }}</a>
-          <a href="{{ "about/" | relURL }}">{{ i18n "roomNavAbout" }}</a>
-          <a href="{{ "tags/" | relURL }}">{{ i18n "roomNavTags" }}</a>
-          <a href="{{ "quotes/" | relURL }}">{{ i18n "roomNavQuotes" }}</a>
-          <a href="{{ "search/" | relURL }}">{{ i18n "roomNavSearch" }}</a>
-          <a href="{{ "projects/my-blog/" | relURL }}">{{ i18n "ilFooterSource" }} <span aria-hidden="true">↗</span></a>
-        </nav>
         <div class="il-footer-meta">
           <button class="il-footer-linkbtn" type="button" data-music-open>{{ i18n "ilFooterMusic" }} <span aria-hidden="true">♪</span></button>
           <a class="il-footer-linkbtn" href="{{ "index.xml" | relLangURL }}">RSS <span aria-hidden="true">↗</span></a>
-          <a class="il-footer-linkbtn" href="#top">{{ i18n "ilTopLink" }} <span aria-hidden="true">↑</span></a>
+          <a class="il-footer-linkbtn" href="{{ "projects/my-blog/" | relURL }}">{{ i18n "ilFooterSource" }} <span aria-hidden="true">↗</span></a>
         </div>
+      </div>
+      <div class="il-footer-cols">
+        <nav class="il-footer-nav" aria-label="{{ i18n "ilFooterRead" }}">
+          <p class="il-footer-heading">{{ i18n "ilFooterRead" }}</p>
+          {{- range $nav }}
+          <a href="{{ .url }}">{{ .name }}</a>
+          {{- end }}
+        </nav>
+        <nav class="il-footer-nav il-footer-nav--index" aria-label="{{ i18n "ilFooterIndex" }}">
+          <p class="il-footer-heading">{{ i18n "ilFooterIndex" }}</p>
+          <a href="{{ "search/" | relURL }}">{{ i18n "roomNavSearch" }}</a>
+          <a href="{{ "tags/" | relURL }}">{{ i18n "roomNavTags" }}</a>
+          <a href="{{ "quotes/" | relURL }}">{{ i18n "roomNavQuotes" }}</a>
+          <a href="#top">{{ i18n "ilTopLink" }} <span aria-hidden="true">↑</span></a>
+        </nav>
       </div>
     </div>
     <div class="il-footer-bottom">

@@ -1,7 +1,16 @@
 {{ define "main" }}
 {{- $catalog := index hugo.Data "course-catalog" -}}
+{{- $editorial := index hugo.Data "course-editorial" -}}
 {{- $subjects := $catalog.subjects -}}
 {{- $courses := where $catalog.courses "status" "published" -}}
+{{- $ordered := slice -}}
+{{- range $editorial.order -}}
+  {{- $wanted := . -}}
+  {{- range where $courses "id" $wanted -}}{{- $ordered = $ordered | append . -}}{{- end -}}
+{{- end -}}
+{{- range $courses -}}
+  {{- if not (in $editorial.order .id) -}}{{- $ordered = $ordered | append . -}}{{- end -}}
+{{- end -}}
 {{- $js := resources.Get "js/course-catalog.js" | minify | fingerprint -}}
 <script defer src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" crossorigin="anonymous"></script>
 <article class="il-courses il-directory">
@@ -42,14 +51,26 @@
 
     <div class="il-directory-list" id="course-directory-list" data-course-list>
       <ul class="il-directory-grid">
-        {{- range $courses }}
+        {{- range $ordered }}
           {{- $subject := index (where $subjects "id" .subject) 0 }}
+          {{- $primary := partial "course-primary-resource.html" . }}
+          {{- $progress := partial "course-progress.html" $primary.reader }}
+          {{- $ed := index $editorial.courses .id }}
           {{- $summary := .intro | plainify | htmlUnescape }}
+          {{- with $ed.summary }}{{ $summary = . | plainify | htmlUnescape }}{{ end }}
           <li data-course-card data-subject="{{ .subject }}" data-search="{{ printf "%s %s %s" .title $subject.name $summary | lower }}">
             <a href="{{ printf "courses/%s/" .id | relLangURL }}" aria-label="{{ .title }} · {{ $subject.name }}">
-              <span class="il-course-card-subject">{{ $subject.name }}</span>
+              <span class="il-course-card-top">
+                <span class="il-course-card-subject">{{ $subject.name }}</span>
+                {{- with $ed.code }}<span class="il-course-card-code" lang="en">{{ . }}</span>{{ end -}}
+              </span>
               <span class="il-course-card-title">{{ .title }}</span>
-              <span class="il-course-card-go" aria-hidden="true">→</span>
+              {{- with $ed.latin }}<span class="il-course-card-latin" lang="en">{{ . }}</span>{{ end -}}
+              <span class="il-course-card-summary">{{ $summary }}</span>
+              <span class="il-course-card-foot">
+                <span class="il-course-card-progress">{{ i18n "ilHomeProgressCompact" (dict "published" $progress.published "total" $progress.total) }}</span>
+                <span class="il-course-card-go">{{ i18n "ilHomeCourseStart" }} <b aria-hidden="true">→</b></span>
+              </span>
             </a>
           </li>
         {{- end }}

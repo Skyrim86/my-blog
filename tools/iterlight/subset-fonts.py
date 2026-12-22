@@ -1,13 +1,20 @@
 #!/usr/bin/env python3
-"""Build the two self-hosted CJK variable fonts used by ITERLIGHT.
+"""Build the self-hosted CJK variable fonts used by ITERLIGHT.
 
 The source fonts are the OFL Noto Sans SC / Noto Serif SC variable TTFs.
 This keeps public pages from downloading 20+ MB of unicode-range slices.
-The subset always keeps printable ASCII (including U+0020 SPACE), the
-punctuation/Greek/maths used by the site, GB 2312 level-1 Han characters,
-and every character currently used by the rendered site or course readers.
-Unusual future glyphs may still fall back to the system stack; re-running
-this script after adding content refreshes coverage.
+The charset is split into two disjoint unicode-range faces per family:
+
+  * `-used` — printable ASCII (including U+0020 SPACE), the punctuation /
+    Greek / maths used by the site and every character currently used by the
+    rendered site, course readers or their UI copy.  This is the only file a
+    visitor normally downloads.
+  * `-extra` — the rest of GB 2312 level-1 Han characters.  A future course
+    that introduces one of these glyphs triggers the extra face on demand;
+    it costs nothing on pages that do not use it.
+
+Unusual future glyphs outside GB 2312 level-1 may still fall back to the
+system stack; re-running this script after adding content refreshes coverage.
 
 2026-12-21 fix: the previous collector dropped every whitespace character
 (``c.isspace()``), so mixed headings like "第 1 课" split their runs between
@@ -15,8 +22,8 @@ the bundled face and a system font. Keep U+0020 / U+00A0 / U+3000.
 
 Usage:
   python tools/iterlight/subset-fonts.py \
-    --sans ../../prototype/font-src/NotoSansSC-VF.ttf \
-    --serif ../../work/iterlight/fonts-src/NotoSerifSC-VF.ttf
+    --sans tools/iterlight/font-sources/NotoSansSC-VF-subset.woff2 \
+    --serif tools/iterlight/font-sources/NotoSerifSC-VF-subset.woff2
 """
 from __future__ import annotations
 
@@ -37,25 +44,16 @@ EXTRA = (
 )
 
 
-def collect_chars() -> str:
+def collect_used_chars() -> str:
     chars: set[str] = set(chr(i) for i in range(0x20, 0x7F))
     chars.update(EXTRA)
-    # GB 2312 level-1 Han characters (3755): covers virtually all modern
-    # academic Chinese, so a newly authored course does not depend on the
-    # visitor's system font for ordinary prose.
-    for hi in range(0xB0, 0xD8):
-        for lo in range(0xA1, 0xFF):
-            try:
-                chars.add(bytes((hi, lo)).decode("gb2312"))
-            except UnicodeDecodeError:
-                pass
     # Rendered output is the best evidence of which glyphs public pages use.
     public = ROOT / "public"
     if public.exists():
         for p in public.rglob("*.html"):
             chars.update(p.read_text(encoding="utf-8", errors="ignore"))
     # Source text catches new copy before a build has rendered it.
-    for folder in ("content", "course-chapters", "i18n", "layouts"):
+    for folder in ("content", "course-chapters", "i18n", "layouts", "assets/js"):
         base = ROOT / folder
         for p in base.rglob("*"):
             if p.is_file() and p.suffix in {".md", ".toml", ".html", ".yaml"}:
@@ -63,9 +61,40 @@ def collect_chars() -> str:
     for p in (ROOT / "data").rglob("*"):
         if p.is_file() and p.suffix in {".yaml", ".yml", ".json"} and p.stat().st_size < 4_000_000:
             chars.update(p.read_text(encoding="utf-8", errors="ignore"))
+    for p in (ROOT / "static" / "bell").glob("*.js"):
+        chars.update(p.read_text(encoding="utf-8", errors="ignore"))
     # Strip control chars; keep printable ASCII and Unicode spaces such as
     # U+00A0 / U+3000. Newlines are only line breaks, never mapped glyphs.
     return "".join(sorted(c for c in chars if ord(c) >= 0x20 and ord(c) != 0x7F and c not in "\r\n"))
+
+
+def collect_gb2312_level1() -> set[str]:
+    """GB 2312 level-1 Han characters (3755): the on-demand reserve."""
+    chars: set[str] = set()
+    for hi in range(0xB0, 0xD8):
+        for lo in range(0xA1, 0xFF):
+            try:
+                chars.add(bytes((hi, lo)).decode("gb2312"))
+            except UnicodeDecodeError:
+                pass
+    return chars
+
+
+def unicode_range(text: str) -> str:
+    """Compact CSS unicode-range for a set of codepoints."""
+    cps = sorted({ord(c) for c in text if ord(c) >= 0x20 and ord(c) != 0x7F})
+    if not cps:
+        return ""
+    ranges = []
+    start = prev = cps[0]
+    for cp in cps[1:]:
+        if cp == prev + 1:
+            prev = cp
+            continue
+        ranges.append((start, prev))
+        start = prev = cp
+    ranges.append((start, prev))
+    return ", ".join(f"U+{a:04X}" if a == b else f"U+{a:04X}-{b:04X}" for a, b in ranges)
 
 
 def subset(src: Path, dst: Path, text_file: Path) -> None:
@@ -84,19 +113,48 @@ def subset(src: Path, dst: Path, text_file: Path) -> None:
     subprocess.run(cmd, check=True)
 
 
+def face(family: str, src: str, weight: str, ranges: str) -> str:
+    return (
+        "@font-face {\n"
+        f'  font-family: "{family}";\n'
+        f'  src: url("./{src}") format("woff2-variations");\n'
+        f"  font-weight: {weight};\n"
+        '  font-style: normal;\n'
+        "  font-display: swap;\n"
+        f"  unicode-range: {ranges};\n"
+        "}\n"
+    )
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--sans", type=Path, required=True)
     ap.add_argument("--serif", type=Path, required=True)
     ns = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
-    chars = collect_chars()
-    scratch = ROOT.parent / "work" / "iterlight" / "charset.txt"
-    scratch.parent.mkdir(parents=True, exist_ok=True)
-    scratch.write_text(chars, encoding="utf-8")
-    print(f"charset: {len(chars)} unique characters")
-    subset(ns.sans.resolve(), OUT / "NotoSansSC-VF-subset.woff2", scratch)
-    subset(ns.serif.resolve(), OUT / "NotoSerifSC-VF-subset.woff2", scratch)
+    used = collect_used_chars()
+    gb = collect_gb2312_level1()
+    extra = "".join(sorted(c for c in gb if c not in used))
+    scratch = ROOT.parent / "work" / "iterlight"
+    scratch.mkdir(parents=True, exist_ok=True)
+    used_file = scratch / "charset-used.txt"
+    extra_file = scratch / "charset-extra.txt"
+    used_file.write_text(used, encoding="utf-8")
+    extra_file.write_text(extra, encoding="utf-8")
+    print(f"charset: {len(used)} used + {len(extra)} on-demand GB 2312 level-1 characters")
+    for stem, src in (("NotoSansSC", ns.sans.resolve()), ("NotoSerifSC", ns.serif.resolve())):
+        subset(src, OUT / f"{stem}-VF-used.woff2", used_file)
+        subset(src, OUT / f"{stem}-VF-extra.woff2", extra_file)
+    used_range, extra_range = unicode_range(used), unicode_range(extra)
+    cjk_css = (
+        "/* Generated by tools/iterlight/subset-fonts.py — do not edit by hand. */\n"
+        + face("ITERLIGHT Serif", "NotoSerifSC-VF-used.woff2", "200 900", used_range)
+        + face("ITERLIGHT Serif", "NotoSerifSC-VF-extra.woff2", "200 900", extra_range)
+        + face("ITERLIGHT Sans", "NotoSansSC-VF-used.woff2", "100 900", used_range)
+        + face("ITERLIGHT Sans", "NotoSansSC-VF-extra.woff2", "100 900", extra_range)
+    )
+    (OUT / "fonts-cjk.css").write_text(cjk_css, encoding="utf-8")
+    print("→ static/fonts/iterlight/fonts-cjk.css")
     for p in sorted((OUT / "files").glob("*.woff2")):
         print(f"  {p.name}: {p.stat().st_size:,} B")
 

@@ -84,7 +84,7 @@ for (const p of pages) {
   if (/http-equiv=["']?refresh/i.test(t) || /^google[0-9a-f]+\.html$/i.test(rel)) { skipped++; continue; }
   checked++;
   const kind = family(rel, t);
-  const legacy = kind === 'legacy' || kind === 'reader' || (kind === 'courses' && !isFreshCourse(rel));
+  const legacy = kind === 'legacy' || (kind === 'courses' && !isFreshCourse(rel));
   if (kind === 'home') homeCount++;
   if (legacy) legacyCount++;
   const target = FAMILY[kind];

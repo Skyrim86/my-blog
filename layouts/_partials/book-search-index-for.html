@@ -1,0 +1,20 @@
+{{- /* Single-reader full-text search index.  Input: dict "readerId".  Shared
+       by reader pages, the search page's per-course map and the combined
+       fallback index so the three always contain the same records. */ -}}
+{{- $readerId := .readerId -}}
+{{- $progress := partial "course-progress.html" $readerId -}}
+{{- $book := index hugo.Data.textbooks $readerId -}}
+{{- $items := slice -}}
+{{- range where $book.chapters "status" "published" -}}
+  {{- $body := os.ReadFile (printf "course-chapters/%s/%s.md" $readerId .slug) -}}
+  {{- $clean := partial "search-text.html" $body -}}
+  {{- $items = $items | append (dict
+      "title" .title
+      "permalink" (printf "%s/%s/" $progress.chapterBase .slug | relLangURL)
+      "section" $progress.title
+      "summary" .description
+      "content" $clean
+    ) -}}
+{{- end -}}
+{{- $index := resources.FromString (printf "search/%s-book.json" $readerId) ($items | jsonify) | fingerprint -}}
+{{- return $index.RelPermalink -}}

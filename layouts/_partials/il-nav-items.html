@@ -1,0 +1,20 @@
+{{- /* The five primary rooms, in reading order.  Names and URLs still come
+       from hugo.toml's main menu; this partial only chooses and orders the
+       five primary entries and marks the current room for every surface. */ -}}
+{{- $page := . -}}
+{{- $ids := slice "courses" "library" "posts" "projects" "about" -}}
+{{- $out := slice -}}
+{{- range $id := $ids -}}
+  {{- range site.Menus.main -}}
+    {{- if eq .Identifier $id -}}
+      {{- $current := false -}}
+      {{- if eq $id "courses" -}}{{- $current = eq $page.Section "courses" -}}{{- end -}}
+      {{- if eq $id "library" -}}{{- $current = eq $page.Section "library" -}}{{- end -}}
+      {{- if eq $id "posts" -}}{{- $current = eq $page.Section "posts" -}}{{- end -}}
+      {{- if eq $id "projects" -}}{{- $current = eq $page.Section "projects" -}}{{- end -}}
+      {{- if eq $id "about" -}}{{- $current = eq $page.RelPermalink (relURL "about/") -}}{{- end -}}
+      {{- $out = $out | append (dict "id" $id "name" .Name "url" (.URL | relLangURL) "current" $current) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $out -}}

@@ -79,7 +79,7 @@ node tools/site-baseline.mjs http://127.0.0.1:14860/my-blog/ 3
 
 ### 搜索、打印与本地发布加固（2026-12-19）
 
-- **搜索**：`assets/js/search-rank.mjs` 是中文多词、摘录与排序的唯一实现；`fastsearch.js` 把主索引、读本、术语与按需长尾合并后再取前 20。`layouts/index.json` 只带每页前 12000 字，长尾按内容指纹写入 `search/deep/`；首包预算为 180 KiB gzip（实际约 175 KiB），不再是旧的 `/index.json` 72 KiB 单文件口径。结果链接的 `find` 是查询、`hit` 是上下文定位片段，`search-landing.js` 在落地页只处理这两个参数：滚动对应块、聚焦、用 `mark` 标出词项，公式内部不改。正常阅读页正文由 `baseof.html` 延迟加载这个不超过 2 KiB gzip 的落地样式与脚本；搜索索引不在非搜索页下载。搜索引擎先做的无构建回归是 `scripts/check-search-engine.mjs`，生产检查是 `scripts/check-search.mjs`，两者口径见[架构](architecture.md)第 3 节。
+- **搜索**：`assets/js/search-rank.mjs` 是中文多词、摘录与排序的唯一实现；`fastsearch.js` 把主索引、按课程按需取到的读本分片、术语与按需长尾合并后再取前 20。`layouts/index.json` 只带每页前 12000 字，长尾按内容指纹写入 `search/deep/`；2.2 起搜索页首屏不预加载索引，第一次查询的基础首包约 120 KiB gzip，单课程分片最大约 71 KiB，全课程最坏约 249 KiB（预算 280 KiB）。结果链接的 `find` 是查询、`hit` 是上下文定位片段，`search-landing.js` 在落地页只处理这两个参数：滚动对应块、聚焦、用 `mark` 标出词项，公式内部不改。正常阅读页正文由 `baseof.html` 延迟加载这个不超过 2 KiB gzip 的落地样式与脚本；搜索索引不在非搜索页下载。搜索引擎先做的无构建回归是 `scripts/check-search-engine.mjs`，生产检查是 `scripts/check-search.mjs`，两者口径见[架构](architecture.md)第 3 节。
 - **打印**：课程读本的“打印本页”和 A4 样式延续原实现；文章／笔记的 `paper-tools` 新增同名按钮，`paper.js` 与 `course-mode.mjs` 在原生 `beforeprint` 时展开折叠内容、`afterprint` 还原。`assets/css/features/paper.css` 新增打印规则，隐藏站点壳与工具栏，正文独占纸面；实际 PDF 用 Chromium 生成并抽查公式、图、表与最后一页。打印不存储额外状态，也不依赖服务端。
 - **管理后端**：编辑写盘必须携带 GET 文件时返回的 `version`，不匹配返回 409、缺版本返回 428；同仓库同时只允许一个管理服务，发布任务、已审阅快照、对账状态落盘到管理状态目录；源码快照在独立目录校验并试恢复构建。具体 API、环境变量和失败口径见[管理手册](admin.md)，快照命令见[维护手册](maintenance.md)。
 

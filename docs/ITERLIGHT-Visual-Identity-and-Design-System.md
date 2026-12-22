@@ -1,8 +1,10 @@
 # ITERLIGHT · 迭光 — Visual Identity & Design System
 
-生效：2026-12-21（第二轮视觉修订）。上一版规范与验收报告已全部重写；本轮之前的
-PALIMPSEST / 行间试验只留作历史（`docs/interlinear.md`、git 历史）。
-实现证据与如实限制见 [ITERLIGHT Implementation & Acceptance Report](ITERLIGHT-Implementation-and-Acceptance-Report.md)。
+生效：2026-12-22（ITERLIGHT 2.2）。2.2 在 2026-12-21 第二轮的基础上重做了首页、
+课程目录与读本门页、阅读器移动控件、音乐播放器、主题过渡、搜索按需加载与 Studio
+外壳；上一轮的 PALIMPSEST / 行间试验只留作历史（`docs/interlinear.md`、git 历史）。
+本轮实现证据与如实限制见 [ITERLIGHT 2.2 Acceptance Report](ITERLIGHT-2.2-Acceptance-Report.md)；
+第二轮基线见 [ITERLIGHT Implementation & Acceptance Report](ITERLIGHT-Implementation-and-Acceptance-Report.md)。
 
 ## 1. 方向
 
@@ -10,10 +12,11 @@ PALIMPSEST / 行间试验只留作历史（`docs/interlinear.md`、git 历史）
 内容、一块高纯度色面或一张原画；纸面、夜墨与光谱色负责节奏。安静的地方要真安静（正文、
 图注、留白），热烈的地方要敢于满版（首页、工坊封面、关于页）。
 
-1. **先有真实内容，再有装饰。** 数字只从课程/项目数据生成：课程 4 / 18 已上线、2 个项目、
-   0 篇公开手记。不编等级、不写空宣言、不铺“待刊”占位、不加装饰英文与编号。
-2. **醒目的色块与角色互不压住。** 日间首页是一部满幅角色原画（《向日面》），左下压
-   一块墨色刊名板；夜间沿用深墨场，塞莱斯特在左、标题在右。字不压人脸与公式。
+1. **先有真实内容，再有装饰。** 数字只从课程/项目数据生成：2 门课程、17 个公开读本单元、
+   2 个工坊项目、0 篇公开手记。不编等级、不写空宣言、不铺“待刊”占位、不加装饰英文与编号。
+2. **角色原画与标题共用一张海报。** 日间首页是满幅《向日面》，夜间是深墨场里的
+   《夜棱镜回望》；两者都由右侧角色原画、左侧刊名与真实数字组成，原画在靠纸/墨色的
+   一侧渐变淡入底色，不再使用独立的墨色刊名块。字不压人脸与公式。
 3. **一套几何，两种光。** 标记是双透镜；最重的字形用无衬线 900；英文用 Archivo 的紧凑
    全大写。黏贴的荧光渐变已退场（`--il-grad` 只留给可选的品牌注记，不在新主页面使用）。
 4. **该空就空。** 手记、知识库、收藏馆的空态只有一个小色面板和两个真出口，
@@ -45,8 +48,8 @@ PALIMPSEST / 行间试验只留作历史（`docs/interlinear.md`、git 历史）
 - **司夜 · 塞莱斯特·德·瓦尔蒙 / Céleste de Valmont**：银白长卷发与编辫、石榴红眼、
   左眼尾下小痣；黑色高领长裙、酒红披风、红蔷薇与黑丝带。夜间首页 hero、关于页右图
   仍是第一轮已审阅的《夜棱镜回望》，文件 `celeste-night-{560,840,1122}.webp`。
-  第二轮夜间新图已形成 1536×1024 方案并发起生成，但 Codex 图像额度不可用，**没有新图落地**；
-  详见验收报告 6.1，不拿第一轮旧图冒充新作。
+  第二轮夜间新图曾形成 1536×1024 方案，但图像生成未获批准，**没有新图落地**；
+  不拿第一轮旧图冒充新作。
 
 两位只在首页 hero、关于页档案与 404 的品牌图形里出现；课程、读本、工具栏不放角色。
 第一轮日/夜原图由 `prototype/art-source/iterlight-v2/GENERATION_LOG.md` 记录；
@@ -56,9 +59,9 @@ PALIMPSEST / 行间试验只留作历史（`docs/interlinear.md`、git 历史）
 
 | 资产 | 规格 / 来源 | 用法 |
 | --- | --- | --- |
-| `static/iterlight/art/mio-day-r2-{560,840,1536}.webp` | 第二轮《向日面》新绘横幅，1536×1024 原图（过程区原图 sha256 `75b8f15b…`）；560×373 / 840×560 / 1536×1024 | 日间首页 hero 全幅：`object-fit: cover; object-position: center top`，`sizes=100vw`，≤860px 改为图上、墨色刊名板在下 |
+| `static/iterlight/art/mio-day-r2-{560,840,1536}.webp` | 第二轮《向日面》新绘横幅，1536×1024 原图（过程区原图 sha256 `75b8f15b…`）；560×373 / 840×560 / 1536×1024 | 日间首页 hero 全幅：`object-fit: cover; object-position: center top`，`sizes=100vw`，≤860px 改为原图在上、标题与数字在下；纸色渐变把原画右缘融进纸面 |
 | `static/iterlight/art/mio-day-{560,840,1122}.webp` | 第一轮《光先落在她眼里》 | 关于页左图；不再用于首页 |
-| `static/iterlight/art/celeste-night-{560,840,1122}.webp` | 第一轮《夜棱镜回望》 | 夜间 hero、关于页右图；第二轮新夜间图因生成额度未落地 |
+| `static/iterlight/art/celeste-night-{560,840,1122}.webp` | 第一轮《夜棱镜回望》 | 夜间 hero 右幅（宽度 56vw，`sizes` 按 100vw / 56vw 切换）、关于页右图；第二轮新夜间图未生成 |
 | `static/iterlight/art/field-phase-day{,-820}.webp` | 1640×1280 / 820×640，120 KB / 50 KB；来自数学艺术研究 **CMC Phase Plate** 纸面版 | 首页“工坊”段、工坊页 CMC 主档、CMC 项目页；始终用纸面版，作为深色场上的印刷海报 |
 | `static/iterlight/art/field-phase-night{,-820}.webp` | 同图夜间版，133 KB / 58 KB | 预留给暗色深场；当前模板未接线（不是死资源宣称） |
 | `static/iterlight/art/*.` 中已删 | 第一轮 `field-cmc.svg` 与其生成器已删；git 历史可回看 | — |
@@ -104,6 +107,15 @@ PALIMPSEST / 行间试验只留作历史（`docs/interlinear.md`、git 历史）
 Instrument Serif 仅留给旧功能表的历史调用；新页面不使用。字体全部自托管在
 `static/fonts/iterlight/fonts.css`（OFL 许可在 `licenses/`），不走外部 CDN。
 
+2.2 起 CJK 可变字体按字形使用频率拆成 `*-used.woff2` 与 `*-extra.woff2` 两档，
+`static/fonts/iterlight/fonts-cjk.css` 用互不重叠的 `unicode-range` 声明，`fonts.css`
+只 `@import` 这份生成表。当前页面实际只取 `used` 档与拉丁字体（Sans used 552,664 B、
+Serif used 717,356 B；extra 分别为 589,300 B / 775,484 B，按缺字 `unicode-range` 才会取）。
+拆分前的完整子集已移到 `tools/iterlight/font-sources/`，供重新生成、OG 渲染与
+`tools/iterlight/math-art/` 使用，不再随公开站点发布。重新生成用
+`python tools/iterlight/subset-fonts.py --sans … --serif …`；改字形覆盖后重跑并检查
+`fonts-cjk.css`，不要手工编辑它。
+
 - 大标题：`font-weight: 900`，`line-height 0.86–0.98`，`letter-spacing −0.085em`（中文）
   / `−0.05em`（Archivo）。中文行与紧接的英文行之间至少留 24–34px 的上边距：
   CJK 字面会溢出 line-box，inline 相邻会视觉撞字。
@@ -120,83 +132,98 @@ Instrument Serif 仅留给旧功能表的历史调用；新页面不使用。字
   顶栏固定高 `--il-header-h: 70px`。
 - 断点：`1040px` / `980px` 双栏收起；`860–900px` 导航换为按钮与 popover；`560px`
   手机大标题与单列；`380px` 再处理首页 hero 字号。实测 1440 / 768 / 390 / 360 无横向溢出。
-- **首页**：`il-hero` → `il-rail`（五项真实入口：课程、工坊、本博客、手记、向下箭头）→
-  `il-home-courses`（回归分析大课名、4/18 进度、四讲清单）→ 仅当有公开文章时的
+  - **日间**：《向日面》1536×1024 满幅铺开，标题、lede、两枚按钮与真实 2 / 17 / 2
+    credit 落在左侧纸色区域；原画右缘用纸色 veil 淡入，不再有墨色刊名块。≤860px 时
+    原图在上（3:2）、标题与数字在下；≤380px 再降字。
+  - **夜间**：同一结构换成深墨场与第一轮《夜棱镜回望》；塞莱斯特在右幅，左侧标题为
+    纸白/酸绿，原画左缘用墨色 veil 淡入。夜间图只在意图（切换/悬停/聚焦/按键）时
+    解码，空闲时不下载另一主题原画。夜间新图待获批准后再替换。
+  - 规则按主题 token 与 `html:not([data-theme="dark"])` 的日间覆盖分开写；不要把日间
+    的纸色 veil 或尺寸误扩到夜间。
+- **首页**：`il-hero`（原画 + 标题 + 真实 2 / 17 / 2 数字）→ `il-rail`（课程、知识库、
+  手记、工坊、向下箭头；知识库始终在，即使空态）→ `il-home-courses`（两张编辑顺序的
+  课程卡：学科/代码、中文名、拉丁名、短摘要、已上线进度）→ 仅当有公开文章时的
   `il-home-posts`（当前 0，不显示）→ `il-home-work`（深场、CMC 概念海报与项目行）→
-  `il-home-about` 短句 → 页脚。
-  - **日间**：新绘《向日面》1536×1024 满幅铺开，左下叠 452px 墨色刊名板（kicker、巨字
-    「迭光 / ITERLIGHT」、lede、两枚按钮、真实 4/18 credit；白字或酸绿点）。≤860px 时
-    原图在上（3:2）、全宽墨色刊名板在下；≤380px 再降字。刊名板永远是实底，不压人脸。
-  - **夜间**：`html[data-theme=dark]` 时仍是第一轮深紫场折幅：塞莱斯特在左（原画竖裁）、
-    右侧大标题与描边 ITERLIGHT；夜间新图待额度恢复后再换成与日间同构的横幅。
-  - 只有日间 hero 的覆盖写在 `html:not([data-theme="dark"])` 下；不要把这些规则误扩到夜间。
-- **课程目录**：大 H1 → 主线课程双栏（左：课程名/简介/进度/两个按钮；右：蓝底真实课表）→
-  底注；没有课时网格、没有占位卡片。
-- **课程主页**：白纸 H1 → 深色进度牌（4 / 18、来源、日期、作者）→ 课节目录 →
-  折叠的未发布章（仍可展开）→ 编校记录与许可。
+  `il-home-about` 短句 → 页脚。首页不再逐章列出四讲清单。
+- **课程目录**：大 H1 → 搜索/学科筛选条 → 两张并排课程卡（默认时间序列分析在前、
+  回归分析在后；`data/course-editorial.yaml` 控制编辑顺序与短摘要）→ 底注；没有课时
+  网格、没有占位卡片。
+- **课程主页**：纸/夜纸 H1、拉丁副题与来源摘要 → 「开始阅读」「下载教材 PDF」→ 章节目录
+  （只列标题，不再每章铺简介）→ 折叠的「官方资料与参考书」→ 编校记录与许可。
 - **手记**：大 H1 → 粉色空态小面板（两个行动）→ 回到首页；有公开文章时才渲染列表。
 - **工坊**：深场 CMC 主档（整幅概念图）→ “其他项目”两行（含本博客，含真实标签/链接）→ 回首页。
   CMC 项目页：深场 H1、标签、海报与图注、项目说明、2 列文档目录（16 篇）。
 - **关于**：H1 + Double Lens 大标 → 四格真实统计 → 两位原画双联（日/夜）→ 本站事实与
   站点说明链接 → 刊记。统计来自真实数据（课程 / 已上线 / 工坊 / 手记）。
-- **搜索**：大 H1；输入框禁用至索引就绪；真实快速入口 6 条（不含尚未有内容的空页面）。
+- **搜索**：大 H1；输入框 + 范围选择；两列 8 条真实快速入口（首页、知识库、课程、笔记、
+  工坊、手记、标签、关于）。首屏不预取 `index.json`；第一次查询才取主索引与术语，
+  读本全文按课程分片、按需取（见 §7 与 architecture.md）。
 - **404**：深色/浅色都用 Double Lens 大图；不写英文口号，三个出口（首页/搜索/课程）。
 - **空页**：知识库、手记、收藏馆、笔记 → 紧凑 `il-blank` 面板（标题 + 一句解释 + 出口）。
   语录 40 条保留搜索/语言筛选；标签总览按学科分组 + 本地筛选（`terms-filter.js`）；
   标签词条页分页列出（每页 10 条，沿用旧 `/page/1/` 重定向）。
-- **页脚**：夜墨底、反白 Double Lens、四组真实链接；不出现装饰编号、卷次与英文口号。
+- **页脚**：夜墨底、反白 Double Lens、品牌短句、音乐/RSS/源码入口、阅读与站点索引
+  两列真实链接、版权与构建注记；不出现装饰编号、卷次与英文口号。
 
 ## 6. 组件与交互
 
 | 组件 | 规则 |
 | --- | --- |
-| `.il-header` | 70px 纸/夜底；品牌 = Double Lens + `ITERLIGHT` + 小型「迭光」黑签；当前栏目 2px 下划线；主题按钮有可见文字（夜间/日间）与 `aria-pressed`；≤860px 收为「主题」「目录」两按钮。 |
-| `.il-index` | 原生 popover 全站目录：从菜单生成，过滤掉 `search/collection/library/notes` 等重复页；点击外区/Esc 关闭，焦点回到目录按钮；屏幕内 10px 边。 |
+| `.il-header` | 70px 纸/夜底；品牌 = Double Lens + `ITERLIGHT` + 小型「迭光」黑签；五项主导航固定为 课程 / 知识库 / 手记 / 工坊 / 关于（`_partials/il-nav-items.html` 从菜单生成，知识库始终在）；当前栏目 2px 下划线；搜索与主题按钮有可见文字；≤860px 收为「主题」「目录」两按钮。 |
+| `.il-index` | 原生 popover 全站目录：五个 room 为主，另有搜索/标签/语录等次级入口；点击外区/Esc 关闭，焦点回到目录按钮；屏幕内 10px 边。 |
 | 按钮 | `.il-btn` = 2px 圆角实底（日间近黑底暖白字；夜间酸绿底深字）；`.il-link` 为带粉色下划线的文字链接；不出现胶囊按钮。 |
-| 首页 rail | 五项等高格 + 末格向下箭头；1px 分隔；手机 2×2+1 布局。 |
-| 课程课表 | 电光蓝实底、右上浅青弧、白色课名、浅蓝 `#E4E7FF` 摘要、酸绿小点与 4/18 大字；手机单列，文字换行不挤压。 |
+| 首页 rail | 五项等高格：课程、知识库、手记、工坊、向下箭头；1px 分隔；手机 2×2+1 布局。 |
+| 课程卡 | 纸/夜纸底、1px 边；顶部学科与 STAT 代码、超大中文课名、电光蓝拉丁副题、两行短摘要、底部已上线进度与「开始阅读」；手机单列，文字换行不挤压。 |
 | 空态 `.il-blank` | 粉色 6px 左边 + 粗黑一句 + 一行说明 + 两个真出口；知识库/手记/收藏馆复用同构。 |
 | 引文 | 搜索框 + 语言筛选 + 计数（`aria-live`）+ 40 条列表；每条有复制按钮与状态；样式为衬线引文肉身、小号蓝链接。 |
 | 标签总览 | 4 列词典式索引（≤900px 2 列，≤560px 1 列）；`terms-filter.js` 复用原脚本和 `data-*` 文案。 |
-| 读本控件 / 练习 dialog | 保留既有 `.reading-open`、`#reading-panel`、专注模式、字号、打印与随堂练习 dialog 的功能；新 token 通过兼容层生效。 |
-| 音乐 | 默认不显示悬浮盘；页脚「音乐 ♪」打开真实乐器面板；播放后才出现右下小组件。 |
-| 主题切换 | 点 `.il-theme.toggle`：`data-theme`、`aria-pressed`、可见 label、`localStorage` 同步；日间/夜间 hero 原画互换且夜间图按需载入，无需刷新。 |
+| 读本控件 / 练习 dialog | 保留 `.reading-open`、`#reading-panel`、专注模式、字号、打印与随堂练习 dialog。≤900px 的普通阅读态把目录/搜索/Aa 收为右侧竖排图标轨，正文让出右边距，面板打开时也在轨道左侧；专注模式仍按原布局在顶部。 |
+| 音乐 | 原生 shadow-DOM 播放器，默认隐藏；页脚「音乐 ♪」或键盘触发后出现左下角小圆盘，播放后才常驻；展开为左下方编辑式唱片套面板（底左，不与右轨相撞）。同一套原生 audio 控制器负责六首曲目、连续播放 iframe、Media Session、进度/音量/循环与重试。焦点模式隐藏整个宿主但音频继续。 |
+| 搜索 | 首屏只显示快速入口；输入后先取主索引与术语，读本分片按完整命中指向的课程按需取，必要时再补齐其余课程。 |
+| 主题切换 | 点 `.il-theme.toggle`：`data-theme`、`aria-pressed`、可见 label、`localStorage` 同步；从按钮位置扩散的圆形日食 View Transition（约 600ms），夜间图先解码再揭幕；读本页用安静交叉淡入并保持滚动位置；`prefers-reduced-motion` 立即切换。 |
 
 ## 7. 明暗与动效
 
 - 偏好键与首绘脚本沿用 `skyrim-tone-v1`、`bell/initial-tone.js`（来自 `home-tone.js`）：
   首次绘制前写 `data-theme`；`?tone=`/`#night` 是单次覆盖，不改写偏好；无存储时跟随
   `prefers-color-scheme`。
-- 首页夜色图在 `data-night-hero` 页空闲时预热；点击切换时换 `src`（`data-src`）并隐藏日图。
-  `tone.js` 负责跨页传递 tone 参数与 View Transition（不支持时瞬间切换）。
-- 动效仅有：链接/箭头 4px 位移、卡片/色块 2px 过渡、切换时 320ms 颜色与 160ms 视图过渡。
-  `prefers-reduced-motion: reduce` 全部取消。
+- 夜间原画不空闲预热：只在意图（悬停/聚焦/按下主题按钮）时解码；切换时先把目标图
+  解码完成，再用从按钮中心扩散的圆形 View Transition 揭幕（约 600ms），失败或不支持
+  View Transitions 时瞬间切换。`tone.js` 负责 `?tone=` 的单次覆盖、清除用户选择后的
+  旧参数、跨页持久化与快速连点的最后一次意图；读本页使用 `theme-quiet` 交叉淡入，
+  不替换整页快照、不丢滚动位置，并同步右侧目录当前项。
+- 动效仅有：链接/箭头 4px 位移、卡片/色块 2px 过渡、控件约 140ms 色彩反馈、
+  主题日食约 600ms（读本页更安静）、View Transition 的旧/新快照；`prefers-reduced-motion:
+  reduce` 全部立即切换。`view-transition.css` 用命名区域固定页头页脚，避免整页晃动。
 - 不使用全站性壁纸或动态背景；除角色原画、CMC 概念图与 Double Lens 外不铺插画。旧
-  `bg-image`、`bell` 样式只在仍走旧功能表的读本页加载，不覆盖新页面。
+  `bg-image`、`bell` 样式不再进入新页面；当前只剩课程 toolbox 一页走旧功能表。
 
 ## 8. 无障碍、可验证的底线
 
-- **axe-core**：全 21 页 × 1440/768/390 × 亮/暗 = 126 个状态，**全部 0 violations**；
-  主要 10 页另测 360 亮/暗 = 20 个状态，同样干净。
-- **布局审计**：同 146 个状态无页面级横向溢出、无破图、无 h1 缺失；检查了 24px 可点目标和
-  正常滚动下的 visible 元素越界。审计脚本与原始 JSON 在 `work/iterlight/round2/audit-final.log`
-  与 `audit-360.log`（过程区，不入库）。
-- **功能**：40 项交互核验通过，覆盖主题、持久化、OS 偏好、URL 覆盖、移动目录、音乐面板、
-  搜索（真实结果、零结果、范围筛选、`/` 快捷键）、读本设置/专注模式/随堂练习开关、
-  无 JS 基线。
+- **2.2 视觉审计**：45 个状态（13 条路由 × 1440 / 1366 / 768 / 390 / 1920，含明暗与
+  1920 宽屏）无页面级横向溢出、无 console/page error、无 ≥400 响应、无缺页头/页脚；
+  逐状态截图与 JSON 在 `work/iterlight-2.2/round1/final-shots/`（过程区，不入库）。
+- **功能**：24/24 通过（TSA 11 + 回归 13），覆盖移动目录、读本设置/专注模式/随堂练习、
+  搜索、主题、续读；音乐另有 71/71 主验收 + 11/11 补充（键盘、焦点返回、360px、连续
+  播放 iframe、刷新恢复）；Studio 另有 45 个 Node 测试与 7 个课程工作台测试。
+- **上一轮 axe**：2026-12-21 的 146 个状态为 0 violations；**2.2 没有重跑 axe-core**，
+  新组件的键盘/焦点/44px 目标与减少动效由上面的功能与音乐测试覆盖。不要把旧结果
+  当作 2.2 的 axe 证明。
 - 键盘：全站 skip link；焦点环 2px + 4px offset；可交互控件通常 ≥ 40px，个别 24–32px 有 padding；
   原生 popover 焦点回归；表格/公式/代码横向滚动区由既有脚本补可聚焦容器。
-- 颜色对比：`axe` 为 0；不要因为改品牌色而破坏 `--il-on-vivid` / `--il-blue-ink` 的角色。
+- 颜色对比：沿用第二轮已核过的令牌；不要因为改品牌色而破坏 `--il-on-vivid` /
+  `--il-blue-ink` 的角色。2.2 新加的音乐面板使用同一组语义 token，深/浅色均实测可读。
 - 无 JS：导航（popover 为原生）、课程与关于文案、空态、404 均可用；搜索框有 noscript
   说明；读本功能需要 JS 的部件按旧行为降级。
 
 ## 9. 文案与品牌声音
 
 - 以中文为主。英文只作刊名、课程名、必要的技术注记；**不写装饰性英文副题**。
-- 首页只说事实：「Skyrim 的个人空间」「课程读本、数学建模与本站工程记录。」以及
-  4/18、CMC 等数字；不写“自由与秩序”等没有落点的宣言。
-- 本轮删改范围：全站主页 hero、栏目引言、工坊/关于/空态/404/搜索；保留课程正文与项目
-  现行文档原文。未改 `content/` 与正文。
+- 首页只说事实：「行间学社 · 个人数字空间」「课程读本、数学建模与本站工程记录。」以及
+  2 / 17 / 2、CMC 等数字；不写“自由与秩序”等没有落点的宣言。
+- 2.2 改到：全站主页 hero、导航与页脚、课程目录/课程主页、读本控件与移动轨、
+  知识库空态、搜索快速入口、音乐面板、主题过渡与 Studio 外壳；保留课程正文与项目
+  现行文档原文，未改 `content/` 正文、未改真实知识库数据。
 - 禁用：空口号、卷次/罗马数字/装饰编号、“未来可期”、假数据；不用“老婆/看板娘”口吻。
 
 ## 10. 维护契约
@@ -205,15 +232,16 @@ Instrument Serif 仅留给旧功能表的历史调用；新页面不使用。字
   `iterlight-styles.html`、`iterlight-is-fresh.html`、`iterlight-head.html`。
   `layouts/baseof.html` 根据 `iterlight-is-fresh.html` 决定走干净 `<head>` 还是旧
   `head.html`（后者保留 PaperMod + 旧研究样式）。**不要给 fresh 页面再加旧样式表。**
-- **fresh 页型**：首页；课程 `catalog` / `book-home`；全部 projects；全部 posts；about、search、
-  404；空 library/notes/collection；quotes；taxonomy 总览与 term 词条页。
-  **仍走旧功能表**：4 个 regression-analysis 读本章节、`materials`、`toolbox`（共 6 页，
-  以及 cs 重定向）。它们保留 `interlinear.css` 兼容层与旧 `30-courses.css` 行为样式；
-  迁移其中一页时改 `iterlight-is-fresh.html`，再改 `check-css-split.mjs` 页型表。
-- **样式**：`assets/css/iterlight/{00-tokens,10-core,20-home,30-courses,40-journal,50-workshop,60-about,70-pages}.css`。
+- **fresh 页型**：首页；课程 `catalog` / `book-home` / 全部 17 个 `book-chapter`；全部
+  projects；全部 posts；about、search、404；空 library/notes/collection；quotes；
+  taxonomy 总览与 term 词条页。**仍走旧功能表**：只剩 `courses/regression-analysis/
+  toolbox/` 一页（另有 `cs/` 等 16 个重定向跳过）。它保留 `interlinear.css` 兼容层与
+  旧 `30-courses.css` 行为样式；迁移它时改 `iterlight-is-fresh.html`，再改
+  `check-css-split.mjs` 页型表。
+- **样式**：`assets/css/iterlight/{00-tokens,10-core,20-home,30-courses,31-reader,32-reader-tools,40-journal,50-workshop,60-about,70-pages}.css`。
   `iterlight-styles.html` 按页生成 `home` / `courses` / `journal` / `workshop` / `about` /
   `pages` bundle，页面只加载一个 family；`node scripts/check-css-split.mjs` 是阻断门禁
-  （当前：扫 76 个 HTML，检查 61 页 = 首页 1 + 旧功能页 6，跳过 15 个重定向）。
+  （当前：扫 90 个 HTML，检查 74 页 = 首页 1 + 旧功能页 1，跳过 16 个重定向）。
 - **段落 reset 守卫**：`10-core.css` 的 `:where(body.il-page p)` 必须保持零特异度。
   若写回 `body.il-page p { margin: 0; }`（0-2-1），会静默压过所有 `<p class="il-*">`
   的 `margin-top`（课程英文名、引语 lead 与标题撞字的根因）；`check-css-split.mjs` 已加断言。
@@ -222,15 +250,19 @@ Instrument Serif 仅留给旧功能表的历史调用；新页面不使用。字
   `layouts/taxonomy.html` + `layouts/_default/term.html`；`layouts/_default/{quotes,notebook,
   library-topics,collection}.html`；`layouts/search.html`；`layouts/404.html`；
   `_partials/iterlight-about.html`。
-- **数据源**：`data/course-catalog.yaml`、`data/textbooks/regression-analysis.yaml` 的公开状态、
-  项目 front matter、`site.RegularPages`；首页/关于页数字由模板计算，不写死“4 / 18”以外的
-  可验证内容（数字通过 i18n 占位符带入）。`data/workshop.yaml` 的 `my-blog` 自环已删除。
+- **数据源**：`data/course-catalog.yaml`、`data/course-editorial.yaml`（编辑顺序、短摘要、
+  拉丁名）、`data/textbooks/<reader>.yaml` 的公开状态、项目 front matter、`site.RegularPages`；
+  首页/关于页数字由模板计算，不写死可验证数字（数字通过 i18n 占位符带入）。
+  `data/workshop.yaml` 的 `my-blog` 自环已删除。
 - **资产重生成**：`python tools/iterlight/make-brand-icons.py`（图标）；
   `node tools/iterlight/render-og.cjs`（OG）；`python tools/iterlight/math-art/convert-site-webp.py`
   （数学封面转码；原图生成见其 README）；中文字体子集见 `tools/iterlight/subset-fonts.py`。
 - **验收**：任何视觉改动后：`hugo --minify --gc --cleanDestinationDir` + 全部 `scripts/check-*`
-  与 `report-size.sh`；至少跑 `work/iterlight/audit.cjs` 与 `functional.cjs`（过程区）；
-  检查 1440/768/390、亮/暗，再看 `git diff` 与 `git status`。
+  与 `report-size.sh`；至少跑 `work/iterlight-stage2-20261221/scripts/functional-check.cjs tsa`
+  与 `regression`、主题探针、音乐验收（`work/iterlight-2.2/music-after/test-music.cjs`）与
+  45 状态的视觉审计（`work/iterlight-2.2/scripts/visual-audit.cjs`）；检查 1440/1366/768/390/1920、
+  亮/暗，再看 `git diff` 与 `git status`。搜索预算口径见 `scripts/report-size.sh`：
+  基础首包（index + terms）约 120 KiB gzip，单课程分片约 71 KiB，全课程最坏合计约 249 KiB。
 
 ## 11. 来源与许可
 

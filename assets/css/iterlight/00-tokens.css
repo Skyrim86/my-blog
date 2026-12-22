@@ -75,10 +75,29 @@
   /* shape + space */
   --il-gutter: clamp(20px, 3.4vw, 48px);
   --il-max: 1440px;
+  --il-content-max: 1180px;
   --il-header-h: 70px;
   --il-radius: 2px;
   --il-button-radius: 2px;
+  /* spacing scale — used by the 2.2 shell and editorial layouts */
+  --il-space-1: 4px;
+  --il-space-2: 8px;
+  --il-space-3: 12px;
+  --il-space-4: 16px;
+  --il-space-5: 24px;
+  --il-space-6: 32px;
+  --il-space-7: 48px;
+  --il-space-8: 64px;
+  --il-space-9: 96px;
+  /* motion — one system for micro feedback, structure and brand moments */
+  --il-dur-fast: 140ms;
+  --il-dur-base: 220ms;
+  --il-dur-slow: 360ms;
+  --il-dur-brand: 560ms;
   --il-ease: cubic-bezier(0.2, 0.72, 0.2, 1);
+  --il-ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
+  --il-shadow-1: 0 1px 2px rgba(16, 17, 24, 0.06), 0 8px 24px -16px rgba(16, 17, 24, 0.24);
+  --il-shadow-2: 0 18px 50px -28px rgba(16, 17, 24, 0.42);
   --il-grad: linear-gradient(90deg, #1F3BFF 0%, #02A6EE 30%, #DFFF3F 55%, #FF3F83 78%, #FF7E2D 100%);
   /* compatibility aliases for legacy functional page families */
   --f-ground: var(--il-paper);

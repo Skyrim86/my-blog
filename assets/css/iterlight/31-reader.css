@@ -755,3 +755,45 @@ html[data-theme] body.il-page.reading-focus .main:has(> .reader-shell.study-read
 @media (prefers-reduced-motion: reduce) {
   .study-reader *, .reading-controls *, .reader-resume * { scroll-behavior: auto !important; transition: none !important; }
 }
+
+/* ITERLIGHT 2.2 — the fresh reader shell is now the only reader stack.
+   On phones the sheet must be auto-width (a 100% sheet plus its gutter used
+   to create 6px of horizontal overflow), and the last line needs room to
+   clear the floating reading dock. */
+@media (max-width: 900px) {
+  /* Normal reading: the three controls become a slim rail on the right edge,
+     outside the text column.  The sheet reserves that rail instead of letting
+     a bottom dock cover the last lines.  Focus mode keeps its own top tray. */
+  html[data-theme] body.il-page:not(.reading-focus) .reader-shell.study-reader > .reader-main {
+    width: auto; max-width: none; margin: 10px 58px 0 10px !important;
+    padding-bottom: 46px;
+  }
+  html[data-theme] body.il-page:not(.reading-focus) .main:has(> .reader-shell.study-reader) > .reading-controls {
+    right: 8px; top: 50%; bottom: auto; left: auto; transform: translateY(-50%);
+    flex-direction: column; flex-wrap: nowrap; align-items: center; justify-content: center;
+    gap: 6px; max-width: 44px; background: transparent; border: 0; box-shadow: none;
+  }
+  html[data-theme] body.il-page:not(.reading-focus) .main:has(> .reader-shell.study-reader) > .reading-controls > button,
+  html[data-theme] body.il-page:not(.reading-focus) .main:has(> .reader-shell.study-reader) > .reading-controls > .reading-open,
+  html[data-theme] body.il-page:not(.reading-focus) .main:has(> .reader-shell.study-reader) > .reading-controls > .reading-side-btn,
+  html[data-theme] body.il-page:not(.reading-focus) .main:has(> .reader-shell.study-reader) > .reading-controls > .study-menu {
+    width: 40px; min-height: 44px; height: 44px; padding: 0;
+    background: var(--il-surface);
+    box-shadow: 0 10px 24px -20px rgba(16, 17, 24, .55);
+  }
+  html[data-theme] body.il-page:not(.reading-focus) .main:has(> .reader-shell.study-reader) > .reading-controls > .study-menu { font-size: 0; }
+  html[data-theme] body.il-page:not(.reading-focus) .main:has(> .reader-shell.study-reader) > .reading-controls > .reading-side-btn > span { display: none; }
+  html[data-theme] body.il-page:not(.reading-focus) .main:has(> .reader-shell.study-reader) > .reading-controls > .reading-search-btn { width: 40px; padding: 0; font-size: 0; }
+  html[data-theme] body.il-page:not(.reading-focus) .main:has(> .reader-shell.study-reader) > .reading-controls > .reading-search-btn::before { font-size: 18px; }
+  html[data-theme] body.il-page:not(.reading-focus) .main:has(> .reader-shell.study-reader) > .reading-controls #reading-panel {
+    position: fixed; right: 56px; bottom: max(10px, env(safe-area-inset-bottom)); top: auto; left: auto;
+    width: min(282px, calc(100vw - 68px));
+    max-height: min(76dvh, 590px);
+  }
+  html[data-theme] body.il-page:not(.reading-focus) .main:has(> .reader-shell.study-reader) > .reading-controls :is(.reading-choose, .reading-status) {
+    position: fixed; right: 56px; bottom: max(10px, env(safe-area-inset-bottom)); top: auto; left: auto;
+  }
+}
+@media (max-width: 420px) {
+  html[data-theme] body.il-page:not(.reading-focus) .reader-shell.study-reader > .reader-main { margin: 8px 54px 0 6px !important; }
+}

@@ -13,6 +13,17 @@ python tools/course-studio/server.py --no-preview    # 不起 Hugo 预览（只�
 
 Windows 也可以双击仓库根目录的 `启动课程工作台.bat`（纯 ASCII、CRLF，调用同一命令）。需要 Python 3.10+ 与 PyYAML；预览与完整校验需要本机 PATH 里的 `hugo`、`node` 与 Git for Windows 的 `bash`（默认按 `git` 位置推导；也可设 `COURSE_STUDIO_BASH`）。服务只绑定 `127.0.0.1`；默认端口 1416，预览端口 1317。
 
+## 嵌入 ITERLIGHT Studio（2026-12-22 起）
+
+统一入口是仓库根目录的 `启动 ITERLIGHT Studio.bat`（`node tools/studio/launch.mjs`）：它同时启动管理页（`127.0.0.1:1414`）与本工作台（`127.0.0.1:1416`），本工作台以 `--no-preview --no-browser --disable-publish` 运行并强制 `PYTHONUTF8=1`。管理页的「课程」工作区用 iframe 嵌入 `http://127.0.0.1:1416/?embed=1&theme=light|dark`（管理页侧地址可用 `COURSE_STUDIO_URL` 覆盖）。
+
+- **`?embed=1`**：纯前端外壳模式，隐藏本页自己的顶栏与侧栏，并在主区顶部显示「← 课程库」返回按钮；不改变任何数据接口，所有课程编辑 / 校验 / PDF 接口照旧。
+- **主题**：`?theme=light|dark` 或父窗口 `postMessage({ type: 'iterlight-theme', theme })` 写到 `<html data-theme>`；未指定时跟随系统 `prefers-color-scheme`。`ui/course-studio.css` 现在有完整的 `html[data-theme="dark"]` 令牌（深紫墨 `#0b0822`、暖纸字、提亮电光蓝），与公开站 ITERLIGHT 同源；不加载外部字体。
+- **统一启动下的预览**：`--no-preview` 时 `/api/overview` 返回 `preview.enabled: false`，嵌入模式直接隐藏本页预览栏（`html.embed.embed-no-preview`），编辑区占满整宽；独立启动仍保留自己的 Hugo 预览（默认 1317，`--preview-port` 可改）。
+- **统一发布**：嵌入模式（或 `/api/overview` 的 `publishDisabled: true`）下本页隐藏发布表单，改为说明「发布统一在 ITERLIGHT Studio 完成」，`POST /api/publish` 返回 `403 PUBLISH_DISABLED`。**只有服务端带 `--disable-publish` 才停用**——统一启动器会传；独立运行 `python tools/course-studio/server.py` 或旧 `启动课程工作台.bat` 不传，旧的「校验并发布」（`push-blog.sh --all`）流程保持不变。嵌入时课程文件改动统一到管理页「发布」工作区：勾选、看差异、隔离副本校验、提交推送与重试。
+- `启动 ITERLIGHT Studio.bat` 不会自动改 `--preview-port` 或写任何课程数据；`server.py` 启动时把 stdout / stderr 重配为 UTF-8，避免 Windows 下 stdout 被重定向到管道时打印 `▸` 触发 GBK `UnicodeEncodeError`。
+- 课程数据层测试的夹具按仓库当前课程库复制全部 `data/textbooks/*.yaml` 与 `docs/course-collection/manifests/*.yaml`，并断言按课程 id 取摘要，不再假设在架只有一门课。
+
 ## 它管什么
 
 - **课程目录**：左侧课程列表来自 `data/course-catalog.yaml`；新建草稿课程、编辑名称/学科/介绍/状态。
@@ -47,7 +58,7 @@ Windows 也可以双击仓库根目录的 `启动课程工作台.bat`（纯 ASCI
 
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
-| GET | `/api/overview` | 课程摘要、预览状态、可选题材 |
+| GET | `/api/overview` | 课程摘要、预览状态、可选题材；`publishDisabled` 反映服务端是否带 `--disable-publish` |
 | GET | `/api/course?id=` | 课程设置、读本、章节清单/状态 |
 | GET | `/api/chapter?reader=&slug=` | 章节正文、版本哈希、清单状态 |
 | GET | `/api/git-status` | 工作区改动与可发布性 |

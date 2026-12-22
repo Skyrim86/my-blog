@@ -5,10 +5,6 @@
 {{- $units := (where $section.RegularPages "Params.readerLesson" "ne" true).ByWeight }}
 {{- $files := eq $page.Layout "reader-originals" }}
 {{- $first := or $page.IsSection $files (eq $page.Layout "reader-lesson") (eq $page.Layout "reader-downloads") }}
-<a class="study-menu" href="#book-contents" aria-controls="book-contents" aria-haspopup="dialog">
-  <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 3h14M1 8h14M1 13h14"/></svg>
-  {{ i18n "readerBookContents" }}
-</a>
 <aside id="book-contents" class="reader-side study-side" aria-label="{{ i18n "readerBookContents" }}">
   <div class="study-side-head">
     <a class="reader-side-home" href="{{ printf "courses/%s/" $book.site.catalog_id | relLangURL }}" aria-label="{{ i18n "courseHomeLink" }} · {{ $book.site.short_title }}">

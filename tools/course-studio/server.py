@@ -448,6 +448,7 @@ class Handler(BaseHTTPRequestHandler):
     store: StudioStore = None  # type: ignore[assignment]
     preview: Preview = None  # type: ignore[assignment]
     verbose = False
+    disable_publish = False
 
     def log_message(self, fmt, *args):  # noqa: N802
         if self.verbose:
@@ -524,6 +525,7 @@ class Handler(BaseHTTPRequestHandler):
                 data = self.store.overview()
                 data["preview"] = self.preview.status()
                 data["git"] = git_status()
+                data["publishDisabled"] = bool(self.disable_publish)
                 self._json({"ok": True, **data})
                 return
             if path == "/api/course":
@@ -589,6 +591,12 @@ class Handler(BaseHTTPRequestHandler):
                 self._json({"ok": not self.preview.error, **self.preview.status()})
                 return
             if path == "/api/publish":
+                if self.disable_publish:
+                    raise StoreError(
+                        "课程工作台的直接发布已停用（--disable-publish）：请在 ITERLIGHT Studio 的「发布」工作区统一发布课程改动。",
+                        403,
+                        "PUBLISH_DISABLED",
+                    )
                 body = self._body_json()
                 message = (body.get("message") or "").strip()
                 if len(message) < 4:
@@ -623,10 +631,22 @@ def parse_args(argv=None):
     parser.add_argument("--no-preview", action="store_true")
     parser.add_argument("--no-browser", action="store_true")
     parser.add_argument("--verbose", action="store_true")
+    parser.add_argument(
+        "--disable-publish",
+        action="store_true",
+        help="停用 POST /api/publish（统一工作台用它阻止绕过已审阅发布；独立启动时不要传）",
+    )
     return parser.parse_args(argv)
 
 
 def main(argv=None) -> int:
+    # Windows 上 stdout 被重定向到管道 / 日志时默认按控制台代码页（GBK）编码，
+    # 打印 「▸」 会直接 UnicodeEncodeError 退出。统一改成 UTF-8 输出，不让启动死在日志上。
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError):
+            pass
     args = parse_args(argv)
     STATE_DIR.mkdir(parents=True, exist_ok=True)
     store = StudioStore(ROOT, STATE_DIR)
@@ -634,6 +654,7 @@ def main(argv=None) -> int:
     Handler.store = store
     Handler.preview = preview
     Handler.verbose = args.verbose
+    Handler.disable_publish = bool(args.disable_publish)
     server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
     server.daemon_threads = True
     url = f"http://127.0.0.1:{args.port}/"

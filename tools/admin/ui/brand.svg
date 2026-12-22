@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" role="img" aria-label="行间 · 校勘台">
-  <rect width="40" height="40" rx="9" fill="#1b292c"/>
-  <rect x="4.5" y="4.5" width="31" height="31" rx="5" fill="none" stroke="#f4efe3" stroke-width="1.6"/>
-  <path d="M11 14.5h18M11 25.5h18" stroke="#f4efe3" stroke-width="2" stroke-linecap="round"/>
-  <path d="M17 9v22M23 9v22" stroke="#86b7b0" stroke-width="2" stroke-linecap="round"/>
-  <circle cx="29.5" cy="10.5" r="3.2" fill="#d95747"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" role="img" aria-label="ITERLIGHT Studio">
+  <rect width="40" height="40" rx="4" fill="#0D082C"/>
+  <circle cx="16" cy="20" r="8.5" fill="#1F3BFF"/>
+  <circle cx="24" cy="20" r="8.5" fill="#FF3F83" fill-opacity=".9"/>
+  <path d="M20 14.4a8.5 8.5 0 0 0 0 11.2 8.5 8.5 0 0 0 0-11.2z" fill="#F8F2E9"/>
+  <circle cx="32.5" cy="8.5" r="2.3" fill="#DFFF3F"/>
 </svg>

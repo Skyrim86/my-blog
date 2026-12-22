@@ -33,6 +33,7 @@
   {{- else if eq .RelPermalink (relURL "about/") -}}{{ $pageSheet = "css/iterlight/60-about.css" -}}{{- $bundleKey = "about" -}}
   {{- end -}}
   {{- $sheets := slice (resources.Get "css/iterlight/00-tokens.css") (resources.Get "css/iterlight/10-core.css") (resources.Get $pageSheet) -}}
+  {{- if eq .Layout "book-chapter" -}}{{- $sheets = $sheets | append (resources.Get "css/iterlight/32-reader-tools.css") -}}{{- end -}}
   {{- $bundle := $sheets | resources.Concat (printf "css/iterlight/%s.css" $bundleKey) | resources.Minify | fingerprint -}}
   <link rel="stylesheet" href="{{ $bundle.RelPermalink }}" integrity="{{ $bundle.Data.Integrity }}" crossorigin="anonymous">
 {{- end -}}

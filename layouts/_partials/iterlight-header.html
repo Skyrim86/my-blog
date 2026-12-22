@@ -1,13 +1,8 @@
 {{- /* ITERLIGHT · 迭光 — public header.
        Theme script contract: .il-header + .il-brand + button.toggle + data-day-night labels. */ -}}
 {{- $p := . -}}
-{{- $rel := $p.RelPermalink -}}
-{{- $sec := $p.Section -}}
-{{- $currentCourses := eq $sec "courses" -}}
-{{- $currentProjects := eq $sec "projects" -}}
-{{- $currentPosts := eq $sec "posts" -}}
 {{- $currentSearch := eq $p.Layout "search" -}}
-{{- $currentAbout := eq $rel (relURL "about/") -}}
+{{- $nav := partial "il-nav-items.html" . -}}
 <header class="il-header">
   <div class="il-shell il-header-inner">
     <a class="il-brand" href="{{ site.Home.RelPermalink }}">
@@ -22,10 +17,9 @@
       <span class="il-brand-cn">{{ i18n "ilHeroCn" }}</span>
     </a>
     <nav class="il-nav" aria-label="{{ i18n "roomNavMain" }}">
-      <a href="{{ "courses/" | relURL }}"{{ if $currentCourses }} aria-current="page"{{ end }}>{{ i18n "roomNavCourses" }}</a>
-      <a href="{{ "posts/" | relURL }}"{{ if $currentPosts }} aria-current="page"{{ end }}>{{ i18n "roomNavPosts" }}</a>
-      <a href="{{ "projects/" | relURL }}"{{ if $currentProjects }} aria-current="page"{{ end }}>{{ i18n "roomNavProjects" }}</a>
-      <a href="{{ "about/" | relURL }}"{{ if $currentAbout }} aria-current="page"{{ end }}>{{ i18n "roomNavAbout" }}</a>
+      {{- range $nav }}
+      <a href="{{ .url }}"{{ if .current }} aria-current="page"{{ end }}>{{ .name }}</a>
+      {{- end }}
     </nav>
     <div class="il-tools">
       <a class="il-search-link" href="{{ "search/" | relURL }}"{{ if $currentSearch }} aria-current="page"{{ end }} aria-label="{{ i18n "ilSearchLabel" }}">
@@ -44,21 +38,21 @@
     </div>
   </div>
   <div id="il-index" class="il-index" popover="auto" aria-label="{{ i18n "ilMenuLabel" }}">
-    <p class="il-index-title">{{ i18n "ilMenuLabel" }}</p>
+    <p class="il-index-title">{{ i18n "ilIndexTitle" }}</p>
     <div class="il-index-grid">
-      <nav aria-label="{{ i18n "roomNavMain" }}">
+      <nav class="il-index-main" aria-label="{{ i18n "ilIndexMain" }}">
+        <p class="il-index-label">{{ i18n "ilIndexMain" }}</p>
         <a href="{{ site.Home.RelPermalink }}">{{ i18n "roomNavStart" }}</a>
-        <a href="{{ "courses/" | relURL }}">{{ i18n "roomNavCourses" }}</a>
-        <a href="{{ "posts/" | relURL }}">{{ i18n "roomNavPosts" }}</a>
-        <a href="{{ "projects/" | relURL }}">{{ i18n "roomNavProjects" }}</a>
-        <a href="{{ "about/" | relURL }}">{{ i18n "roomNavAbout" }}</a>
+        {{- range $nav }}
+        <a href="{{ .url }}"{{ if .current }} aria-current="page"{{ end }}>{{ .name }}</a>
+        {{- end }}
       </nav>
       <nav aria-label="{{ i18n "ilIndexMore" }}">
+        <p class="il-index-label">{{ i18n "ilIndexMore" }}</p>
         <a href="{{ "tags/" | relURL }}">{{ i18n "roomNavTags" }}</a>
         <a href="{{ "quotes/" | relURL }}">{{ i18n "roomNavQuotes" }}</a>
         <a href="{{ "search/" | relURL }}">{{ i18n "roomNavSearch" }}</a>
         <a href="{{ "index.xml" | relLangURL }}">RSS</a>
-        {{- with hugo.Data.concepts }}<a href="{{ "library/" | relURL }}">{{ i18n "roomNavLibrary" }}</a>{{ end }}
         {{- if (index hugo.Data "home-cards") }}<a href="{{ "collection/" | relURL }}">{{ i18n "roomNavCollection" }}</a>{{ end }}
       </nav>
     </div>

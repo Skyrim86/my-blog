@@ -251,8 +251,6 @@ export function initReading() {
     } finally { print.disabled = false; }
   };
   if (shell) {
-    const menu = shell.querySelector('.study-menu');
-    if (menu) tools.prepend(menu);
     shell.before(tools);
   }
   tools.hidden = false;

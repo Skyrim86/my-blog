@@ -4,7 +4,25 @@
 卡片工具支持在现有课程下新增数学卡，使用课程生成器输出页面并标记 `edited: true`。
 编辑数学卡时立即同步页面标题，沿用原日期与网址；课程导入也保留其他课程的卡片网址。
 
-## 0. 行间 · 校勘台（2026-12-19 界面与工作流改造）
+## 0. ITERLIGHT Studio（2026-12-22 起；统一本地工作台）
+
+管理页现在是 **ITERLIGHT Studio** 的壳与工作区，仍是零依赖 Node 本地服务（`tools/admin/server.mjs`，默认 `127.0.0.1:1414`，预览 1313）。外观换成与公开站同源的 ITERLIGHT 令牌：日间暖纸 `#F4F0E7` / 墨 `#101118` / 电光蓝 `#1F3BFF` / 粉 `#FF3F83` / 酸绿 `#DFFF3F`，夜间深紫墨 `#0B0822`、电光蓝提亮 `#8CA0FF`；`ui/studio.css` 最后加载，覆盖 `style.css` / `workbench.css` 的色板、左栏、顶栏与控件，旧组件契约与面板脚本不变。品牌标记 `ui/brand.svg` 是电光蓝 + 粉两枚透镜 + 酸绿点。不加载任何外部字体、图片或 CDN（字体走系统 `Archivo` 回退栈）。
+
+- **统一入口**：根目录 `启动 ITERLIGHT Studio.bat`（纯 ASCII、CRLF、无 BOM）→ `node tools/studio/launch.mjs [--no-open] [--no-preview] [--admin-port N] [--course-port N]`（或 `STUDIO_ADMIN_PORT` / `STUDIO_COURSE_PORT`）。启动器拉起管理页（1414）与课程工作台（1416），等 `GET /api/ping` 与 `GET /api/overview` 都就绪后再打开管理页；只绑 `127.0.0.1`。端口被占或同仓库已有存活的管理实例锁时直接失败并说明，不创建额外守护进程或仓库。课程工作台以 `PYTHONUTF8=1 PYTHONIOENCODING=utf-8 --no-preview --no-browser --disable-publish` 启动；`--no-preview` 只关管理页自己的 Hugo 预览。旧的 `启动管理页.bat` / `启动课程工作台.bat` / `bash tools/admin/start.sh` 仍可用。
+- **导航**：工作台 = **案头**（create）/ **文稿**（edit）/ **课程**（course）/ **知识确认**（knowledge）/ **发布**（publish）；库务 = 收藏库、卡片库、旧版知识库（concepts）、旧版笔记（notes）、昼夜歌单；底部常驻 **体检**。旧 hash（`#create`、`#edit/<路径>`、`#publish`、`#deck`、`#cards`、`#notes`、`#concepts`、`#music`、`#check`）全部保留；新增 `#course`（别名 `#courses`）与 `#knowledge`（别名 `#kb`）。`#knowledge` 不再指向旧 `concepts`；旧 `#concepts` 仍指向旧版面板。命令面板新增「去课程」「去知识确认」。
+- **课程工作区**：`#panel-course` 用 iframe 嵌入 `<COURSE_STUDIO_URL>?embed=1&theme=<light|dark>`（默认 `http://127.0.0.1:1416/`，`COURSE_STUDIO_URL` 可改）。切入时才探活（`GET /api/studio/course-status`），失败显示说明与重试 / 重新载入按钮；主题切换只 `postMessage({type:'iterlight-theme',theme})`，不重载 iframe，保留未保存的章节编辑。嵌入下管理页隐藏自己的预览栏给课程工作台整宽；课程工作台 `?embed=1` 隐藏自己的顶栏 / 侧栏、显示「← 课程库」条；`--no-preview` 时不显示无效预览栏。嵌入 / `publishDisabled` 时课程工作台自己的发布表单隐藏、按钮禁用，服务端 `--disable-publish` 让 `POST /api/publish` 返回 `403 PUBLISH_DISABLED`；发布统一回管理页「发布」（已审阅范围、隔离副本校验、重试）。课程保存、校验、预览、PDF 登记与章节发布仍走原接口。
+- **知识确认**：`#panel-knowledge` 是个人知识库唯一写入口。后端 `tools/admin/lib/knowledge.mjs` 只做只读总览与 CLI 包装，解析 / 确认 / 编译仍交给 `tools/knowledge/kb.mjs`：
+  - `GET /api/knowledge/overview`（只读）：vault 路径、可确认候选块（标题、类型、来源笔记与路径、正文）、已确认 registry 条目、快照计数、解析错误；`demo: true` 笔记只预览、不列为候选。
+  - `POST /api/knowledge/confirm`：`note`、`id`、`title`、`quote` 必填，`quote` 去除空白后必须非空；`aliases` 可选。服务端校验后以 argv 数组调用 `kb.mjs confirm --vault <vault> --json`（不经 shell），环境 `KB_ROOT` 固定为当前仓库或测试隔离根。
+  - `POST /api/knowledge/remove`：只移除 registry 登记，笔记里的 `<!-- kb:id -->` 标记保留；移除后快照会过期，需要再 `sync`。
+  - `POST /api/knowledge/sync`：`kb.mjs sync --vault <vault> --json`，从已确认 registry 重新编译 `data/notebook.json` 与 `data/concepts.json`。
+  - `POST /api/knowledge/check`：只读校验（`kb.mjs check --json`），把 `errors` / `warnings` 原样回给界面；返回 200，`ok` 表示是否一致。
+  - 环境：`KB_ROOT` 指定 registry 与快照所在仓库（默认当前仓库；测试用临时目录）；`ADMIN_KB_VAULT`（或 `KB_VAULT`）指定 vault（默认沿用 `kb.mjs` 的默认路径）。
+- **旧版知识通道默认停用**：`GET/POST /api/notes` 与 `POST /api/concepts` 默认返回 `410 LEGACY_KB_DISABLED`；启动时每 4 秒的旧版笔记自动同步也关闭（否则后台会直接写 `data/notebook.json` / `data/concepts.json`）。`GET /api/concepts` 仍只读展示旧快照。只有显式 `ADMIN_LEGACY_KB=1` 才恢复旧行为。旧面板标题标「旧版 / 已停用写入」，并提示到「知识确认」。
+- **其它 API**：`GET /api/studio` 返回品牌名、`courseStudioUrl`、KB 根 / vault、`legacyKbEnabled`；`GET /api/studio/course-status` 只读探活课程工作台。
+- **测试**：`node --test tools/admin/test/*.test.mjs tools/studio/test/*.test.mjs`。`tools/admin/test/knowledge.test.mjs` 用临时 `KB_ROOT` + 临时 vault 验证 overview 只读、缺原话 / 非法标识被拒、confirm 写标记 + registry + 快照、check 检出移除后的过期快照、sync 恢复、旧通道 410；`studio-ui.test.mjs` 校验导航 / 令牌 / 嵌入 / `.bat` 契约；`tools/studio/test/launch.test.mjs` 校验参数、端口探活、实例锁探活、占用端口时不拉子进程。`python tools/course-studio/test_store.py` 7 项数据层测试仍通过（夹具按仓库当前多门课程复制读本与清单）。真实知识库数据在测试与本次改造中未改动。
+
+## 0.1 前一版外观：行间 · 校勘台（2026-12-19，历史；已被 ITERLIGHT Studio 取代）
 
 管理页的品牌是 **行间 · 校勘台**。它仍是同一套零依赖本地服务的外壳：没有 `package.json`、没有打包步骤，界面资源只在 `tools/admin/ui/`。
 
@@ -414,7 +432,7 @@ CI 这块走 `curl` 而不是 Node 的 `fetch`：这台机器上 `fetch` 直连 
 
 回归位置：`tools/admin/test/durability.test.mjs`（锁、快照、恢复）、`server-http.test.mjs`（真实 HTTP 保存冲突与备份、第二实例拒绝；2026-12-19 追加保存响应 `preview`、空清单 `/api/workbench` / `/api/deck/list` 与体检 SSE 跳过断言）、`publish.test.mjs`（落盘与三种重启对账）、`workbench.test.mjs`（新壳深链/摘要、带版本暂存与恢复、409 分类、预览刷新计划、体检解析/路径目标/空清单跳过、库务状态）。`admin-publish` 回归测试已移出快检、保留在全检与本地 `node --test tools/admin/test/*.test.mjs`。
 
-## 20. 外观：行间 · 校勘台（2026-12-19 起；旧「霜雪 / 绫华」皮肤已退出默认视觉）
+## 20. 外观：行间 · 校勘台（2026-12-19；2026-12-22 起已被 §0 的 ITERLIGHT Studio 外观覆盖，本节留作历史）
 
 当前外观见 §0：日间 **暖纸 / 墨 / 黛青**，夜间 **深墨 / 月白 / 绯红**。色板令牌在 `style.css` 顶部（`:root` 与 `html[data-theme="dark"]` 两份），壳层 / 侧栏 / 顶栏 / 面板 / 响应式在 `workbench.css`（后加载）。面板改为近乎不透明的纸面（`color-mix(card 96%)`），默认背景是 CSS 稿纸横线加极淡渐变（`body::before`），**不再有插画背景**。
 

@@ -783,3 +783,76 @@ html[data-theme] .il-course-reference {
   .il-course-reference-hint { display: none; }
   .il-course-reference > summary::after { margin-left: auto; }
 }
+
+/* ==========================================================================
+   ITERLIGHT 2.2 — course index & portal refinement
+   Index cards are content, not empty shells: subject, title, one short
+   editorial line and real chapter progress.  Portal headings drop the
+   production notes from the first screen; sources stay at the foot.
+   ========================================================================== */
+.il-courses .il-directory-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(12px, 1.6vw, 20px);
+}
+.il-courses .il-directory-grid a {
+  position: relative; display: flex; flex-direction: column; align-items: stretch;
+  min-height: 248px; padding: clamp(22px, 2.6vw, 32px);
+  background: var(--il-paper-2); border: 1px solid var(--il-hair-strong); border-left: 1px solid var(--il-hair-strong);
+  border-radius: 0; transform: none;
+  transition: background-color var(--il-dur-base), border-color var(--il-dur-base), box-shadow var(--il-dur-base), transform var(--il-dur-base) var(--il-ease);
+}
+.il-courses .il-directory-grid a::before {
+  content: "" !important; display: block !important; position: absolute; left: -1px; top: -1px;
+  width: 0; height: 3px; background: var(--il-blue); border: 0; transform: none;
+  transition: width var(--il-dur-slow) var(--il-ease);
+}
+.il-courses .il-directory-grid li:nth-child(2n) a::before { background: var(--il-pink); }
+.il-courses .il-directory-grid a:is(:hover, :focus-visible) {
+  background: var(--il-surface); border-color: var(--il-ink); border-left-color: var(--il-ink);
+  box-shadow: var(--il-shadow-1); transform: translateY(-3px);
+}
+.il-courses .il-directory-grid a:is(:hover, :focus-visible)::before { width: calc(100% + 2px); }
+.il-courses .il-course-card-top { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.il-courses .il-course-card-subject { color: var(--il-blue-ink); font: 650 11.5px/1.6 var(--il-sans); letter-spacing: 0.1em; }
+.il-courses .il-course-card-code { color: var(--il-muted); font: 500 11px/1.6 var(--il-mono); letter-spacing: 0.04em; }
+.il-courses .il-course-card-title {
+  margin: clamp(20px, 2.2vw, 30px) 0 0; font: 900 clamp(2.2rem, 3.5vw, 3.2rem)/1.04 var(--il-sans);
+  letter-spacing: -0.065em; color: var(--il-ink);
+}
+.il-courses .il-course-card-latin {
+  margin-top: 15px; color: var(--il-blue-ink);
+  font: 800 clamp(1.05rem, 1.5vw, 1.36rem)/1.2 var(--il-display); letter-spacing: -0.03em;
+}
+.il-courses .il-course-card-summary { max-width: 35em; margin-top: 12px; color: var(--il-muted); font: 400 14px/1.9 var(--il-sans); }
+.il-courses .il-course-card-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 18px; margin-top: auto; padding-top: 26px; }
+.il-courses .il-course-card-progress { color: var(--il-muted); font: 500 11.5px/1.5 var(--il-sans); }
+.il-courses .il-course-card-go {
+  display: inline-flex; align-items: center; gap: 7px; margin: 0; color: var(--il-ink);
+  font: 650 12.5px/1.4 var(--il-sans); transition: none;
+}
+.il-courses .il-course-card-go b { color: var(--il-blue-ink); font: 400 17px/1 var(--il-sans); transition: transform var(--il-dur-base) var(--il-ease); }
+.il-courses .il-directory-grid a:is(:hover, :focus-visible) .il-course-card-go { color: var(--il-ink); transform: none; }
+.il-courses .il-directory-grid a:is(:hover, :focus-visible) .il-course-card-go b { transform: translateX(4px); }
+
+.il-course-head .il-course-latin {
+  margin: 15px 0 0; color: var(--il-blue-ink);
+  font: 800 clamp(1.25rem, 2vw, 1.85rem)/1.18 var(--il-display); letter-spacing: -0.035em;
+}
+.il-course-head .il-course-intro { max-width: 38em; margin-top: clamp(16px, 2vw, 22px); font-size: clamp(1rem, 1.22vw, 1.1rem); line-height: 1.9; }
+.il-course-chapters .il-course-section-head { align-items: baseline; gap: 16px; }
+.il-course-chapters .il-course-section-head h2 { font: 700 clamp(1.2rem, 1.8vw, 1.45rem)/1.4 var(--il-sans); letter-spacing: -0.015em; }
+.il-course-section-count { margin: 0; color: var(--il-muted); font: 500 11.5px/1.5 var(--il-mono); }
+.il-course-chapters .il-book-list a { padding: 19px 0 20px; }
+.il-course-chapters .il-book-chapter-title { font: 650 clamp(1.08rem, 1.55vw, 1.26rem)/1.5 var(--il-sans); letter-spacing: -0.018em; }
+.il-course-chapters .il-book-go { color: var(--il-blue-ink); }
+.il-course-reference { background: var(--il-paper-2); padding-inline: clamp(16px, 2vw, 24px) !important; }
+.il-course-reference > summary { padding-block: 18px; }
+.il-course-reference-body { padding-bottom: 22px; }
+
+@media (max-width: 760px) {
+  .il-courses .il-directory-grid { grid-template-columns: 1fr; gap: 10px; }
+  .il-courses .il-directory-grid a { min-height: 0; padding: 21px 19px 20px; }
+  .il-courses .il-course-card-title { font-size: clamp(2.05rem, 9.6vw, 2.7rem); margin-top: 18px; }
+  .il-courses .il-course-card-foot { padding-top: 22px; }
+  .il-course-head .il-course-latin { font-size: 1.15rem; margin-top: 12px; }
+}

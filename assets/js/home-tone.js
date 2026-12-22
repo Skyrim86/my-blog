@@ -56,14 +56,25 @@
   // Preload only the artwork for the active theme. The other theme is fetched
   // lazily after load or on the first theme switch (handled in tone.js).
   if (!script) return;
-  const w = narrow.matches ? 560 : 1122;
-  const src = script.dataset[dark ? 'night' : 'day'];
+  const artKey = dark ? 'night' : 'day';
+  const src = script.dataset[artKey];
   if (!src && !script.dataset.day) return;
   const link = document.createElement('link');
   link.rel = 'preload';
   link.as = 'image';
   link.fetchPriority = 'high';
-  link.href = script.dataset[(dark ? 'night' : 'day') + (w === 560 ? 'Small' : '')] || script.dataset[dark ? 'night' : 'day'] || '';
+  const candidates = [
+    [script.dataset[artKey + 'Small'], 560],
+    [script.dataset[artKey + 'Mid'], 840],
+    [src, dark ? 1122 : 1536],
+  ].filter(([href]) => href);
+  if (candidates.length > 1) {
+    link.imageSrcset = candidates.map(([href, w]) => href + ' ' + w + 'w').join(', ');
+    link.imageSizes = '100vw';
+    link.href = script.dataset[artKey + 'Mid'] || src;
+  } else {
+    link.href = src;
+  }
   if (link.href) document.head.append(link);
   document.addEventListener('DOMContentLoaded', () => syncButton(document.documentElement.dataset.theme === 'dark'));
 })();

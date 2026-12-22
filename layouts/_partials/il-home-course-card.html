@@ -1,0 +1,33 @@
+{{- /* One shelf card on the home page. Input: course (catalog entry). */ -}}
+{{- $catalog := index hugo.Data "course-catalog" -}}
+{{- $editorial := index hugo.Data "course-editorial" -}}
+{{- $course := . -}}
+{{- $subject := index (where $catalog.subjects "id" $course.subject) 0 -}}
+{{- $primary := partial "course-primary-resource.html" $course -}}
+{{- $progress := partial "course-progress.html" $primary.reader -}}
+{{- $book := index hugo.Data.textbooks $primary.reader -}}
+{{- $ed := index $editorial.courses $course.id -}}
+{{- $summary := $course.intro -}}
+{{- with $ed.summary }}{{ $summary = . }}{{ end -}}
+{{- $latin := $book.name -}}
+{{- with $ed.latin }}{{ $latin = . }}{{ end -}}
+<article class="il-shelf">
+  <a class="il-shelf-link" href="{{ printf "courses/%s/" $course.id | relURL }}">
+    <span class="il-shelf-top">
+      <span class="il-shelf-subject">{{ $subject.name }}</span>
+      {{- with $ed.code }}<span class="il-shelf-code" lang="en">{{ . }}</span>{{ end -}}
+    </span>
+    <h3>{{ $course.title }}</h3>
+    <p class="il-shelf-latin" lang="en">{{ $latin }}</p>
+    <p class="il-shelf-summary">{{ $summary }}</p>
+    <span class="il-shelf-foot">
+      <span class="il-shelf-progress">
+        <span>{{ i18n "ilHomeProgressCompact" (dict "published" $progress.published "total" $progress.total) }}</span>
+        <span class="il-shelf-meter" aria-hidden="true">
+          {{- range seq $progress.total }}<i{{ if le . $progress.published }} class="is-on"{{ end }}></i>{{ end -}}
+        </span>
+      </span>
+      <span class="il-shelf-go">{{ i18n "ilHomeCourseStart" }} <b aria-hidden="true">→</b></span>
+    </span>
+  </a>
+</article>

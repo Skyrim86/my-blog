@@ -47,21 +47,31 @@
   </div>
 </article>
 {{ else }}
-<article class="il-blank il-shell">
-  <header class="il-blank-head">
-    <h1>{{ .Title }}</h1>
-    <p class="il-blank-lead">{{ i18n "ilLibraryLead" }}</p>
+<article class="il-library il-shell">
+  <header class="il-library-head">
+    <p class="il-library-kicker">{{ i18n "ilLibraryKicker" }}</p>
+    <div class="il-library-title-row">
+      <h1>{{ .Title }}</h1>
+      <p class="il-library-lead">{{ i18n "ilLibraryLead" }}</p>
+    </div>
   </header>
-  <div class="il-blank-panel">
-    <div>
-      <h2>{{ i18n "ilLibraryEmptyTitle" }}</h2>
+  <section class="il-library-empty" aria-labelledby="il-library-empty-title">
+    <div class="il-library-empty-index" aria-hidden="true">
+      <span>{{ i18n "ilLibraryIndexDefinition" }}</span>
+      <span>{{ i18n "ilLibraryIndexTheorem" }}</span>
+      <span>{{ i18n "ilLibraryIndexProof" }}</span>
+      <span>{{ i18n "ilLibraryIndexMethod" }}</span>
+    </div>
+    <div class="il-library-empty-copy">
+      <p class="il-library-empty-kicker">{{ i18n "ilLibraryEmptyKicker" }}</p>
+      <h2 id="il-library-empty-title">{{ i18n "ilLibraryEmptyTitle" }}</h2>
       <p>{{ i18n "ilLibraryEmptyBody" }}</p>
+      <div class="il-library-empty-actions">
+        <a class="il-btn" href="{{ "courses/" | relURL }}">{{ i18n "roomNavCourses" }} <span class="il-arrow" aria-hidden="true">→</span></a>
+        <a class="il-link" href="{{ "search/" | relURL }}">{{ i18n "roomNavSearch" }} <span class="il-arrow" aria-hidden="true">↗</span></a>
+      </div>
     </div>
-    <div class="il-blank-actions">
-      <a class="il-btn" href="{{ "courses/" | relURL }}">{{ i18n "roomNavCourses" }} <span class="il-arrow" aria-hidden="true">→</span></a>
-      <a class="il-link" href="{{ "search/" | relURL }}">{{ i18n "roomNavSearch" }} <span class="il-arrow" aria-hidden="true">↗</span></a>
-    </div>
-  </div>
+  </section>
 </article>
 {{ end }}
 {{ end }}

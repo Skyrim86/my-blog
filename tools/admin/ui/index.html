@@ -3,36 +3,37 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>行间 · 校勘台</title>
+<title>ITERLIGHT Studio · 行间学社</title>
 <link rel="icon" href="/brand.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/style.css">
 <link rel="stylesheet" href="/workbench.css">
+<link rel="stylesheet" href="/studio.css">
 <!-- 必须是同步脚本：主题属性要在首屏绘制前写进 <html>，加 defer 会闪一下 -->
 <script src="/theme.js"></script>
 </head>
 <body>
 <div class="app-shell">
-  <aside class="sidebar" aria-label="行间 · 校勘台">
+  <aside class="sidebar" aria-label="ITERLIGHT Studio">
     <div class="brand-wrap">
-      <!-- h1：整页唯一的一级标题。品牌名与几何印记都是原创 SVG/CSS，不用旧 ayaka 图片。 -->
+      <!-- h1：整页唯一的一级标题。标记与公开站 ITERLIGHT 的两枚透镜同源：电光蓝 + 粉，酸绿小点。 -->
       <h1 class="brand"><a href="#create" title="回到案头">
         <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
-          <rect width="40" height="40" rx="9" fill="#1b292c"/>
-          <rect x="4.5" y="4.5" width="31" height="31" rx="5" fill="none" stroke="#f4efe3" stroke-width="1.6"/>
-          <path d="M11 14.5h18M11 25.5h18" stroke="#f4efe3" stroke-width="2" stroke-linecap="round"/>
-          <path d="M17 9v22M23 9v22" stroke="#86b7b0" stroke-width="2" stroke-linecap="round"/>
-          <circle cx="29.5" cy="10.5" r="3.2" fill="#d95747"/>
+          <rect width="40" height="40" rx="4" fill="#0D082C"/>
+          <circle cx="16" cy="20" r="8.5" fill="#1F3BFF"/>
+          <circle cx="24" cy="20" r="8.5" fill="#FF3F83" fill-opacity=".9"/>
+          <path d="M20 14.4a8.5 8.5 0 0 0 0 11.2 8.5 8.5 0 0 0 0-11.2z" fill="#F8F2E9"/>
+          <circle cx="32.5" cy="8.5" r="2.3" fill="#DFFF3F"/>
         </svg>
-        <span class="brand-word"><span class="brand-title">行间<i>·</i>校勘台</span><span class="brand-sub">Local Workbench</span></span>
+        <span class="brand-word"><span class="brand-title">ITERLIGHT<i> Studio</i></span><span class="brand-sub">行间学社 · 本地工作台</span></span>
       </a></h1>
-      <p class="brand-tag">题签、校勘、付梓——一座安静的本地工作台。</p>
+      <p class="brand-tag">编辑、校对、确认、出版。</p>
     </div>
 
-    <!-- 左侧主导航：案头 / 文稿 / 发布 / 库务（含五个库务子项）+ 常驻体检状态入口。
-         按钮仍带旧 data-tab id，旧 hash 深链与快捷键原样兼容。 -->
+    <!-- 主导航：案头 / 文稿 / 课程 / 知识确认 / 发布 + 库务（五个子项）+ 常驻体检。
+         旧 data-tab id 与旧 hash 深链全部保留。 -->
     <nav id="tabs" class="nav" aria-label="主导航">
       <div class="nav-section">
-        <span class="nav-label">工作台</span>
+        <span class="nav-label">工作台 / WORKBENCH</span>
         <button type="button" data-tab="create" class="active">
           <span class="nav-glyph" aria-hidden="true">稿</span>
           <span class="nav-text"><strong>案头</strong><small>新建与导入</small></span>
@@ -41,19 +42,30 @@
           <span class="nav-glyph" aria-hidden="true">校</span>
           <span class="nav-text"><strong>文稿</strong><small>编辑与校勘</small></span>
         </button>
+        <button type="button" data-tab="course">
+          <span class="nav-glyph" aria-hidden="true">课</span>
+          <span class="nav-text"><strong>课程</strong><small>目录 · 读本 · PDF</small></span>
+        </button>
+        <button type="button" data-tab="knowledge">
+          <span class="nav-glyph" aria-hidden="true">识</span>
+          <span class="nav-text"><strong>知识确认</strong><small>确认笔记块并编译</small></span>
+        </button>
         <button type="button" data-tab="publish">
           <span class="nav-glyph" aria-hidden="true">印</span>
           <span class="nav-text"><strong>发布</strong><small>差异 · 提交 · 推送</small></span>
         </button>
+      </div>
+      <div class="nav-section">
+        <span class="nav-label">库务 / LIBRARY</span>
         <button type="button" data-nav="library" id="nav-library">
           <span class="nav-glyph" aria-hidden="true">藏</span>
-          <span class="nav-text"><strong>库务</strong><small>收藏 · 卡片 · 知识 · 笔记 · 歌单</small></span>
+          <span class="nav-text"><strong>库务</strong><small>收藏 · 卡片 · 旧版笔记 · 歌单</small></span>
         </button>
         <div class="nav-sub" id="nav-library-sub" aria-label="库务子项">
           <button type="button" data-tab="deck"><span>收藏库</span><span class="nav-pill" data-feature-pill="deck"></span></button>
           <button type="button" data-tab="cards"><span>卡片库</span><span class="nav-pill" data-feature-pill="cards"></span></button>
-          <button type="button" data-tab="concepts"><span>知识库</span><span class="nav-pill" data-feature-pill="concepts"></span></button>
-          <button type="button" data-tab="notes"><span>学习笔记</span><span class="nav-pill" data-feature-pill="notes"></span></button>
+          <button type="button" data-tab="concepts"><span>旧版知识库</span><span class="nav-pill" data-feature-pill="concepts"></span></button>
+          <button type="button" data-tab="notes"><span>旧版笔记</span><span class="nav-pill" data-feature-pill="notes"></span></button>
           <button type="button" data-tab="music"><span>昼夜歌单</span><span class="nav-pill" data-feature-pill="music"></span></button>
         </div>
       </div>
@@ -68,14 +80,14 @@
     <div class="sidebar-foot">
       <span><kbd>Ctrl</kbd> <kbd>K</kbd> 命令面板 · <kbd>Ctrl</kbd> <kbd>S</kbd> 保存</span>
       <span><kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>S</kbd> 保存并去发布 · <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>D</kbd> 收藏库</span>
-      <span class="local-tag">本机 · 零依赖 · 仅 127.0.0.1</span>
+      <span class="local-tag">ITERLIGHT STUDIO · 本机 · 仅 127.0.0.1</span>
     </div>
   </aside>
 
   <div class="main-col">
     <header class="topbar">
       <div class="top-title">
-        <span class="top-eyebrow" id="top-eyebrow">工作区 / 起草</span>
+        <span class="top-eyebrow" id="top-eyebrow">ITERLIGHT STUDIO / 起草</span>
         <h2 id="top-title">案头</h2>
         <span class="top-sub" id="top-sub">新建内容、导入 Markdown、词表</span>
       </div>
@@ -222,7 +234,7 @@
         <section class="panel" id="panel-publish">
           <div class="panel-head">
             <h2>发布</h2>
-            <span class="hint">勾选文件 → 审阅差异 → 校验并发布</span>
+            <span class="hint">勾选文件 → 审阅差异 → 校验并发布。课程工作台改动的课程文件也在这里统一走已审阅发布。</span>
           </div>
           <div id="publish-versions" class="hint"></div>
 
@@ -275,6 +287,79 @@
           </details>
 
           <div id="publish-log" class="log" hidden></div>
+        </section>
+
+        <!-- ============ 课程：嵌入 Course Studio（现成的课程后端 + 编辑器） ============ -->
+        <section class="panel" id="panel-course">
+          <div class="panel-head course-head">
+            <div>
+              <p class="eyebrow">课程库 / COURSE STUDIO</p>
+              <h2>课程</h2>
+            </div>
+            <span class="hint">目录、资源、读本、章节、PDF 出版与课程校验仍由 <code>tools/course-studio/</code> 负责；这里只是把它嵌进同一间工作室。章节保存、门禁与回滚的规则没有第二份。</span>
+            <div class="course-head-actions">
+              <button type="button" class="ghost tiny" id="course-open" title="在新标签页打开课程工作台">新标签打开 ↗</button>
+              <button type="button" class="ghost tiny" id="course-reload" title="重新载入嵌入的课程工作台">重新载入</button>
+            </div>
+          </div>
+          <div class="course-embed-bar">
+            <span class="chip" id="course-embed-state">正在连接课程工作台…</span>
+            <span class="hint">发布统一走本页「发布」工作区（已审阅范围、隔离副本校验、可重试）；嵌入模式已停用课程工作台自己的直接 <code>--all</code> 发布。独立启动的旧版课程工作台仍保留原发布能力。</span>
+          </div>
+          <div class="course-stage" id="course-stage">
+            <div class="course-fallback" id="course-fallback">
+              <strong>课程工作台尚未嵌入</strong>
+              <span class="course-url">嵌入地址：<code id="course-url-label">http://127.0.0.1:1416/?embed=1</code></span>
+              <span data-course-msg>仅启动管理页时课程页会保持离线；请使用仓库根目录的「启动 ITERLIGHT Studio.bat」同时启动两者。</span>
+              <button type="button" class="primary" id="course-retry">重试连接</button>
+            </div>
+            <iframe id="course-frame" title="Course Studio 课程工作台" hidden></iframe>
+          </div>
+        </section>
+
+        <!-- ============ 知识确认：kb.mjs 的确认 / 撤销 / sync / check ============ -->
+        <section class="panel" id="panel-knowledge">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">个人知识库 / KNOWLEDGE</p>
+              <h2>知识确认</h2>
+            </div>
+            <span class="hint">只收录你在笔记里明确确认过的知识块。解析、标记、登记与编译全部交给 <code>tools/knowledge/kb.mjs</code>；确认原话必填，不替任何人编造确认。</span>
+            <button type="button" class="ghost tiny" id="kb-refresh">刷新</button>
+          </div>
+          <div class="kb-rule" id="kb-rule">
+            <span class="kb-rule-step"><b>01</b> 在 Obsidian 笔记里写知识点 callout</span>
+            <span class="kb-rule-step"><b>02</b> 在这里填标识与你的确认原话</span>
+            <span class="kb-rule-step"><b>03</b> <code>confirm</code> 写标记 / registry 并编译快照</span>
+            <span class="kb-rule-step"><b>04</b> <code>check</code> 核对快照与笔记一致</span>
+          </div>
+          <div class="kb-status" id="kb-status" role="status">正在读取知识库状态…</div>
+          <div class="kb-toolbar">
+            <button type="button" class="primary" id="kb-sync">编译快照（sync）</button>
+            <button type="button" id="kb-check">校验（check）</button>
+            <span class="hint" id="kb-action-status" role="status"></span>
+          </div>
+          <pre class="log kb-output" id="kb-output" hidden></pre>
+          <div class="kb-grid">
+            <div class="kb-col">
+              <div class="kb-col-head">
+                <h3>候选块 <span class="kb-count" id="kb-candidate-count">0</span></h3>
+                <span class="hint">来自 vault，未收录。已带未登记标记或 demo 笔记不列为候选。</span>
+              </div>
+              <div id="kb-candidates" class="kb-list"><p class="muted">载入中…</p></div>
+            </div>
+            <div class="kb-col">
+              <div class="kb-col-head">
+                <h3>已确认 <span class="kb-count" id="kb-confirmed-count">0</span></h3>
+                <span class="hint">登记表：<code>data/knowledge-registry.json</code>；撤销只移除登记，笔记里的标记保留。</span>
+              </div>
+              <div id="kb-confirmed" class="kb-list"><p class="muted">载入中…</p></div>
+            </div>
+          </div>
+          <details class="about kb-about">
+            <summary>旧版「学习笔记 / 知识库」面板怎么了？</summary>
+            <p>旧版笔记与概念直写（<code>tools/admin/lib/notes.mjs</code> 每 4 秒同步并直接改写 <code>data/notebook.json</code> / <code>data/concepts.json</code>）默认停用，写入接口返回 <code>410</code>；只有显式设置 <code>ADMIN_LEGACY_KB=1</code> 才恢复。知识库现在只有一个写入口：本页所调用的 <code>kb.mjs confirm / remove / sync</code>。旧版「知识库」面板保留只读查看。</p>
+          </details>
         </section>
 
         <!-- ============ 库务：收藏库（首页卡片墙的清单） ============ -->
@@ -388,9 +473,10 @@
         <!-- ============ 库务：学习笔记 ============ -->
         <section class="panel" id="panel-notes">
           <div class="panel-head">
-            <h2>学习笔记</h2>
-            <span class="hint">每 4 秒同步一次。已收录的笔记和词条自动更新本地版本。新词条默认勾选，推测、合并和关联需单独选择。发布前请核对全文。</span>
+            <h2>旧版笔记 <span class="legacy-tag">已停用写入</span></h2>
+            <span class="hint">旧版笔记 → notebook / concepts 直写通道默认停用，避免与「知识确认」同时改写同一批快照。知识收录请到「知识确认」。启用 <code>ADMIN_LEGACY_KB=1</code> 可临时恢复旧行为（不推荐）。</span>
           </div>
+          <div class="legacy-banner" id="legacy-notes-banner">只读占位：此面板的接口默认返回 <code>410 LEGACY_KB_DISABLED</code>，不会自动同步或写入知识数据。</div>
           <div class="feature-banner" id="feature-banner-notes" hidden></div>
           <button id="sync-notes">刷新列表</button> <label>导入 Markdown <input type="file" id="upload-note" accept=".md"></label>
           <p id="notes-state" role="status"></p><div id="notes-list"></div>
@@ -398,12 +484,16 @@
 
         <!-- ============ 库务：知识库（concepts） ============ -->
         <section class="panel" id="panel-concepts">
-          <div class="panel-head"><h2>知识库</h2></div>
+          <div class="panel-head">
+            <h2>旧版知识库 <span class="legacy-tag">已停用写入</span></h2>
+            <span class="hint">这里显示的是旧版直写通道留下的 <code>data/concepts.json</code> 快照，只读查看。词条的确认、撤销与编译统一在「知识确认」。</span>
+          </div>
+          <div class="legacy-banner" id="legacy-concepts-banner">保存 / 删除按钮默认不可用（<code>POST /api/concepts</code> 返回 <code>410</code>）。请到「知识确认」用 <code>kb.mjs</code> 的确认流程。</div>
           <div class="feature-banner" id="feature-banner-concepts" hidden></div>
           <div id="concept-empty" hidden>
-            <h3>还没有收录知识点</h3>
-            <p>在 Obsidian 的 Study 里写下定义或定理，保存后到笔记页确认收录。</p>
-            <a href="#notes">去审核笔记 →</a>
+            <h3>旧版概念快照为空</h3>
+            <p>知识收录现在只走「知识确认」里的 kb.mjs 确认流程；旧版快照不再接受直写。</p>
+            <a href="#knowledge">去「知识确认」 →</a>
           </div>
           <div class="concept-grid" hidden>
             <div><input type="search" id="concept-query" placeholder="搜索词条、分类、别名" aria-label="搜索词条"><div id="concept-list"></div></div>
@@ -513,6 +603,8 @@
 <script src="/staging.js"></script>
 <script src="/notes.js"></script>
 <script src="/concepts.js"></script>
+<script src="/knowledge.js"></script>
+<script src="/studio.js"></script>
 <script src="/app.js"></script>
 </body>
 </html>

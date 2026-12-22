@@ -1,0 +1,20 @@
+# ITERLIGHT 2.2 — reader-facing editorial layer for the course catalogue.
+#
+# CourseForge owns the source course manifest and writes the long provenance
+# text into `data/course-catalog.yaml` (`intro`).  This small file is the
+# deliberately separate editorial layer: a short title line, a Latin course
+# name and a two-line summary used on public index cards and portal headers.
+# It never replaces sources, licences, chapter titles or manifest records, and
+# CourseForge's publish/update contract does not depend on it.
+order:
+  - time-series-analysis
+  - regression-analysis
+courses:
+  regression-analysis:
+    code: STAT 501
+    latin: Regression Methods
+    summary: 从简单线性回归、参数估计与模型诊断，到假定检验与预测；据 Penn State STAT 501 官方讲义编校。
+  time-series-analysis:
+    code: STAT 510
+    latin: Applied Time Series Analysis
+    summary: 从自相关、ARIMA 与季节模型，到谱分析、GARCH 与阈值模型；据 Penn State STAT 510 官方讲义编校。

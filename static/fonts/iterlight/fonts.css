@@ -1,18 +1,8 @@
 /* ITERLIGHT self-hosted fonts. Original families, OFL; licenses in ./licenses/. */
-@font-face {
-  font-family: "ITERLIGHT Serif";
-  src: url("./NotoSerifSC-VF-subset.woff2") format("woff2-variations");
-  font-weight: 200 900;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "ITERLIGHT Sans";
-  src: url("./NotoSansSC-VF-subset.woff2") format("woff2-variations");
-  font-weight: 100 900;
-  font-style: normal;
-  font-display: swap;
-}
+/* CJK families are split into a used-glyph face and an on-demand GB 2312
+   reserve; both are declared with disjoint unicode-range slices in this
+   generated file so a page downloads only the glyphs it actually needs. */
+@import url("./fonts-cjk.css");
 @font-face {
   font-family: "Archivo";
   src: url("./files/archivo-latin-wght-normal.woff2") format("woff2");

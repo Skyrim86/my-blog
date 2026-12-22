@@ -47,6 +47,16 @@ import {
 } from './lib/content.mjs';
 import { notebook } from './lib/notes.mjs';
 import { concepts, changeConcept } from './lib/concepts.mjs';
+import {
+  KB_LIMITS,
+  checkViaKb,
+  confirmViaKb,
+  legacyKbEnabled,
+  overview as knowledgeOverview,
+  removeViaKb,
+  resolveKbVault,
+  syncViaKb,
+} from './lib/knowledge.mjs';
 import { playlist, savePlaylist, uploadMusic } from './lib/music.mjs';
 import { addTerm, checkTerm, readTaxonomy } from './lib/taxonomy.mjs';
 import * as gitlib from './lib/git.mjs';
@@ -162,6 +172,13 @@ const BACKUP_DIR = path.resolve(process.env.ADMIN_BACKUP_DIR || path.join(STATE_
 const BASE_PATH = await readBasePath(REPO_ROOT);
 const SITE_TZ = await readSiteTimeZone(REPO_ROOT);
 const preview = new HugoPreview(REPO_ROOT, BASE_PATH);
+// 知识确认只走 tools/knowledge/kb.mjs。KB_ROOT 决定 registry / 快照所在仓库（默认当前仓库，
+// 测试或隔离环境用环境变量指到临时目录）；vault 用 ADMIN_KB_VAULT 指定。
+const KB_ROOT_DIR = process.env.KB_ROOT ? path.resolve(process.env.KB_ROOT) : REPO_ROOT;
+const KB_VAULT = resolveKbVault(process.env);
+const LEGACY_KB = legacyKbEnabled(process.env);
+// 课程工作台（Python + 自己的 UI）默认地址；统一启动器会通过 COURSE_STUDIO_URL 覆盖。
+const COURSE_STUDIO_URL = String(process.env.COURSE_STUDIO_URL || 'http://127.0.0.1:1416/').replace(/\/?$/, '/');
 
 let bashInfo = { ok: false, path: null, error: null };
 try {
@@ -944,12 +961,77 @@ const server = http.createServer(async (req, res) => {
         return;
       case 'GET /api/notes':
       case 'POST /api/notes':
+        if (!LEGACY_KB) {
+          json(res, 410, {
+            error: '旧版笔记直写通道已停用：知识收录请使用「知识确认」（tools/knowledge/kb.mjs 的确认 + registry + sync）。确实需要旧版只读 / 写入行为时，显式设置 ADMIN_LEGACY_KB=1 后重启管理页。',
+            code: 'LEGACY_KB_DISABLED',
+          });
+          return;
+        }
         if(args.host!=='127.0.0.1') {json(res,403,{error:'仅限本机'});return}
         json(res,200,{...await syncNotes(req.method==='GET'?{}:await readJsonBody(req)),port:preview.status().port,base:BASE_PATH});return;
       case 'GET /api/concepts':
         json(res,200,await concepts(REPO_ROOT));return;
       case 'POST /api/concepts':
+        if (!LEGACY_KB) {
+          json(res, 410, {
+            error: '旧版知识库直写已停用：词条只从「知识确认」走 kb.mjs 的确认 / 撤销 / sync 流程进入快照。确实需要旧版写入时，显式设置 ADMIN_LEGACY_KB=1 后重启管理页。',
+            code: 'LEGACY_KB_DISABLED',
+          });
+          return;
+        }
         json(res,200,await changeConcept(REPO_ROOT,await readJsonBody(req)));return;
+      case 'GET /api/studio': {
+        json(res, 200, {
+          ok: true,
+          name: 'ITERLIGHT Studio',
+          repoRoot: REPO_ROOT,
+          courseStudioUrl: COURSE_STUDIO_URL,
+          legacyKbEnabled: LEGACY_KB,
+          kb: { root: KB_ROOT_DIR, vault: KB_VAULT, vaultExists: fsSync.existsSync(KB_VAULT), script: 'tools/knowledge/kb.mjs' },
+        });
+        return;
+      }
+      case 'GET /api/studio/course-status': {
+        // 只读探活：确认嵌入的 Course Studio 是否已在约定端口响应。
+        let running = false;
+        let detail = '';
+        let courses = null;
+        try {
+          const response = await fetch(new URL('api/overview', COURSE_STUDIO_URL), { signal: AbortSignal.timeout(1500) });
+          const payload = await response.json().catch(() => ({}));
+          running = response.ok && payload.ok === true;
+          courses = Array.isArray(payload.courses) ? payload.courses.length : null;
+          detail = running ? `${courses ?? 0} 门课程` : `HTTP ${response.status}`;
+        } catch (err) {
+          detail = err?.name === 'TimeoutError' || err?.name === 'AbortError' ? '连接超时' : '端口未响应';
+        }
+        json(res, 200, { ok: true, url: COURSE_STUDIO_URL, running, detail, courses, legacyKbEnabled: LEGACY_KB });
+        return;
+      }
+      case 'GET /api/knowledge/overview': {
+        const data = await knowledgeOverview({ root: KB_ROOT_DIR, vault: KB_VAULT });
+        json(res, 200, {
+          ...data,
+          legacyKbEnabled: LEGACY_KB,
+          limits: KB_LIMITS,
+          vaultSource: process.env.ADMIN_KB_VAULT ? 'ADMIN_KB_VAULT' : process.env.KB_VAULT ? 'KB_VAULT' : 'default',
+          script: 'tools/knowledge/kb.mjs',
+        });
+        return;
+      }
+      case 'POST /api/knowledge/confirm':
+        json(res, 200, await confirmViaKb(KB_ROOT_DIR, KB_VAULT, await readJsonBody(req)));
+        return;
+      case 'POST /api/knowledge/remove':
+        json(res, 200, await removeViaKb(KB_ROOT_DIR, (await readJsonBody(req)).id));
+        return;
+      case 'POST /api/knowledge/sync':
+        json(res, 200, await syncViaKb(KB_ROOT_DIR, KB_VAULT));
+        return;
+      case 'POST /api/knowledge/check':
+        json(res, 200, await checkViaKb(KB_ROOT_DIR, KB_VAULT));
+        return;
       case 'GET /api/music':
         json(res,200,await playlist(REPO_ROOT));return;
       case 'POST /api/music':
@@ -1233,7 +1315,9 @@ server.listen(args.port, args.host, async () => {
   console.log(`  站点子路径：${BASE_PATH}`);
   // 代理探测挂后台（不 await）：它只服务发布页那块 CI 状态，而同步探一次要 8 秒
   // —— 那 8 秒以前是挡在「双击启动到浏览器打开」之间的（见 lib/ci.mjs 的说明）。
-  if(args.host==='127.0.0.1'){
+  // 旧版笔记自动同步会直接改写 data/notebook.json 与 data/concepts.json；知识库现在只有
+  // 「知识确认」一个写入口，所以默认不再在后台轮询。只有显式 ADMIN_LEGACY_KB=1 才恢复。
+  if(args.host==='127.0.0.1' && LEGACY_KB){
     async function refreshNotes(){
       try{await syncNotes()}catch(e){if(e.code!=='ENOENT')console.error(e.message)}
       setTimeout(refreshNotes,4000).unref();

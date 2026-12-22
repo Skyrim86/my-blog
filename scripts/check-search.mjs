@@ -47,6 +47,14 @@ if (!Array.isArray(books) || !expectedBooks.length ||
 const installed = readdirSync(join(out, 'search'))
   .filter((name) => /^(?:regression-analysis|time-series-analysis)-book\.[a-f0-9]+\.json$/.test(name));
 if (installed.length !== courseIds.length) throw new Error(`已发布课程的读本索引应恰好 ${courseIds.length} 份，实际 ${installed.length} 份`);
+const mapMatch = searchHTML.match(/\bdata-books-map=(["'])(.*?)\1/);
+if (!mapMatch) throw new Error('搜索页未绑定按课程分片的读本索引映射');
+const bookMap = JSON.parse(mapMatch[2]);
+for (const id of courseIds) {
+  if (!Array.isArray(bookMap[id]) || !bookMap[id].length) throw new Error(`搜索页的读本映射缺少课程 ${id}`);
+  for (const url of bookMap[id]) if (!existsSync(resourcePath(url))) throw new Error(`读本映射指向不存在的分片：${url}`);
+}
+if (/<link[^>]+rel=["']?preload["']?[^>]+index\.json/.test(searchHTML)) throw new Error('搜索页不应在首屏预加载 index.json');
 const byPermalink = (a, b) => coursePath(a.permalink).localeCompare(coursePath(b.permalink));
 const scopedBooks = [];
 for (const courseId of courseIds) {
@@ -79,14 +87,16 @@ if (![1, 2].every(n => hits.some(h => h.permalink.endsWith('/lesson-0' + n + '/'
 if (findReaderPages(books, 'zzqqxx').length) throw new Error('不存在的词不应命中读本搜索');
 if (!findReaderPages(books, '最小 二乘').length) throw new Error('读本内搜索仍不支持空格分开的中文词');
 
-// 首包只计页面会实际取的那一份术语与读本索引；内容尾部按需另取，不混入首包预算。
-const firstPayload = gzipSync(readFileSync(join(out, 'index.json'))).length +
-  gzipSync(readFileSync(resourcePath(termsURL))).length +
-  gzipSync(readFileSync(resourcePath(booksURL))).length;
-// Two published courses (4 + 13 reader units). The reader index is fetched on
-// the first search (not on page load); budget raised from 180 KiB with STAT 510
-// so size regressions remain visible and gated.
-if (firstPayload > 280 * 1024) throw new Error(`搜索首包 ${firstPayload} B gzip 超出 280 KiB`);
+// 首屏不再预取索引。第一次查询先取主索引 + 术语；读本全文按课程分片，
+// 只在主索引的完整命中指向某门课时才取该课程的分片，必要时再补其余课程。
+const basePayload = gzipSync(readFileSync(join(out, 'index.json'))).length +
+  gzipSync(readFileSync(resourcePath(termsURL))).length;
+const shardBytes = installed.map((name) => gzipSync(readFileSync(join(out, 'search', name))).length);
+const shardMax = Math.max(...shardBytes);
+const worstPayload = basePayload + shardBytes.reduce((sum, bytes) => sum + bytes, 0);
+if (basePayload > 160 * 1024) throw new Error(`搜索基础首包（主索引 + 术语）${basePayload} B gzip 超出 160 KiB`);
+if (shardMax > 96 * 1024) throw new Error(`单课程读本分片 ${shardMax} B gzip 超出 96 KiB`);
+if (worstPayload > 280 * 1024) throw new Error(`搜索全课程最坏合计 ${worstPayload} B gzip 超出 280 KiB`);
 if (!main.some((page) => page.tail)) throw new Error('长文没有生成按需尾部索引');
 const fullMain = JSON.parse(JSON.stringify(main));
 let deepQuery = '';
@@ -132,7 +142,7 @@ for (const [query, target, label] of [
   const topIsOther = !top.page.permalink.endsWith('/courses/' + target + '/');
   console.log(`✓ ${label} · ${topIsOther ? `${top.page.title} → ` : ''}${hit.page.title} · ${hit.snippets[0].slice(0, 36)}`);
 }
-console.log(`▸ 搜索首包 ${(firstPayload / 1024).toFixed(1)} KiB gzip；长文尾部 ${fullMain.filter((page) => page.tail).length} 份按需取`);
+console.log(`▸ 搜索基础首包 ${(basePayload / 1024).toFixed(1)} KiB gzip；单课程分片最大 ${(shardMax / 1024).toFixed(1)} KiB；全课程最坏 ${(worstPayload / 1024).toFixed(1)} KiB gzip；长文尾部 ${fullMain.filter((page) => page.tail).length} 份按需取`);
 
 const oldCourses = ['6-042', '18-01sc', 'single-variable-calculus', 'machine-learning', 'data-structures-algorithms', 'linear-algebra', 'review'];
 for (const id of oldCourses) {

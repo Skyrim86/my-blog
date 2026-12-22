@@ -1,0 +1,613 @@
+/* ==========================================================================
+   ITERLIGHT 2.2 · reader tools (fresh reader stack)
+   These are the small functional pieces that used to come from the legacy
+   folio/reader sheets: the in-chapter search dialog, inline exercise states
+   and the practice overlay.  They now live in the ITERLIGHT reader bundle so
+   chapter pages no longer need PaperMod + interlinear + folio CSS.
+   ========================================================================== */
+
+/* ── in-chapter search dialog ───────────────────────────────────────────── */
+.reader-search {
+  position: fixed; inset: 0; z-index: 100; display: grid; place-items: start center;
+  padding: min(12vh, 110px) 1rem 1rem;
+}
+.reader-search[hidden] { display: none; }
+.reader-search-backdrop { position: absolute; inset: 0; background: rgba(8, 15, 28, 0.56); }
+.reader-search-panel {
+  position: relative; display: flex; flex-direction: column; overflow: hidden;
+  width: min(680px, 100%); max-height: min(72vh, 640px);
+  background: var(--il-paper-2); color: var(--il-ink);
+  border: 1px solid var(--il-hair-strong); border-top: 2px solid var(--il-blue);
+  border-radius: 2px; box-shadow: 0 30px 80px -30px rgba(5, 4, 22, 0.65);
+}
+.reader-search-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: 18px 22px 10px; }
+.reader-search-head h2 { margin: 0; color: var(--il-ink); font: 650 1.05rem/1.5 var(--il-sans); letter-spacing: 0.05em; }
+.reader-search-close {
+  padding: 5px 9px; color: var(--il-muted); background: transparent;
+  border: 1px solid var(--il-hair-strong); border-radius: 2px;
+  font: 500 0.68rem/1.5 var(--il-sans); cursor: pointer;
+}
+.reader-search-close:is(:hover, :focus-visible) { color: var(--il-blue-ink); border-color: var(--il-blue); }
+.reader-search-input {
+  margin: 0 22px 12px; padding: 11px 13px; color: var(--il-ink);
+  background: var(--il-surface); border: 1px solid var(--il-hair-strong); border-radius: 2px;
+  font: 400 0.95rem/1.5 var(--il-sans);
+}
+.reader-search-input:focus { border-color: var(--il-blue); outline: 2px solid color-mix(in srgb, var(--il-blue) 45%, transparent); outline-offset: 1px; }
+.reader-search-results { overflow: auto; padding: 0 12px 12px; }
+.reader-search :is(.reader-search-hint, .reader-search-empty) { margin: 0; padding: 10px; color: var(--il-muted); font: 400 0.83rem/1.8 var(--il-sans); }
+.reader-search-hit { display: flex; flex-direction: column; gap: 3px; padding: 11px 12px; border-bottom: 1px solid var(--il-hair); text-decoration: none; }
+.reader-search-hit:is(:hover, :focus-visible, .is-selected) { background: var(--il-wash); box-shadow: inset 2px 0 0 var(--il-pink); }
+.reader-search-hit .hit-title { color: var(--il-ink); font: 600 0.92rem/1.6 var(--il-serif); letter-spacing: 0.02em; }
+.reader-search-hit .hit-desc { color: var(--il-muted); font: 400 0.8rem/1.72 var(--il-sans); }
+.reader-search-hit mark { padding: 0 1px; color: var(--il-ink); background: var(--il-selection); }
+body.reader-search-open { overflow: hidden; }
+
+/* —— 8.2 正文里的练习：编号、来源、自评 —— */
+html[data-theme] .main .study-reader .post-content .reading-exercise {
+  scroll-margin-top: calc(var(--f-header-height) + 58px);
+  transition: background-color .24s ease, border-color .24s ease, box-shadow .24s ease;
+}
+
+html[data-theme] .main .study-reader .post-content .reading-exercise .practice-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 0 0 .72em;
+}
+
+html[data-theme] .main .study-reader .post-content .reading-exercise .practice-index {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
+  color: var(--f-accent-deep);
+  background: var(--f-sheet);
+  border: 1px solid var(--f-rule-strong);
+  border-radius: 2px;
+  font: 600 .68rem/1.75 var(--f-ui);
+  letter-spacing: .08em;
+  white-space: nowrap;
+}
+
+html[data-theme] .main .study-reader .post-content .reading-exercise .practice-meta .reading-source {
+  margin: 0;
+  color: var(--f-muted);
+  font: 500 .72rem/1.7 var(--f-ui);
+  letter-spacing: .035em;
+}
+
+html[data-theme] .main .study-reader .post-content .reading-exercise .practice-meta .reading-source::before {
+  display: none;
+}
+
+html[data-theme] .main .study-reader .post-content .reading-exercise .practice-state {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  color: var(--f-accent-deep);
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font: 600 .64rem/1.7 var(--f-ui);
+  letter-spacing: .04em;
+  white-space: nowrap;
+}
+
+html[data-theme] .main .study-reader .post-content .reading-exercise .practice-state[hidden] {
+  display: none !important;
+}
+
+html[data-theme] .main .study-reader .post-content .reading-exercise[data-practice-state="review"] .practice-state {
+  color: var(--f-jewel);
+}
+
+html[data-theme] .main .study-reader .post-content .reading-exercise[data-practice-state="done"] {
+  border-left-color: var(--f-accent);
+  background: color-mix(in srgb, var(--f-accent) 7%, var(--f-wash));
+}
+
+html[data-theme] .main .study-reader .post-content .reading-exercise[data-practice-state="review"] {
+  border-left-color: var(--f-jewel);
+}
+
+html[data-theme] .main .study-reader .post-content .reading-exercise .practice-rate {
+  display: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin: .9em 0 0;
+  padding-top: .72em;
+  color: var(--f-muted);
+  border-top: 1px dashed var(--f-rule);
+  font: 500 .74rem/1.6 var(--f-ui);
+  letter-spacing: .02em;
+}
+
+html[data-theme] .main .study-reader .post-content .reading-exercise[data-practice-item] details[open] ~ .practice-rate,
+html[data-theme] .main .study-reader .post-content .reading-exercise[data-practice-state] .practice-rate {
+  display: flex;
+}
+
+html[data-theme] .main .study-reader .post-content .reading-exercise .practice-rate button {
+  min-height: 32px;
+  margin: 0;
+  padding: 4px 10px;
+  color: var(--f-ink-soft);
+  background: var(--f-sheet);
+  border: 1px solid var(--f-rule-strong);
+  border-radius: 2px;
+  font: 600 .72rem/1.5 var(--f-ui);
+  letter-spacing: .03em;
+  cursor: pointer;
+  transition: color .18s ease, border-color .18s ease, background-color .18s ease;
+}
+
+html[data-theme] .main .study-reader .post-content .reading-exercise .practice-rate button:is(:hover, :focus-visible) {
+  color: var(--f-accent-deep);
+  border-color: var(--f-metal);
+}
+
+html[data-theme] .main .study-reader .post-content .reading-exercise .practice-rate button[aria-pressed="true"][data-practice-mark="done"] {
+  color: var(--f-sheet);
+  background: var(--f-accent);
+  border-color: var(--f-accent);
+}
+
+html[data-theme] .main .study-reader .post-content .reading-exercise .practice-rate button[aria-pressed="true"][data-practice-mark="review"] {
+  color: var(--f-sheet);
+  background: var(--f-metal);
+  border-color: var(--f-metal);
+}
+
+html[data-theme] .main .study-reader .post-content .reading-exercise.is-located {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--f-accent) 36%, transparent);
+}
+
+/* —— 8.3 随堂实践面板 —— */
+html[data-theme].practice-open,
+html[data-theme].practice-open body {
+  overflow: hidden;
+}
+
+html[data-theme] .main .study-reader .practice-dialog {
+  width: min(940px, calc(100vw - 32px));
+  height: min(84dvh, 820px);
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  color: var(--f-ink-soft);
+  background: var(--f-sheet);
+  border: 1px solid var(--f-rule-strong);
+  border-top: 2px solid var(--f-metal);
+  border-radius: 2px;
+  box-shadow: 0 30px 90px -30px rgba(5, 12, 16, .68);
+}
+
+html[data-theme] .main .study-reader .practice-dialog[open] {
+  display: block;
+}
+
+html[data-theme] .main .study-reader .practice-dialog::backdrop {
+  background: rgba(8, 16, 20, .58);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+
+html[data-theme] .main .study-reader .practice-dialog .practice-shell {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  height: 100%;
+  min-height: 0;
+  background: var(--f-sheet);
+}
+
+html[data-theme] .main .study-reader .practice-dialog .practice-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  margin: 0;
+  padding: clamp(18px, 2.4vw, 26px) clamp(18px, 2.8vw, 30px) 14px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--f-metal) 7%, transparent), transparent 52%);
+}
+
+html[data-theme] .main .study-reader .practice-dialog .practice-head-copy {
+  min-width: 0;
+}
+
+html[data-theme] .main .study-reader .practice-dialog .practice-kicker {
+  margin: 0 0 5px;
+  color: var(--f-metal);
+  font: 600 .66rem/1.5 var(--f-ui);
+  letter-spacing: .18em;
+}
+
+html[data-theme] .main .study-reader .practice-dialog .practice-head h2 {
+  margin: 0;
+  padding: 0;
+  color: var(--f-ink);
+  border: 0;
+  font: 600 clamp(1.35rem, 2.4vw, 1.75rem)/1.4 var(--f-serif);
+  letter-spacing: .06em;
+}
+
+html[data-theme] .main .study-reader .practice-dialog .practice-head h2::before {
+  display: none;
+}
+
+html[data-theme] .main .study-reader .practice-dialog .practice-context {
+  margin: 5px 0 0;
+  color: var(--f-muted);
+  font: 500 .8rem/1.65 var(--f-ui);
+  letter-spacing: .025em;
+}
+
+html[data-theme] .main .study-reader .practice-dialog .practice-close {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  min-height: 40px;
+  margin: 0;
+  padding: 0;
+  color: var(--f-muted);
+  background: transparent;
+  border: 1px solid var(--f-rule);
+  border-radius: 2px;
+  font: 300 1.45rem/1 var(--f-ui);
+  cursor: pointer;
+  transition: color .18s ease, border-color .18s ease, background-color .18s ease;
+}
+
+html[data-theme] .main .study-reader .practice-dialog .practice-close:is(:hover, :focus-visible) {
+  color: var(--f-accent-deep);
+  background: var(--f-wash);
+  border-color: var(--f-metal);
+}
+
+html[data-theme] .main .study-reader .practice-dialog .practice-progress {
+  padding: 0 clamp(18px, 2.8vw, 30px) 14px;
+}
+
+html[data-theme] .main .study-reader .practice-dialog .practice-progress-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 7px;
+  color: var(--f-muted);
+  font: 500 .75rem/1.6 var(--f-ui);
+  letter-spacing: .025em;
+}
+
+html[data-theme] .main .study-reader .practice-dialog .practice-position {
+  color: var(--f-ink-soft);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+html[data-theme] .main .study-reader .practice-dialog .practice-score {
+  text-align: right;
+}
+
+html[data-theme] .main .study-reader .practice-dialog .practice-meter {
+  position: relative;
+  height: 3px;
+  overflow: hidden;
+  background: var(--f-rule);
+}
+
+html[data-theme] .main .study-reader .practice-dialog .practice-meter > span {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: linear-gradient(90deg, var(--f-accent), var(--f-metal));
+  transition: width .28s var(--f-ease);
+}
+
+html[data-theme] .main .study-reader .practice-dialog .practice-note {
+  margin: 8px 0 0;
+  color: var(--f-muted);
+  font: 400 .72rem/1.7 var(--f-ui);
+  letter-spacing: .015em;
+}
+
+html[data-theme] .main .study-reader .practice-dialog .practice-body {
+  display: grid;
+  grid-template-columns: minmax(148px, 190px) minmax(0, 1fr);
+  min-height: 0;
+  overflow: hidden;
+  border-top: 1px solid var(--f-rule-strong);
+  border-bottom: 1px solid var(--f-rule);
+}
+
+html[data-theme] .main .study-reader .practice-dialog .practice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 0;
+  margin: 0;
+  padding: 12px 10px 16px;
+  overflow: auto;
+  background: color-mix(in srgb, var(--f-wash) 65%, var(--f-sheet));
+  border-right: 1px solid var(--f-rule);
+  scrollbar-width: thin;
+  scrollbar-color: var(--f-rule-strong) transparent;
+}
+
+html[data-theme] .main .study-reader .practice-dialog .practice-jump {
+  display: grid;
+  grid-template-columns: 2.1rem minmax(0, 1fr);
+  gap: 7px;
+  align-items: start;
+  width: 100%;
+  min-height: 42px;
+  margin: 0;
+  padding: 8px;
+  color: var(--f-muted);
+  background: none;
+  border: 0;
+  border-left: 2px solid transparent;
+  border-radius: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: color .18s ease, background-color .18s ease, border-color .18s ease;
+}
+
+html[data-theme] .main .study-reader .practice-dialog .practice-jump:is(:hover, :focus-visible) {
+  color: var(--f-ink);
+  background: var(--f-wash);
+}
+
+html[data-theme] .main .study-reader .practice-dialog .practice-jump[aria-current="true"] {
+  color: var(--f-ink);
+  background: var(--f-sheet);
+  border-left-color: var(--f-accent);
+  box-shadow: 0 2px 8px -6px rgba(23, 33, 35, .4);
+}
+
+html[data-theme] .main .study-reader .practice-dialog .jump-num {
+  color: var(--f-muted);
+  font: 600 .76rem/1.55 var(--f-ui);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .04em;
+}
+
+html[data-theme] .main .study-reader .practice-dialog .jump-num::after {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-left: 5px;
+  vertical-align: middle;
+  background: transparent;
+  border-radius: 50%;
+}
+
+html[data-theme] .main .study-reader .practice-dialog .practice-jump[data-state="done"] .jump-num {
+  color: var(--f-accent-deep);
+}
+
+html[data-theme] .main .study-reader .practice-dialog .practice-jump[data-state="review"] .jump-num {
+  color: var(--f-jewel);
+}
+
+html[data-theme] .main .study-reader .practice-dialog .practice-jump[data-state="done"] .jump-num::after {
+  background: var(--f-accent);
+}
+
+html[data-theme] .main .study-reader .practice-dialog .practice-jump[data-state="review"] .jump-num::after {
+  background: var(--f-jewel);
+}
+
+html[data-theme] .main .study-reader .practice-dialog .practice-jump[aria-current="true"] .jump-num {
+  color: var(--f-accent-deep);
+}
+
+html[data-theme] .main .study-reader .practice-dialog .jump-source {
+  display: -webkit-box;
+  overflow: hidden;
+  font: 500 .7rem/1.5 var(--f-ui);
+  letter-spacing: .015em;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+html[data-theme] .main .study-reader .practice-dialog .practice-stage {
+  min-width: 0;
+  min-height: 0;
+  margin: 0 !important;
+  padding: clamp(18px, 2.6vw, 32px) clamp(18px, 3vw, 36px) 32px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--f-rule-strong) transparent;
+}
+
+html[data-theme] .main .study-reader .practice-dialog .practice-stage:focus {
+  outline: none;
+}
+
+html[data-theme] .main .study-reader .practice-dialog .practice-stage > .reading-exercise {
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  font-size: inherit;
+}
+
+html[data-theme] .main .study-reader .practice-dialog .practice-stage .practice-rate {
+  margin-top: 1.15em;
+}
+
+html[data-theme] .main .study-reader .practice-dialog .practice-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px clamp(18px, 2.8vw, 30px);
+  background: var(--f-sheet);
+}
+
+html[data-theme] .main .study-reader .practice-dialog .practice-foot button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  margin: 0;
+  padding: 7px 13px;
+  border-radius: 2px;
+  font: 600 .78rem/1.55 var(--f-ui);
+  letter-spacing: .035em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color .18s ease, border-color .18s ease, background-color .18s ease;
+}
+
+html[data-theme] .main .study-reader .practice-dialog .practice-nav {
+  color: var(--f-ink-soft);
+  background: transparent;
+  border: 1px solid var(--f-rule-strong);
+}
+
+html[data-theme] .main .study-reader .practice-dialog .practice-nav:hover:not(:disabled),
+html[data-theme] .main .study-reader .practice-dialog .practice-nav:focus-visible:not(:disabled) {
+  color: var(--f-accent-deep);
+  background: var(--f-wash);
+  border-color: var(--f-accent);
+}
+
+html[data-theme] .main .study-reader .practice-dialog .practice-nav:disabled {
+  opacity: .35;
+  cursor: default;
+}
+
+html[data-theme] .main .study-reader .practice-dialog .practice-locate {
+  color: var(--f-accent-deep);
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--f-accent) 40%, transparent);
+  text-underline-offset: .22em;
+}
+
+html[data-theme] .main .study-reader .practice-dialog .practice-locate:is(:hover, :focus-visible) {
+  color: var(--f-accent);
+  background: var(--f-wash);
+}
+
+html[data-theme] .main .study-reader .practice-dialog :is(button, a):focus-visible {
+  outline: 2px solid var(--f-accent);
+  outline-offset: 2px;
+}
+
+/* —— 8.4 窄屏：练习面板改为整页 + 顶部横排题号 —— */
+@media (max-width: 760px) {
+  html[data-theme] .main .study-reader .practice-dialog {
+    width: 100vw;
+    height: 100dvh;
+    max-width: 100vw;
+    max-height: 100dvh;
+    margin: 0;
+    border: 0;
+    border-top: 2px solid var(--f-metal);
+    border-radius: 0;
+  }
+
+  html[data-theme] .main .study-reader .practice-dialog .practice-head {
+    padding: 16px 16px 12px;
+  }
+
+  html[data-theme] .main .study-reader .practice-dialog .practice-progress {
+    padding: 0 16px 12px;
+  }
+
+  html[data-theme] .main .study-reader .practice-dialog .practice-note {
+    font-size: .7rem;
+  }
+
+  html[data-theme] .main .study-reader .practice-dialog .practice-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  html[data-theme] .main .study-reader .practice-dialog .practice-list {
+    flex-direction: row;
+    gap: 6px;
+    padding: 10px 14px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    border-right: 0;
+    border-bottom: 1px solid var(--f-rule);
+  }
+
+  html[data-theme] .main .study-reader .practice-dialog .practice-jump {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 50px;
+    min-height: 44px;
+    padding: 6px 8px;
+    border-left: 0;
+    border-bottom: 2px solid transparent;
+  }
+
+  html[data-theme] .main .study-reader .practice-dialog .practice-jump[aria-current="true"] {
+    border-left-color: transparent;
+    border-bottom-color: var(--f-accent);
+    box-shadow: none;
+  }
+
+  html[data-theme] .main .study-reader .practice-dialog .practice-jump .jump-source {
+    display: none;
+  }
+
+  html[data-theme] .main .study-reader .practice-dialog .jump-num {
+    font-size: .8rem;
+  }
+
+  html[data-theme] .main .study-reader .practice-dialog .practice-stage {
+    padding: 18px 16px 26px;
+  }
+
+  html[data-theme] .main .study-reader .practice-dialog .practice-foot {
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+  }
+
+  html[data-theme] .main .study-reader .practice-dialog .practice-foot button {
+    min-height: 42px;
+    padding: 6px 10px;
+    font-size: .75rem;
+  }
+
+  html[data-theme] .main .study-reader .practice-dialog .practice-locate {
+    padding-inline: 6px;
+    font-size: .73rem;
+  }
+}
+
+@media (pointer: coarse) {
+  html[data-theme] .main .study-reader .reader-side .study-action {
+    min-height: 44px;
+  }
+
+  html[data-theme] .main .study-reader .post-content .reading-exercise .practice-rate button {
+    min-height: 44px;
+  }
+}
+
+@media print {
+  html[data-theme] .main .study-reader :is(.reader-study-strip, .practice-state, .practice-rate, .study-actions, .practice-dialog) {
+    display: none !important;
+  }
