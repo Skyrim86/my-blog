@@ -1,11 +1,8 @@
-# 课程目录的单一事实源（schema_version 2）。
-# 页面只展示 status: published 的课程和资源；草稿与审阅中内容不进入公开构建。
-# 每门课的 resources 顺序即页面显示顺序；空分组自动隐藏。
 schema_version: 2
 meta:
   title: 课程
   intro: 按学科编排的课程目录。每一门课以一套公开讲义为主线，逐步校订成可连续阅读的中文读本。
-  updated: '2026-12-24'
+  updated: '2026-12-21'
 subjects:
 - id: mathematics
   name: 数学
