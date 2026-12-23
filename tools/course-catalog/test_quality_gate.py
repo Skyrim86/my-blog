@@ -219,6 +219,126 @@ class QualityGateV2Tests(unittest.TestCase):
         errors, _, _ = ctb.audit(self.root, check_site=False, check_math=False)
         self.assertTrue(any("所有者批准未绑定当前发布清单指纹" in e for e in errors), errors)
 
+    def _owner_approval_fixture(self, ev):
+        return {
+            "schema": qg.APPROVAL_SCHEMA, "approval_kind": "pilot_publication",
+            "reader_id": "demo", "course_id": "demo",
+            "approved_by": "owner", "approved_at": "2026-12-23T12:00:00+08:00",
+            "quote": "fixture only: owner approves release",
+            "content_fingerprint": ev["content_fingerprint"],
+            "release_fingerprint": ev["release_fingerprint"],
+            "scope": {"chapters": ["ch01"], "deliverables": ["pdf", "html", "source"]},
+            "accepted_issues": [],
+        }
+
+    def _approval_errors(self, ev, approval):
+        """Write approval-shaped YAML in the isolated fixture and audit the publication path."""
+        self._write(ev, approval=False, published=True)
+        path = self.root / APPROVAL_REL
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if isinstance(approval, bytes):
+            path.write_bytes(approval)
+        elif isinstance(approval, str):
+            path.write_text(approval, encoding="utf-8")
+        else:
+            path.write_text(yaml.safe_dump(approval, allow_unicode=True, sort_keys=False), encoding="utf-8")
+        try:
+            errors, _, _ = ctb.audit(self.root, check_site=False, check_math=False)
+        except Exception as exc:  # a malformed approval must be a controlled rejection, never a traceback
+            self.fail(f"审计因非法批准记录抛出未捕获异常 {type(exc).__name__}: {exc}")
+        return errors
+
+    # F1: independent owner approval must fail closed for empty/non-mapping/unreadable/malformed records.
+    def test_empty_or_non_mapping_owner_approval_blocks_publication(self):
+        raw_cases = {
+            "blank": "  \n\t\n",
+            "yaml-null": "null\n",
+            "empty-mapping": "{}\n",
+            "empty-sequence": "[]\n",
+            "false": "false\n",
+            "string": "owner approved\n",
+            "number": "42\n",
+            "malformed-yaml": "schema: [unterminated\n",
+            "invalid-utf8": b"\xff\xfe\x00\x00",
+        }
+        for name, raw in raw_cases.items():
+            with self.subTest(name=name):
+                errors = self._approval_errors(self.base, raw)
+                self.assertTrue(any("批准记录" in e for e in errors), errors)
+
+    def test_approval_missing_or_invalid_required_fields_blocks_publication(self):
+        required = (
+            "schema", "approval_kind", "reader_id", "course_id", "approved_by",
+            "approved_at", "quote", "content_fingerprint", "release_fingerprint", "scope",
+        )
+        for field in required:
+            with self.subTest(field=field):
+                app = self._owner_approval_fixture(self.base)
+                app.pop(field)
+                errors = self._approval_errors(self.base, app)
+                self.assertTrue(any("批准" in e for e in errors), (field, errors))
+
+    def test_approval_wrong_field_types_are_controlled_rejections(self):
+        malformed = {
+            "schema-list": ("schema", [qg.APPROVAL_SCHEMA]),
+            "approval-kind-list": ("approval_kind", ["pilot_publication"]),
+            "reader-id-number": ("reader_id", 123),
+            "course-id-null": ("course_id", None),
+            "approved-by-list": ("approved_by", ["owner"]),
+            "approved-at-number": ("approved_at", 20261223),
+            "quote-mapping": ("quote", {"text": "approved"}),
+            "content-fingerprint-number": ("content_fingerprint", 123),
+            "release-fingerprint-list": ("release_fingerprint", ["0" * 64]),
+            "scope-sequence": ("scope", ["ch01"]),
+            "scope-chapters-string": (("scope", "chapters"), "ch01"),
+            "scope-chapters-non-string": (("scope", "chapters"), ["ch01", {"id": "ch02"}]),
+            "scope-deliverables-mapping": (("scope", "deliverables"), {"kinds": ["pdf"]}),
+            "scope-deliverables-non-string": (("scope", "deliverables"), ["pdf", 1]),
+            "accepted-issues-null": ("accepted_issues", None),
+            "accepted-issues-string": ("accepted_issues", "D-ACC"),
+            "accepted-issues-mappings": ("accepted_issues", [{"id": "D-ACC"}, {"id": "D-OTHER"}]),
+        }
+        for name, (key, value) in malformed.items():
+            with self.subTest(name=name):
+                app = self._owner_approval_fixture(self.base)
+                if isinstance(key, tuple):
+                    app[key[0]][key[1]] = value
+                else:
+                    app[key] = value
+                errors = self._approval_errors(self.base, app)
+                self.assertTrue(errors, name)
+                self.assertTrue(any("批准" in e for e in errors), (name, errors))
+
+    def test_approval_wrong_scope_fingerprint_or_identity_rejects(self):
+        mismatches = {
+            "schema": ("schema", "course-owner-approval-v0"),
+            "approval-kind": ("approval_kind", "publication"),
+            "reader-id": ("reader_id", "other"),
+            "course-id": ("course_id", "other"),
+            "content-fingerprint": ("content_fingerprint", "0" * 64),
+            "release-fingerprint": ("release_fingerprint", "f" * 64),
+            "scope-chapters": (("scope", "chapters"), ["ch02"]),
+            "scope-chapters-extra": (("scope", "chapters"), ["ch01", "ch02"]),
+            "scope-chapters-duplicate": (("scope", "chapters"), ["ch01", "ch01"]),
+            "scope-deliverables": (("scope", "deliverables"), ["pdf", "html"]),
+            "scope-deliverables-extra": (("scope", "deliverables"), ["pdf", "html", "source", "extra"]),
+            "scope-deliverables-duplicate": (("scope", "deliverables"), ["pdf", "pdf", "html", "source"]),
+        }
+        for name, (key, value) in mismatches.items():
+            with self.subTest(name=name):
+                app = self._owner_approval_fixture(self.base)
+                if isinstance(key, tuple):
+                    app[key[0]][key[1]] = value
+                else:
+                    app[key] = value
+                errors = self._approval_errors(self.base, app)
+                self.assertTrue(errors, (name, errors))
+
+    def test_complete_approval_fixture_remains_valid(self):
+        app = self._owner_approval_fixture(self.base)
+        errors = self._approval_errors(self.base, app)
+        self.assertEqual(errors, [])
+
     # G2: two-layer fingerprints cover assets/source/evidence/deliverables, and stale reviews/approval fail
     def test_referenced_image_change_invalidates_review_binding(self):
         self._write(self.base, published=False)

@@ -256,6 +256,105 @@ def _validate_review_record(root: Path, prefix: str, direction: str, rv: Any, *,
     return errors
 
 
+def _validate_owner_approval(
+    approval: Any,
+    *,
+    reader_id: str,
+    policy: dict,
+    manifest: dict,
+    expected_content: str,
+    expected_release: str,
+    expected_ids: list[str],
+    required_kinds: list[str],
+    evidence_chapters: dict,
+) -> list[str]:
+    """Validate a separate owner approval record fail-closed.
+
+    This checks structure and version binding only. It does not authenticate the
+    real-world identity of the owner named in the file.
+    """
+    prefix = f"{reader_id}: 独立所有者批准记录"
+    if not isinstance(approval, dict) or not approval:
+        actual = "空映射" if isinstance(approval, dict) else "空值" if approval is None else type(approval).__name__
+        return [f"{prefix}必须是非空映射（实际 {actual}），不能作为有效发布批准"]
+
+    errors: list[str] = []
+    if approval.get("schema") != APPROVAL_SCHEMA:
+        errors.append(f"{reader_id}: 批准记录 schema 必须是 {APPROVAL_SCHEMA}")
+    if approval.get("approval_kind") != policy.get("approval_kind"):
+        errors.append(f"{reader_id}: 批准记录 kind 与可信政策不符")
+    if approval.get("reader_id") != reader_id or approval.get("course_id") != manifest.get("course_id"):
+        errors.append(f"{reader_id}: 批准记录 reader/course 不匹配")
+    for field in ("approved_by", "approved_at", "quote"):
+        if not isinstance(approval.get(field), str) or not approval.get(field, "").strip():
+            errors.append(f"{reader_id}: 独立批准记录缺少 {field}")
+
+    content_fp = approval.get("content_fingerprint")
+    if not isinstance(content_fp, str) or not SHA_RE.fullmatch(content_fp):
+        errors.append(f"{reader_id}: 批准记录 content_fingerprint 缺失或格式不合法")
+    elif content_fp != expected_content:
+        errors.append(f"{reader_id}: 所有者批准未绑定当前内容指纹（正文/图像/来源/归档变化会使旧批准失效）")
+
+    release_fp = approval.get("release_fingerprint")
+    if not isinstance(release_fp, str) or not SHA_RE.fullmatch(release_fp):
+        errors.append(f"{reader_id}: 批准记录 release_fingerprint 缺失或格式不合法")
+    elif release_fp != expected_release:
+        errors.append(f"{reader_id}: 所有者批准未绑定当前发布清单指纹（证据或交付物变化会使旧批准失效）")
+
+    scope_obj = approval.get("scope")
+    scope_chapters: list[str] | None = None
+    scope_deliverables: list[str] | None = None
+    if not isinstance(scope_obj, dict) or not scope_obj:
+        errors.append(f"{reader_id}: 批准记录 scope 必须是非空映射")
+    else:
+        raw_chapters = scope_obj.get("chapters")
+        if not isinstance(raw_chapters, list) or any(not isinstance(x, str) or not x.strip() for x in raw_chapters):
+            errors.append(f"{reader_id}: 批准记录 scope.chapters 必须是字符串列表")
+        else:
+            scope_chapters = raw_chapters
+        raw_deliverables = scope_obj.get("deliverables")
+        if not isinstance(raw_deliverables, list) or any(not isinstance(x, str) or not x.strip() for x in raw_deliverables):
+            errors.append(f"{reader_id}: 批准记录 scope.deliverables 必须是字符串列表")
+        else:
+            scope_deliverables = raw_deliverables
+    if scope_chapters is not None and sorted(scope_chapters) != expected_ids:
+        errors.append(f"{reader_id}: 批准范围 chapters 与政策允许/当前候选不一致")
+    if scope_deliverables is not None and sorted(scope_deliverables) != sorted(required_kinds):
+        errors.append(f"{reader_id}: 批准范围 deliverables 与政策要求不一致")
+
+    accepted_ids: list[str] = []
+    for ch in evidence_chapters.values():
+        if not isinstance(ch, dict):
+            continue
+        issues = ch.get("issues")
+        if not isinstance(issues, list):
+            continue
+        for issue in issues:
+            if (
+                isinstance(issue, dict)
+                and issue.get("severity") in SUBSTANTIVE
+                and issue.get("status") == "accepted"
+                and isinstance(issue.get("id"), str)
+            ):
+                accepted_ids.append(issue["id"])
+    accepted_ids.sort()
+
+    if "accepted_issues" in approval:
+        raw_accepted = approval.get("accepted_issues")
+        if not isinstance(raw_accepted, list) or any(not isinstance(x, str) or not x.strip() for x in raw_accepted):
+            errors.append(f"{reader_id}: 批准记录 accepted_issues 必须是字符串列表")
+            approval_accepted: list[str] | None = None
+        else:
+            approval_accepted = sorted(raw_accepted)
+    else:
+        approval_accepted = []
+    if approval_accepted is not None and approval_accepted != accepted_ids:
+        errors.append(
+            f"{reader_id}: 所有者批准接受的实质限制清单 {approval_accepted} 与证据 accepted 状态 {accepted_ids} 不一致"
+        )
+    return errors
+
+
 def validate_quality(
     root: Path,
     manifest: dict,
@@ -703,7 +802,6 @@ def validate_quality(
         if policy.get("require_owner_approval", True) is True:
             approval_rel = policy_entry.get("approval_file")
             approval_path = _safe_repo_path(root, approval_rel)
-            approval = None
             if approval_path is None:
                 errors.append(f"{reader_id}: 可信政策未配置有效的 owner approval_file")
             elif not approval_path.is_file():
@@ -713,39 +811,16 @@ def validate_quality(
                     approval = _read_yaml(approval_path)
                 except Exception as exc:
                     errors.append(f"{reader_id}: 读取所有者批准记录失败：{exc}")
-            if isinstance(approval, dict) and approval:
-                if approval.get("schema") != APPROVAL_SCHEMA:
-                    errors.append(f"{reader_id}: 批准记录 schema 必须是 {APPROVAL_SCHEMA}")
-                if approval.get("approval_kind") != policy.get("approval_kind"):
-                    errors.append(f"{reader_id}: 批准记录 kind 与可信政策不符")
-                if approval.get("reader_id") != reader_id or approval.get("course_id") != manifest.get("course_id"):
-                    errors.append(f"{reader_id}: 批准记录 reader/course 不匹配")
-                for field in ("approved_by", "approved_at", "quote"):
-                    if not isinstance(approval.get(field), str) or not approval.get(field, "").strip():
-                        errors.append(f"{reader_id}: 独立批准记录缺少 {field}")
-                if approval.get("content_fingerprint") != overall_content:
-                    errors.append(f"{reader_id}: 所有者批准未绑定当前内容指纹（正文/图像/来源/归档变化会使旧批准失效）")
-                if approval.get("release_fingerprint") != expected_release:
-                    errors.append(f"{reader_id}: 所有者批准未绑定当前发布清单指纹（证据或交付物变化会使旧批准失效）")
-                scope_obj = approval.get("scope") if isinstance(approval.get("scope"), dict) else {}
-                if sorted(scope_obj.get("chapters") or []) != expected_ids:
-                    errors.append(f"{reader_id}: 批准范围 chapters 与政策允许/当前候选不一致")
-                if sorted(scope_obj.get("deliverables") or []) != sorted(required_kinds):
-                    errors.append(f"{reader_id}: 批准范围 deliverables 与政策要求不一致")
-                accepted_ids = sorted(
-                    issue.get("id") for ch in evidence_chapters.values() if isinstance(ch, dict)
-                    for issue in (ch.get("issues") or []) if isinstance(issue, dict)
-                    and issue.get("severity") in SUBSTANTIVE and issue.get("status") == "accepted"
-                )
-                approval_accepted = sorted(approval.get("accepted_issues") or [])
-                if approval_accepted != accepted_ids:
-                    errors.append(
-                        f"{reader_id}: 所有者批准接受的实质限制清单 {approval_accepted} 与证据 accepted 状态 {accepted_ids} 不一致"
+                else:
+                    approval_errors = _validate_owner_approval(
+                        approval, reader_id=reader_id, policy=policy, manifest=manifest,
+                        expected_content=overall_content, expected_release=expected_release,
+                        expected_ids=expected_ids, required_kinds=required_kinds,
+                        evidence_chapters=evidence_chapters,
                     )
-                notes.append(f"{reader_id}: 已见独立所有者批准记录（结构+版本绑定）；CI/本工具不认证现实身份，批准由所有者人工提供")
-            elif policy.get("require_owner_approval", True) is True and approval is None:
-                # already reported missing; no duplicate message required
-                pass
+                    errors.extend(approval_errors)
+                    if not approval_errors:
+                        notes.append(f"{reader_id}: 已见独立所有者批准记录（结构+版本绑定）；CI/本工具不认证现实身份，批准由所有者人工提供")
         elif evidence.get("pilot") is True:
             errors.append(f"{reader_id}: 可信政策未要求批准但证据自称 pilot；拒绝候选自声明试点")
         notes.append(f"{reader_id}: 发布清单指纹 {expected_release[:12]}…（绑定 {len(checks)} 项技术检查与 {len(deliverables)} 项交付物）")

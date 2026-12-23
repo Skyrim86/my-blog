@@ -77,7 +77,7 @@ release_fingerprint: <对 evidence 全文(除本字段)+已校验 deliverables �
 
 1. **内容指纹 `content_fingerprint`**：由 *实际* 已固定章节集合（政策 allowed_publish_units 必须恰好覆盖）、正文实际哈希、每个章节被引用的**所有公开资产实际哈希**、每章 source locator/成员哈希、来源归档版本/许可计算。`assets` 必须列出正文 `reader-figure` 引用的每个文件；遗漏/多列/路径越界/实际 hash 变 → 门禁失败；已有审查绑定 `candidate_content_sha256`、`candidate_sha256`，图像修补而不复审即失败。来源归档在本机存在时实际计算归档 sha256 与成员；CI 无过程区归档时明确警告“未验证归档实际字节，仅验证 evidence 登记字段，不作实际复算”，绝不声称已复算。本地真实发布须先满足必需技术检查（含本机归档核对）。
 2. **发布清单指纹 `release_fingerprint`**：对整个 evidence（除 `release_fingerprint` 本身）做规范 JSON 排序哈希；其中含所有审查/覆盖/问题/技术检查及 `deliverables` 声明的 PDF/HTML/源包实际 SHA-256。声明哈希先与实际文件比对；实际交付物任一字节变化先报哈希不符；若同时改 evidence 声明而不更新发布指纹/所有者批准，则发布指纹或批准失配。原文/报告/证据的任何字段变化都会改变发布指纹；`approval` 不在此 payload 内，故无自引用循环。
-3. **独立批准**：`approval_file` 必须 `schema: course-owner-approval-v1`、`approval_kind` 与政策一致、reader/course 匹配、`approved_by/approved_at/quote` 非空、`content_fingerprint`=当前内容指纹、`release_fingerprint`=当前发布清单指纹、`scope.chapters`=政策允许范围、`scope.deliverables`=政策要求类型。证据中出现 `pilot_approval` 直接报错。内容、引用资产、来源成员、审查/报告、问题台账、技术证据或最终交付物任一实质变化 → 旧批准绑定失配。批准的环境（人/所有者）不能由普通生产自动写入；本门禁验证授权记录结构与版本绑定，不证明现实签名。正式发布前仍须人工验收。
+3. **独立批准**：`approval_file` 必须 `schema: course-owner-approval-v1`、`approval_kind` 与政策一致、reader/course 匹配、`approved_by/approved_at/quote` 非空、`content_fingerprint`=当前内容指纹、`release_fingerprint`=当前发布清单指纹、`scope.chapters`=政策允许范围、`scope.deliverables`=政策要求类型。证据中出现 `pilot_approval` 直接报错。内容、引用资产、来源成员、审查/报告、问题台账、技术证据或最终交付物任一实质变化 → 旧批准绑定失配。批准记录必须 **Fail Closed**：文件缺失、不可读、YAML 解析失败、空白、`null`、空映射 `{}`、序列、标量 `false`/字符串/数字、必填字段缺失或类型错误（包括 `scope.chapters`/`scope.deliverables`/`accepted_issues` 非字符串列表）一律以受控错误拒绝发布，不能跳过批准校验或抛出未捕获异常。批准的环境（人/所有者）不能由普通生产自动写入；本门禁验证授权记录结构与版本绑定，不证明现实签名。正式发布前仍须人工验收。
 
 ### 2.2 真实阻断与所有者接受（不得把未解决写成已解决）
 
@@ -117,10 +117,11 @@ python -X utf8 tools/course-studio/test_ui.py
 & 'D:\DevEnv\toolchains\Git\bin\bash.exe' scripts/push-blog.sh --validate-only
 ```
 
-`test_quality_gate.py` 实际在临时目录验证：Reviewing 证据无批准可过、完整绑定的所有者批准夹具可发布；pilot=false 无效；嵌在 evidence 的批准拒绝；缺批准/批准指纹不符阻断；改引用资产、来源成员、报告、证据、交付物均阻断旧审查/指纹/批准；delta 复核仅可 Reviewing、最终发布要求 full；缺必需技术检查/把必需项标不适用、缺/重覆盖小节、无依据 NA、producer 自审、未解决 P1、旧基线改文均阻断；旧基线原样通过。`test_store.py` 验证真实临时副本保存/回滚与发布入口。**测试夹具中的 owner 批准仅属临时文件，绝不写入真实候选/公开仓库。**
+`test_quality_gate.py` 实际在临时目录验证：Reviewing 证据无批准可过、完整绑定的所有者批准夹具可发布；pilot=false 无效；嵌在 evidence 的批准拒绝；缺批准/批准指纹不符阻断；**批准文件存在但为空白/`null`/`{}`/`[]`/`false`/字符串/数字/坏 YAML/不可读编码，或字段缺失、类型错误（如 scope 非映射、chapters/deliverables/accepted_issues 非字符串列表、数组内混入映射）时均受控阻断，不抛未捕获异常**；错误 reader/course/scope/内容或发布指纹也拒绝；改引用资产、来源成员、报告、证据、交付物均阻断旧审查/指纹/批准；delta 复核仅可 Reviewing、最终发布要求 full；缺必需技术检查/把必需项标不适用、缺/重覆盖小节、无依据 NA、producer 自审、未解决 P1、旧基线改文均阻断；旧基线原样通过。`test_store.py` 验证真实临时副本保存/回滚与发布入口。**测试夹具中的 owner 批准仅属临时文件，绝不写入真实候选/公开仓库。**
 
 ### 6.1 返工段红→绿记录（真实命令输出）
 
 - 初次改版时旧 20 项测试发现：夹具使用旧 v1、manifest 字段写成 specialist 而非 mathematics、legacy 未设置 published、delta 调用误用 tuple；逐项修正后 20/20 OK；`test_store.py` 14/14 OK。
 - 负向项在最终候选对应实现后由同一测试实跑；与真实候选的对照：Reviewing 候选过（无批准），模拟 published 仅缺独立批准等具体失败，详见验收报告 §G。
+- 最终收尾 F1：先新增批准记录 Fail Closed 回归用例并观察到 10 项失败（空白/`null`/空映射/序列/标量被漏过，非法 scope/accepted_issues 类型触发未捕获 `TypeError`），随后把批准校验集中为 `_validate_owner_approval()` 的受控拒绝；质量门禁测试 **27/27 OK**。隔离临时批准夹具只在 `tempfile.TemporaryDirectory` 内有效；真实候选的独立批准文件仍不存在。
 - 真实 `check_textbooks` / `check_textbooks --self-test` / `validate-only` / `push-blog` 日志均在返工证据区，不以测试夹具代替真实运行。
