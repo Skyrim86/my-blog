@@ -30,6 +30,8 @@ from pathlib import Path
 
 import yaml
 
+from quality_gate import validate_publication_gate, validate_quality
+
 ROOT = Path(__file__).resolve().parents[2]
 SCHEMA = 'course-manifest-v1'
 TRANS_STATUS = {'not_started', 'draft', 'in_review', 'reviewed', 'approved', 'withdrawn'}
@@ -462,6 +464,29 @@ def audit(root: Path, *, check_site: bool = True, check_math: bool = True):
                 if (mc.get('publication') or {}).get('status') == 'published' and mid not in seen_mid:
                     errors.append(f'{cid}.yaml: {mid} 已 published，但 data/textbooks/{cid}.yaml 中没有该章')
             # 防重复上架/错配：公开正文中的 manifest_id 必须来自本课
+    # ---- ITERLIGHT 2.7 课程质量证据 / 旧版兼容基线 ----
+    # 公开正文逐章哈希已在上方验证与 manifest 绑定一致。旧课程只有在正文仍等于
+    # legacy 基线时才能沿用兼容；任何新正文或改动过的旧正文都必须有 course-quality-v1。
+    for cid, m in manifests.items():
+        hashes = {
+            c['manifest_id']: hashlib.sha256(c['body'].encode('utf-8')).hexdigest()
+            for c in data_chapters if c['reader_id'] == cid
+        }
+        if hashes:
+            # 有已发布章节：执行完整发布门禁（含技术检查证据与试点批准）。
+            q_errors, q_warnings, q_notes = validate_publication_gate(
+                root, m, cid, hashes, require_publish_ready=True
+            )
+        elif m.get('quality_evidence'):
+            # 全是草稿/审阅中：只校验候选证据结构，不要求技术检查或所有者批准。
+            q_errors, q_warnings, q_notes = validate_quality(
+                root, m, cid, chapter_hashes={}, require_publish_ready=False
+            )
+        else:
+            q_errors, q_warnings, q_notes = [], [], []
+        errors += [f'{cid}.yaml: {x}' for x in q_errors]
+        warnings += [f'{cid}.yaml: {x}' for x in q_warnings]
+        notes += q_notes
     # ---- public data / index ----
     old_paths = []
     for cid, m in manifests.items():
@@ -652,6 +677,9 @@ def _fixture():
 def run_self_tests() -> bool:
     """用临时文件树确认四类反例会被挡住。"""
     cases = []
+    original_body_sha = hashlib.sha256(
+        _fixture()[1]['chapters'][0]['body'].encode('utf-8')
+    ).hexdigest()
     def run_case(name, manifest, data, expect):
         with tempfile.TemporaryDirectory(prefix='course-textbook-selftest-') as td:
             root = Path(td)
@@ -674,6 +702,12 @@ def run_self_tests() -> bool:
                 }, allow_unicode=True, sort_keys=False), encoding='utf-8')
             (root / 'docs' / 'course-collection' / 'manifests' / 'demo.yaml').write_text(
                 yaml.safe_dump(manifest, allow_unicode=True, sort_keys=False), encoding='utf-8')
+            (root / 'docs' / 'course-collection' / 'legacy-publication-baseline.yaml').write_text(
+                yaml.safe_dump({
+                    'schema': 'course-legacy-publication-baseline-v1',
+                    'captured_at': '2026-12-23',
+                    'readers': {'demo': {'ch01': original_body_sha}},
+                }, allow_unicode=True, sort_keys=False), encoding='utf-8')
             (root / 'data' / 'textbooks').mkdir()
             (root / 'data' / 'textbooks' / 'demo.yaml').write_text(
                 yaml.safe_dump(data, allow_unicode=True, sort_keys=False), encoding='utf-8')
@@ -697,6 +731,11 @@ def run_self_tests() -> bool:
     run_case('缺少 manifest_id 阻断', m, d, 'manifest_id')
     m, d = mk(); d['chapters'][0]['body'] += '\n未重新审校的改动。\n'
     run_case('正文改动未重新绑定审校阻断', m, d, 'SHA-256')
+    m, d = mk(); d['chapters'][0]['body'] += '\n绕过新门禁的旧课改正文。\n'
+    m['chapters'][0]['translation']['manuscript_sha256'] = hashlib.sha256(
+        d['chapters'][0]['body'].encode('utf-8')
+    ).hexdigest()
+    run_case('旧课改正文且更新哈希仍被 2.7 门禁阻断', m, d, '旧基线')
     m, d = mk(); d['chapters'][0]['body'] += '\n{{< reader-block "Reasoning" "补充" "旧算例" >}}\n旧内容\n{{< /reader-block >}}\n'
     run_case('旧补充标签阻断', m, d, '补充标签')
     m, d = mk(); d['chapters'][0]['body'] = '{{< reader-exercise >}}\n题目\n<!-- solution -->\n答案\n{{< /reader-exercise >}}\n'

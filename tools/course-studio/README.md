@@ -36,7 +36,7 @@ python tools/course-studio/server.py            # http://127.0.0.1:1416
 
 - 保存课程：必须带 `expected_version`；已发布课程写后除 `export_manifest` 外还会跑 `check_textbooks`，保证不能通过把不完整的新读本设为 published 绕过内容门禁。失败恢复原目录与快照。
 - 保存章节：必须带 `bodyVersion` 与 `metaVersion`；保存正文/标题/摘要会更新清单哈希并把 `translation` 撤回 `in_review`、`publication` 撤回 `not_published`，三向审校回到未审。`mode` 仅 `draft` 或 `reviewing`。
-- 发布章节：`confirm_review: true` 且版本匹配；写 `approved` / `fidelity|mathematics|language = passed` / `published`，再跑门禁。发布不代替人工复核。
+- 发布章节：`confirm_review: true` 且版本匹配，并先通过 2.7 质量证据门禁（`quality_evidence` 的正文/报告/问题台账/技术检查与试点批准绑定）；2.6 旧章节只有仍等于 legacy 基线哈希才可沿用兼容。通过后才写 `approved` / `fidelity|mathematics|language = passed` / `published`，再跑门禁。`confirm_review` 单独不再能把改过的旧稿或新章节标成通过；发布不代替人工复核。契约见 `docs/course-collection/quality-gate.md`。
 - 新课程初始 `draft`、`resources: []`；新读本生成 book 与 manifest 骨架（`sources: []`），不能直接发布；有来源的读本才能新增章节。
 - PDF 出版（`POST /api/pdf/build`）：只调用 CourseForge 的 `build`（其门禁先通过），读 `builds/latest.json`，把 PDF 复制到 `static/downloads/courses/` 并登记为下载资源；默认 `reviewing`，勾选确认后才 `published`。需 CourseForge 仓库与工具链；不代替内容审阅。详见 `docs/course-studio.md`。
 - 发布站点只接受课程路径改动，并调用 `scripts/push-blog.sh --all <message>`。范围外工程改动会阻止发布。

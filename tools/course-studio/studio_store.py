@@ -17,6 +17,11 @@ from pathlib import Path
 
 import yaml
 
+_CATALOG_TOOLS = Path(__file__).resolve().parents[1] / "course-catalog"
+if str(_CATALOG_TOOLS) not in sys.path:
+    sys.path.insert(0, str(_CATALOG_TOOLS))
+from quality_gate import validate_publication_gate  # noqa: E402
+
 STATUSES = {"draft", "reviewing", "published"}
 KINDS = {"reader", "link", "download", "video"}
 SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
@@ -762,6 +767,15 @@ class StudioStore:
             raise StoreError("章节尚未登记到章节清单", 422, "CHAPTER_NOT_IN_MANIFEST")
         body = body_path.read_bytes().decode("utf-8")
         sha = _sha256_bytes(body.encode("utf-8"))
+        # 2.7：不得再用 confirm_review 自填 passed 绕过独立审查。旧课只有正文仍等于
+        # legacy 基线时才能沿用兼容；新/改正文必须有绑定当前哈希的 course-quality-v1。
+        q_errors, _, _ = validate_publication_gate(
+            self.root, manifest, reader, {mc["id"]: sha},
+            require_publish_ready=True, target_chapter=mc["id"],
+        )
+        if q_errors:
+            code = "PILOT_APPROVAL_REQUIRED" if any("首门试点" in e for e in q_errors) else "QUALITY_GATE_FAILED"
+            raise StoreError("2.7 课程质量门禁未通过：" + "；".join(q_errors[:8]), 422, code)
         new_book = copy.deepcopy(book)
         _, new_chapter = self._find_book_chapter(new_book, slug)
         new_chapter["status"] = "published"

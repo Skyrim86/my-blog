@@ -48,6 +48,18 @@ chapters: [...]
 
 ## 公开教材数据的硬约束
 
+### 2.7 质量证据与旧版兼容（2026-12-23）
+
+- 新读本、重制正文或任何与 2.6 公开基线不同的章节，manifest 须增加
+  `quality_evidence: docs/course-collection/reviews/<reader>-2.7.yaml`。证据格式、哈希绑定、
+  三方向报告、覆盖/问题台账、技术检查与试点所有者批准要求见
+  [课程质量证据门禁](../quality-gate.md)；由 `tools/course-catalog/quality_gate.py` 与
+  `check_textbooks.py` 校验，Course Studio `publish_chapter()` 同样调用。
+- 2.6 已公开的 17 章登记在 `../legacy-publication-baseline.yaml`，仅原样兼容。旧正文一旦改动，
+  即使更新 `translation.manuscript_sha256` 也会被阻断；不得把 legacy 基线当新稿免检通道。
+- `translation.status: approved` / `review.*: passed` 仍保留；2.7 证据另要求报告哈希与候选哈希
+  绑定，不能仅凭 `confirm_review` 自填。批准后任何正文/证据/报告改动都会使旧批准失效。
+
 - `data/textbooks/<reader>.yaml` 的每一章必须带 `manifest_id` 与 `status`；`status: published` 的章节必须对应 manifest 中 `approved` + 三方向复核通过 + `published` 且正文哈希一致；反过来 manifest 里 `published` 的章节必须出现在公开读本索引与 `course-chapters/<reader>/` 中。`draft`/`reviewing` 章节只留在清单与章节文件中，不进入公开页面或搜索。读本正文现为独立文件 `course-chapters/<reader>/<slug>.md`，不再内联在 `data/textbooks` 的 `body` 里。
 - 原文习题只用 `{{< reader-exercise source="…" >}}`，`source` 写原书/原课位置；不能写“本站原创”“自编”。没有 `source` 的习题会阻断。只有在用户要求并复核后另行制作的独立内容才可离开 `data/textbooks/`，不混入原文习题。
 - 补充内容只能放在 `reader-block` 中，中文标签用 `证明补全`、`推导补充`、`译者注`；禁止“补充算例”“原创习题”“拓展”“另一种证法”“课堂补充”“本站补写”等旧标签。正文里出现这些旧词也会阻断。

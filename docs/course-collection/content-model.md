@@ -141,6 +141,10 @@ chapters:
 - 适配器的 Blog 输出不会自动创建 PDF 资源条目：完整教材由 CourseForge 的 `build` 产出 PDF 后，把文件放到 `static/downloads/courses/`，在 `resources` 增加 `kind: download`、`status: published`、`url: /downloads/courses/…pdf` 并 `export_manifest.py` 更新快照；Aa 面板与课程门页会自动显示下载入口。当前 `regression-analysis-notes.pdf` 仅含已公开 4 / 18 单元（191 页，A4，封面/出版说明/目录/页码），不是全书。
 - CourseForge 构建仍要求自己的批准链（`build` / `release_approval` / `release_ready`）。Blog 的审核状态是网站展示与发布门禁，两者不可互相冒名；迁移既有内容时要保留真实审阅证据。
 
+### 6.1 2.7 质量证据门禁
+
+从 2026-12-23 起，新读本、重制正文或任何不同于 2.6 旧基线的章节还须在 manifest 中提供 `quality_evidence`。证据文件绑定当前正文/来源/三方向独立审查报告/全书终审/技术检查；`pilot: true` 的课程在发布前还必须有绑定同一候选包的所有者 `pilot_approval`。格式与人工签核边界见[课程质量证据门禁](quality-gate.md)。2.6 已公开 17 章按 `legacy-publication-baseline.yaml` 原样兼容；旧正文改动不再享有兼容例外。
+
 ## 7. 本地管理（Course Studio）
 
 `tools/course-studio/` 是本地维护工作台（见 [课程工作台](../course-studio.md)）：直接读写上述文件，保存前备份、写后过同一套门禁，失败回滚；只有显式发布章节/课程后才改公开状态。**它不是公开站点的运行时服务**，只监听 `127.0.0.1`，不进入 Hugo 构建和 GitHub Pages。

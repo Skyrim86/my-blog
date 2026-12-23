@@ -1,6 +1,7 @@
 """Course Studio 数据层测试：在临时副本上走真实文件、真实门禁与回滚。"""
 from __future__ import annotations
 
+import hashlib
 import shutil
 import subprocess
 import tempfile
@@ -10,14 +11,17 @@ from pathlib import Path
 import yaml
 
 import server
+from quality_gate import DIRECTIONS, candidate_bundle_sha256
 from studio_store import StoreError, StudioStore
 
 REPO = Path(__file__).resolve().parents[2]
 COPY_DIRS = ("course-chapters",)
 COPY_FILES = (
     "data/course-catalog.yaml",
+    "docs/course-collection/legacy-publication-baseline.yaml",
     "tools/course-catalog/export_manifest.py",
     "tools/course-catalog/check_textbooks.py",
+    "tools/course-catalog/quality_gate.py",
     "scripts/check-textbooks.mjs",
 )
 COPY_GLOBS = (
@@ -56,6 +60,71 @@ class StudioStoreTest(unittest.TestCase):
     def course_summary(self, course_id="regression-analysis"):
         return next(course for course in self.store.overview()["courses"] if course["id"] == course_id)
 
+    def _install_quality_evidence(self, chapter_id, body_sha, *, pilot=False, approval=False):
+        reviews = self.root / "docs/course-collection/reviews"
+        reviews.mkdir(parents=True, exist_ok=True)
+        report = reviews / f"{chapter_id}-review.md"
+        report.write_text("# 独立审查\n\n逐节覆盖，无未解决实质问题。\n", encoding="utf-8")
+        book_report = reviews / "book-review.md"
+        book_report.write_text("# 全书终审\n\n一致。\n", encoding="utf-8")
+        tech = reviews / "technical-checks.txt"
+        tech.write_text("static gate passed\n", encoding="utf-8")
+        manifest = self.store.load_manifest("regression-analysis")
+        source = manifest["sources"][0]
+        cand = body_sha
+        ev = {
+            "schema": "course-quality-v1", "course_id": "regression-analysis",
+            "reader_id": "regression-analysis", "candidate_version": "2.7.0-test",
+            "captured_at": "2026-12-23", "producer": "lead", "pilot": pilot,
+            "source": {
+                "id": source["id"], "archive_sha256": source["sha256"],
+                "license": source["rights"]["license"], "license_url": source["rights"].get("license_url", ""),
+            },
+            "chapters": {
+                chapter_id: {
+                    "candidate_sha256": cand,
+                    "source_locator": "stat501/Lesson01.html",
+                    "source_sha256": "c" * 64,
+                    "coverage_complete": True,
+                    "coverage": [{"source_locator": "Lesson01.html#1.1", "candidate_locator": "1.1",
+                                  "status": "covered", "evidence": "逐节对照。"}],
+                    "reviews": {direction: {
+                        "status": "passed", "reviewer": "independent-reviewer",
+                        "reviewed_at": "2026-12-23T10:00:00+08:00",
+                        "candidate_sha256": cand,
+                        "report": f"docs/course-collection/reviews/{chapter_id}-review.md",
+                        "report_sha256": hashlib.sha256(report.read_bytes()).hexdigest(),
+                    } for direction in DIRECTIONS},
+                    "issues": [],
+                }
+            },
+            "book_review": {
+                "status": "passed", "reviewer": "independent-book-reviewer",
+                "reviewed_at": "2026-12-23T11:00:00+08:00",
+                "report": "docs/course-collection/reviews/book-review.md",
+                "report_sha256": hashlib.sha256(book_report.read_bytes()).hexdigest(),
+            },
+            "technical_checks": [{
+                "id": "static-gate", "command": "python -X utf8 tools/course-catalog/check_textbooks.py --no-self-test --no-site --no-math",
+                "status": "passed", "checked_at": "2026-12-23T10:30:00+08:00",
+                "evidence": "docs/course-collection/reviews/technical-checks.txt",
+                "sha256": hashlib.sha256(tech.read_bytes()).hexdigest(),
+            }],
+        }
+        bundle = candidate_bundle_sha256(ev)
+        ev["candidate_bundle_sha256"] = bundle
+        ev["book_review"]["candidate_bundle_sha256"] = bundle
+        if approval:
+            ev["pilot_approval"] = {
+                "approved_by": "owner", "approved_at": "2026-12-23T12:00:00+08:00",
+                "quote": "同意发布", "candidate_bundle_sha256": bundle,
+            }
+        path = reviews / "regression-analysis-quality.yaml"
+        path.write_text(yaml.safe_dump(ev, allow_unicode=True, sort_keys=False), encoding="utf-8")
+        manifest["quality_evidence"] = "docs/course-collection/reviews/regression-analysis-quality.yaml"
+        (self.root / "docs/course-collection/manifests/regression-analysis.yaml").write_text(
+            yaml.safe_dump(manifest, allow_unicode=True, sort_keys=False), encoding="utf-8")
+
     def test_overview_detail_and_chapter_versions(self):
         overview = self.store.overview()
         self.assertGreaterEqual(len(overview["courses"]), 1)
@@ -84,7 +153,7 @@ class StudioStoreTest(unittest.TestCase):
             self.store.save_course({"expected_version": detail["version"], "course": course})
         self.assertEqual(caught.exception.code, "VERSION_CONFLICT")
 
-    def test_save_chapter_invalidates_review_and_publish_restores_it(self):
+    def test_save_chapter_invalidates_review_and_changed_legacy_cannot_publish(self):
         original = self.store.chapter_detail("regression-analysis", "lesson-03")
         changed_body = original["body"] + "\n\n本段用于测试保存与发布流程。\n"
         saved = self.store.save_chapter({
@@ -106,18 +175,19 @@ class StudioStoreTest(unittest.TestCase):
                 "bodyVersion": original["bodyVersion"], "metaVersion": original["metaVersion"],
             })
         self.assertEqual(caught.exception.code, "VERSION_CONFLICT")
-        published = self.store.publish_chapter({
-            "reader": "regression-analysis", "slug": "lesson-03", "confirm_review": True,
-            "bodyVersion": saved["bodyVersion"], "metaVersion": saved["metaVersion"],
-        })
-        self.assertEqual(published["status"], "published")
-        self.assertEqual(published["manifestState"]["translation"], "approved")
-        self.assertEqual(published["manifestState"]["publication"], "published")
-        self.assertEqual(published["manifestState"]["review"], {"fidelity": "passed", "mathematics": "passed", "language": "passed"})
-        self.assertEqual(self.course_summary()["publishedChapters"], 4)
+        with self.assertRaises(StoreError) as caught:
+            self.store.publish_chapter({
+                "reader": "regression-analysis", "slug": "lesson-03", "confirm_review": True,
+                "bodyVersion": saved["bodyVersion"], "metaVersion": saved["metaVersion"],
+            })
+        self.assertEqual(caught.exception.code, "QUALITY_GATE_FAILED")
+        self.assertIn("旧基线", str(caught.exception))
+        self.assertEqual(self.course_summary()["publishedChapters"], 3)
         manifest = self.store.load_manifest("regression-analysis")
         chapter = next(c for c in manifest["chapters"] if c["id"] == "lesson-03")
-        self.assertEqual(chapter["translation"]["manuscript_sha256"], published["bodyVersion"])
+        self.assertEqual(chapter["translation"]["status"], "in_review")
+        self.assertEqual(chapter["publication"]["status"], "not_published")
+        self.assertEqual(chapter["translation"]["manuscript_sha256"], saved["bodyVersion"])
 
     def test_publish_requires_review_confirmation(self):
         chapter = self.store.chapter_detail("regression-analysis", "lesson-03")
@@ -157,7 +227,7 @@ class StudioStoreTest(unittest.TestCase):
         self.assertEqual(rolled["course"]["status"], "draft")
         self.assertEqual(rolled["course"]["resources"][0]["status"], "draft")
 
-    def test_new_chapter_uses_existing_manifest_source_and_publishes(self):
+    def test_new_chapter_without_quality_evidence_cannot_publish(self):
         created = self.store.new_chapter({
             "reader": "regression-analysis", "slug": "lesson-test", "title": "测试新章",
             "description": "测试用新章节。", "body": "## 测试新章\n\n这是新增的测试正文。\n",
@@ -173,6 +243,50 @@ class StudioStoreTest(unittest.TestCase):
             "description": created["description"], "body": created["body"], "mode": "reviewing",
             "bodyVersion": created["bodyVersion"], "metaVersion": created["metaVersion"],
         })
+        with self.assertRaises(StoreError) as caught:
+            self.store.publish_chapter({
+                "reader": "regression-analysis", "slug": "lesson-test", "confirm_review": True,
+                "bodyVersion": saved["bodyVersion"], "metaVersion": saved["metaVersion"],
+            })
+        self.assertEqual(caught.exception.code, "QUALITY_GATE_FAILED")
+        self.assertEqual(self.course_summary()["publishedChapters"], 4)
+
+    def _new_quality_chapter(self, *, pilot=False, approval=False):
+        created = self.store.new_chapter({
+            "reader": "regression-analysis", "slug": "lesson-test", "title": "测试新章",
+            "description": "测试用新章节。", "body": "## 测试新章\n\n这是新增的测试正文。\n",
+        })
+        saved = self.store.save_chapter({
+            "reader": "regression-analysis", "slug": "lesson-test", "title": "测试新章",
+            "description": created["description"], "body": created["body"], "mode": "reviewing",
+            "bodyVersion": created["bodyVersion"], "metaVersion": created["metaVersion"],
+        })
+        self._install_quality_evidence("lesson-test", saved["bodyVersion"], pilot=pilot, approval=approval)
+        # 清单新增 quality_evidence 后 metaVersion 会变化；发布请求须使用最新版本。
+        return self.store.chapter_detail("regression-analysis", "lesson-test")
+
+    def test_new_chapter_with_complete_quality_evidence_publishes(self):
+        saved = self._new_quality_chapter(pilot=False)
+        published = self.store.publish_chapter({
+            "reader": "regression-analysis", "slug": "lesson-test", "confirm_review": True,
+            "bodyVersion": saved["bodyVersion"], "metaVersion": saved["metaVersion"],
+        })
+        self.assertEqual(published["status"], "published")
+        self.assertEqual(self.course_summary()["publishedChapters"], 5)
+
+    def test_pilot_without_owner_approval_is_blocked(self):
+        saved = self._new_quality_chapter(pilot=True, approval=False)
+        with self.assertRaises(StoreError) as caught:
+            self.store.publish_chapter({
+                "reader": "regression-analysis", "slug": "lesson-test", "confirm_review": True,
+                "bodyVersion": saved["bodyVersion"], "metaVersion": saved["metaVersion"],
+            })
+        self.assertEqual(caught.exception.code, "PILOT_APPROVAL_REQUIRED")
+        self.assertIn("首门试点", str(caught.exception))
+        self.assertEqual(self.course_summary()["publishedChapters"], 4)
+
+    def test_pilot_with_bound_owner_approval_publishes(self):
+        saved = self._new_quality_chapter(pilot=True, approval=True)
         published = self.store.publish_chapter({
             "reader": "regression-analysis", "slug": "lesson-test", "confirm_review": True,
             "bodyVersion": saved["bodyVersion"], "metaVersion": saved["metaVersion"],
