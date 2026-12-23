@@ -1,0 +1,26 @@
+# ITERLIGHT 2.7 · STAT 501 试点发布
+# 批准的候选版本：2.7.0-closeout.1
+# 本文件依据所有者在本会话中的明确决定整理。
+# 仅在所有者亲自确认、保存至可信政策指定路径后用于正式发布。
+# 发布前必须核对三份实际交付物的 SHA-256；任何不一致均不得发布。
+schema: course-owner-approval-v1
+approval_kind: pilot_publication
+reader_id: regression-analysis
+course_id: regression-analysis
+approved_by: "ITERLIGHT 项目所有者（本会话明确批准）"
+approved_at: "2026-12-23"
+quote: >-
+  选择 A，批准 STAT 501 2.7.0-closeout.1 第1–4课，绑定 content_fingerprint eed1ae5db65c294e84e428e43f5540050fa2d4b5b2ed18b5bf698b79bcdf34e2 和 release_fingerprint 5ace6e4792330b499c35d49f1d152802465430d89283ab9d7fc5addc8f8c9955，发布前核对实际交付物哈希。请准备批准记录及发布提示词。
+content_fingerprint: eed1ae5db65c294e84e428e43f5540050fa2d4b5b2ed18b5bf698b79bcdf34e2
+release_fingerprint: 5ace6e4792330b499c35d49f1d152802465430d89283ab9d7fc5addc8f8c9955
+scope:
+  chapters:
+    - lesson-01
+    - lesson-02
+    - lesson-03
+    - lesson-04
+  deliverables:
+    - pdf
+    - html
+    - source
+accepted_issues: []

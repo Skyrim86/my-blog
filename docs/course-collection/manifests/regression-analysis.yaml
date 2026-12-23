@@ -1,4 +1,3 @@
-# course-manifest-v1 — 来源与章节清单。字段与状态含义见 README.md。
 schema: course-manifest-v1
 course_id: regression-analysis
 course:
@@ -38,9 +37,10 @@ sources:
     license: CC BY-NC 4.0
     license_url: https://creativecommons.org/licenses/by-nc/4.0/
     evidence_url: https://online.stat.psu.edu/stat501/
-    evidence_note: 官网主页 “About this course” 写明：“These notes are free to use under Creative Commons license CC BY-NC 4.0.”
-      课程页底部写明站内内容除另有标注外为 CC BY-NC 4.0。归档快照 index.html、Lesson01.html 等保留原文及链接。署名：Penn State Department of Statistics；现行笔记由
-      Iain Pardoe 基于 Laura Simon、Derek Young 原稿整理补充。非商业使用、翻译/改编与公开传播按 CC BY-NC 4.0 允许；本项目译本按 CC BY-NC-SA 4.0 共享。软件截图、商标等第三方内容逐项另核。
+    evidence_note: 官网主页 “About this course” 写明：“These notes are free to use under Creative Commons license
+      CC BY-NC 4.0.” 课程页底部写明站内内容除另有标注外为 CC BY-NC 4.0。归档快照 index.html、Lesson01.html 等保留原文及链接。署名：Penn State
+      Department of Statistics；现行笔记由 Iain Pardoe 基于 Laura Simon、Derek Young 原稿整理补充。非商业使用、翻译/改编与公开传播按 CC
+      BY-NC 4.0 允许；本项目译本按 CC BY-NC-SA 4.0 共享。软件截图、商标等第三方内容逐项另核。
     private_use: ALLOWED
     translation: ALLOWED
     public_distribution: ALLOWED
@@ -51,8 +51,8 @@ legacy:
   scope: 旧课程库中的回归分析学习包在 2026-12-08 已从站点撤下，不属于新标准稿件；旧学习包不是本读本的翻译来源。
   evidence: ../work/备份/courses-2026-12-08/regression-analysis/
   paths: []
-coverage_note: 2026-12-16：首次按新标准锁定 STAT 501 官方现行在线课程。范围含 13 个核心 lesson、官网标为 Optional Content 的 3 个专题、Notation 与 Minitab Procedures
-  两个参考附录，共 18 个翻译单元；主页 index.html 仅作来源与目录依据，不单独翻译。截至 2026-12-18，前四课已忠实译出、三方向独立复核通过并公开上线，其余 14 个单元 not_started。
+coverage_note: ITERLIGHT 2.7 定向发布（所有者批准 2.7.0-closeout.1）：范围仅 lesson-01–lesson-04，共 4 课 / 18 个登记单元；四章已按获批候选发布，其余
+  14 个单元保持 not_started。公开教材已替换为获批候选；其他课程与正式艺术资产未改。
 chapters:
 - id: lesson-01
   kind: lesson
@@ -63,7 +63,7 @@ chapters:
   source_url: https://online.stat.psu.edu/stat501/Lesson01.html
   translation:
     status: approved
-    manuscript_sha256: b8419c29e86b7939e40a3b53ee5b381b4a062d3af5e92e56273f525bdc116798
+    manuscript_sha256: e8642374b6ed58c4d60b27935dfac55186873755b99bca4ef09203edde066803
   review:
     fidelity: passed
     mathematics: passed
@@ -79,7 +79,7 @@ chapters:
   source_url: https://online.stat.psu.edu/stat501/Lesson02.html
   translation:
     status: approved
-    manuscript_sha256: 008b5a1e7280beb75e96d01db716c6d0e229ae88bbcfda26673fb73d3dbaa85f
+    manuscript_sha256: 51530b5ba05019f166a57065c652312b0fff46289feee77899abb60b94221c0d
   review:
     fidelity: passed
     mathematics: passed
@@ -95,7 +95,7 @@ chapters:
   source_url: https://online.stat.psu.edu/stat501/Lesson03.html
   translation:
     status: approved
-    manuscript_sha256: 061947c160aa69d48f8a4b6c434befaa24eea8e6e26358ad7aacccf513c50053
+    manuscript_sha256: 50d4331318e0a9ac04eab540a188f00a94ab28cb613d8988b77c1260f45bbd19
   review:
     fidelity: passed
     mathematics: passed
@@ -111,7 +111,7 @@ chapters:
   source_url: https://online.stat.psu.edu/stat501/Lesson04.html
   translation:
     status: approved
-    manuscript_sha256: d474250c2b4b705b807fb606d47eb46b88cef7e872bf7053e1ea1c0f32da1892
+    manuscript_sha256: c67f51a1f6c67647df6f4b65ea51c4158bda61612f22ec84b219174d4cd7459b
   review:
     fidelity: passed
     mathematics: passed
@@ -342,3 +342,4 @@ chapters:
     language: not_reviewed
   publication:
     status: not_published
+quality_evidence: docs/course-collection/reviews/regression-analysis-2.7/regression-analysis-2.7.yaml

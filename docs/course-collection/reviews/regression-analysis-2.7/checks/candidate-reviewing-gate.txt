@@ -1,0 +1,9 @@
+▸ 课程读本清单、内容与站点索引
+  · 清单 2 份，来源 2 份，章节/单元 31 条
+  · regression-analysis: 来源归档字节已在本机实际复算 sha256=9497a0ffe0b2…
+  · regression-analysis/lesson-01: 覆盖 31/31 必需+可选，引用资产 42，问题 26，未解决实质性问题 0 条未解决，0 条外部阻断，0 条待批准接受
+  · regression-analysis/lesson-02: 覆盖 31/31 必需+可选，引用资产 15，问题 26，未解决实质性问题 0 条未解决，0 条外部阻断，0 条待批准接受
+  · regression-analysis/lesson-03: 覆盖 16/16 必需+可选，引用资产 7，问题 5，未解决实质性问题 0 条未解决，0 条外部阻断，0 条待批准接受
+  · regression-analysis/lesson-04: 覆盖 68/68 必需+可选，引用资产 47，问题 12，未解决实质性问题 0 条未解决，0 条外部阻断，0 条待批准接受
+  ⚠ time-series-analysis.yaml: 来源归档不在本机（CI 正常跳过）：../../courseforge-library/courses/time-series-analysis/originals/stat510-online-2026-12-21/stat510-online-2026-12-21.zip
+✓ 课程来源/章节清单、旧读本下架、公开数据与搜索索引一致

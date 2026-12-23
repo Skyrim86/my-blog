@@ -1,0 +1,102 @@
+{
+  "overview": {
+    "http": 200,
+    "ok": true,
+    "publishedChapters": 0,
+    "publishDisabled": true,
+    "preview": {
+      "enabled": false,
+      "running": false,
+      "port": 1439,
+      "url": "http://127.0.0.1:1439",
+      "error": ""
+    }
+  },
+  "course_detail": {
+    "http": 200,
+    "chapters": [
+      [
+        "lesson-01",
+        "reviewing"
+      ],
+      [
+        "lesson-02",
+        "reviewing"
+      ],
+      [
+        "lesson-03",
+        "reviewing"
+      ],
+      [
+        "lesson-04",
+        "reviewing"
+      ]
+    ],
+    "resourceStatus": "published"
+  },
+  "chapter_before": {
+    "http": 200,
+    "ok": true,
+    "status": "reviewing",
+    "manifestState": {
+      "translation": "reviewed",
+      "publication": "not_published",
+      "review": {
+        "fidelity": "passed",
+        "mathematics": "passed",
+        "language": "passed"
+      }
+    },
+    "bodyVersion": "e8642374b6ed58c4d60b27935dfac55186873755b99bca4ef09203edde066803",
+    "metaVersion": "dbc0f0655a027aa1d0216405a4372e86d9f138041489f0a5b5fd341aed14033f",
+    "route": "/courses/regression-analysis/"
+  },
+  "validate_source": {
+    "http": 200,
+    "ok": true,
+    "level": "source",
+    "results": [
+      {
+        "name": "课程目录与清单快照",
+        "ok": true,
+        "returncode": null,
+        "cmd": "C:\\Users\\15350\\miniconda3\\python.exe -X utf8 tools/course-catalog/export_manifest.py --check",
+        "output_tail": "✓ 课程目录 schema_version 2 通过；已发布 2 门课；JSON 与 Markdown 一致"
+      },
+      {
+        "name": "课程内容、来源与章节清单",
+        "ok": true,
+        "returncode": null,
+        "cmd": "node scripts/check-textbooks.mjs --no-site --no-self-test",
+        "output_tail": " 31/31 必需+可选，引用资产 15，问题 26，未解决实质性问题 0 条未解决，0 条外部阻断，0 条待批准接受\n  · regression-analysis/lesson-03: 覆盖 16/16 必需+可选，引用资产 7，问题 5，未解决实质性问题 0 条未解决，0 条外部阻断，0 条待批准接受\n  · regression-analysis/lesson-04: 覆盖 68/68 必需+可选，引用资产 47，问题 12，未解决实质性问题 0 条未解决，0 条外部阻断，0 条待批准接受\n  · time-series-analysis 公式内容预检：✓ 公式内容预检通过：1 个文件，数学区里没有会让 KaTeX 报错的写法\n  · time-series-analysis 公式真检：✓ 公式真检通过：1 个文件、964 个数学区（去重后 580 条），全部能被 KaTeX 解析\n  ⚠ time-series-analysis.yaml: 来源归档不在本机（CI 正常跳过）：../../courseforge-library/courses/time-series-analysis/originals/stat510-online-2026-12-21/stat510-online-2026-12-21.zip\n✓ 课程来源/章节清单、旧读本下架、公开数据与搜索索引一致"
+      }
+    ]
+  },
+  "publish_without_owner_approval": {
+    "http": 422,
+    "code": "PILOT_APPROVAL_REQUIRED",
+    "error": "2.7 课程质量门禁未通过：regression-analysis: 缺少技术检查证据 technical_checks；regression-analysis: 缺少政策要求的必需技术检查 ['static-gate', 'courseforge-check', 'courseforge-preview-build', 'pdf-audit', 'candidate-blog-browser', 'candidate-standalone-browser', 'candidate-studio-api', 'source-archive-integrity']；regression-analysis: 缺少最终交付物 deliverables（PDF/HTML/源包哈希）；regression-analysis: 缺少必需最终交付物 ['pdf', 'html', 'source']；regression-analysis: 发布清单指纹与证据/交付物不一致（声明 fc833b6b606e…，重算 138f62893c7f…）；证据或交付物变化后必须重新批准；regression-analysis: 首门试点尚未获得所有者明确批准（独立批准记录 docs/course-collection/approvals/regression-analysis-pilot.yaml 缺失），不能发布；不得由执行代理填写/生成批准",
+    "ok": false
+  },
+  "chapter_after_blocked_publish": {
+    "http": 200,
+    "status": "reviewing",
+    "bodyVersion": "e8642374b6ed58c4d60b27935dfac55186873755b99bca4ef09203edde066803",
+    "metaVersion": "dbc0f0655a027aa1d0216405a4372e86d9f138041489f0a5b5fd341aed14033f",
+    "unchanged": true
+  },
+  "direct_publish_endpoint_locked": {
+    "http": 403,
+    "code": "PUBLISH_DISABLED",
+    "error": "课程工作台的直接发布已停用（--disable-publish）：请在 ITERLIGHT Studio 的「发布」工作区统一发布课程改动。"
+  },
+  "checks": {
+    "four_candidate_chapters_not_public": true,
+    "chapter_is_reviewing": true,
+    "source_validate_passes": true,
+    "publish_blocked_with_pilot_approval_required": true,
+    "blocked_publish_left_chapter_unchanged": true,
+    "direct_publish_disabled": true
+  },
+  "passed": true
+}

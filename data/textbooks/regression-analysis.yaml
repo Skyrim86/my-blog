@@ -1,4 +1,4 @@
-# 回归分析读本：元数据与章节索引。章节正文在 course-chapters/regression-analysis/<slug>.md。
+# 读本元数据与章节索引。章节正文在 course-chapters/<reader>/<slug>.md。
 name: Regression Methods
 published: '2026-12-18'
 byline:

@@ -1,0 +1,2050 @@
+schema: course-quality-v2
+course_id: regression-analysis
+reader_id: regression-analysis
+candidate_version: 2.7.0-closeout.1
+captured_at: '2026-12-23'
+producer: lead
+pilot: true
+source:
+  id: stat501-online-2026-12-16
+  archive_sha256: 9497a0ffe0b25968578551dabeba6610b58d8c5e3a796195f96d4246bdbdd725
+  license: CC BY-NC 4.0
+  license_url: https://creativecommons.org/licenses/by-nc/4.0/
+chapters:
+  lesson-01:
+    candidate_sha256: e8642374b6ed58c4d60b27935dfac55186873755b99bca4ef09203edde066803
+    source_locator: stat501/Lesson01.html
+    source_sha256: b2c631a5de59a9f2a56ee46979d4bda6020db8862d270f78a942f07610749ad0
+    assets:
+    - ref: stat501-l01-501_postive_slide_1.png
+      path: assets/images/course-reader/stat501-l01-501_postive_slide_1.png
+      sha256: 1554cc839957f07d42d674a5b4c08549d857baab96f379abcd9f73ff876198de
+    - ref: stat501-l01-501_postive_slide_2.png
+      path: assets/images/course-reader/stat501-l01-501_postive_slide_2.png
+      sha256: 8dc7a0b600ced904d635c624296e09e72a2717d0e75416e64ec5bfb1e7aa1393
+    - ref: stat501-l01-caution_1_plot.gif
+      path: assets/images/course-reader/stat501-l01-caution_1_plot.gif
+      sha256: 1def7ccfff7b59e8a1aa95968f48f8334175d0ad0b8f202151512d250cd28e76
+    - ref: stat501-l01-caution_1a_plot.gif
+      path: assets/images/course-reader/stat501-l01-caution_1a_plot.gif
+      sha256: a4b89389a8271095f39981ce3338ae84b908160612c38281b5c2a09c0603613e
+    - ref: stat501-l01-caution_2_plot.gif
+      path: assets/images/course-reader/stat501-l01-caution_2_plot.gif
+      sha256: 06a9060c802a4382d5b1b0b61baa7f874789819c8b5ab3ac4fa0238a729f76f0
+    - ref: stat501-l01-death_mag2_plot.gif
+      path: assets/images/course-reader/stat501-l01-death_mag2_plot.gif
+      sha256: 63859b2674de0770038b2a447281ae85731922eb1d972bbe6098dffa6fe4e5db
+    - ref: stat501-l01-death_mag_plot.gif
+      path: assets/images/course-reader/stat501-l01-death_mag_plot.gif
+      sha256: a0e07c38e1252cb43f440510d3e37a214845308ca686549f9f03e5ce7431f176
+    - ref: stat501-l01-fig-celsisufahrenheit-1.png
+      path: assets/images/course-reader/stat501-l01-fig-celsisufahrenheit-1.png
+      sha256: 0c76590b2db2a8abc2c7ba44fa871bcaa687ab9d9be005412d64e7b6373b700d
+    - ref: stat501-l01-fig-celsisufahrenheit2-1.png
+      path: assets/images/course-reader/stat501-l01-fig-celsisufahrenheit2-1.png
+      sha256: 0c76590b2db2a8abc2c7ba44fa871bcaa687ab9d9be005412d64e7b6373b700d
+    - ref: stat501-l01-fig-driversageht-1.png
+      path: assets/images/course-reader/stat501-l01-fig-driversageht-1.png
+      sha256: a1d24459fe2dca56f6e2219c11c740c01f0d0786acf9fbf75efcb0081cc70422
+    - ref: stat501-l01-fig-fevdatafitted-1.png
+      path: assets/images/course-reader/stat501-l01-fig-fevdatafitted-1.png
+      sha256: 22e170905d97a5a7459d08d00368e4e96a6ec2aa49e56fa5812d494027690b7e
+    - ref: stat501-l01-fig-fevdatafittedsub-1.png
+      path: assets/images/course-reader/stat501-l01-fig-fevdatafittedsub-1.png
+      sha256: c63eac73e2d7742ee3492969d1d7e2779b0c054e998d4aed7acabba7b7ff0323
+    - ref: stat501-l01-fig-gpavsentrance-1.png
+      path: assets/images/course-reader/stat501-l01-fig-gpavsentrance-1.png
+      sha256: 72a1c732deca8617a212ad7284ee31c6c5e0c088bb886ab7a2befa2f4dd313a9
+    - ref: stat501-l01-fig-gpavsentrance2-1.png
+      path: assets/images/course-reader/stat501-l01-fig-gpavsentrance2-1.png
+      sha256: 72a1c732deca8617a212ad7284ee31c6c5e0c088bb886ab7a2befa2f4dd313a9
+    - ref: stat501-l01-fig-gpavsentrance3-1.png
+      path: assets/images/course-reader/stat501-l01-fig-gpavsentrance3-1.png
+      sha256: 72a1c732deca8617a212ad7284ee31c6c5e0c088bb886ab7a2befa2f4dd313a9
+    - ref: stat501-l01-fig-gpavsentrance4-1.png
+      path: assets/images/course-reader/stat501-l01-fig-gpavsentrance4-1.png
+      sha256: 72a1c732deca8617a212ad7284ee31c6c5e0c088bb886ab7a2befa2f4dd313a9
+    - ref: stat501-l01-fig-htgpa-1.png
+      path: assets/images/course-reader/stat501-l01-fig-htgpa-1.png
+      sha256: 343e2037cbf17aa093becc7ee99586c231a7f0553daf7cb2d48d9a867cfe589a
+    - ref: stat501-l01-fig-htwt1-1.png
+      path: assets/images/course-reader/stat501-l01-fig-htwt1-1.png
+      sha256: 5cea178a621949fe46c95e050004d30fec69fd55fabf07cde49383b1d07859b7
+    - ref: stat501-l01-fig-htwt2-1.png
+      path: assets/images/course-reader/stat501-l01-fig-htwt2-1.png
+      sha256: 5cea178a621949fe46c95e050004d30fec69fd55fabf07cde49383b1d07859b7
+    - ref: stat501-l01-fig-husbwife1-1.png
+      path: assets/images/course-reader/stat501-l01-fig-husbwife1-1.png
+      sha256: abc4cd998ce1ebe13ff4a72dc3e012db19cc72824b276e91d0a2e4485d4f281f
+    - ref: stat501-l01-fig-husbwife2-1.png
+      path: assets/images/course-reader/stat501-l01-fig-husbwife2-1.png
+      sha256: 2488cafd61c44294cc322e48c62a297f53bda7c347abd9f27fcd00cf5741553e
+    - ref: stat501-l01-fig-povertydatafittedline-1.png
+      path: assets/images/course-reader/stat501-l01-fig-povertydatafittedline-1.png
+      sha256: 20f774bbf1c0d5debf5b00bd34ae40b1c0ad5d6ee3556e5a1079ad1d663333dd
+    - ref: stat501-l01-fig-povertydatascatter-1.png
+      path: assets/images/course-reader/stat501-l01-fig-povertydatascatter-1.png
+      sha256: d2aaeee380806a99912f7b0ebaa450bcbaefddb3a33d0beb0fad7cbd09996c96
+    - ref: stat501-l01-fig-samplegpaentrance4-1.png
+      path: assets/images/course-reader/stat501-l01-fig-samplegpaentrance4-1.png
+      sha256: 80acb0b1c8b02fa934066340baabe770ba3ae1b93cbee9621a0bd21bd7dc6cef
+    - ref: stat501-l01-fig-skincancer1-1.png
+      path: assets/images/course-reader/stat501-l01-fig-skincancer1-1.png
+      sha256: 650d9f2fd6158b0d109f496714324516941cc2d9b3e0dadd029f7b673dc47222
+    - ref: stat501-l01-fig-skincancer2-1.png
+      path: assets/images/course-reader/stat501-l01-fig-skincancer2-1.png
+      sha256: 0882bafdb6af2a478cb09de5d3022d6b45435b9a6cc7188c6aff83b7d77fa397
+    - ref: stat501-l01-fig-storiesheight-1.png
+      path: assets/images/course-reader/stat501-l01-fig-storiesheight-1.png
+      sha256: de1e3798dcb44fc28a8b3f2d322ceb1c00a6ca831ce2605bc0aaffdea0d54bf4
+    - ref: stat501-l01-fig1-4-plotly.png
+      path: assets/images/course-reader/stat501-l01-fig1-4-plotly.png
+      sha256: 46ec82da78ac2e23d750a3ea89d1274d8bf235613f3112f1e26a5c43deb7175f
+    - ref: stat501-l01-heart_wine_plot.gif
+      path: assets/images/course-reader/stat501-l01-heart_wine_plot.gif
+      sha256: 648ef7ebcaf7c33cb1a2231a3631c20aec46f83aae86f2ada280c1d909faf01e
+    - ref: stat501-l01-iqnorm.jpeg
+      path: assets/images/course-reader/stat501-l01-iqnorm.jpeg
+      sha256: 882ea0ab87825403552f648af5167ffe153b96847fd165978322dcfd1d4991ad
+    - ref: stat501-l01-mort_plot_rsq_01.png
+      path: assets/images/course-reader/stat501-l01-mort_plot_rsq_01.png
+      sha256: 423efcaa97e2b3132486d8668bc1521fd71bae08418f1536f11a1dd890a3b191
+    - ref: stat501-l01-negative_slope1.svg
+      path: assets/images/course-reader/stat501-l01-negative_slope1.svg
+      sha256: 3181d602639f96b9bc6a424e18cb9eac9e5a5dfd41dcdc9d8f8895ccc795e908
+    - ref: stat501-l01-negative_slope2.svg
+      path: assets/images/course-reader/stat501-l01-negative_slope2.svg
+      sha256: d925270e3c882f926a75adb30092c150bad1fa5373dcfdc5d00ce7805c8d372c
+    - ref: stat501-l01-positive_slope1.svg
+      path: assets/images/course-reader/stat501-l01-positive_slope1.svg
+      sha256: 2df79231114f73fc8eca6169829bcf43c4f7e7319c32d474f0fe5d7fd0a9848c
+    - ref: stat501-l01-positive_slope2.svg
+      path: assets/images/course-reader/stat501-l01-positive_slope2.svg
+      sha256: eeb402fc01d8c25e73cc9ad6a132b0fed54d38e3980eaf9c93e2e3aa74b24484
+    - ref: stat501-l01-regress_ht_wt_s.png
+      path: assets/images/course-reader/stat501-l01-regress_ht_wt_s.png
+      sha256: c30a00a8e857e47279db59453e5edc25566634a43703021054b1c1404035d5c3
+    - ref: stat501-l01-regressionplot_htwt.png
+      path: assets/images/course-reader/stat501-l01-regressionplot_htwt.png
+      sha256: 3470e50cae38df7f01bb2ea05e9865f6ee132017e4b5305049bb5254a79abaf4
+    - ref: stat501-l01-rlogo.png
+      path: assets/images/course-reader/stat501-l01-rlogo.png
+      sha256: 78b4fc7952f18bcdd48077dd52bb7eb5aa07141828ec743b9528445c47771582
+    - ref: stat501-l01-situation_1_plot.gif
+      path: assets/images/course-reader/stat501-l01-situation_1_plot.gif
+      sha256: dd83ee14ea846f06710701f5a0a3359900e6f8eae0cdc4fa779989efa38d0ac5
+    - ref: stat501-l01-situation_2_plot.gif
+      path: assets/images/course-reader/stat501-l01-situation_2_plot.gif
+      sha256: b4ea72071825c9878c82b1b94494276befc95f8126713ba3a8e7c4e98b6773e0
+    - ref: stat501-l01-thermometera.jpeg
+      path: assets/images/course-reader/stat501-l01-thermometera.jpeg
+      sha256: f4d29e253b85a4f8446df7cd861fe437f432a3164574764e43431e48651e1b1f
+    - ref: stat501-l01-thermometerb.jpeg
+      path: assets/images/course-reader/stat501-l01-thermometerb.jpeg
+      sha256: b5f77624282e8066d7862ba41d29863dc23d120386b15e69920fe9dc5cf810b0
+    chapter_content_sha256: d271cb1f6c1a56c3045ea2f72a484157ae8957e69f90f66a894d9d28976e619e
+    coverage_complete: true
+    coverage:
+    - section_id: L01-01
+      source_locator: Lesson01.html:L632–L654（h2 Overview；h3 Objectives）
+      candidate_locator: Overview / Objectives
+      status: covered
+      evidence: 候选 L1–L22；导语与 13 条学习目标齐全、顺序一致；H1 课程题名由读本元数据 title 承载。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L01-02
+      source_locator: Lesson01.html:L655–L728（h2 L655；h3 L665）
+      candidate_locator: 1.1 What is Simple Linear Regression? / Types of relationships
+      status: covered
+      evidence: 候选 L23–L68；定义 1.1、预测/响应术语、确定性 vs 统计关系、图 1.1–1.2、4 个统计关系例、2 个数据链接均在。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L01-03
+      source_locator: Lesson01.html:L729–L1389（h3 L1284/L1325/L1344/L1348）
+      candidate_locator: 1.2 What is the “Best Fitting Line”?（含 4 个 h3）
+      status: covered
+      evidence: 候选 L69–L306；图 1.3–1.12、表 1.1–1.3、最小二乘推导、正负斜率例、Minitab 四表、2 个数据链接均在；数值/alt 缺陷见 L01-03、L01-05、L01-06、L01-09、L01-10、L01-11、L01-12。（2.7
+        返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L01-04
+      source_locator: Lesson01.html:L1390–L1471（h3 L1393）
+      candidate_locator: 1.3 The Simple Linear Regression Model（What do b0 and b1 estimate?）
+      status: covered
+      evidence: 候选 L308–L357；子总体与抽样、图 1.13–1.15、LINE 四条件、ε 模型式、视频 1.1 均在；五组笔误 L01-13、epsilon L01-16。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L01-05
+      source_locator: Lesson01.html:L1472–L1668（h3 L1588/L1629/L1650）
+      candidate_locator: 1.4 What is The Common Error Variance?（ANOVA/Model Summary/Regression Equation）
+      status: covered
+      evidence: 候选 L359–L436；图 1.16–1.21、样本方差与 MSE 公式、3 个 h3、ANOVA/模型摘要/回归方程、视频 1.2 均在；R²(pred) 见 L01-04。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L01-06
+      source_locator: Lesson01.html:L1669–L1882（h3 L1747/L1757/L1781/L1846）
+      candidate_locator: 1.5 The Coefficient of Determination, R²（Characteristics/Interpretation/ANOVA/Model Summary）
+      status: covered
+      evidence: 候选 L439–L535；图 1.22–1.24、定义 1.2、SSR/SSE/SSTO 两例、Characteristics/Interpretation、ANOVA/Model Summary、视频 1.3–1.4 均在；第二例矛盾见
+        L01-01。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L01-07
+      source_locator: Lesson01.html:L1883–L1965（h3 L1943/L1948）
+      candidate_locator: '1.6 (Pearson) Correlation Coefficient, r（Correlation: Mort, Lat；Correlation: Lat, Mort）'
+      status: covered
+      evidence: 候选 L539–L604；r 的公式、符号、无量纲解释、两条 Minitab 输出、视频 1.5–1.6 均在；1.6/1.9 输出本地化处理一致。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L01-08
+      source_locator: Lesson01.html:L1966–L2042
+      candidate_locator: 1.7 Some Examples
+      status: covered
+      evidence: 候选 L607–L634；例 1.1–1.4、图 1.25–1.28、4 个数据链接均在；n、R²、r 复算一致。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L01-09
+      source_locator: Lesson01.html:L2043–L2463（h3 L2046/L2273）
+      candidate_locator: 1.8 R² Cautions / Try It!
+      status: covered
+      evidence: 候选 L637–L883；7 条注意事项、图 1.29–1.36、5 道 Try It 及解答、a/b/i–v 标签均在；生态相关、Old Faithful 与小数值见 L01-07、L01-08、L01-14、L01-15。（2.7
+        返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L01-10
+      source_locator: Lesson01.html:L2464–L2593（h3 L2514/L2539/L2571/L2578）
+      candidate_locator: 1.9 Hypothesis Test for the Population Correlation Coefficient（Steps/t distribution/Correlation/Final Note）
+      status: covered
+      evidence: 候选 L884–L974；检验四步、t 分布表、例 1.5、Minitab 输出、视频 1.7、图 1.37–1.38、t 检验条件均在；t 值复算一致。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L01-11
+      source_locator: Lesson01.html:L2594–L2678
+      candidate_locator: 1.10 Further Examples
+      status: covered
+      evidence: 候选 L976–L1014；例 1.6–1.7、图 1.39–1.42、2 个数据链接均在；例 1.7 子集见 L01-02。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L01-12
+      source_locator: Lesson01.html:L2679–L3016（h3 L2682/L2742）
+      candidate_locator: Software Help 1（Minitab 8 小节 + R 11 小节）
+      status: covered
+      evidence: 候选 L1015–L1276；19/19 个 h4、11 个代码块（与 HTML <pre> 逐字符一致）、数据/过程链接均覆盖；19 个小节见下列 coverage 项。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L01-13
+      source_locator: Lesson01.html:L2684–L2689（h4）
+      candidate_locator: Minitab Help 1 — Skin cancer mortality
+      status: covered
+      evidence: 候选 L1021–L1024；1 个“创建拟合线图”链接，无遗漏。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L01-14
+      source_locator: Lesson01.html:L2690–L2697（h4）
+      candidate_locator: Minitab Help 1 — Student height and weight
+      status: covered
+      evidence: 候选 L1025–L1030；执行基本回归、创建拟合线图、求 CI/PI 三个链接均在；源/候选均重复 for the response，见 L01-17。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L01-15
+      source_locator: Lesson01.html:L2698–L2704（h4）
+      candidate_locator: Minitab Help 1 — Skin cancer mortality (revisited)
+      status: covered
+      evidence: 候选 L1031–L1035；基本回归、获取样本相关两个链接均在。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L01-16
+      source_locator: Lesson01.html:L2705–L2711（h4）
+      candidate_locator: Minitab Help 1 — Building stories
+      status: covered
+      evidence: 候选 L1036–L1040；基本回归、获取样本相关两个链接均在。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L01-17
+      source_locator: Lesson01.html:L2712–L2718（h4）
+      candidate_locator: Minitab Help 1 — Driver’s age and distance
+      status: covered
+      evidence: 候选 L1041–L1045；基本回归、获取样本相关两个链接均在。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L01-18
+      source_locator: Lesson01.html:L2719–L2725（h4）
+      candidate_locator: Minitab Help 1 — Student’s height and GPA
+      status: covered
+      evidence: 候选 L1046–L1050；基本回归、获取样本相关两个链接均在。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L01-19
+      source_locator: Lesson01.html:L2726–L2732（h4）
+      candidate_locator: Minitab Help 1 — Teen birth rate and poverty
+      status: covered
+      evidence: 候选 L1051–L1055；基本回归、创建拟合线图两个链接均在。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L01-20
+      source_locator: Lesson01.html:L2733–L2741（h4）
+      candidate_locator: Minitab Help 1 — Lung function
+      status: covered
+      evidence: 候选 L1056–L1061；Data > Subset Worksheet 步骤 + 2 个链接均在。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L01-21
+      source_locator: Lesson01.html:L2749–L2765（h4）
+      candidate_locator: R Help 1 — Temperature
+      status: covered
+      evidence: 候选 L1066–L1077；1 个 R 代码块（109 字符），逐字符一致。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L01-22
+      source_locator: Lesson01.html:L2766–L2786（h4）
+      candidate_locator: R Help 1 — Skin cancer
+      status: covered
+      evidence: 候选 L1078–L1093；1 个 R 代码块（373 字符），逐字符一致。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L01-23
+      source_locator: Lesson01.html:L2787–L2813（h4）
+      candidate_locator: R Help 1 — Student height and weight
+      status: covered
+      evidence: 候选 L1094–L1115；1 个 R 代码块（442 字符），逐字符一致；SSE=597.386 与 predict 两值复算一致。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L01-24
+      source_locator: Lesson01.html:L2814–L2842（h4）
+      candidate_locator: R Help 1 — High school GPA and college test scores
+      status: covered
+      evidence: 候选 L1116–L1139；1 个 R 代码块（737 字符），逐字符一致；随机抽样无种子，仅核对注释算术内部一致。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L01-25
+      source_locator: Lesson01.html:L2843–L2864（h4）
+      candidate_locator: R Help 1 — Skin cancer
+      status: covered
+      evidence: 候选 L1140–L1156；1 个 R 代码块（212 字符），逐字符一致。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L01-26
+      source_locator: Lesson01.html:L2865–L2886（h4）
+      candidate_locator: R Help 1 — Temperature
+      status: covered
+      evidence: 候选 L1157–L1173；1 个 R 代码块（129 字符），逐字符一致。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L01-27
+      source_locator: Lesson01.html:L2887–L2909（h4）
+      candidate_locator: R Help 1 — Building stories
+      status: covered
+      evidence: 候选 L1174–L1191；1 个 R 代码块（222 字符），逐字符一致。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L01-28
+      source_locator: Lesson01.html:L2910–L2933（h4）
+      candidate_locator: R Help 1 — Driver’s age and distance
+      status: covered
+      evidence: 候选 L1192–L1210；1 个 R 代码块（213 字符），逐字符一致。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L01-29
+      source_locator: Lesson01.html:L2934–L2955（h4）
+      candidate_locator: R Help 1 — Student’s height and GPA
+      status: covered
+      evidence: 候选 L1211–L1227；1 个 R 代码块（215 字符），逐字符一致。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L01-30
+      source_locator: Lesson01.html:L2956–L2979（h4）
+      candidate_locator: R Help 1 — Teen birth rate and poverty
+      status: covered
+      evidence: 候选 L1228–L1246；1 个 R 代码块（315 字符），逐字符一致。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L01-31
+      source_locator: Lesson01.html:L2980–L3016（h4）
+      candidate_locator: R Help 1 — Lung function
+      status: covered
+      evidence: 候选 L1247–L1276；1 个 R 代码块（611 字符），逐字符一致；子集/全量模型与官方数据复算相符。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    reviews:
+      fidelity:
+        status: passed
+        reviewer: final-review-l01
+        reviewed_at: '2026-12-23'
+        scope: full_chapter
+        candidate_sha256: e8642374b6ed58c4d60b27935dfac55186873755b99bca4ef09203edde066803
+        candidate_content_sha256: d271cb1f6c1a56c3045ea2f72a484157ae8957e69f90f66a894d9d28976e619e
+        report: docs/course-collection/reviews/regression-analysis-2.7/lesson-01-review.md
+        report_sha256: e3267408ea979a46517f79162fc5205890ad3c0912b4a5318a8124ce425b6243
+        review_scope_note: 全章三向复审，见独立最终报告；不是旧轮报告复用。
+      specialist:
+        status: passed
+        reviewer: final-review-l01
+        reviewed_at: '2026-12-23'
+        scope: full_chapter
+        candidate_sha256: e8642374b6ed58c4d60b27935dfac55186873755b99bca4ef09203edde066803
+        candidate_content_sha256: d271cb1f6c1a56c3045ea2f72a484157ae8957e69f90f66a894d9d28976e619e
+        report: docs/course-collection/reviews/regression-analysis-2.7/lesson-01-review.md
+        report_sha256: e3267408ea979a46517f79162fc5205890ad3c0912b4a5318a8124ce425b6243
+        review_scope_note: 全章三向复审，见独立最终报告；不是旧轮报告复用。
+      language:
+        status: passed
+        reviewer: final-review-l01
+        reviewed_at: '2026-12-23'
+        scope: full_chapter
+        candidate_sha256: e8642374b6ed58c4d60b27935dfac55186873755b99bca4ef09203edde066803
+        candidate_content_sha256: d271cb1f6c1a56c3045ea2f72a484157ae8957e69f90f66a894d9d28976e619e
+        report: docs/course-collection/reviews/regression-analysis-2.7/lesson-01-review.md
+        report_sha256: e3267408ea979a46517f79162fc5205890ad3c0912b4a5318a8124ce425b6243
+        review_scope_note: 全章三向复审，见独立最终报告；不是旧轮报告复用。
+    issues:
+    - id: L01-01
+      severity: P1
+      status: resolved
+      location: 候选 L465–L471（1.5 第二例；SSR/SSE/SSTO 与比值句）
+      source_locator: Lesson01.html:L1722、L1727（1.5 第二例）；图 1.23 图内 R-Sq=79.9%
+      finding: 第二例给 SSR=6679.3、SSE=1708.5、SSTO=8487.8，并称 6679.3/8487.8=0.799；三者不满足 SSTO=SSR+SSE，比值也不成立。
+      evidence: 6679.3+1708.5=8387.8≠8487.8；6679.3/8487.8=0.78693，非 0.799。若 SSR=6779.3，则 6779.3+1708.5=8487.8，6779.3/8487.8=0.79871≈0.799，且与图
+        1.23 的 79.9% 吻合。历史 OBS-01；候选原样保留且无注。
+      resolution: 两处 SSR 与比值分子改 6779.3；注保留源值 6679.3。6779.3+1708.5=8487.8、6779.3/8487.8=0.798711→0.799，与图 1.23 79.9% 一致。
+      verified_at: '2026-12-23'
+    - id: L01-02
+      severity: P1
+      status: resolved
+      location: 候选 L998、L1004、L1011（1.10 例 1.7）
+      source_locator: Lesson01.html:L2639、L2656；图 1.41（fig-fevdatafittedsub-1.png，图内 FEV=0.012+0.267*Age）
+      finding: 例 1.7 正文称 6–10 岁子集 n=345、平均 FEV=0.0498+0.2621age、8 岁 2.1466，但同页图 1.41 及官方数据给 n=351、0.01165+0.26721age、2.14934。
+      evidence: 官方 fev_dat.txt 654 行，6≤age≤10 为 351 行；OLS 得 b0=0.01165412、b1=0.26721063，8 岁预测 2.149342；完整 654 行得 0.43164811+0.22204098age，与候选
+        L1013 的 0.4316+0.2220 一致。历史 OBS-02；R 代码的 subset 条件也会给 351 行。
+      resolution: n=351、0.01165+0.26721age、8 岁 ≈2.14934、斜率 0.26721；注说明旧值 345/0.0498/0.2621/2.1466。官方 351 行；全精度 b0=0.01165411755、b1=0.2672106283、pred=2.149339144→2.14934；R
+        代码/完整数据例未改。
+      verified_at: '2026-12-23'
+    - id: L01-03
+      severity: P2
+      status: resolved
+      location: 候选 L273（1.2 ANOVA 表 Residual Error 的 MS 列）
+      source_locator: Lesson01.html:L1309（1.2 ANOVA 表）；对照 L1588–1660（1.4 表）
+      finding: 1.2 ANOVA 的 MSE 写 74.4，与同行 SS=597.4、DF=8、F=69.67、S=8.641 及 1.4 表的 74.67 不一致。
+      evidence: 全精度 SSE=597.3859522，MSE=597.3859522/8=74.67324403；S=sqrt(MSE)=8.64136818；F=5202.214048/74.67324403=69.6664。若取 74.4，则
+        F=69.9228、S=8.6255，与同表 F=69.67、S=8.641 不符。历史 OBS-05；候选原样保留。
+      resolution: 表 74.4→74.67；注改未舍入 SSE 597.386/8≈74.673，显示 74.67；与 S=8.641368、F=69.666、1.4 表一致。
+      verified_at: '2026-12-23'
+    - id: L01-04
+      severity: P2
+      status: resolved
+      location: 候选 L427（1.4 Model Summary 的 R-sq(pred) 列）
+      source_locator: Lesson01.html:L1636–L1644（1.4 Model Summary）
+      finding: R-sq(pred) 列写 87.84%，按同表 10 个身高体重观测的标准 PRESS 定义无法复现，应约为 81.61%。
+      evidence: h_i=1/n+(x_i−xbar)^2/Sxx；PRESS=Σ[e_i/(1−h_i)]^2=1066.33294；SSTO=5799.6；R²pred=1−1066.33294/5799.6=0.8161368=81.6137%。同表
+        S=8.64137、R²=89.7%、adj=88.4% 与数据一致，说明不是整体数据错配。历史 OBS-04；候选原样保留。
+      resolution: 原 87.84% 保留；注给标准 PRESS 复算 81.61%，说明 S/R²/adj 可复现、差异原因未确认；与 round1 81.6137% 一致。
+      verified_at: '2026-12-23'
+    - id: L01-05
+      severity: P2
+      status: resolved
+      location: 候选 L231（1.2 图 1.9 后的点 B 段）
+      source_locator: Lesson01.html:L1223–L1225（图 1.9 后正文）；对照 L1171（Point B 标题）
+      finding: 点 B 被写成 (8.4, 2)，到 x 均值/ y 均值的距离分别写成 (8.4−14.7)、(2−5.5)，坐标与距离对调；前文点 B 标题及图 1.7 给 (2, 8.4)。
+      evidence: 正确应为 (2−5.5)(8.4−14.7)=(-3.5)(-6.3)=22.05；候选 L233 的乘积式仍正确，但 L231 文字把 x、y 对调。图 1.7 的 alt 同样说点 B 位于 x≈2、y≈8，图 1.9 的 alt
+        说 B 在左下象限。历史 OBS-06；无注。
+      resolution: 改回 (2,8.4)、(2−5.5)、(8.4−14.7)，乘积 22.05；注标明源误，正号结论不变。
+      verified_at: '2026-12-23'
+    - id: L01-06
+      severity: P2
+      status: not_an_issue
+      location: 候选 L252、L258（1.2 点 C、D 段）
+      source_locator: Lesson01.html:L1251、L1265（图 1.10/1.11 对应正文）；对照图 alt/均值标注
+      finding: 点 C、D 的 y 距离分别用 (15.4−9.2)、(2.5−9.2)，即把 ybar 当作 9.2；图 1.10/1.11 的 alt 及图中均值线标 ybar=14.7。
+      evidence: 锁定 negative_slope1/2.svg 图内标签为 y=9.2，均值线局部几何约9.24；源正文用9.2得 −21.7/−23.45 正确。源 alt 的14.7与图不一致；评审者该条误判。终版 alt 与注已按实图订正。
+      resolution: round1 关于 y 均值应为 14.7 的判断经锁定 SVG 图内标签与几何复核判定为误判；正文原用 9.2 得 −21.7/−23.45 正确。终版只把两处 alt 的 14.7 改为 9.2，并在注文说明源 alt 与实图不一致；review-l01-r3
+        与 book-review-r2 均复核通过。中间误改（14.7/−2.45/−42.7）已撤销，不作为终稿。
+      verified_at: '2026-12-23'
+    - id: L01-07
+      severity: P2
+      status: resolved
+      location: '候选 L723（1.8 Caution #5 末段）'
+      source_locator: 'Lesson01.html:L2239（1.8 Caution #5）'
+      finding: 把葡萄酒与心脏病死亡的 0.71、皮肤癌与纬度的 0.68 称为 correlation；这两个数是决定系数 R²，不是相关系数 r。
+      evidence: 同节 L695 与图 1.34 已给 wine/heart R²=71.0%、r=-0.843；L528 给 skin R²=67.98%，L584 给 r=-0.825。故 0.71/0.68 对应 R²，实际 r 为负值；候选原样照录。历史
+        OBS-03；无注。
+      resolution: '改为决定系数 R²≈0.71/0.68 与 r=−0.843/−0.825；注说明源误称 correlation；Caution #5 连续引用块内。'
+      verified_at: '2026-12-23'
+    - id: L01-08
+      severity: P2
+      status: resolved
+      location: '候选 L866、L878–L880（1.8 Try It #5 Old Faithful）'
+      source_locator: Lesson01.html:L2432、L2452–L2453；官方 Data_files/oldfaithful.txt
+      finding: 题面称 21 次连续喷发，题解给 R²=74.91%、95% PI (47.2377,73.5289)；当前官方链接数据有 272 行，题解不能复现。
+      evidence: 2026-12-23 现场读取 oldfaithful.txt 为 272 行（2266 bytes）；全数据 n=272，R²=81.1461%。逐个 21 行滑窗未找到同时匹配 R²=74.91% 与 PI (47.2377,73.5289)
+        的窗口；最接近 R²=74.8899%，其 95% PI 约 (50.57,80.82)（df=19,t=2.093024）。历史 OBS-12；候选无注。
+      resolution: 原 74.91% 与 (47.2377,73.5289) 保留；注说明当前 oldfaithful.txt 272 行、无法复现原 21 行子集；未用全量值冒充；Try It 完整 5 项。
+      verified_at: '2026-12-23'
+    - id: L01-09
+      severity: P2
+      status: resolved
+      location: 候选 L264（图 1.12 alt）、L625（图 1.27 alt）、L719（图 1.35 alt）
+      source_locator: Lesson01.html:L1274（图 1.12 img alt）、L2011（图 1.27 img alt）、L2214（图 1.35 img alt）；原图资产 RegressionPlot_htwt.png、fig-driversageht-1.png、heart_wine_plot.gif
+      finding: 三处 alt 与图/题注/正文不符：图 1.12 alt 称摄氏度/华氏度，图/题为学生身高体重；图 1.27 alt 称驾驶员年龄与身高，正文/题注变量为 Distance；图 1.35 alt 称非线性关系，实图是 wine/heart
+        的线性负回归（R²=71.0%）。
+      evidence: 查看原图：图 1.12 标题 Fitted Line Plot、wt=-266.5+6.138 ht；图 1.27 横轴 Driver's Age、纵轴图内虽误标 Height，但数据是 Distance；图 1.35 与图 1.34
+        同一 heart_wine_plot.gif，图内 R-Sq=71.0%、直线向下。三处均为源 alt 错配，候选逐字意译。旧 S-06/S-07/Q-01 已指出，本轮复核仍存在。
+      resolution: 三处 alt 改学生身高体重拟合线、驾驶员年龄与能看清的距离、wine/heart 负线性回归（R²=71.0%）；构建页 img alt 一致。
+      verified_at: '2026-12-23'
+    - id: L01-10
+      severity: P3
+      status: resolved
+      location: 候选 L198（1.2 斜率公式后）
+      source_locator: Lesson01.html:L1159（1.2 斜率符号讨论）
+      finding: 称分母“必然是正的，因为它只是把正项相加”；分母 Σ(x_i−xbar)^2 各项仅非负，仅当 x 不全相等时严格为正，否则 b1 无定义。
+      evidence: Sxx=Σ(x_i−xbar)^2≥0，等号当且仅当所有 x_i 相同；课程公式和 OLS 需要 Sxx>0。源句与候选都省略了非退化条件。
+      resolution: 正文补 x 不全相等时严格为正、全相等时分母 0、b1 无定义；注说明源句省略非退化条件。
+      verified_at: '2026-12-23'
+    - id: L01-11
+      severity: P3
+      status: resolved
+      location: 候选 L262（图 1.12 前正文）
+      source_locator: Lesson01.html:L1270（正文称 Regression Plot）；图 1.12 资产标题为 Fitted Line Plot
+      finding: 正文说最小二乘线在 “Regression Plot” 标题下，图 1.12 实际标题为 “Fitted Line Plot”；候选保留两种称呼。
+      evidence: 查看 RegressionPlot_htwt.png：图内标题 Fitted Line Plot，wt=-266.5+6.138 ht；原文 L1270 写 “Regression Plot”。
+      resolution: 正文括注改 Fitted Line Plot；注说明源称 Regression Plot、实际图内 Fitted Line Plot。
+      verified_at: '2026-12-23'
+    - id: L01-12
+      severity: P3
+      status: resolved
+      location: 候选 L102、L162、L170、L172（表 1.1/1.3 与正文）
+      source_locator: Lesson01.html:L804（表1.1 138.5）、L1063（表1.3 138.6）、L1129（596.5）、L1138（597.4）
+      finding: 表 1.3 合计 596.5 是逐项显示平方和之和，精确 SSE 为 597.385952，正文/ANOVA 为 597.4；表 1.1 的 138.5 来自精确拟合 138.5460，表 1.3 的 138.6 来自舍入系数 -266.53+6.1376×66=138.5516。均未说明。
+      evidence: 47.6+28.1+11.6+0+25.0+174.2+0+108.2+0.2+201.6=596.5；精确 SSE=597.3859522。用全精度拟合表 1.1 第 3 行 138.5460→138.5；用显示系数得 138.5516→138.6。历史
+        OBS-08；非两套数据。
+      resolution: 注说明 596.5 为逐项舍入和、精确 SSE 597.386，138.5/138.6 来源；原值保留；与复算一致。
+      verified_at: '2026-12-23'
+    - id: L01-13
+      severity: P3
+      status: resolved
+      location: 候选 L314（1.3 开头）
+      source_locator: Lesson01.html:L1394（1.3 首段）
+      finding: 写 “Only five groups”，但只列 GPA=1、2、3、4 四组；同节 L399 明确“四个子总体”。
+      evidence: 同节后文 L399/原文 L1561 写 “There are four subpopulations depicted in this plot”；GPA 水平为 1–4 共四个。历史 OBS-09；候选保留 five/五组。
+      resolution: 五组→四组；注说明源 five groups 为误；与后文四个子总体一致。
+      verified_at: '2026-12-23'
+    - id: L01-14
+      severity: P3
+      status: resolved
+      location: '候选 L750（1.8 Try It #1b）'
+      source_locator: 'Lesson01.html:L2281（1.8 Try It #1 第 2 小问）'
+      finding: 问 “is the C value large?”，上下文正在解释 R²，题解给 R²=87.5%，C 值无定义，疑源文排印/替换错误。
+      evidence: 题干前句为“Interpret the R² value. Does car speed explain a large portion ...?”；答案给 R²=87.5%，不是 C。历史 OBS-10；候选译“C 值大吗？”。
+      resolution: 正文改 R² 值大吗；合并注说明源 C value 据上下文及参考答案应为 R²。
+      verified_at: '2026-12-23'
+    - id: L01-15
+      severity: P3
+      status: resolved
+      location: '候选 L860（1.8 Try It #4d）'
+      source_locator: 'Lesson01.html:L2425（1.8 Try It #4 第 4 步题解）'
+      finding: 题解用 SE=0.0058、区间 0.09980±2(0.0058)=(0.0882,0.1114)；精确 SE(b1)=0.005576246，t=2 时区间为 (0.0886453,0.1109503)。
+      evidence: 官方 practical.txt n=1000，b1=0.09979782，SSE=1031.824904，MSE=1.033892689，Sxx=33250，SE=sqrt(MSE/Sxx)=0.005576246；t=2 得 (0.0886453,0.1109503)。源值
+        0.0058 仅影响末位，区间仍排除 1。历史 OBS-11；候选原样保留。
+      resolution: 原答案保留；注给 SE=0.005576、t=2 区间 (0.08865,0.11095)，并改“与精确复算不符，差异原因未确认”。
+      verified_at: '2026-12-23'
+    - id: L01-16
+      severity: P3
+      status: resolved
+      location: 候选 L320（1.3 简单线性回归模型式）
+      source_locator: Lesson01.html:L1410（1.3 模型式）
+      finding: 模型式中写 `\epsilon\_i`（两处），转义下划线显示为字面下划线，不是 ε 的下标；同段其他位置为正常的 `\epsilon_i`。
+      evidence: 候选 L320 末句为 `$y_i=... + \epsilon\_i = ... + \epsilon\_i.$`；源 HTML L1410 亦为 `\epsilon\_i`。历史 OBS-13；属源 TeX 笔误。
+      resolution: 两处 \epsilon\_i 改 \epsilon_i；注说明源 TeX 笔误；构建页无 KaTeX 错误。
+      verified_at: '2026-12-23'
+    - id: L01-17
+      severity: P3
+      status: resolved
+      location: 候选 L748、L766、L842、L870、L998、L1029
+      source_locator: Lesson01.html:L2280、L2307、L2403、L2435、L2639、L2694
+      finding: 多处左括号未闭合；L1029 重复“用于响应变量”（源为 for the response for the response），L998“（数据来源：……”也无右括号。
+      evidence: L748 以“（参见 Minitab 帮助部分——[创建拟合线图](...)。直线能…”开头，整段无“）”；L766、L842、L870 同类；L998 开“（数据来源：”未闭合；L1029 为“求响应变量的置信区间和预测区间 用于响应变量，以预测…”。源
+        HTML 同样缺右括号并重复 for the response。
+      resolution: 四处练习/帮助括号补齐，数据来源括号补齐，Minitab Help 重复“用于响应变量”删去；链接/题号/答案未变。
+      verified_at: '2026-12-23'
+    - id: REWORK-G1-POLICY
+      severity: P0
+      status: resolved
+      location: docs/course-collection/quality-policy.yaml；tools/course-catalog/quality_gate.py
+      source_locator: 独立验收 G1
+      finding: 首轮 course-quality-v1 可由证据 pilot:false 取消首门审批；批准嵌于候选证据
+      evidence: 复现：伪造配置未经过批准可发布。修复后 test_pilot_false_cannot_bypass_trusted_pilot_policy、test_embedded_pilot_approval_is_rejected_even_when_evidence_has_one、test_missing_owner_approval_blocks_publication
+        均阻断；实际候选无批准时真实 Studio API 422 PILOT_APPROVAL_REQUIRED
+      resolution: v2 以可信 quality-policy.yaml 登记首门与范围、要求独立 approvals 文件且与内容/发布指纹绑定；候选不能自声明 pilot 或写批准；测试仅用临时夹具，真实候选无批准记录
+      verified_at: '2026-12-23'
+    - id: REWORK-G2-FINGERPRINT
+      severity: P0
+      status: resolved
+      location: candidate quality evidence/approval design
+      source_locator: 独立验收 G2
+      finding: 首轮候选指纹只含章节正文；资产/来源/审查报告/证据/交付物变化不影响旧批准；批准在证据内自指
+      evidence: 修复后 22 项质量门禁测试含修改引用资产、改来源成员、篡改审查报告、修改交付物、更新 evidence 无新批准、delta 不能冒全篇等实际红绿；证据含 content_fingerprint/release_fingerprint
+        双层
+      resolution: 新 v2 内容指纹覆盖章节正文+引用公开资产+来源成员/归档；release_fingerprint 覆盖整份证据与 PDF/HTML/源包实际哈希；所有者批准独立存放并绑定两层指纹
+      verified_at: '2026-12-23'
+    - id: REWORK-G3-CONTRACT
+      severity: P1
+      status: resolved
+      location: quality_gate.py required_technical_checks/required_coverage/reviews scope
+      source_locator: 独立验收 G3
+      finding: 首轮仅要求非空技术检查及 coverage_complete=true；无必需检查/必需小节清单；三向可重复使用同一报告
+      evidence: 修复后缺必需技术检查、必需项标不适用、漏/重小节、无政策依据 not_applicable、producer 自审、delta 冒充最终 full review 均阻断；合格夹具通过
+      resolution: 政策固定 8 项必需技术检查与146项必需覆盖；覆盖 section_id 逐项匹配；full/delta scope 明确、delta 需基线报告与变更范围，最终试点 require_full_reviews=true 只接受全章
+        full_chapter；测试22/22
+      verified_at: '2026-12-23'
+    - id: REWORK-C1-L01-ANOVA
+      severity: P1
+      status: resolved
+      location: lesson-01 §1.2 L290–298；§1.4 L447–463
+      source_locator: 独立验收 C1；Lesson01.html；候选表1.1
+      finding: L01 两张 ANOVA 表 DF=1 回归项误标 Constant；首轮只修 L02 九张表漏 L01
+      evidence: 用候选表1.1公开十观测独立拟合 SSR=5202.21404779、SSE=597.38595221、SST=5799.60、MSE=74.67324403、F=69.66637268、R²=.8969953183、PRESS R²=.8161368132；终稿两处行名改
+        Regression、系数表 Constant 截距行未改并加注
+      resolution: 已按实测复算订正，标注原源误印；扫描四章所有 DF=1 带 F 的 ANOVA，除这两处外无同类错标；独立 final-review-l01 复核
+      verified_at: '2026-12-23'
+    - id: REWORK-C3-OLDFAITHFUL
+      severity: P2
+      status: resolved
+      location: 'lesson-01 §1.8 Try It #5；题面数据链接与译者注'
+      source_locator: 独立验收 C3；官方旧版 1.8 存档/旧链接 oldfaithful1.txt
+      finding: 旧题21次、R²74.91%/PI(47.2377,73.5289) 与现行链接272行不符，首轮仅披露未解决
+      evidence: 实际取得 Internet Archive 2022-08-15 官方旧版 oldfaithful1.txt（175B，SHA 01ef5cc1…7b95，n=21 duration/next）；独立复算 R²=74.908042%，x=3
+        的95% PI=(47.2377006,73.5289333) 与原题解吻合；现行272行不是同数据且R²≈81.15%
+      resolution: 题面数据链接改到官方旧版存档并注明来源/快照/校验；注文说明现行链接混用风险与原题解已独立复现；详见 rework/research/olddata.*
+      verified_at: '2026-12-23'
+    - id: REWORK-V1-SVGCLIP
+      severity: P1
+      status: resolved
+      location: lesson-01 图1.6/1.7/1.10/1.11 的SVG/PNG；Blog与PDF
+      source_locator: 独立验收 V1
+      finding: 四图右侧 y 均值标签被SVG viewBox右边界裁切（14.7→14，9.2→9）；首轮只统计图位/alt未查像素
+      evidence: 原候选 CF PNG 右2px有墨迹且肉眼见截断；仅把候选派生 SVG viewBox/width 右扩220（1420×原高），根以下所有文字坐标/数据字节不变；重渲染 CF PNG 2662×原高，右缘非白像素为0，y=14.7与9.2完整；联系表检查全部112图位/108资产
+      resolution: 4个SVG派生+PNG重新生成并保留映射：work/iterlight-2.7/rework/evidence/v1-svg-clipping-fix.json；另 sync_figure_alts.py 将Blog已审描述写入CF
+        alt属性112/112，final源层复核见报告
+      verified_at: '2026-12-23'
+    - id: REWORK-C1-ALT-CARRY
+      severity: P2
+      status: resolved
+      location: CourseForge 四章 manuscript 112图
+      source_locator: 独立验收 V1 后续
+      finding: 自含HTML图片alt仅图号，未携带Blog的描述性alt
+      evidence: Pandoc {alt="..."} 把独立alt与caption分离；sync_figure_alts将112个Blog alt（含告示R标志）同步；修后独立HTML 112图 alt 无纯图号，figure图注仍保留；PDF caption未改
+      resolution: 已同步并复验；源层详见 v1-alt-sync.json；最终PDF/网页由独立技术审计复核
+      verified_at: '2026-12-23'
+    - id: REWORK-V2-RLOGO-PDF
+      severity: P2
+      status: resolved
+      location: PDF旧第61/185页及各R帮助章首；四章 R 标志
+      source_locator: 独立验收 V2
+      finding: R标志独立图片段被PDF当作大figure，整页仅标志与页码；另两处过大
+      evidence: 终版将四个CF manuscript的R标志改为与“R 软件标志：”同段的inline小图 width=48px；终版PDF构建日志0警告，页面检查原相关页已与正文/标题同页，无整页仅标志页；源资产/alt保留
+      resolution: 已改CF manuscript并重建（scratch PDF 191页中 R 软件标志文本位于第60/113/134/182等页，非空页；最终版后续技术审计全页）；见 layout smoke evidence与final PDF
+        audit
+      verified_at: '2026-12-23'
+    - id: REWORK-F1-APPROVAL-FAILCLOSED
+      severity: P0
+      status: resolved
+      location: my-blog/tools/course-catalog/quality_gate.py::_validate_owner_approval；独立批准文件路径
+      source_locator: ITERLIGHT 2.7 FINAL PLAN §3 F1；独立源码审查；隔离临时夹具
+      finding: 独立批准文件若已存在但解析为 None、空映射/序列、标量等，会落入未报错分支绕过发布校验；部分非法字段类型（scope/accepted_issues 中的非字符串）会触发未捕获 TypeError
+      evidence: 先在隔离 tempfile 夹具新增参数化负向用例并实际观察到 10 项失败/异常；修复后合法绑定夹具、Reviewing 预览与 legacy baseline 均保持通过；真实批准文件从未创建
+      resolution: F1 修复：_validate_owner_approval 对非空映射/全部必填字段/字符串列表/scope/双层指纹/accepted_issues 做 Fail Closed 校验；缺失、不可读、坏 YAML/编码、空白、null、{}、[]、false、字符串、数字及错误字段类型均受控拒绝。质量门禁
+        27/27 通过；详见 closeout/evidence/f1-approval-tests-red.log / f1-approval-tests-green.log。工具只验证结构与版本绑定，不认证现实人类身份
+      verified_at: '2026-12-23'
+  lesson-02:
+    candidate_sha256: 51530b5ba05019f166a57065c652312b0fff46289feee77899abb60b94221c0d
+    source_locator: stat501/Lesson02.html
+    source_sha256: 1e70ff328d0ed946e167ac2949a287f8b23c3ae7f407af884fe4c6e447a6be32
+    assets:
+    - ref: stat501-l01-rlogo.png
+      path: assets/images/course-reader/stat501-l01-rlogo.png
+      sha256: 78b4fc7952f18bcdd48077dd52bb7eb5aa07141828ec743b9528445c47771582
+    - ref: stat501-l02-cordsoldlineplot.png
+      path: assets/images/course-reader/stat501-l02-cordsoldlineplot.png
+      sha256: 4d381a72da0736bf9ea67f54ee487a4583056d9a5bf77bd79e1be19ce837ac78
+    - ref: stat501-l02-fig-handheight-1.png
+      path: assets/images/course-reader/stat501-l02-fig-handheight-1.png
+      sha256: 6dad7e57c504b52352e63e716d14e04cb8a0c8e4e3647e499c363b8386b2b535
+    - ref: stat501-l02-fig-heightgpa-1.png
+      path: assets/images/course-reader/stat501-l02-fig-heightgpa-1.png
+      sha256: 5ded2e78299d59143fdfcdfbeabd99c45a7d41b499eb38c6df5c7ffa162497f1
+    - ref: stat501-l02-fig-htgpa2-1.png
+      path: assets/images/course-reader/stat501-l02-fig-htgpa2-1.png
+      sha256: e73780123e67b0931af466a7af07dc6c059eeff723ba61b0e9b0e876e02a6ba2
+    - ref: stat501-l02-fig-newaccounts-1.png
+      path: assets/images/course-reader/stat501-l02-fig-newaccounts-1.png
+      sha256: ad8eea0c5b5de27abd5f2c89a73c56fab9747a535b353d59274777517eec07e8
+    - ref: stat501-l02-fig-newaccounts1-1.png
+      path: assets/images/course-reader/stat501-l02-fig-newaccounts1-1.png
+      sha256: 5dd59af7ec287fb6b1d203644ebd14d5be34f65c145a23584116a32d3f656e9a
+    - ref: stat501-l02-fig-newaccounts3-1.png
+      path: assets/images/course-reader/stat501-l02-fig-newaccounts3-1.png
+      sha256: 5a73a9152790930696292f8444a57c7f94d41f6d31983afb073a26ef0c45ab28
+    - ref: stat501-l02-fig-newaccounts4-1.png
+      path: assets/images/course-reader/stat501-l02-fig-newaccounts4-1.png
+      sha256: 5a73a9152790930696292f8444a57c7f94d41f6d31983afb073a26ef0c45ab28
+    - ref: stat501-l02-fig-signdist-1.png
+      path: assets/images/course-reader/stat501-l02-fig-signdist-1.png
+      sha256: b80afa2ed3a5b18b75d4c438e46641a328d1e9890fc07d85a680a755e2b46d8b
+    - ref: stat501-l02-fig-skincancer1-1.png
+      path: assets/images/course-reader/stat501-l02-fig-skincancer1-1.png
+      sha256: 87401b928c266a72766eab6c0f2d0bf11e0692231401c4da42740f2360493cec
+    - ref: stat501-l02-fig-skincancer2-1.png
+      path: assets/images/course-reader/stat501-l02-fig-skincancer2-1.png
+      sha256: 0882bafdb6af2a478cb09de5d3022d6b45435b9a6cc7188c6aff83b7d77fa397
+    - ref: stat501-l02-fig-skincancer3-1.png
+      path: assets/images/course-reader/stat501-l02-fig-skincancer3-1.png
+      sha256: 5f093a0cc741b79195a7921aa81929802bf8fdc9767d88ea80ceb6f4fbe965d1
+    - ref: stat501-l02-fig2-16.svg
+      path: assets/images/course-reader/stat501-l02-fig2-16.svg
+      sha256: e72c66e829c941dbc15e1a26829377685bc1ca701b3d9b645ef0305fcff212a0
+    - ref: stat501-l02-mens200mscatter.png
+      path: assets/images/course-reader/stat501-l02-mens200mscatter.png
+      sha256: 883989d65e73a1eeea9550d95dd34486bf6d8a75e2001de24ba7914209c72f77
+    chapter_content_sha256: bb14130981ebfafb71fb166b462518d7cf86fa97bddee2678600db4d9c6516f5
+    coverage_complete: true
+    coverage:
+    - section_id: L02-01
+      source_locator: Lesson02.html L626–L668（h2 L627，h3 L649）
+      candidate_locator: Overview（概述与学习目标）
+      status: covered
+      evidence: 候选 L1–L40。两个研究问题、斜率 t/F 两种程序、失拟 H0/HA 预告和 13 条学习目标全部在；H3/H4=1/0，与原件一致。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L02-02
+      source_locator: Lesson02.html L669–L1135
+      candidate_locator: 2.1 总体截距与斜率的推断
+      status: covered
+      evidence: 候选 L41–L290；H3/H4=18/2、7 张表、1 张图，与原件结构一致。斜率 CI/检验、Minitab 输出、宽度因素、六种结果、截距 CI/检验、LINE、RTO 全在。数值问题 L02-01、L02-06、L02-11。（2.7
+        返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L02-03
+      source_locator: Lesson02.html L1136–L1261
+      candidate_locator: 2.2 斜率推断的另一个例子
+      status: covered
+      evidence: 候选 L291–L335；H3/H4=4/0、3 表 1 图。含铅汽油—脐带血例完整；复算 b1=0.01488525、SE=0.00471855、t=3.15463、F=9.95166、单侧 P=0.00415165、CI=[0.0046044,0.0251661]。单位问题
+        L02-12。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L02-04
+      source_locator: Lesson02.html L1262–L1434
+      candidate_locator: 2.3 平方和
+      status: covered
+      evidence: 候选 L336–L423；H3/H4=5/2、3 表 2 图。SSTO/SSR/SSE 定义、三式、因果限定全；复算 53637.2653=36464.2002+17173.0651。标签/高亮问题 L02-06、L02-18。（2.7
+        返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L02-05
+      source_locator: Lesson02.html L1435–L1828
+      candidate_locator: 2.4 平方和（续）
+      status: covered
+      evidence: 候选 L424–L535；H3/H4=9/0、6 表 2 图。GPA 例、三张 Try It 解答表全；题号已为 1/2/3，粗体位置正确。方程常数问题 L02-02。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L02-06
+      source_locator: Lesson02.html L1829–L1874
+      candidate_locator: 2.5 方差分析：基本思想
+      status: covered
+      evidence: 候选 L536–L571；H3/H4=0/0。SS 与 df 分解、H5P 431505、视频 2.2 入口均完整。公式标签问题 L02-16。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L02-07
+      source_locator: Lesson02.html L1875–L2270
+      candidate_locator: 2.6 方差分析（ANOVA）表与 F 检验
+      status: covered
+      evidence: 候选 L572–L759；H3/H4=9/4、7 表 1 图。皮肤癌输出、期望均方、正式 F 检验、200m 例、t/F 等价、白云杉 Try It a–c 全；复算 F=99.796827。问题 L02-01、L02-06、L02-07、L02-14。（2.7
+        返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L02-08
+      source_locator: Lesson02.html L2271–L2525
+      candidate_locator: 2.7 等价的线性关系检验
+      status: covered
+      evidence: 候选 L760–L841；H3/H4=10/0、8 表。夫妻数据双向输出、相关表、视频 2.4 全；完整对 170、48 行未用；复算双向 F=1242.5141、t=35.2493、r=0.93856、R²=0.880894。（2.7
+        返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L02-09
+      source_locator: Lesson02.html L2526–L2559
+      candidate_locator: 2.8 失拟检验的记号
+      status: covered
+      evidence: 候选 L842–L869；H3/H4=0/0。重复观测条件、新账户 H5P、图形记号与 28/42/35/87.5 示例全。87.5 的舍入口径见 L02-14。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L02-10
+      source_locator: Lesson02.html L2560–L2665
+      candidate_locator: 2.9 分解误差
+      status: covered
+      evidence: 候选 L870–L946；H3/H4=1/0、无表、2 图。SSE=SSLF+SSPE、两例、df 分解全；复算 New 的 SSE=14741.57068、SSLF=13593.57068、SSPE=1148，New2 为 45.112565/6.612565/38.5。（2.7
+        返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L02-11
+      source_locator: Lesson02.html L2666–L3165
+      candidate_locator: 2.10 失拟 F 检验
+      status: covered
+      evidence: 候选 L947–L1099；H3/H4=7/1、5 表 2 图。MSLF/MSPE、E(MSLF)、例 2.5、Try It 与 12 个答案全；复算 F_LOF=14.80136、p=0.00559381；12 个答案值相符。问题
+        L02-04、L02-05、L02-06、L02-14、L02-19。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L02-12
+      source_locator: Lesson02.html L3166–L3583
+      candidate_locator: 2.11 更多示例
+      status: covered
+      evidence: 候选 L1100–L1275；H3/H4=18/0、7 表 3 图。例 2.7/2.8/2.9 与输出完整；手距复算 b1=1.560080、F=199.17065、SSLF=96.24133、F_LOF=0.73083、p=.767397。问题
+        L02-03、L02-08、L02-13、L02-15。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L02-13
+      source_locator: Lesson02.html L3584–L3587
+      candidate_locator: Software Help 2 总起
+      status: covered
+      evidence: 候选 L1276–L1283；引言完整，Minitab/R 两组各 8 个子节齐备，未增删章节。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L02-14
+      source_locator: Lesson02.html L3588–L3686
+      candidate_locator: 'Minitab Help 2: SLR Model Evaluation（总览）'
+      status: covered
+      evidence: 候选 L1282–L1332；h3 1 个、h4 8 个、18 个链接、4 条提示。三个 Minitab 过程页内锚点在快照存在；各子节见后。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L02-15
+      source_locator: Lesson02.html L3590–L3606
+      candidate_locator: Minitab Help 2 · Skin cancer（第一处）
+      status: covered
+      evidence: 候选 L1284–L1290；基本回归 y=Mort,x=Lat 与拟合线图两个链接、CI 展开提示都在。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L02-16
+      source_locator: Lesson02.html L3607–L3623
+      candidate_locator: Minitab Help 2 · Cord blood lead concentration
+      status: covered
+      evidence: 候选 L1291–L1297；y=Cord,x=Sold 基本回归、拟合线图、CI 提示完整。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L02-17
+      source_locator: Lesson02.html L3624–L3629
+      candidate_locator: Minitab Help 2 · Skin cancer（第二处）
+      status: covered
+      evidence: 候选 L1298–L1301；仅保留基本回归 y=Mort,x=Lat 这一项，与原件一致。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L02-18
+      source_locator: Lesson02.html L3630–L3636
+      candidate_locator: Minitab Help 2 · Height and grade point average
+      status: covered
+      evidence: 候选 L1302–L1306；y=gpa,x=height 基本回归与拟合线图两个链接完整。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L02-19
+      source_locator: Lesson02.html L3637–L3643
+      candidate_locator: Minitab Help 2 · Sprinters
+      status: covered
+      evidence: 候选 L1307–L1311；y=Men200m,x=Year 基本回归与拟合线图完整。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L02-20
+      source_locator: Lesson02.html L3644–L3660
+      candidate_locator: Minitab Help 2 · Highway sign reading distance and driver age
+      status: covered
+      evidence: 候选 L1312–L1318；y=Distance,x=Age 两个链接及 Expanded tables/Options 两项提示完整，源文同一段的两项均保留。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L02-21
+      source_locator: Lesson02.html L3661–L3667
+      candidate_locator: Minitab Help 2 · Handspan and height
+      status: covered
+      evidence: 候选 L1319–L1323；y=Height,x=Handspan 与拟合线图链接完整，此处变量名正确。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L02-22
+      source_locator: Lesson02.html L3668–L3685
+      candidate_locator: Minitab Help 2 · Checking account deposits
+      status: covered
+      evidence: 候选 L1324–L1331；y=New,x=Size、拟合线图、失拟检验三个链接和 Minitab v17 提示完整。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L02-23
+      source_locator: Lesson02.html L3688–L3965
+      candidate_locator: 'R Help 2: SLR Model Evaluation（总览）'
+      status: covered
+      evidence: 候选 L1334–L1553；h3 1 个、h4 8 个、8 段 R 代码、R 标志 1 个。8/8 代码逐字符一致；各子节见后。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L02-24
+      source_locator: Lesson02.html L3695–L3726
+      candidate_locator: R Help 2 · Skin cancer（第一处）
+      status: covered
+      evidence: 候选 L1338–L1362；Mort~Lat、散点+线、summary、confint 95%；代码块 1 与原件全等。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L02-25
+      source_locator: Lesson02.html L3727–L3761
+      candidate_locator: R Help 2 · Cord blood lead concentration
+      status: covered
+      evidence: 候选 L1363–L1390；Cord~Sold、散点+线、summary、confint 95%；代码块 2 全等。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L02-26
+      source_locator: Lesson02.html L3762–L3788
+      candidate_locator: R Help 2 · Skin cancer（第二处）
+      status: covered
+      evidence: 候选 L1391–L1411；Mort~Lat、anova；代码块 3 全等，SSTO=36464+17173=53637 的提示与数值保留。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L02-27
+      source_locator: Lesson02.html L3789–L3823
+      candidate_locator: R Help 2 · Height and grade point average
+      status: covered
+      evidence: 候选 L1412–L1440；gpa~height、绘图、summary、anova；代码块 4 全等，SSTO 数值说明保留。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L02-28
+      source_locator: Lesson02.html L3824–L3858
+      candidate_locator: R Help 2 · Sprinters
+      status: covered
+      evidence: 候选 L1441–L1469；Men200m~Year、绘图、summary、anova；代码块 5 全等，SSTO 数值说明保留。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L02-29
+      source_locator: Lesson02.html L3859–L3894
+      candidate_locator: R Help 2 · Highway sign reading distance and driver age
+      status: covered
+      evidence: 候选 L1470–L1498；Distance~Age、绘图、summary、confint 95%/99%；代码块 6 全等。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L02-30
+      source_locator: Lesson02.html L3895–L3929
+      candidate_locator: R Help 2 · Handcode and height
+      status: covered
+      evidence: 候选 L1499–L1527；绘图、summary、anova 与可见代码块 7 全等。子节存在，但标题/条目的 Handcode 误名见 L02-09。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L02-31
+      source_locator: Lesson02.html L3930–L3961
+      candidate_locator: R Help 2 · Checking account deposits
+      status: covered
+      evidence: 候选 L1528–L1553；绘图、summary、anova 与代码块 8 全等。但 L1534–L1535 允诺失拟/通常两张 ANOVA 表，代码仅有一次 anova(model)，无法分解 Lack of Fit + Pure
+        Error；见 L02-10。（round2 已修复并复核；详见最终审查报告。）（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    reviews:
+      fidelity:
+        status: passed
+        reviewer: closeout-review-l02
+        reviewed_at: '2026-12-23'
+        scope: full_chapter
+        candidate_sha256: 51530b5ba05019f166a57065c652312b0fff46289feee77899abb60b94221c0d
+        candidate_content_sha256: bb14130981ebfafb71fb166b462518d7cf86fa97bddee2678600db4d9c6516f5
+        report: docs/course-collection/reviews/regression-analysis-2.7/lesson-02-review.md
+        report_sha256: 99a2373655b2d632d4c0e06edf72fb74ba4920e5a2be5d88b098453b25654588
+        review_scope_note: 全章三向复审，见独立最终报告；不是旧轮报告复用。
+      specialist:
+        status: passed
+        reviewer: closeout-review-l02
+        reviewed_at: '2026-12-23'
+        scope: full_chapter
+        candidate_sha256: 51530b5ba05019f166a57065c652312b0fff46289feee77899abb60b94221c0d
+        candidate_content_sha256: bb14130981ebfafb71fb166b462518d7cf86fa97bddee2678600db4d9c6516f5
+        report: docs/course-collection/reviews/regression-analysis-2.7/lesson-02-review.md
+        report_sha256: 99a2373655b2d632d4c0e06edf72fb74ba4920e5a2be5d88b098453b25654588
+        review_scope_note: 全章三向复审，见独立最终报告；不是旧轮报告复用。
+      language:
+        status: passed
+        reviewer: closeout-review-l02
+        reviewed_at: '2026-12-23'
+        scope: full_chapter
+        candidate_sha256: 51530b5ba05019f166a57065c652312b0fff46289feee77899abb60b94221c0d
+        candidate_content_sha256: bb14130981ebfafb71fb166b462518d7cf86fa97bddee2678600db4d9c6516f5
+        report: docs/course-collection/reviews/regression-analysis-2.7/lesson-02-review.md
+        report_sha256: 99a2373655b2d632d4c0e06edf72fb74ba4920e5a2be5d88b098453b25654588
+        review_scope_note: 全章三向复审，见独立最终报告；不是旧轮报告复用。
+    issues:
+    - id: L02-01
+      severity: P1
+      status: resolved
+      location: L114、L230（2.1 两处 ANOVA 表首行 F-Value）
+      source_locator: Lesson02.html L826、L1024
+      finding: 两处皮肤癌 ANOVA 表均写 F-Value=98.80；同章 2.3、2.6 的两处为 99.80。候选与原件都保留了这个错误，候选未加任何校勘说明。
+      evidence: 官方 skincancer.txt（n=49）独立 OLS：MSR=36464.2002、MSE=365.3843639，F=99.796827；系数表 t=-9.98984，t²=99.796827。sqrt(98.80)=9.93982，与
+        t=-9.99 不符；98.80 也无法由 SS/df 的合理舍入得到。
+      resolution: 两处 ANOVA 首行均改为 Regression / 36464 / 36464 / 99.80 / 0.000；原文 98.80 仅留在注文里作为源误印引述。与复算 F=99.796827、t=-9.98984、t²=99.796827
+        一致。
+      verified_at: '2026-12-23'
+    - id: L02-02
+      severity: P1
+      status: resolved
+      location: L462（2.4 回归方程 gpa = 3.14 -0.0066 height）
+      source_locator: Lesson02.html L1538；同输出表 L1521、图 2.6
+      finding: 回归方程的截距写 3.14，而同一输出的系数表 Constant=3.410、图 2.6 及候选 alt 均标 3.41；截距数字次序颠倒。
+      evidence: 官方 heightgpa.txt（n=35）全精度 OLS 得 b0=3.4102138；系数表 b1=-0.00656、R²=0.3% 等均正确，仅方程常数与 b0 不符。
+      resolution: 方程改为 gpa = 3.41 -0.0066 height；源 3.14 只在注中出现。与系数表 3.410、图 2.6 及独立 OLS b0=3.4102138 一致。
+      verified_at: '2026-12-23'
+    - id: L02-03
+      severity: P1
+      status: resolved
+      location: L1179–L1180、L1189–L1190（2.11 95%/99% 置信区间算式）
+      source_locator: Lesson02.html L3295–L3296、L3305–L3306；样本斜率见 L3271
+      finding: 四处置信区间中心均写正的 3.0068，但样本斜率是 −3.0068；随后的端点却都是负数，算式与结论自相矛盾。
+      evidence: 官方 signdist.txt（n=30）独立 OLS：b1=-3.00683537、SE=0.42433735。95% CI=[-3.876051,-2.137620]，99% CI=[-4.179391,-1.834280]；只有以
+        -3.0068 为中心才能得到所列负端点。
+      resolution: 四行中心值都改为 −3.0068；乘数 2.05/2.76、SE 0.4243、端点 −3.88…−2.14 / −4.18…−1.84 未改，与独立 OLS b1=-3.00683537 及 CI 一致。
+      verified_at: '2026-12-23'
+    - id: L02-04
+      severity: P2
+      status: resolved
+      location: L1019–L1020（2.10 小结的 H0/H_A）
+      source_locator: Lesson02.html L2836–L2837
+      finding: H_A 的说明先说“存在失拟”，后面却写“这里模型为 μ_i=β0+β1X_i”，与 H0 的线性模型公式完全相同；按字面 H_A 又断言线性模型成立。
+      evidence: 同节 L1006–L1007 正确写“无线性关系时 μ_i≠β0+β1X_i”；H_A 中复制的同一线性式使备择假设与原假设无法区分。这是源文小结的公式残留，不是推导结论。
+      resolution: H_A 的模型式已由 μ_i = β0+β1X_i 改为 μ_i ≠ β0+β1X_i；H0 未改，注文明示复制错误根因；与同节 E(MSLF) 说明一致。
+      verified_at: '2026-12-23'
+    - id: L02-05
+      severity: P2
+      status: resolved
+      location: L1065（2.10 例 2.5 结论后、Try It 前）
+      source_locator: Lesson02.html L2984；同内容原为 L3105 的答案提示
+      finding: 正文悬空显示 1-F_(3,10)<58.790=1-1.000=0.000；把小于号放在分布函数与数值之间，既非 CDF 也非尾概率记号，且与刚结束的例 2.5（F=14.80，df 4,5）无关。
+      evidence: Try It 表内 SSE=15.522−12.597=2.925、SSLF=2.925−0.157=2.768、MSLF=0.9226667→0.923、MSPE=0.0157，F=58.7686（显示 58.790），df=3,10；P(F3,10>58.790)=1.1767e−6。候选
+        L1094 已正确写为 1-F_(3,10)(58.790)。
+      resolution: 2.10 结论 L1095 后直到 L1097 的试一试已无悬空式；第10答案保留正确的 1-F_(3,10)(58.790)=1-1.000=0.000，注说明源式记号有误并已规范。
+      verified_at: '2026-12-23'
+    - id: L02-06
+      severity: P2
+      status: resolved
+      location: L114、L230、L357、L445、L494、L506、L518、L530、L582（9 张 ANOVA 表首行）
+      source_locator: Lesson02.html L822、L1020、L1302、L1476、L1597、L1661、L1728、L1795、L1896
+      finding: 九个简单回归 ANOVA 表的 DF=1 来源行标为 Constant，但其 Adj SS、F、P 对应的是回归/斜率项，不是截距。对照表用 Regression；系数表的 Constant 截距行是另一回事。
+      evidence: 皮肤癌 DF=1 行 SS=36464.2002、F=99.7968=t²；截距系数表 t=16.34，t²≈267，与该行无关。其他八表同型（GPA 行 SS=.0276、F=.09=t²；UCLA 行 1604.08、F=13.20=t²）。
+      resolution: 表解析确认九张原 Constant 首行均为 Regression；Adj SS/df/F 数值不变，F 仅 L02-01 的两处改；系数表的 Constant 行未动；注说明两类行区别。
+      verified_at: '2026-12-23'
+    - id: L02-07
+      severity: P2
+      status: resolved
+      location: L750（2.6 Try It“白云杉数据”链接）
+      source_locator: Lesson02.html L2260（White Spruce data → Data_files/skincancer.txt）
+      finding: 题干指 36 棵白云杉的胸径（cm）与树高（m），链接仍指向皮肤癌数据 skincancer.txt；取回的是 49 行州/纬度/死亡率数据。
+      evidence: skincancer.txt 49 行，表头 State、Lat、Mort、Ocean、Long，首行 Alabama 33 219，与白云杉无关。猜测路径 Data_files/whitespruce.txt 本次返回官网首页 HTML，故正确
+        URL 尚未确认，不能盲换。
+      resolution: 错误 skincancer.txt 超链接已移除，题干保留为“（白云杉数据）”；链接数 38→37；注明示源链接指向49州皮肤癌数据且正确 URL 待官方确认，待确认前不再误导点击。
+      verified_at: '2026-12-23'
+    - id: L02-08
+      severity: P2
+      status: resolved
+      location: L1260（例 2.9 质量数据系数表 WAge 行）
+      source_locator: Lesson02.html L3560
+      finding: 标题为 Score2 对 Score1、方程为 Score2=1.12+0.218 Score1，但系数表解释变量行名却沿用前文夫妻数据的 WAge。
+      evidence: WAge 是 2.7 的妻子年龄；本表系数 0.21767、SE 0.01740、t 12.51（0.21767/0.01740=12.51；t²≈156.5，与 F=156.56 相容），方程和标题均指 Score1。官方未附质量数据原始观测，不能重拟合，但内部矛盾已足以判定行名误复制。
+      resolution: 系数行预测变量由 WAge 改 Score1；0.21767/0.01740/12.51/0.000 数值全不变，与标题 L1290、方程 L1311、正文一致；WAge 只留在注中说明源误名。
+      verified_at: '2026-12-23'
+    - id: L02-09
+      severity: P2
+      status: resolved
+      location: L1499、L1502（R Help 2 标题 Handcode 与身高；条目 x = Handcode）
+      source_locator: Lesson02.html L3895、L3898；代码 L3912–L3916、Minitab L3663
+      finding: 标题和条目使用不存在的变量名 Handcode，同节代码和 Minitab Help 用的是 HandSpan/Handspan。
+      evidence: 官方 handheight.txt 表头为 Sex、Height、HandSpan；候选代码 L1513–L1517 使用 lm(Height ~ HandSpan)、plot(x=HandSpan,...)。按条目输入 Handcode
+        会找不到对象。
+      resolution: 标题改为 HandSpan 与身高，条目 x = HandSpan；代码仍用 HandSpan 且与原件逐字符一致；注说明 Handcode 是源笔误。注已移到全部五个 bullet 之后，生成结构为单个 ul/5 li，L02-20
+        已随之解决。
+      verified_at: '2026-12-23'
+    - id: L02-10
+      severity: P2
+      status: resolved
+      location: L1534–L1535、L1549–L1551（R Help 2 支票账户）
+      source_locator: Lesson02.html L3936–L3937、L3954–L3956
+      finding: 条目承诺显示失拟方差分析表和通常方差分析表，但代码只有一次 lm(New~Size)、summary(model) 和 anova(model)；不会产生失拟/纯误差分解，也不会打印两张 ANOVA 表。
+      evidence: R 的 anova.lm 对单个连续预测变量模型只给该模型的序贯方差分析（Size、Residuals），不分裂 Lack of Fit/Pure Error。本环境无 Rscript，未运行 R；由代码结构与 R 语义即可判定。独立复算所需分解存在：SSLF=13593.57（df4）、SSPE=1148（df5）、F=14.801。
+      resolution: 采用“保留源代码和条目 + 读者可见明示校订”的路径：注中写明承诺与代码不符、anova(model) 仅普通方差分析、应另拟 factor(Size) 模型比较。未冒充已输出失拟表，满足 round2 明示要求。
+      verified_at: '2026-12-23'
+    - id: L02-11
+      severity: P2
+      status: resolved
+      location: L45、L603（称数据为 49 个州）
+      source_locator: Lesson02.html L671、L1887
+      finding: 候选把 49 个观测单位都称为州；实际是 48 个州加华盛顿特区。这是本轮独立核出的源文事实错误，候选照留且未注。
+      evidence: 官方 skincancer.txt 49 行，State 列含 Wash,D.C.；其余 48 个为州（数据把 New York 拼作 MewYork 不影响计数）。旧 Lesson 3 同为该数据集已记录 L03-M04；本轮直接查数据复证。
+      resolution: 两处改为 48 个州+华盛顿特区/共49观测地点；与官方 skincancer.txt 49行含 Wash,D.C. 一致；n=49、df 与数值未动。
+      verified_at: '2026-12-23'
+    - id: L02-12
+      severity: P2
+      status: resolved
+      location: L293、L332（例 2.1 脐带血铅浓度单位 µl/dl）
+      source_locator: Lesson02.html L1138、L1257
+      finding: 血铅浓度单位写 µl/dl（微升/分升，体积比），应为质量浓度 µg/dl（微克/分升）；译文照源保留且未注。
+      evidence: 同源公开数据 lead.DAT 说明把 Cord 列标为 micrograms/deciliter；血铅通常以 µg/dL 报告，µl/dl 与数值量级和量纲均不符，显系 g 误作 l。数值、CI、P 值不受影响。
+      resolution: 两处 µl/dl 改为 µg/dl；µl/dl 只在注中作为源旧写法出现；注说明血铅单位按官方数据说明 micrograms/deciliter 的同源资料为 µg/dL；数值/CI 未变。
+      verified_at: '2026-12-23'
+    - id: L02-13
+      severity: P2
+      status: resolved
+      location: L1136（2.11 截距检验第 4 步末尾）
+      source_locator: Lesson02.html L3234–L3237
+      finding: 句子止于“该 p 值实际上非常小，而并非恰好”，缺“为 0”，读者看到一个悬空残句。
+      evidence: 原件同样止于 not exactly，后接空 <ol start=0>；语义与同段 p=0.000 的显示舍入说明要求补“为 0”。独立复算 t=24.5701、df=28 的双侧 p≈1.7251e−20，并非精确 0。
+      resolution: 第4步补为“而并非恰好为 0（0 是显示舍入）”；注说明源句残缺与上下文补全；与双侧 p≈1.7251e−20 非零一致。注已移到第5步之后，生成结构为单个 ol/5 li，L02-20 已随之解决。
+      verified_at: '2026-12-23'
+    - id: L02-14
+      severity: P3
+      status: resolved
+      location: L697、L977、L989、L859–L860（2.6/2.10/2.8）
+      source_locator: Lesson02.html L2150、L2748、L2814、L2548–L2549
+      finding: 把表内已舍入的显示值当精确数写等式：F=177.7=15.8/0.09；13594/4=3398、1148/5=230、3398/230=14.80；x=75 的预测响应写 87.5。
+      evidence: 15.8/0.09=175.5556，不是 177.7；全精度 15.796449/(1.7776828/20)=177.7195。13594/4=3398.5（全精度 SSLF 给 3398.3927），1148/5=229.6（MSPE
+        229.6），3398/230=14.7739，而全精度给出 14.80136。x=75 全精度预测为 87.2251；87.5 只与图中舍入方程 50.7+0.49×75=87.45→87.5 相容。
+      resolution: 保留软件显示原值，同时加读者可见注：15.8/0.09≈175.6 vs 未舍入177.7；3398/230≈14.77 vs 未舍入14.80；87.5来自舍入式50.7+0.49×75=87.45，全精度约87.23。注中算式均复核正确。
+      verified_at: '2026-12-23'
+    - id: L02-15
+      severity: P3
+      status: resolved
+      location: L1141（图 2.16 alt 称“正态曲线”）
+      source_locator: Lesson02.html L3245（SVG title）、L3240、L3254
+      finding: 正文语境为 df=28 的 t 分布双侧尾部，SVG 轴标 ±t，但 alt 沿用源 title 的“正态曲线”，把 t 分布示意误称正态分布。
+      evidence: 候选 L1139 明说 t_(n−2)、df=28、2×t 尾面积；图 2.16 SVG 源码 title 为 Normal curve ... t ...，轴文字为 t、-t；t 分布不是正态分布。
+      resolution: 图2.16 alt 改为“t 分布（df=28）双侧尾部 p 值区域示意，临界值标在 ±t”；注说明源SVG title的 Normal curve 用词；构建后 img alt 核实正确。
+      verified_at: '2026-12-23'
+    - id: L02-16
+      severity: P3
+      status: resolved
+      location: L553（2.5 平方和分解公式的 SSR 下标签）
+      source_locator: Lesson02.html L1851
+      finding: SSR 下花括号标签写 Regression of Sums，规范且与同式平行的名称是 Regression Sum of Squares（另两项分别是 Total/Error Sum of Squares）。
+      evidence: 原件该处为 \text{Regression of Sums}，候选原样保留；这是源公式英文标签错误，不影响恒等式。
+      resolution: SSR 下花括号标签已改 Regression Sum of Squares；同公式其余项未动，KaTeX 构建正常。
+      verified_at: '2026-12-23'
+    - id: L02-17
+      severity: P3
+      status: resolved
+      location: L1033（2.10 公式表 Residual Error 行 MSE 单元格）
+      source_locator: Lesson02.html L2875
+      finding: MSE 数学区前残留一个字面反引号；候选以转义反引号保留，读者会看到公式前的悬空字符。
+      evidence: 原件 <td> 内 MSE 的 span.math 前直接有字面 `；同表其他格没有。候选 L1033 仍为“反引号+MSE 公式”，属可见排印污点，非公式内容。
+      resolution: Residual Error 行 MSE 公式前的字面反引号已删除；表格保持 5 列与数值，构建后无裸反引号。
+      verified_at: '2026-12-23'
+    - id: L02-18
+      severity: P3
+      status: resolved
+      location: L351、L378、L608、L969（2.3/2.6/2.10 表说明）
+      source_locator: Lesson02.html L1285、L1382、L1981、L2744；表 L1289–L1326
+      finding: 正文沿用旧表说明称“以底纹标出”、列标为 F/P/SS/MS；实际表头是 F-Value、P-Value、Adj SS、Adj MS，且锁定 HTML 与候选表都没有底纹/高亮。
+      evidence: 源皮肤癌表只有普通 table class，无 mark、无行内高亮、无高亮 CSS；候选 L355–L359 同样无强调。读者按字面找底纹或 SS 列会找不到，属于源说明与当前输出版本不一致。
+      resolution: 2.3 删除“底纹”声称并改用实际 Adj SS/Adj MS/F-Value/P-Value 列名；2.6 L624 改 Adj MS/F-Value；2.10 L997 说明 Adj SS。构建表头与文字一致，无底纹残留。
+      verified_at: '2026-12-23'
+    - id: L02-19
+      severity: P3
+      status: resolved
+      location: 'L1094（还原的答案 #10；上方 L1083 称“原页面中各灯泡的提示”）'
+      source_locator: Lesson02.html L3105
+      finding: 源 tooltip 为 1-F<sub>(3,10)</sub><58.790=1-1.000=0.000，把 < 误作括号；候选改为 1-F_(3,10)(58.790)=...，改正必要且正确，但未说明这不是源文原貌。
+      evidence: 源裸 < 不是合法 CDF 记号；真尾概率 1-F3,10(58.790)=1.1767e−6，显示 0.000。旧 R3 有修订记录，读者页面无痕迹；与原件逐字对照可发现此处已规范。
+      resolution: 答案#10保持正确 CDF 格式；新注明确引述源灯泡提示的非法 `<` 写法并说明已按标准分布函数记号规范，补上留痕。
+      verified_at: '2026-12-23'
+    - id: L02-20
+      severity: P3
+      status: resolved
+      location: 最终稿 2.11 注在 L1174–L1176（列表 L1167–L1171 之后）；R Help 2 HandSpan 注在 L1559–1561（列表 L1552–1556 之后）
+      source_locator: round2 regression review
+      finding: round2 复核发现的回归/表述问题
+      evidence: round2 初检的中间稿把两条新注插在列表中间，Hugo 构建显示 2.11 的 ol 拆成 4+1、HandSpan 的 ul 拆成 2+3，登记 P3。编者按建议移动两条注后，最终稿重新构建：2.11 仅一个 ol/5 li、无
+        start 属性，HandSpan 仅一个 ul/5 li，两条注均为各自列表后的下一个 section.reading-block；其余 15 notes/339 KaTeX/46 表等回归通过。最终稿哈希 28af2926…12e。
+      resolution: round2 初检的中间稿把两条新注插在列表中间，Hugo 构建显示 2.11 的 ol 拆成 4+1、HandSpan 的 ul 拆成 2+3，登记 P3。编者按建议移动两条注后，最终稿重新构建：2.11 仅一个 ol/5 li、无
+        start 属性，HandSpan 仅一个 ul/5 li，两条注均为各自列表后的下一个 section.reading-block；其余 15 notes/339 KaTeX/46 表等回归通过。最终稿哈希 28af2926…12e。
+      verified_at: '2026-12-23'
+    - id: REWORK-C2-QUANTIFIER
+      severity: P2
+      status: resolved
+      location: lesson-02 §2.10 小结 H0/Ha
+      source_locator: 独立验收 C2
+      finding: 首轮把 H_A 简写为 μ_i≠β0+β1Xi 易误读为每个水平都偏离直线，条件过强
+      evidence: 已改为：H0 存在同一组 β0,β1 使所有不同预测水平 μ_i=β0+β1Xi 同时成立；HA 不存在任何共同直线表示所有这些均值，至少一个水平不为任何同组线性关系所解释；并注说明旧简写问题
+      resolution: 终版措辞经独立 final-review-l02 复核（统计学/语言）；未添加大型推导或新定理
+      verified_at: '2026-12-23'
+    - id: REWORK-C3-WHITESPRUCE
+      severity: P2
+      status: resolved
+      location: lesson-02 §2.6 Try It；数据链接
+      source_locator: 独立验收 C3；旧版官方2.7页存档
+      finding: 官方现行链接误指 skincancer.txt；36棵白云杉练习无正确数据，首轮仅披露未解决
+      evidence: 实际取得旧官方路径 whitespruce.txt 的 Internet Archive 2022-01-24 快照（420B，SHA3a960936…53b66，表头diam/ht+36行，diam5.8–29.8 cm，ht8.0–22.3
+        m）；独立复算 ht=9.14684+0.48147diam，SSR≈183.245,SSE≈95.703,F≈65.10,R²≈.6569,p≈2.09e-9；CRAN版本有7个diam差0.1不可混用
+      resolution: 题面数据链接改到官方旧版存档并提供实际核验；注文披露现行错链与CRAN差异，不把CRAN当同版；详见 olddata/whitespruce-recompute.txt
+      verified_at: '2026-12-23'
+    - id: L02-FINAL-F01
+      severity: P3
+      status: resolved
+      location: lesson-02 L1051 校订与澄清注
+      source_locator: Lesson02.html 注文
+      finding: 学习者可见校订注出现“初版返工又一度写成……终版明确……”的内部返工过程语，可读性瑕疵但不影响统计定义或结论。
+      evidence: 独立 final-review-l02 passed_with_minor 报告 Findings F01；code/公式/正文均正确。
+      verified_at: '2026-12-23'
+      resolution: 2026-12-23 最终收尾已删除学习者可见注中的“初版返工/终版明确”内部过程语，仅保留源文 H_A 模型式误植与共同直线澄清；Blog/CF 两副本新稿一致，无旧过程语。见 closeout-review-l02 full_chapter
+        复审。
+    - id: L02-FINAL-F02
+      severity: P3
+      status: resolved
+      location: lesson-02 L773 数据来源注
+      source_locator: 项超链接目标与 Wayback 旧官方 href
+      finding: 注文写“官方 oldcourses 路径”，实际路径名为 onlinecourses（链接目标本身正确、HTTP 200），仅路径拼写笔误。
+      evidence: final-review-l02 Findings F02；官方旧页 href 为 /onlinecourses/sites/stat501/...。
+      verified_at: '2026-12-23'
+      resolution: 已将数据来源注的 oldcourses 更正为 onlinecourses；题干存档 URL 与官方旧页 href 核对一致，链接/数据未改。见 closeout-review-l02 full_chapter 复审。
+    - id: L02-FINAL-F03
+      severity: P3
+      status: resolved
+      location: lesson-02 L1026/L1034–1035 说明性简写；L1051 注末括注
+      source_locator: Lesson02.html 2.10 引言/正式假设
+      finding: 正式 H0/HA 共同直线定义已精确且 E(MSLF)/F 检验正确；前文说明性简写仍有裸 μ_i≠β0+β1Xi，可能使读者记忆偏差，建议改为“至少有一个水平偏离候选直线”。
+      evidence: final-review-l02 Findings F03；独立复算/全章 specialist 方向 passed，不构成统计逻辑错误。
+      verified_at: '2026-12-23'
+      resolution: 已统一 §2.10 前文说明、正式 H0/HA 与校订注的量词：H0 为存在同一组 β0、β1 使所有预测水平总体均值落在同一条共同直线上；HA 为不存在这样的共同直线（至少一个水平偏离候选直线，而非每个水平都偏离）。E(MSLF)、F
+        检验与数值未改。见 closeout-review-l02 full_chapter 复审。
+    - id: L02-F04
+      severity: P3
+      status: resolved
+      location: lesson-02 L1051 校订与澄清注末（closeout-review-l02 首轮 P3）
+      source_locator: ITERLIGHT 2.7 closeout 独立复审 closeout-review-l02
+      finding: 首轮改稿中“而不是要求每个水平都偏离任意直线”的“任意直线”指代不够准确；正式 H0/HA 已精确，仅注文措辞/指代问题。
+      evidence: closeout-review-l02 首轮报告 L02-F04（P3、非阻断）；首轮新哈希 71673f00…/4b268123…。
+      resolution: 已改为“等价地，无论选取哪一条候选直线，至少有一个水平的总体均值不落在该直线上，而不是要求每个水平都偏离同一条候选直线”；复核确认量词精确且无新问题，L02-F04 关闭；最终 L02 overall passed。
+      verified_at: '2026-12-23'
+  lesson-03:
+    candidate_sha256: 50d4331318e0a9ac04eab540a188f00a94ab28cb613d8988b77c1260f45bbd19
+    source_locator: stat501/Lesson03.html
+    source_sha256: 07a9109b88fea19cf633b9030d1c3799e0983cc7b2ac828ffe702d1299af796e
+    assets:
+    - ref: stat501-l01-rlogo.png
+      path: assets/images/course-reader/stat501-l01-rlogo.png
+      sha256: 78b4fc7952f18bcdd48077dd52bb7eb5aa07141828ec743b9528445c47771582
+    - ref: stat501-l03-fig-gpavsentrance5-1.png
+      path: assets/images/course-reader/stat501-l03-fig-gpavsentrance5-1.png
+      sha256: 72a1c732deca8617a212ad7284ee31c6c5e0c088bb886ab7a2befa2f4dd313a9
+    - ref: stat501-l03-fig-normalcurvemortality-1.png
+      path: assets/images/course-reader/stat501-l03-fig-normalcurvemortality-1.png
+      sha256: bec157454dc639f4c674100ac47e1d6824e39f8eb8d738ac8432d4d0eae64dbc
+    - ref: stat501-l03-fig-picimortality-1.png
+      path: assets/images/course-reader/stat501-l03-fig-picimortality-1.png
+      sha256: d23887235bce5b62e9014d56212aa0587c8d4155df7f352f946ab71b3fb0211e
+    - ref: stat501-l03-fig-skincancerchambersburg-1.png
+      path: assets/images/course-reader/stat501-l03-fig-skincancerchambersburg-1.png
+      sha256: 818ca962f5dc92bda4819bae4e8fa04d3a8bfdaad9bd1dd68786febceaf37c8a
+    - ref: stat501-l03-fig-studenthtwtscatter-1.png
+      path: assets/images/course-reader/stat501-l03-fig-studenthtwtscatter-1.png
+      sha256: 9999e7784d693d9ddc76050943c23ee239a0ebf148b3ee3002e1d19f91ad9096
+    - ref: stat501-l03-hosp_infct_plot.png
+      path: assets/images/course-reader/stat501-l03-hosp_infct_plot.png
+      sha256: d663fc7a296a2fc74de7dcf5a317fda65f9c4291de1f2d5b0ffdb46e491715f5
+    chapter_content_sha256: 0b52ce3ab058a8a6399698d6d05b262006a96e0a7b56297428f3932839ac380b
+    coverage_complete: true
+    coverage:
+    - section_id: L03-01
+      source_locator: Lesson03.html L609–639（H2 L610；H3 L629）
+      candidate_locator: Overview 与 Objectives
+      status: covered
+      evidence: 候选 L1–28：建模/估计/评估/使用四步、两类研究问题、CI/PI 两工具、五条学习目标（含大样本下均值区间较不依赖正态、预测区间较依赖正态）逐条对应，H2→H3 层级正确。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L03-02
+      source_locator: Lesson03.html L640–787
+      candidate_locator: 3.1 The Research Questions（含身高体重、GPA、皮肤癌与 Try It!）
+      status: covered
+      evidence: 候选 L30–118：全体女性均值/一名女性体重、GPA 子总体/单个学生、北纬40度所有地点/钱伯斯堡、x_h 与 y_new 一般表述；图3.1–3.3图题/替代文字/正文对应；三题三答依次为估计均值、预测新响应、估计均值，题号1/2/3齐全。M03、M04两注有据。（2.7
+        返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L03-03
+      source_locator: Lesson03.html L789–802
+      candidate_locator: 3.2 均值响应置信区间：公式、记号与定义
+      status: covered
+      evidence: 候选 L120–136：文字公式、t 乘数×拟合值标准误、根号内 MSE×(1/n+(x_h−x̄)²/Sxx)、df=n−2、拟合/预测值及标准误含义均在；公式与原件逐符号等价。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L03-04
+      source_locator: Lesson03.html L804–852
+      candidate_locator: 3.2 Prediction for Mort：Lat=40 输出与解释
+      status: covered
+      evidence: 候选 L138–160：回归方程 Mort=389.2−5.978Lat、设置 Lat=40、Fit=150.084、SE Fit=2.74500、95%CI=(144.562,155.606)、95%PI=(111.235,188.933)及总体均值/新个体解释齐全；两表数值与原件一致并复算吻合。（2.7
+        返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L03-05
+      source_locator: Lesson03.html L855–866
+      candidate_locator: 3.2 影响均值响应区间宽度的因素
+      status: covered
+      evidence: 候选 L162–178：宽度=2×t×SE；MSE、置信水平、样本量、预测变量离散度、x_h 与 x̄ 距离五个因素及作用方向、90%实务下限、测量与时间经费说明全部保留。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L03-06
+      source_locator: Lesson03.html L868–936
+      candidate_locator: 3.2 40度与28度对照、X 警示、均值区间适用条件
+      status: covered
+      evidence: 候选 L180–218：两行设置/预测、X 注、Mean of Lat 39.533、40度与28度宽度比较、模型范围与LINE/大样本例外均对应。x=28上限236.8与独立复算236.745600差异见L03-M05；覆盖无缺项。（2.7
+        返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L03-07
+      source_locator: Lesson03.html L941–998
+      candidate_locator: 3.3 新响应预测区间：公式、记号与预测输出
+      status: covered
+      evidence: 候选 L220–256：根号内多1的公式、df=n−2、预测标准误与SE Fit关系；Lat=40 的 Fit/SE Fit/CI/PI与原件一致；预测对象明确为北纬40度某一个地点。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L03-08
+      source_locator: Lesson03.html L1000–1004
+      candidate_locator: 3.3 预测区间适用条件
+      status: covered
+      evidence: 候选 L258–263：模型范围内、x_h 不必为观测点、LINE；保留预测区间高度依赖误差正态的强度区别。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L03-09
+      source_locator: Lesson03.html L1008–1073
+      candidate_locator: 3.3 两公式差别、方差分解、经验法则示例与图3.4/3.5
+      status: covered
+      evidence: 候选 L265–332：额外MSE项在根号内；σ²与σ²(Ŷ_h)两分量、MSE+MSE(1/n+…)=MSE(1+1/n+…)、CI与PI宽窄及n增大渐近、μ_Y=150/σ²=400/σ=20/110–190、两图与绿CI/紫PI说明均在。M01注“每百万人→应按每千万人理解”有原件与代码依据。（2.7
+        返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L03-10
+      source_locator: Lesson03.html L1077–1206
+      candidate_locator: 3.4 Further Example：例3.1、四张统计表及回归方程
+      status: covered
+      evidence: 候选 L334–368：n=58、变量定义、ANOVA七行、模型汇总、系数三行、回归方程逐单元格一致；独立复算复现SST97.082241、SSE58.776324、F36.49652、R²39.4572%、调整R²38.3761%、R²pred35.0729%、失拟F9.63808/p0.0983747。p=0.000为显示舍入。（2.7
+        返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L03-11
+      source_locator: Lesson03.html L1208–1253
+      candidate_locator: 3.4 Stay=10 输出、六条观察与两条手算推导
+      status: covered
+      evidence: 候选 L370–407：Fit4.52885、SE Fit0.134602、CI(4.25921,4.79849)、PI(2.45891,6.59878)及六条观察均在。独立复算df56、t2.00324072、Fit4.52884555、SEfit0.134602075、CI[4.25920519,4.79848591]、PI[2.45891045,6.59878065]、半宽0.26964036/2.06993510均吻合；把原两处裸align排成行间公式不改变算理。（2.7
+        返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L03-12
+      source_locator: Lesson03.html L1255–1282；图件 assets/hosp_infct_plot.png
+      candidate_locator: 3.4 图3.6、三条读图说明与视频3.1
+      status: covered
+      evidence: 候选 L409–419 保留图、图题、三条读图说明、视频标题及同一YouTube目标；但 L411 alt 称“两幅并排散点图”，L416称“预测限（右图）”，锁定PNG实为576×384单面板（CI绿虚线与PI紫虚线同图），见L03-FIG01。（round2
+        已修复并复核；详见最终审查报告。）（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L03-13
+      source_locator: Lesson03.html L1287–1319
+      candidate_locator: Software Help 3 导语与 Minitab Help 3 三例
+      status: covered
+      evidence: 候选 L421–450：身高体重、皮肤癌、医院感染三组操作逐条；Editor>Add>Reference Lines、Data>Subset Worksheet、y/x方向、Region1/2与Stay<16、CI/PI目标均对应；12个Minitab链接的源锚点在锁定Minitab_procedures.html均存在。M06译文用中性“与”表述，未再声称错误坐标次序。（2.7
+        返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L03-14
+      source_locator: Lesson03.html L1324–1360
+      candidate_locator: R Help 3 导语、R标志与 Student heights and weights
+      status: covered
+      evidence: 候选 L452–478：标题、复用同哈希R标志、四条说明、代码折叠入口对应；R代码12行去尾换行后逐字符一致。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L03-15
+      source_locator: Lesson03.html L1362–1415
+      candidate_locator: R Help 3 Skin cancer mortality
+      status: covered
+      evidence: 候选 L480–526：八条说明全；33行R代码逐字符一致，含confidence的se.fit=T、Lat=c(40,28)、mean(Lat)、单独prediction(Lat=40)、green/purple边界绘图。M01所引R纵轴单位为原件实际文本。（2.7
+        返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L03-16
+      source_locator: Lesson03.html L1417–1463
+      candidate_locator: R Help 3 Hospital infection risk
+      status: covered
+      evidence: 候选 L528–576：八条说明与30行代码逐字符一致；Region1/2筛选得60家，Stay<16去除ID47、112两家得n58。代码只有一次单独confidence输出(Stay=10)，prediction仅在绘图lines中；候选L574–576注准确，未擅改代码。（2.7
+        返工最终稿已逐节复核；本项按终稿修订更新。）
+    reviews:
+      fidelity:
+        status: passed
+        reviewer: final-review2-l03
+        reviewed_at: '2026-12-23'
+        scope: full_chapter
+        candidate_sha256: 50d4331318e0a9ac04eab540a188f00a94ab28cb613d8988b77c1260f45bbd19
+        candidate_content_sha256: 0b52ce3ab058a8a6399698d6d05b262006a96e0a7b56297428f3932839ac380b
+        report: docs/course-collection/reviews/regression-analysis-2.7/lesson-03-review.md
+        report_sha256: 48b1354073d237f586134f81e8bd52a81656ebfa4c3b071d423bb2aa025161f6
+        review_scope_note: 全章三向复审，见独立最终报告；不是旧轮报告复用。
+      specialist:
+        status: passed
+        reviewer: final-review2-l03
+        reviewed_at: '2026-12-23'
+        scope: full_chapter
+        candidate_sha256: 50d4331318e0a9ac04eab540a188f00a94ab28cb613d8988b77c1260f45bbd19
+        candidate_content_sha256: 0b52ce3ab058a8a6399698d6d05b262006a96e0a7b56297428f3932839ac380b
+        report: docs/course-collection/reviews/regression-analysis-2.7/lesson-03-review.md
+        report_sha256: 48b1354073d237f586134f81e8bd52a81656ebfa4c3b071d423bb2aa025161f6
+        review_scope_note: 全章三向复审，见独立最终报告；不是旧轮报告复用。
+      language:
+        status: passed
+        reviewer: final-review2-l03
+        reviewed_at: '2026-12-23'
+        scope: full_chapter
+        candidate_sha256: 50d4331318e0a9ac04eab540a188f00a94ab28cb613d8988b77c1260f45bbd19
+        candidate_content_sha256: 0b52ce3ab058a8a6399698d6d05b262006a96e0a7b56297428f3932839ac380b
+        report: docs/course-collection/reviews/regression-analysis-2.7/lesson-03-review.md
+        report_sha256: 48b1354073d237f586134f81e8bd52a81656ebfa4c3b071d423bb2aa025161f6
+        review_scope_note: 全章三向复审，见独立最终报告；不是旧轮报告复用。
+    issues:
+    - id: L03-FIG01
+      severity: P2
+      status: resolved
+      location: 候选 3.4，L411（图3.6的 alt），并影响 L416 可见正文“预测限（右图）”
+      source_locator: 锁定 Lesson03.html L1256、L1259（alt），L1269（正文“on the right”）；原始资料/stat501/assets/hosp_infct_plot.png
+      finding: 原件 alt 与正文称两幅并排散点图、第一幅CI、第二幅PI、预测限在右图；候选照译成“两幅并排散点图……第一幅……第二幅”和“预测限（右图）”，但锁定 PNG 实际是一张单面板合并图，没有两幅子图或右图。候选未修正实际 alt、未就可见原文方位词加明示译者注。这是原件图文/资产不一致，候选照录后仍形成一般性内容与无障碍描述缺陷；非P0/P1，不推翻公式或数值。
+      evidence: HTML该figure仅一个 img（L1259），src与唯一lightbox目标均为同一 assets/hosp_infct_plot.png；原件与候选 stat501-l03-hosp_infct_plot.png 的SHA-256同为
+        d663fc7a296a2fc74de7dcf5a317fda65f9c4291de1f2d5b0ffdb46e491715f5、21,884 bytes。PIL实测原PNG为576×384 RGB单帧；实际打开看到单轴 Stay–InfctRsk
+        图，标题“95% CI Limits for E(Y)”，一个图例含 Regression红线、95% CI绿虚线、95% PI紫虚线，两条带叠加同图。416行的“右图”因此无对应对象，L411的三项结构描述均不实。
+      resolution: 博客修订 L413 alt 已改为实际单幅散点图描述：红色回归线、绿色虚线95%置信带、紫色虚线95%预测带、预测带更宽；与锁定PNG单面板、图例、带宽一致，旧“两幅并排/第一幅/第二幅”已不存在。L418可见原文“右图”保留，紧接列表后的L421–423为明确标签的
+        reader-block 译者注，说明旧alt/正文旧称与实际单面板、CI/PI同轴叠加，右图仅是原文而非另有子图。图3.6资产三处仍同为 d663fc7a296a2fc74de7dcf5a317fda65f9c4291de1f2d5b0ffdb46e491715f5。最终CourseForge副本（33,979
+        bytes，SHA-256 2bebd5393814d488abcf7d68a1b6c01184f6afcb2d750da2bfe298f8023e444f）L427–429保留同一实质说明，末句为“本 PDF 版沿用图号题注；网页版的替代文字按实际图像描述”，准确区分PDF图号题注与网页描述性alt，不再自指声称副本图号文字本身是实际描述。
+      verified_at: '2026-12-23'
+    - id: L03-M05
+      severity: P3
+      status: resolved
+      location: 候选 3.2，L194（表第二行95%CI上限）、L209（正文重复）、L211（按显示值算宽度）；L202–204仅注M04，未注本项
+      source_locator: 锁定 Lesson03.html L915、L927、L929；官方链接数据 skincancer.txt（49行，SHA-256 0cb18d744d88610819d72b96270bc25ec5e722fcb8fb4a345454ca17e8a11376）
+      finding: 原件与候选均显示北纬28度均值响应95%CI=(206.9,236.8)。以同一官方链接数据、同一OLS、n=49、df=47独立复算为[206.88550034113078,236.745600033042]；下界206.9及所有Fit/SE
+        Fit/PI可复现，上界236.7456按同表一位小数通常应为236.7，原显示236.8差0.1个显示单位（实际差0.0544）。原因无法由快照确认；候选保留原值本身是忠实做法，但未向读者交代复算差异，属原有显示精度/透明性未决项P3，不改变区间宽度次序与任何结论，也不单独阻断。
+      evidence: 本次独立OLS：b0=389.18935103061864，b1=−5.977635744411866，t0.975,47=2.0117405137297655；x=28 Fit221.8155501870864→221.82，SEfit7.421459052030182→7.42，CI精确[206.88550034113078,236.745600033042]，PI[180.56444827442374,263.06665209974904]→(180.6,263.07)。精确CI宽29.86009969→29.9，原表用显示值236.8−206.9也得29.9；x=40表值及PI全部复现。M05在stat501-errata.md仍标“留疑”；候选无相应就地译者注。
+      resolution: 原表与正文236.8及按显示值计算的宽度29.9均保留未改。新增注就地写明：保留原件显示236.8；按官方链接数据与同一模型独立复算，北纬28度均值响应的95%置信上限约236.7456，按同表一位小数通常显示236.7；其余数值可复现，原显示差异原因未能确认，不擅改原表。这与第1轮独立OLS的236.745600033042及其余数值复现结论一致，既保留原值又透明披露未决根因。两副本均有该段；根因仍属已披露的原件不确定，不再是待注问题。
+      verified_at: '2026-12-23'
+    - id: L03-R2-CF01
+      severity: P3
+      status: resolved
+      location: CourseForge 副本 lesson-03 remark 末句
+      source_locator: round2 CF 回归复核
+      finding: CF 副本注末句自指其替代文字已按图描述，而 CF 图注仍为图号。
+      evidence: round2 报告 L03-R2-CF01；CF 注已改为区分 PDF 图号题注与网页描述性 alt，最终 round2 报告 pass。
+      resolution: 修改 CF 注末句；独立复核确认无剩余问题。
+      verified_at: '2026-12-23'
+    - id: REWORK-C3-M05
+      severity: P2
+      status: resolved
+      location: lesson-03 §3.2 北纬28°CI
+      source_locator: 独立验收 C3；官方 skincancer.txt
+      finding: 236.8 vs 独立复算236.7456，首轮披露但未明确原件/复算隔离
+      evidence: 按官方skincancer.txt n49 df47 OLS：Fit221.815550、SE Fit7.421459、t2.0117405、CI=(206.885500,236.745600);一位通常236.7；未找到官方errata或数据版本差异，双舍入可解释但原软件行为不能确认
+      resolution: 保留原件显示236.8及按显示值宽度，注文明确原件显示值与可复算值、说明尾差不等同方法错误；不擅改原表，根因仍属披露限制
+      verified_at: '2026-12-23'
+    - id: REWORK-V3-BLOG-CSS
+      severity: P2
+      status: resolved
+      location: my-blog assets/css/iterlight/31-reader.css；候选Blog L02/L03 390px
+      source_locator: 独立验收 V3
+      finding: 候选Blog 390px L02页横溢20px、L03页50px；根因旧宽表/内联公式溢出全局文档
+      evidence: 实测根因：L03 inline .katex nowrap无局部滚动，L02 .table-scroll 内部scrollWidth被根文档计入；仅 CSS 改 table-scroll width/box-sizing/contain:paint
+        与 inline katex inline-block/max-width/overflow局部滚动（display math reset）
+      resolution: 候选快照1440×900/390×844 76项浏览器断言通过；390px四章根横向溢出均0；旧读本样式门禁见最终 validate；未降低字号/裁切公式
+      verified_at: '2026-12-23'
+  lesson-04:
+    candidate_sha256: c67f51a1f6c67647df6f4b65ea51c4158bda61612f22ec84b219174d4cd7459b
+    source_locator: stat501/Lesson04.html
+    source_sha256: af097ae3a85c7cacb40f3a05735bfda4f6a46a26ad26bed95556e7457ac58b6c
+    assets:
+    - ref: stat501-l01-rlogo.png
+      path: assets/images/course-reader/stat501-l01-rlogo.png
+      sha256: 78b4fc7952f18bcdd48077dd52bb7eb5aa07141828ec743b9528445c47771582
+    - ref: stat501-l04-4.2_sol_output_01.png
+      path: assets/images/course-reader/stat501-l04-4.2_sol_output_01.png
+      sha256: 1634224237939ad37ab56d9b6f5eac2cf740b6e0a1c2e8849706ed3dab89ff6b
+    - ref: stat501-l04-4.7_plot_01.png
+      path: assets/images/course-reader/stat501-l04-4.7_plot_01.png
+      sha256: da438952a01ef27d79f89a1c50ef82b1fd05ddbd31d3c70803ff53ccfb8760cb
+    - ref: stat501-l04-4.7_plot_02.png
+      path: assets/images/course-reader/stat501-l04-4.7_plot_02.png
+      sha256: 3759f34ae8ac86a2fdeb6ee821219c43a1321b27f3dd22de9abb14fb7e99da2d
+    - ref: stat501-l04-4.7_plot_03.png
+      path: assets/images/course-reader/stat501-l04-4.7_plot_03.png
+      sha256: 8fc6eaff5d00b69d00b38cf9826b6130a8fe62a2e392d743a0cea365977efe45
+    - ref: stat501-l04-fig-alcoholarm-1.png
+      path: assets/images/course-reader/stat501-l04-fig-alcoholarm-1.png
+      sha256: 59c2a2fd838c93c0ef779dfe1ae9f85ad6cd926112ad830d9f615a39b3159192
+    - ref: stat501-l04-fig-alcoholarmresidualvsalc-1.png
+      path: assets/images/course-reader/stat501-l04-fig-alcoholarmresidualvsalc-1.png
+      sha256: c3f06c1ac117a434479036af25ee086192ebd7c88e01e2e9c421f9922cad6ba3
+    - ref: stat501-l04-fig-alcoholarmvsfits-1.png
+      path: assets/images/course-reader/stat501-l04-fig-alcoholarmvsfits-1.png
+      sha256: 1cdcecbd5800936009ac92791115623282d78c47a1f60a3532ff6904782f7d2c
+    - ref: stat501-l04-fig-alligatorregress-1.png
+      path: assets/images/course-reader/stat501-l04-fig-alligatorregress-1.png
+      sha256: b130d9620938cafafe99278797c4f27ba46a1e67d6571a2d690e82c136702332
+    - ref: stat501-l04-fig-behavedresidvsorder-1.png
+      path: assets/images/course-reader/stat501-l04-fig-behavedresidvsorder-1.png
+      sha256: 65005a4f12e967551e787c391e53860d41eefd509d96474f750e6a627ae3fd87
+    - ref: stat501-l04-fig-bpageregress-1.png
+      path: assets/images/course-reader/stat501-l04-fig-bpageregress-1.png
+      sha256: 4aa811bf75a242aca76b1d0aa717345434a906d79f554a41ae5f8a15fcffbf89
+    - ref: stat501-l04-fig-bpdurregress-1.png
+      path: assets/images/course-reader/stat501-l04-fig-bpdurregress-1.png
+      sha256: c803ac4baab8e25c38ec017e915be71b642d2f229318b1cf2bdb456d37924b4d
+    - ref: stat501-l04-fig-bpdurresiduals-1.png
+      path: assets/images/course-reader/stat501-l04-fig-bpdurresiduals-1.png
+      sha256: edb2560757180ca941bed0451729bf76e8cd00a2f80a63061767d12c54a1f0dc
+    - ref: stat501-l04-fig-bpwtregress-1.png
+      path: assets/images/course-reader/stat501-l04-fig-bpwtregress-1.png
+      sha256: 75084d1fd26d5ada8ac96515f2dbd40aad42eb30e51272399702bf445030acdf
+    - ref: stat501-l04-fig-bpwtresiduals-1.png
+      path: assets/images/course-reader/stat501-l04-fig-bpwtresiduals-1.png
+      sha256: 66930ce78dcc9908bcbb09274e1b5046cf3e6acb5fe321770432585a6959a933
+    - ref: stat501-l04-fig-concentrationresiduals-1.png
+      path: assets/images/course-reader/stat501-l04-fig-concentrationresiduals-1.png
+      sha256: e73261f7e1867e6db36ce04511dd9f865550b78da540a7ed5bb89b389ff64782
+    - ref: stat501-l04-fig-corrosionregress-1.png
+      path: assets/images/course-reader/stat501-l04-fig-corrosionregress-1.png
+      sha256: c242167d5a913d12bd5984fb4ac91ca3f4c0f87c57b15cf6562f4c0f6dbd6f77
+    - ref: stat501-l04-fig-grooveresidfits-1.png
+      path: assets/images/course-reader/stat501-l04-fig-grooveresidfits-1.png
+      sha256: 7e7447dfaa04388f4a1ab8339f8b720692af2cafaaf89faae5d314dc3edd7063
+    - ref: stat501-l04-fig-handheightresiduals-1.png
+      path: assets/images/course-reader/stat501-l04-fig-handheightresiduals-1.png
+      sha256: 64c4a477391911f882f3e6e46c04db0ab64f406f6236f58aca275bc04d2f854b
+    - ref: stat501-l04-fig-histogramofY-1.png
+      path: assets/images/course-reader/stat501-l04-fig-histogramofY-1.png
+      sha256: 3ac70d4e5d08249a11a327ea3d154d82dec2356aee70c67c4233ba0f9f838e23
+    - ref: stat501-l04-fig-histogramofYb-1.png
+      path: assets/images/course-reader/stat501-l04-fig-histogramofYb-1.png
+      sha256: cd1440b6d3327d2574d4ea16245305fc99365fa4206dfe2bf1818464571af475
+    - ref: stat501-l04-fig-mileaagegrooveregress-1.png
+      path: assets/images/course-reader/stat501-l04-fig-mileaagegrooveregress-1.png
+      sha256: 05c25a70dcd510b5e19d7b2b9581626b66ec0d17e1bed1f1bdacaf30a7c0233b
+    - ref: stat501-l04-fig-negativetrendresidvsorder-1.png
+      path: assets/images/course-reader/stat501-l04-fig-negativetrendresidvsorder-1.png
+      sha256: caa33013688b67b2dcbdadacb8a17ca4e8c6f6c11c8aa08c4f0562d959b89a3d
+    - ref: stat501-l04-fig-norprobplotofY-1.png
+      path: assets/images/course-reader/stat501-l04-fig-norprobplotofY-1.png
+      sha256: dba908b46258badbcf6a432746d113e99a98f00db37d7b2fec9dcb475b7da82f
+    - ref: stat501-l04-fig-plutoalpharegress-1.png
+      path: assets/images/course-reader/stat501-l04-fig-plutoalpharegress-1.png
+      sha256: 74c862b7db92f183fa2e2817e025fee56ec154768e9603857780b84690695e76
+    - ref: stat501-l04-fig-positiveserialresidvsorder-1.png
+      path: assets/images/course-reader/stat501-l04-fig-positiveserialresidvsorder-1.png
+      sha256: b715787ed1433d28624669b3cc1bf718930a077ab7bb1fa0c15a27325d9d1e7f
+    - ref: stat501-l04-fig-positivetrendresidvsorder-1.png
+      path: assets/images/course-reader/stat501-l04-fig-positivetrendresidvsorder-1.png
+      sha256: a4edad1c96ddfb9504fa618a08a429048cb5ff74773a011bdb309c81d2a597b5
+    - ref: stat501-l04-fig-probplotinfctrisk-1.png
+      path: assets/images/course-reader/stat501-l04-fig-probplotinfctrisk-1.png
+      sha256: 6556d4b15f252666c07715a706fdcb45dd064ca013e6421a9e67a407ca31f59c
+    - ref: stat501-l04-fig-probplotstopdist-1.png
+      path: assets/images/course-reader/stat501-l04-fig-probplotstopdist-1.png
+      sha256: cf944bfaff7bfed663d47178021c29079aafd679d9ff597c2f6e42ec2c1cfa82
+    - ref: stat501-l04-fig-qqplot-1.png
+      path: assets/images/course-reader/stat501-l04-fig-qqplot-1.png
+      sha256: 836f03205f77275e71c0cf9861ec7acf84fff6df3f8d0498393f389050226a51
+    - ref: stat501-l04-fig-residualhistogram-1.png
+      path: assets/images/course-reader/stat501-l04-fig-residualhistogram-1.png
+      sha256: cd1909d9420a5592eca1d4eedef402744c7db1097c5dc2a18f941ecb89b0077f
+    - ref: stat501-l04-fig-residualhistogram-2.png
+      path: assets/images/course-reader/stat501-l04-fig-residualhistogram-2.png
+      sha256: 8d537dd5570b780da0077effe939f04837330686bd1a45640975ab46aa96076c
+    - ref: stat501-l04-fig-salepriceresiduals-1.png
+      path: assets/images/course-reader/stat501-l04-fig-salepriceresiduals-1.png
+      sha256: d447d38ebb22a31d120960a4442d05f44647168529d2e3be1c03fb91045aaaca
+    - ref: stat501-l04-fig-skincancer1-1.png
+      path: assets/images/course-reader/stat501-l04-fig-skincancer1-1.png
+      sha256: edae114c073b0e23005fc09914593bc3006493d59bba1c9be041370675b536aa
+    - ref: stat501-l04-fig-tobaccoalcregress-1.png
+      path: assets/images/course-reader/stat501-l04-fig-tobaccoalcregress-1.png
+      sha256: f88f95ac5b374c02060053aa599437874d81a6d0da50b0b4214ae7637ea13658
+    - ref: stat501-l04-fig-tobalcregressnooutlier-1.png
+      path: assets/images/course-reader/stat501-l04-fig-tobalcregressnooutlier-1.png
+      sha256: 1e11feafa1b6a13e6e785788a5f6788025b87fba9a8d5ac368964c19d9031e60
+    - ref: stat501-l04-fig-vsfitsalpha-1.png
+      path: assets/images/course-reader/stat501-l04-fig-vsfitsalpha-1.png
+      sha256: 46e614ae0a3673158a0781909c941a0e20f2a7f2b77c7753a048394d3a294511
+    - ref: stat501-l04-fig-vsfitstobaccoalc-1.png
+      path: assets/images/course-reader/stat501-l04-fig-vsfitstobaccoalc-1.png
+      sha256: 59ab8a0479ff3c34a9e1d972914be7a6968c0e751fc5061a5ef26a6bcf55a789
+    - ref: stat501-l04-fig-vsfittobaccostdresid-1.png
+      path: assets/images/course-reader/stat501-l04-fig-vsfittobaccostdresid-1.png
+      sha256: f0cf3946b12658ed7144e8156fa54a294fe007f3f0ab9c84d2bccbf76d0a6229
+    - ref: stat501-l04-hist1.jpeg
+      path: assets/images/course-reader/stat501-l04-hist1.jpeg
+      sha256: d5ff03137dabf9b788e5a11c32bc0af70454db590ef0405b3b87de34cd9b206c
+    - ref: stat501-l04-hist2.jpeg
+      path: assets/images/course-reader/stat501-l04-hist2.jpeg
+      sha256: eddd271af744c6b72caa45290ab4102e3e46743d6d84100521c28d9d69d09c21
+    - ref: stat501-l04-hist3.jpeg
+      path: assets/images/course-reader/stat501-l04-hist3.jpeg
+      sha256: 32efc38875e42eea50c61f6103eca8142539e839b806df4173df2972ca2b8c7c
+    - ref: stat501-l04-hist4.jpeg
+      path: assets/images/course-reader/stat501-l04-hist4.jpeg
+      sha256: 1907d7d3ea73300bcf74b14d804391437c9dfbc22cf6f6bc296aef21284e5f58
+    - ref: stat501-l04-qq1.jpeg
+      path: assets/images/course-reader/stat501-l04-qq1.jpeg
+      sha256: a555dca18a8d03ef5edeb1bb884fef336a23e3b2e3dbac2b9e654e08a23fd163
+    - ref: stat501-l04-qq2.jpeg
+      path: assets/images/course-reader/stat501-l04-qq2.jpeg
+      sha256: e4838072592308d23abde3568bff846811bb4f632c113fa76d3525bfd8f4292f
+    - ref: stat501-l04-qq3.jpeg
+      path: assets/images/course-reader/stat501-l04-qq3.jpeg
+      sha256: ad01285bee63cbc2982ce2a2deaa4687aac25ea4fe0e5d9d8183f15dbab79ea4
+    - ref: stat501-l04-qq4.jpeg
+      path: assets/images/course-reader/stat501-l04-qq4.jpeg
+      sha256: 621c742d8d29cf2b72893a718bf88c08404bb12dfed91bb7404461f1ecb35941
+    chapter_content_sha256: a06e8ebc775a94ed84499bad0b07bfc4fe8dc20787973d93a0c86f007f02da98
+    coverage_complete: true
+    coverage:
+    - section_id: L04-01
+      source_locator: Lesson04.html:L601（h1）
+      candidate_locator: 4 SLR Model Assumptions（h1/页面题名）
+      status: covered
+      evidence: 候选正文无独立 h1；读本元数据 regression-analysis.yaml:L43–47 的“第4课 · 简单线性回归模型的假设”对应 SLR Model Assumptions，属站点题名承载，不判漏译。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-02
+      source_locator: Lesson04.html:L627–629（h2）
+      candidate_locator: Overview（概述）
+      status: covered
+      evidence: 候选 L1–5：两段完整，保留总体预测误差、样本残差、第 7 课检验与第 9 课补救。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-03
+      source_locator: Lesson04.html:L631–642（h3）
+      candidate_locator: Objectives（学习目标）
+      status: covered
+      evidence: 候选 L7–16：引导句和六项“能够”目标逐项对应，编号 1–6 齐全。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-04
+      source_locator: Lesson04.html:L644–679（h2）
+      candidate_locator: 4.1 Background
+      status: covered
+      evidence: 候选 L18–57：LINE 四项及零均值/恒定方差改写、四类违背、两类额外问题、估计与检验对假设的依赖、独立性/等方差/正态性敏感程度、使用情境和艺术科学比喻均保留。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-05
+      source_locator: Lesson04.html:L681–703（h3）
+      candidate_locator: The basic idea of residual analysis
+      status: covered
+      evidence: 候选 L59–75：残差与真实误差两公式、总体实线/估计虚线、H5P 图 4.1 链接及残差分析目的齐全。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-06
+      source_locator: Lesson04.html:L705–746（h2）
+      candidate_locator: 4.2 Residuals vs. Fits Plot
+      status: covered
+      evidence: 候选 L77–102：定义、Alcohol Arm 研究（n=50）、图 4.2/4.3、五个红点与残差零线、三条好图特征及小样本/主观过度解读警告均保留。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-07
+      source_locator: Lesson04.html:L748（h3）
+      candidate_locator: Try It!（4.2）
+      status: covered
+      evidence: 候选 L104：标题为“试一试！”，下接 Residual analysis 子节。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-08
+      source_locator: Lesson04.html:L750–836（h4）
+      candidate_locator: Residual analysis（4.2 练习）
+      status: covered
+      evidence: 候选 L106–134：b0=6、b1=3 主张、四步 Minitab 操作、六行解答表、图 4.4、零线解释齐全；独立 OLS 与逐格表值吻合。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-09
+      source_locator: Lesson04.html:L838–938（h2）
+      candidate_locator: 4.3 Residuals vs. Predictor Plot
+      status: covered
+      evidence: 候选 L136–181：同预测变量/新预测变量之分、图 4.5 及 4.2/4.3/4.5 互链、例 4.1 血压 n=20、三张单回归图、图 4.9/4.10 与诊断结论均保留。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-10
+      source_locator: Lesson04.html:L940（h3）
+      candidate_locator: Try It! Residual Analysis（4.3）
+      status: covered
+      evidence: 候选 L183：练习框架保留，下分“基本思想（续）”和“识别其他预测变量”两小节。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-11
+      source_locator: Lesson04.html:L943–961（h4）
+      candidate_locator: The basic idea (continued)
+      status: covered
+      evidence: 候选 L185–193：问题、Minitab 散点图链接和“唯一区别是横轴尺度”解答均在；但官方 L944 对 Residuals dataset 的第二次超链接在候选 L188 退化为纯文本（L04-04）。（round2 已修复并复核；详见最终审查报告。）（2.7
+        返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-12
+      source_locator: Lesson04.html:L963–1088（h4）
+      candidate_locator: Using residual plots to help identify other good predictors
+      status: covered
+      evidence: 候选 L195–245：Treadmill Dataset（正文称 44 名）、变量 vo2/dur/age、六小问及逐一解答齐全；六题拆为六张 reader-exercise 卡，题号/答案未变。样本数与数据行数冲突见 L04-01。（2.7
+        返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-13
+      source_locator: Lesson04.html:L1090–1349（h2）
+      candidate_locator: 4.4 Identifying Specific Problems Using Residual Plots
+      status: covered
+      evidence: 候选 L247–355：非线性（Treadwear，r²=95.26%）、异方差（plutonium，fig 4.13–4.14）、离群值（烟酒，n=11，r²=5%→61.5%）、标准化残差、逐字 R 输出、三次经验法则及三步处置策略齐全；图
+        4.13 误图注已加注。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-14
+      source_locator: Lesson04.html:L1351–1370（h2）
+      candidate_locator: 4.5 Residuals vs. Order Plot
+      status: covered
+      evidence: 候选 L357–369：独立性/序列相关、必须知道采集顺序、图 4.19 与零线附近随机波动均保留。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-15
+      source_locator: Lesson04.html:L1372–1389（h3）
+      candidate_locator: A time trend
+      status: covered
+      evidence: 候选 L371–377：图 4.20、响应变异归因于时间、将 time 当预测变量解读齐全。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-16
+      source_locator: Lesson04.html:L1391–1423（h3）
+      candidate_locator: Positive serial correlation
+      status: covered
+      evidence: 候选 L379–391：图 4.21、定义、图 4.22 H5P 链接、周期式上升下降提示、严重程度比较和转向时间序列建模均保留。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-17
+      source_locator: Lesson04.html:L1425–1457（h3）
+      candidate_locator: Negative serial correlation
+      status: covered
+      evidence: 候选 L393–403：图 4.23、定义、图 4.24 H5P 链接、正负交替提示和建模建议齐全。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-18
+      source_locator: Lesson04.html:L1459–1507（h2）
+      candidate_locator: 4.6 Normal Probability Plot of Residuals
+      status: covered
+      evidence: 候选 L405–431：正态概率图基本思想、理论/样本百分位、视频 4.1/4.2、9 观测模拟图 4.25、分位数参考线与软件换轴说明齐全。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-19
+      source_locator: Lesson04.html:L1509–1550（h3）
+      candidate_locator: Normally distributed residuals
+      status: covered
+      evidence: 候选 L433–449：正常残差的直方图和正态概率图两小节、图 4.26/4.27 均在；下节文字沿用官方误称并已加译者注。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-20
+      source_locator: Lesson04.html:L1516–1530（h4）
+      candidate_locator: Histogram（正态分布残差）
+      status: covered
+      evidence: 候选 L435–439：直方图引出句和图 4.26 正确。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-21
+      source_locator: Lesson04.html:L1532–1550（h4）
+      candidate_locator: Normal Probability Plot（正态分布残差）
+      status: covered
+      evidence: 候选 L441–449：图 4.27 图和标题正确；官方 L1534 误称 histogram 已照录并在紧邻译者注说明，L04-F02 已注有效。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-22
+      source_locator: Lesson04.html:L1552–1590（h3）
+      candidate_locator: Normal residuals but with one outlier
+      status: covered
+      evidence: 候选 L451–465：极端离群值（大于 4）、图 4.28/4.29 及移除后继续正态假设的句子均保留。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-23
+      source_locator: Lesson04.html:L1558–1570（h4）
+      candidate_locator: Histogram（含一个离群值）
+      status: covered
+      evidence: 候选 L453–457：直方图文字、离群值 >4 与图 4.28 对应。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-24
+      source_locator: Lesson04.html:L1572–1590（h4）
+      candidate_locator: Normal Probability Plot（含一个离群值）
+      status: covered
+      evidence: 候选 L459–465：图 4.29、除一点外近似线性及经典例解释齐全。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-25
+      source_locator: Lesson04.html:L1592–1610（h3）
+      candidate_locator: Skewed residuals
+      status: covered
+      evidence: 候选 L467–481：偏斜直方图、NPP、图 4.30/4.31 及违背正态性结论齐全。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-26
+      source_locator: Lesson04.html:L1598–1610（h4）
+      candidate_locator: Histogram（偏斜残差）
+      status: covered
+      evidence: 候选 L469–473：偏斜文字和图 4.30；alt 明示右偏。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-27
+      source_locator: Lesson04.html:L1612–1630（h4）
+      candidate_locator: Normal Probability Plot（偏斜残差）
+      status: covered
+      evidence: 候选 L475–481：图 4.31、曲线模式及正态条件不满足齐全。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-28
+      source_locator: Lesson04.html:L1632–1670（h3）
+      candidate_locator: Heavy-tailed residuals
+      status: covered
+      evidence: 候选 L483–497：极端正负残差、厚尾定义、图 4.32/4.33 和非线性关系均保留；图 4.32 的错误右偏 alt 已按图改为厚尾描述。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-29
+      source_locator: Lesson04.html:L1638–1650（h4）
+      candidate_locator: Histogram（厚尾残差）
+      status: covered
+      evidence: 候选 L485–489：厚尾直方图说明和图 4.32；alt 修正为“具有较多极端正负残差的直方图”，L04-F02 已处理。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-30
+      source_locator: Lesson04.html:L1652–1670（h4）
+      candidate_locator: Normal Probability Plot（厚尾残差）
+      status: covered
+      evidence: 候选 L491–497：图 4.33、非线性 NPP 与不满足正态性结论齐全。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-31
+      source_locator: Lesson04.html:L1672–1723（h3）
+      candidate_locator: 4.6.1 Normal Probability Plots vs Histograms
+      status: covered
+      evidence: 候选 L499–519：NPP 通常更有效、直方图对分箱/对称性辨别局限、20 个正态样本图 4.34–4.36、分箱改变视觉印象和总结均保留。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-32
+      source_locator: Lesson04.html:L1725–1782（h2）
+      candidate_locator: 4.7 Assessing Linearity by Visual Inspection
+      status: covered
+      evidence: 候选 L521–545：用散点图检视线性、例 4.2 皮肤癌（是）、例 4.3 短吻鳄 n=25（否）、例 4.4 合金腐蚀 n=13（是）及图 4.37–4.39 均在。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-33
+      source_locator: Lesson04.html:L1784–1890（h3）
+      candidate_locator: Try It! Visual inspection of plots
+      status: covered
+      evidence: 候选 L547–595：收入与首孩时间 n=20、蓝鳃太阳鱼 n=78、Gesell 评分 n=21 三组（a）（b）问题、逐项解答及图 4.40–4.42 齐全。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-34
+      source_locator: Lesson04.html:L1892–2022（h2）
+      candidate_locator: 4.8 Further Examples
+      status: covered
+      evidence: 候选 L597–645：例 4.5–4.10、六张残差/诊断图、图 4.46 重复图注与图 4.49 错误 alt 已加注/改正、例 4.10 平方根变换叙述和图 4.49 均在。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-35
+      source_locator: Lesson04.html:L2024–2107（h3）
+      candidate_locator: Regression Equation
+      status: covered
+      evidence: 候选 L647–675：回归式 sqrtdist=0.918+.253 Speed、两张预测表全部 18 个数值格逐格一致、M01 冲突加注、反变换解释、视频 4.3 均在；独立复算见报告。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-36
+      source_locator: Lesson04.html:L2109–2110（h2）
+      candidate_locator: Software Help 4
+      status: covered
+      evidence: 候选 L677–679：标题和“以下包含 Minitab 和 R 命令”引导句保留，下分两种软件帮助。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-37
+      source_locator: Lesson04.html:L2112（h3）
+      candidate_locator: 'Minitab Help 4: SLR Model Assumptions'
+      status: covered
+      evidence: 候选 L681：标题等价；15 个应用小节完整，操作链接均指向锁定 Minitab_procedures 快照中存在的锚点（S01 原残缺目标另保留并加注）。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-38
+      source_locator: Lesson04.html:L2114–2121（h4）
+      candidate_locator: Minitab · Alcohol consumption and muscle strength
+      status: covered
+      evidence: 候选 L683–688：基础回归 strength~alcohol、拟合线图、残差对拟合值、残差对 alcohol 四步齐全。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-39
+      source_locator: Lesson04.html:L2123–2131（h4）
+      candidate_locator: Minitab · Blood pressure
+      status: covered
+      evidence: 候选 L690–696：三组单回归/拟合图、Age 模型 Weight 轴残差图、Age+Weight 回归及 Duration 轴残差图均保留。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-40
+      source_locator: Lesson04.html:L2133–2139（h4）
+      candidate_locator: Minitab · Treadwear
+      status: covered
+      evidence: 候选 L698–702：groove~mileage、拟合线图和残差拟合值图三步齐全。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-41
+      source_locator: Lesson04.html:L2141–2147（h4）
+      candidate_locator: Minitab · Plutonium
+      status: covered
+      evidence: 候选 L704–708：alpha~pluto、拟合线图和残差拟合值图三步齐全。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-42
+      source_locator: Lesson04.html:L2149–2160（h4）
+      candidate_locator: Minitab · Alcohol and tobacco
+      status: covered
+      evidence: 候选 L710–719：全样本、拟合图、残差、排除北爱尔兰、复拟合/复画、恢复全样本、标准化残差图八步齐全。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-43
+      source_locator: Lesson04.html:L2162–2168（h4）
+      candidate_locator: Minitab · Anscombe data
+      status: covered
+      evidence: 候选 L721–725：y3~x3、拟合图和残差拟合值图齐全。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-44
+      source_locator: Lesson04.html:L2170–2175（h4）
+      candidate_locator: Minitab · Skin cancer mortality
+      status: covered
+      evidence: 候选 L727–730：Mort~Lat、基础回归和拟合线图两步齐全。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-45
+      source_locator: Lesson04.html:L2177–2182（h4）
+      candidate_locator: Minitab · Alligators
+      status: covered
+      evidence: 候选 L732–735：weight~length、基础回归和拟合线图两步齐全。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-46
+      source_locator: Lesson04.html:L2184–2189（h4）
+      candidate_locator: Minitab · Alloy corrosion
+      status: covered
+      evidence: 候选 L737–740：wgtloss~iron、基础回归和拟合线图两步齐全。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-47
+      source_locator: Lesson04.html:L2191–2196（h4）
+      candidate_locator: Minitab · Handspan and height
+      status: covered
+      evidence: 候选 L742–745：HandSpan~Height 与残差拟合值图齐全。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-48
+      source_locator: Lesson04.html:L2198–2203（h4）
+      candidate_locator: Minitab · Chemical solution concentration
+      status: covered
+      evidence: 候选 L747–750：y（浓度）~x（时间）及残差拟合值图齐全。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-49
+      source_locator: Lesson04.html:L2205–2210（h4）
+      candidate_locator: Minitab · Real estate sales
+      status: covered
+      evidence: 候选 L752–755：SalePrice~Sqrfeet 和残差图保留原文；R/数据列名差异由 L1092–1094 译者注说明，L04-S02 已处理。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-50
+      source_locator: Lesson04.html:L2212–2217（h4）
+      candidate_locator: Minitab · Old Faithful geyser eruptions
+      status: covered
+      evidence: 候选 L757–760：waiting~eruption、残差直方图和正态概率图均保留。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-51
+      source_locator: Lesson04.html:L2219–2225（h4）
+      candidate_locator: Minitab · Hospital infection risk
+      status: covered
+      evidence: 候选 L762–766：仅取 region 1/2、InfctRsk~Stay、正态概率图三步齐全。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-52
+      source_locator: Lesson04.html:L2227–2239（h4）
+      candidate_locator: Minitab · Car stopping distances
+      status: covered
+      evidence: 候选 L768–781：原始/平方根两轮回归和残差图、Calc 变换及速度 10–40 区间步骤齐全；L777 原残缺锚点保留，L779–781 译者注给出存在的 procedures 锚点，L04-S01 已处理。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-53
+      source_locator: Lesson04.html:L2241–2246（h3）
+      candidate_locator: 'R Help 4: SLR Model Assumptions'
+      status: covered
+      evidence: 候选 L783–785：标题及 R 标志图保留；15 个 R 应用小节和 15 段代码（另 1 段 R 输出在 4.4）全部有对应，代码文本与官方逐块一致。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-54
+      source_locator: Lesson04.html:L2248–2286（h4；代码 L2263–2281）
+      candidate_locator: R · Alcohol consumption and muscle strength
+      status: covered
+      evidence: 候选 L787–816：6 条操作说明、alcoholarm 读入、lm、summary、三张图、detach 与官方代码逐字一致（去首尾空白后）。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-55
+      source_locator: Lesson04.html:L2288–2344（h4；代码 L2304–2342）
+      candidate_locator: R · Blood pressure
+      status: covered
+      evidence: 候选 L818–865：7 条说明与完整代码存在；但 L821–823 说明里的 x=Duration 对应代码/L2293 的 Dur 未加注（L04-03），其余模型与图均对应。（round2 已修复并复核；详见最终审查报告。）（2.7
+        返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-56
+      source_locator: Lesson04.html:L2346–2379（h4；代码 L2360–2377）
+      candidate_locator: R · Treadwear
+      status: covered
+      evidence: 候选 L867–891：load、groove~mileage、summary、散点回归线和残差拟合值图齐全，代码逐字一致。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-57
+      source_locator: Lesson04.html:L2381–2414（h4；代码 L2395–2412）
+      candidate_locator: R · Plutonium
+      status: covered
+      evidence: 候选 L893–917：alpha~pluto 模型/summary/两图及英文坐标标签齐全，代码逐字一致。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-58
+      source_locator: Lesson04.html:L2416–2467（h4；代码 L2434–2462）
+      candidate_locator: R · Alcohol and tobacco
+      status: covered
+      evidence: 候选 L919–965：9 条操作、全样本/子集模型、两图、rstandard 与注释 -2.575075 齐全；代码逐字一致（含缺陷 lines(sort(Tobacco), fitted(model.2)[order(Tobacco)])），译者注明确指出应同子集排序绘图，L04-S02
+        已处理。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-59
+      source_locator: Lesson04.html:L2469–2499（h4；代码 L2483–2494）
+      candidate_locator: R · Anscombe data
+      status: covered
+      evidence: 候选 L967–988：5 条说明和代码齐全且逐字一致；官方与候选块末均无 detach(anscombe)，是 15 段中唯一未清理 attach 的代码（L04-05）。（round2 已修复并复核；详见最终审查报告。）（2.7
+        返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-60
+      source_locator: Lesson04.html:L2501–2526（h4；代码 L2513–2521）
+      candidate_locator: R · Skin cancer mortality
+      status: covered
+      evidence: 候选 L990–1006：说明和绘图代码齐全；官方 L2503 要求加载数据，但 L2513 首行直接 attach(skincancer)，缺 read.table 读取语句，候选照录未注（L04-02）。（round2 已修复并复核；详见最终审查报告。）（2.7
+        返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-61
+      source_locator: Lesson04.html:L2528–2553（h4；代码 L2540–2551）
+      candidate_locator: R · Alligators
+      status: covered
+      evidence: 候选 L1008–1024：read.table、lm(weight~length)、ylim=c(-50,650)、回归线与 detach 齐全，代码逐字一致。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-62
+      source_locator: Lesson04.html:L2555–2580（h4；代码 L2567–2578）
+      candidate_locator: R · Alloy corrosion
+      status: covered
+      evidence: 候选 L1026–1042：读入、wgtloss~iron、散点回归线、detach 齐全，代码逐字一致。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-63
+      source_locator: Lesson04.html:L2582–2608（h4；代码 L2594–2606）
+      candidate_locator: R · Hand code and height
+      status: covered
+      evidence: 候选 L1044–1065：标题以“手掌跨度与身高”等价意译；L1046–1048 译者注说明原题 Hand code and height 与代码 HandSpan；HandSpan~Height 及残差图代码逐字一致，L04-S02
+        已处理。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-64
+      source_locator: Lesson04.html:L2610–2636（h4；代码 L2622–2634）
+      candidate_locator: R · Chemical solution concentration
+      status: covered
+      evidence: 候选 L1067–1084：无表头读入、V1~V2（浓度对时间）、残差图、detach 齐全，与官方代码一致；说明的 y/x 语义与最后一组实际列一致。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-65
+      source_locator: Lesson04.html:L2638–2664（h4；代码 L2650–2662）
+      candidate_locator: R · Real estate sales
+      status: covered
+      evidence: 候选 L1086–1107：SalePrice~SqFeet、残差图与 detach 齐全；L1092–1094 译者注指出说明 Sqrfeet 与数据文件/R 代码 SqFeet 不同，L04-S02 已处理。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-66
+      source_locator: Lesson04.html:L2666–2693（h4；代码 L2678–2689）
+      candidate_locator: R · Old Faithful geyser eruptions
+      status: covered
+      evidence: 候选 L1109–1127：代码逐字一致并含直方图/qqnorm/qqline；但 L1112 说明写 y=waiting、x=eruption，而 L1119 代码为 next.~duration，数据表头为 duration/next，未加注（L04-03）。（round2
+        已修复并复核；详见最终审查报告。）（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-67
+      source_locator: Lesson04.html:L2695–2721（h4；代码 L2708–2719）
+      candidate_locator: R · Hospital infection risk
+      status: covered
+      evidence: 候选 L1129–1146：read.table、Region==1|Region==2 子集、InfctRsk~Stay、qqnorm/qqline 与 detach 齐全，代码逐字一致。（2.7 返工最终稿已逐节复核；本项按终稿修订更新。）
+    - section_id: L04-68
+      source_locator: Lesson04.html:L2723–2761（h4；代码 L2741–2756）
+      candidate_locator: R · Car stopping distances
+      status: covered
+      evidence: 候选 L1148–1186：9 条操作、原始与 sqrtdist 两轮回归/图、predict(interval=prediction)^2、detach 均保留；代码逐字一致，末行平方直接作用于拟合/区间三列符合预测反变换意图。（2.7
+        返工最终稿已逐节复核；本项按终稿修订更新。）
+    reviews:
+      fidelity:
+        status: passed
+        reviewer: closeout-review-l04
+        reviewed_at: '2026-12-23'
+        scope: full_chapter
+        candidate_sha256: c67f51a1f6c67647df6f4b65ea51c4158bda61612f22ec84b219174d4cd7459b
+        candidate_content_sha256: a06e8ebc775a94ed84499bad0b07bfc4fe8dc20787973d93a0c86f007f02da98
+        report: docs/course-collection/reviews/regression-analysis-2.7/lesson-04-review.md
+        report_sha256: 980ad90fe63b51758843908cc6065e4ebf1a652f13fae4c966087480fb53250b
+        review_scope_note: 全章三向复审，见独立最终报告；不是旧轮报告复用。
+      specialist:
+        status: passed
+        reviewer: closeout-review-l04
+        reviewed_at: '2026-12-23'
+        scope: full_chapter
+        candidate_sha256: c67f51a1f6c67647df6f4b65ea51c4158bda61612f22ec84b219174d4cd7459b
+        candidate_content_sha256: a06e8ebc775a94ed84499bad0b07bfc4fe8dc20787973d93a0c86f007f02da98
+        report: docs/course-collection/reviews/regression-analysis-2.7/lesson-04-review.md
+        report_sha256: 980ad90fe63b51758843908cc6065e4ebf1a652f13fae4c966087480fb53250b
+        review_scope_note: 全章三向复审，见独立最终报告；不是旧轮报告复用。
+      language:
+        status: passed
+        reviewer: closeout-review-l04
+        reviewed_at: '2026-12-23'
+        scope: full_chapter
+        candidate_sha256: c67f51a1f6c67647df6f4b65ea51c4158bda61612f22ec84b219174d4cd7459b
+        candidate_content_sha256: a06e8ebc775a94ed84499bad0b07bfc4fe8dc20787973d93a0c86f007f02da98
+        report: docs/course-collection/reviews/regression-analysis-2.7/lesson-04-review.md
+        report_sha256: 980ad90fe63b51758843908cc6065e4ebf1a652f13fae4c966087480fb53250b
+        review_scope_note: 全章三向复审，见独立最终报告；不是旧轮报告复用。
+    issues:
+    - id: L04-01
+      severity: P2
+      status: resolved
+      location: 候选 L197（4.3 Try It 的 Treadmill Dataset 引入段；相关练习 L205–244）
+      source_locator: 官方 Lesson04.html:L964（正文称 44 healthy individuals）；官方 treadmill.txt 第 1 行为表头、其后仅 43 条数据记录
+      finding: 官方正文和候选都称研究者让 44 名健康个体参加跑步机测试，但随文官方数据文件只有 43 条完整记录。候选照录“44 名”且未加译者注，样本量陈述与可下载数据不一致。
+      evidence: 2026-12-23 直接从官方 Data_files/treadmill.txt 取得 1,023 bytes 的文件，与审校目录副本逐字节一致；解析得 n=43（dur、vo2、heart、age、height、weight 六列均完整）。用这
+        43 行做带截距 OLS：vo2~dur 的 R²=81.885112%、vo2~age 的 R²=44.345260%、dur~age 的 R²=43.578394%，分别四舍五入为原文的 81.9%、44.3%、43.6%；dur+age 模型中
+        dur 的 t=9.4243、p=1.04e-11，age 的 t=-1.3886、p=0.1726（df=40），也复现“dur 显著、age 不显著”。无法用文件中的 43 条记录复现一个 n=44 的拟合。
+      resolution: 在跑步机引入段后新增明示译者注：官方正文称 44 名，官方 treadmill.txt 只有 43 条完整记录；本课 R² 与多元回归结果按 43 条复算相符；保留原文 44、不静默改数，若补回缺行则注明来源与版本后重算。数字与
+        round1 独立复算一致，位置在对应事实旁，编号与说明完整。
+      verified_at: '2026-12-23'
+    - id: L04-02
+      severity: P2
+      status: resolved
+      location: 候选 L990–1006（R 帮助·皮肤癌死亡率；尤其 L997 的 attach(skincancer)）
+      source_locator: 官方 Lesson04.html:L2500–2521：L2503 写 Load the skin cancer data，L2513–2521 的代码块首行直接为 attach(skincancer)
+      finding: 操作说明要求加载 skin cancer 数据，但代码块没有任何 read.table/read.csv 或其他创建 skincancer 对象的语句，首条可执行代码就是 attach(skincancer)。在全新 R 会话中这会产生
+        object 'skincancer' not found，不能复现绘图；候选逐字保留原缺陷且未注明。
+      evidence: 官方 L2513（code caption cb8）为 attach(skincancer)，其后直接 lm(Mort ~ Lat)；15 段 R 代码中只有这一段缺加载语句（其余 14 段都有 read.table，或为已加载对象的纯输出任务）。候选
+        L997 同为 attach(skincancer)，L996 的 ```r 至 L1006 的围栏内容与官方代码去首尾空白后完全一致；译者注仅覆盖 S02 的子集/Hand code/Sqrfeet，未覆盖此处。attach() 只能附着已存在的数据框，不会读取文件或创建对象。
+      resolution: 皮肤癌原官方代码仍照录（仍缺读入行）；注给出校订后的完整最小可运行片段（只新增首行 skincancer <- read.table("Data_files/skincancer.txt", header=T)）。隔离 R 4.6.2
+        以官方 skincancer.txt 实际数据实测 49 行×5 列（State、Lat、Mort、Ocean、Long），加载/拟合/绘图完成，无警告，detach 后挂载恢复。见 closeout-review-l04 复审与原 r-run 记录。
+      verified_at: '2026-12-23'
+    - id: L04-03
+      severity: P2
+      status: resolved
+      location: 候选 L821–823（R 帮助·血压）、L1111–1119（R 帮助·老忠实间歇泉喷发）
+      source_locator: 官方 Lesson04.html:L2293、L2320；L2669、L2681；官方 bloodpress.txt 表头含 Dur，oldfaithful.txt 表头为 duration、next
+      finding: R 操作说明仍使用与数据列/代码不一致的变量名，候选均照录且无注：血压节 x=Duration，但同节代码第三次拟合约用 Dur（L845）；老忠实间歇泉节 y=waiting、x=eruption，而同节代码实际是 next. ~
+        duration（L1119）。读者照文字键入 Duration、waiting 或 eruption 会找不到对象，尤其 waiting/eruption 与代码不是单纯大小写或缩写差异。
+      evidence: 官方 L2293 写 x = Duration，L2320 为 model.3 <- lm(BP ~ Dur)；下载的 bloodpress.txt 表头为 Pt、BP、Age、Weight、BSA、Dur、Pulse、Stress。官方
+        L2669 写 y = waiting and x = eruption，L2681 为 model <- lm(next. ~ duration)；oldfaithful.txt 表头为 duration、next。候选代码与官方逐字一致（L845、L1119），而
+        S02 的已有译者注只说明 subset 绘图、Hand code 标题及 SqFeet，未说明这两个帮助小节的变量对应；L04-S02 不能视为覆盖全部同类问题。
+      resolution: 两条注分别位于对应 R 帮助小节内、操作列表后代码前。血压注准确指出说明 x=Duration 在本节数据/代码列名为 Dur；老忠实泉注准确指出说明 y=waiting、x=eruption 对应代码 next. ~ duration，waiting
+        对应数据列 next、eruption 对应 duration。原代码与原文未改，两个映射均与表头和代码一致。
+      verified_at: '2026-12-23'
+    - id: L04-04
+      severity: P2
+      status: resolved
+      location: 候选 L188（4.3 试一试！残差分析／基本思想（续））
+      source_locator: 官方 Lesson04.html:L944（Residuals dataset 第二次链接到 Data_files/residuals.txt）
+      finding: 官方在 4.2 与 4.3 两次把 Residuals dataset 链到同一数据文件；候选只在 L108 保留第一次链接，L188 的“Residuals 数据集”成了无链接纯文本，第二次数据入口丢失。
+      evidence: 锚点清单官方共 91 个 a：17 个是图片灯箱包装、74 个有非空文字、另 6 个媒体地址，合计应有 80 个文字/媒体目标。候选共有 80 个 Markdown 超链接，其中 1 个是新增的 S01 译者注 Minitab 链接；按
+        URL 多重集比较，恰好缺一个 https://online.stat.psu.edu/stat501/Data_files/residuals.txt，无其他官方目标缺失，故可定位到 L188。官方原句为 for the data contained
+        in the <a href="Data_files/residuals.txt">Residuals dataset</a>。
+      resolution: 4.3 基本思想（续）的 Residuals 数据集已恢复为 https://online.stat.psu.edu/stat501/Data_files/residuals.txt 的 Markdown 链接。两副本该 URL
+        均出现 2 次，与官方两个文字入口一致；候选总链接 81 = 官方 80 个文字/媒体目标 + S01 新增的 1 个正确 Minitab 锚点，URL 多重集无缺无多。
+      verified_at: '2026-12-23'
+    - id: L04-05
+      severity: P3
+      status: resolved
+      location: 候选 L967–988（R 帮助·Anscombe 数据；代码 L975–988 末尾）
+      source_locator: 官方 Lesson04.html:L2469–2494（代码 L2483–2494 以 panel.last=abline(...) 结束，无 detach）
+      finding: Anscombe 的 R 代码块以 attach(anscombe) 开始却未以 detach(anscombe) 收尾；其余 14 段 R 代码都有 detach(...)（皮肤癌节另有缺读入语句的 L04-02，但该节仍写了 detach）。残留挂载会在顺序运行时把
+        x1–x3、y1–y4 留在搜索路径，可能遮蔽后续对象或产生干扰。候选照录且未注明。
+      evidence: 候选 L975–988 与官方 L2483–2494 的代码块精确相同；逐块统计 15 个 R 代码块：14 个有 detach(...)，唯独 anscombe 块没有，且在 L987 的 abline 行后直接闭合 ```。这是原件自身的复现卫生/作用域缺陷，不影响单块图形数值本身。
+      resolution: 原 Anscombe 官方块仍照录且仍无 detach；注已说明缺 detach，并在经所有者确认的 datasets::anscombe 替代路径块末补 detach(anscombe)。隔离 R 4.6.2 实测替代块并确认
+        detach 后挂载恢复。原始源偏移由公开注与问题记录保留。
+      verified_at: '2026-12-23'
+    - id: L04-06
+      severity: P3
+      status: resolved
+      location: 候选 L158–160（4.3 例 4.1 血压，x=Age 的 R² 句）
+      source_locator: 官方 Lesson04.html:L875（suggests ... relationship (R² = 43.44%) between ... 的完整句）
+      finding: 中文句“表明舒张压与年龄之间存在中等强度的线性关系”在 L158 末尾没有标点，R² 公式被另起一段成孤句“$(R^2 = 43.44\%)$。”，切断了原句“关系（R²=43.44%）”的句法。属中文排版/句读问题，不影响数值。
+      evidence: 对照 L164–168 的同型句均写成“关系（$R^2=...$）。”句内；L158 与 L160 是整篇候选仅有的正文非公式段未以句末标点收束（其余未以标点结尾者只有公式、表格题头/回归式）。包含 R² 的数学内容本身正确且数量完整。
+      resolution: 原独立的公式段已并回句子，现为“表明舒张压与年龄之间存在中等强度的线性关系（$R^2 = 43.44\%$）。以舒张压（BP）为响应、体重为预测变量的回归：”。句读完整，数学定界符成对，百分号保持转义，后续图4.7文字未受影响；不再有
+        L158 无标点孤句或 L160 公式孤句。
+      verified_at: '2026-12-23'
+    - id: REWORK-C3-BRAKING
+      severity: P1
+      status: resolved
+      location: lesson-04 §4.8 例4.10，表1 speed40上限；PDF页约175
+      source_locator: 独立验收 C3；官方 carstopping.txt
+      finding: 原第一表 speed40 95%PI上限13.53，平方183.06，与第二表156.75/独立拟合冲突；首轮仅披露保留
+      evidence: 官方carstopping.txt n=63；sqrt(StopDist)=.918283432+.252568291Speed，S=.719270 df61；speed40 fit11.021015，95%PI=(9.520132,12.521898)，平方(90.6329,156.7979)；支持第二表156.75、直接上限应12.52，13.53错误；独立重算日志c3-braking-recompute/olddata，final-review复核
+      resolution: 仅订正第一表该格13.53→12.52，第二表原显示保留，加注说明实测模型/数据与舍入尾差；其他表值照原显示不擅改
+      verified_at: '2026-12-23'
+    - id: REWORK-C3-RRUNTIME
+      severity: P2
+      status: resolved
+      location: lesson-04 Software Help 4 R Anscombe/皮肤癌；4章 R 代码
+      source_locator: 独立验收 C3；隔离 R 4.6.2实测
+      finding: R代码从未实际运行；候选注提供补读语句需可复制；Anscombe官网数据当前异常；皮肤癌块缺加载会失败
+      evidence: 隔离R4.6.2实际37个候选R块：35成功；失败仅L04 Anscombe（官网Data_files/anscombe.txt返回HTML→read.table more columns...）与L04皮肤癌块（新会话 object
+        skincancer not found）。皮癌原块注入注中ASCII语句后PASS 49×5；Anscombe缺detach以R内置anscombe受控确认。全部37块无需额外CRAN包，L01-B06/L03-B02/B03非致命warning
+      resolution: 皮肤癌注与补读后的完整片段已实测（49×5，隔离 R 4.6.2 无警告）；Anscombe 原块仍不能按官方链接运行，但最终收尾已按所有者确认的 datasets::anscombe 替代路径完成定向实测，见 REWORK-C3-ANSCOMBE。不宣称
+        37/37：原 37 块实跑为 35 PASS/2 FAIL，收尾仅对批准替代路径和皮肤癌补读片段定向实跑。
+      verified_at: '2026-12-23'
+    - id: REWORK-C3-ANSCOMBE
+      severity: P2
+      status: resolved
+      location: lesson-04 Software Help 4 R Anscombe block and note
+      source_locator: 独立验收 C3；官方 Data_files/anscombe.txt 2026-12-23
+      finding: Anscombe官方数据链接当前返回HTML，原块无法从官方链接运行；旧轮仅注缺detach? 首轮已有该注，但与checklist要求差异在于未实测/未披露数据失效
+      evidence: R 4.6.2实跑：Data_files/anscombe.txt HTTP200实为HTML→read.table报more columns than column names；停于加载，未能运行detach。注现明示2026-12-23实测限制、不擅替数据/不声称通过，保留原代码与detach建议
+      resolution: 最终收尾按所有者已确认的 R 官方 Anscombe 替代路径解决教学问题：保留官方 Data_files/anscombe.txt 返回 HTML（2026-12-23 实测 82,139 B，SHA-256 7ea4ea3b…a579）及原块不能按链接运行的真实事实，不宣称恢复同版官方文件。原文块后新增明确标注的
+        R 自带 datasets::anscombe 可执行替代路径（只替换加载行并补原块缺失的 detach）；隔离 R 4.6.2 实测 11 行×8 列，第三组 y3~x3 截距 3.00245455、斜率 0.49972727、R²=0.66632404、F(1,9)=17.97227582、p=0.002176305，与
+        Penn State STAT 462 R Help 4 的 Internet Archive 2026-10-23 快照公开参考及本轮独立 R 复算一致（原课程链接当前 HTTP 404，公开注采用归档链接并注明仅作交叉核对）；散点/残差图显示
+        (13,12.74) 强影响离群点，其余 10 点几乎在 y≈4.006+0.345x 线上。原官方端点失效继续作为公开参考限制保留。
+      verified_at: '2026-12-23'
+      reference_limitation: 官方 Anscombe 数据端点当前仍返回 HTML，未恢复同版官方文件；替代路径为明确标注的 R 自带 datasets::anscombe。
+    - id: L04-F01
+      severity: P3
+      status: resolved
+      location: lesson-04 Anscombe“校订与实测限制”注第一句（closeout-review-l04 首轮 P3）
+      source_locator: ITERLIGHT 2.7 closeout 独立复审 closeout-review-l04
+      finding: 首轮改稿称官方 Anscombe 块“以 attach(anscombe) 开始”，但锁定源首行是 read.table、attach 是第二行；原块末尾确无 detach。
+      evidence: closeout-review-l04 首轮报告 L04-F01（P3、非阻断）；锁定源 pre[6] 两行与缺 detach 事实。
+      resolution: 已改为“先以 read.table 读入数据、再调用 attach(anscombe)，但末尾漏了 detach(anscombe)”；复核与源一致，F01 关闭。
+      verified_at: '2026-12-23'
+    - id: L04-F02
+      severity: P3
+      status: resolved
+      location: lesson-04 学习者可见校订注（closeout-review-l04 首轮 P3）
+      source_locator: ITERLIGHT 2.7 closeout 独立复审 closeout-review-l04
+      finding: 首轮新增注出现“经所有者确认”“本候选”等内部流程词，原有两处注含“本候选/候选技术证据”，不属学习者需要的编辑过程语。
+      evidence: closeout-review-l04 首轮报告 L04-F02（P3、非阻断）；仅语言/成品感，不影响数学、统计或代码。
+      resolution: 新增注改为“为便于复现…”“本稿没有恢复…”并清理原有两处为“本稿/技术证据”；复核两副本“本候选/经所有者确认”0 处，F02 关闭。
+      verified_at: '2026-12-23'
+    - id: L04-F03
+      severity: P3
+      status: resolved
+      location: lesson-04“替代路径实测”注（closeout-review-l04 首轮 P3）
+      source_locator: ITERLIGHT 2.7 closeout 独立复审 closeout-review-l04
+      finding: 首轮注称“已有独立 SciPy 复算”，但现有证据未能定位到该复算产物；STAT 462 参考也未给可核查链接。
+      evidence: closeout-review-l04 首轮报告 L04-F03（P3、非阻断）；STAT 462 live URL 复测 HTTP 404，Wayback 2026-10-23 快照 HTTP 200 且含 3.0025/0.4997/17.97
+        等，独立 R 4.6.2 复算一致。
+      resolution: 已删去 SciPy 说法，改为与公开 STAT 462 R Help 4 的 Internet Archive 2026-10-23 快照结果舍入一致并注明原链接当前 404、归档仅作交叉核对、以本页 R 实测为准；复核链接 200、F03
+        关闭，最终 L04 overall passed。
+      verified_at: '2026-12-23'
+content_fingerprint: eed1ae5db65c294e84e428e43f5540050fa2d4b5b2ed18b5bf698b79bcdf34e2
+technical_checks:
+- id: static-gate
+  command: cd candidate/blog-repo && python -X utf8 tools/course-catalog/check_textbooks.py --no-self-test --no-site --no-math
+  status: passed
+  checked_at: '2026-12-23T23:31:04+08:00'
+  evidence: docs/course-collection/reviews/regression-analysis-2.7/checks/candidate-reviewing-gate.txt
+  sha256: c30fa323fd60139458d879e009318b11cedf17dd39f7a46c20b7c160f7a2205c
+  notes: 'Real v2 static gate on the final closeout candidate: 4 reviewing chapters / 0 published; 146 required coverage IDs; 27/27
+    quality gate tests run separately. L04 Anscombe teaching issue is resolved via the labeled R built-in alternative while the original
+    endpoint limitation is retained; no approval exists and publication remains blocked.'
+- id: courseforge-check
+  command: courseforge --library candidate/courseforge-library check stat501-regression-analysis --json
+  status: passed
+  checked_at: '2026-12-23T23:18:49+08:00'
+  evidence: docs/course-collection/reviews/regression-analysis-2.7/checks/courseforge-check-final.json
+  sha256: 0c792f3edd219f6bc48775b2ab14fd0a09a51e0fcc06cc1d22d5c6f3d117ed9f
+  notes: 'Final closeout candidate library check after independent final reviews: ok=true, errors=0, warnings=0.'
+- id: courseforge-preview-build
+  command: courseforge --library candidate/courseforge-library build stat501-regression-analysis --preview --target all --json
+  status: passed
+  checked_at: '2026-12-23T23:21:22+08:00'
+  evidence: docs/course-collection/reviews/regression-analysis-2.7/checks/courseforge-preview-build-final.log
+  sha256: f2791849dfba2c492ca2330bfac9973bb2eb5f745c461b1d24b0ec0a6fe42b89
+  notes: 'Final closeout preview PDF, standalone web and source.zip produced under one book hash (0e64bc039c1e10b4fcd15b0ae972b59c64879bd062c4465954652e0e81972c24);
+    preview=true; no builds/latest.json written. Process-scoped toolchain env: COURSEFORGE_PANDOC=courseforge/.tools/pandoc-3.15, COURSEFORGE_PANDOC_CROSSREF=0.3.27,
+    COURSEFORGE_FONT_DIR=noto-cjk; XeLaTeX/TeX Live 2026. A first attempt without these env vars exited 2 TOOLCHAIN_INCOMPLETE without
+    building; the logged build is the subsequent successful run.'
+- id: pdf-audit
+  command: python work/iterlight-2.7/closeout/scripts/audit_final_pdf.py
+  status: passed
+  checked_at: '2026-12-23T23:26:57+08:00'
+  evidence: docs/course-collection/reviews/regression-analysis-2.7/checks/candidate-technical-audit.txt
+  sha256: 435cfb594bbe85ba483fece7e096b42becaefa6af331f5f41276a1820da90add
+  notes: 'All pages rendered by pdftoppm and text/layout audited with pypdf/Pillow: 0 Missing character and 0 Overfull messages; required
+    closeout markers present; low-ink pages above floor; no raw shortcodes/raw LaTeX/replacement characters. This is automated structural/pixel
+    analysis, not a claim of human visual proofreading.'
+- id: candidate-blog-browser
+  command: node work/iterlight-2.7/closeout/scripts/check_blog_rework.cjs
+  status: passed
+  checked_at: '2026-12-23T23:28:31+08:00'
+  evidence: docs/course-collection/reviews/regression-analysis-2.7/checks/candidate-blog-browser-check.json
+  sha256: b44fbcd13daeec39747e4e46c8780db088ac07c17e858db1b4413449ee36d5c4
+  notes: 'Final closeout candidate Hugo snapshot in Edge headless: 1440x900 and 390x844; 82 assertions, failures=0, pageErrors=0, failedRequests=0;
+    390px overflow all four chapters = 0; closeout L02/L04 markers verified in rendered DOM.'
+- id: candidate-standalone-browser
+  command: node work/iterlight-2.7/closeout/scripts/check_standalone_final.cjs
+  status: passed
+  checked_at: '2026-12-23T23:28:52+08:00'
+  evidence: docs/course-collection/reviews/regression-analysis-2.7/checks/candidate-standalone-browser-check.json
+  sha256: fc38fb5ac3036f26e776ff925d292dc390c9e1facd4ae1d1f81fc584b4ccec7f
+  notes: 'Final closeout self-contained HTML file:// in Edge: 5 viewports; passed=True, results=5/5; 112 images loaded, descriptive
+    alts, MathML present, root overflow 0; closeout L02/L04 content markers verified.'
+- id: candidate-studio-api
+  command: python work/iterlight-2.7/closeout/scripts/check_candidate_studio_api.py (isolated loopback 1437)
+  status: passed
+  checked_at: '2026-12-23T23:31:37+08:00'
+  evidence: docs/course-collection/reviews/regression-analysis-2.7/checks/candidate-studio-api-check.json
+  sha256: 749b62ed60d01d6a0001cb9da92321839b56fbae0d01993f86c30aa5a6983773
+  notes: Real isolated Studio publish endpoint with confirm_review still returns 422 PILOT_APPROVAL_REQUIRED and leaves chapter/body/meta
+    unchanged; 4 chapters reviewing / 0 published; direct publish 403; source validation pass; no approval file exists.
+- id: source-archive-integrity
+  command: python work/iterlight-2.7/closeout/scripts/audit_source_archive.py
+  status: passed
+  checked_at: '2026-12-23T23:31:21+08:00'
+  evidence: docs/course-collection/reviews/regression-analysis-2.7/checks/source-archive-integrity.txt
+  sha256: 7b384e760b8eaffc78ea214cb6170cc48acc99f86ced9cfd1f10a3ed7aee3c06
+  notes: Locked official archive sha256 matches manifest; actual Lesson01-04 zip member hashes match evidence and source; archive available
+    locally in candidate process area; the gate still warns rather than claiming actual byte verification when the archive is unavailable.
+deliverables:
+- kind: pdf
+  path: docs/course-collection/reviews/regression-analysis-2.7/artifacts/STAT501-2.7-closeout-candidate.pdf
+  sha256: 10fe35bcd20deff8f60e7a25eb418cd8a8a9371f55964f8f56a90e5ac3bf9d46
+  bytes: 6951514
+  preview_target: pdf
+  preview_path: builds/20261223T151912Z-0e64bc03/book.pdf
+- kind: html
+  path: docs/course-collection/reviews/regression-analysis-2.7/artifacts/STAT501-2.7-closeout-candidate.html
+  sha256: 7d1959c6f59538c91c923a5776f30af7d9d472dfbdb84f2aab9180d98c071c93
+  bytes: 11471711
+  preview_target: web
+  preview_path: builds/20261223T151912Z-0e64bc03-2/web/index.html
+- kind: source
+  path: docs/course-collection/reviews/regression-analysis-2.7/artifacts/STAT501-2.7-closeout-candidate-source.zip
+  sha256: 2f93580d0814a657d4d77692761fe62905fc5a5da94e6587ab4574e55516611c
+  bytes: 6365549
+  preview_target: source
+  preview_path: builds/20261223T151912Z-0e64bc03-3/source.zip
+release_fingerprint: 5ace6e4792330b499c35d49f1d152802465430d89283ab9d7fc5addc8f8c9955
+book_review:
+  status: passed_with_minor
+  reviewer: closeout-book-review
+  reviewed_at: '2026-12-23'
+  content_fingerprint: eed1ae5db65c294e84e428e43f5540050fa2d4b5b2ed18b5bf698b79bcdf34e2
+  report: docs/course-collection/reviews/regression-analysis-2.7/book-review.md
+  report_sha256: e4c5d6f6c777eccbb102a7d3960403815f4de734ddb806011922e87f0639fa6e

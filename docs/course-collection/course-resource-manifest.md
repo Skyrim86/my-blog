@@ -1,6 +1,6 @@
 # 课程目录清单
 
-> 由 `data/course-catalog.yaml`（schema_version 2）生成，最后更新：2026-12-21。
+> 由 `data/course-catalog.yaml`（schema_version 2）生成，最后更新：2026-12-24。
 > 公开页面只展示 `status: published` 的课程与资源；本清单也仅列出它们。
 
 按学科编排的课程目录。每一门课以一套公开讲义为主线，逐步校订成可连续阅读的中文读本。

@@ -1,0 +1,522 @@
+{
+  "checked_at": "2026-12-23T15:28:31.075Z",
+  "base": "http://127.0.0.1::PORT/my-blog",
+  "viewports": [
+    "1440x900",
+    "390x844"
+  ],
+  "results": [
+    {
+      "name": "lesson-01 desktop HTTP 200",
+      "ok": true,
+      "details": 200
+    },
+    {
+      "name": "lesson-01 desktop no page errors",
+      "ok": true,
+      "details": []
+    },
+    {
+      "name": "lesson-01 desktop has chapter heading",
+      "ok": true,
+      "details": "第 1 课 · 简单线性回归"
+    },
+    {
+      "name": "lesson-01 desktop no KaTeX errors",
+      "ok": true,
+      "details": 0
+    },
+    {
+      "name": "lesson-01 desktop no raw shortcodes",
+      "ok": true,
+      "details": false
+    },
+    {
+      "name": "lesson-01 desktop images loaded",
+      "ok": true,
+      "details": {
+        "total": 43,
+        "ok": 43,
+        "bad": []
+      }
+    },
+    {
+      "name": "lesson-01 desktop notes rendered",
+      "ok": true,
+      "details": {
+        "visible": 14,
+        "all": 14
+      }
+    },
+    {
+      "name": "lesson-01 desktop no horizontal overflow",
+      "ok": true,
+      "details": {
+        "scrollWidth": 1440,
+        "clientWidth": 1440
+      }
+    },
+    {
+      "name": "lesson-01 mobile HTTP 200",
+      "ok": true,
+      "details": 200
+    },
+    {
+      "name": "lesson-01 mobile no page errors",
+      "ok": true,
+      "details": []
+    },
+    {
+      "name": "lesson-01 mobile has chapter heading",
+      "ok": true,
+      "details": "第 1 课 · 简单线性回归"
+    },
+    {
+      "name": "lesson-01 mobile no KaTeX errors",
+      "ok": true,
+      "details": 0
+    },
+    {
+      "name": "lesson-01 mobile no raw shortcodes",
+      "ok": true,
+      "details": false
+    },
+    {
+      "name": "lesson-01 mobile images loaded",
+      "ok": true,
+      "details": {
+        "total": 43,
+        "ok": 43,
+        "bad": []
+      }
+    },
+    {
+      "name": "lesson-01 mobile notes rendered",
+      "ok": true,
+      "details": {
+        "visible": 14,
+        "all": 14
+      }
+    },
+    {
+      "name": "lesson-01 mobile overflow measurement",
+      "ok": true,
+      "details": {
+        "overflowPx": 0,
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "articleWidth": 330
+      }
+    },
+    {
+      "name": "lesson-02 desktop HTTP 200",
+      "ok": true,
+      "details": 200
+    },
+    {
+      "name": "lesson-02 desktop no page errors",
+      "ok": true,
+      "details": []
+    },
+    {
+      "name": "lesson-02 desktop has chapter heading",
+      "ok": true,
+      "details": "第 2 课 · 简单线性回归模型评估"
+    },
+    {
+      "name": "lesson-02 desktop no KaTeX errors",
+      "ok": true,
+      "details": 0
+    },
+    {
+      "name": "lesson-02 desktop no raw shortcodes",
+      "ok": true,
+      "details": false
+    },
+    {
+      "name": "lesson-02 desktop images loaded",
+      "ok": true,
+      "details": {
+        "total": 15,
+        "ok": 15,
+        "bad": []
+      }
+    },
+    {
+      "name": "lesson-02 desktop notes rendered",
+      "ok": true,
+      "details": {
+        "visible": 15,
+        "all": 15
+      }
+    },
+    {
+      "name": "lesson-02 desktop no horizontal overflow",
+      "ok": true,
+      "details": {
+        "scrollWidth": 1440,
+        "clientWidth": 1440
+      }
+    },
+    {
+      "name": "lesson-02 mobile HTTP 200",
+      "ok": true,
+      "details": 200
+    },
+    {
+      "name": "lesson-02 mobile no page errors",
+      "ok": true,
+      "details": []
+    },
+    {
+      "name": "lesson-02 mobile has chapter heading",
+      "ok": true,
+      "details": "第 2 课 · 简单线性回归模型评估"
+    },
+    {
+      "name": "lesson-02 mobile no KaTeX errors",
+      "ok": true,
+      "details": 0
+    },
+    {
+      "name": "lesson-02 mobile no raw shortcodes",
+      "ok": true,
+      "details": false
+    },
+    {
+      "name": "lesson-02 mobile images loaded",
+      "ok": true,
+      "details": {
+        "total": 15,
+        "ok": 15,
+        "bad": []
+      }
+    },
+    {
+      "name": "lesson-02 mobile notes rendered",
+      "ok": true,
+      "details": {
+        "visible": 15,
+        "all": 15
+      }
+    },
+    {
+      "name": "lesson-02 mobile overflow measurement",
+      "ok": true,
+      "details": {
+        "overflowPx": 0,
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "articleWidth": 330
+      }
+    },
+    {
+      "name": "lesson-03 desktop HTTP 200",
+      "ok": true,
+      "details": 200
+    },
+    {
+      "name": "lesson-03 desktop no page errors",
+      "ok": true,
+      "details": []
+    },
+    {
+      "name": "lesson-03 desktop has chapter heading",
+      "ok": true,
+      "details": "第 3 课 · 简单线性回归中的估计与预测"
+    },
+    {
+      "name": "lesson-03 desktop no KaTeX errors",
+      "ok": true,
+      "details": 0
+    },
+    {
+      "name": "lesson-03 desktop no raw shortcodes",
+      "ok": true,
+      "details": false
+    },
+    {
+      "name": "lesson-03 desktop images loaded",
+      "ok": true,
+      "details": {
+        "total": 7,
+        "ok": 7,
+        "bad": []
+      }
+    },
+    {
+      "name": "lesson-03 desktop notes rendered",
+      "ok": true,
+      "details": {
+        "visible": 5,
+        "all": 5
+      }
+    },
+    {
+      "name": "lesson-03 desktop no horizontal overflow",
+      "ok": true,
+      "details": {
+        "scrollWidth": 1440,
+        "clientWidth": 1440
+      }
+    },
+    {
+      "name": "lesson-03 mobile HTTP 200",
+      "ok": true,
+      "details": 200
+    },
+    {
+      "name": "lesson-03 mobile no page errors",
+      "ok": true,
+      "details": []
+    },
+    {
+      "name": "lesson-03 mobile has chapter heading",
+      "ok": true,
+      "details": "第 3 课 · 简单线性回归中的估计与预测"
+    },
+    {
+      "name": "lesson-03 mobile no KaTeX errors",
+      "ok": true,
+      "details": 0
+    },
+    {
+      "name": "lesson-03 mobile no raw shortcodes",
+      "ok": true,
+      "details": false
+    },
+    {
+      "name": "lesson-03 mobile images loaded",
+      "ok": true,
+      "details": {
+        "total": 7,
+        "ok": 7,
+        "bad": []
+      }
+    },
+    {
+      "name": "lesson-03 mobile notes rendered",
+      "ok": true,
+      "details": {
+        "visible": 5,
+        "all": 5
+      }
+    },
+    {
+      "name": "lesson-03 mobile overflow measurement",
+      "ok": true,
+      "details": {
+        "overflowPx": 0,
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "articleWidth": 330
+      }
+    },
+    {
+      "name": "lesson-04 desktop HTTP 200",
+      "ok": true,
+      "details": 200
+    },
+    {
+      "name": "lesson-04 desktop no page errors",
+      "ok": true,
+      "details": []
+    },
+    {
+      "name": "lesson-04 desktop has chapter heading",
+      "ok": true,
+      "details": "第 4 课 · 简单线性回归模型的假设"
+    },
+    {
+      "name": "lesson-04 desktop no KaTeX errors",
+      "ok": true,
+      "details": 0
+    },
+    {
+      "name": "lesson-04 desktop no raw shortcodes",
+      "ok": true,
+      "details": false
+    },
+    {
+      "name": "lesson-04 desktop images loaded",
+      "ok": true,
+      "details": {
+        "total": 47,
+        "ok": 47,
+        "bad": []
+      }
+    },
+    {
+      "name": "lesson-04 desktop notes rendered",
+      "ok": true,
+      "details": {
+        "visible": 16,
+        "all": 16
+      }
+    },
+    {
+      "name": "lesson-04 desktop no horizontal overflow",
+      "ok": true,
+      "details": {
+        "scrollWidth": 1440,
+        "clientWidth": 1440
+      }
+    },
+    {
+      "name": "lesson-04 mobile HTTP 200",
+      "ok": true,
+      "details": 200
+    },
+    {
+      "name": "lesson-04 mobile no page errors",
+      "ok": true,
+      "details": []
+    },
+    {
+      "name": "lesson-04 mobile has chapter heading",
+      "ok": true,
+      "details": "第 4 课 · 简单线性回归模型的假设"
+    },
+    {
+      "name": "lesson-04 mobile no KaTeX errors",
+      "ok": true,
+      "details": 0
+    },
+    {
+      "name": "lesson-04 mobile no raw shortcodes",
+      "ok": true,
+      "details": false
+    },
+    {
+      "name": "lesson-04 mobile images loaded",
+      "ok": true,
+      "details": {
+        "total": 47,
+        "ok": 47,
+        "bad": []
+      }
+    },
+    {
+      "name": "lesson-04 mobile notes rendered",
+      "ok": true,
+      "details": {
+        "visible": 16,
+        "all": 16
+      }
+    },
+    {
+      "name": "lesson-04 mobile overflow measurement",
+      "ok": true,
+      "details": {
+        "overflowPx": 0,
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "articleWidth": 330
+      }
+    },
+    {
+      "name": "L01 corrected products present",
+      "ok": true,
+      "details": null
+    },
+    {
+      "name": "L01 wrong reviewer values absent from body text",
+      "ok": true,
+      "details": null
+    },
+    {
+      "name": "L01 y mean 9.2 in corrected alts",
+      "ok": true,
+      "details": [
+        "展示强正线性关联的 y 对 x 散点图。x 的取值范围为 1 到 10，y 的取值范围约为 6 到 25。虚线参考线标出均值，x 的均值为 5.5，y 的均值为 14.7。点 A 位于 x 约为 9、y 约为 20 的位置附近。紫色水平和垂直线段显示点 A 相对两个均值的正偏差。",
+        "展示强正线性关联的 y 对 x 散点图。虚线参考线标出均值，x 的均值为 5.5，y 的均值为 14.7。点 B 位于 x 约为 2、y 约为 8 的位置。紫色水平和垂直线段显示点 B 的 x 值与 y 值都低于相应均值。",
+        "展示强负线性关联的 y 对 x 散点图。x 的取值范围为 1 到 10，y 的取值范围约为 5 到 25。虚线参考线标出均值，x 的均值为 5.5，y 的均值为 9.2。点 C 位于 x 约为 2、y 约为 15.4 的位置。紫色水平和垂直线段显示点 C 相对两个均值的负偏差。",
+        "展示强负线性关联的 y 对 x 散点图。x 的取值范围为 1 到 10，y 的取值范围约为 5 到 25。虚线参考线标出均值，x 的均值为 5.5，y 的均值为 9.2。点 D 位于 x 约为 9、y 约为 2.5 的位置。紫色水平和垂直线段显示点 D 相对两个均值的负偏差。"
+      ]
+    },
+    {
+      "name": "L01 source-alt discrepancy note present",
+      "ok": true,
+      "details": null
+    },
+    {
+      "name": "L02 corrected F values 99.80 and 3.41 equation",
+      "ok": true,
+      "details": null
+    },
+    {
+      "name": "L01 correlation note / R-squared wording present",
+      "ok": true,
+      "details": null
+    },
+    {
+      "name": "L02 HandSpan and Score1 corrections present",
+      "ok": true,
+      "details": null
+    },
+    {
+      "name": "L02 closeout F02 onlinecourses path and old typo removed",
+      "ok": true,
+      "details": null
+    },
+    {
+      "name": "L02 closeout F01 internal rework wording removed",
+      "ok": true,
+      "details": null
+    },
+    {
+      "name": "L02 closeout F03 common-line quantifier present",
+      "ok": true,
+      "details": null
+    },
+    {
+      "name": "L03 corrected single-panel alt present",
+      "ok": true,
+      "details": [
+        "纬度与皮肤癌死亡率的回归图，图中标出了宾夕法尼亚州钱伯斯堡的估计值",
+        "皮肤癌数据的正态曲线",
+        "死亡率对纬度的回归图，标出 95% 置信区间和 95% 预测区间。",
+        "感染风险与平均住院天数的单幅散点图，叠加红色回归线、绿色虚线 95% 置信带和紫色虚线 95% 预测带；预测带更宽。",
+        "R 标志"
+      ]
+    },
+    {
+      "name": "L03 original 236.8 retained with local recompute note",
+      "ok": true,
+      "details": null
+    },
+    {
+      "name": "L04 44/43 note present",
+      "ok": true,
+      "details": null
+    },
+    {
+      "name": "L04 R load note present",
+      "ok": true,
+      "details": null
+    },
+    {
+      "name": "L04 closeout Anscombe labeled alternative and result present",
+      "ok": true,
+      "details": null
+    },
+    {
+      "name": "L04 closeout skin-cancer corrected snippet present",
+      "ok": true,
+      "details": null
+    },
+    {
+      "name": "L04 closeout notes neutral and archived STAT 462 reference present",
+      "ok": true,
+      "details": null
+    },
+    {
+      "name": "dark preference applies to reader",
+      "ok": true,
+      "details": "dark"
+    }
+  ],
+  "failures": 0,
+  "pageErrors": [],
+  "failedRequests": []
+}

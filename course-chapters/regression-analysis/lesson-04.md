@@ -155,9 +155,7 @@ $$\epsilon_i = Y_i-E(Y_i)$$
 
 {{< reader-figure src="stat501-l04-fig-bpageregress-1.png" alt="血压对年龄及估计回归线" caption="图 4.6 血压对年龄的回归图" >}}
 
-表明舒张压与年龄之间存在中等强度的线性关系
-
-$(R^2 = 43.44\%)$。以舒张压（BP）为响应、体重为预测变量的回归：
+表明舒张压与年龄之间存在中等强度的线性关系（$R^2 = 43.44\%$）。以舒张压（BP）为响应、体重为预测变量的回归：
 
 {{< reader-figure src="stat501-l04-fig-bpwtregress-1.png" alt="血压对体重及估计回归线" caption="图 4.7 血压对体重的回归图" >}}
 
@@ -185,7 +183,7 @@ $(R^2 = 43.44\%)$。以舒张压（BP）为响应、体重为预测变量的回�
 #### 基本思想（续）
 
 {{< reader-exercise source="STAT 501 · 4.3 Try It!" >}}
-在上一节的练习中，你用“手工”方法为 Residuals 数据集创建了残差对拟合值图。现在，创建一幅残差对预测变量图，即纵轴为残差 $(e_i)$、横轴为预测变量值 $(x_i)$ 的散点图。（参见 Minitab 帮助中的[创建基本散点图](https://online.stat.psu.edu/stat501/Minitab_procedures.html#create-a-basic-scatter-plot)。）这幅图与之前得到的残差对拟合值图有何不同（如果有的话）？
+在上一节的练习中，你用“手工”方法为 [Residuals 数据集](https://online.stat.psu.edu/stat501/Data_files/residuals.txt) 创建了残差对拟合值图。现在，创建一幅残差对预测变量图，即纵轴为残差 $(e_i)$、横轴为预测变量值 $(x_i)$ 的散点图。（参见 Minitab 帮助中的[创建基本散点图](https://online.stat.psu.edu/stat501/Minitab_procedures.html#create-a-basic-scatter-plot)。）这幅图与之前得到的残差对拟合值图有何不同（如果有的话）？
 
 <!-- solution -->
 
@@ -195,6 +193,10 @@ $(R^2 = 43.44\%)$。以舒张压（BP）为响应、体重为预测变量的回�
 #### 用残差图帮助识别其他合适的预测变量
 
 为了评估正常个体的身体状况，了解他们能够消耗多少能量是有用的。由于消耗能量的过程需要氧气，一种评估方法是观察他们在体力活动达到峰值时的耗氧速率。为了考察峰值体力活动，研究者设计了让个体在跑步机上跑步的测试。在规定的时间间隔内，跑步机的速度和坡度都会增加。这样逐步让个体跑到其最大体力容量。最大容量由个体自己决定，无法继续时便停止。一位研究者让 44 名健康个体参加这样的跑步机测试，收集了以下数据：
+
+{{< reader-block "Note" "译者注" >}}
+官方正文称研究者让 44 名健康个体参加跑步机测试，但随文官方数据文件 treadmill.txt 只有 43 条完整记录。本课中由该数据复算的 R² 与多元回归结果均与 43 条记录相符；本稿保留原文“44 名”，不静默改成 43。若作者能补回缺的一条，应注明来源与版本后再重算。
+{{< /reader-block >}}
 
 - $vo_{2}$（*max*）= 耗氧量的一种度量，定义为每分钟每千克体重使用的氧气体积
 - *dur* = 个体在跑步机上坚持的时间，单位为秒
@@ -653,7 +655,7 @@ sqrtdist = 0.918 + .253 Speed
 | 10 | 3.44 | 1.98, 4.90 |
 | 20 | 5.97 | 4.52, 7.42 |
 | 30 | 8.50 | 7.03, 9.97 |
-| 40 | 11.03 | 9.53, 13.53 |
+| 40 | 11.03 | 9.53, 12.52 |
 
 然后，下面的输出给出了将结果平方（即变换回原始数据尺度）后的预测值和预测区间。
 
@@ -665,7 +667,7 @@ sqrtdist = 0.918 + .253 Speed
 | 40 | 121.66 | 90.82, 156.75 |
 
 {{< reader-block "Note" "译者注" >}}
-原表在速度为 40 时给出的上限为 13.53，平方后约为 183.06，与第二张表所列的 156.75 不符。两表均照录原文。
+校订：源文第一张表在速度为 40 时的预测区间上限印作 13.53，平方约为 183.06，与第二张表 156.75 不符。本稿用官方 carstopping.txt（n = 63）对原模型 $\sqrt{StopDist} = \beta_0 + \beta_1 Speed$ 独立复算：拟合值约 11.021，95% 预测区间约 (9.520, 12.522)，平方得约 (90.63, 156.80)，与第二表 156.75 及第一表上限 12.52 相符（末位差异来自原软件显示/舍入精度）。本稿据此仅订正第一表该上限为 12.52；第二表原显示 156.75 与其余数值保留，修订依据见技术证据。
 {{< /reader-block >}}
 
 注意，预测值与上面速度和停车距离散点图中的平均模式大致吻合。还要注意，随着速度增加，停车距离的预测区间越来越宽。这反映了原始数据中方差不恒定。
@@ -824,6 +826,10 @@ detach(alcoholarm)
 - 显示使用 x = Age 的模型的残差图，以 Weight 为横轴。
 - 拟合多元线性回归模型，取 y = BP、x1 = Age 和 x2 = Weight。
 - 显示使用 x1 = Age 和 x2 = Weight 的模型的残差图，以 Duration 为横轴。
+
+{{< reader-block "Note" "译者注" >}}
+校订：源帮助说明中的 x = Duration 在本节数据与代码中列名为 Dur；请以代码中的实际列名为准。
+{{< /reader-block >}}
 
 ```r
 bloodpress <- read.table("Data_files/bloodpress.txt", header=T) #change to your file path
@@ -987,6 +993,33 @@ plot(x=fitted(model), y=residuals(model),
      panel.last = abline(h=0, lty=2))
 ```
 
+{{< reader-block "Note" "译者注" >}}
+校订与实测限制：官方 Anscombe 代码块先以 `read.table` 读入数据、再调用 `attach(anscombe)`，但末尾漏了 `detach(anscombe)`；原块照录，未作改动。2026-12-23 在隔离 R 4.6.2 实测时，官方链接 Data_files/anscombe.txt 返回的是 HTML 页面而非数据表，read.table 报“more columns than column names”，原块不能经由该链接运行。本稿没有恢复同版官方文件，也不把下面的替代数据声称为官方同版文件。
+{{< /reader-block >}}
+
+为便于复现，下面给出明确标注的可执行替代路径：改用 R 自带的 datasets::anscombe。与原块相比，数据来源是唯一实质改变（加载行替换为 `data(anscombe, package="datasets")`），并在块末补上原块缺失的 `detach(anscombe)`；模型、摘要与两幅图的语句均不变。
+
+```r
+data(anscombe, package="datasets")
+attach(anscombe)
+
+model <- lm(y3 ~ x3)
+summary(model)
+
+plot(x=x3, y=y3,
+     panel.last = lines(sort(x3), fitted(model)[order(x3)]))
+
+plot(x=fitted(model), y=residuals(model),
+     xlab="Fitted values", ylab="Residuals",
+     panel.last = abline(h=0, lty=2))
+
+detach(anscombe)
+```
+
+{{< reader-block "Note" "替代路径实测" >}}
+隔离 R 4.6.2 实测：datasets::anscombe 为 11 行 × 8 列（x1–x4、y1–y4）；第三组 y3 对 x3 的拟合为 $\hat{y}=3.00245455+0.49972727x$，R²=0.66632404，F(1,9)=17.97227582，p=0.002176305，与 Penn State STAT 462 · R Help 4 的[公开参考结果（Internet Archive 2026-10-23 快照）](https://web.archive.org/web/20261023160715/https://online.stat.psu.edu/stat462/node/194/)舍入一致（原课程链接当前返回 404，该快照仅作交叉核对，本页数值以隔离 R 4.6.2 实测为准）。散点图与拟合线显示，第三组除明显偏高的点 (x3=13, y3=12.74) 外，其余 10 点几乎精确落在另一条斜率较缓的直线 $y\approx4.006+0.345x$ 上；残差图中该点的残差约为 +3.24，其余残差约在 −1.16 到 +0.39 之间，并呈系统性的倾斜而非随机散布。因此，不能仅凭回归输出与 R² 认为直线模型对全部数据都合适；残差图提示第三组存在强影响离群点，需要检查其来源与影响。
+{{< /reader-block >}}
+
 #### 皮肤癌死亡率
 
 - 加载 skin cancer 数据。
@@ -1004,6 +1037,27 @@ plot(x=Lat, y=Mort,
 
 detach(skincancer)
 ```
+
+{{< reader-block "Note" "译者注" >}}
+校订：官方此处漏列读入语句；原官方代码块照录。下面给出补足读入行后的最小可运行片段：仅新增第一行，其余与原块相同（路径按本地调整）；原块在全新 R 会话中直接运行仍会因缺少读入语句而失败。
+{{< /reader-block >}}
+
+```r
+skincancer <- read.table("Data_files/skincancer.txt", header=T)
+attach(skincancer)
+
+model <- lm(Mort ~ Lat)
+plot(x=Lat, y=Mort,
+     xlab="Latitude (at center of state)", ylab="Mortality (deaths per 10 million)",
+     main="Skin Cancer Mortality versus State Latitude",
+     panel.last = lines(sort(Lat), fitted(model)[order(Lat)]))
+
+detach(skincancer)
+```
+
+{{< reader-block "Note" "校订片段实测" >}}
+2026-12-23 在隔离 R 4.6.2 中以官方 skincancer.txt 实际数据（49 行 × 5 列：State、Lat、Mort、Ocean、Long）运行该片段：加载、模型拟合与绘图完成，无报错，`detach(skincancer)` 后挂载恢复。原官方代码块未改；这里给出的是标明校订的可复制版本。
+{{< /reader-block >}}
 
 #### 短吻鳄
 
@@ -1111,6 +1165,10 @@ detach(realestate)
 - 加载 oldfaithful 数据。
 - 拟合简单线性回归模型，取 y = waiting，x = eruption。
 - 显示残差直方图和正态概率图。
+
+{{< reader-block "Note" "译者注" >}}
+校订：源帮助说明中的 y = waiting、x = eruption，在本节数据与代码中实际为 next. ~ duration：waiting 对应 next，eruption 对应 duration；请以代码中的实际列名为准。
+{{< /reader-block >}}
 
 ```r
 oldfaithful <- read.table("Data_files/oldfaithful.txt", header=T) #change to your file path
