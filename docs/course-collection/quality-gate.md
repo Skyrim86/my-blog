@@ -91,6 +91,7 @@ release_fingerprint: <对 evidence 全文(除本字段)+已校验 deliverables �
 - **范围**：政策 `allowed_publish_units: [lesson-01..lesson-04]`；候选证据 chapters 必须等于此集合（缺/多均失败）。`registered_units: 18` 记录课程登记总数，绝不表示本候选覆盖 18。
 - **覆盖清单**：政策 `required_coverage.<chapter>` 是经项目审查的必需小节 ID/label 清单（当前 146 项：L01 31、L02 31、L03 16、L04 68）；evidence `coverage[].section_id` 必须每个必需 ID 恰出现一次、字段完整、状态合法。必需项标 `not_applicable` 默认失败；只有政策显式 `allow_not_applicable:true` 且给出 `basis`/`reason` 才可依据例外（当前所有 146 项均不允许）。额外可选项不替代必需项。覆盖完整性仍由独立审查者语义负责 `coverage_complete:true`；机器只保证清单对账。
 - **三向审阅范围**：`scope: full_chapter` 表示审查者针对当前 content fingerprint 做完整该章该方向复审；`scope: delta` 须有 `baseline_content_sha256`（≠当前）、`baseline_report`+hash、`changed_scope` 非空且复核报告不能是基线同一文件。可信政策 `require_full_reviews: true` 的最终发布要求每章三方向都 `scope: full_chapter`；增量报告只能在 Reviewing 证据接受，**不能冒作全篇最终三向通过**。2.7 返工最终稿按指令对 L01 全章三方向重审，其余变更章对应重审，整书再终审。
+- `status: passed_with_minor` 表示三方向判断为通过，但仍有在报告和问题台账中明确披露的非阻断 P3/源精度限制；门禁把它与 `passed` 一样视为语义审查通过，绝不接受把 P0–P2 实质问题改标 P3 或藏在 `unresolved`。真实外部 `blocked` 继续由发布门禁拦截。
 - **必需技术检查**：政策 `required_technical_checks` 为 `static-gate, courseforge-check, courseforge-preview-build, pdf-audit, candidate-blog-browser, candidate-standalone-browser, candidate-studio-api, source-archive-integrity`；证据必须对每项恰有一个 id/status/时间/命令/证据文件与 hash；`status: not_applicable` 不能用于必需项。必需交付物类型 `pdf/html/source`，每项实际存在并 hash/bytes 匹配。
 
 ## 4. 状态含义与调用路径

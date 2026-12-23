@@ -214,7 +214,7 @@ def _validate_review_record(root: Path, prefix: str, direction: str, rv: Any, *,
     if not isinstance(rv, dict):
         return [f"{prefix}: 缺少 {direction} 审阅记录"]
     label = f"{prefix}/{direction}"
-    if rv.get("status") != "passed":
+    if rv.get("status") not in {"passed", "passed_with_minor"}:
         errors.append(f"{label}: 审阅未通过")
     reviewer = rv.get("reviewer")
     if not isinstance(reviewer, str) or not reviewer.strip():
@@ -593,7 +593,7 @@ def validate_quality(
     if not isinstance(book, dict):
         errors.append(f"{reader_id}: 缺少 book_review（全书终审）")
     else:
-        if book.get("status") != "passed":
+        if book.get("status") not in {"passed", "passed_with_minor"}:
             errors.append(f"{reader_id}: 全书终审未通过")
         if book.get("content_fingerprint") != overall_content:
             errors.append(f"{reader_id}: 全书终审未绑定当前内容指纹（正文+引用资产+来源）")
