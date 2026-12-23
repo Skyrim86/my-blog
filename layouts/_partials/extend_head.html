@@ -626,4 +626,9 @@ document.documentElement.setAttribute("data-bg",w)})()</script>
 <script defer src="{{ $script.RelPermalink }}" integrity="{{ $script.Data.Integrity }}" crossorigin="anonymous"></script>
 {{ end }}
 
+{{- /* ITERLIGHT 2.6: legacy pages share the small quick top/bottom control sheet.
+       Fresh pages get the same file inside their own iterlight bundle. */ -}}
+{{ $quickNavCSS := resources.Get "css/quick-nav.css" | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $quickNavCSS.RelPermalink }}" integrity="{{ $quickNavCSS.Data.Integrity }}" crossorigin="anonymous">
+
 {{- /* 2026-12-19 行间学社：旧潮汐/花信活页效果退场。阅读区为文字让路。 */ -}}

@@ -27,42 +27,7 @@
   </a>
 </div>
 
-{{- /* 一键到底：与主题的「返回顶部」配对（主题那个是 <a href="#top">，见 baseof 的 <body id="top">）。
-       刻意复用主题的 .top-link 类：fixed 定位、尺寸、配色、.hidden 的过渡全在主题
-       assets/css/common/footer.css 里，抄一份迟早漂移；这里只当它是「同一种悬浮按钮」的基类，
-       在 14-mascot.css 里覆写 bottom 与图标方向。
-       用 <button> 而不是 <a href="#bottom">：主题 footer.html 对全站 a[href^="#"] 逐个挂了
-       点击代理（scrollIntoView + 对非 #top 的锚点 pushState），那个监听器绑在**同一个元素**上，
-       stopPropagation 拦不住它 —— 实测地址栏会留下 #bottom。button 不在那个选择器里，
-       行为完全由下面这段脚本掌控（语义也更准：这是动作，不是导航）。
-       没 JS 时：主题的 noscript 样式把 .top-link 一起隐藏，不会留下一个点不动的按钮。 */ -}}
-<button type="button" id="bottom-link" class="top-link bottom-link hidden"
-   aria-label="{{ i18n "bottomLinkLabel" }}" title="{{ i18n "bottomLinkLabel" }}">
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-    stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-down" aria-hidden="true">
-    <polyline points="7 6 12 11 17 6"></polyline>
-    <polyline points="7 13 12 18 17 13"></polyline>
-  </svg>
-</button>
-
-<script>
-  (function () {
-    var btn = document.getElementById('bottom-link');
-    if (!btn) return;
-    function atBottom() {
-      var se = document.scrollingElement || document.documentElement;
-      return se.scrollHeight - (window.scrollY + window.innerHeight) < 240;
-    }
-    function sync() {
-      btn.classList.toggle('hidden', atBottom());
-    }
-    btn.addEventListener('click', function () {
-      var se = document.scrollingElement || document.documentElement;
-      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      window.scrollTo({ top: se.scrollHeight, behavior: reduce ? 'auto' : 'smooth' });
-    });
-    window.addEventListener('scroll', sync, { passive: true });
-    window.addEventListener('resize', sync);
-    sync();
-  })();
-</script>
+{{- /* ITERLIGHT 2.6: legacy pages use the same paired quick top/bottom control
+       as fresh ITERLIGHT pages. PaperMod's old #top-link / #bottom-link are
+       hidden by quick-nav.css instead of maintaining a second floating UI. */ -}}
+{{ partial "quick-nav.html" . }}

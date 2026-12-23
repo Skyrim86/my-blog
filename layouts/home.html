@@ -25,7 +25,7 @@
 {{- $ilLook := partial "il-appearance.html" . -}}
 {{- $homeDay := partial "il-art-family.html" (dict "id" $appearance.ilHomeDay "fallback" "mio-day-r3") -}}
 {{- $homeNight := partial "il-art-family.html" (dict "id" $appearance.ilHomeNight "fallback" "celeste-night-r3") -}}
-{{- $css := slice (resources.Get "css/iterlight/00-tokens.css") (resources.Get "css/iterlight/10-core.css") (resources.Get "css/iterlight/20-home.css") | resources.Concat "css/iterlight/home.css" | resources.Minify | fingerprint -}}
+{{- $css := slice (resources.Get "css/iterlight/00-tokens.css") (resources.Get "css/iterlight/10-core.css") (resources.Get "css/quick-nav.css") (resources.Get "css/iterlight/20-home.css") | resources.Concat "css/iterlight/home.css" | resources.Minify | fingerprint -}}
 {{- $early := resources.Get "js/home-tone.js" | minify | fingerprint -}}
 {{- $searchKey := resources.Get "js/search-shortcut.js" | minify | fingerprint -}}
 <!doctype html>

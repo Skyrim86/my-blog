@@ -9,7 +9,7 @@ runs:
     # Hugo 版本钉的**唯一事实源**。升级请跑 scripts/upgrade-hugo.sh <版本>，
     # 它会把这里、static/katex 的 CSS/fonts 与注释一起改掉并自校验（配对坑见 AGENTS 第 7 节）。
     - name: Setup Hugo
-      uses: peaceiris/actions-hugo@2752ce1d29631191ea3f27c23495fa06139a5b78 # v3.2.1
+      uses: peaceiris/actions-hugo@d1c81a15d4e6dca7086a17b9c2565cb70fd576bf # v3.3.0
       with:
         hugo-version: '0.165.0'
         extended: true
@@ -201,6 +201,12 @@ runs:
     - name: 读本两级折叠目录（阻断）
       shell: bash
       run: node scripts/check-reader-outline.mjs
+
+    # 读本收起目录后的对称居中（Work A1）与全站双向快捷控件（Work A2）合同（ITERLIGHT 2.6，阻断）。
+    # 只需构建产物 + 源 CSS/JS/模板，不需要浏览器；防止 64px 单侧留白、无按钮的快捷控件或丢失指纹回潮。
+    - name: 读本居中与快捷控件合同（阻断）
+      shell: bash
+      run: node scripts/check-reader-chrome.mjs
 
     - name: 公开站切页过渡合同（阻断）
       shell: bash

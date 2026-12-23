@@ -20,6 +20,7 @@ function applyStudioTheme(theme) {
   const prefersDark = Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
   applyStudioTheme(asked === 'dark' || asked === 'light' ? asked : (prefersDark ? 'dark' : 'light'));
   if (STUDIO_EMBEDDED) document.documentElement.classList.add('embed');
+  if (STUDIO_IN_FRAME) document.documentElement.classList.add('embed-no-preview');
   window.addEventListener('message', event => {
     const data = event.data;
     if (data && data.type === 'iterlight-theme') applyStudioTheme(data.theme);
@@ -156,7 +157,42 @@ function modalError(dialog, message) {
 }
 
 /* ---------- preview ---------- */
+function previewDisabled() {
+  return Boolean(S.overview && S.overview.preview && S.overview.preview.enabled === false && !S.previewRunning);
+}
+// 独立入口：--no-preview 时不再保留一整列起不来的预览；有新预览时可在顶栏收起/展开。
+// 嵌入管理页（iframe）：预览由 Studio 右栏提供，本页始终只保留一个内容滚动区。
+function syncPreviewChrome() {
+  const disabled = previewDisabled();
+  const embed = STUDIO_EMBEDDED;
+  const toggle = $('#previewToggle');
+  if (toggle) {
+    toggle.hidden = embed || disabled;
+    toggle.setAttribute('aria-pressed', String(S.previewCollapsed));
+    toggle.textContent = S.previewCollapsed ? '展开预览' : '收起预览';
+  }
+  document.documentElement.classList.toggle('no-preview', !embed && disabled);
+  document.documentElement.classList.toggle('embed-preview-off', embed && !STUDIO_IN_FRAME && disabled);
+  if (STUDIO_IN_FRAME) document.documentElement.classList.add('embed-no-preview');
+}
+function setPreviewCollapsed(collapsed) {
+  S.previewCollapsed = Boolean(collapsed);
+  const app = $('#app');
+  if (app) app.classList.toggle('preview-collapsed', S.previewCollapsed);
+  const toggle = $('#previewToggle');
+  if (toggle) {
+    toggle.setAttribute('aria-pressed', String(S.previewCollapsed));
+    toggle.textContent = S.previewCollapsed ? '展开预览' : '收起预览';
+  }
+  const collapse = $('#previewCollapse');
+  if (collapse) {
+    collapse.textContent = S.previewCollapsed ? '↗' : '×';
+    collapse.title = S.previewCollapsed ? '展开预览' : '收起预览';
+    collapse.setAttribute('aria-label', collapse.title);
+  }
+}
 function previewChip() {
+  syncPreviewChrome();
   const chip = $('#previewChip');
   const link = $('#siteLink');
   if (STUDIO_IN_FRAME) {
@@ -192,10 +228,10 @@ function currentPreviewPath() {
 function updateEmbedPreviewState() {
   const el = $('#embedPreviewState');
   if (!el) return;
-  if (!STUDIO_IN_FRAME) { el.textContent = '独立标签'; return; }
+  if (!STUDIO_IN_FRAME) { el.textContent = '独立标签：预览由 ITERLIGHT Studio 管理页右侧提供'; return; }
   const path = S.previewPath || currentPreviewPath();
   const dirty = Boolean(S.dirty || (S.view === 'course' && courseDirty()));
-  el.textContent = `预览：管理页右侧 · ${path}${dirty ? ' · 未含未保存改动' : ''}`;
+  el.textContent = `真实预览：管理页右侧 · ${path}${dirty ? ' · 未含未保存改动' : ''}`;
   el.title = '右侧预览由 ITERLIGHT Studio 管理页提供，只显示上次保存到磁盘的版本。';
 }
 function reportPreview({ refresh = false } = {}) {
@@ -217,16 +253,18 @@ function setPreview(path = currentPreviewPath(), { refresh = false } = {}) {
   if (STUDIO_IN_FRAME) {
     // 嵌入管理页：隐藏自己这块起不来的预览，只上报当前站内路径，由父页右栏渲染真实 Hugo 页面。
     document.documentElement.classList.add('embed-no-preview');
+    syncPreviewChrome();
     updateEmbedPreviewState();
     reportPreview({ refresh });
     return;
   }
   document.documentElement.classList.remove('embed-no-preview');
+  syncPreviewChrome();
   const frame = $('#previewFrame');
   const fallback = $('#previewFallback');
   const urlLabel = $('#previewUrl');
   previewChip();
-  if (S.overview && S.overview.preview && S.overview.preview.enabled === false && !S.previewRunning) {
+  if (previewDisabled()) {
     // --no-preview（统一启动器的固定参数）：说明预览在哪，不再显示点了也没用的「启动本地预览」。
     frame.hidden = true;
     frame.removeAttribute('src');
@@ -291,6 +329,7 @@ async function refreshOverview() {
   if (S.view === 'courses') renderCoursesHome();
   if (S.view === 'publish') renderPublish();
   applyPublishUi();
+  renderEmbedBar();
 }
 function renderCourseList() {
   const list = $('#courseList');
@@ -336,6 +375,7 @@ async function router() {
     }
   }
   S.lastHash = location.hash || '#courses';
+  resetMainScroll();
   try {
     if (name === 'course') {
       await loadCourse(params[0], params[1] || 'info');
@@ -362,12 +402,14 @@ async function router() {
       renderCoursesHome();
       setPreview('/courses/');
     }
+    renderEmbedBar();
   } catch (err) {
     toast(err.message, true);
     showView('courses');
     S.view = 'courses';
     setActiveNav('');
     renderCoursesHome();
+    renderEmbedBar();
   }
 }
 function showView(name) {
@@ -383,11 +425,19 @@ function renderCoursesHome() {
   const root = $('#view-courses');
   if (!root || !S.overview) return;
   const courses = S.overview.courses;
+  // 嵌入 Studio 时，「课程」工作区标题与说明已由外层给出：这里不再重复大标题，
+  // 只保留一条紧凑的课程库工具行。独立入口仍保留自己的页面标题。
+  const embed = STUDIO_EMBEDDED;
   root.innerHTML = `
-    <header class="page-head">
-      <div><p class="eyebrow">COURSE LIBRARY</p><h2>课程工作台</h2><p>直接在这个仓库里维护课程资料、读本与章节。这里不是公开站点：草稿与审阅中内容只会留在本地文件中，公开页面仅展示已发布内容。</p></div>
-    </header>
-    <p class="dash-lead">${courses.length} 门课程。修改先保存到本地，再在「修改与发布」里校验、提交并推送。</p>
+    ${embed ? `
+      <div class="library-bar">
+        <p><strong>课程库</strong><span>${courses.length} 门课程 · 草稿与审阅中内容只留在本地，不会进入公开站点</span></p>
+        <button type="button" class="btn small" id="newCourseHero">＋ 新建课程</button>
+      </div>` : `
+      <header class="page-head">
+        <div><p class="eyebrow">COURSE LIBRARY</p><h2>课程库</h2><p>维护这个仓库里的课程资料、读本与章节。草稿与审阅中内容不会进入公开站点；发布请走 Studio 的「发布」工作区。</p></div>
+      </header>
+      <p class="dash-lead">${courses.length} 门课程。修改先保存到本地，再在「修改与发布」里校验、提交并推送。</p>`}
     <div class="course-cards">
       ${courses.length ? courses.map(course => `
         <div class="course-card-row">
@@ -402,7 +452,7 @@ function renderCoursesHome() {
           </div>
         </div>`).join('') : '<div class="empty-state">还没有课程。点击左侧的「＋」新建第一门课程。</div>'}
     </div>
-    <div class="form-actions"><button type="button" class="btn primary" id="newCourseHero">＋ 新建课程</button></div>`;
+    ${embed ? '' : '<div class="form-actions"><button type="button" class="btn primary" id="newCourseHero">＋ 新建课程</button></div>'}`;
   const newBtn = $('#newCourseHero');
   if (newBtn) newBtn.onclick = openNewCourseModal;
 }
@@ -443,6 +493,7 @@ async function loadCourse(id, tab = 'info') {
   renderCourseList();
   renderCourseView();
   setPreview(`/courses/${data.course.id}/`);
+  renderEmbedBar();
 }
 function renderCourseView() {
   if (!S.course || !S.courseDraft) return;
@@ -473,6 +524,8 @@ async function switchCourseTab(tab) {
   history.replaceState(state, '', `#course/${encodeURIComponent(S.course.course.id)}/${tab}`);
   S.lastHash = location.hash;
   $$('[data-course-tab]').forEach(button => button.setAttribute('aria-selected', String(button.dataset.courseTab === tab)));
+  resetMainScroll();
+  renderEmbedBar();
   if (tab === 'readers' && !courseDirty()) {
     try {
       const fresh = await api(`/api/course?id=${encodeURIComponent(S.course.course.id)}`);
@@ -481,6 +534,7 @@ async function switchCourseTab(tab) {
     } catch (err) { toast(err.message, true); }
   }
   renderCoursePanel();
+  renderEmbedBar();
 }
 function renderCoursePanel() {
   const panel = $('#coursePanel');
@@ -916,8 +970,13 @@ async function loadChapter(reader, slug) {
   setActiveNav('');
   await destroyVisual();
   fillChapterView();
+  // 短视口的嵌入工作区默认收起标题/简介，把首屏留给正文编辑器；需要时点摘要展开。
+  const metaDetails = $('#chapterMetaDetails');
+  if (metaDetails) metaDetails.open = !STUDIO_EMBEDDED || window.innerHeight >= 660;
   renderCourseList();
   setPreview(`${data.route}${data.slug}/`);
+  renderEmbedBar();
+  resetMainScroll();
   window.scrollTo({ top: 0 });
 }
 async function ensureCourseForChapter(chapter) {
@@ -937,6 +996,8 @@ function fillChapterView() {
   $('#chapterHeading').textContent = S.draft.title || chapter.title || '编辑章节';
   $('#chapterTitle').value = S.draft.title;
   $('#chapterDescription').value = S.draft.description;
+  const metaTitle = $('#chapterMetaTitle');
+  if (metaTitle) metaTitle.textContent = S.draft.title || chapter.title || '';
   $('#chapterBody').value = S.draft.body;
   $('#chapterSaveMode').value = 'reviewing';
   $('#chapterManifest').textContent = JSON.stringify(chapter.manifest, null, 2);
@@ -964,8 +1025,8 @@ function updateEditorModeUI() {
   $('#chapterBody').hidden = visual;
   $('#visualEditor').hidden = !visual;
   $('#editorHint').textContent = visual
-    ? '即时排版模式：数学与源码保留，语义块/短代码以原样显示；保存仍写入同一份 Markdown。最终版式以右侧预览为准。'
-    : '源码模式：Markdown + Hugo 短代码 + LaTeX 公式原样编辑。';
+    ? '即时排版：数学与源码保留，语义块/短代码以原样显示；保存仍写入同一份 Markdown，最终版式以真实预览为准。'
+    : '源码模式：Markdown + Hugo 短代码 + LaTeX 原样编辑，保存写回同一份 Markdown。';
 }
 function getCurrentBody() {
   if (S.visual) S.draft.body = S.visual.getDoc();
@@ -1093,7 +1154,7 @@ function ensureChapterConflictBar() {
       <button type="button" class="btn small ghost" id="chapterConflictReload">重新载入磁盘正文</button>
       <button type="button" class="btn small ghost" id="chapterConflictDismiss">关闭提示</button>
     </div>`;
-  const anchor = view.querySelector('.chapter-meta-grid');
+  const anchor = view.querySelector('#chapterMetaDetails, .chapter-meta-grid');
   if (anchor) anchor.before(chapterConflictNode); else view.append(chapterConflictNode);
   chapterConflictNode.querySelector('#chapterConflictCopy').onclick = () => void copyLocalChapterBody();
   chapterConflictNode.querySelector('#chapterConflictReload').onclick = () => void reloadChapterFromDisk();
@@ -1349,34 +1410,52 @@ function applyPublishUi() {
     note.className = 'embed-publish-note';
     if (head) head.after(note); else view.prepend(note);
   }
-  note.innerHTML = '<strong>发布统一走 ITERLIGHT Studio 管理页</strong><p>发布统一在 ITERLIGHT Studio 完成：这里的直接 <code>--all</code> 发布在此模式下已停用（服务端 <code>--disable-publish</code> 或嵌入模式）。课程目录、读本与章节文件的改动会出现在管理页「发布」工作区的改动清单里，经审阅差异、隔离快照校验与提交推送。校验、预览、PDF 出版与章节发布仍然可用。</p>';
-  if (desc) desc.textContent = '只读查看课程相关改动。发布统一走 ITERLIGHT Studio 管理页的「发布」工作区完成。';
+  note.innerHTML = '<strong>发布统一走 ITERLIGHT Studio 管理页</strong><p>发布统一在 ITERLIGHT Studio 完成：这里只读查看课程路径改动；直接 <code>--all</code> 发布在此模式下已停用（<code>--disable-publish</code> 或嵌入模式）。课程文件的改动会出现在 Studio「发布」工作区，经审阅差异、隔离快照校验与提交推送。校验、预览、PDF 出版与章节发布仍然可用。</p>';
+  if (desc) desc.textContent = '只读查看课程相关改动；发布统一在 Studio「发布」工作区完成。';
+}
+// 嵌入模式下的唯一工作区导航：课程切换、课程子视图（信息/资源/读本/PDF）、校验与发布。
+// 它取代旧版「← 课程库 / 课程工作台 · 嵌入 ITERLIGHT Studio」重复标题条，也让嵌入时
+// 被隐藏的侧栏入口仍然可达。
+function embedCourseId() {
+  if (S.view === 'course' && S.course) return S.course.course.id;
+  if (S.view === 'chapter' && S.chapter) return S.chapter.courseId || (S.course && S.course.course.id) || '';
+  return '';
+}
+function renderEmbedBar() {
+  if (!STUDIO_EMBEDDED) return;
+  const select = $('#embedCourseSelect');
+  if (select && S.overview) {
+    const current = embedCourseId();
+    select.innerHTML = '<option value="">全部课程</option>' + S.overview.courses.map(course =>
+      `<option value="${esc(course.id)}"${course.id === current ? ' selected' : ''}>${esc(course.title)}</option>`).join('');
+  }
+  const tabs = $('#embedTabs');
+  const contextId = embedCourseId();
+  const showTabs = Boolean(contextId) && (S.view === 'course' || S.view === 'chapter');
+  if (tabs) {
+    tabs.hidden = !showTabs;
+    const active = S.view === 'chapter' ? 'readers' : S.courseTab;
+    $$('[data-embed-tab]', tabs).forEach(button => {
+      const on = button.dataset.embedTab === active;
+      button.classList.toggle('active', on);
+      if (on) button.setAttribute('aria-current', 'page'); else button.removeAttribute('aria-current');
+    });
+  }
+  $$('[data-embed-go]').forEach(button => {
+    const on = button.dataset.embedGo === S.view;
+    button.classList.toggle('active', on);
+    if (on) button.setAttribute('aria-current', 'page'); else button.removeAttribute('aria-current');
+  });
+  updateEmbedPreviewState();
 }
 function setupEmbedUi() {
-  if (STUDIO_EMBEDDED && !$('#embedNav')) {
-    const main = $('.main');
-    if (main && !main.querySelector('h1')) {
-      const heading = document.createElement('h1');
-      heading.className = 'sr-only';
-      heading.textContent = '课程工作台';
-      main.prepend(heading);
-    }
-    const nav = document.createElement('div');
-    nav.id = 'embedNav';
-    nav.className = 'embed-nav';
-    nav.innerHTML = '<button type="button" class="btn ghost small" id="embedHomeBtn">← 课程库</button><span>课程工作台 · 嵌入 ITERLIGHT Studio</span>';
-    if (STUDIO_IN_FRAME) {
-      const state = document.createElement('span');
-      state.id = 'embedPreviewState';
-      state.className = 'embed-preview-state';
-      state.textContent = '预览：管理页右侧';
-      nav.append(state);
-    }
-    if (main) main.prepend(nav);
-    const home = $('#embedHomeBtn');
-    if (home) home.onclick = () => go('#courses');
-  }
+  // embed-bar 是 index.html 里的静态节点（html:not(.embed) 下不显示），不再往主区塞重复标题。
+  renderEmbedBar();
   applyPublishUi();
+}
+function resetMainScroll() {
+  const main = $('#main');
+  if (main) main.scrollTop = 0;
 }
 
 /* ---------- boot + wiring ---------- */
@@ -1405,11 +1484,26 @@ function wireStatic() {
     setPreview(S.previewPath || currentPreviewPath(), { refresh: true });
   };
   $('#previewCollapse').onclick = () => {
-    S.previewCollapsed = !S.previewCollapsed;
-    $('#app').classList.toggle('preview-collapsed', S.previewCollapsed);
-    $('#previewCollapse').textContent = S.previewCollapsed ? '↗' : '×';
-    $('#previewCollapse').title = S.previewCollapsed ? '展开预览' : '收起预览';
+    setPreviewCollapsed(!S.previewCollapsed);
   };
+  const previewToggle = $('#previewToggle');
+  if (previewToggle) previewToggle.onclick = () => setPreviewCollapsed(!S.previewCollapsed);
+  const embedSelect = $('#embedCourseSelect');
+  if (embedSelect) {
+    embedSelect.onchange = () => {
+      const id = embedSelect.value;
+      go(id ? `#course/${encodeURIComponent(id)}/info` : '#courses');
+    };
+  }
+  $$('[data-embed-tab]').forEach(button => {
+    button.onclick = () => {
+      const id = embedCourseId();
+      if (!id) return;
+      if (S.view === 'course') void switchCourseTab(button.dataset.embedTab);
+      else go(`#course/${encodeURIComponent(id)}/${button.dataset.embedTab}`);
+    };
+  });
+  $$('[data-embed-go]').forEach(button => { button.onclick = () => go(`#${button.dataset.embedGo}`); });
   $('#chapterBack').onclick = () => {
     const courseId = S.chapter && S.chapter.courseId || (S.course && S.course.course.id) || '';
     go(courseId ? `#course/${encodeURIComponent(courseId)}/readers` : '#courses');
@@ -1417,6 +1511,8 @@ function wireStatic() {
   $('#chapterTitle').addEventListener('input', () => {
     S.draft.title = $('#chapterTitle').value;
     $('#chapterHeading').textContent = S.draft.title || '编辑章节';
+    const metaTitle = $('#chapterMetaTitle');
+    if (metaTitle) metaTitle.textContent = S.draft.title || '编辑章节';
     setDirty(true);
   });
   $('#chapterDescription').addEventListener('input', () => { S.draft.description = $('#chapterDescription').value; setDirty(true); });

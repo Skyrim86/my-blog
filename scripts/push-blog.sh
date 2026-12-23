@@ -464,6 +464,18 @@ if [[ -n "$dirty" || "$validate_only" == true ]]; then
     printf '%s\n' "$ro_log" | sed 's/^/  /'
   fi
 
+  # 读本居中（Work A1）与双向快捷控件（Work A2）的静态合同（ITERLIGHT 2.6，阻断，与 CI 同口径）。
+  # 只需构建产物 + 源 CSS/JS/模板：防 64px 单侧留白、快捷控件不是原生命名按钮、指纹/回退隐藏丢失。
+  if [ -f scripts/check-reader-chrome.mjs ]; then
+    echo "▸ 读本居中与快捷控件合同"
+    if ! rc_log="$(node scripts/check-reader-chrome.mjs 2>&1)"; then
+      printf '%s\n' "$rc_log" | sed 's/^/  /'
+      echo "✗ 读本居中或快捷控件合同校验失败，已中止（未提交、未推送）。"
+      exit 1
+    fi
+    printf '%s\n' "$rc_log" | sed 's/^/  /'
+  fi
+
   if [ -f scripts/check-motion.mjs ]; then
     echo "▸ 公开站切页过渡合同"
     if ! motion_log="$(node scripts/check-motion.mjs --site public 2>&1)"; then

@@ -10,7 +10,14 @@ python tools/course-studio/server.py            # http://127.0.0.1:1416
 
 ## ITERLIGHT Studio 嵌入（2026-12-22 起）
 
-仓库根目录 `启动 ITERLIGHT Studio.bat`（`node tools/studio/launch.mjs`）会以 `--no-preview --no-browser --disable-publish`（`PYTHONUTF8=1`）启动本服务；管理页「课程」工作区用 iframe 加载 `/?embed=1&theme=light|dark`，本页隐藏自己的顶栏 / 侧栏，主题跟随管理页，发布改为「统一到管理页『发布』」说明（`POST /api/publish` 返回 `403 PUBLISH_DISABLED`）。独立运行本命令或旧 `.bat` 时不带 `--disable-publish`，原有预览与课程发布流程不变。`ui/course-studio.css` 支持 `html[data-theme="dark"]`，令牌与公开站 ITERLIGHT 同源。
+仓库根目录 `启动 ITERLIGHT Studio.bat`（`node tools/studio/launch.mjs`）会以 `--no-preview --no-browser --disable-publish`（`PYTHONUTF8=1`）启动本服务；管理页「课程」工作区用 iframe 加载 `/?embed=1&theme=light|dark`。嵌入时本页隐藏自己的顶栏 / 侧栏，主题跟随管理页，发布改为「发布统一走 ITERLIGHT Studio 管理页」只读说明（`POST /api/publish` 返回 `403 PUBLISH_DISABLED`）。独立运行本命令或旧 `.bat` 时不带 `--disable-publish`，原有预览与课程发布流程不变。`ui/course-studio.css` 支持 `html[data-theme="dark"]`，令牌与公开站 ITERLIGHT 同源。
+
+2026-12-23（2.6）起，嵌入外壳收敛为**一条 40px 上下文栏 `#embedBar`**（不再由 JS 注入旧的「← 课程库 / 课程工作台 · 嵌入 ITERLIGHT Studio」标题条）：左侧「课程」下拉切换「全部课程」与各课程；在课程/章节视图显示「信息 / 资源 / 读本 / PDF」子视图（与课程页内 tabs 同步、激活态一致）；右侧「校验 / 发布」。嵌入时课程页的重复页头与大标题收为紧凑行，课程介绍在非「信息」页不再重复出现；章节编辑隐藏与「章节标题」输入框重复的大 H2，编辑工具栏吸顶，并默认在 iframe 高度 < 660px 时把「标题与简介」收进 `<details>` 摘要（独立入口仍默认展开）。
+
+- **单一滚动区**：`html.embed` 下 `#app` 为 `100dvh` flex 列、`html/body` 不滚动，唯一滚动容器是 `.main`；内嵌页面不再出现自己的预览栏（`embed-no-preview`）。所有断点按**实际 iframe 宽度**（实测 892 / 760 / 364px）调过：表单在 ≥460px 恢复两列、窄于此改单列，无内部横向滚动。
+- **新标签打开**仍打开 `?embed=1&theme=…` 的嵌入外壳：同样的上下文栏；若服务未开预览（如统一启动器的 `--no-preview`），子页隐藏无效预览列（`embed-preview-off`）而不是留空白列；若以带预览的独立服务打开则可继续用自身预览。
+- **主题**仍由 `?theme=` / 父页 `postMessage({ type: 'iterlight-theme', theme })` 驱动，切换不重载 iframe（保留未保存编辑）。
+- **独立入口**：`--no-preview` 时整列无效预览隐藏，主区占满（1440 宽下 1214px，原 669px）；带预览时保持「编辑 + 真实预览」双栏，网格为 `226px | 主区 | minmax(320px, 31vw)`（1440 下主区 768px、预览 446px，原主区 669px），顶栏「收起预览 / 展开预览」可逆收起（预览栏内旧 × 按钮收起后也由顶栏按钮恢复；iframe 不重载）。≤1000px 时独立入口不显示内嵌预览列与顶栏切换按钮。
 
 ## 文件
 
@@ -18,10 +25,11 @@ python tools/course-studio/server.py            # http://127.0.0.1:1416
 | --- | --- |
 | `server.py` | `ThreadingHTTPServer`：只绑定 `127.0.0.1`，提供静态 UI 与本地 JSON API；写请求需 `X-Course-Studio: 1`；内嵌 Hugo 预览（默认 1317）；PDF 出版路由调用相邻 CourseForge。 |
 | `studio_store.py` | 数据层：读写 `data/course-catalog.yaml`、`data/textbooks/<reader>.yaml`、`course-chapters/<reader>/<slug>.md`、章节清单；版本哈希、备份、门禁与回滚；`register_pdf` 替换 PDF 并登记下载资源。 |
-| `ui/index.html` / `ui/course-studio.css` / `ui/course-studio.js` | 无构建步骤的原生 ES module 界面：课程目录、课程信息/资源/读本/PDF 出版、章节编辑、即时排版、预览、校验、发布。 |
+| `ui/index.html` / `ui/course-studio.css` / `ui/course-studio.js` | 无构建步骤的原生 ES module 界面：嵌入上下文栏 `#embedBar`、课程目录、课程信息/资源/读本/PDF 出版、章节编辑（吸顶工具栏、可折叠标题/简介）、即时排版、预览（独立入口可逆收起）、校验、发布。 |
 | `ui/vendor/openmarkdown/` | 固定版本 `@openmarkdown-dev/editor@0.2.2` 浏览器构建 + LICENSE；**不要**用 CDN 或自动升级。 |
 | `ui/favicon.svg` | 本地工作台图标。 |
 | `test_store.py` | 数据层测试：在临时副本上真实执行 `export_manifest.py` / `check_textbooks.mjs`，覆盖保存、版本冲突、审校撤回、发布、回滚、新读本/新章与 PDF 登记。 |
+| `test_ui.py` | 2.6 UI 契约静态测试：嵌入单一上下文栏/旧 `#embedNav` 已移除、单一滚动区、短嵌入视口折叠元数据、可逆预览收起、发布锁与既有 postMessage 桥接字符串仍在（7 项，无需浏览器）。 |
 | `.course-studio/`（运行时） | 备份、预览日志；已加入 `.gitignore`，不要提交。 |
 
 ## 数据规则摘要
@@ -43,6 +51,9 @@ python tools/course-studio/server.py            # http://127.0.0.1:1416
 
 ```powershell
 python tools/course-studio/test_store.py
+python tools/course-studio/test_ui.py
 ```
 
 在仓库根运行完整门禁用 `bash scripts/push-blog.sh --validate-only`（Windows 下可直接调用 `D:\DevEnv\toolchains\Git\bin\bash.exe`）。`test_store.py` 只读取仓库当前课程作为夹具，在临时目录执行，不改真实数据。
+
+2.6 的真实浏览器验收脚本、截图与日志在过程区 `work/iterlight-2.6/course-studio/`（`README.md` 为证据索引）：`scripts/interactive.cjs` 对真实 1416/1414 只读走查，`scripts/run-isolated-ui-test.ps1` 在临时副本 + 独立 loopback 端口验证写入流程，`scripts/preview-test.cjs` 在隔离副本验证带 Hugo 预览的独立入口。

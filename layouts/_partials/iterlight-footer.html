@@ -26,7 +26,7 @@
           <a href="{{ "search/" | relURL }}">{{ i18n "roomNavSearch" }}</a>
           <a href="{{ "tags/" | relURL }}">{{ i18n "roomNavTags" }}</a>
           <a href="{{ "quotes/" | relURL }}">{{ i18n "roomNavQuotes" }}</a>
-          <a href="#top">{{ i18n "ilTopLink" }} <span aria-hidden="true">↑</span></a>
+          <a class="il-footer-toplink" href="#top">{{ i18n "ilTopLink" }} <span aria-hidden="true">↑</span></a>
         </nav>
       </div>
     </div>
@@ -36,3 +36,4 @@
     </div>
   </div>
 </footer>
+{{ partial "quick-nav.html" . }}

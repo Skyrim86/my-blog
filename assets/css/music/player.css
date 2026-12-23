@@ -399,7 +399,8 @@
 /* The reader's phone layout uses a vertical right-edge control rail. Leave
    that rail clear instead of letting the player panel slide underneath it. */
 @media (max-width: 900px) {
-  :host(.has-reader-rail) {
+  :host(.has-reader-rail),
+  :host(.has-quick-nav) {
     --ilm-right: 64px;
   }
   :host(.has-reader-rail) .panel-head { padding-left: 16px; padding-right: 6px; }
@@ -413,7 +414,8 @@
 }
 @media (max-width: 380px) {
   :host { --ilm-left: 12px; --ilm-right: 12px; --ilm-bottom: 14px; }
-  :host(.has-reader-rail) { --ilm-right: 64px; }
+  :host(.has-reader-rail),
+  :host(.has-quick-nav) { --ilm-right: 64px; }
   .panel-head { padding-left: 16px; }
   .sleeve-row { grid-template-columns: 110px minmax(0, 1fr); gap: 14px; padding-left: 16px; padding-right: 16px; }
   .progress-block, .transport, .mix-row { padding-left: 16px; padding-right: 16px; }

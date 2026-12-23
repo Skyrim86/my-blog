@@ -316,7 +316,7 @@ bash scripts/preview.sh      # 纯预览（含草稿）
 hugo --minify --gc --cleanDestinationDir   # 生产构建
 ```
 
-部署全自动，无手动步骤：push 到 `main` → GitHub Actions → `checkout(fetch-depth: 0，GitInfo 需要)` → `./.github/actions/validate`（校验 + 构建）→ 上传 artifact → `actions/deploy-pages@v4`。
+部署全自动，无手动步骤：push 到 `main` → GitHub Actions → `checkout(fetch-depth: 0，GitInfo 需要)` → `./.github/actions/validate`（校验 + 构建）→ 上传 artifact → `actions/deploy-pages@v5`。2026-12 已按官方发布把 `checkout` v7.0.1、`upload-artifact` v7.0.2、`upload-pages-artifact` v5.0.1、`deploy-pages` v5.0.1、`peaceiris/actions-hugo` v3.3.0 固定到 commit SHA（均 Node 24 运行时；`lychee-action` v2.9.0 保持），详见 `scripts/pin-actions.mjs` 与 `.github/workflows/`。
 
 外链报告、素材来源、版本维护与发布回退见[博客维护与恢复](maintenance.md)。
 

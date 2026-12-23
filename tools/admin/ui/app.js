@@ -683,7 +683,7 @@ const KINDS = {
       {
         k: 'slug',
         label: '目录名（slug）',
-        hint: '可以留空：留空就由标题自动派生（中文标题会派生成 post-2026-09-18 这样的日期名）。文章 URL 与目录名无关 —— 固定链接是 /:year/:month/:slug，:slug 取自「固定链接」字段或标题',
+        hint: '留空自动派生；URL 由「固定链接」字段或标题决定，与目录名无关。',
       },
       { k: 'date', label: '日期', hint: '格式 2026-09-12；留空用骨架里的今天', more: true },
       { k: 'description', label: '描述', type: 'textarea', hint: '列表页与摘要使用', more: true },
@@ -2646,7 +2646,7 @@ async function afterDelete(relPath, res) {
   } catch {
     /* 暂存清理失败不影响删除结果 */
   }
-  $('editor').innerHTML = '<p class="muted">文件已删除。从左侧选一个文件继续编辑。</p>';
+  $('editor').innerHTML = '<div class="editor-empty" id="editor-empty" role="status"><span class="empty-kicker">MANUSCRIPT / 文稿</span><strong>文件已删除。</strong><p>从左侧再选一个文稿继续编辑，或回到「新建」开始下一篇。</p></div>';
   await loadItems(true);
   renderTree();
   renderCreateFields(); // 课程 / 章节下拉要跟着更新
@@ -3720,8 +3720,14 @@ function renderCi() {
 
 function renderPublishVersions() {
   const short = (sha) => sha?.slice(0, 7) ?? '待确认';
-  $('publish-versions').textContent =
-    `本地 HEAD ${short(store.state?.head)} · 远端 main ${short(store.ci?.remoteSha)} · 最近通过线上验收 ${short(store.ci?.deployedSha)}`;
+  const item = (label, value, cls = '') =>
+    `<span class="pv-item${cls ? ' ' + cls : ''}"><span class="pv-label">${label}</span><code>${esc(value)}</code></span>`;
+  const remote = store.ci?.remoteSha ? short(store.ci.remoteSha) : '待确认';
+  const live = store.ci?.deployedSha ? short(store.ci.deployedSha) : '待确认';
+  $('publish-versions').innerHTML =
+    item('本地 HEAD', short(store.state?.head)) +
+    item('远端 main', remote, remote === '待确认' ? 'is-pending' : '') +
+    item('线上验收', live, live === '待确认' ? 'is-pending' : '');
 }
 
 function initPublishExtras() {

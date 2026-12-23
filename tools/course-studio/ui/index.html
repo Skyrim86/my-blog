@@ -17,8 +17,27 @@
     <div class="topbar-status">
       <span class="chip" id="repoChip">本地文件</span>
       <span class="chip" id="previewChip">预览…</span>
+      <button type="button" class="top-toggle" id="previewToggle" hidden aria-pressed="false" title="收起或展开右侧真实预览">收起预览</button>
       <a class="top-link" href="http://127.0.0.1:1317/courses/" id="siteLink" target="_blank" rel="noopener">预览站点 ↗</a>
     </div>
+  </header>
+
+  <header class="embed-bar" id="embedBar" aria-label="课程工作区导航">
+    <label class="eb-picker">
+      <span>课程</span>
+      <select id="embedCourseSelect" aria-label="切换课程"></select>
+    </label>
+    <nav class="eb-tabs" id="embedTabs" aria-label="课程子视图" hidden>
+      <button type="button" data-embed-tab="info">信息</button>
+      <button type="button" data-embed-tab="resources">资源</button>
+      <button type="button" data-embed-tab="readers">读本</button>
+      <button type="button" data-embed-tab="pdf">PDF</button>
+    </nav>
+    <nav class="eb-actions" aria-label="工作区工具">
+      <button type="button" data-embed-go="validate">校验</button>
+      <button type="button" data-embed-go="publish">发布</button>
+    </nav>
+    <span id="embedPreviewState" class="embed-preview-state sr-only" role="status"></span>
   </header>
 
   <div class="shell">
@@ -69,10 +88,13 @@
             <button class="btn primary" id="chapterPublishBtn">发布本章</button>
           </div>
         </header>
-        <div class="chapter-meta-grid">
-          <label>章节标题<input type="text" id="chapterTitle"></label>
-          <label>章节简介<textarea id="chapterDescription" rows="2"></textarea></label>
-        </div>
+        <details class="chapter-meta-details" id="chapterMetaDetails" open>
+          <summary><span>标题与简介</span><span class="cm-title" id="chapterMetaTitle"></span></summary>
+          <div class="chapter-meta-grid">
+            <label>章节标题<input type="text" id="chapterTitle"></label>
+            <label>章节简介<textarea id="chapterDescription" rows="2"></textarea></label>
+          </div>
+        </details>
         <div class="editor-bar">
           <div class="mode-switch" role="group" aria-label="编辑模式">
             <button type="button" data-chapter-mode="source" aria-pressed="true">Markdown 源码</button>

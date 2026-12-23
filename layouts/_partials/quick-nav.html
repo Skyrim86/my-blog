@@ -1,0 +1,20 @@
+{{- /* Paired viewport-following top/bottom controls. The JS is intentionally a
+       small shared asset: native buttons, no URL/history writes, no library.
+       No-JS visitors keep the footer's plain #top link instead (quick-nav.css
+       hides that fallback only when html.js is present). */ -}}
+{{- $script := resources.Get "js/quick-nav.js" | minify | fingerprint -}}
+<nav class="il-quick-nav" data-quick-nav aria-label="{{ i18n "quickNavLabel" }}" hidden>
+  <button type="button" class="il-quick-nav__btn" data-quick-go="top" aria-label="{{ i18n "quickNavTop" }}" title="{{ i18n "quickNavTop" }}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+      <polyline points="6.5 12.5 12 7 17.5 12.5"></polyline>
+      <polyline points="6.5 18 12 12.5 17.5 18"></polyline>
+    </svg>
+  </button>
+  <button type="button" class="il-quick-nav__btn" data-quick-go="bottom" aria-label="{{ i18n "quickNavBottom" }}" title="{{ i18n "quickNavBottom" }}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+      <polyline points="6.5 6 12 11.5 17.5 6"></polyline>
+      <polyline points="6.5 11.5 12 17 17.5 11.5"></polyline>
+    </svg>
+  </button>
+</nav>
+<script defer src="{{ $script.RelPermalink }}" integrity="{{ $script.Data.Integrity }}" crossorigin="anonymous"></script>

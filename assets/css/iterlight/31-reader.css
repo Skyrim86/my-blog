@@ -817,21 +817,25 @@ html[data-theme] body.il-page.reading-focus .main:has(> .reader-shell.study-read
   html[data-theme] body.il-page .reader-main .post-content h2 { font-size: 1.26em; }
 }
 
-/* 901–1439px: the horizontal bottom dock reaches into the article column
-   (1024px: 144px overlap; 1280px: 51px). Keep the same three controls as a
-   quiet vertical rail outside the sheet, and reserve that gutter. At 1440px
-   and above the centered article already leaves room for the bottom dock. */
+/* 901–1439px: the compact Aa/search/contents rail sits outside the article.
+   Reserve the same 58px clear on BOTH sides of the reading canvas: 40px rail
+   + 8px right inset + 10px breathing room. The shell itself is always centered
+   with symmetric auto margins. In particular, hiding the contents must not
+   leave a one-sided 64px gutter: the collapsed sheet centers on the actual
+   viewport (clientWidth), while standard/wide/max still choose the measure.
+   Focus mode has its own full-canvas rule and is excluded here. */
 @media (min-width: 901px) and (max-width: 1439px) {
-  html[data-theme] body.il-page .main .reader-shell.study-reader {
+  html[data-theme] body.il-page:not(.reading-focus) .main .reader-shell.study-reader {
+    --reader-rail-clear: 58px;
     width: min(
-      calc(100% - 2 * var(--reader-page-pad) - 64px),
+      calc(100% - 2 * max(var(--reader-page-pad), var(--reader-rail-clear))),
       calc(var(--reader-side-w) + var(--reader-gap) + var(--reader-measure) + 2 * var(--reader-art-pad))
     );
-    margin-left: auto; margin-right: 64px;
+    margin-left: auto; margin-right: auto;
   }
-  html[data-theme] body.il-page .reader-shell.study-reader.is-side-hidden {
+  html[data-theme] body.il-page:not(.reading-focus) .main .reader-shell.study-reader.is-side-hidden {
     width: min(
-      calc(100% - 2 * var(--reader-page-pad) - 64px),
+      calc(100% - 2 * max(var(--reader-page-pad), var(--reader-rail-clear))),
       calc(var(--reader-measure) + 2 * var(--reader-art-pad))
     );
   }

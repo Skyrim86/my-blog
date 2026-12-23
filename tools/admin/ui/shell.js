@@ -12,6 +12,13 @@
   const TAB_ORDER = ['create', 'edit', 'course', 'knowledge', 'publish', 'art', 'theme', 'deck', 'cards', 'notes', 'concepts', 'music', 'check'];
   const LIBRARY_TABS = ['deck', 'cards', 'notes', 'concepts', 'music'];
   const WORKSPACE_ORDER = ['content', 'course', 'knowledge', 'appearance', 'publish'];
+  const WORKSPACE_CODES = {
+    content: '01 / CONTENT',
+    course: '02 / COURSE',
+    knowledge: '03 / KNOWLEDGE',
+    appearance: '04 / APPEARANCE',
+    publish: '05 / PUBLISH',
+  };
   const WORKSPACES = {
     content: { label: '内容', hint: '新建 · 文稿 · 导入', defaultTab: 'create' },
     course: { label: '课程', hint: '目录 · 读本 · PDF', defaultTab: 'course' },
@@ -202,6 +209,8 @@
     }
     const title = document.getElementById('top-title');
     if (title) title.textContent = wsMeta.label;
+    const code = document.getElementById('top-code');
+    if (code) code.textContent = WORKSPACE_CODES[workspace] ?? '';
     const eyebrow = document.getElementById('top-eyebrow');
     if (eyebrow) eyebrow.textContent = meta.eyebrow;
     const sub = document.getElementById('top-sub');
@@ -247,7 +256,7 @@
   }
 
   const api = {
-    TAB_ORDER, LIBRARY_TABS, WORKSPACE_ORDER, WORKSPACES, TAB_WORKSPACE, TAB_META, HASH_ALIASES,
+    TAB_ORDER, LIBRARY_TABS, WORKSPACE_ORDER, WORKSPACE_CODES, WORKSPACES, TAB_WORKSPACE, TAB_META, HASH_ALIASES,
     tabOf, groupOfTab, tabLabel, resolveHashLocation,
     workspaceOfTab, workspaceMeta, defaultTabOfWorkspace,
     formatDuration, resultTone, summarizeChecks,

@@ -1,0 +1,157 @@
+/* ITERLIGHT · quick top/bottom pair. Shared by fresh bundles and legacy pages.
+   It occupies the quiet right edge, matches the reader's 40px square rail
+   controls and card/player tokens, and stays clear of the reader dock, the
+   focus canvas, the music disc/panel, and reduced-motion preferences. */
+.il-quick-nav {
+  position: fixed;
+  z-index: 53;
+  right: max(clamp(16px, 2.4vw, 32px), env(safe-area-inset-right, 0px));
+  bottom: max(clamp(16px, 2.5vh, 24px), env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  pointer-events: none;
+}
+.il-quick-nav[hidden] { display: none !important; }
+.il-quick-nav__btn {
+  pointer-events: auto;
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  padding: 0;
+  color: var(--il-muted, #5C566B);
+  background: var(--il-surface, #FFFDF8);
+  border: 1px solid var(--il-hair-strong, rgba(16, 17, 24, .42));
+  border-radius: 2px;
+  box-shadow: 0 10px 24px -20px rgba(16, 17, 24, .55);
+  cursor: pointer;
+  transition: color .16s, background-color .16s, border-color .16s, opacity .16s, transform .16s;
+}
+.il-quick-nav__btn svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+.il-quick-nav__btn:is(:hover, :focus-visible):not(:disabled) {
+  color: var(--il-blue-ink, #1A2ED0);
+  border-color: var(--il-blue-ink, #1A2ED0);
+  background: var(--il-surface, #FFFDF8);
+}
+.il-quick-nav__btn:active:not(:disabled) { transform: translateY(1px); }
+.il-quick-nav__btn:focus-visible { outline: 2px solid var(--il-focus, #1A2ED0); outline-offset: 2px; }
+/* Keep the surface opaque on every backdrop (dark footers, panels): the
+   disabled state dims only the glyph and drops the hover border/shadow, so
+   both buttons stay legible and distinguishable instead of fading away. */
+.il-quick-nav__btn:disabled {
+  color: var(--il-muted, #5C566B);
+  color: color-mix(in srgb, var(--il-muted, #5C566B) 55%, var(--il-surface, #FFFDF8));
+  background: var(--il-surface, #FFFDF8);
+  border-color: var(--il-hair, rgba(16, 17, 24, .16));
+  box-shadow: none;
+  cursor: default;
+}
+
+/* The old footer fallback link is for no-JS visitors only. With JS, the
+   paired controls replace it instead of duplicating an entry in the footer. */
+html.js .il-footer-toplink { display: none !important; }
+
+/* Legacy pages still emit PaperMod's #top-link / #bottom-link; the shared
+   pair replaces both, without changing the legacy layout stack. */
+#top-link,
+#bottom-link { display: none !important; }
+
+/* Reader normal mode: share the right control lane; at >=1440 the Aa/search
+   dock sits at the bottom right, so stack the pair directly above it. */
+@media (max-width: 1439px) {
+  html.js body.il-page:has(.main > .reader-shell.study-reader) .il-quick-nav {
+    right: max(8px, env(safe-area-inset-right, 0px));
+    bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  }
+}
+@media (max-width: 900px) {
+  .il-quick-nav {
+    right: max(8px, env(safe-area-inset-right, 0px));
+    bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  }
+  html.js body.il-page:has(.main > .reader-shell.study-reader) .il-quick-nav {
+    right: max(8px, env(safe-area-inset-right, 0px));
+    bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  }
+}
+@media (min-width: 1440px) {
+  html.js body.il-page:has(.main > .reader-shell.study-reader) .il-quick-nav {
+    right: max(clamp(14px, 2.4vw, 32px), env(safe-area-inset-right, 0px));
+    bottom: calc(max(clamp(14px, 2.5vh, 28px), env(safe-area-inset-bottom, 0px)) + 40px + 12px);
+  }
+  /* The Aa panel (and the formula-copy chooser/status notices) opens over
+     this same right dock area on wide screens. Let that transient popover
+     own the space instead of stacking two layers of controls. */
+  html.js body.il-page:has(.main > .reader-shell.study-reader):is(
+    :has(.reading-open[aria-expanded="true"]),
+    :has(.reading-choose:not([hidden])),
+    :has(.reading-controls .reading-status:not(:empty))
+  ) .il-quick-nav { display: none !important; }
+}
+
+/* ── Content lane for the fixed pair on narrow and tablet widths ───────────
+   The reader already keeps a quiet right lane for its rail. Other public
+   pages use full-width columns with only a small gutter, so below the wide
+   desktop shell (<=1599px) the fixed pair would sit on top of body text,
+   cards, formulas and buttons while scrolling. Reserve that same lane for
+   content: shells keep their box (so header/footer alignment and full-bleed
+   backgrounds/art are untouched) and only their inner right padding grows by
+   the lane delta. Direct non-shell columns (essay stage, project feature,
+   home hero copy, toolbox) follow the same lane. At >=1600px the centred
+   1440px shell already clears the pair, so nothing moves there. */
+@media (max-width: 1599px) {
+  html.js body.il-page:not(:has(.reader-shell.study-reader)) {
+    --il-quick-lane: calc(clamp(16px, 2.4vw, 32px) + 40px + 8px);
+    --il-quick-lane-delta: max(0px, calc(var(--il-quick-lane) - var(--il-gutter, 20px)));
+  }
+  html.js body.il-page:not(:has(.reader-shell.study-reader)) main :is(.il-shell, .toolbox-page, .il-essay-stage) {
+    padding-right: var(--il-quick-lane-delta);
+  }
+  html.js body.il-projects:not(:has(.reader-shell.study-reader)) main .il-atelier-feature {
+    padding-right: max(var(--il-gutter, 20px), calc((100vw - var(--il-max, 1440px)) / 2), var(--il-quick-lane));
+  }
+}
+@media (max-width: 900px) {
+  html.js body.il-page:not(:has(.reader-shell.study-reader)) { --il-quick-lane: 56px; }
+}
+@media (max-width: 860px) {
+  html.js body.il-home .il-hero-copy { padding-right: var(--il-quick-lane, 56px); }
+}
+/* The 56px project display title is a single unbreakable word: on the
+   narrowest phones its old 17.6vw size ran past the reserved lane. Keep the
+   same display scale but let it fit the content column. */
+@media (max-width: 420px) {
+  html.js body.il-projects .il-project-hero h1 { font-size: clamp(3rem, 16vw, 4.3rem); }
+}
+
+/* Reserve the right lane in the footer colophon so the fixed pair never
+   covers its right-aligned text when the page rests at the bottom. */
+html.js .il-footer-bottom { padding-right: 56px; }
+@media (max-width: 900px) {
+  html.js .il-footer-bottom { padding-right: 48px; }
+}
+
+/* Modal overlays own the screen: the contents drawer, reader search and any
+   other light-DOM dialog cover with a scrim/backdrop, so keep the pair out
+   of that layer instead of letting it show dimmed behind the drawer. */
+html.js body:has(dialog[open]) .il-quick-nav,
+html.js body:has(.reader-search:not([hidden])) .il-quick-nav { display: none !important; }
+
+/* Focus mode hides all site chrome, including these two controls. */
+html.js body.reading-focus .il-quick-nav { display: none !important; }
+
+@media print {
+  .il-quick-nav { display: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .il-quick-nav__btn { transition: none !important; }
+  .il-quick-nav__btn:active:not(:disabled) { transform: none; }
+}

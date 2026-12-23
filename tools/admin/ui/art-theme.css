@@ -906,10 +906,8 @@ p.theme-sample-kicker { margin-bottom: 4px; }
 .ia-slot-row select { flex: 1; min-width: 0; font-size: 12px; }
 .ia-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 12px; }
 .ia-feedback { margin-top: 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
-.ia-preview-wrap { margin-top: 10px; border: 1px solid var(--border); background: var(--card); }
 .ia-preview-bar { display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; padding: 8px 11px; border-bottom: 1px solid var(--border); }
 .ia-preview-bar .hint { margin: 0; }
-.ia-preview-wrap iframe { display: block; width: 100%; height: 620px; max-height: 72vh; border: 0; background: var(--bg); }
 .ia-backups-wrap { margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--border); }
 .ia-backups-wrap summary { cursor: pointer; font-weight: 650; font-size: 12px; }
 .ia-backups { display: grid; gap: 6px; margin-top: 8px; }
@@ -940,7 +938,121 @@ p.theme-sample-kicker { margin-bottom: 4px; }
 @media (max-width: 640px) {
   .ia-workbench { padding: 10px; }
   .ia-head-side { flex-direction: row; align-items: center; }
-  .ia-preview-wrap iframe { height: 420px; }
   .ia-inbox-item { grid-template-columns: 92px minmax(0, 1fr); }
   .ia-slot-thumb { width: 68px; height: 46px; }
+}
+
+/* ── ITERLIGHT 2.6 · Work D：真实设备视口 + 可逆放大预览 ─────────────────────
+   与 studio-25.css 的加载顺序：本文件先加载。以下视口内部规则用 #panel-art / #ia- 前缀，
+   保证不会被 studio-25.css 里旧的 .ia-preview-stage / iframe 宽度规则覆盖。
+   设备按钮（桌面 1440 / 平板 820 / 移动 390）、适配 1:1、放大与视口状态条由
+   art-workbench.js 注入；舞台内是 #ia-stage-scroll > #ia-stage-frame > #ia-stage-canvas > iframe。
+   iframe 自身 CSS 宽高 = 目标设备像素，只对 canvas 做 transform:scale()；舞台高度可由
+   studio-25.css 通过 --ia-stage-h 调整。 ───────────────────────────────────────────── */
+
+#panel-art .ia-preview-tools { row-gap: 6px; }
+#panel-art .ia-preview-tools .ia-seg button small {
+  margin-left: 3px; font: 500 9px/1 var(--font-mono); letter-spacing: 0; opacity: .78;
+}
+#panel-art .ia-preview-tools .ia-seg button[aria-pressed="true"] small { opacity: .92; }
+#panel-art .ia-zoom-seg { background: var(--card); }
+#panel-art #ia-focus-toggle {
+  border: 1px solid var(--ink); background: transparent; color: var(--ink);
+  font-weight: 700; white-space: nowrap;
+}
+#panel-art #ia-focus-toggle:hover { background: var(--ink); color: var(--bg); }
+#panel-art #ia-focus-toggle[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+#panel-art .ia-focus-actions { display: none; align-items: center; flex-wrap: wrap; gap: 5px 6px; }
+#panel-art .ia-focus-actions #ia-focus-save.is-dirty { box-shadow: 3px 3px 0 var(--ink); }
+#panel-art .ia-focus-actions #ia-focus-back { border-color: var(--ink); font-weight: 700; }
+#panel-art .ia-focus-feedback {
+  display: none; margin: 0; padding: 6px 9px; border-left: 3px solid var(--border-strong);
+  background: var(--bg-elevated); color: var(--muted); font-size: 11px; line-height: 1.55;
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+#panel-art .ia-focus-feedback[data-tone="ok"] { border-left-color: var(--ok); color: var(--fg); }
+#panel-art .ia-focus-feedback[data-tone="error"] { border-left-color: var(--danger); color: var(--danger); }
+#panel-art .ia-focus-feedback[data-tone="busy"] { border-left-color: var(--accent); color: var(--accent); }
+#panel-art .ia-focus-feedback[data-tone="warn"] { border-left-color: var(--warn-border); background: var(--warn-bg); color: var(--fg); }
+
+/* 视口状态条：设备/目标视口/页面内实测 innerWidth+matchMedia/当前缩放，全部来自实测。 */
+#panel-art .ia-viewport-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 3px 10px;
+  padding: 6px 12px; border-bottom: 1px solid var(--border);
+  background: var(--bg-elevated); color: var(--muted);
+  font: 500 10.5px/1.55 var(--font-mono); letter-spacing: .01em;
+}
+#panel-art .ia-viewport-bar[hidden] { display: none; }
+#panel-art .ia-viewport-device {
+  padding: 1px 6px; background: var(--ink); color: var(--bg); font-weight: 700; white-space: nowrap;
+}
+#panel-art .ia-viewport-target { color: var(--fg); white-space: nowrap; }
+#panel-art .ia-viewport-measured { overflow-wrap: anywhere; }
+#panel-art .ia-viewport-measured[data-tone="ok"] { color: var(--ok); }
+#panel-art .ia-viewport-measured[data-tone="warn"] { color: var(--warn-border); font-weight: 700; }
+#panel-art .ia-viewport-scale { margin-left: auto; color: var(--muted); white-space: nowrap; }
+
+#panel-art .ia-preview-wrap { margin-top: 0; border: 0; background: var(--surface-2); }
+#panel-art .ia-preview-wrap[hidden] { display: none; }
+#panel-art .ia-preview-stage {
+  position: relative; display: block; width: 100%;
+  height: var(--ia-stage-h, clamp(360px, 69vh, 760px));
+  min-height: 280px; overflow: hidden; padding: 0; background: var(--surface-2);
+}
+#panel-art .ia-stage-scroll {
+  position: relative; box-sizing: border-box; display: flex;
+  width: 100%; height: 100%; padding: 12px; overflow: auto;
+  overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  background:
+    linear-gradient(45deg, color-mix(in srgb, var(--ink) 4%, transparent) 25%, transparent 25%, transparent 75%, color-mix(in srgb, var(--ink) 4%, transparent) 75%) 0 0 / 16px 16px,
+    var(--surface-2);
+}
+/* 居中用 margin:auto 而不是 align-items:center：内容大于容器时不会把顶部/左侧裁掉。 */
+#panel-art #ia-stage-frame {
+  position: relative; flex: none; margin: auto; overflow: hidden;
+  background: var(--bg); box-shadow: 0 0 0 1px var(--border-strong), 5px 5px 0 color-mix(in srgb, var(--ink) 18%, transparent);
+}
+#panel-art #ia-stage-canvas { position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: hidden; }
+#panel-art #ia-stage-canvas > iframe {
+  display: block; width: 1440px; height: 900px; max-width: none; max-height: none;
+  flex: none; border: 0; background: var(--bg-elevated);
+}
+#panel-art .ia-preview-loading { z-index: 4; }
+
+/* 放大预览：不调用浏览器 Fullscreen API，改为把既有预览面板固定在视口内。
+   不移动 iframe 节点（移动会重载页面），所以回到工位后页面状态/滚动位置原样保留。
+   studio-25.css 的 .panel.active 入场动画带 transform，会成为 fixed 后代的包含块；
+   进入放大时停掉该动画，退出后恢复。 */
+body.ia-focus-active { overflow: hidden !important; }
+body.ia-focus-active #panel-art.active { animation: none !important; transform: none !important; }
+#panel-art .ia-workbench[data-ia-focus="on"] .ia-preview-pane {
+  position: fixed; inset: 0; z-index: 3000; display: flex; flex-direction: column;
+  width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none;
+  margin: 0; border: 0; box-shadow: none; background: var(--bg-elevated);
+}
+#panel-art .ia-workbench[data-ia-focus="on"] .ia-preview-head { flex: none; padding: 12px 18px 10px; }
+#panel-art .ia-workbench[data-ia-focus="on"] .ia-focus-actions { display: inline-flex; }
+#panel-art .ia-workbench[data-ia-focus="on"] .ia-focus-feedback { display: block; flex: none; }
+#panel-art .ia-workbench[data-ia-focus="on"] .ia-preview-status { flex: none; }
+#panel-art .ia-workbench[data-ia-focus="on"] .ia-viewport-bar { flex: none; padding: 7px 18px; }
+#panel-art .ia-workbench[data-ia-focus="on"] #ia-preview-wrap {
+  display: flex; flex: 1 1 auto; min-height: 0; width: 100%;
+}
+#panel-art .ia-workbench[data-ia-focus="on"] #ia-preview-wrap[hidden] { display: none; }
+#panel-art .ia-workbench[data-ia-focus="on"] #ia-preview-stage {
+  flex: 1 1 auto; width: 100%; height: auto; min-height: 0;
+}
+#panel-art .ia-workbench[data-ia-focus="on"] .ia-stage-scroll { padding: 18px; }
+#panel-art .ia-workbench[data-ia-focus="on"] .ia-preview-foot { flex: none; padding: 7px 18px; }
+#panel-art .ia-workbench[data-ia-focus="on"] .ia-preview-placeholder { flex: 1 1 auto; justify-content: center; }
+
+@media (max-width: 720px) {
+  #panel-art .ia-viewport-scale { margin-left: 0; }
+  #panel-art .ia-workbench[data-ia-focus="on"] .ia-preview-head { padding: 9px 10px 8px; }
+  #panel-art .ia-workbench[data-ia-focus="on"] .ia-viewport-bar,
+  #panel-art .ia-workbench[data-ia-focus="on"] .ia-preview-foot { padding-inline: 10px; }
+  #panel-art .ia-workbench[data-ia-focus="on"] .ia-stage-scroll { padding: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.ia-focus-active #panel-art.active { animation: none !important; }
 }

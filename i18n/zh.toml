@@ -629,6 +629,16 @@ other = "RSS 订阅"
 [bottomLinkLabel]
 other = "滚到页面底部"
 
+# ---------- 双向快捷控件（见 layouts/_partials/quick-nav.html） ----------
+[quickNavLabel]
+other = "页面滚动快捷操作"
+
+[quickNavTop]
+other = "回到顶部"
+
+[quickNavBottom]
+other = "回到底部"
+
 # ---------- 背景切换（见 assets/js/bg-switch.js、10-nav.css） ----------
 # 2026-09-22 晚拆成两根轴：顶栏有**两个**图标按钮，文案也分两套（静态壁纸 / 动态背景）。
 # {name} 由脚本替换成 hugo.toml 里那套的 name / 或「关闭」（单花括号是给 JS 的占位符，别写成

@@ -277,6 +277,16 @@ const ITEMS = [
     hint: '17 个已发布读本页的课标题必须是详情按钮、当前课默认展开、子目录来自真实内容且不泄漏未发布章',
   },
   {
+    id: 'reader-chrome',
+    label: '读本居中与快捷控件',
+    runtime: 'node',
+    argv: ['scripts/check-reader-chrome.mjs'],
+    fast: false,
+    blocking: true,
+    needsBuild: true,
+    hint: '收起目录后正文对称居中（无 64px 单侧留白）；每个渲染页一个快捷控件、两个原生命名按钮、指纹脚本与样式齐全，页脚旧入口在 JS 下隐藏',
+  },
+  {
     id: 'motion',
     label: '公开站切页过渡合同',
     runtime: 'node',

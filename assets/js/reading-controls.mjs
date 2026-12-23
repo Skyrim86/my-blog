@@ -105,6 +105,65 @@ export function initReading() {
       }
     }
   }
+  // Hiding/showing the contents changes the sheet width. Keep the first
+  // visible character of body text under the sticky header at the same
+  // viewport height. A block-top anchor drifts when a long paragraph reflows;
+  // a character-range anchor stays on the line the reader was actually at.
+  // This only adjusts window scroll: hash, lesson, reading mode and stored
+  // preferences are untouched, and the sidebar's own scroll is never moved.
+  function charRect(node, index) {
+    const range = document.createRange();
+    range.setStart(node, index);
+    range.setEnd(node, index + 1);
+    return range.getBoundingClientRect();
+  }
+  function readingAnchor() {
+    const root = article.querySelector('.post-content');
+    if (!root) return null;
+    const header = document.querySelector('.il-header');
+    // In focus mode the sticky header is hidden, but exiting focus brings it
+    // back. Use the same content-top reserve in both layouts so the anchored
+    // line never lands underneath the returning header.
+    const headerH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--il-header-h'));
+    const safeTop = Math.max(8, header && header.getClientRects().length
+      ? header.getBoundingClientRect().bottom + 0.5
+      : (Number.isFinite(headerH) ? headerH + 0.5 : 70.5));
+    // Inline math and Chinese text share a baseline but have different glyph
+    // box tops, and DOM order is not visual order once a formula wraps. Pick
+    // the topmost visible glyph on the first readable line, not simply the
+    // first node encountered in DOM order.
+    let best = null;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      const value = node.nodeValue || '';
+      if (!value.trim() || node.parentElement?.closest('.katex-mathml, .il-sr, .sr-only, .part-off, [hidden]')) continue;
+      const whole = document.createRange();
+      whole.selectNodeContents(node);
+      const rects = whole.getClientRects();
+      if (!rects.length || rects[rects.length - 1].bottom <= safeTop) continue;
+      if (rects[0].top >= innerHeight) break;
+      if (best && rects[0].top > Math.min(innerHeight, safeTop + 140)) break;
+      let lo = 0, hi = value.length - 1;
+      while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        if (charRect(node, mid).bottom > safeTop) hi = mid; else lo = mid + 1;
+      }
+      while (lo < value.length && /\s/.test(value[lo])) lo++;
+      if (lo >= value.length) continue;
+      const rect = charRect(node, lo);
+      if (!rect.width && !rect.height) continue;
+      if (!best || rect.top < best.top - 0.5) best = { node, offset: lo, top: rect.top };
+    }
+    return best;
+  }
+  function keepReadingAnchor(snapshot) {
+    if (!snapshot || !snapshot.node.isConnected) return;
+    const delta = charRect(snapshot.node, snapshot.offset).top - snapshot.top;
+    // The page opts into smooth scrolling for intentional nav/anchor jumps;
+    // this compensation must land before the next paint, not animate there.
+    if (Math.abs(delta) > 0.5) window.scrollBy({ top: delta, left: 0, behavior: 'instant' });
+  }
   sidebarShown = readPref(sidePrefs, 'shown') !== 'hidden';
   applySidebar(sidebarShown);
   for (const button of sideButtons) {
@@ -113,8 +172,10 @@ export function initReading() {
       const drawer = button.closest('.study-drawer');
       if (drawer) { drawer.close(); return; }
       if (compact.matches) return;
+      const anchor = readingAnchor();
       applySidebar(!sidebarShown);
       writePref(sidePrefs, sidebarShown ? 'shown' : 'hidden');
+      keepReadingAnchor(anchor);
     };
   }
   compact.addEventListener('change', () => applySidebar(sidebarShown));
@@ -156,9 +217,7 @@ export function initReading() {
   const focusExit = get('[data-focus-exit]');
   function setFocus(on) {
     // Toggling chrome changes layout height; keep the first visible reading line anchored.
-    const anchor = [...article.querySelectorAll('h2, h3, p, .reading-block, .reading-exercise')]
-      .find(el => el.getBoundingClientRect().bottom > 8);
-    const anchorTop = anchor?.getBoundingClientRect().top;
+    const anchor = readingAnchor();
     document.body.classList.toggle('reading-focus', on);
     if (on) focusSideOpen = false;
     syncFocusSide();
@@ -166,7 +225,7 @@ export function initReading() {
     focus.setAttribute('aria-pressed', String(on));
     if (focusExit) focusExit.hidden = !on;
     expand(false);
-    if (anchor) window.scrollBy({ top: anchor.getBoundingClientRect().top - anchorTop, behavior: 'instant' });
+    keepReadingAnchor(anchor);
     (on ? focusExit || open : open).focus({ preventScroll: true });
   }
   focus.onclick = () => setFocus(!document.body.classList.contains('reading-focus'));
