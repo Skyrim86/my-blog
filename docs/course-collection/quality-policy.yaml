@@ -1,0 +1,621 @@
+schema: course-quality-policy-v1
+policy_version: 1
+updated_at: '2026-12-23'
+note: ITERLIGHT 2.7 rework trusted quality policy. Pilot identity, allowed units, required coverage/checks and approval location are
+  project rules; candidate evidence cannot override them. 所有者批准只能写入独立批准文件；Codex/执行代理不得填写。
+regime: pilot_rework
+require_owner_approval: true
+approval_kind: pilot_publication
+pilots:
+  regression-analysis:
+    course_id: regression-analysis
+    registered_units: 18
+    allowed_publish_units:
+    - lesson-01
+    - lesson-02
+    - lesson-03
+    - lesson-04
+    approval_file: docs/course-collection/approvals/regression-analysis-pilot.yaml
+    require_full_reviews: true
+    required_technical_checks:
+    - static-gate
+    - courseforge-check
+    - courseforge-preview-build
+    - pdf-audit
+    - candidate-blog-browser
+    - candidate-standalone-browser
+    - candidate-studio-api
+    - source-archive-integrity
+    required_deliverable_kinds:
+    - pdf
+    - html
+    - source
+    required_coverage:
+      lesson-01:
+      - id: L01-01
+        label: Overview / Objectives
+        source_hint: Lesson01.html:L632–L654（h2 Overview；h3 Objectives）
+        allow_not_applicable: false
+      - id: L01-02
+        label: 1.1 What is Simple Linear Regression? / Types of relationships
+        source_hint: Lesson01.html:L655–L728（h2 L655；h3 L665）
+        allow_not_applicable: false
+      - id: L01-03
+        label: 1.2 What is the “Best Fitting Line”?（含 4 个 h3）
+        source_hint: Lesson01.html:L729–L1389（h3 L1284/L1325/L1344/L1348）
+        allow_not_applicable: false
+      - id: L01-04
+        label: 1.3 The Simple Linear Regression Model（What do b0 and b1 estimate?）
+        source_hint: Lesson01.html:L1390–L1471（h3 L1393）
+        allow_not_applicable: false
+      - id: L01-05
+        label: 1.4 What is The Common Error Variance?（ANOVA/Model Summary/Regression Equation）
+        source_hint: Lesson01.html:L1472–L1668（h3 L1588/L1629/L1650）
+        allow_not_applicable: false
+      - id: L01-06
+        label: 1.5 The Coefficient of Determination, R²（Characteristics/Interpretation/ANOVA/Model Summary）
+        source_hint: Lesson01.html:L1669–L1882（h3 L1747/L1757/L1781/L1846）
+        allow_not_applicable: false
+      - id: L01-07
+        label: '1.6 (Pearson) Correlation Coefficient, r（Correlation: Mort, Lat；Correlation: Lat, Mort）'
+        source_hint: Lesson01.html:L1883–L1965（h3 L1943/L1948）
+        allow_not_applicable: false
+      - id: L01-08
+        label: 1.7 Some Examples
+        source_hint: Lesson01.html:L1966–L2042
+        allow_not_applicable: false
+      - id: L01-09
+        label: 1.8 R² Cautions / Try It!
+        source_hint: Lesson01.html:L2043–L2463（h3 L2046/L2273）
+        allow_not_applicable: false
+      - id: L01-10
+        label: 1.9 Hypothesis Test for the Population Correlation Coefficient（Steps/t distribution/Correlation/Final Note）
+        source_hint: Lesson01.html:L2464–L2593（h3 L2514/L2539/L2571/L2578）
+        allow_not_applicable: false
+      - id: L01-11
+        label: 1.10 Further Examples
+        source_hint: Lesson01.html:L2594–L2678
+        allow_not_applicable: false
+      - id: L01-12
+        label: Software Help 1（Minitab 8 小节 + R 11 小节）
+        source_hint: Lesson01.html:L2679–L3016（h3 L2682/L2742）
+        allow_not_applicable: false
+      - id: L01-13
+        label: Minitab Help 1 — Skin cancer mortality
+        source_hint: Lesson01.html:L2684–L2689（h4）
+        allow_not_applicable: false
+      - id: L01-14
+        label: Minitab Help 1 — Student height and weight
+        source_hint: Lesson01.html:L2690–L2697（h4）
+        allow_not_applicable: false
+      - id: L01-15
+        label: Minitab Help 1 — Skin cancer mortality (revisited)
+        source_hint: Lesson01.html:L2698–L2704（h4）
+        allow_not_applicable: false
+      - id: L01-16
+        label: Minitab Help 1 — Building stories
+        source_hint: Lesson01.html:L2705–L2711（h4）
+        allow_not_applicable: false
+      - id: L01-17
+        label: Minitab Help 1 — Driver’s age and distance
+        source_hint: Lesson01.html:L2712–L2718（h4）
+        allow_not_applicable: false
+      - id: L01-18
+        label: Minitab Help 1 — Student’s height and GPA
+        source_hint: Lesson01.html:L2719–L2725（h4）
+        allow_not_applicable: false
+      - id: L01-19
+        label: Minitab Help 1 — Teen birth rate and poverty
+        source_hint: Lesson01.html:L2726–L2732（h4）
+        allow_not_applicable: false
+      - id: L01-20
+        label: Minitab Help 1 — Lung function
+        source_hint: Lesson01.html:L2733–L2741（h4）
+        allow_not_applicable: false
+      - id: L01-21
+        label: R Help 1 — Temperature
+        source_hint: Lesson01.html:L2749–L2765（h4）
+        allow_not_applicable: false
+      - id: L01-22
+        label: R Help 1 — Skin cancer
+        source_hint: Lesson01.html:L2766–L2786（h4）
+        allow_not_applicable: false
+      - id: L01-23
+        label: R Help 1 — Student height and weight
+        source_hint: Lesson01.html:L2787–L2813（h4）
+        allow_not_applicable: false
+      - id: L01-24
+        label: R Help 1 — High school GPA and college test scores
+        source_hint: Lesson01.html:L2814–L2842（h4）
+        allow_not_applicable: false
+      - id: L01-25
+        label: R Help 1 — Skin cancer
+        source_hint: Lesson01.html:L2843–L2864（h4）
+        allow_not_applicable: false
+      - id: L01-26
+        label: R Help 1 — Temperature
+        source_hint: Lesson01.html:L2865–L2886（h4）
+        allow_not_applicable: false
+      - id: L01-27
+        label: R Help 1 — Building stories
+        source_hint: Lesson01.html:L2887–L2909（h4）
+        allow_not_applicable: false
+      - id: L01-28
+        label: R Help 1 — Driver’s age and distance
+        source_hint: Lesson01.html:L2910–L2933（h4）
+        allow_not_applicable: false
+      - id: L01-29
+        label: R Help 1 — Student’s height and GPA
+        source_hint: Lesson01.html:L2934–L2955（h4）
+        allow_not_applicable: false
+      - id: L01-30
+        label: R Help 1 — Teen birth rate and poverty
+        source_hint: Lesson01.html:L2956–L2979（h4）
+        allow_not_applicable: false
+      - id: L01-31
+        label: R Help 1 — Lung function
+        source_hint: Lesson01.html:L2980–L3016（h4）
+        allow_not_applicable: false
+      lesson-02:
+      - id: L02-01
+        label: Overview（概述与学习目标）
+        source_hint: Lesson02.html L626–L668（h2 L627，h3 L649）
+        allow_not_applicable: false
+      - id: L02-02
+        label: 2.1 总体截距与斜率的推断
+        source_hint: Lesson02.html L669–L1135
+        allow_not_applicable: false
+      - id: L02-03
+        label: 2.2 斜率推断的另一个例子
+        source_hint: Lesson02.html L1136–L1261
+        allow_not_applicable: false
+      - id: L02-04
+        label: 2.3 平方和
+        source_hint: Lesson02.html L1262–L1434
+        allow_not_applicable: false
+      - id: L02-05
+        label: 2.4 平方和（续）
+        source_hint: Lesson02.html L1435–L1828
+        allow_not_applicable: false
+      - id: L02-06
+        label: 2.5 方差分析：基本思想
+        source_hint: Lesson02.html L1829–L1874
+        allow_not_applicable: false
+      - id: L02-07
+        label: 2.6 方差分析（ANOVA）表与 F 检验
+        source_hint: Lesson02.html L1875–L2270
+        allow_not_applicable: false
+      - id: L02-08
+        label: 2.7 等价的线性关系检验
+        source_hint: Lesson02.html L2271–L2525
+        allow_not_applicable: false
+      - id: L02-09
+        label: 2.8 失拟检验的记号
+        source_hint: Lesson02.html L2526–L2559
+        allow_not_applicable: false
+      - id: L02-10
+        label: 2.9 分解误差
+        source_hint: Lesson02.html L2560–L2665
+        allow_not_applicable: false
+      - id: L02-11
+        label: 2.10 失拟 F 检验
+        source_hint: Lesson02.html L2666–L3165
+        allow_not_applicable: false
+      - id: L02-12
+        label: 2.11 更多示例
+        source_hint: Lesson02.html L3166–L3583
+        allow_not_applicable: false
+      - id: L02-13
+        label: Software Help 2 总起
+        source_hint: Lesson02.html L3584–L3587
+        allow_not_applicable: false
+      - id: L02-14
+        label: 'Minitab Help 2: SLR Model Evaluation（总览）'
+        source_hint: Lesson02.html L3588–L3686
+        allow_not_applicable: false
+      - id: L02-15
+        label: Minitab Help 2 · Skin cancer（第一处）
+        source_hint: Lesson02.html L3590–L3606
+        allow_not_applicable: false
+      - id: L02-16
+        label: Minitab Help 2 · Cord blood lead concentration
+        source_hint: Lesson02.html L3607–L3623
+        allow_not_applicable: false
+      - id: L02-17
+        label: Minitab Help 2 · Skin cancer（第二处）
+        source_hint: Lesson02.html L3624–L3629
+        allow_not_applicable: false
+      - id: L02-18
+        label: Minitab Help 2 · Height and grade point average
+        source_hint: Lesson02.html L3630–L3636
+        allow_not_applicable: false
+      - id: L02-19
+        label: Minitab Help 2 · Sprinters
+        source_hint: Lesson02.html L3637–L3643
+        allow_not_applicable: false
+      - id: L02-20
+        label: Minitab Help 2 · Highway sign reading distance and driver age
+        source_hint: Lesson02.html L3644–L3660
+        allow_not_applicable: false
+      - id: L02-21
+        label: Minitab Help 2 · Handspan and height
+        source_hint: Lesson02.html L3661–L3667
+        allow_not_applicable: false
+      - id: L02-22
+        label: Minitab Help 2 · Checking account deposits
+        source_hint: Lesson02.html L3668–L3685
+        allow_not_applicable: false
+      - id: L02-23
+        label: 'R Help 2: SLR Model Evaluation（总览）'
+        source_hint: Lesson02.html L3688–L3965
+        allow_not_applicable: false
+      - id: L02-24
+        label: R Help 2 · Skin cancer（第一处）
+        source_hint: Lesson02.html L3695–L3726
+        allow_not_applicable: false
+      - id: L02-25
+        label: R Help 2 · Cord blood lead concentration
+        source_hint: Lesson02.html L3727–L3761
+        allow_not_applicable: false
+      - id: L02-26
+        label: R Help 2 · Skin cancer（第二处）
+        source_hint: Lesson02.html L3762–L3788
+        allow_not_applicable: false
+      - id: L02-27
+        label: R Help 2 · Height and grade point average
+        source_hint: Lesson02.html L3789–L3823
+        allow_not_applicable: false
+      - id: L02-28
+        label: R Help 2 · Sprinters
+        source_hint: Lesson02.html L3824–L3858
+        allow_not_applicable: false
+      - id: L02-29
+        label: R Help 2 · Highway sign reading distance and driver age
+        source_hint: Lesson02.html L3859–L3894
+        allow_not_applicable: false
+      - id: L02-30
+        label: R Help 2 · Handcode and height
+        source_hint: Lesson02.html L3895–L3929
+        allow_not_applicable: false
+      - id: L02-31
+        label: R Help 2 · Checking account deposits
+        source_hint: Lesson02.html L3930–L3961
+        allow_not_applicable: false
+      lesson-03:
+      - id: L03-01
+        label: Overview 与 Objectives
+        source_hint: Lesson03.html L609–639（H2 L610；H3 L629）
+        allow_not_applicable: false
+      - id: L03-02
+        label: 3.1 The Research Questions（含身高体重、GPA、皮肤癌与 Try It!）
+        source_hint: Lesson03.html L640–787
+        allow_not_applicable: false
+      - id: L03-03
+        label: 3.2 均值响应置信区间：公式、记号与定义
+        source_hint: Lesson03.html L789–802
+        allow_not_applicable: false
+      - id: L03-04
+        label: 3.2 Prediction for Mort：Lat=40 输出与解释
+        source_hint: Lesson03.html L804–852
+        allow_not_applicable: false
+      - id: L03-05
+        label: 3.2 影响均值响应区间宽度的因素
+        source_hint: Lesson03.html L855–866
+        allow_not_applicable: false
+      - id: L03-06
+        label: 3.2 40度与28度对照、X 警示、均值区间适用条件
+        source_hint: Lesson03.html L868–936
+        allow_not_applicable: false
+      - id: L03-07
+        label: 3.3 新响应预测区间：公式、记号与预测输出
+        source_hint: Lesson03.html L941–998
+        allow_not_applicable: false
+      - id: L03-08
+        label: 3.3 预测区间适用条件
+        source_hint: Lesson03.html L1000–1004
+        allow_not_applicable: false
+      - id: L03-09
+        label: 3.3 两公式差别、方差分解、经验法则示例与图3.4/3.5
+        source_hint: Lesson03.html L1008–1073
+        allow_not_applicable: false
+      - id: L03-10
+        label: 3.4 Further Example：例3.1、四张统计表及回归方程
+        source_hint: Lesson03.html L1077–1206
+        allow_not_applicable: false
+      - id: L03-11
+        label: 3.4 Stay=10 输出、六条观察与两条手算推导
+        source_hint: Lesson03.html L1208–1253
+        allow_not_applicable: false
+      - id: L03-12
+        label: 3.4 图3.6、三条读图说明与视频3.1
+        source_hint: Lesson03.html L1255–1282；图件 assets/hosp_infct_plot.png
+        allow_not_applicable: false
+      - id: L03-13
+        label: Software Help 3 导语与 Minitab Help 3 三例
+        source_hint: Lesson03.html L1287–1319
+        allow_not_applicable: false
+      - id: L03-14
+        label: R Help 3 导语、R标志与 Student heights and weights
+        source_hint: Lesson03.html L1324–1360
+        allow_not_applicable: false
+      - id: L03-15
+        label: R Help 3 Skin cancer mortality
+        source_hint: Lesson03.html L1362–1415
+        allow_not_applicable: false
+      - id: L03-16
+        label: R Help 3 Hospital infection risk
+        source_hint: Lesson03.html L1417–1463
+        allow_not_applicable: false
+      lesson-04:
+      - id: L04-01
+        label: 4 SLR Model Assumptions（h1/页面题名）
+        source_hint: Lesson04.html:L601（h1）
+        allow_not_applicable: false
+      - id: L04-02
+        label: Overview（概述）
+        source_hint: Lesson04.html:L627–629（h2）
+        allow_not_applicable: false
+      - id: L04-03
+        label: Objectives（学习目标）
+        source_hint: Lesson04.html:L631–642（h3）
+        allow_not_applicable: false
+      - id: L04-04
+        label: 4.1 Background
+        source_hint: Lesson04.html:L644–679（h2）
+        allow_not_applicable: false
+      - id: L04-05
+        label: The basic idea of residual analysis
+        source_hint: Lesson04.html:L681–703（h3）
+        allow_not_applicable: false
+      - id: L04-06
+        label: 4.2 Residuals vs. Fits Plot
+        source_hint: Lesson04.html:L705–746（h2）
+        allow_not_applicable: false
+      - id: L04-07
+        label: Try It!（4.2）
+        source_hint: Lesson04.html:L748（h3）
+        allow_not_applicable: false
+      - id: L04-08
+        label: Residual analysis（4.2 练习）
+        source_hint: Lesson04.html:L750–836（h4）
+        allow_not_applicable: false
+      - id: L04-09
+        label: 4.3 Residuals vs. Predictor Plot
+        source_hint: Lesson04.html:L838–938（h2）
+        allow_not_applicable: false
+      - id: L04-10
+        label: Try It! Residual Analysis（4.3）
+        source_hint: Lesson04.html:L940（h3）
+        allow_not_applicable: false
+      - id: L04-11
+        label: The basic idea (continued)
+        source_hint: Lesson04.html:L943–961（h4）
+        allow_not_applicable: false
+      - id: L04-12
+        label: Using residual plots to help identify other good predictors
+        source_hint: Lesson04.html:L963–1088（h4）
+        allow_not_applicable: false
+      - id: L04-13
+        label: 4.4 Identifying Specific Problems Using Residual Plots
+        source_hint: Lesson04.html:L1090–1349（h2）
+        allow_not_applicable: false
+      - id: L04-14
+        label: 4.5 Residuals vs. Order Plot
+        source_hint: Lesson04.html:L1351–1370（h2）
+        allow_not_applicable: false
+      - id: L04-15
+        label: A time trend
+        source_hint: Lesson04.html:L1372–1389（h3）
+        allow_not_applicable: false
+      - id: L04-16
+        label: Positive serial correlation
+        source_hint: Lesson04.html:L1391–1423（h3）
+        allow_not_applicable: false
+      - id: L04-17
+        label: Negative serial correlation
+        source_hint: Lesson04.html:L1425–1457（h3）
+        allow_not_applicable: false
+      - id: L04-18
+        label: 4.6 Normal Probability Plot of Residuals
+        source_hint: Lesson04.html:L1459–1507（h2）
+        allow_not_applicable: false
+      - id: L04-19
+        label: Normally distributed residuals
+        source_hint: Lesson04.html:L1509–1550（h3）
+        allow_not_applicable: false
+      - id: L04-20
+        label: Histogram（正态分布残差）
+        source_hint: Lesson04.html:L1516–1530（h4）
+        allow_not_applicable: false
+      - id: L04-21
+        label: Normal Probability Plot（正态分布残差）
+        source_hint: Lesson04.html:L1532–1550（h4）
+        allow_not_applicable: false
+      - id: L04-22
+        label: Normal residuals but with one outlier
+        source_hint: Lesson04.html:L1552–1590（h3）
+        allow_not_applicable: false
+      - id: L04-23
+        label: Histogram（含一个离群值）
+        source_hint: Lesson04.html:L1558–1570（h4）
+        allow_not_applicable: false
+      - id: L04-24
+        label: Normal Probability Plot（含一个离群值）
+        source_hint: Lesson04.html:L1572–1590（h4）
+        allow_not_applicable: false
+      - id: L04-25
+        label: Skewed residuals
+        source_hint: Lesson04.html:L1592–1610（h3）
+        allow_not_applicable: false
+      - id: L04-26
+        label: Histogram（偏斜残差）
+        source_hint: Lesson04.html:L1598–1610（h4）
+        allow_not_applicable: false
+      - id: L04-27
+        label: Normal Probability Plot（偏斜残差）
+        source_hint: Lesson04.html:L1612–1630（h4）
+        allow_not_applicable: false
+      - id: L04-28
+        label: Heavy-tailed residuals
+        source_hint: Lesson04.html:L1632–1670（h3）
+        allow_not_applicable: false
+      - id: L04-29
+        label: Histogram（厚尾残差）
+        source_hint: Lesson04.html:L1638–1650（h4）
+        allow_not_applicable: false
+      - id: L04-30
+        label: Normal Probability Plot（厚尾残差）
+        source_hint: Lesson04.html:L1652–1670（h4）
+        allow_not_applicable: false
+      - id: L04-31
+        label: 4.6.1 Normal Probability Plots vs Histograms
+        source_hint: Lesson04.html:L1672–1723（h3）
+        allow_not_applicable: false
+      - id: L04-32
+        label: 4.7 Assessing Linearity by Visual Inspection
+        source_hint: Lesson04.html:L1725–1782（h2）
+        allow_not_applicable: false
+      - id: L04-33
+        label: Try It! Visual inspection of plots
+        source_hint: Lesson04.html:L1784–1890（h3）
+        allow_not_applicable: false
+      - id: L04-34
+        label: 4.8 Further Examples
+        source_hint: Lesson04.html:L1892–2022（h2）
+        allow_not_applicable: false
+      - id: L04-35
+        label: Regression Equation
+        source_hint: Lesson04.html:L2024–2107（h3）
+        allow_not_applicable: false
+      - id: L04-36
+        label: Software Help 4
+        source_hint: Lesson04.html:L2109–2110（h2）
+        allow_not_applicable: false
+      - id: L04-37
+        label: 'Minitab Help 4: SLR Model Assumptions'
+        source_hint: Lesson04.html:L2112（h3）
+        allow_not_applicable: false
+      - id: L04-38
+        label: Minitab · Alcohol consumption and muscle strength
+        source_hint: Lesson04.html:L2114–2121（h4）
+        allow_not_applicable: false
+      - id: L04-39
+        label: Minitab · Blood pressure
+        source_hint: Lesson04.html:L2123–2131（h4）
+        allow_not_applicable: false
+      - id: L04-40
+        label: Minitab · Treadwear
+        source_hint: Lesson04.html:L2133–2139（h4）
+        allow_not_applicable: false
+      - id: L04-41
+        label: Minitab · Plutonium
+        source_hint: Lesson04.html:L2141–2147（h4）
+        allow_not_applicable: false
+      - id: L04-42
+        label: Minitab · Alcohol and tobacco
+        source_hint: Lesson04.html:L2149–2160（h4）
+        allow_not_applicable: false
+      - id: L04-43
+        label: Minitab · Anscombe data
+        source_hint: Lesson04.html:L2162–2168（h4）
+        allow_not_applicable: false
+      - id: L04-44
+        label: Minitab · Skin cancer mortality
+        source_hint: Lesson04.html:L2170–2175（h4）
+        allow_not_applicable: false
+      - id: L04-45
+        label: Minitab · Alligators
+        source_hint: Lesson04.html:L2177–2182（h4）
+        allow_not_applicable: false
+      - id: L04-46
+        label: Minitab · Alloy corrosion
+        source_hint: Lesson04.html:L2184–2189（h4）
+        allow_not_applicable: false
+      - id: L04-47
+        label: Minitab · Handspan and height
+        source_hint: Lesson04.html:L2191–2196（h4）
+        allow_not_applicable: false
+      - id: L04-48
+        label: Minitab · Chemical solution concentration
+        source_hint: Lesson04.html:L2198–2203（h4）
+        allow_not_applicable: false
+      - id: L04-49
+        label: Minitab · Real estate sales
+        source_hint: Lesson04.html:L2205–2210（h4）
+        allow_not_applicable: false
+      - id: L04-50
+        label: Minitab · Old Faithful geyser eruptions
+        source_hint: Lesson04.html:L2212–2217（h4）
+        allow_not_applicable: false
+      - id: L04-51
+        label: Minitab · Hospital infection risk
+        source_hint: Lesson04.html:L2219–2225（h4）
+        allow_not_applicable: false
+      - id: L04-52
+        label: Minitab · Car stopping distances
+        source_hint: Lesson04.html:L2227–2239（h4）
+        allow_not_applicable: false
+      - id: L04-53
+        label: 'R Help 4: SLR Model Assumptions'
+        source_hint: Lesson04.html:L2241–2246（h3）
+        allow_not_applicable: false
+      - id: L04-54
+        label: R · Alcohol consumption and muscle strength
+        source_hint: Lesson04.html:L2248–2286（h4；代码 L2263–2281）
+        allow_not_applicable: false
+      - id: L04-55
+        label: R · Blood pressure
+        source_hint: Lesson04.html:L2288–2344（h4；代码 L2304–2342）
+        allow_not_applicable: false
+      - id: L04-56
+        label: R · Treadwear
+        source_hint: Lesson04.html:L2346–2379（h4；代码 L2360–2377）
+        allow_not_applicable: false
+      - id: L04-57
+        label: R · Plutonium
+        source_hint: Lesson04.html:L2381–2414（h4；代码 L2395–2412）
+        allow_not_applicable: false
+      - id: L04-58
+        label: R · Alcohol and tobacco
+        source_hint: Lesson04.html:L2416–2467（h4；代码 L2434–2462）
+        allow_not_applicable: false
+      - id: L04-59
+        label: R · Anscombe data
+        source_hint: Lesson04.html:L2469–2499（h4；代码 L2483–2494）
+        allow_not_applicable: false
+      - id: L04-60
+        label: R · Skin cancer mortality
+        source_hint: Lesson04.html:L2501–2526（h4；代码 L2513–2521）
+        allow_not_applicable: false
+      - id: L04-61
+        label: R · Alligators
+        source_hint: Lesson04.html:L2528–2553（h4；代码 L2540–2551）
+        allow_not_applicable: false
+      - id: L04-62
+        label: R · Alloy corrosion
+        source_hint: Lesson04.html:L2555–2580（h4；代码 L2567–2578）
+        allow_not_applicable: false
+      - id: L04-63
+        label: R · Hand code and height
+        source_hint: Lesson04.html:L2582–2608（h4；代码 L2594–2606）
+        allow_not_applicable: false
+      - id: L04-64
+        label: R · Chemical solution concentration
+        source_hint: Lesson04.html:L2610–2636（h4；代码 L2622–2634）
+        allow_not_applicable: false
+      - id: L04-65
+        label: R · Real estate sales
+        source_hint: Lesson04.html:L2638–2664（h4；代码 L2650–2662）
+        allow_not_applicable: false
+      - id: L04-66
+        label: R · Old Faithful geyser eruptions
+        source_hint: Lesson04.html:L2666–2693（h4；代码 L2678–2689）
+        allow_not_applicable: false
+      - id: L04-67
+        label: R · Hospital infection risk
+        source_hint: Lesson04.html:L2695–2721（h4；代码 L2708–2719）
+        allow_not_applicable: false
+      - id: L04-68
+        label: R · Car stopping distances
+        source_hint: Lesson04.html:L2723–2761（h4；代码 L2741–2756）
+        allow_not_applicable: false

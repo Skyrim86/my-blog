@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""course-quality-v1 门禁回归测试（临时目录，不触碰真实课程）。"""
+"""course-quality-v2 返工门禁回归测试：独立可信政策、双层指纹、独立批准、覆盖与技术检查。"""
 from __future__ import annotations
 
 import copy
 import hashlib
+import shutil
 import sys
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 
 import yaml
@@ -17,284 +19,361 @@ sys.path.insert(0, str(HERE))
 import check_textbooks as ctb  # noqa: E402
 import quality_gate as qg  # noqa: E402
 
+DIRECTIONS = qg.DIRECTIONS
+ARCHIVE_REL = "docs/course-collection/reviews/demo-source.zip"
+APPROVAL_REL = "docs/course-collection/approvals/demo-pilot.yaml"
+
 
 def sha(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-class QualityGateTests(unittest.TestCase):
+class QualityGateV2Tests(unittest.TestCase):
     def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory(prefix="quality-gate-")
+        self.tmp = tempfile.TemporaryDirectory(prefix="quality-v2-")
         self.root = Path(self.tmp.name)
-        self._build_case()
+        self._base_tree()
+        self.body = "2.7 返工候选正文，含公式 $x^2$。\n\n{{< reader-figure src=\"fig-one.png\" caption=\"图 1.1\" >}}\n"
+        self.body_path.write_bytes(self.body.encode("utf-8"))
+        self.asset = self.root / "assets/images/course-reader/fig-one.png"
+        self.asset.parent.mkdir(parents=True, exist_ok=True)
+        self.asset.write_bytes(b"\x89PNG\r\n\x1a\nfixture-figure-v1")
+        self.report_path.write_text("# 独立审查\n\n完整三方向审查，无未解决实质问题。\n", encoding="utf-8")
+        self.book_report.write_text("# 全书终审\n\n术语、编号、引用一致。\n", encoding="utf-8")
+        self.tech_log.write_text("static gate passed\n", encoding="utf-8")
+        self.pdf = self.artifacts / "book.pdf"; self.pdf.write_bytes(b"%PDF-1.4\nfixture candidate pdf\n")
+        self.html = self.artifacts / "book.html"; self.html.write_text("<!doctype html><title>candidate</title>\n", encoding="utf-8")
+        self.source = self.artifacts / "source.zip"
+        with zipfile.ZipFile(self.source, "w") as zf:
+            zf.writestr("chapters/ch01/manuscript.md", self.body)
+        self.base = self._evidence()
 
     def tearDown(self):
         self.tmp.cleanup()
 
-    def _build_case(self):
+    def _base_tree(self):
         r = self.root
-        for d in [
-            r / "data" / "textbooks",
-            r / "docs" / "course-collection" / "manifests",
-            r / "docs" / "course-collection" / "reviews",
-            r / "course-chapters" / "demo",
-        ]:
-            d.mkdir(parents=True, exist_ok=True)
-        m, d = ctb._fixture()
-        self.old_body = d["chapters"][0]["body"]
-        self.new_body = "2.7 新候选正文，含公式 $x^2$。\n"
-        self.manifest = copy.deepcopy(m)
-        self.data = copy.deepcopy(d)
-        self.manifest["quality_evidence"] = "docs/course-collection/reviews/demo-quality.yaml"
-        self.data["chapters"][0]["body"] = self.new_body
-        # 真实仓库的 data/textbooks 不含正文；正文唯一来源是 course-chapters。
-        self.data["chapters"][0].pop("body", None)
-        self.manifest["chapters"][0]["translation"]["manuscript_sha256"] = sha(self.new_body.encode())
-        self._write_base()
-        self.evidence_path = r / "docs/course-collection/reviews/demo-quality.yaml"
-        self.report_path = r / "docs/course-collection/reviews/lesson-review.md"
-        self.book_report = r / "docs/course-collection/reviews/book-review.md"
-        self.tech_log = r / "docs/course-collection/reviews/technical-checks.txt"
-        self.report_path.write_text("# 独立审查\n\n逐节覆盖，无未解决实质问题。\n", encoding="utf-8")
-        self.book_report.write_text("# 全书终审\n\n术语、编号、交叉引用一致。\n", encoding="utf-8")
-        self.tech_log.write_text("check_textbooks: passed\nhugo build: passed\npdf: passed\n", encoding="utf-8")
-        self._write_evidence()
-
-    def _write_base(self):
-        r = self.root
-        (r / "data" / "course-catalog.yaml").write_text(yaml.safe_dump({
-            "schema_version": 2,
-            "meta": {"title": "课程", "intro": "fixture", "updated": "2026-12-23"},
-            "subjects": [{"id": "statistics", "name": "统计学"}],
-            "courses": [{
-                "id": "demo", "title": "演示课", "subject": "statistics", "intro": "fixture",
-                "status": "published",
-                "resource_groups": [{"id": "main", "title": "主要学习资源"}],
-                "resources": [{
-                    "id": "demo-notes", "group": "main", "kind": "reader",
-                    "title": "演示读本", "description": "fixture", "status": "published",
-                    "reader": "demo", "primary": True,
-                }],
+        for d in ["data/textbooks", "docs/course-collection/manifests", "docs/course-collection/reviews", "course-chapters/demo", "assets/images/course-reader", "artifacts"]:
+            (r / d).mkdir(parents=True, exist_ok=True)
+        self.body_path = r / "course-chapters/demo/demo-chapter.md"
+        self.report_path = r / "docs/course-collection/reviews/demo-review.md"
+        self.book_report = r / "docs/course-collection/reviews/demo-book.md"
+        self.tech_log = r / "docs/course-collection/reviews/demo-checks.txt"
+        self.artifacts = r / "artifacts"
+        # actual zip source archive
+        arch = r / ARCHIVE_REL
+        arch.parent.mkdir(parents=True, exist_ok=True)
+        with zipfile.ZipFile(arch, "w") as zf:
+            zf.writestr("stat501/Lesson01.html", "<html>official fixture source</html>")
+        self.archive = arch
+        # policy: trusted pilot identity/scope/required coverage/checks/deliverables/approval path
+        policy = {
+            "schema": qg.POLICY_SCHEMA, "policy_version": 1, "require_owner_approval": True,
+            "approval_kind": "pilot_publication",
+            "pilots": {"demo": {
+                "course_id": "demo", "registered_units": 2, "allowed_publish_units": ["ch01"],
+                "approval_file": APPROVAL_REL, "require_full_reviews": True,
+                "required_technical_checks": ["static-gate"],
+                "required_deliverable_kinds": ["pdf", "html", "source"],
+                "required_coverage": {"ch01": [
+                    {"id": "sec-1", "label": "1.1 first", "allow_not_applicable": False},
+                    {"id": "sec-2", "label": "1.2 second", "allow_not_applicable": False},
+                ]},
+            }},
+        }
+        (r / qg.POLICY_PATH).write_text(yaml.safe_dump(policy, allow_unicode=True, sort_keys=False), encoding="utf-8")
+        self.policy = policy
+        self._manifest_base = {
+            "schema": "course-manifest-v1", "course_id": "demo",
+            "course": {"title": "Demo", "title_zh": "演示课", "institution": "Test", "code": "DEMO 1", "term": "Test", "instructors": ["A. Author"]},
+            "edition": "demo",
+            "sources": [{
+                "id": "demo-src", "title": "Demo Notes", "authors": ["A. Author"], "edition": "1",
+                "publication_date": "2026-01-01", "accessed_at": "2026-12-16",
+                "official_url": "https://example.org/demo", "file_name": "demo-source.zip",
+                "sha256": sha(arch.read_bytes()), "bytes": arch.stat().st_size, "local_archive": ARCHIVE_REL,
+                "rights": {
+                    "license": "CC BY-NC 4.0", "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+                    "evidence_url": "https://example.org/demo", "evidence_note": "fixture",
+                    "private_use": "ALLOWED", "translation": "ALLOWED", "public_distribution": "ALLOWED",
+                    "reviewed_by": "fixture", "reviewed_at": "2026-12-16",
+                },
             }],
-        }, allow_unicode=True, sort_keys=False), encoding="utf-8")
-        (r / "docs/course-collection/manifests/demo.yaml").write_text(
-            yaml.safe_dump(self.manifest, allow_unicode=True, sort_keys=False), encoding="utf-8")
-        (r / "data/textbooks/demo.yaml").write_text(
-            yaml.safe_dump(self.data, allow_unicode=True, sort_keys=False), encoding="utf-8")
-        (r / "course-chapters/demo/demo-chapter.md").write_bytes(self.new_body.encode("utf-8"))
-        (r / "docs/course-collection/legacy-publication-baseline.yaml").write_text(
-            yaml.safe_dump({
-                "schema": "course-legacy-publication-baseline-v1", "captured_at": "2026-12-23",
-                "readers": {"demo": {"ch01": sha(self.old_body.encode())}},
-            }, allow_unicode=True, sort_keys=False), encoding="utf-8")
-
-    def _evidence(self, *, pilot=True, approval=False, issues=None):
-        cand = sha(self.new_body.encode())
-        ev = {
-            "schema": "course-quality-v1", "course_id": "demo", "reader_id": "demo",
-            "candidate_version": "2.7.0-candidate.1", "captured_at": "2026-12-23",
-            "producer": "lead", "pilot": pilot,
-            "source": {
-                "id": "demo-src", "archive_sha256": "a" * 64,
-                "license": "CC BY-NC-SA 4.0", "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-            },
-            "chapters": {
-                "ch01": {
-                    "candidate_sha256": cand,
-                    "source_locator": "stat501/Lesson01.html",
-                    "source_sha256": "c" * 64,
-                    "coverage_complete": True,
-                    "coverage": [{
-                        "source_locator": "Lesson01.html#1.1", "candidate_locator": "1.1",
-                        "status": "covered", "evidence": "逐段对照，公式/图/表/练习均核对。",
-                    }],
-                    "reviews": {
-                        direction: {
-                            "status": "passed", "reviewer": "independent-reviewer",
-                            "reviewed_at": "2026-12-23T10:00:00+08:00",
-                            "candidate_sha256": cand,
-                            "report": "docs/course-collection/reviews/lesson-review.md",
-                            "report_sha256": sha(self.report_path.read_bytes()),
-                        } for direction in qg.DIRECTIONS
-                    },
-                    "issues": issues or [],
-                }
-            },
-            "book_review": {
-                "status": "passed", "reviewer": "independent-book-reviewer",
-                "reviewed_at": "2026-12-23T11:00:00+08:00",
-                "report": "docs/course-collection/reviews/book-review.md",
-                "report_sha256": sha(self.book_report.read_bytes()),
-            },
-            "technical_checks": [{
-                "id": "static-gate", "command": "python -X utf8 tools/course-catalog/check_textbooks.py --no-self-test --no-site --no-math",
-                "status": "passed", "checked_at": "2026-12-23T10:30:00+08:00",
-                "evidence": "docs/course-collection/reviews/technical-checks.txt",
-                "sha256": sha(self.tech_log.read_bytes()),
+            "quality_evidence": "docs/course-collection/reviews/demo-quality.yaml",
+            "chapters": [{
+                "id": "ch01", "kind": "chapter", "original_number": "1", "original_title": "Demo chapter",
+                "source_id": "demo-src", "source_locator": "stat501/Lesson01.html",
+                "translation": {"status": "reviewed", "manuscript_sha256": "pending"},
+                "review": {"fidelity": "passed", "mathematics": "passed", "language": "passed"},
+                "publication": {"status": "not_published"},
             }],
         }
-        bundle = qg.candidate_bundle_sha256(ev)
-        ev["candidate_bundle_sha256"] = bundle
-        ev["book_review"]["candidate_bundle_sha256"] = bundle
-        if approval:
-            ev["pilot_approval"] = {
-                "approved_by": "owner", "approved_at": "2026-12-23T12:00:00+08:00",
-                "quote": "同意发布本次候选", "candidate_bundle_sha256": bundle,
+        self.manifest = copy.deepcopy(self._manifest_base)
+        self.data = {
+            "name": "演示课", "published": "2026-12-16", "intro": "fixture",
+            "chapters": [{"manifest_id": "ch01", "slug": "demo-chapter", "title": "演示章节", "description": "fixture", "status": "reviewing"}],
+        }
+
+    def _evidence(self):
+        body_sha = sha(self.body.encode("utf-8"))
+        asset_sha = sha(self.asset.read_bytes())
+        member_sha = sha(b"<html>official fixture source</html>")
+        assets = [{"ref": "fig-one.png", "path": "assets/images/course-reader/fig-one.png", "sha256": asset_sha}]
+        content_digest = qg.chapter_content_sha256("ch01", body_sha, "stat501/Lesson01.html", member_sha, assets)
+        coverage = [
+            {"section_id": "sec-1", "source_locator": "stat501/Lesson01.html#1.1", "candidate_locator": "1.1", "status": "covered", "evidence": "逐段核对"},
+            {"section_id": "sec-2", "source_locator": "stat501/Lesson01.html#1.2", "candidate_locator": "1.2", "status": "covered", "evidence": "逐段核对"},
+        ]
+        reviews = {}
+        for direction in DIRECTIONS:
+            reviews[direction] = {
+                "status": "passed", "reviewer": "independent-reviewer", "reviewed_at": "2026-12-23T10:00:00+08:00",
+                "scope": "full_chapter", "candidate_sha256": body_sha, "candidate_content_sha256": content_digest,
+                "report": "docs/course-collection/reviews/demo-review.md", "report_sha256": sha(self.report_path.read_bytes()),
             }
+        ev = {
+            "schema": qg.SCHEMA, "course_id": "demo", "reader_id": "demo", "candidate_version": "2.7.0-rework.1",
+            "captured_at": "2026-12-23", "producer": "lead", "pilot": True,
+            "source": {"id": "demo-src", "archive_sha256": sha(self.archive.read_bytes()), "license": "CC BY-NC 4.0", "license_url": "https://creativecommons.org/licenses/by-nc/4.0/"},
+            "chapters": {"ch01": {
+                "candidate_sha256": body_sha, "source_locator": "stat501/Lesson01.html", "source_sha256": member_sha,
+                "assets": assets, "chapter_content_sha256": content_digest, "coverage_complete": True,
+                "coverage": coverage, "reviews": reviews, "issues": [],
+            }},
+            "book_review": {"status": "passed", "reviewer": "independent-book-reviewer", "reviewed_at": "2026-12-23T11:00:00+08:00", "report": "docs/course-collection/reviews/demo-book.md", "report_sha256": sha(self.book_report.read_bytes())},
+            "technical_checks": [{"id": "static-gate", "command": "python -X utf8 tools/course-catalog/check_textbooks.py --no-self-test --no-site --no-math", "status": "passed", "checked_at": "2026-12-23T10:30:00+08:00", "evidence": "docs/course-collection/reviews/demo-checks.txt", "sha256": sha(self.tech_log.read_bytes())}],
+            "deliverables": [
+                {"kind": "pdf", "path": "artifacts/book.pdf", "sha256": sha(self.pdf.read_bytes())},
+                {"kind": "html", "path": "artifacts/book.html", "sha256": sha(self.html.read_bytes())},
+                {"kind": "source", "path": "artifacts/source.zip", "sha256": sha(self.source.read_bytes())},
+            ],
+        }
+        ev["content_fingerprint"] = qg.candidate_bundle_sha256(ev)
+        ev["book_review"]["content_fingerprint"] = ev["content_fingerprint"]
+        ev["release_fingerprint"] = qg.release_fingerprint(ev)
         return ev
 
-    def _write_evidence(self, **kwargs):
-        ev = self._evidence(**kwargs)
-        self.evidence_path.write_text(yaml.safe_dump(ev, allow_unicode=True, sort_keys=False), encoding="utf-8")
-        return ev
+    def _write(self, ev, *, approval=False, published=False):
+        ev = copy.deepcopy(ev)
+        m = copy.deepcopy(self.manifest)
+        m["chapters"][0]["translation"]["manuscript_sha256"] = ev["chapters"]["ch01"]["candidate_sha256"]
+        if published:
+            m["chapters"][0]["translation"]["status"] = "approved"
+            m["chapters"][0]["publication"]["status"] = "published"
+            data = copy.deepcopy(self.data); data["chapters"][0]["status"] = "published"
+        else:
+            data = copy.deepcopy(self.data)
+        if approval:
+            app = {
+                "schema": qg.APPROVAL_SCHEMA, "approval_kind": "pilot_publication", "reader_id": "demo", "course_id": "demo",
+                "approved_by": "owner", "approved_at": "2026-12-23T12:00:00+08:00", "quote": "fixture only: owner approves release",
+                "content_fingerprint": ev["content_fingerprint"], "release_fingerprint": ev["release_fingerprint"],
+                "scope": {"chapters": ["ch01"], "deliverables": ["pdf", "html", "source"]},
+            }
+            (self.root / APPROVAL_REL).parent.mkdir(parents=True, exist_ok=True)
+            (self.root / APPROVAL_REL).write_text(yaml.safe_dump(app, allow_unicode=True, sort_keys=False), encoding="utf-8")
+        elif (self.root / APPROVAL_REL).exists():
+            (self.root / APPROVAL_REL).unlink()
+        (self.root / "data/course-catalog.yaml").write_text(yaml.safe_dump({
+            "schema_version": 2, "meta": {"title": "课程", "intro": "fixture", "updated": "2026-12-23"},
+            "subjects": [{"id": "statistics", "name": "统计学"}],
+            "courses": [{"id": "demo", "title": "演示课", "subject": "statistics", "intro": "fixture", "status": "published", "resource_groups": [{"id": "main", "title": "主要学习资源"}], "resources": [{"id": "demo-notes", "group": "main", "kind": "reader", "title": "演示读本", "description": "fixture", "status": "published", "reader": "demo", "primary": True}]}],
+        }, allow_unicode=True, sort_keys=False), encoding="utf-8")
+        (self.root / "docs/course-collection/manifests/demo.yaml").write_text(yaml.safe_dump(m, allow_unicode=True, sort_keys=False), encoding="utf-8")
+        (self.root / "data/textbooks/demo.yaml").write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False), encoding="utf-8")
+        (self.root / "docs/course-collection/reviews/demo-quality.yaml").write_text(yaml.safe_dump(ev, allow_unicode=True, sort_keys=False), encoding="utf-8")
+        self.manifest = m
+        self.data = data
 
-    def _audit_errors(self):
+    def _audit(self, ev, *, approval=False, published=False):
+        self._write(ev, approval=approval, published=published)
         errors, _, _ = ctb.audit(self.root, check_site=False, check_math=False)
         return errors
 
-    def test_valid_pilot_with_approval_passes(self):
-        self._write_evidence(pilot=True, approval=True)
-        self.assertEqual(self._audit_errors(), [])
+    # positive fixtures / green paths
+    def test_reviewing_candidate_passes_without_owner_approval(self):
+        self.assertEqual(self._audit(self.base, published=False), [])
 
-    def test_valid_non_pilot_without_approval_passes(self):
-        self._write_evidence(pilot=False)
-        self.assertEqual(self._audit_errors(), [])
+    def test_publish_ready_with_separate_bound_owner_approval_passes(self):
+        self.assertEqual(self._audit(self.base, approval=True, published=True), [])
 
-    def test_pilot_missing_approval_blocks(self):
-        self._write_evidence(pilot=True, approval=False)
-        errs = self._audit_errors()
+    # G1: trusted pilot identity cannot be cancelled by evidence flag / embedded approval
+    def test_pilot_false_cannot_bypass_trusted_pilot_policy(self):
+        ev = copy.deepcopy(self.base); ev["pilot"] = False
+        errs = self._audit(ev, published=False)
+        self.assertTrue(any("不能取消首门审批" in e for e in errs), errs)
+
+    def test_embedded_pilot_approval_is_rejected_even_when_evidence_has_one(self):
+        ev = copy.deepcopy(self.base); ev["pilot_approval"] = {"approved_by": "owner", "approved_at": "x", "quote": "self-filled"}
+        errs = self._audit(ev)
+        self.assertTrue(any("批准记录不得嵌入" in e for e in errs), errs)
+
+    def test_missing_owner_approval_blocks_publication(self):
+        errs = self._audit(self.base, approval=False, published=True)
         self.assertTrue(any("首门试点尚未获得所有者明确批准" in e for e in errs), errs)
 
-    def test_pilot_approval_wrong_bundle_blocks(self):
-        ev = self._write_evidence(pilot=True, approval=True)
-        ev["pilot_approval"]["candidate_bundle_sha256"] = "0" * 64
-        self.evidence_path.write_text(yaml.safe_dump(ev, allow_unicode=True, sort_keys=False), encoding="utf-8")
-        errs = self._audit_errors()
-        self.assertTrue(any("pilot_approval 未绑定当前候选包" in e for e in errs), errs)
+    def test_approval_with_wrong_release_binding_blocks(self):
+        ev = copy.deepcopy(self.base); self._write(ev, approval=True, published=True)
+        path = self.root / APPROVAL_REL; app = yaml.safe_load(path.read_text(encoding="utf-8")); app["release_fingerprint"] = "0" * 64
+        path.write_text(yaml.safe_dump(app, allow_unicode=True, sort_keys=False), encoding="utf-8")
+        errors, _, _ = ctb.audit(self.root, check_site=False, check_math=False)
+        self.assertTrue(any("所有者批准未绑定当前发布清单指纹" in e for e in errors), errors)
 
-    def test_candidate_changed_after_evidence_blocks(self):
-        self._write_evidence(pilot=False)
-        (self.root / "course-chapters/demo/demo-chapter.md").write_bytes((self.new_body + "\n改动\n").encode("utf-8"))
-        errs = self._audit_errors()
-        self.assertTrue(any("候选正文哈希与证据不一致" in e for e in errs), errs)
+    # G2: two-layer fingerprints cover assets/source/evidence/deliverables, and stale reviews/approval fail
+    def test_referenced_image_change_invalidates_review_binding(self):
+        self._write(self.base, published=False)
+        self.asset.write_bytes(b"\x89PNG\r\n\x1a\nfixture-figure-v2-changed")
+        errors, _, _ = ctb.audit(self.root, check_site=False, check_math=False)
+        self.assertTrue(any("引用资产 fig-one.png 哈希与证据不一致" in e for e in errors), errors)
+        self.assertTrue(any("chapter_content_sha256" in e or "章节内容指纹" in e for e in errors), errors)
 
-    def test_missing_coverage_blocks(self):
-        self._write_evidence(pilot=False)
-        ev = yaml.safe_load(self.evidence_path.read_text(encoding="utf-8"))
-        ev["chapters"]["ch01"]["coverage"] = []
-        self.evidence_path.write_text(yaml.safe_dump(ev, allow_unicode=True, sort_keys=False), encoding="utf-8")
-        errs = self._audit_errors()
-        self.assertTrue(any("coverage 不能为空" in e for e in errs), errs)
+    def test_source_archive_or_member_change_blocks(self):
+        self._write(self.base, published=False)
+        with zipfile.ZipFile(self.archive, "w") as zf:
+            zf.writestr("stat501/Lesson01.html", "tampered source")
+        errors, _, _ = ctb.audit(self.root, check_site=False, check_math=False)
+        self.assertTrue(any("来源归档当前哈希" in e or "source_sha256" in e for e in errors), errors)
 
-    def test_not_applicable_without_reason_blocks(self):
-        self._write_evidence(pilot=False)
-        ev = yaml.safe_load(self.evidence_path.read_text(encoding="utf-8"))
-        ev["chapters"]["ch01"]["coverage"][0]["status"] = "not_applicable"
-        self.evidence_path.write_text(yaml.safe_dump(ev, allow_unicode=True, sort_keys=False), encoding="utf-8")
-        errs = self._audit_errors()
-        self.assertTrue(any("缺少 reason" in e for e in errs), errs)
-
-    def test_tampered_report_blocks(self):
-        self._write_evidence(pilot=False)
+    def test_tampered_review_report_blocks(self):
+        self._write(self.base, published=False)
         self.report_path.write_text("被改动", encoding="utf-8")
-        errs = self._audit_errors()
-        self.assertTrue(any("审阅报告哈希不一致" in e for e in errs), errs)
+        errors, _, _ = ctb.audit(self.root, check_site=False, check_math=False)
+        self.assertTrue(any("审阅报告哈希不一致" in e for e in errors), errors)
 
-    def test_producer_cannot_be_reviewer(self):
-        self._write_evidence(pilot=False)
-        ev = yaml.safe_load(self.evidence_path.read_text(encoding="utf-8"))
-        for rv in ev["chapters"]["ch01"]["reviews"].values():
-            rv["reviewer"] = "lead"
-        self.evidence_path.write_text(yaml.safe_dump(ev, allow_unicode=True, sort_keys=False), encoding="utf-8")
-        errs = self._audit_errors()
-        self.assertTrue(any("审阅者不能是生成者" in e for e in errs), errs)
+    def test_changed_deliverable_breaks_hash_release_fp_and_approval(self):
+        self._write(self.base, approval=True, published=True)
+        self.pdf.write_bytes(b"%PDF-1.7\nchanged after approval\n")
+        errors, _, _ = ctb.audit(self.root, check_site=False, check_math=False)
+        self.assertTrue(any("最终交付物 pdf 哈希与证据不一致" in e for e in errors), errors)
+        # Updating the evidence's deliverable hash without a new release fingerprint/approval also fails.
+        ev2 = copy.deepcopy(self.base); ev2["deliverables"][0]["sha256"] = sha(self.pdf.read_bytes())
+        errors2 = self._audit(ev2, approval=True, published=True)
+        self.assertTrue(any("发布清单指纹与证据/交付物不一致" in e for e in errors2), errors2)
+        self.assertTrue(any("所有者批准未绑定当前发布清单指纹" in e for e in errors2), errors2)
 
-    def test_open_p1_blocks(self):
-        issue = {"id": "D-1", "severity": "P1", "status": "open", "location": "1.1",
-                 "source_locator": "Lesson01.html#1.1", "finding": "重要遗漏", "evidence": "对照原文"}
-        self._write_evidence(pilot=False, issues=[issue])
-        errs = self._audit_errors()
-        self.assertTrue(any("未解决的实质性问题 D-1" in e for e in errs), errs)
+    def test_evidence_change_breaks_release_fp_and_approval(self):
+        ev = copy.deepcopy(self.base); ev["captured_at"] = "2026-12-24"
+        errors = self._audit(ev, approval=True, published=True)
+        self.assertTrue(any("发布清单指纹与证据/交付物不一致" in e for e in errors), errors)
 
-    def test_refuted_finding_can_be_recorded_as_not_an_issue(self):
-        issue = {"id": "D-1", "severity": "P2", "status": "not_an_issue", "location": "1.4",
-                 "source_locator": "Lesson01.html#1.4", "finding": "审查者误判图内均值",
-                 "evidence": "图内标签与点坐标复算确认原文正确", "resolution": "恢复审阅前正确正文并由独立复核确认"}
-        self._write_evidence(pilot=False, issues=[issue])
-        self.assertEqual(self._audit_errors(), [])
+    def test_delta_review_is_explicitly_supported_for_reviewing_but_not_full_release(self):
+        # baseline = current fixture; change body+manifest+evidence and record a delta review with separate baseline report.
+        old = copy.deepcopy(self.base); old_digest = old["chapters"]["ch01"]["chapter_content_sha256"]
+        baseline_report = self.root / "docs/course-collection/reviews/demo-review-baseline.md"
+        baseline_report.write_bytes(self.report_path.read_bytes())
+        self.body = "2.7 返工候选正文，含公式 $x^2$。\n\n{{< reader-figure src=\"fig-one.png\" caption=\"图 1.1\" >}}\n\n新增已复核段落。\n"
+        self.body_path.write_bytes(self.body.encode("utf-8")); self.report_path.write_text("# 增量复核\n\n仅复核新增段落。\n", encoding="utf-8")
+        ev = self._evidence()
+        old_sha = old["chapters"]["ch01"]["candidate_sha256"]
+        for direction in DIRECTIONS:
+            rv = ev["chapters"]["ch01"]["reviews"][direction]
+            rv["scope"] = "delta"; rv["baseline_content_sha256"] = old_digest; rv["candidate_sha256"] = ev["chapters"]["ch01"]["candidate_sha256"]
+            rv["changed_scope"] = "新增段落及受影响语境"; rv["baseline_report"] = "docs/course-collection/reviews/demo-review-baseline.md"
+            rv["baseline_report_sha256"] = sha(baseline_report.read_bytes())
+        # freeze new content / book verification values before rewriting evidence
+        ev["chapters"]["ch01"]["candidate_sha256"] = sha(self.body.encode())
+        ev.pop("content_fingerprint", None); ev.pop("release_fingerprint", None)
+        for direction in DIRECTIONS:
+            rv=ev["chapters"]["ch01"]["reviews"][direction]; rv["candidate_sha256"]=ev["chapters"]["ch01"]["candidate_sha256"]
+        ev["content_fingerprint"] = qg.candidate_bundle_sha256(ev); ev["book_review"]["content_fingerprint"] = ev["content_fingerprint"]; ev["release_fingerprint"] = qg.release_fingerprint(ev)
+        # reviewing structural check accepts explicit baseline+delta binding
+        errors = self._audit(ev, published=False)
+        self.assertFalse(any("要求全篇三方向复审" in e for e in errors), errors)
+        # publication-ready check refuses delta for pilot final; requires full_chapter
+        self._write(ev, approval=False, published=True)
+        errors, _, _ = ctb.audit(self.root, check_site=False, check_math=False)
+        self.assertTrue(any("要求全篇三方向复审" in e for e in errors), errors)
 
-    def test_resolved_p1_requires_resolution(self):
-        issue = {"id": "D-1", "severity": "P1", "status": "resolved", "location": "1.1",
-                 "source_locator": "Lesson01.html#1.1", "finding": "重要遗漏", "evidence": "对照原文"}
-        self._write_evidence(pilot=False, issues=[issue])
-        errs = self._audit_errors()
-        self.assertTrue(any("缺少 resolution" in e for e in errs), errs)
+    # G3: required checks and coverage are enforced from trusted policy
+    def test_removing_required_technical_check_blocks(self):
+        ev = copy.deepcopy(self.base); ev["technical_checks"] = []
+        errors = self._audit(ev, approval=False, published=True)
+        self.assertTrue(any("缺少政策要求的必需技术检查" in e for e in errors), errors)
 
-    def test_resolved_p1_with_resolution_passes(self):
-        issue = {"id": "D-1", "severity": "P1", "status": "resolved", "location": "1.1",
-                 "source_locator": "Lesson01.html#1.1", "finding": "重要遗漏", "evidence": "对照原文",
-                 "resolution": "已补全并复验", "verified_at": "2026-12-23"}
-        self._write_evidence(pilot=False, issues=[issue])
-        self.assertEqual(self._audit_errors(), [])
+    def test_required_technical_check_cannot_be_not_applicable(self):
+        ev = copy.deepcopy(self.base); ev["technical_checks"][0].update({"status": "not_applicable", "reason": "省略"})
+        errors = self._audit(ev, approval=False, published=True)
+        self.assertTrue(any("不得标 not_applicable" in e for e in errors), errors)
 
-    def test_missing_technical_evidence_blocks(self):
-        self._write_evidence(pilot=False)
-        ev = yaml.safe_load(self.evidence_path.read_text(encoding="utf-8"))
-        ev["technical_checks"] = []
-        self.evidence_path.write_text(yaml.safe_dump(ev, allow_unicode=True, sort_keys=False), encoding="utf-8")
-        errs = self._audit_errors()
-        self.assertTrue(any("缺少技术检查证据" in e for e in errs), errs)
+    def test_missing_required_section_blocks(self):
+        ev = copy.deepcopy(self.base); ev["chapters"]["ch01"]["coverage"] = ev["chapters"]["ch01"]["coverage"][:1]
+        errors = self._audit(ev, published=False)
+        self.assertTrue(any("缺少必要覆盖小节 ['sec-2']" in e for e in errors), errors)
 
-    def test_technical_log_hash_mismatch_blocks(self):
-        self._write_evidence(pilot=False)
-        self.tech_log.write_text("篡改日志", encoding="utf-8")
-        errs = self._audit_errors()
-        self.assertTrue(any("技术检查证据哈希不一致" in e for e in errs), errs)
+    def test_duplicate_coverage_section_blocks(self):
+        ev = copy.deepcopy(self.base); cov = ev["chapters"]["ch01"]["coverage"]; cov.append(copy.deepcopy(cov[0]))
+        errors = self._audit(ev, published=False)
+        self.assertTrue(any("coverage section_id 重复 sec-1" in e for e in errors), errors)
 
-    def test_changed_legacy_without_quality_evidence_blocks(self):
-        self.manifest.pop("quality_evidence")
-        self.manifest["chapters"][0]["translation"]["manuscript_sha256"] = sha(self.new_body.encode())
-        (self.root / "docs/course-collection/manifests/demo.yaml").write_text(
-            yaml.safe_dump(self.manifest, allow_unicode=True, sort_keys=False), encoding="utf-8")
-        errs = self._audit_errors()
-        self.assertTrue(any("旧基线" in e for e in errs), errs)
+    def test_required_section_marked_not_applicable_without_policy_basis_blocks(self):
+        ev = copy.deepcopy(self.base); item = ev["chapters"]["ch01"]["coverage"][1]; item["status"] = "not_applicable"; item["reason"] = "省略理由"
+        errors = self._audit(ev, published=False)
+        self.assertTrue(any("必要小节 sec-2 不得标 not_applicable" in e for e in errors), errors)
 
-    def test_unchanged_legacy_still_passes(self):
-        self.manifest.pop("quality_evidence")
-        self.manifest["chapters"][0]["translation"]["manuscript_sha256"] = sha(self.old_body.encode())
-        self.data["chapters"][0].pop("body", None)
-        (self.root / "course-chapters/demo/demo-chapter.md").write_bytes(self.old_body.encode("utf-8"))
-        (self.root / "docs/course-collection/manifests/demo.yaml").write_text(
-            yaml.safe_dump(self.manifest, allow_unicode=True, sort_keys=False), encoding="utf-8")
-        (self.root / "data/textbooks/demo.yaml").write_text(
-            yaml.safe_dump(self.data, allow_unicode=True, sort_keys=False), encoding="utf-8")
-        self.assertEqual(self._audit_errors(), [])
+    def test_reviewer_cannot_be_producer(self):
+        ev = copy.deepcopy(self.base)
+        for rv in ev["chapters"]["ch01"]["reviews"].values(): rv["reviewer"] = "lead"
+        errors = self._audit(ev, published=False)
+        self.assertTrue(any("审阅者不能是生成者" in e for e in errors), errors)
 
-    def test_reviewing_candidate_with_evidence_needs_no_pilot_approval_yet(self):
-        # 审阅中候选：没有已发布章节，不应要求所有者批准或技术检查已完成；
-        # 但候选/证据绑定与独立审阅仍必须有效。
-        self._write_evidence(pilot=True, approval=False)
-        self.data["chapters"][0]["status"] = "reviewing"
-        self.manifest["chapters"][0]["translation"]["status"] = "reviewed"
-        self.manifest["chapters"][0]["publication"]["status"] = "not_published"
-        (self.root / "data/textbooks/demo.yaml").write_text(
-            yaml.safe_dump(self.data, allow_unicode=True, sort_keys=False), encoding="utf-8")
-        (self.root / "docs/course-collection/manifests/demo.yaml").write_text(
-            yaml.safe_dump(self.manifest, allow_unicode=True, sort_keys=False), encoding="utf-8")
-        self.assertEqual(self._audit_errors(), [])
+    def test_open_p1_blocks_and_resolved_p1_requires_resolution(self):
+        issue = {"id": "D-1", "severity": "P1", "status": "open", "location": "1.1", "source_locator": "Lesson01.html#1.1", "finding": "重要遗漏", "evidence": "对照原文"}
+        ev = copy.deepcopy(self.base); ev["chapters"]["ch01"]["issues"] = [issue]
+        errors = self._audit(ev, published=False); self.assertTrue(any("尚有未解决实质性问题 D-1" in e for e in errors), errors)
+        issue2 = dict(issue, status="resolved"); ev["chapters"]["ch01"]["issues"] = [issue2]
+        errors = self._audit(ev, published=False); self.assertTrue(any("缺少 resolution" in e for e in errors), errors)
 
-    def test_reviewing_candidate_with_stale_evidence_still_blocks(self):
-        self._write_evidence(pilot=True, approval=False)
-        self.data["chapters"][0]["status"] = "reviewing"
-        self.manifest["chapters"][0]["translation"]["status"] = "reviewed"
-        self.manifest["chapters"][0]["publication"]["status"] = "not_published"
-        (self.root / "data/textbooks/demo.yaml").write_text(
-            yaml.safe_dump(self.data, allow_unicode=True, sort_keys=False), encoding="utf-8")
-        (self.root / "docs/course-collection/manifests/demo.yaml").write_text(
-            yaml.safe_dump(self.manifest, allow_unicode=True, sort_keys=False), encoding="utf-8")
-        (self.root / "course-chapters/demo/demo-chapter.md").write_bytes((self.new_body + "\n未复审改动\n").encode("utf-8"))
-        errs = self._audit_errors()
-        self.assertTrue(any("候选正文哈希与证据不一致" in e for e in errs), errs)
+    def test_documented_external_blocker_is_explicit_in_reviewing_but_blocks_publication(self):
+        issue = {"id": "D-EXT", "severity": "P2", "status": "blocked", "location": "1.3", "source_locator": "Lesson01.html#1.3",
+                 "finding": "官方原数据缺失，练习当前无法从官方来源完成", "evidence": "下载/尝试记录",
+                 "blocker": "官方现行链接只返回 HTML；旧文件不可得，替代需所有者决定"}
+        ev = copy.deepcopy(self.base); ev["chapters"]["ch01"]["issues"] = [issue]
+        self.assertEqual(self._audit(ev, published=False), [])
+        errors = self._audit(ev, published=True, approval=True)
+        self.assertTrue(any("真实外部阻断（blocked）" in e for e in errors), errors)
+
+    def test_owner_approval_must_explicitly_list_any_accepted_limitation(self):
+        issue = {"id": "D-ACC", "severity": "P2", "status": "accepted", "location": "1.3", "source_locator": "Lesson01.html#1.3",
+                 "finding": "原件显示值差异未解释，保留原显示并披露", "evidence": "独立复算", "acceptance_basis": "由所有者决定接受为明示限制"}
+        ev = copy.deepcopy(self.base); ev["chapters"]["ch01"]["issues"] = [issue]
+        ev["release_fingerprint"] = qg.release_fingerprint(ev)
+        # without explicit owner accepted_issues list in approval -> blocked at publishing
+        errors = self._audit(ev, published=True, approval=True)
+        self.assertTrue(any("接受的实质限制清单" in e for e in errors), errors)
+        # Fix approval binding (new release fp due issue change) and explicitly list accepted issue.
+        self._write(ev, approval=False, published=True)
+        path = self.root / APPROVAL_REL
+        app = {"schema": qg.APPROVAL_SCHEMA, "approval_kind": "pilot_publication", "reader_id": "demo", "course_id": "demo",
+               "approved_by": "owner", "approved_at": "2026-12-23T12:00:00+08:00", "quote": "fixture only: owner explicitly accepts D-ACC",
+               "content_fingerprint": ev["content_fingerprint"], "release_fingerprint": ev["release_fingerprint"],
+               "scope": {"chapters": ["ch01"], "deliverables": ["pdf", "html", "source"]}, "accepted_issues": ["D-ACC"]}
+        path.parent.mkdir(parents=True, exist_ok=True); path.write_text(yaml.safe_dump(app, allow_unicode=True, sort_keys=False), encoding="utf-8")
+        errors, _, _ = ctb.audit(self.root, check_site=False, check_math=False)
+        self.assertEqual(errors, [])
+
+    def test_old_legacy_unchanged_still_passes_and_changed_legacy_blocks(self):
+        # Remove quality evidence and restore old fixture body / legacy baseline hash.
+        old_body = ctb._fixture()[1]["chapters"][0]["body"]
+        self._write(self.base, published=True)
+        m = copy.deepcopy(self.manifest); m.pop("quality_evidence")
+        m["chapters"][0]["translation"]["status"] = "approved"
+        m["chapters"][0]["translation"]["manuscript_sha256"] = sha(old_body.encode())
+        m["chapters"][0]["publication"]["status"] = "published"
+        (self.root / "docs/course-collection/legacy-publication-baseline.yaml").write_text(yaml.safe_dump({"schema": qg.LEGACY_SCHEMA, "captured_at": "2026-12-23", "readers": {"demo": {"ch01": sha(old_body.encode())}}}, allow_unicode=True, sort_keys=False), encoding="utf-8")
+        data = copy.deepcopy(self.data); data["chapters"][0]["status"] = "published"; data["chapters"][0]["body"] = old_body
+        (self.root / "data/course-collection").mkdir(exist_ok=True)
+        self._write_manifest_data(m, data)
+        errors, _, _ = ctb.audit(self.root, check_site=False, check_math=False)
+        self.assertEqual(errors, [])
+        # changed old content + updated hash cannot keep legacy exemption
+        data["chapters"][0]["body"] = old_body + "\n绕过门禁的改动\n"; m2=copy.deepcopy(m); m2["chapters"][0]["translation"]["manuscript_sha256"]=sha(data["chapters"][0]["body"].encode())
+        self._write_manifest_data(m2, data)
+        errors, _, _ = ctb.audit(self.root, check_site=False, check_math=False)
+        self.assertTrue(any("旧基线" in e for e in errors), errors)
+
+    def _write_manifest_data(self, m, data):
+        (self.root / "docs/course-collection/manifests/demo.yaml").write_text(yaml.safe_dump(m, allow_unicode=True, sort_keys=False), encoding="utf-8")
+        (self.root / "data/textbooks/demo.yaml").write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False), encoding="utf-8")
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 schema: course-legacy-publication-baseline-v1
 captured_at: '2026-12-23'
-note: ITERLIGHT 2.6 公开读本的只读哈希基线。仅用于未重制旧章节的原样兼容；任何正文改动都会使条目失配，必须提供 course-quality-v1
+note: ITERLIGHT 2.6 公开读本的只读哈希基线。仅用于未重制旧章节的原样兼容；任何正文改动都会使条目失配，必须提供 course-quality-v2
   证据。不得用本文件为新增/改写正文放行。
 readers:
   regression-analysis:

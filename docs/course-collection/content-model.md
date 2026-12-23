@@ -143,7 +143,7 @@ chapters:
 
 ### 6.1 2.7 质量证据门禁
 
-从 2026-12-23 起，新读本、重制正文或任何不同于 2.6 旧基线的章节还须在 manifest 中提供 `quality_evidence`。证据文件绑定当前正文/来源/三方向独立审查报告/全书终审/技术检查；`pilot: true` 的课程在发布前还必须有绑定同一候选包的所有者 `pilot_approval`。格式与人工签核边界见[课程质量证据门禁](quality-gate.md)。2.6 已公开 17 章按 `legacy-publication-baseline.yaml` 原样兼容；旧正文改动不再享有兼容例外。
+从 2026-12-23 返工起，新读本、重制正文或任何不同于 2.6 旧基线的章节须在 manifest 中提供 `quality_evidence`（`course-quality-v2`）。可信政策 `quality-policy.yaml` 决定首门试点身份、允许范围、必需覆盖/技术检查；内容指纹覆盖实际正文、引用资产和来源成员，发布清单指纹覆盖证据与最终 PDF/HTML/源包哈希；所有者批准独立存放在政策指定的 `approvals/` 文件，不嵌入 evidence。旧 `course-quality-v1` 与自声明 `pilot_approval` 不再接受。格式、机器/人工边界与身份局限见[课程质量证据门禁](quality-gate.md)。2.6 已公开 17 章按 `legacy-publication-baseline.yaml` 原样兼容；旧正文改动不再享有兼容例外。
 
 ## 7. 本地管理（Course Studio）
 

@@ -11,7 +11,7 @@ from pathlib import Path
 import yaml
 
 import server
-from quality_gate import DIRECTIONS, candidate_bundle_sha256
+import quality_gate as qg
 from studio_store import StoreError, StudioStore
 
 REPO = Path(__file__).resolve().parents[2]
@@ -60,22 +60,48 @@ class StudioStoreTest(unittest.TestCase):
     def course_summary(self, course_id="regression-analysis"):
         return next(course for course in self.store.overview()["courses"] if course["id"] == course_id)
 
-    def _install_quality_evidence(self, chapter_id, body_sha, *, pilot=False, approval=False):
+    def _install_quality_evidence(self, chapter_id, body_sha, *, approval=False):
         reviews = self.root / "docs/course-collection/reviews"
         reviews.mkdir(parents=True, exist_ok=True)
         report = reviews / f"{chapter_id}-review.md"
-        report.write_text("# 独立审查\n\n逐节覆盖，无未解决实质问题。\n", encoding="utf-8")
+        report.write_text("# 独立审查\n\n完整三方向、逐节覆盖，无未解决实质问题。\n", encoding="utf-8")
         book_report = reviews / "book-review.md"
         book_report.write_text("# 全书终审\n\n一致。\n", encoding="utf-8")
         tech = reviews / "technical-checks.txt"
         tech.write_text("static gate passed\n", encoding="utf-8")
+        artifacts = reviews / "artifacts"
+        artifacts.mkdir(parents=True, exist_ok=True)
+        pdf = artifacts / "book.pdf"; pdf.write_bytes(b"%PDF-1.4\nfixture pdf\n")
+        html = artifacts / "book.html"; html.write_text("<!doctype html><title>fixture</title>\n", encoding="utf-8")
+        source_zip = artifacts / "source.zip"; source_zip.write_bytes(b"PK\x05\x06" + b"\x00" * 18)
+        # The temp copy gets its own fixture policy; the real my-blog policy is never changed by tests.
+        policy = {
+            "schema": qg.POLICY_SCHEMA, "policy_version": 1, "regime": "test_fixture",
+            "require_owner_approval": True, "approval_kind": "pilot_publication",
+            "pilots": {"regression-analysis": {
+                "course_id": "regression-analysis", "registered_units": 18,
+                "allowed_publish_units": [chapter_id],
+                "approval_file": "docs/course-collection/approvals/regression-analysis-pilot.yaml",
+                "require_full_reviews": True,
+                "required_technical_checks": ["static-gate"],
+                "required_deliverable_kinds": ["pdf", "html", "source"],
+                "required_coverage": {chapter_id: [{"id": "sec-1", "label": "fixture section", "allow_not_applicable": False}]},
+            }},
+        }
+        (self.root / "docs/course-collection/quality-policy.yaml").write_text(
+            yaml.safe_dump(policy, allow_unicode=True, sort_keys=False), encoding="utf-8")
         manifest = self.store.load_manifest("regression-analysis")
+        mc = next(c for c in manifest["chapters"] if c["id"] == chapter_id)
         source = manifest["sources"][0]
         cand = body_sha
+        locator = mc.get("source_locator") or "stat501/Lesson01.html"
+        member_sha = "b2c631a5de59a9f2a56ee46979d4bda6020db8862d270f78a942f07610749ad0"
+        assets = []
+        content_digest = qg.chapter_content_sha256(chapter_id, cand, locator, member_sha, assets)
         ev = {
-            "schema": "course-quality-v1", "course_id": "regression-analysis",
+            "schema": qg.SCHEMA, "course_id": "regression-analysis",
             "reader_id": "regression-analysis", "candidate_version": "2.7.0-test",
-            "captured_at": "2026-12-23", "producer": "lead", "pilot": pilot,
+            "captured_at": "2026-12-23", "producer": "lead", "pilot": True,
             "source": {
                 "id": source["id"], "archive_sha256": source["sha256"],
                 "license": source["rights"]["license"], "license_url": source["rights"].get("license_url", ""),
@@ -83,18 +109,19 @@ class StudioStoreTest(unittest.TestCase):
             "chapters": {
                 chapter_id: {
                     "candidate_sha256": cand,
-                    "source_locator": "stat501/Lesson01.html",
-                    "source_sha256": "c" * 64,
+                    "source_locator": locator, "source_sha256": member_sha,
+                    "assets": assets, "chapter_content_sha256": content_digest,
                     "coverage_complete": True,
-                    "coverage": [{"source_locator": "Lesson01.html#1.1", "candidate_locator": "1.1",
-                                  "status": "covered", "evidence": "逐节对照。"}],
+                    "coverage": [{"section_id": "sec-1", "source_locator": "Lesson01.html#1.1",
+                                  "candidate_locator": "1.1", "status": "covered", "evidence": "逐节对照。"}],
                     "reviews": {direction: {
                         "status": "passed", "reviewer": "independent-reviewer",
                         "reviewed_at": "2026-12-23T10:00:00+08:00",
-                        "candidate_sha256": cand,
+                        "scope": "full_chapter", "candidate_sha256": cand,
+                        "candidate_content_sha256": content_digest,
                         "report": f"docs/course-collection/reviews/{chapter_id}-review.md",
                         "report_sha256": hashlib.sha256(report.read_bytes()).hexdigest(),
-                    } for direction in DIRECTIONS},
+                    } for direction in qg.DIRECTIONS},
                     "issues": [],
                 }
             },
@@ -110,15 +137,28 @@ class StudioStoreTest(unittest.TestCase):
                 "evidence": "docs/course-collection/reviews/technical-checks.txt",
                 "sha256": hashlib.sha256(tech.read_bytes()).hexdigest(),
             }],
+            "deliverables": [
+                {"kind": "pdf", "path": "docs/course-collection/reviews/artifacts/book.pdf", "sha256": hashlib.sha256(pdf.read_bytes()).hexdigest()},
+                {"kind": "html", "path": "docs/course-collection/reviews/artifacts/book.html", "sha256": hashlib.sha256(html.read_bytes()).hexdigest()},
+                {"kind": "source", "path": "docs/course-collection/reviews/artifacts/source.zip", "sha256": hashlib.sha256(source_zip.read_bytes()).hexdigest()},
+            ],
         }
-        bundle = candidate_bundle_sha256(ev)
-        ev["candidate_bundle_sha256"] = bundle
-        ev["book_review"]["candidate_bundle_sha256"] = bundle
+        bundle = qg.candidate_bundle_sha256(ev)
+        ev["content_fingerprint"] = bundle
+        ev["book_review"]["content_fingerprint"] = bundle
+        ev["release_fingerprint"] = qg.release_fingerprint(ev)
         if approval:
-            ev["pilot_approval"] = {
+            app = {
+                "schema": qg.APPROVAL_SCHEMA, "approval_kind": "pilot_publication",
+                "reader_id": "regression-analysis", "course_id": "regression-analysis",
                 "approved_by": "owner", "approved_at": "2026-12-23T12:00:00+08:00",
-                "quote": "同意发布", "candidate_bundle_sha256": bundle,
+                "quote": "fixture only: owner approval for temp test",
+                "content_fingerprint": bundle, "release_fingerprint": ev["release_fingerprint"],
+                "scope": {"chapters": [chapter_id], "deliverables": ["pdf", "html", "source"]},
             }
+            app_path = self.root / "docs/course-collection/approvals/regression-analysis-pilot.yaml"
+            app_path.parent.mkdir(parents=True, exist_ok=True)
+            app_path.write_text(yaml.safe_dump(app, allow_unicode=True, sort_keys=False), encoding="utf-8")
         path = reviews / "regression-analysis-quality.yaml"
         path.write_text(yaml.safe_dump(ev, allow_unicode=True, sort_keys=False), encoding="utf-8")
         manifest["quality_evidence"] = "docs/course-collection/reviews/regression-analysis-quality.yaml"
@@ -251,7 +291,7 @@ class StudioStoreTest(unittest.TestCase):
         self.assertEqual(caught.exception.code, "QUALITY_GATE_FAILED")
         self.assertEqual(self.course_summary()["publishedChapters"], 4)
 
-    def _new_quality_chapter(self, *, pilot=False, approval=False):
+    def _new_quality_chapter(self, *, approval=False):
         created = self.store.new_chapter({
             "reader": "regression-analysis", "slug": "lesson-test", "title": "测试新章",
             "description": "测试用新章节。", "body": "## 测试新章\n\n这是新增的测试正文。\n",
@@ -261,12 +301,12 @@ class StudioStoreTest(unittest.TestCase):
             "description": created["description"], "body": created["body"], "mode": "reviewing",
             "bodyVersion": created["bodyVersion"], "metaVersion": created["metaVersion"],
         })
-        self._install_quality_evidence("lesson-test", saved["bodyVersion"], pilot=pilot, approval=approval)
+        self._install_quality_evidence("lesson-test", saved["bodyVersion"], approval=approval)
         # 清单新增 quality_evidence 后 metaVersion 会变化；发布请求须使用最新版本。
         return self.store.chapter_detail("regression-analysis", "lesson-test")
 
     def test_new_chapter_with_complete_quality_evidence_publishes(self):
-        saved = self._new_quality_chapter(pilot=False)
+        saved = self._new_quality_chapter(approval=True)
         published = self.store.publish_chapter({
             "reader": "regression-analysis", "slug": "lesson-test", "confirm_review": True,
             "bodyVersion": saved["bodyVersion"], "metaVersion": saved["metaVersion"],
@@ -275,7 +315,7 @@ class StudioStoreTest(unittest.TestCase):
         self.assertEqual(self.course_summary()["publishedChapters"], 5)
 
     def test_pilot_without_owner_approval_is_blocked(self):
-        saved = self._new_quality_chapter(pilot=True, approval=False)
+        saved = self._new_quality_chapter(approval=False)
         with self.assertRaises(StoreError) as caught:
             self.store.publish_chapter({
                 "reader": "regression-analysis", "slug": "lesson-test", "confirm_review": True,
@@ -286,7 +326,7 @@ class StudioStoreTest(unittest.TestCase):
         self.assertEqual(self.course_summary()["publishedChapters"], 4)
 
     def test_pilot_with_bound_owner_approval_publishes(self):
-        saved = self._new_quality_chapter(pilot=True, approval=True)
+        saved = self._new_quality_chapter(approval=True)
         published = self.store.publish_chapter({
             "reader": "regression-analysis", "slug": "lesson-test", "confirm_review": True,
             "bodyVersion": saved["bodyVersion"], "metaVersion": saved["metaVersion"],

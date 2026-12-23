@@ -466,7 +466,7 @@ def audit(root: Path, *, check_site: bool = True, check_math: bool = True):
             # 防重复上架/错配：公开正文中的 manifest_id 必须来自本课
     # ---- ITERLIGHT 2.7 课程质量证据 / 旧版兼容基线 ----
     # 公开正文逐章哈希已在上方验证与 manifest 绑定一致。旧课程只有在正文仍等于
-    # legacy 基线时才能沿用兼容；任何新正文或改动过的旧正文都必须有 course-quality-v1。
+    # legacy 基线时才能沿用兼容；任何新正文或改动过的旧正文都必须有 course-quality-v2 与可信政策证据。
     for cid, m in manifests.items():
         hashes = {
             c['manifest_id']: hashlib.sha256(c['body'].encode('utf-8')).hexdigest()

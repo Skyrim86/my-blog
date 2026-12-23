@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""ITERLIGHT 2.7 课程质量证据门禁（course-quality-v1）。
+"""ITERLIGHT 2.7 返工版课程质量证据门禁（course-quality-v2）。
 
-这个模块不声称能自动证明数学或翻译正确。它只检查可确定的事实：
-* 候选正文、来源快照、审查报告、全书报告与技术检查证据之间的哈希绑定；
-* 每个已审章节有完整覆盖记录与三方向独立审查，且没有未解决的 P0–P2 问题；
-* 试点课程必须有绑定同一候选包的所有者批准（不得用空值或自填布尔值绕过）；
-* 2.7 之前已公开的旧课程按 legacy 基线兼容；旧正文一旦变化，不再享有兼容例外。
-
-规则说明与人工签核边界见 docs/course-collection/quality-gate.md。
+不声称自动证明数学或翻译正确；只检查可确定的事实：
+* 可信政策（quality-policy.yaml）确定试点身份、允许范围、必需覆盖/技术检查；
+* 实际正文 + 引用资产 + 来源版本/成员计算内容指纹；资产变更使审查失效；
+* 审查报告必须绑定章节内容指纹；完整复审或“基线审核+增量复核”显式区分；
+* 待发布清单指纹绑定全部证据与最终交付物；所有者批准单独存放且绑定两层指纹；
+* 旧课程仅按 legacy 基线原样兼容；旧正文改动必须走当前证据门禁。
+身份说明：CI 仅能验证独立批准记录的结构及版本绑定，不能认证“是谁”在现实世界作出批准。
 """
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
 import re
@@ -21,16 +22,21 @@ from typing import Any
 
 import yaml
 
-SCHEMA = "course-quality-v1"
+SCHEMA = "course-quality-v2"
+POLICY_SCHEMA = "course-quality-policy-v1"
+POLICY_PATH = "docs/course-collection/quality-policy.yaml"
+APPROVAL_SCHEMA = "course-owner-approval-v1"
 LEGACY_SCHEMA = "course-legacy-publication-baseline-v1"
 LEGACY_PATH = "docs/course-collection/legacy-publication-baseline.yaml"
 DIRECTIONS = ("fidelity", "specialist", "language")
 ISSUE_SEVERITIES = {"P0", "P1", "P2", "P3"}
-ISSUE_STATUSES = {"open", "resolved", "verified", "closed", "accepted", "not_an_issue"}
+ISSUE_STATUSES = {"open", "resolved", "verified", "closed", "accepted", "not_an_issue", "blocked"}
 SUBSTANTIVE = {"P0", "P1", "P2"}
 RESOLVED_OR_NOT_ISSUE = {"resolved", "verified", "closed", "not_an_issue"}
 COVERAGE_STATUSES = {"covered", "not_applicable"}
+REVIEW_SCOPES = {"full_chapter", "delta"}
 SHA_RE = re.compile(r"^[0-9a-f]{64}$")
+FIG_REF_RE = re.compile(r"\{\{<\s*reader-figure\b[^>]*?\bsrc\s*=\s*[\"']([^\"']+)[\"']")
 
 
 def sha256_bytes(data: bytes) -> str:
@@ -43,6 +49,11 @@ def sha256_file(path: Path) -> str:
         for block in iter(lambda: fh.read(1024 * 1024), b""):
             h.update(block)
     return h.hexdigest()
+
+
+def canonical_sha(payload: Any) -> str:
+    encoded = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return sha256_bytes(encoded)
 
 
 def _read_yaml(path: Path) -> Any:
@@ -63,17 +74,81 @@ def _safe_repo_path(root: Path, rel: Any) -> Path | None:
     return p
 
 
+def load_policy(root: Path) -> tuple[dict, list[str]]:
+    path = root / POLICY_PATH
+    if not path.is_file():
+        return {}, [f"缺少可信课程质量政策 {POLICY_PATH}；不能接受候选自声明的试点/范围/必需检查"]
+    try:
+        data = _read_yaml(path) or {}
+    except Exception as exc:
+        return {}, [f"读取可信质量政策失败：{exc}"]
+    errors: list[str] = []
+    if not isinstance(data, dict):
+        return {}, ["可信质量政策顶层必须是映射"]
+    if data.get("schema") != POLICY_SCHEMA:
+        errors.append(f"可信质量政策 schema 必须是 {POLICY_SCHEMA}")
+    if not isinstance(data.get("pilots"), dict):
+        errors.append("可信质量政策缺少 pilots 映射")
+    return data, errors
+
+
 def candidate_bundle_sha256(evidence: dict) -> str:
-    """候选包指纹只取决于各章正文哈希（按章节 id 排序），不依赖人工填写的描述。"""
+    """v2 内容指纹：实际章节正文、引用资产、来源成员；由 validate_quality 基于实际文件重算。"""
     chapters = evidence.get("chapters")
     if not isinstance(chapters, dict):
         return ""
-    payload = [
-        {"id": cid, "candidate_sha256": (c.get("candidate_sha256") if isinstance(c, dict) else None)}
-        for cid, c in sorted(chapters.items())
-    ]
-    encoded = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
-    return sha256_bytes(encoded)
+    source = evidence.get("source") if isinstance(evidence.get("source"), dict) else {}
+    chapter_payload = []
+    for cid, ch in sorted(chapters.items()):
+        if not isinstance(ch, dict):
+            continue
+        assets = ch.get("assets") if isinstance(ch.get("assets"), list) else []
+        normalized_assets = [
+            {"ref": a.get("ref"), "sha256": a.get("sha256")}
+            for a in assets if isinstance(a, dict)
+        ]
+        normalized_assets.sort(key=lambda a: str(a.get("ref")))
+        chapter_payload.append({
+            "id": cid,
+            "candidate_sha256": ch.get("candidate_sha256"),
+            "source_locator": ch.get("source_locator"),
+            "source_sha256": ch.get("source_sha256"),
+            "assets": normalized_assets,
+        })
+    payload = {
+        "schema": "course-content-v1",
+        "course_id": evidence.get("course_id"),
+        "reader_id": evidence.get("reader_id"),
+        "source": {
+            "id": source.get("id"),
+            "archive_sha256": source.get("archive_sha256"),
+            "license": source.get("license"),
+            "license_url": source.get("license_url"),
+        },
+        "chapters": chapter_payload,
+    }
+    return canonical_sha(payload)
+
+
+def chapter_content_sha256(chapter_id: str, candidate_sha256: str, source_locator: str, source_sha256: str, assets: list[dict]) -> str:
+    normalized_assets = sorted(
+        [{"ref": a.get("ref"), "sha256": a.get("sha256")} for a in assets], key=lambda a: str(a.get("ref"))
+    )
+    return canonical_sha({
+        "schema": "course-chapter-content-v1",
+        "id": chapter_id,
+        "candidate_sha256": candidate_sha256,
+        "source_locator": source_locator,
+        "source_sha256": source_sha256,
+        "assets": normalized_assets,
+    })
+
+
+def release_fingerprint(evidence: dict) -> str:
+    """最终批准绑定指纹：evidence 全文（除该派生字段）+ 其中声明且经实际校验的 deliverables 哈希。"""
+    payload = copy.deepcopy(evidence)
+    payload.pop("release_fingerprint", None)
+    return canonical_sha(payload)
 
 
 def load_legacy_baseline(root: Path) -> tuple[dict, list[str]]:
@@ -94,14 +169,7 @@ def load_legacy_baseline(root: Path) -> tuple[dict, list[str]]:
     return readers, errors
 
 
-def legacy_errors_for_chapters(
-    root: Path,
-    reader_id: str,
-    chapter_hashes: dict[str, str],
-    *,
-    baseline: dict | None = None,
-) -> tuple[list[str], list[str]]:
-    """没有 course-quality-v1 证据的章节只允许等于旧基线哈希。"""
+def legacy_errors_for_chapters(root: Path, reader_id: str, chapter_hashes: dict[str, str], *, baseline: dict | None = None) -> tuple[list[str], list[str]]:
     if baseline is None:
         baseline, errors = load_legacy_baseline(root)
     else:
@@ -109,24 +177,20 @@ def legacy_errors_for_chapters(
     entries = baseline.get(reader_id) if isinstance(baseline, dict) else None
     if not isinstance(entries, dict):
         if chapter_hashes:
-            errors.append(
-                f"{reader_id}: 缺少 2.7 质量证据且没有旧课程兼容基线，已发布章节不能通过"
-            )
+            errors.append(f"{reader_id}: 缺少 2.7 质量证据且没有旧课程兼容基线，已发布章节不能通过")
         return errors, []
     for chid, digest in chapter_hashes.items():
         old = entries.get(chid)
         if not isinstance(old, str) or not SHA_RE.fullmatch(old):
-            errors.append(f"{reader_id}/{chid}: 没有旧课程兼容基线；须提供 course-quality-v1 证据")
+            errors.append(f"{reader_id}/{chid}: 没有旧课程兼容基线；须提供 {SCHEMA} 证据")
         elif old != digest:
             errors.append(
-                f"{reader_id}/{chid}: 正文已不同于 2.7 前的旧基线（{digest[:12]}… != {old[:12]}…），"
-                "不能沿用旧版兼容例外；须提供当前候选的 course-quality-v1 证据"
+                f"{reader_id}/{chid}: 正文已不同于 2.7 前的旧基线（{digest[:12]}… != {old[:12]}…），不能沿用旧版兼容例外；须提供当前候选的 {SCHEMA} 证据"
             )
     return errors, []
 
 
 def _archive_member_sha(local_archive: Path, locator: str) -> str | None:
-    """返回 zip 内成员哈希；非 zip 或找不到时返回 None。"""
     if not local_archive.is_file() or not zipfile.is_zipfile(local_archive):
         return None
     with zipfile.ZipFile(local_archive) as zf:
@@ -140,6 +204,58 @@ def _archive_member_sha(local_archive: Path, locator: str) -> str | None:
         return sha256_bytes(zf.read(names[name]))
 
 
+def _extract_figure_refs(body: str) -> list[str]:
+    refs = FIG_REF_RE.findall(body)
+    return sorted(set(refs))
+
+
+def _validate_review_record(root: Path, prefix: str, direction: str, rv: Any, *, producer: str, body_sha: str, chapter_digest: str, require_full: bool) -> list[str]:
+    errors: list[str] = []
+    if not isinstance(rv, dict):
+        return [f"{prefix}: 缺少 {direction} 审阅记录"]
+    label = f"{prefix}/{direction}"
+    if rv.get("status") != "passed":
+        errors.append(f"{label}: 审阅未通过")
+    reviewer = rv.get("reviewer")
+    if not isinstance(reviewer, str) or not reviewer.strip():
+        errors.append(f"{label}: 缺少 reviewer")
+    elif reviewer.strip() == producer.strip():
+        errors.append(f"{label}: 审阅者不能是生成者 {producer!r}")
+    for field in ("reviewed_at", "scope", "report", "report_sha256"):
+        if not isinstance(rv.get(field), str) or not rv.get(field, "").strip():
+            errors.append(f"{label}: 缺少 {field}")
+    if rv.get("report_sha256") not in (None, "") and not SHA_RE.fullmatch(str(rv.get("report_sha256"))):
+        errors.append(f"{label}: report_sha256 格式不合法")
+    scope = rv.get("scope")
+    if scope not in REVIEW_SCOPES:
+        errors.append(f"{label}: scope 必须为 full_chapter 或 delta，当前 {scope!r}")
+    if rv.get("candidate_sha256") != body_sha:
+        errors.append(f"{label}: 未绑定当前章节正文哈希")
+    if rv.get("candidate_content_sha256") != chapter_digest:
+        errors.append(f"{label}: 未绑定当前章节内容指纹（正文+资产+来源），须重新审查")
+    report_path = _safe_repo_path(root, rv.get("report"))
+    if report_path is None or not report_path.is_file():
+        errors.append(f"{label}: 审阅报告不存在：{rv.get('report')!r}")
+    elif rv.get("report_sha256") != sha256_file(report_path):
+        errors.append(f"{label}: 审阅报告哈希不一致")
+    if scope == "delta":
+        for field in ("baseline_content_sha256", "baseline_report", "baseline_report_sha256", "changed_scope"):
+            if not isinstance(rv.get(field), str) or not rv.get(field, "").strip():
+                errors.append(f"{label}: 增量复核缺少 {field}")
+        if rv.get("baseline_content_sha256") and rv.get("baseline_content_sha256") == chapter_digest:
+            errors.append(f"{label}: delta 复核的基线与当前内容指纹相同；相同内容应走 full_chapter 审核而不是增量复核")
+        brp = _safe_repo_path(root, rv.get("baseline_report"))
+        if brp is None or not brp.is_file():
+            errors.append(f"{label}: 基线审核报告不存在：{rv.get('baseline_report')!r}")
+        elif rv.get("baseline_report_sha256") != sha256_file(brp):
+            errors.append(f"{label}: 基线审核报告哈希不一致")
+        if report_path is not None and brp is not None and report_path.resolve() == brp.resolve():
+            errors.append(f"{label}: 增量复核报告不能与基线审核报告是同一文件")
+    if require_full and scope != "full_chapter":
+        errors.append(f"{label}: 关键发布门禁要求全篇三方向复审（scope=full_chapter），当前为 {scope!r}；不得用增量/基线报告替代全篇复审")
+    return errors
+
+
 def validate_quality(
     root: Path,
     manifest: dict,
@@ -149,12 +265,6 @@ def validate_quality(
     require_publish_ready: bool = True,
     target_chapter: str | None = None,
 ) -> tuple[list[str], list[str], list[str]]:
-    """校验 manifest.quality_evidence 指向的课程质量证据。
-
-    chapter_hashes 为当前实际正文哈希（manifest_id -> sha256）；缺省从 course-chapters 读取。
-    target_chapter 仅用于 Course Studio 发布单个章节：仍校验整份证据的绑定与报告完整性，
-    但把发布阻断聚焦在该章的证据/批准上。
-    """
     errors: list[str] = []
     warnings: list[str] = []
     notes: list[str] = []
@@ -170,41 +280,52 @@ def validate_quality(
         return [f"{reader_id}: 读取质量证据 {rel} 失败：{exc}"], warnings, notes
     if not isinstance(evidence, dict):
         return [f"{reader_id}: 质量证据顶层必须是映射"], warnings, notes
+
+    policy, policy_errors = load_policy(root)
+    errors.extend(policy_errors)
+    pilots = policy.get("pilots") if isinstance(policy.get("pilots"), dict) else {}
+    policy_entry = pilots.get(reader_id) if isinstance(pilots.get(reader_id), dict) else None
+    if policy_entry is None:
+        return errors + [f"{reader_id}: 未在可信质量政策中登记为试点；拒绝自声明试点/普通课程绕过"], warnings, notes
+
+    # Trusted policy, not candidate-supplied evidence, decides whether this reader is the first pilot.
+    is_registered_pilot = True
+    if evidence.get("pilot") is not True:
+        errors.append(f"{reader_id}: 可信政策将本读本登记为首门试点；证据的 pilot={evidence.get('pilot')!r} 不能取消首门审批（禁止改 pilot=true 为 false 绕过）")
+    if "pilot_approval" in evidence:
+        errors.append(f"{reader_id}: 批准记录不得嵌入候选 evidence；必须存放在可信政策指定的独立所有者批准文件")
     if evidence.get("schema") != SCHEMA:
         errors.append(f"{reader_id}: 质量证据 schema 必须是 {SCHEMA}")
     if evidence.get("reader_id") != reader_id:
         errors.append(f"{reader_id}: 质量证据 reader_id 不匹配（{evidence.get('reader_id')!r}）")
     if evidence.get("course_id") != manifest.get("course_id"):
         errors.append(f"{reader_id}: 质量证据 course_id 与 manifest 不匹配")
-    candidate_version = evidence.get("candidate_version")
-    if not isinstance(candidate_version, str) or not candidate_version.strip():
-        errors.append(f"{reader_id}: 质量证据缺少 candidate_version")
-    captured_at = evidence.get("captured_at")
-    if not isinstance(captured_at, str) or not captured_at.strip():
-        errors.append(f"{reader_id}: 质量证据缺少 captured_at")
+    for field in ("candidate_version", "captured_at", "producer"):
+        if not isinstance(evidence.get(field), str) or not evidence.get(field, "").strip():
+            errors.append(f"{reader_id}: 质量证据缺少 {field}")
+    producer = str(evidence.get("producer") or "")
 
-    manifest_chapters = {
-        c.get("id"): c for c in (manifest.get("chapters") or []) if isinstance(c, dict) and c.get("id")
-    }
+    allowed_units = policy_entry.get("allowed_publish_units")
+    if not isinstance(allowed_units, list) or not allowed_units:
+        errors.append(f"{reader_id}: 可信政策缺少 allowed_publish_units")
+        allowed_units = []
+    manifest_chapters = {c.get("id"): c for c in (manifest.get("chapters") or []) if isinstance(c, dict) and c.get("id")}
     evidence_chapters = evidence.get("chapters")
     if not isinstance(evidence_chapters, dict) or not evidence_chapters:
         return errors + [f"{reader_id}: 质量证据缺少 chapters"], warnings, notes
+    expected_ids = sorted(allowed_units)
+    actual_ids = sorted(evidence_chapters.keys())
+    if actual_ids != expected_ids:
+        missing = sorted(set(expected_ids) - set(actual_ids))
+        extra = sorted(set(actual_ids) - set(expected_ids))
+        if missing:
+            errors.append(f"{reader_id}: 可信试点范围缺少批准单元 {missing}")
+        if extra:
+            errors.append(f"{reader_id}: 候选超出批准试点范围或包含未登记单元 {extra}")
 
-    # 候选包指纹必须与证据内全部章节哈希一致。
-    expected_bundle = candidate_bundle_sha256(evidence)
-    declared_bundle = evidence.get("candidate_bundle_sha256")
-    if declared_bundle != expected_bundle:
-        errors.append(
-            f"{reader_id}: 候选包指纹与章节哈希不一致（证据 {str(declared_bundle)[:12]}…，实际 {expected_bundle[:12]}…）"
-        )
-
-    # 来源快照绑定到 manifest 的主来源。
     source_info = evidence.get("source") if isinstance(evidence.get("source"), dict) else {}
     source_id = source_info.get("id")
-    manifest_source = next(
-        (s for s in (manifest.get("sources") or []) if isinstance(s, dict) and s.get("id") == source_id),
-        None,
-    )
+    manifest_source = next((s for s in (manifest.get("sources") or []) if isinstance(s, dict) and s.get("id") == source_id), None)
     if manifest_source is None:
         errors.append(f"{reader_id}: 质量证据 source.id {source_id!r} 不在 manifest.sources")
     else:
@@ -213,46 +334,57 @@ def validate_quality(
         if source_info.get("license") != (manifest_source.get("rights") or {}).get("license"):
             errors.append(f"{reader_id}: 质量证据 license 与 manifest 来源许可不一致")
         local = manifest_source.get("local_archive")
-        local_archive = (root / str(local)).resolve() if local else None
-        if local_archive and local_archive.is_file():
+        # Read-only source archive may live in the trusted process zone (../work/... or ../source-archive).
+        # Unlike candidate-written evidence/deliverables, this path comes from the manifest + trusted source id;
+        # only a read/hash is performed, never a write.
+        local_archive = None
+        if isinstance(local, str) and local.strip():
+            try:
+                candidate_archive = (root / local).resolve()
+                if candidate_archive.is_file():
+                    local_archive = candidate_archive
+            except Exception:
+                local_archive = None
+        archive_ok = bool(local_archive and local_archive.is_file())
+        if archive_ok:
             got_archive = sha256_file(local_archive)
             if got_archive != str(manifest_source.get("sha256", "")).lower():
                 errors.append(f"{reader_id}: 来源归档当前哈希与 manifest 不一致")
-            for chid, ch in evidence_chapters.items():
-                if not isinstance(ch, dict):
-                    continue
+            notes.append(f"{reader_id}: 来源归档字节已在本机实际复算 sha256={got_archive[:12]}…")
+        else:
+            # CI lacks process-zone originals. Never claim we hashed them; release still needs local technical evidence.
+            warnings.append(f"{reader_id}: 本机不可取得来源归档：未验证来源归档实际字节，仅校验 evidence 中已登记哈希与字段，不作实际复算")
+        for chid, ch in evidence_chapters.items():
+            if isinstance(ch, dict) and archive_ok:
                 locator = ch.get("source_locator")
                 if isinstance(locator, str) and locator:
                     got = _archive_member_sha(local_archive, locator)
                     if got is None:
                         errors.append(f"{reader_id}/{chid}: 来源归档中找不到 {locator!r}")
                     elif ch.get("source_sha256") != got:
-                        errors.append(
-                            f"{reader_id}/{chid}: source_sha256 与归档内 {locator} 不一致"
-                        )
-        else:
-            warnings.append(f"{reader_id}: 本机无来源归档，跳过归档成员哈希复算（CI 正常口径）")
+                        errors.append(f"{reader_id}/{chid}: source_sha256 与归档内 {locator} 不一致")
 
-    producer = evidence.get("producer")
-    if not isinstance(producer, str) or not producer.strip():
-        errors.append(f"{reader_id}: 质量证据缺少 producer（用于判断审阅独立性）")
+    overall_content = candidate_bundle_sha256({**evidence, "schema": SCHEMA})
+    if evidence.get("content_fingerprint") != overall_content:
+        errors.append(
+            f"{reader_id}: 内容指纹与证据/实际不符（证据 {str(evidence.get('content_fingerprint'))[:12]}…，按证据计算 {overall_content[:12]}…）"
+        )
 
-    # 逐章证据
-    for chid, ch in evidence_chapters.items():
+    actual_snapshot: dict[str, dict] = {}
+    for chid in sorted(evidence_chapters):
+        ch = evidence_chapters.get(chid)
         if not isinstance(ch, dict):
             errors.append(f"{reader_id}/{chid}: 质量证据章节条目不是映射")
             continue
         prefix = f"{reader_id}/{chid}"
-        if chid not in manifest_chapters:
+        mc = manifest_chapters.get(chid)
+        if mc is None:
             errors.append(f"{prefix}: 不在 manifest.chapters 中")
             continue
-        mc = manifest_chapters[chid]
-        # manifest 没有 slug；以 data/textbooks 同名的公开索引/正文文件路径为准，由调用方提供哈希。
         actual = (chapter_hashes or {}).get(chid)
         if actual is None:
-            # 从公开读本索引找 slug；找不到时退回章节 id 同名文件。
-            slug = chid
             book_path = root / "data" / "textbooks" / f"{reader_id}.yaml"
+            slug = chid
             if book_path.is_file():
                 try:
                     book = _read_yaml(book_path) or {}
@@ -272,60 +404,140 @@ def validate_quality(
         tr_sha = ((mc.get("translation") or {}).get("manuscript_sha256"))
         if tr_sha and actual is not None and tr_sha != actual:
             errors.append(f"{prefix}: manifest 绑定哈希与当前正文不一致")
-        if not isinstance(ch.get("source_locator"), str) or not ch.get("source_locator"):
+        locator = ch.get("source_locator")
+        if not isinstance(locator, str) or not locator:
             errors.append(f"{prefix}: 缺少 source_locator")
-        if not isinstance(ch.get("source_sha256"), str) or not SHA_RE.fullmatch(ch["source_sha256"]):
+        source_sha = ch.get("source_sha256")
+        if not isinstance(source_sha, str) or not SHA_RE.fullmatch(source_sha):
             errors.append(f"{prefix}: source_sha256 缺失或格式不合法")
 
+        # Actual referenced assets (publication figures). Hashes are recomputed, never trusted from declarations.
+        body = None
+        if actual is not None:
+            # Locate the same body file again for reference scanning.
+            book_path = root / "data" / "textbooks" / f"{reader_id}.yaml"
+            slug = chid
+            if book_path.is_file():
+                try:
+                    book = _read_yaml(book_path) or {}
+                    found = next((x for x in (book.get("chapters") or []) if isinstance(x, dict) and x.get("manifest_id") == chid), None)
+                    if found and found.get("slug"):
+                        slug = str(found["slug"])
+                except Exception:
+                    pass
+            bp = root / "course-chapters" / reader_id / f"{slug}.md"
+            if bp.is_file():
+                body = bp.read_text(encoding="utf-8")
+        if body is not None:
+            refs = _extract_figure_refs(body)
+            evidence_assets = ch.get("assets")
+            actual_assets: list[dict] = []
+            if not isinstance(evidence_assets, list):
+                errors.append(f"{prefix}: 缺少 assets 清单（须逐个列出参与出版的引用资产及哈希）")
+                evidence_assets = []
+            seen_refs = set()
+            by_ref = {}
+            for item in evidence_assets:
+                if not isinstance(item, dict) or not isinstance(item.get("ref"), str):
+                    errors.append(f"{prefix}: assets 条目不合法")
+                    continue
+                ref = item["ref"]
+                if ref in seen_refs:
+                    errors.append(f"{prefix}: assets 引用重复 {ref}")
+                    continue
+                seen_refs.add(ref)
+                if ref not in refs:
+                    errors.append(f"{prefix}: assets 含正文未引用的资产 {ref}")
+                    continue
+                expected_rel = f"assets/images/course-reader/{ref}"
+                apath = _safe_repo_path(root, item.get("path"))
+                if apath is None or not apath.is_file():
+                    errors.append(f"{prefix}: 引用资产不存在 {item.get('path')!r}")
+                    continue
+                try:
+                    apath.relative_to((root / "assets/images/course-reader").resolve())
+                except ValueError:
+                    errors.append(f"{prefix}: 引用资产路径越界 {item.get('path')!r}")
+                    continue
+                if item.get("path") != expected_rel:
+                    errors.append(f"{prefix}: 资产 {ref} 的登记路径应为 {expected_rel}，当前 {item.get('path')!r}")
+                got = sha256_file(apath)
+                if item.get("sha256") != got:
+                    errors.append(f"{prefix}: 引用资产 {ref} 哈希与证据不一致（实际 {got[:12]}…）")
+                by_ref[ref] = {"ref": ref, "path": expected_rel, "sha256": got}
+                actual_assets.append(by_ref[ref])
+            for ref in refs:
+                if ref not in seen_refs:
+                    errors.append(f"{prefix}: 正文引用的资产 {ref} 未登记在证据 assets；可能图像变化未经审查")
+            actual_assets.sort(key=lambda a: a["ref"])
+        else:
+            actual_assets = []
+            errors.append(f"{prefix}: 不能读取实际正文以复算引用资产")
+
+        chapter_digest = chapter_content_sha256(chid, str(actual or declared or ""), str(locator or ""), str(source_sha or ""), actual_assets)
+        if ch.get("chapter_content_sha256") != chapter_digest:
+            errors.append(f"{prefix}: chapter_content_sha256 与当前正文/引用资产/来源不一致（实际 {chapter_digest[:12]}…）")
+
+        # Trusted required sections: no omitted/duplicate section, no unsupported not_applicable.
+        required_cov = policy_entry.get("required_coverage", {}).get(chid) if isinstance(policy_entry.get("required_coverage"), dict) else None
+        if not isinstance(required_cov, list) or not required_cov:
+            errors.append(f"{prefix}: 可信政策缺少该章的必需覆盖清单 required_coverage")
+            required_cov = []
+        required_map = {item.get("id"): item for item in required_cov if isinstance(item, dict) and item.get("id")}
         coverage = ch.get("coverage")
+        seen_cov = set()
+        cov_by_id: dict[str, dict] = {}
+        coverage_list_for_notes = coverage if isinstance(coverage, list) else []
         if not isinstance(coverage, list) or not coverage:
             errors.append(f"{prefix}: coverage 不能为空（须逐节登记覆盖）")
-        else:
-            covered = 0
-            for i, item in enumerate(coverage):
-                if not isinstance(item, dict):
-                    errors.append(f"{prefix}: coverage[{i}] 不是映射")
-                    continue
-                for field in ("source_locator", "candidate_locator", "status", "evidence"):
-                    if not isinstance(item.get(field), str) or not item.get(field, "").strip():
-                        errors.append(f"{prefix}: coverage[{i}] 缺少 {field}")
-                status = item.get("status")
-                if status not in COVERAGE_STATUSES:
-                    errors.append(f"{prefix}: coverage[{i}].status 不合法：{status!r}")
-                elif status == "not_applicable" and not item.get("reason"):
-                    errors.append(f"{prefix}: coverage[{i}] 标 not_applicable 但缺少 reason")
-                elif status == "covered":
-                    covered += 1
-            if covered == 0:
-                errors.append(f"{prefix}: 没有任何 covered 的覆盖记录")
-            if ch.get("coverage_complete") is not True:
-                errors.append(f"{prefix}: 独立审查未确认覆盖完整（coverage_complete 必须为 true）")
+        for i, item in enumerate(coverage_list_for_notes):
+            if not isinstance(item, dict):
+                errors.append(f"{prefix}: coverage[{i}] 不是映射")
+                continue
+            sid = item.get("section_id")
+            if not isinstance(sid, str) or not sid:
+                errors.append(f"{prefix}: coverage[{i}] 缺少 section_id（必须对应可信覆盖清单）")
+                continue
+            if sid in seen_cov:
+                errors.append(f"{prefix}: coverage section_id 重复 {sid}")
+                continue
+            seen_cov.add(sid)
+            cov_by_id[sid] = item
+            for field in ("source_locator", "candidate_locator", "status", "evidence"):
+                if not isinstance(item.get(field), str) or not item.get(field, "").strip():
+                    errors.append(f"{prefix}: coverage[{sid}] 缺少 {field}")
+            status = item.get("status")
+            if status not in COVERAGE_STATUSES:
+                errors.append(f"{prefix}: coverage[{sid}].status 不合法：{status!r}")
+            if sid not in required_map:
+                # Optional extra granularity is allowed only when it is not replacing required entries.
+                if status == "not_applicable" and not item.get("reason"):
+                    errors.append(f"{prefix}: coverage[{sid}] 标 not_applicable 但缺少 reason")
+                continue
+            pol_item = required_map.get(sid) or {}
+            if status == "not_applicable":
+                if pol_item.get("allow_not_applicable") is not True:
+                    errors.append(f"{prefix}: 必要小节 {sid} 不得标 not_applicable（可信政策未给例外依据）")
+                if not isinstance(item.get("reason"), str) or not item.get("reason", "").strip():
+                    errors.append(f"{prefix}: 必要小节 {sid} 标 not_applicable 但缺少 reason")
+                if pol_item.get("allow_not_applicable") is True and pol_item.get("basis") and item.get("basis") != pol_item.get("basis"):
+                    errors.append(f"{prefix}: 必要小节 {sid} 的 not_applicable 未引用政策依据 {pol_item.get('basis')!r}")
+        missing_cov = [sid for sid in required_map if sid not in seen_cov]
+        if missing_cov:
+            errors.append(f"{prefix}: 缺少必要覆盖小节 {missing_cov[:8]}{'…' if len(missing_cov) > 8 else ''}（共 {len(missing_cov)}）")
+        if ch.get("coverage_complete") is not True:
+            errors.append(f"{prefix}: 独立审查未确认覆盖完整（coverage_complete 必须为 true）")
 
         reviews = ch.get("reviews")
+        require_full = bool(policy_entry.get("require_full_reviews")) and require_publish_ready
         if not isinstance(reviews, dict):
             errors.append(f"{prefix}: 缺少三方向 reviews")
         else:
             for direction in DIRECTIONS:
-                rv = reviews.get(direction)
-                if not isinstance(rv, dict):
-                    errors.append(f"{prefix}: 缺少 {direction} 审阅记录")
-                    continue
-                if rv.get("status") != "passed":
-                    errors.append(f"{prefix}: {direction} 审阅未通过")
-                reviewer = rv.get("reviewer")
-                if not isinstance(reviewer, str) or not reviewer.strip():
-                    errors.append(f"{prefix}: {direction} 缺少 reviewer")
-                elif isinstance(producer, str) and reviewer.strip() == producer.strip():
-                    errors.append(f"{prefix}: {direction} 审阅者不能是生成者 {producer!r}")
-                if not isinstance(rv.get("reviewed_at"), str) or not rv.get("reviewed_at"):
-                    errors.append(f"{prefix}: {direction} 缺少 reviewed_at")
-                if rv.get("candidate_sha256") != declared:
-                    errors.append(f"{prefix}: {direction} 审阅绑定的候选哈希与证据不一致")
-                report_path = _safe_repo_path(root, rv.get("report"))
-                if report_path is None or not report_path.is_file():
-                    errors.append(f"{prefix}: {direction} 审阅报告不存在：{rv.get('report')!r}")
-                elif rv.get("report_sha256") != sha256_file(report_path):
-                    errors.append(f"{prefix}: {direction} 审阅报告哈希不一致")
+                errors.extend(_validate_review_record(
+                    root, prefix, direction, reviews.get(direction), producer=producer,
+                    body_sha=str(actual or declared or ""), chapter_digest=chapter_digest, require_full=require_full,
+                ))
 
         issues = ch.get("issues", [])
         if not isinstance(issues, list):
@@ -352,28 +564,42 @@ def validate_quality(
             for field in ("location", "source_locator", "finding", "evidence"):
                 if not isinstance(issue.get(field), str) or not issue.get(field, "").strip():
                     errors.append(f"{prefix}: issue {iid} 缺少 {field}")
-            if sev in SUBSTANTIVE and status not in RESOLVED_OR_NOT_ISSUE:
-                errors.append(f"{prefix}: 仍有未解决的实质性问题 {iid}（{sev}/{status}）")
+            if sev in SUBSTANTIVE and status == "open":
+                errors.append(f"{prefix}: 尚有未解决实质性问题 {iid}（{sev}/{status}）")
+            elif sev in SUBSTANTIVE and status == "blocked":
+                if not isinstance(issue.get("blocker"), str) or not issue.get("blocker", "").strip():
+                    errors.append(f"{prefix}: 已登记外部阻断 {iid}（blocked）但缺少 blocker 说明与核查证据")
+                if require_publish_ready:
+                    errors.append(f"{prefix}: 实质问题 {iid} 处于真实外部阻断（blocked），当前不可发布；须解决或取得所有者明确接受的独立批准")
+                else:
+                    warnings.append(f"{prefix}: {iid}（{sev}）真实外部阻断，已登记且未静默通过；Reviewing 可交付，发布须解决或所有者明确接受")
+            elif sev in SUBSTANTIVE and status == "accepted":
+                if not isinstance(issue.get("acceptance_basis"), str) or not issue.get("acceptance_basis", "").strip():
+                    errors.append(f"{prefix}: 实质问题 {iid} 标 accepted 但缺少 acceptance_basis")
+                if not require_publish_ready:
+                    warnings.append(f"{prefix}: {iid}（{sev}）由候选标为 accepted；Reviewing 阶段不认证接受身份，只有独立所有者批准文件明确列出该 id 才可在发布门禁接受")
             if sev in SUBSTANTIVE and status in RESOLVED_OR_NOT_ISSUE and not issue.get("resolution"):
                 errors.append(f"{prefix}: 已解决实质性问题 {iid} 缺少 resolution")
+        actual_snapshot[chid] = {"content": chapter_digest, "assets": len(actual_assets), "coverage": len(coverage_list_for_notes), "issues": len(issues)}
         notes.append(
-            f"{prefix}: 覆盖 {len(coverage) if isinstance(coverage, list) else 0} 项，"
-            f"问题 {len(issues)} 条，其中未解决实质性 "
-            f"{sum(1 for x in issues if isinstance(x, dict) and x.get('severity') in SUBSTANTIVE and x.get('status') not in RESOLVED_OR_NOT_ISSUE)} 条"
+            f"{prefix}: 覆盖 {len(coverage_list_for_notes)}/{len(required_map)} 必需+可选，引用资产 {len(actual_assets)}，问题 {len(issues)}，未解决实质性问题 "
+            f"{sum(1 for x in issues if isinstance(x, dict) and x.get('severity') in SUBSTANTIVE and x.get('status') not in RESOLVED_OR_NOT_ISSUE and x.get('status') not in {'blocked','accepted'})} 条未解决，"
+            f"{sum(1 for x in issues if isinstance(x, dict) and x.get('severity') in SUBSTANTIVE and x.get('status')=='blocked')} 条外部阻断，"
+            f"{sum(1 for x in issues if isinstance(x, dict) and x.get('severity') in SUBSTANTIVE and x.get('status')=='accepted')} 条待批准接受"
         )
 
-    # 全书终审绑定同一候选包
+    # Book-level final review binds the whole content fingerprint (body+assets+source), not just bodies.
     book = evidence.get("book_review")
     if not isinstance(book, dict):
         errors.append(f"{reader_id}: 缺少 book_review（全书终审）")
     else:
         if book.get("status") != "passed":
             errors.append(f"{reader_id}: 全书终审未通过")
-        if book.get("candidate_bundle_sha256") != expected_bundle:
-            errors.append(f"{reader_id}: 全书终审未绑定当前候选包")
+        if book.get("content_fingerprint") != overall_content:
+            errors.append(f"{reader_id}: 全书终审未绑定当前内容指纹（正文+引用资产+来源）")
         if not isinstance(book.get("reviewer"), str) or not book.get("reviewer", "").strip():
             errors.append(f"{reader_id}: 全书终审缺少 reviewer")
-        elif isinstance(producer, str) and book.get("reviewer", "").strip() == producer.strip():
+        elif book.get("reviewer", "").strip() == producer.strip():
             errors.append(f"{reader_id}: 全书终审者不能是生成者 {producer!r}")
         if not isinstance(book.get("reviewed_at"), str) or not book.get("reviewed_at"):
             errors.append(f"{reader_id}: 全书终审缺少 reviewed_at")
@@ -385,37 +611,144 @@ def validate_quality(
 
     if require_publish_ready:
         checks = evidence.get("technical_checks")
+        required_checks = policy_entry.get("required_technical_checks")
+        if not isinstance(required_checks, list) or not required_checks:
+            errors.append(f"{reader_id}: 可信政策缺少 required_technical_checks")
+            required_checks = []
         if not isinstance(checks, list) or not checks:
             errors.append(f"{reader_id}: 缺少技术检查证据 technical_checks")
-        else:
-            for i, item in enumerate(checks):
-                if not isinstance(item, dict):
-                    errors.append(f"{reader_id}: technical_checks[{i}] 不是映射")
-                    continue
-                for field in ("id", "command", "checked_at", "evidence"):
-                    if not isinstance(item.get(field), str) or not item.get(field, "").strip():
-                        errors.append(f"{reader_id}: technical_checks[{i}] 缺少 {field}")
-                if item.get("status") != "passed":
-                    errors.append(f"{reader_id}: 技术检查 {item.get('id')!r} 未通过")
-                ep = _safe_repo_path(root, item.get("evidence"))
-                if ep is None or not ep.is_file():
-                    errors.append(f"{reader_id}: 技术检查证据不存在：{item.get('evidence')!r}")
-                elif item.get("sha256") != sha256_file(ep):
-                    errors.append(f"{reader_id}: 技术检查证据哈希不一致：{item.get('evidence')!r}")
-        if evidence.get("pilot") is True:
-            approval = evidence.get("pilot_approval")
-            if not isinstance(approval, dict):
-                errors.append(f"{reader_id}: 首门试点尚未获得所有者明确批准（pilot_approval 缺失），不能发布")
+            checks = []
+        seen_check_ids: set[str] = set()
+        for i, item in enumerate(checks):
+            if not isinstance(item, dict):
+                errors.append(f"{reader_id}: technical_checks[{i}] 不是映射")
+                continue
+            cid = item.get("id")
+            if not isinstance(cid, str) or not cid.strip():
+                errors.append(f"{reader_id}: technical_checks[{i}] 缺少 id")
+            elif cid in seen_check_ids:
+                errors.append(f"{reader_id}: technical_checks id 重复 {cid!r}")
             else:
+                seen_check_ids.add(cid)
+            for field in ("id", "command", "checked_at", "evidence"):
+                if not isinstance(item.get(field), str) or not item.get(field, "").strip():
+                    errors.append(f"{reader_id}: technical_checks[{cid}] 缺少 {field}")
+            status = item.get("status")
+            if status == "passed":
+                pass
+            elif status == "not_applicable":
+                if cid in required_checks:
+                    errors.append(f"{reader_id}: 必需技术检查 {cid!r} 不得标 not_applicable")
+                if not isinstance(item.get("reason"), str) or not item.get("reason", "").strip():
+                    errors.append(f"{reader_id}: technical_check {cid!r} 标 not_applicable 但缺少 reason")
+            else:
+                errors.append(f"{reader_id}: 技术检查 {cid!r} 未通过（status={status!r}）")
+            ep = _safe_repo_path(root, item.get("evidence"))
+            if ep is None or not ep.is_file():
+                errors.append(f"{reader_id}: 技术检查证据不存在：{item.get('evidence')!r}")
+            elif item.get("sha256") != sha256_file(ep):
+                errors.append(f"{reader_id}: 技术检查证据哈希不一致：{item.get('evidence')!r}")
+        missing_checks = [c for c in required_checks if c not in seen_check_ids]
+        if missing_checks:
+            errors.append(f"{reader_id}: 缺少政策要求的必需技术检查 {missing_checks}")
+        notes.append(f"{reader_id}: 必需技术检查 {len(required_checks)} 项：{', '.join(required_checks)}")
+
+        # Final deliverables: exact content hashes are part of the release fingerprint.
+        required_kinds = policy_entry.get("required_deliverable_kinds")
+        if not isinstance(required_kinds, list) or not required_kinds:
+            errors.append(f"{reader_id}: 可信政策缺少 required_deliverable_kinds")
+            required_kinds = []
+        deliverables = evidence.get("deliverables")
+        if not isinstance(deliverables, list) or not deliverables:
+            errors.append(f"{reader_id}: 缺少最终交付物 deliverables（PDF/HTML/源包哈希）")
+            deliverables = []
+        seen_kinds: set[str] = set()
+        for i, item in enumerate(deliverables):
+            if not isinstance(item, dict):
+                errors.append(f"{reader_id}: deliverables[{i}] 不是映射")
+                continue
+            kind = item.get("kind")
+            if not isinstance(kind, str) or not kind.strip():
+                errors.append(f"{reader_id}: deliverables[{i}] 缺少 kind")
+                continue
+            if kind in seen_kinds:
+                errors.append(f"{reader_id}: deliverables kind 重复 {kind!r}")
+            seen_kinds.add(kind)
+            for field in ("path", "sha256"):
+                if not isinstance(item.get(field), str) or not item.get(field, "").strip():
+                    errors.append(f"{reader_id}: deliverables[{kind}] 缺少 {field}")
+            dp = _safe_repo_path(root, item.get("path"))
+            if dp is None or not dp.is_file():
+                errors.append(f"{reader_id}: 最终交付物 {kind} 不存在：{item.get('path')!r}")
+                continue
+            actual_sha = sha256_file(dp)
+            if item.get("sha256") != actual_sha:
+                errors.append(f"{reader_id}: 最终交付物 {kind} 哈希与证据不一致（实际 {actual_sha[:12]}…）")
+            if isinstance(item.get("bytes"), int) and item["bytes"] != dp.stat().st_size:
+                errors.append(f"{reader_id}: 最终交付物 {kind} bytes 与证据不一致")
+        missing_kinds = [k for k in required_kinds if k not in seen_kinds]
+        if missing_kinds:
+            errors.append(f"{reader_id}: 缺少必需最终交付物 {missing_kinds}")
+
+        expected_release = release_fingerprint(evidence)
+        declared_release = evidence.get("release_fingerprint")
+        if not isinstance(declared_release, str) or not SHA_RE.fullmatch(declared_release):
+            errors.append(f"{reader_id}: release_fingerprint 缺失或格式不合法（须绑定全部证据+交付物）")
+        elif declared_release != expected_release:
+            errors.append(
+                f"{reader_id}: 发布清单指纹与证据/交付物不一致（声明 {declared_release[:12]}…，重算 {expected_release[:12]}…）；证据或交付物变化后必须重新批准"
+            )
+
+        # Owner authorization lives outside candidate evidence. The policy names the only accepted path/kind.
+        if policy.get("require_owner_approval", True) is True:
+            approval_rel = policy_entry.get("approval_file")
+            approval_path = _safe_repo_path(root, approval_rel)
+            approval = None
+            if approval_path is None:
+                errors.append(f"{reader_id}: 可信政策未配置有效的 owner approval_file")
+            elif not approval_path.is_file():
+                errors.append(f"{reader_id}: 首门试点尚未获得所有者明确批准（独立批准记录 {approval_rel} 缺失），不能发布；不得由执行代理填写/生成批准")
+            else:
+                try:
+                    approval = _read_yaml(approval_path)
+                except Exception as exc:
+                    errors.append(f"{reader_id}: 读取所有者批准记录失败：{exc}")
+            if isinstance(approval, dict) and approval:
+                if approval.get("schema") != APPROVAL_SCHEMA:
+                    errors.append(f"{reader_id}: 批准记录 schema 必须是 {APPROVAL_SCHEMA}")
+                if approval.get("approval_kind") != policy.get("approval_kind"):
+                    errors.append(f"{reader_id}: 批准记录 kind 与可信政策不符")
+                if approval.get("reader_id") != reader_id or approval.get("course_id") != manifest.get("course_id"):
+                    errors.append(f"{reader_id}: 批准记录 reader/course 不匹配")
                 for field in ("approved_by", "approved_at", "quote"):
                     if not isinstance(approval.get(field), str) or not approval.get(field, "").strip():
-                        errors.append(f"{reader_id}: pilot_approval 缺少 {field}")
-                if approval.get("candidate_bundle_sha256") != expected_bundle:
-                    errors.append(f"{reader_id}: pilot_approval 未绑定当前候选包")
-                if approval.get("approved_by", "").strip() in {"", "agent", "lead", "system"}:
-                    errors.append(f"{reader_id}: pilot_approval 必须由所有者明确作出，不能由执行代理自填")
-        elif evidence.get("pilot") is not False:
-            errors.append(f"{reader_id}: 质量证据必须明确 pilot 为 true 或 false")
+                        errors.append(f"{reader_id}: 独立批准记录缺少 {field}")
+                if approval.get("content_fingerprint") != overall_content:
+                    errors.append(f"{reader_id}: 所有者批准未绑定当前内容指纹（正文/图像/来源/归档变化会使旧批准失效）")
+                if approval.get("release_fingerprint") != expected_release:
+                    errors.append(f"{reader_id}: 所有者批准未绑定当前发布清单指纹（证据或交付物变化会使旧批准失效）")
+                scope_obj = approval.get("scope") if isinstance(approval.get("scope"), dict) else {}
+                if sorted(scope_obj.get("chapters") or []) != expected_ids:
+                    errors.append(f"{reader_id}: 批准范围 chapters 与政策允许/当前候选不一致")
+                if sorted(scope_obj.get("deliverables") or []) != sorted(required_kinds):
+                    errors.append(f"{reader_id}: 批准范围 deliverables 与政策要求不一致")
+                accepted_ids = sorted(
+                    issue.get("id") for ch in evidence_chapters.values() if isinstance(ch, dict)
+                    for issue in (ch.get("issues") or []) if isinstance(issue, dict)
+                    and issue.get("severity") in SUBSTANTIVE and issue.get("status") == "accepted"
+                )
+                approval_accepted = sorted(approval.get("accepted_issues") or [])
+                if approval_accepted != accepted_ids:
+                    errors.append(
+                        f"{reader_id}: 所有者批准接受的实质限制清单 {approval_accepted} 与证据 accepted 状态 {accepted_ids} 不一致"
+                    )
+                notes.append(f"{reader_id}: 已见独立所有者批准记录（结构+版本绑定）；CI/本工具不认证现实身份，批准由所有者人工提供")
+            elif policy.get("require_owner_approval", True) is True and approval is None:
+                # already reported missing; no duplicate message required
+                pass
+        elif evidence.get("pilot") is True:
+            errors.append(f"{reader_id}: 可信政策未要求批准但证据自称 pilot；拒绝候选自声明试点")
+        notes.append(f"{reader_id}: 发布清单指纹 {expected_release[:12]}…（绑定 {len(checks)} 项技术检查与 {len(deliverables)} 项交付物）")
 
     if target_chapter and target_chapter not in evidence_chapters:
         errors.append(f"{reader_id}/{target_chapter}: 质量证据未覆盖该章")
@@ -431,13 +764,12 @@ def validate_publication_gate(
     require_publish_ready: bool = True,
     target_chapter: str | None = None,
 ) -> tuple[list[str], list[str], list[str]]:
-    """已发布（或待发布）章节的总门禁：2.7 证据优先，否则只允许旧基线原样兼容。"""
+    """已发布（或待发布）章节的总门禁：course-quality-v2 优先，否则只允许旧基线原样兼容。"""
     if manifest.get("quality_evidence"):
         errors, warnings, notes = validate_quality(
             root, manifest, reader_id, chapter_hashes=chapter_hashes,
             require_publish_ready=require_publish_ready, target_chapter=target_chapter,
         )
-        # 若证据只覆盖部分章节，其余已发布章节仍须匹配旧基线。
         try:
             evidence = _read_yaml(_safe_repo_path(root, manifest.get("quality_evidence")) or Path("__missing__"))
             covered = set((evidence or {}).get("chapters", {}).keys()) if isinstance(evidence, dict) else set()

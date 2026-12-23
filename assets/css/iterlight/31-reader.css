@@ -375,7 +375,9 @@ html[data-theme] body.il-page .reader-main .post-content .code-block pre { margi
 
 /* Tables get an explicit scroll region in the template; no page-level overflow. */
 html[data-theme] body.il-page .reader-main .post-content .table-scroll {
-  max-width: 100%; margin: 1.25em 0; overflow-x: auto; overscroll-behavior-x: contain;
+  width: 100%; max-width: 100%; box-sizing: border-box; margin: 1.25em 0;
+  overflow-x: auto; overscroll-behavior-x: contain;
+  contain: paint;
   border: 1px solid var(--il-hair); border-radius: 2px;
 }
 html[data-theme] body.il-page .reader-main .post-content .table-scroll > table { margin: 0; border: 0; }
@@ -420,7 +422,13 @@ html[data-theme] body.il-page .reader-main .post-content .katex-display {
   margin: 1.05em 0; padding: .15em 0; overflow-x: auto; overflow-y: hidden;
   overscroll-behavior-x: contain; scrollbar-width: thin;
 }
-html[data-theme] body.il-page .reader-main .post-content p .katex { white-space: nowrap; }
+html[data-theme] body.il-page .reader-main .post-content p .katex {
+  display: inline-block; max-width: 100%; overflow-x: auto; overflow-y: hidden;
+  white-space: nowrap; vertical-align: middle; overscroll-behavior-x: contain;
+}
+html[data-theme] body.il-page .reader-main .post-content .katex-display .katex {
+  display: inline; max-width: none; overflow: visible;
+}
 html[data-theme] body.il-page .reader-main .post-content .katex .text { font-family: KaTeX_Main, "Times New Roman", "ITERLIGHT Serif", "Noto Serif SC", serif; }
 
 /* Academic blocks: one quiet surface, kind distinguished by rule, not louder weight. */

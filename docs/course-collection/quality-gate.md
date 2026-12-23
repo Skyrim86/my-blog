@@ -1,131 +1,125 @@
-# 课程质量证据门禁（course-quality-v1）
+# 课程质量证据门禁（course-quality-v2，2.7 返工版）
 
-> 2026-12-23 · ITERLIGHT 2.7 · 适用于新读本、重制正文与任何与 2.6 公开基线不同的章节。
-> 本文是课程清单之外的**最终证据索引契约**；不增加第二套课程系统，也不进入公开读本页面。
+> 2026-12-23 返工。取代首轮的 `course-quality-v1`（v1 已撤销：`pilot:false` 可取消试点、候选指纹只含正文、批准记录嵌在 evidence 内，均不能满足独立验收）。旧课程只继续按 legacy 基线原样兼容。
+> 本文是人工签核边界与机器门的唯一契约。机器检查哈希、结构、范围、绑定和证据完整性；**不自动证明数学/翻译正确，也不认证现实世界中是谁亲自作出批准**。
 
-## 1. 它解决什么
+## 1. 分工与证据文件
 
-`check_textbooks.py` 原本已能核对：manifest、三方向状态、正文哈希、来源归档哈希、许可、站点索引与数学渲染。但“三方向 passed”与 `confirm_review` 仍是可填写的状态，无法证明：
+| 文件 | 角色 | 谁可提供 |
+| --- | --- | --- |
+| `docs/course-collection/quality-policy.yaml` | **可信政策**：首门试点身份、批准范围、必需覆盖小节、必需技术检查、必需交付物类型、独立批准文件位置 | 项目维护者/所有者；普通候选证据不能改它来降低要求 |
+| `manifest.quality_evidence` 指向 `docs/course-collection/reviews/<reader>-2.7.yaml` | 候选证据：内容/来源/资产/审查/覆盖/问题/技术检查/交付物/指纹 | 生产/统稿者（`producer`）；不是批准 |
+| 政策指定的 `approval_file`（现为 `docs/course-collection/approvals/regression-analysis-pilot.yaml`） | 所有者明确批准记录，必须独立于候选证据 | 仅所有者明确给出时由有权记录者落盘；**执行代理不得生成/填写** |
+| `legacy-publication-baseline.yaml` | 2.6 公开 17 章原样兼容文件 | 项目基线；不是新稿免检通道 |
 
-- 每个原文小节确实有覆盖记录；
-- 独立审查报告存在且与当前候选绑定；
-- 已发现的实质性问题已经解决；
-- 技术检查真的跑过；
-- 首门试点已取得所有者明确批准。
+真实写作/签核边界：`producer` 负责自荐稿与证据；三方向独立审查者（可同一报告但不得等于 producer）作语义判断；所有者决定是否批准发布。CI/本地门禁只能校验政策结构、独立批准文件的字段/版本指纹；无法验证 http 认证身份，因此不宣称“已证明是所有者本人”。当前实际候选的独立批准文件**不存在**，所有 Publish 路径必须被阻断。
 
-`course-quality-v1` 把这些证据收进一份轻量 YAML，由同一门禁验证。**它只能验证可确定的哈希、结构、状态与报告存在性；不能自动证明数学正确、翻译忠实或审查者的判断正确。** 独立审查/所有者签核仍是人的（或独立代理会话的）最终判断，报告必须保留方法、覆盖范围、局限与未验证项。不得把字段通过说成“自动验证了数学”。
-
-## 2. 接入位置
-
-| 路径 | 行为 |
-| --- | --- |
-| `tools/course-catalog/check_textbooks.py` | 发布静态门禁；`audit()` 对每个已发布读本调用质量门禁。CI、`scripts/push-blog.sh --validate-only`、管理页体检、CourseForge `release prepare/publish` 都复用此入口。 |
-| `tools/course-studio/studio_store.py` | `publish_chapter()` 在写 `approved/published` 前先校验证据；不再仅凭 `confirm_review` 自填 passed。失败回滚且不写盘。 |
-| `docs/course-collection/legacy-publication-baseline.yaml` | 2.6 已公开 17 章的原样兼容基线。只有正文哈希仍等于该条目的旧章节可以没有 `quality_evidence`。 |
-| `courseforge build --preview` | 审批前的候选预览构建：要求全部章节三向审阅通过并绑定当前正文/plan；不写 `builds/latest.json`，不改变状态。仍不能替代正式 `build` 或发布批准。 |
-
-`manifest` 新增可选字段：
+## 2. `course-quality-v2` 证据结构（关键字段）
 
 ```yaml
-quality_evidence: docs/course-collection/reviews/<reader>-2.7.yaml
-```
-
-没有该字段时，只允许旧基线原样兼容。旧章节一旦改动，即使同步更新 `manuscript_sha256`，也会因不等于 legacy 基线而被阻断；新增章节没有基线条目，必须提供证据。**legacy 基线不是新增/改写正文的免检通道。**
-
-## 3. 最小证据格式
-
-`docs/course-collection/reviews/<reader>-2.7.yaml`（示例，实际字段以 `quality_gate.py` 为准）：
-
-```yaml
-schema: course-quality-v1
-course_id: regression-analysis
-reader_id: regression-analysis
-candidate_version: 2.7.0-candidate.1
+schema: course-quality-v2
+course_id: demo
+reader_id: demo
+candidate_version: 2.7.0-rework.1
 captured_at: '2026-12-23'
 producer: lead
-pilot: true
-candidate_bundle_sha256: <sha256>
+pilot: true                 # 必须与可信政策的首门登记一致；改 false 仍阻断
 source:
-  id: stat501-online-2026-12-16
+  id: demo-src
   archive_sha256: <manifest.sources[].sha256>
   license: CC BY-NC 4.0
   license_url: https://creativecommons.org/licenses/by-nc/4.0/
 chapters:
   lesson-01:
-    candidate_sha256: <course-chapters/regression-analysis/lesson-01.md 的 SHA-256>
+    candidate_sha256: <course-chapters/...md 的实际 SHA-256>
     source_locator: stat501/Lesson01.html
-    source_sha256: <归档内官方 HTML 的 SHA-256>
+    source_sha256: <本机有归档时从 zip 成员实际复算/比对>
+    assets:                   # 每个被正文 reader-figure 引用的公开资产，逐项路径+实际 hash
+      - {ref: stat501-l01-positive_slope1.svg, path: assets/images/course-reader/stat501-l01-positive_slope1.svg, sha256: '...'}
+    chapter_content_sha256: <正文+来源成员+assets 的规范指纹>
     coverage_complete: true
-    coverage:
-      - source_locator: Lesson01.html#1.1
-        candidate_locator: 1.1 什么是简单线性回归？
-        status: covered
-        evidence: 逐段对照；公式、图、表、练习均核对。
+    coverage:                # section_id 必须与可信政策 required_coverage 一一对应；不得重/漏
+      - {section_id: L01-01, source_locator: '...', candidate_locator: '概述', status: covered, evidence: '逐节核对...'}
     reviews:
-      fidelity:  {status: passed, reviewer: review-l01, reviewed_at: '...', candidate_sha256: '...', report: docs/.../lesson-01-review.md, report_sha256: '...'}
+      fidelity:
+        status: passed
+        scope: full_chapter  # 或 delta（见 §3）
+        reviewer: review-l01-rework
+        reviewed_at: '2026-12-23T...'
+        candidate_sha256: <当前正文 hash>
+        candidate_content_sha256: <当前章节内容指纹>
+        report: docs/course-collection/reviews/...md
+        report_sha256: <实际报告文件 hash>
       specialist: { ... }
-      language:   { ... }
+      language: { ... }
     issues:
-      - id: L01-01
-        severity: P2
-        status: resolved
-        location: 1.4 第 2 段
-        source_locator: Lesson01.html#1.4
-        finding: ...
-        evidence: ...
-        resolution: ...
-        verified_at: '...'
+      - {id: C1, severity: P2, status: resolved, location: '...', source_locator: '...', finding: '...', evidence: '...', resolution: '...', verified_at: '...'}
+      # P0–P2：resolved/verified/closed/not_an_issue 须有 resolution；真实外部限制用 blocked + blocker，或 accepted + acceptance_basis（见 §2.2）；P3 可 open 并在报告说明
 book_review:
   status: passed
-  reviewer: <独立全书审查者>
+  reviewer: <独立全书终审者≠producer>
   reviewed_at: '...'
-  candidate_bundle_sha256: <同一候选包>
-  report: docs/.../book-review.md
-  report_sha256: '...'
+  content_fingerprint: <当前正文+资产+来源的总体内容指纹>
+  report: ...md
+  report_sha256: <...>
+content_fingerprint: <实际 content fingerprint>
 technical_checks:
-  - id: check-textbooks
-    command: python -X utf8 tools/course-catalog/check_textbooks.py --no-self-test --no-site --no-math
-    status: passed
-    checked_at: '...'
-    evidence: docs/.../checks.txt
-    sha256: '...'
-pilot_approval: null   # 未获批准时必须为空或省略；不得由执行代理填写
+  - {id: static-gate, command: ..., status: passed, checked_at: '...', evidence: ..., sha256: ...}
+  # id 集合必须包含可信政策 required_technical_checks；每个证据文件 hash 实际复算
+deliverables:
+  - {kind: pdf, path: ..., sha256: <实际文件>, bytes: <实际 bytes>}
+  - {kind: html, ...}
+  - {kind: source, ...}
+release_fingerprint: <对 evidence 全文(除本字段)+已校验 deliverables 的规范 SHA-256>
 ```
 
-### 3.1 哈希绑定
+### 2.1 两层指纹（无循环依赖）
 
-- `candidate_bundle_sha256` = 对 `[{"id": 章 id, "candidate_sha256": 正文哈希}, …]` 按 id 排序后的规范 JSON 取 SHA-256；`quality_gate.candidate_bundle_sha256()` 计算。
-- 每章正文、`manifest.translation.manuscript_sha256`、三个方向的 `candidate_sha256` 必须相同；`source_sha256` 在本机有原始归档时由 zip 成员复算，无归档的 CI 记录警告并跳过该成员复算。
-- 审查报告、全书报告、每条技术检查证据文件的 SHA-256 必须与登记一致。任何候选改动都会使正文哈希、候选包、审查绑定失效；必须重新审阅、重新记录，不得只改日期。
-- `producer` 是生成/统稿者标识；三方向审阅者与全书审阅者不得等于 `producer`。`reviewer` 只写标识，不代表已经验证了现实身份；独立会话的实际方法要写进报告。
+1. **内容指纹 `content_fingerprint`**：由 *实际* 已固定章节集合（政策 allowed_publish_units 必须恰好覆盖）、正文实际哈希、每个章节被引用的**所有公开资产实际哈希**、每章 source locator/成员哈希、来源归档版本/许可计算。`assets` 必须列出正文 `reader-figure` 引用的每个文件；遗漏/多列/路径越界/实际 hash 变 → 门禁失败；已有审查绑定 `candidate_content_sha256`、`candidate_sha256`，图像修补而不复审即失败。来源归档在本机存在时实际计算归档 sha256 与成员；CI 无过程区归档时明确警告“未验证归档实际字节，仅验证 evidence 登记字段，不作实际复算”，绝不声称已复算。本地真实发布须先满足必需技术检查（含本机归档核对）。
+2. **发布清单指纹 `release_fingerprint`**：对整个 evidence（除 `release_fingerprint` 本身）做规范 JSON 排序哈希；其中含所有审查/覆盖/问题/技术检查及 `deliverables` 声明的 PDF/HTML/源包实际 SHA-256。声明哈希先与实际文件比对；实际交付物任一字节变化先报哈希不符；若同时改 evidence 声明而不更新发布指纹/所有者批准，则发布指纹或批准失配。原文/报告/证据的任何字段变化都会改变发布指纹；`approval` 不在此 payload 内，故无自引用循环。
+3. **独立批准**：`approval_file` 必须 `schema: course-owner-approval-v1`、`approval_kind` 与政策一致、reader/course 匹配、`approved_by/approved_at/quote` 非空、`content_fingerprint`=当前内容指纹、`release_fingerprint`=当前发布清单指纹、`scope.chapters`=政策允许范围、`scope.deliverables`=政策要求类型。证据中出现 `pilot_approval` 直接报错。内容、引用资产、来源成员、审查/报告、问题台账、技术证据或最终交付物任一实质变化 → 旧批准绑定失配。批准的环境（人/所有者）不能由普通生产自动写入；本门禁验证授权记录结构与版本绑定，不证明现实签名。正式发布前仍须人工验收。
 
-### 3.2 覆盖与问题
+### 2.2 真实阻断与所有者接受（不得把未解决写成已解决）
 
-- `coverage_complete: true` 是**独立审查者对覆盖完整性的最终签核**，不是自动覆盖证明；`coverage` 仍须逐节登记 `source_locator`、`candidate_locator`、`status`、`evidence`，至少一条 `covered`。不适用项必须 `not_applicable` 并给 `reason`。
-- 问题分级 P0 致命 / P1 重要 / P2 一般 / P3 表达。P0–P2 的 `status` 必须为 `resolved`、`verified` 或 `closed`，且必须有 `resolution`；否则阻断。P3 可留 `open`，但须在报告中说明。
-- `accepted` 只用于非实质性的 P3 接受项；不得用于 P0–P2。
+- `P0–P2 open`：未处理，Reviewing 与发布都失败；必须先实质处理。
+- `blocked`：已调查并具 `blocker` 证据的真实外部限制（如官方原数据不可得）。它**不藏着过绿**：Reviewing 可在 warnings 中列明并交付给评审者；发布门禁永远报错，除非来源补齐或经所有者决定将其转为 `accepted`。不得把核心资料缺失写成 `resolved` 或降成 P3。
+- `accepted`：候选可如实标为已知限制并必须写 `acceptance_basis`；仅 Reviewing 可带警告。发布前独立所有者批准记录必须包含 `accepted_issues: [该 issue id,...]`，且与证据中全部 accepted 实质限制集合**精确一致**；否则发布阻断。当前 STAT 501 实际 `pilot_approval` 为空，不能靠自标 accepted 过关。
 
-### 3.3 技术检查与试点批准
+## 3. 可信政策、完整复审与基线+增量复核
 
-- `technical_checks` 至少一条；每条须有 `id`、`command`、`status: passed`、`checked_at`、`evidence` 路径与 `sha256`。证据文件应是实际运行日志/摘要/产物；本机执行命令与结果写入最终验收报告。自动门禁检查的是文件存在与哈希绑定，不是重新执行这些命令。
-- `pilot: true` 的课程在发布前必须有 `pilot_approval`：`approved_by`（所有者，不得为 `agent`/`lead`/`system`）、`approved_at`、`quote`（用户明确批准的原话）与 `candidate_bundle_sha256`。执行代理不得自填、不得把本轮目标当批准。非试点课程 `pilot: false` 不需要该字段；但所有其他证据仍必需。
-- 首门 STAT 501 在获得批准前，证据里 `pilot_approval` 必须缺省/为空；`check_textbooks` 在隔离候选副本若把正文设为 `published` 会因缺少批准而阻断。正式预览用 `courseforge build --preview` 与隔离网页副本，不绕过真实发布门禁。
+- **G1 首门不能自声明取消**：政策 `pilots` 明确登记 `regression-analysis` 为首门试点、`require_owner_approval: true`、`approval_kind: pilot_publication`；证据 `pilot` 必须为 true；改 false 失败；所有候选证据还必须在该政策登记，未登记不通过；批准不在 candidate evidence 内。
+- **范围**：政策 `allowed_publish_units: [lesson-01..lesson-04]`；候选证据 chapters 必须等于此集合（缺/多均失败）。`registered_units: 18` 记录课程登记总数，绝不表示本候选覆盖 18。
+- **覆盖清单**：政策 `required_coverage.<chapter>` 是经项目审查的必需小节 ID/label 清单（当前 146 项：L01 31、L02 31、L03 16、L04 68）；evidence `coverage[].section_id` 必须每个必需 ID 恰出现一次、字段完整、状态合法。必需项标 `not_applicable` 默认失败；只有政策显式 `allow_not_applicable:true` 且给出 `basis`/`reason` 才可依据例外（当前所有 146 项均不允许）。额外可选项不替代必需项。覆盖完整性仍由独立审查者语义负责 `coverage_complete:true`；机器只保证清单对账。
+- **三向审阅范围**：`scope: full_chapter` 表示审查者针对当前 content fingerprint 做完整该章该方向复审；`scope: delta` 须有 `baseline_content_sha256`（≠当前）、`baseline_report`+hash、`changed_scope` 非空且复核报告不能是基线同一文件。可信政策 `require_full_reviews: true` 的最终发布要求每章三方向都 `scope: full_chapter`；增量报告只能在 Reviewing 证据接受，**不能冒作全篇最终三向通过**。2.7 返工最终稿按指令对 L01 全章三方向重审，其余变更章对应重审，整书再终审。
+- **必需技术检查**：政策 `required_technical_checks` 为 `static-gate, courseforge-check, courseforge-preview-build, pdf-audit, candidate-blog-browser, candidate-standalone-browser, candidate-studio-api, source-archive-integrity`；证据必须对每项恰有一个 id/status/时间/命令/证据文件与 hash；`status: not_applicable` 不能用于必需项。必需交付物类型 `pdf/html/source`，每项实际存在并 hash/bytes 匹配。
 
-## 4. 复跑与红绿验证
+## 4. 状态含义与调用路径
+
+- `draft` 草稿：未进入审阅；`reviewing` 已提交审阅但不可公开；`published` 已过门禁且可公开。`published` 不是永久冻结：任何正文保存撤回为审阅中并使旧审校失效。现在实际 STAT 501 四章在隔离候选内均为 reviewing/not_published。
+- `tools/course-catalog/check_textbooks.py`：真实公开仓库入口（CI、`push-blog.sh --validate-only`、管理页体检、CourseForge 发布校验）。有 published 章节时调用 `validate_publication_gate(...require_publish_ready=True)`；全为草稿/审阅中时只校验 evidence 结构/内容绑定/独立审阅（不要求所有批准）；无 `quality_evidence` 的旧章节只按 legacy baseline 原样兼容，改旧正文即失败。
+- `tools/course-studio/studio_store.py::publish_chapter()`：真实发布路径前置调用 `validate_publication_gate(require_publish_ready=True,target_chapter=...)`；`confirm_review` 单独不够。真实负向：带 confirm_review 的 API 请求在缺独立批准时返回 `422 PILOT_APPROVAL_REQUIRED`，无候选变更。
+- `courseforge build --preview`：审批前候选 PDF/网页/源包构建；要求全部章节三向审阅绑定当前 manuscript，但不要求批准、不写 latest、不进入 release。正式 `build/release` 仍要求完整审批链。
+
+## 5. 旧基线兼容（17 章）
+
+`legacy-publication-baseline.yaml` 列出 2.6 已公开的 `regression-analysis` 4 章 + `time-series-analysis` 13 章原样 sha256。未改旧正文可无 `quality_evidence`。旧章改动（即使同步更新 manifest hash）或新增章没有旧条形目即阻断，必须提供当前 `course-quality-v2` 证据。legacy 不是新内容批准，也不代表旧 17 章本轮重审。
+
+## 6. 测试与复跑
 
 ```powershell
 cd my-blog
+python -X utf8 tools/course-catalog/test_quality_gate.py   # v2 负向 + 合格夹具
 python -X utf8 tools/course-catalog/check_textbooks.py --self-test
 python -X utf8 tools/course-catalog/test_quality_gate.py
 python -X utf8 tools/course-studio/test_store.py
-python -X utf8 tools/course-catalog/check_textbooks.py --no-self-test --no-site --no-math
+python -X utf8 tools/course-studio/test_ui.py
+& 'D:\DevEnv\toolchains\Git\bin\bash.exe' scripts/push-blog.sh --validate-only
 ```
 
-`test_quality_gate.py` 用临时目录验证：旧基线原样通过；旧正文改动即使更新哈希也阻断；缺覆盖/缺报告/报告篡改/审阅者等于生成者/未解决 P1/技术证据缺失或篡改/试点无批准/批准未绑定候选包均阻断；合格证据在绑定批准后通过。`test_store.py` 验证真实 Course Studio 写盘路径：`confirm_review` 不再能把旧正文或新章节直接标成通过，完整证据+绑定批准才可发布。
+`test_quality_gate.py` 实际在临时目录验证：Reviewing 证据无批准可过、完整绑定的所有者批准夹具可发布；pilot=false 无效；嵌在 evidence 的批准拒绝；缺批准/批准指纹不符阻断；改引用资产、来源成员、报告、证据、交付物均阻断旧审查/指纹/批准；delta 复核仅可 Reviewing、最终发布要求 full；缺必需技术检查/把必需项标不适用、缺/重覆盖小节、无依据 NA、producer 自审、未解决 P1、旧基线改文均阻断；旧基线原样通过。`test_store.py` 验证真实临时副本保存/回滚与发布入口。**测试夹具中的 owner 批准仅属临时文件，绝不写入真实候选/公开仓库。**
 
-## 5. 兼容与迁移边界
+### 6.1 返工段红→绿记录（真实命令输出）
 
-- 2.6 已公开的 17 章登记在 `legacy-publication-baseline.yaml`，只保护**原样**兼容；这不表示旧稿通过 2.7 学术质量审查。
-- 任何重制候选必须有自己的 `quality_evidence`；不得把旧 `translation.status: approved` 或旧三方向 `passed` 当作新稿证据。
-- 批准后若要修改候选：正文/证据/报告任一哈希变化都会使 `candidate_bundle_sha256`、审阅绑定或 `pilot_approval` 失配；必须重新审查并重新取得所有者批准。回滚到已批准原样候选或旧公开基线是唯一不需要新批准的情形。
-- 证据与报告放仓库内 `docs/course-collection/reviews/` 时才会被 CI 与远端复跑；过程区详细日志可留在 `work/`，由最终报告索引。不要将未批准候选正文或内部审查材料写进公开读本页面。
+- 初次改版时旧 20 项测试发现：夹具使用旧 v1、manifest 字段写成 specialist 而非 mathematics、legacy 未设置 published、delta 调用误用 tuple；逐项修正后 20/20 OK；`test_store.py` 14/14 OK。
+- 负向项在最终候选对应实现后由同一测试实跑；与真实候选的对照：Reviewing 候选过（无批准），模拟 published 仅缺独立批准等具体失败，详见验收报告 §G。
+- 真实 `check_textbooks` / `check_textbooks --self-test` / `validate-only` / `push-blog` 日志均在返工证据区，不以测试夹具代替真实运行。
