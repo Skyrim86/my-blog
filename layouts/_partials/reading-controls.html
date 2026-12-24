@@ -5,7 +5,7 @@
     {{- if and (eq .kind "download") (eq .status "published") (not $pdf) -}}{{- $pdf = strings.TrimPrefix "/" .url -}}{{- end -}}
   {{- end -}}
 {{- end -}}
-<div class="reading-controls" id="reading-controls" hidden data-exit="{{ i18n "readExit" }}" data-focus="{{ i18n "readFocus" }}" data-copied="{{ i18n "readCopied" }}" data-manual="{{ i18n "readManual" }}" data-loading="{{ i18n "readLoading" }}" data-retry="{{ i18n "readRetry" }}" data-hide-contents="{{ i18n "readHideContents" }}" data-show-contents="{{ i18n "readShowContents" }}">
+<div class="reading-controls" id="reading-controls" hidden data-exit="{{ i18n "readExit" }}" data-focus="{{ i18n "readFocus" }}" data-copied="{{ i18n "readCopied" }}" data-manual="{{ i18n "readManual" }}" data-loading="{{ i18n "readLoading" }}" data-retry="{{ i18n "readRetry" }}" data-hide-contents="{{ i18n "readHideContents" }}" data-show-contents="{{ i18n "readShowContents" }}" data-code-copy="{{ i18n "code_copy" }}" data-code-copied="{{ i18n "code_copied" }}">
   <a class="study-menu" href="#book-contents" aria-controls="book-contents" aria-haspopup="dialog">
     <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 3h14M1 8h14M1 13h14"/></svg>
     {{ i18n "readerBookContents" }}
@@ -47,3 +47,16 @@
   <div class="reading-choose" hidden>{{ i18n "readChoose" }} <button type="button" data-stop-copy>{{ i18n "readCancel" }}</button></div>
   <span role="status" class="reading-status"></span>
 </div>
+{{- /* The fresh reader shell does not go through extend_head.html, so the
+       existing body-image lightbox is wired here for book-chapter only. The
+       legacy reader templates still get it from extend_head.html; keeping the
+       condition narrow avoids loading two copies (two dialogs) on those pages.
+       The script reads its copy labels from its own data-* attributes. */ -}}
+{{- if eq .Layout "book-chapter" }}
+{{- $lightboxSheet := resources.Get "css/features/lightbox.css" | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $lightboxSheet.RelPermalink }}" integrity="{{ $lightboxSheet.Data.Integrity }}" crossorigin="anonymous">
+{{- $lightboxJS := resources.Get "js/lightbox.js" | minify | fingerprint }}
+<script defer src="{{ $lightboxJS.RelPermalink }}" integrity="{{ $lightboxJS.Data.Integrity }}" crossorigin="anonymous"
+        data-label="{{ i18n "lightboxLabel" }}"
+        data-close-label="{{ i18n "lightboxClose" }}"></script>
+{{- end }}

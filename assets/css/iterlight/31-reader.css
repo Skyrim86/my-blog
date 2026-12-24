@@ -372,6 +372,35 @@ html[data-theme] body.il-page .reader-main .post-content div.highlight,
 html[data-theme] body.il-page .reader-main .post-content .code-block { margin: 1.25em 0; }
 html[data-theme] body.il-page .reader-main .post-content .highlight { max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; }
 html[data-theme] body.il-page .reader-main .post-content .code-block pre { margin: 0; }
+/* The fresh reader shell has no legacy 08-reader.css, so the code-block header
+   rendered by render-codeblock.html needs its own quiet styling here. It is a
+   slim label row; the copy action is added by reading-controls.mjs from the
+   existing source text (never from the highlighted glyphs or line numbers). */
+html[data-theme] body.il-page .reader-main .post-content .code-head {
+  display: flex; align-items: center; gap: .65rem;
+  min-height: 2rem; margin: 0; padding: 0 .1rem .38rem;
+  color: var(--il-muted); background: transparent;
+  border-bottom: 1px solid var(--il-hair);
+  font: 500 .68rem/1.5 var(--il-mono); letter-spacing: .08em;
+}
+html[data-theme] body.il-page .reader-main .post-content .code-head .code-file {
+  min-width: 0; color: var(--il-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+html[data-theme] body.il-page .reader-main .post-content .code-head .code-lang { color: var(--il-muted); text-transform: uppercase; }
+html[data-theme] body.il-page .reader-main .post-content .code-head .copy-code {
+  flex: none; margin-left: auto; min-height: 28px; padding: 2px 10px;
+  color: var(--il-blue-ink); background: transparent;
+  border: 1px solid var(--il-hair-strong); border-radius: 2px;
+  font: 600 .68rem/1.55 var(--il-sans); letter-spacing: .01em; cursor: pointer;
+  transition: color .12s ease, background-color .12s ease, border-color .12s ease;
+}
+html[data-theme] body.il-page .reader-main .post-content .code-head .copy-code:is(:hover, :focus-visible) {
+  color: var(--il-paper); background: var(--il-ink); border-color: var(--il-ink);
+}
+html[data-theme] body.il-page .reader-main .post-content .code-head .copy-code:focus-visible {
+  outline: 2px solid var(--il-focus); outline-offset: 2px;
+}
+html[data-theme] body.il-page .reader-main .post-content .code-block > .highlight { margin: .42rem 0 0; }
 
 /* Tables get an explicit scroll region in the template; no page-level overflow. */
 html[data-theme] body.il-page .reader-main .post-content .table-scroll {
@@ -792,6 +821,7 @@ html[data-theme] body.il-page.reading-focus .main:has(> .reader-shell.study-read
   .reader-resume { align-items: flex-start; gap: 2px 12px; }
   .reader-resume-actions { gap: 0 12px; }
   .reader-resume-actions button { min-height: 38px; }
+  html[data-theme] body.il-page .reader-main .post-content .code-head .copy-code { min-height: 38px; padding: 4px 12px; }
   html[data-theme] body.il-page .reader-main .reader-pager { margin-top: 2.1em; }
   html[data-theme] body.il-page .reader-main .reader-pager-link { padding-top: 13px; }
   html[data-theme] body.il-page .reader-main .reader-pager-link .reader-pager-title { font-size: .78em; }
@@ -929,4 +959,7 @@ html[data-theme] body.il-page.reading-focus .main:has(> .reader-shell.study-read
 }
 @media (max-width: 420px) {
   html[data-theme] body.il-page:not(.reading-focus) .reader-shell.study-reader > .reader-main { margin: 8px 54px 0 6px !important; }
+}
+@media (pointer: coarse) {
+  html[data-theme] body.il-page .reader-main .post-content .code-head .copy-code { min-height: 38px; padding: 4px 12px; }
 }

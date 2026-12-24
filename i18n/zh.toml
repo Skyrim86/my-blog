@@ -3394,3 +3394,11 @@ other = "未定稿候选"
 
 [ilArtGenericLabel]
 other = "主视觉"
+
+# ---------- 全站代码块复制按钮（extend_head.html 与 reading-controls.mjs） ----------
+# 主题也有同名键；这里显式登记，保证新读本页不再依赖主题翻译表。
+[code_copy]
+other = "复制"
+
+[code_copied]
+other = "已复制！"

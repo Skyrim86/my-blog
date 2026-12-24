@@ -74,6 +74,15 @@ export function initReaderMemory() {
     }
   }
 
+  // Hiding the strip with a keyboard-activated button would otherwise leave
+  // focus on <body>. Put it on the section the reader is actually at, or on
+  // the chapter title when the strip was at the top of the page.
+  function focusReadingPosition() {
+    const target = currentHeading() || article.querySelector('.reader-head h1') || article;
+    target.tabIndex = -1;
+    target.focus({ preventScroll: true });
+  }
+
   const banner = article.querySelector('[data-reader-resume]');
   // 有 URL hash 时尊重显式跳转；?resume=1 时自动恢复；否则只提供轻量的“回到上次位置”。
   const hash = location.hash;
@@ -133,11 +142,13 @@ export function initReaderMemory() {
       banner.querySelector('[data-reader-resume-dismiss]').onclick = () => {
         banner.hidden = true;
         writeState(snapshot());
+        focusReadingPosition();
       };
       banner.querySelector('[data-reader-resume-top]').onclick = () => {
         banner.hidden = true;
         window.scrollTo({ top: 0, behavior: 'instant' });
         writeState(null);
+        focusReadingPosition();
       };
     }
   }

@@ -17,8 +17,10 @@
   /* <dialog> 默认是 display: block + 居中定位；这里只负责底色与留白 */
   max-width: 100vw;
   max-height: 100vh;
+  max-height: 100dvh;
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
   margin: 0;
   padding: 0;
   border: 0;
@@ -32,6 +34,13 @@
   background: rgba(8, 7, 11, .82);
 }
 
+/* A modal <dialog> makes the rest inert, but Chromium still scrolls the
+   document behind it on wheel. Lock the root while the lightbox is in the
+   top layer; the dialog owns the only visible surface at that moment. */
+html:has(dialog.lightbox[open]) {
+  overflow: hidden;
+}
+
 .lightbox-img {
   position: absolute;
   inset: 0;
@@ -40,6 +49,7 @@
      小图保持原尺寸（放大一张 400px 的图只会糊），大图才缩到视口里。 */
   max-width: 94vw;
   max-height: 94vh;
+  max-height: 94dvh;
   width: auto;
   height: auto;
   border-radius: 8px;
@@ -60,17 +70,24 @@
   padding: 0;
   font-size: 1.1rem;
   line-height: 1;
-  color: var(--primary);
-  background: var(--surface);
-  border: 1px solid var(--edge);
+  /* ITERLIGHT tokens on the fresh reader; the legacy fallbacks keep any
+     PaperMod-only page (if one ever reaches this script) working unchanged. */
+  color: var(--il-ink, var(--primary));
+  background: var(--il-surface, var(--surface));
+  border: 1px solid var(--il-hair-strong, var(--edge));
   border-radius: 8px;
   cursor: pointer;
   transition: color .18s ease, border-color .18s ease;
 }
 
-.lightbox-close:hover {
-  color: var(--accent);
-  border-color: var(--accent);
+.lightbox-close:is(:hover, :focus-visible) {
+  color: var(--il-blue-ink, var(--accent));
+  border-color: var(--il-blue-ink, var(--accent));
+}
+
+.lightbox-close:focus-visible {
+  outline: 2px solid var(--il-focus, var(--accent));
+  outline-offset: 2px;
 }
 
 /* 只在「减少动效」未开启时给一个淡入。dialog 的显隐本身由浏览器控制，
@@ -83,4 +100,13 @@
 
 @keyframes lightbox-in {
   from { opacity: 0; }
+}
+
+/* Touch targets: the same 44px floor as the reader's other controls. */
+@media (pointer: coarse) {
+  .lightbox-close { width: 44px; height: 44px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lightbox-close { transition: none; }
 }

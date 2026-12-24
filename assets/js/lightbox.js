@@ -19,9 +19,14 @@
     const label = (self.dataset && self.dataset.label) || '';
     const closeLabel = (self.dataset && self.dataset.closeLabel) || '';
 
-    const images = [...content.querySelectorAll('img')].filter(img =>
-        !img.closest('a, button, [tabindex], [role="button"]')
-    );
+    // Ignore images that already belong to an in-content link/button or are
+    // themselves focusable. The bound matters: <main id="main-content"
+    // tabindex="-1"> (our skip-link target) is an ancestor of the article, so
+    // a bare closest('[tabindex]') would exclude every image on every page.
+    const images = [...content.querySelectorAll('img')].filter(img => {
+        const owner = img.closest('a, button, [tabindex], [role="button"]');
+        return !owner || owner === content || !content.contains(owner);
+    });
     if (!images.length) return;
 
     const dialog = document.createElement('dialog');
@@ -38,9 +43,32 @@
     dialog.append(bigImg, closeBtn);
     document.body.appendChild(dialog);
 
+    /* Explicit tab loop. With only one focusable control (the close button),
+       Chromium lets the next Tab leave the modal focus chain for the browser
+       UI before wrapping back; keep keyboard focus inside the dialog. */
+    dialog.addEventListener('keydown', (event) => {
+        if (event.key !== 'Tab') return;
+        const items = [...dialog.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')]
+            .filter(el => el.getClientRects().length);
+        if (!items.length) return;
+        const first = items[0];
+        const last = items[items.length - 1];
+        if (!dialog.contains(document.activeElement)) {
+            event.preventDefault();
+            first.focus();
+        } else if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+        }
+    });
+
     let opener = null;   /* 关闭后把焦点还给谁 */
 
     const open = (img) => {
+        if (dialog.open) return;
         bigImg.src = img.currentSrc || img.src;
         /* alt 抄过来：放大后的图仍然是同一张图，读屏描述不该变。
            <dialog> 里的 img 是重复内容，所以正文那张不加 aria-hidden（两处都在 DOM 里，

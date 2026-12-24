@@ -48,7 +48,10 @@
   var copiedLabel = ds.codeCopied || '已复制！';
   document.querySelectorAll('.code-block').forEach(function (block) {
     var bar = block.querySelector('.code-head');
-    var code = block.querySelector('.highlight pre > code') || block.querySelector('pre > code');
+    // Chroma's line-numbered output has two pre>code cells; the first is the
+    // gutter (1,2,3...). Copy the last cell, which is the untouched source.
+    var cells = block.querySelectorAll('.highlight pre > code');
+    var code = cells.length ? cells[cells.length - 1] : block.querySelector('pre > code');
     if (!bar || !code || bar.querySelector('.copy-code')) return;
     var button = document.createElement('button');
     button.type = 'button';

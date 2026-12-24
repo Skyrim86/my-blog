@@ -272,6 +272,59 @@ export function initReading() {
   article.addEventListener('keydown', event => {
     if (['Enter', ' '].includes(event.key)) void copyFormula(event);
   });
+
+  // Code blocks: the fresh reader bundle does not load a11y-controls.js, so
+  // the copy buttons are added here. Chroma renders its line-number column as
+  // an earlier <code> cell; read the final code cell, which is the untouched
+  // source (newlines and tabs intact, no line numbers), and never re-render or
+  // trim it. A copy entry is only added where the original text exists.
+  const codeLabel = tools.dataset.codeCopy || '';
+  const codeCopied = tools.dataset.codeCopied || '';
+  function copyPlainText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise((resolve, reject) => {
+      const area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.cssText = 'position:fixed;left:-9999px;top:0';
+      document.body.appendChild(area);
+      area.select();
+      try { document.execCommand('copy') ? resolve() : reject(new Error('copy failed')); }
+      catch (error) { reject(error); }
+      finally { area.remove(); }
+    });
+  }
+  if (codeLabel) {
+    for (const block of article.querySelectorAll('.reader-content .code-block')) {
+      const bar = block.querySelector('.code-head');
+      const cells = block.querySelectorAll('.highlight pre > code');
+      const code = cells.length ? cells[cells.length - 1] : block.querySelector('pre > code');
+      if (!bar || !code || bar.querySelector('.copy-code')) continue;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'copy-code';
+      button.textContent = codeLabel;
+      const hint = (block.querySelector('.code-file')?.textContent || block.querySelector('.code-lang')?.textContent || '').trim();
+      const fullLabel = text => hint ? `${text} — ${hint}` : text;
+      button.setAttribute('aria-label', fullLabel(codeLabel));
+      let labelTimer;
+      button.addEventListener('click', () => {
+        copyPlainText(code.textContent).then(() => {
+          button.textContent = codeCopied || codeLabel;
+          button.setAttribute('aria-label', fullLabel(codeCopied || codeLabel));
+          clearTimeout(labelTimer);
+          labelTimer = setTimeout(() => {
+            button.textContent = codeLabel;
+            button.setAttribute('aria-label', fullLabel(codeLabel));
+          }, 2000);
+        }).catch(() => { window.prompt(codeLabel, code.textContent); });
+      });
+      bar.appendChild(button);
+    }
+  }
+
   open.onclick = () => { stopCopy(); expand(panel.hidden); };
   document.addEventListener('click', event => {
     if (!panel.hidden && !tools.contains(event.target)) expand(false);
