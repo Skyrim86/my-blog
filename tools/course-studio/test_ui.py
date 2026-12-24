@@ -1,4 +1,4 @@
-"""Course Studio 嵌入/响应式 UI 契约测试（静态、无需浏览器）。
+"""Course Studio 嵌入/响应式 UI 契约测试（静态、无需浏览器；2.6 + 2.8 C1）。
 
 验证 2.6 的界面改造没有被回退：
 - 嵌入 Studio 时只有一条工作区导航（#embedBar），不再生成旧 #embedNav / 重复大标题；
@@ -6,6 +6,7 @@
 - 独立入口：--no-preview 不再占用一列起不来的预览；有预览时可收起并用顶栏按钮恢复；
 - 章节编辑器在短嵌入视口默认收起「标题与简介」，编辑工具栏吸顶；
 - 全部既有能力/接口字符串（预览路径上报、发布锁定、唯一 --all 发布、主题消息）仍在。
+- 2.8 C1：课程/版本/待审核/错误原因/预览与统一发布的信息层级精简不回退。
 
 真实浏览器验收另见过程区 work/iterlight-2.6/course-studio/（Playwright 脚本与截图）。
 """
@@ -109,6 +110,55 @@ class CourseStudioUiContractTest(unittest.TestCase):
         self.assertIn("html.no-preview .shell, html.no-preview .app.preview-collapsed .shell { grid-template-columns: 226px minmax(0, 1fr); }", self.css)
         # layout rebalanced: fewer pixels stolen from editor by preview at 1440
         self.assertIn("grid-template-columns: 226px minmax(0, 1fr) minmax(320px, 31vw);", self.css)
+
+    def test_course_cards_have_one_entry_and_header_shows_version_and_pending_review(self):
+        # C1：卡片标题已是链接，不再叠加第二个「打开课程」按钮。
+        self.assertNotIn("data-open-course", self.js)
+        self.assertNotIn("打开课程", self.js)
+        self.assertNotIn(".cc-actions", self.css)
+        # 课程头一行给课程状态 + 目录版本；读本/章节事实行给出待审核数量。
+        self.assertIn('class="chip course-version"', self.js)
+        self.assertIn("shortHash(S.course.version)", self.js)
+        self.assertIn("function courseFactsHTML()", self.js)
+        self.assertIn("待审核 ${reviewing} 章", self.js)
+        self.assertIn("S.course.course.id", self.js)
+        self.assertIn("fact-reviewing", self.css)
+        # 只读「课程标识」字段已并入事实行，信息表单不再重复。
+        self.assertNotIn("课程标识（只读）", self.js)
+
+    def test_chapter_state_summarises_review_and_errors_stay_visible(self):
+        # 原「清单：approved / published」英文状态改为中文复核摘要。
+        self.assertIn("三项复核通过", self.js)
+        self.assertIn("待复核 ${Math.max(0, 3 - passed)} 项", self.js)
+        self.assertIn("清单待复核", self.js)
+        self.assertNotIn("清单：${esc(chapter.manifestState.translation)}", self.js)
+        # 保存/校验失败（非 409）不再只留在 3.8 秒 toast：页内持续显示原因。
+        self.assertIn('id="chapterSaveError" class="inline-error" role="alert" hidden', self.html)
+        self.assertIn('id="courseSaveError" class="inline-error" role="alert" hidden', self.js)
+        self.assertIn("function setChapterError(message)", self.js)
+        self.assertIn("function setCourseSaveError(message)", self.js)
+        self.assertIn("setChapterError(err.message || String(err));", self.js)
+        self.assertIn("setCourseSaveError(err.message || String(err));", self.js)
+        self.assertIn(".inline-error {", self.css)
+        self.assertIn(".chapter-state .state-warn", self.css)
+
+    def test_locked_publish_and_validation_report_are_compact(self):
+        # 嵌入/--disable-publish 的发布页只保留一个标题 + 一条统一发布说明。
+        self.assertIn("修改与发布（只读）", self.js)
+        self.assertIn("desc.hidden = true;", self.js)
+        self.assertIn("发布统一走 ITERLIGHT Studio 管理页", self.js)
+        self.assertIn("发布统一在 ITERLIGHT Studio 完成", self.js)
+        # 校验结果直接在状态行列出未通过项名称与数量。
+        self.assertIn("校验未通过：${failed.length || results.length} 项未通过", self.js)
+        self.assertIn(".validate-actions #validateStatus.status-fail", self.css)
+        # 角色标签（主要读本/主资源）不再借用已发布的绿色状态徽章。
+        self.assertIn('class="chip">主要读本', self.js)
+        self.assertIn('class="chip">主资源', self.js)
+        # 窄屏嵌入式课程库只留课程数与新建入口。
+        self.assertIn("library-bar .lb-safety { display: none; }", self.css)
+        # 确认丢弃脏章节后清掉编辑态，预览不能继续标「未含未保存改动」。
+        self.assertIn("确认离开后旧编辑已丢弃", self.js)
+        self.assertIn("S.dirty = false;\n    updateDirtyUI();", self.js)
 
 
 if __name__ == "__main__":

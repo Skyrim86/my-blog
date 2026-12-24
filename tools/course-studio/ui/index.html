@@ -53,7 +53,6 @@
         <button type="button" data-view="publish"><span>↑</span> 修改与发布</button>
       </nav>
       <div class="side-foot">
-        <p>直接读写本仓库的课程文件。</p>
         <p>草稿与审阅中内容不会进入公开站点。</p>
       </div>
     </aside>
@@ -88,6 +87,7 @@
             <button class="btn primary" id="chapterPublishBtn">发布本章</button>
           </div>
         </header>
+        <p id="chapterSaveError" class="inline-error" role="alert" hidden></p>
         <details class="chapter-meta-details" id="chapterMetaDetails" open>
           <summary><span>标题与简介</span><span class="cm-title" id="chapterMetaTitle"></span></summary>
           <div class="chapter-meta-grid">
@@ -108,14 +108,14 @@
           <div id="visualEditor" class="visual-editor" hidden></div>
         </div>
         <details class="raw-meta">
-          <summary>章节清单状态</summary>
+          <summary>章节清单（高级诊断）</summary>
           <pre id="chapterManifest"></pre>
         </details>
       </section>
 
       <section id="view-validate" class="view" hidden>
         <header class="page-head">
-          <div><p class="eyebrow">检查</p><h2>内容校验</h2><p>调用仓库已有的课程目录与读本文本门禁；完整模式再跑构建、链接、体积等全站校验。</p></div>
+          <div><p class="eyebrow">检查</p><h2>内容校验</h2><p>先跑课程目录与读本文本门禁；完整模式再构建并跑链接、体积等全站校验。</p></div>
         </header>
         <div class="validate-actions">
           <button class="btn" id="validateSourceBtn">快速校验</button>
@@ -127,7 +127,7 @@
 
       <section id="view-publish" class="view" hidden>
         <header class="page-head">
-          <div><p class="eyebrow">发布</p><h2>修改与发布</h2><p>只接受课程相关路径的改动。发布固定调用 <code>scripts/push-blog.sh --all</code>，先校验、再提交、推送并复核 CI。</p></div>
+          <div><p class="eyebrow">发布</p><h2>修改与发布</h2><p>只接受课程相关路径的改动；发布调用 <code>scripts/push-blog.sh --all</code>（校验 → 提交 → 推送 → 复核 CI）。</p></div>
         </header>
         <div id="publishGit" class="git-box"></div>
         <div class="publish-form">

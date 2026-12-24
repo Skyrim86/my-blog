@@ -210,7 +210,7 @@ function previewChip() {
   const disabled = S.overview && S.overview.preview && S.overview.preview.enabled === false;
   chip.textContent = S.previewRunning ? '预览运行中' : (disabled ? '预览已关闭' : '预览未启动');
   chip.classList.toggle('is-on', S.previewRunning);
-  chip.classList.toggle('is-off', !S.previewRunning);
+  chip.classList.toggle('is-off', !S.previewRunning && !disabled);
   if (link) {
     if (disabled) {
       link.href = '#';
@@ -368,6 +368,9 @@ async function router() {
       history.replaceState(null, '', S.lastHash);
       return;
     }
+    // 确认离开后旧编辑已丢弃：清掉脏标记，别让下一个页面的预览继续显示「未含未保存改动」。
+    S.dirty = false;
+    updateDirtyUI();
   } else if (S.view === 'course' && courseDirty()) {
     if (!window.confirm('课程设置尚未保存。离开会丢失这些修改，继续吗？')) {
       history.replaceState(null, '', S.lastHash);
@@ -431,11 +434,11 @@ function renderCoursesHome() {
   root.innerHTML = `
     ${embed ? `
       <div class="library-bar">
-        <p><strong>课程库</strong><span>${courses.length} 门课程 · 草稿与审阅中内容只留在本地，不会进入公开站点</span></p>
+        <p><strong>课程库</strong><span>${courses.length} 门课程</span><span class="lb-safety">草稿与审阅中内容不会进入公开站点</span></p>
         <button type="button" class="btn small" id="newCourseHero">＋ 新建课程</button>
       </div>` : `
       <header class="page-head">
-        <div><p class="eyebrow">COURSE LIBRARY</p><h2>课程库</h2><p>维护这个仓库里的课程资料、读本与章节。草稿与审阅中内容不会进入公开站点；发布请走 Studio 的「发布」工作区。</p></div>
+        <div><p class="eyebrow">COURSE LIBRARY</p><h2>课程库</h2><p>维护这个仓库里的课程资料、读本与章节。</p></div>
       </header>
       <p class="dash-lead">${courses.length} 门课程。修改先保存到本地，再在「修改与发布」里校验、提交并推送。</p>`}
     <div class="course-cards">
@@ -447,10 +450,7 @@ function renderCoursesHome() {
             <p>${esc(course.intro || '')}</p>
             <p class="muted-note">${course.readerCount} 份读本 · ${course.publishedChapters} 个已发布章节</p>
           </div>
-          <div class="cc-actions">
-            <button type="button" class="btn" data-open-course="${esc(course.id)}">打开课程</button>
-          </div>
-        </div>`).join('') : '<div class="empty-state">还没有课程。点击左侧的「＋」新建第一门课程。</div>'}
+          </div>`).join('') : '<div class="empty-state">还没有课程。点击「＋ 新建课程」新建第一门课程。</div>'}
     </div>
     ${embed ? '' : '<div class="form-actions"><button type="button" class="btn primary" id="newCourseHero">＋ 新建课程</button></div>'}`;
   const newBtn = $('#newCourseHero');
@@ -461,7 +461,7 @@ function openNewCourseModal() {
   const subjects = S.overview.subjects.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
   openModal({
     title: '新建课程',
-    subtitle: '先建立一份草稿。完整读本与章节可以从零添加，或由 CourseForge 制作后合入。',
+    subtitle: '先建立草稿；读本与章节可稍后添加，或由 CourseForge 制作后合入。',
     confirmLabel: '建立草稿',
     html: `
       <div class="form-grid">
@@ -495,6 +495,31 @@ async function loadCourse(id, tab = 'info') {
   setPreview(`/courses/${data.course.id}/`);
   renderEmbedBar();
 }
+function shortHash(value) {
+  return String(value || '').slice(0, 8);
+}
+function courseFactsHTML() {
+  if (!S.course) return '';
+  const readers = S.course.readers || [];
+  const chapters = readers.flatMap(reader => reader.chapters || []);
+  const count = status => chapters.filter(chapter => chapter.status === status).length;
+  const reviewing = count('reviewing');
+  const draft = count('draft');
+  const bits = [
+    `<span class="fact-id" title="课程标识">${esc(S.course.course.id)}</span>`,
+    `<span>${readers.length} 份读本</span>`,
+    `<span>${count('published')} 章已发布</span>`,
+  ];
+  if (reviewing) bits.push(`<span class="fact-reviewing" title="状态为审阅中，等待复核与发布">待审核 ${reviewing} 章</span>`);
+  if (draft) bits.push(`<span>${draft} 章草稿</span>`);
+  return bits.join('<span class="fact-sep" aria-hidden="true"> · </span>');
+}
+function setCourseSaveError(message) {
+  const el = $('#courseSaveError');
+  if (!el) return;
+  el.textContent = message || '';
+  el.hidden = !message;
+}
 function renderCourseView() {
   if (!S.course || !S.courseDraft) return;
   const course = S.courseDraft;
@@ -502,7 +527,8 @@ function renderCourseView() {
   view.innerHTML = `
     <header class="course-head">
       <p class="eyebrow">COURSE</p>
-      <div class="course-title-row"><h2>${esc(course.title)}</h2>${statusChip(course.status)}<span class="chip">${esc(course.id)}</span></div>
+      <div class="course-title-row"><h2>${esc(course.title)}</h2>${statusChip(course.status)}<span class="chip course-version" title="课程目录版本（SHA-256）：${esc(S.course.version || '')}">目录 ${esc(shortHash(S.course.version))}</span></div>
+      <p class="course-facts">${courseFactsHTML()}</p>
       <p class="course-intro">${esc(course.intro)}</p>
       <div class="course-tabs" role="tablist" aria-label="课程设置">
         <button type="button" role="tab" data-course-tab="info" aria-selected="${S.courseTab === 'info'}">课程信息</button>
@@ -511,7 +537,8 @@ function renderCourseView() {
         <button type="button" role="tab" data-course-tab="pdf" aria-selected="${S.courseTab === 'pdf'}">PDF 出版</button>
       </div>
     </header>
-    <div id="coursePanel" class="course-panel"></div>`;
+    <div id="coursePanel" class="course-panel"></div>
+    <p id="courseSaveError" class="inline-error" role="alert" hidden></p>`;
   $$('[data-course-tab]', view).forEach(button => {
     button.onclick = () => switchCourseTab(button.dataset.courseTab);
   });
@@ -519,6 +546,7 @@ function renderCourseView() {
 }
 async function switchCourseTab(tab) {
   if (tab === S.courseTab) return;
+  setCourseSaveError('');
   S.courseTab = tab;
   const state = history.state;
   history.replaceState(state, '', `#course/${encodeURIComponent(S.course.course.id)}/${tab}`);
@@ -550,11 +578,10 @@ function renderCourseInfo(panel) {
     <div class="form-grid">
       <label class="field"><span>课程名称</span><input data-course-field="title" value="${esc(course.title)}"></label>
       <label class="field"><span>所属学科</span><select data-course-field="subject">${S.course.subjects.map(s => `<option value="${esc(s.id)}" ${s.id === course.subject ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label>
-      <label class="field"><span>发布状态</span><select data-course-field="status">${Object.entries(STATUS).map(([key, label]) => `<option value="${key}" ${key === course.status ? 'selected' : ''}>${label}</option>`).join('')}</select><small class="field-hint">Published 才会进入公开目录；修改后还要推送站点才会生效。</small></label>
-      <label class="field"><span>课程标识（只读）</span><input readonly value="${esc(course.id)}"></label>
+      <label class="field"><span>发布状态</span><select data-course-field="status">${Object.entries(STATUS).map(([key, label]) => `<option value="${key}" ${key === course.status ? 'selected' : ''}>${label}</option>`).join('')}</select><small class="field-hint">已发布才进入公开目录；保存后仍需推送站点。</small></label>
       <label class="field wide"><span>课程介绍</span><textarea rows="5" data-course-field="intro">${esc(course.intro)}</textarea><small class="field-hint">保持简洁：说明内容范围与学习方式即可。</small></label>
     </div>
-    <div class="form-actions"><button type="button" class="btn primary" id="saveCourseBtn">保存课程信息</button><span class="spacer"></span><span class="muted-note" id="courseSaveHint">只修改课程元数据；资源与读本可在其他标签页管理。</span></div>`;
+    <div class="form-actions"><button type="button" class="btn primary" id="saveCourseBtn">保存课程信息</button></div>`;
   panel.oninput = event => {
     const field = event.target.dataset.courseField;
     if (field) {
@@ -589,7 +616,7 @@ function resourceEditorHTML(resource, course) {
   const statuses = Object.entries(STATUS).map(([key, label]) => `<option value="${key}" ${key === resource.status ? 'selected' : ''}>${label}</option>`).join('');
   if (resource.kind === 'reader') {
     return `<div class="resource-editor" data-resource="${esc(ri)}">
-      <div class="res-head"><span class="res-kind-tag">站内读本</span><span class="res-title">${esc(resource.title)}</span>${resource.primary ? '<span class="chip status-published">主资源</span>' : ''}<span class="muted">${esc(resource.reader)}</span></div>
+      <div class="res-head"><span class="res-kind-tag">站内读本</span><span class="res-title">${esc(resource.title)}</span>${resource.primary ? '<span class="chip">主资源</span>' : ''}<span class="muted">${esc(resource.reader)}</span></div>
       <div class="res-fields">
         <label class="field wide"><span>读本标题</span><input data-res-field="title" value="${esc(resource.title)}"></label>
         <label class="field wide"><span>读本说明</span><textarea rows="2" data-res-field="description">${esc(resource.description || '')}</textarea></label>
@@ -619,7 +646,7 @@ function resourceEditorHTML(resource, course) {
 function renderCourseResources(panel) {
   const course = S.courseDraft;
   panel.innerHTML = `
-    <p class="panel-lead">资源按分组与列表顺序出现在课程页。主要读本建议只设一个；官方资料与参考书放在最后。空分组、草稿与审阅中资源不会进入公开页面。</p>
+    <p class="panel-lead">资源按分组与顺序显示在课程页；草稿与审阅中资源不公开。</p>
     <div id="resourceList">${resourceGroupsHTML(course)}</div>
     <div class="add-row">
       <button type="button" class="btn" data-action="add-link">＋ 添加外部资料</button>
@@ -679,7 +706,7 @@ async function renderCoursePdf(panel) {
   panel.onchange = null;
   panel.onclick = null;
   panel.innerHTML = `
-    <p class="panel-lead">调用独立 CourseForge 构建已批准的课程，再把生成的 A4 PDF 复制到站内下载目录并登记为课程资源。构建使用 CourseForge 自己的审批与门禁，本页不绕过它。</p>
+    <p class="panel-lead">由 CourseForge 构建（沿用其审批与门禁），再把生成的 A4 PDF 复制到站内下载目录并登记为课程资源。</p>
     <section class="pdf-existing">
       <h3>当前站内 PDF</h3>
       ${pdfDownloadsHTML(course)}
@@ -743,7 +770,7 @@ async function renderCoursePdf(panel) {
       toast(`PDF 已生成并登记（${data.pdf.bytes.toLocaleString()} 字节，${STATUS[data.pdf.status] || data.pdf.status}）。`);
     } catch (err) {
       button.disabled = false;
-      status.textContent = '构建或登记未完成。';
+      status.textContent = `构建或登记未完成：${String(err.message || err).split('\n')[0].slice(0, 160)}`;
       output.hidden = false;
       output.textContent = err.message;
       toast(err.message, true);
@@ -843,6 +870,7 @@ function handleResourceAction(button, panel) {
 async function saveCourse() {
   const buttons = $$('#saveCourseBtn, #saveResourcesBtn');
   buttons.forEach(b => { b.disabled = true; });
+  setCourseSaveError('');
   try {
     const data = await api('/api/course/save', { method: 'POST', body: { expected_version: S.course.version, course: S.courseDraft } });
     S.course = data;
@@ -852,13 +880,14 @@ async function saveCourse() {
     renderCourseView();
     refreshPreview();
   } catch (err) {
+    setCourseSaveError(err.message || String(err));
     toast(err.message, true);
   } finally { buttons.forEach(b => { b.disabled = false; }); }
 }
 function renderCourseReaders(panel) {
   const readers = S.course.readers || [];
   panel.innerHTML = `
-    <p class="panel-lead">每份读本有独立的章节文件与审阅清单。保存章节修改会把该章从公开状态撤回为「审阅中」，旧审校随之失效；重新确认复核后才能再次发布。完整新课程建议由外部的 CourseForge Skill 制作后合入。</p>
+    <p class="panel-lead">保存章节会撤回为「审阅中」并让旧审校失效；重新复核后才能发布。</p>
     <div class="add-row" style="margin:0 0 15px"><button type="button" class="btn" id="newReaderBtn">＋ 新建草稿读本</button></div>
     <div id="readerBlocks">${readers.length ? readers.map(readerBlockHTML).join('') : '<div class="empty-state">这门课还没有读本。先新建一个，或通过资源组织把已有读本挂到这里。</div>'}</div>
     <div class="form-actions"><button type="button" class="btn" id="refreshReadersBtn">刷新读本状态</button></div>`;
@@ -895,8 +924,9 @@ function readerBlockHTML(reader) {
     <header class="reader-head">
       <h3>${esc(reader.title)}</h3>
       <span class="reader-id">${esc(reader.reader)}</span>
-      ${reader.primary ? '<span class="chip status-published">主要读本</span>' : ''}
+      ${reader.primary ? '<span class="chip">主要读本</span>' : ''}
       ${statusChip(reader.resourceStatus)}
+      ${reader.book && reader.book.published ? `<span class="reader-version" title="读本数据中的发布日期">读本 ${esc(reader.book.published)}</span>` : ''}
       <span class="spacer"></span>
       <button type="button" class="btn small ghost" data-preview-reader="${esc(reader.route)}">预览读本</button>
     </header>
@@ -914,7 +944,7 @@ function openNewReaderModal() {
   if (!S.course) return;
   openModal({
     title: '新建草稿读本',
-    subtitle: '建立读本元数据、空章节清单与读本目录。新建后默认是草稿；要进入公开发布，还需补齐来源与章节审阅。',
+    subtitle: '建立读本元数据、空章节清单与目录；默认草稿，补齐来源与审阅后才能发布。',
     confirmLabel: '建立读本',
     html: `<div class="form-grid">
       <label class="field"><span>读本标识（reader id）</span><input name="reader" required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" placeholder="例如 regression-notes"></label>
@@ -961,6 +991,7 @@ async function loadChapter(reader, slug) {
   const data = await api(`/api/chapter?reader=${encodeURIComponent(reader)}&slug=${encodeURIComponent(slug)}`);
   await ensureCourseForChapter(data);
   clearChapterConflict();
+  setChapterError('');
   S.chapter = data;
   S.draft = { title: data.title || '', description: data.description || '', body: data.body || '' };
   S.dirty = false;
@@ -1001,11 +1032,26 @@ function fillChapterView() {
   $('#chapterBody').value = S.draft.body;
   $('#chapterSaveMode').value = 'reviewing';
   $('#chapterManifest').textContent = JSON.stringify(chapter.manifest, null, 2);
+  const manifest = chapter.manifestState || {};
+  const review = manifest.review || {};
+  const reviewKeys = ['fidelity', 'mathematics', 'language'];
+  const knownReview = reviewKeys.some(key => review[key]);
+  const passed = reviewKeys.filter(key => review[key] === 'passed').length;
   const stateBits = [statusChip(chapter.status)];
-  if (chapter.manifestState && chapter.manifestState.translation && chapter.manifestState.translation !== 'missing') {
-    stateBits.push(`<span class="muted">清单：${esc(chapter.manifestState.translation)} / ${esc(chapter.manifestState.publication || 'unknown')}</span>`);
+  if (chapter.status === 'published') {
+    if (chapter.published) stateBits.push(`<span class="muted">发布于 ${esc(chapter.published)}</span>`);
+    const consistent = knownReview && passed === 3 && manifest.translation === 'approved' && manifest.publication === 'published';
+    stateBits.push(consistent
+      ? '<span class="muted">三项复核通过</span>'
+      : `<span class="state-warn" title="清单译本 ${esc(manifest.translation || 'unknown')} / 发布 ${esc(manifest.publication || 'unknown')} · 复核 ${passed}/3 通过">清单待复核</span>`);
+    stateBits.push('<span class="muted state-hint">再保存会撤回审校</span>');
+  } else if (chapter.status === 'reviewing') {
+    stateBits.push(knownReview ? `<span class="muted">待复核 ${Math.max(0, 3 - passed)} 项</span>` : '<span class="muted">未完成复核</span>');
+    stateBits.push('<span class="muted state-hint">发布前需三项确认</span>');
+  } else {
+    stateBits.push('<span class="muted state-hint">未送审</span>');
   }
-  $('#chapterState').innerHTML = `${stateBits.join(' ')} <span class="muted">· 保存后旧审校失效；发布前需重新确认复核</span>`;
+  $('#chapterState').innerHTML = stateBits.join(' ');
   updateEditorModeUI();
   updateDirtyUI();
 }
@@ -1025,8 +1071,8 @@ function updateEditorModeUI() {
   $('#chapterBody').hidden = visual;
   $('#visualEditor').hidden = !visual;
   $('#editorHint').textContent = visual
-    ? '即时排版：数学与源码保留，语义块/短代码以原样显示；保存仍写入同一份 Markdown，最终版式以真实预览为准。'
-    : '源码模式：Markdown + Hugo 短代码 + LaTeX 原样编辑，保存写回同一份 Markdown。';
+    ? '即时排版 · 短代码与语义块按源码显示，保存写回同一份 Markdown；版式以真实预览为准。'
+    : 'Markdown 源码 · 保存写回同一 Markdown。';
 }
 function getCurrentBody() {
   if (S.visual) S.draft.body = S.visual.getDoc();
@@ -1112,16 +1158,18 @@ async function saveChapter(mode = null, { silent = false } = {}) {
     bodyVersion: S.chapter.bodyVersion,
     metaVersion: S.chapter.metaVersion,
   };
-  if (!payload.title || !payload.body.trim()) throw new Error('章节标题与正文不能为空。');
   let data;
   try {
+    if (!payload.title || !payload.body.trim()) throw new Error('章节标题与正文不能为空。');
     data = await api('/api/chapter/save', { method: 'POST', body: payload });
   } catch (err) {
     // 409 不自动重试、不合并、不覆盖磁盘：本地草稿保留，给一条持续可操作的恢复条。
-    if (err.code === 'VERSION_CONFLICT') showChapterConflict(err);
+    if (err.code === 'VERSION_CONFLICT') { setChapterError(''); showChapterConflict(err); }
+    else setChapterError(err.message || String(err));
     throw err;
   }
   clearChapterConflict();
+  setChapterError('');
   S.chapter = data.chapter;
   S.draft = { title: data.chapter.title, description: data.chapter.description, body: data.chapter.body };
   S.dirty = false;
@@ -1135,6 +1183,12 @@ async function saveChapter(mode = null, { silent = false } = {}) {
 
 /* ---------- 409 外部修改冲突：持续恢复条（只读重载 / 复制本地正文，不破坏本地草稿） ---------- */
 let chapterConflictNode = null;
+function setChapterError(message) {
+  const el = $('#chapterSaveError');
+  if (!el) return;
+  el.textContent = message || '';
+  el.hidden = !message;
+}
 function ensureChapterConflictBar() {
   if (chapterConflictNode && chapterConflictNode.isConnected) return chapterConflictNode;
   const view = $('#view-chapter');
@@ -1162,6 +1216,7 @@ function ensureChapterConflictBar() {
   return chapterConflictNode;
 }
 function showChapterConflict(err) {
+  setChapterError('');
   const bar = ensureChapterConflictBar();
   if (!bar) return;
   const p = bar.querySelector('p');
@@ -1313,14 +1368,25 @@ async function runValidation(level) {
   if (S.validateBusy) return;
   S.validateBusy = true;
   const status = $('#validateStatus');
+  status.classList.remove('status-ok', 'status-fail');
   status.textContent = level === 'full' ? '正在构建并运行全站校验，大约需要几十秒…' : '正在运行课程门禁…';
   $$('#view-validate .btn').forEach(button => { button.disabled = true; });
   try {
     const data = await api(`/api/validate?level=${level}`);
     $('#validateResults').innerHTML = validationHTML(data);
-    status.textContent = data.ok ? (level === 'full' ? '完整校验通过。' : '快速校验通过。') : '校验未通过，请查看下方定位问题。';
+    const results = data.results || [];
+    const failed = results.filter(result => !result.ok);
+    if (data.ok) {
+      status.textContent = `${level === 'full' ? '完整校验通过' : '快速校验通过'}（${results.length} 项）`;
+      status.classList.add('status-ok');
+    } else {
+      const names = failed.map(result => result.name).filter(Boolean).join('、');
+      status.textContent = `校验未通过：${failed.length || results.length} 项未通过${names ? `（${names}）` : ''}；详见下方结果。`;
+      status.classList.add('status-fail');
+    }
   } catch (err) {
-    status.textContent = err.message;
+    status.textContent = `校验未能完成：${err.message}`;
+    status.classList.add('status-fail');
     toast(err.message, true);
   } finally {
     S.validateBusy = false;
@@ -1396,12 +1462,18 @@ function applyPublishUi() {
   const locked = publishLocked();
   const form = $('.publish-form', view);
   const head = $('.page-head', view);
+  const h2 = $('h2', view);
   // 注意第一段 <p> 是 eyebrow（“发布”），正文说明是其后不带 .eyebrow 的那段。
   const desc = $('.page-head p:not(.eyebrow)', view);
   let note = $('.embed-publish-note', view);
   if (!locked) {
     if (form) form.hidden = false;
     if (note) note.remove();
+    if (h2) h2.textContent = '修改与发布';
+    if (desc) {
+      desc.hidden = false;
+      desc.innerHTML = '只接受课程相关路径的改动；发布调用 <code>scripts/push-blog.sh --all</code>（校验 → 提交 → 推送 → 复核 CI）。';
+    }
     return;
   }
   if (form) form.hidden = true;
@@ -1410,8 +1482,9 @@ function applyPublishUi() {
     note.className = 'embed-publish-note';
     if (head) head.after(note); else view.prepend(note);
   }
-  note.innerHTML = '<strong>发布统一走 ITERLIGHT Studio 管理页</strong><p>发布统一在 ITERLIGHT Studio 完成：这里只读查看课程路径改动；直接 <code>--all</code> 发布在此模式下已停用（<code>--disable-publish</code> 或嵌入模式）。课程文件的改动会出现在 Studio「发布」工作区，经审阅差异、隔离快照校验与提交推送。校验、预览、PDF 出版与章节发布仍然可用。</p>';
-  if (desc) desc.textContent = '只读查看课程相关改动；发布统一在 Studio「发布」工作区完成。';
+  if (h2) h2.textContent = '修改与发布（只读）';
+  if (desc) desc.hidden = true;
+  note.innerHTML = '<strong>发布统一走 ITERLIGHT Studio 管理页</strong><p>发布统一在 ITERLIGHT Studio 完成：这里只读查看课程路径改动；直接 <code>--all</code> 发布已停用。校验、预览、PDF 出版与章节发布仍可用。</p>';
 }
 // 嵌入模式下的唯一工作区导航：课程切换、课程子视图（信息/资源/读本/PDF）、校验与发布。
 // 它取代旧版「← 课程库 / 课程工作台 · 嵌入 ITERLIGHT Studio」重复标题条，也让嵌入时
@@ -1521,7 +1594,10 @@ function wireStatic() {
   $('#chapterSaveBtn').onclick = async () => {
     const button = $('#chapterSaveBtn');
     button.disabled = true;
-    try { await saveChapter(); } catch (err) { toast(err.message, true); } finally { button.disabled = false; }
+    try { await saveChapter(); } catch (err) {
+      if (err.code !== 'VERSION_CONFLICT') setChapterError(err.message || String(err));
+      toast(err.message, true);
+    } finally { button.disabled = false; }
   };
   $('#chapterPublishBtn').onclick = async () => {
     const button = $('#chapterPublishBtn');
@@ -1543,10 +1619,6 @@ function wireStatic() {
   $('#courseList').onclick = event => {
     const button = event.target.closest('[data-course-id]');
     if (button) go(`#course/${encodeURIComponent(button.dataset.courseId)}/info`);
-  };
-  $('#view-courses').onclick = event => {
-    const open = event.target.closest('[data-open-course]');
-    if (open) go(`#course/${encodeURIComponent(open.dataset.openCourse)}/info`);
   };
   window.addEventListener('hashchange', () => void router());
   window.addEventListener('beforeunload', event => {
