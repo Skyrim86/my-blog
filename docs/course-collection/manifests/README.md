@@ -52,7 +52,7 @@ chapters: [...]
 
 - 新读本、重制正文或任何与 2.6 公开基线不同的章节，manifest 须增加
   `quality_evidence: docs/course-collection/reviews/<reader>-2.7.yaml`，并采用
-  **`course-quality-v2`**。可信政策 `quality-policy.yaml` 决定首门试点身份、允许单元、必需覆盖/技术检查/交付物；内容指纹覆盖实际正文、引用公开资产和来源成员，发布指纹覆盖整份证据及最终 PDF/HTML/源包；所有者批准必须是政策指定路径下的独立记录（不嵌入 evidence）。格式与人工/身份边界见
+  **`course-quality-v2`**。可信政策 `quality-policy.yaml` 决定首门试点身份、允许单元、必需覆盖/技术检查/交付物；内容指纹覆盖实际正文、引用公开资产和来源成员，发布指纹覆盖整份证据及最终 PDF/HTML/源包；所有者授权由可信政策选择：当前 standing 模式校验独立的长期记录 `../owner-standing-authorization.yaml`（不绑定指纹，不是逐版本批准，机器生成验证/候选 evidence 不能替代），旧逐版本模式才要求 `approval_file` 指定的独立批准记录；授权均不嵌入 evidence。格式与人工/身份边界见
   [课程质量证据门禁](../quality-gate.md)；由 `tools/course-catalog/quality_gate.py` 与
   `check_textbooks.py` 校验，Course Studio `publish_chapter()` 同样调用。旧的 `course-quality-v1` / 自填 `pilot_approval` 已不再接受。
 - 2.6 已公开的 17 章登记在 `../legacy-publication-baseline.yaml`，仅原样兼容。旧正文一旦改动，
@@ -67,6 +67,6 @@ chapters: [...]
 
 ## 当前范围（2026-12-21）
 
-课程模块按用户决定只保留回归分析。Penn State STAT 501 官方现行在线笔记，2026-12-16 锁定 19 个 HTML 快照（CC BY-NC 4.0，不是 CC BY-NC-SA）；登记 13 个 core lesson、3 个可选专题、Notation 与 Minitab Procedures 两个附录，共 18 个单元。第 1–4 课 `lesson-01` 至 `lesson-04` 已公开（`approved/published`，正文分别绑定 `course-chapters/regression-analysis/lesson-01.md` … `lesson-04.md`）；其余 14 个单元 `not_started`，当前公开 4 课。
+课程模块按用户决定只保留回归分析。Penn State STAT 501 官方现行在线笔记，2026-12-16 锁定 19 个 HTML 快照（CC BY-NC 4.0，不是 CC BY-NC-SA）；登记 13 个 core lesson、3 个可选专题、Notation 与 Minitab Procedures 两个附录，共 18 个单元。全部 18 个单元已公开（`approved/published`，正文分别绑定 `course-chapters/regression-analysis/` 下的 18 个章节文件）；ITERLIGHT 2.8 正式版 18/18 上线。
 
 机器学习、单变量微积分、数据结构与算法的 manifest 以及旧 6.042J / 18.01SC 材料已随 2026-12-17 下架归档到过程区，不再是现行范围。检查脚本 `tools/course-catalog/check_textbooks.py` 读取本目录并对照 `data/textbooks/`、课程数据和公开索引；具体清单登记在 CI、`scripts/push-blog.sh` 和体检面板三处。

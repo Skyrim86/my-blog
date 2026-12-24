@@ -1,0 +1,11 @@
+{
+  "check": "static-gate",
+  "command": "cd candidate/blog-repo && python -X utf8 tools/course-catalog/check_textbooks.py --no-self-test --no-site --no-math",
+  "expected_scope": "18 allowed published units + 432 required coverage IDs; published 2.8 release under owner standing authorization; no per-version approval/latest written by quality gate",
+  "notes": "Final 18-unit live release gate after all R1 checks, deliverables and rebuilt evidence were written: exit 0; 0 errors; 1 benign warning (time-series-analysis source archive unavailable locally / documented normal CI skip). regression-analysis portability scan, actual source archive hash, 18/18 reviews and standing owner authorization validated. Real new latest.json exists only as machine build metadata outside this gate.",
+  "exit_code": 0,
+  "error_lines": 0,
+  "warning_lines": 1,
+  "pass_lines": 1,
+  "checked_at": "2026-12-24T14:02:20Z"
+}

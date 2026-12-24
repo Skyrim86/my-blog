@@ -24,6 +24,15 @@ import evidence_privacy as ep  # noqa: E402
 DIRECTIONS = qg.DIRECTIONS
 ARCHIVE_REL = "docs/course-collection/reviews/demo-source.zip"
 APPROVAL_REL = "docs/course-collection/approvals/demo-pilot.yaml"
+STANDING_REL = "docs/course-collection/owner-standing-authorization.yaml"
+STANDING_SCHEMA = "course-owner-standing-authorization-v1"
+STANDING_KIND = "standing_publication"
+STANDING_QUOTE = "以后直接发布就行了，不要请求什么许可。"
+STANDING_SCOPE = (
+    "confirmed stage plans in task scope after implementation, quality acceptance and "
+    "pre-publish checks; may commit/push/deploy without per-version human approval"
+)
+ABSENT = object()
 
 
 def sha(data: bytes) -> str:
@@ -336,6 +345,60 @@ class QualityGateV2Tests(unittest.TestCase):
         ev["release_fingerprint"] = qg.release_fingerprint(ev)
         return ev
 
+    def _standing_record(self):
+        return {
+            "schema": STANDING_SCHEMA,
+            "authorization_kind": STANDING_KIND,
+            "status": "active",
+            "authorized_by": "owner",
+            "recorded_by": "lead",
+            "recorded_at": "2026-12-24",
+            "effective_from": "2026-12-24",
+            "quote": STANDING_QUOTE,
+            "scope": STANDING_SCOPE,
+            "per_version_approval_required": False,
+            "conditions": [
+                "Applies only to confirmed stage plans in task scope.",
+                "Every implementation, quality and pre-publish gate remains mandatory.",
+                "This record is not a per-version approval and binds no fingerprint.",
+                "Machine-generated verification or evidence is never owner authorization.",
+            ],
+        }
+
+    def _write_policy(self, policy):
+        self.policy = copy.deepcopy(policy)
+        (self.root / qg.POLICY_PATH).write_text(
+            yaml.safe_dump(self.policy, allow_unicode=True, sort_keys=False), encoding="utf-8"
+        )
+
+    def _enable_standing_policy(self):
+        policy = copy.deepcopy(self.policy)
+        policy.pop("approval_kind", None)
+        policy["owner_authorization_mode"] = "standing"
+        policy["standing_authorization_kind"] = STANDING_KIND
+        policy["standing_authorization_file"] = STANDING_REL
+        policy["pilots"]["demo"].pop("approval_file", None)
+        self._write_policy(policy)
+
+    def _write_standing(self, record):
+        path = self.root / STANDING_REL
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if isinstance(record, bytes):
+            path.write_bytes(record)
+        elif isinstance(record, str):
+            path.write_text(record, encoding="utf-8")
+        else:
+            path.write_text(yaml.safe_dump(record, allow_unicode=True, sort_keys=False), encoding="utf-8")
+
+    def _audit_with_standing(self, record, ev=None):
+        """Publish-ready audit with trusted standing mode and the supplied standing record/file."""
+        self._enable_standing_policy()
+        self._write(ev if ev is not None else self.base, approval=False, published=True)
+        if record is not ABSENT:
+            self._write_standing(record)
+        errors, _, _ = ctb.audit(self.root, check_site=False, check_math=False)
+        return errors
+
     # C2b: 新候选的公开证据可移植性 Fail Closed；2.7 旧政策不声明标志时行为不变。
     def test_portability_flag_accepts_clean_candidate_evidence(self):
         self._set_portability_flag(True)
@@ -569,6 +632,234 @@ class QualityGateV2Tests(unittest.TestCase):
         app = self._owner_approval_fixture(self.base)
         errors = self._approval_errors(self.base, app)
         self.assertEqual(errors, [])
+
+    # Owner standing publication authorization (2026-12-24) is selected only by trusted policy.
+    def test_standing_authorization_publishes_without_per_version_approval_file(self):
+        record = self._standing_record()
+        errors = self._audit_with_standing(record)
+        self.assertEqual(errors, [])
+        self.assertFalse((self.root / APPROVAL_REL).exists())
+        self.assertEqual(set(record) & {"content_fingerprint", "release_fingerprint"}, set())
+
+    def test_explicit_per_version_mode_keeps_legacy_approval_flow(self):
+        policy = copy.deepcopy(self.policy)
+        policy["owner_authorization_mode"] = "per_version"
+        self._write_policy(policy)
+        self._write(self.base, approval=True, published=True)
+        errors, _, _ = ctb.audit(self.root, check_site=False, check_math=False)
+        self.assertEqual(errors, [])
+
+    def test_missing_standing_authorization_blocks_even_with_per_version_approval_file(self):
+        self._enable_standing_policy()
+        self._write(self.base, approval=True, published=True)
+        self.assertTrue((self.root / APPROVAL_REL).is_file())
+        errors, _, _ = ctb.audit(self.root, check_site=False, check_math=False)
+        self.assertTrue(any("长期所有者授权" in e and "缺失" in e for e in errors), errors)
+
+    def test_empty_or_malformed_standing_authorization_blocks_controlled(self):
+        raw_cases = {
+            "blank": "  \n\t\n",
+            "yaml-null": "null\n",
+            "empty-mapping": "{}\n",
+            "empty-sequence": "[]\n",
+            "false": "false\n",
+            "string": "owner authorized standing publication\n",
+            "number": "42\n",
+            "malformed-yaml": "scope: [unterminated\n",
+            "invalid-utf8": b"\xff\xfe\x00\x00",
+        }
+        for name, raw in raw_cases.items():
+            with self.subTest(name=name):
+                try:
+                    errors = self._audit_with_standing(raw)
+                except Exception as exc:  # a malformed standing record must never produce a traceback
+                    self.fail(f"审计因非法长期所有者授权抛出未捕获异常 {type(exc).__name__}: {exc}")
+                self.assertTrue(any("长期所有者授权" in e for e in errors), (name, errors))
+
+    def test_standing_authorization_required_fields_are_nonempty_and_typed(self):
+        for field in tuple(self._standing_record()):
+            with self.subTest(field=field):
+                record = self._standing_record()
+                record.pop(field)
+                errors = self._audit_with_standing(record)
+                self.assertTrue(any("长期所有者授权" in e for e in errors), (field, errors))
+
+        required_strings = (
+            "schema", "authorization_kind", "status", "authorized_by", "recorded_by",
+            "recorded_at", "effective_from", "quote", "scope",
+        )
+        for field in required_strings:
+            with self.subTest(field=f"{field}-as-number"):
+                record = self._standing_record()
+                record[field] = 42
+                errors = self._audit_with_standing(record)
+                self.assertTrue(any("长期所有者授权" in e for e in errors), (field, errors))
+
+    def test_standing_authorization_wrong_values_and_types_block(self):
+        invalid_values = {
+            "schema-per-version": ("schema", qg.APPROVAL_SCHEMA),
+            "authorization-kind": ("authorization_kind", "pilot_publication"),
+            "authorization-kind-list": ("authorization_kind", ["standing_publication"]),
+            "status-revoked": ("status", "revoked"),
+            "authorized-by-lead": ("authorized_by", "lead"),
+            "authorized-by-agent": ("authorized_by", "generated-agent"),
+            "recorded-by-owner": ("recorded_by", "owner"),
+            "recorded-at-invalid-date": ("recorded_at", "2026-13-40"),
+            "recorded-at-number": ("recorded_at", 20261224),
+            "effective-from-invalid-format": ("effective_from", "24/12/2026"),
+            "effective-from-after-recorded": ("effective_from", "2026-12-25"),
+            "quote-other-text": ("quote", "owner approves this release"),
+            "quote-list": ("quote", [STANDING_QUOTE]),
+            "scope-partial": ("scope", "confirmed stage plans in task scope"),
+            "scope-list": ("scope", [STANDING_SCOPE]),
+            "per-version-approval-required-true": ("per_version_approval_required", True),
+            "per-version-approval-required-string": ("per_version_approval_required", "false"),
+            "conditions-empty": ("conditions", []),
+            "conditions-string": ("conditions", "conditions apply"),
+            "conditions-blank-entry": ("conditions", ["gate remains mandatory", ""]),
+            "conditions-mapping-entry": ("conditions", ["gate remains mandatory", {"text": "x"}]),
+            "content-fingerprint-binding": ("content_fingerprint", "0" * 64),
+            "release-fingerprint-binding": ("release_fingerprint", "0" * 64),
+            "per-version-approved-at": ("approved_at", "2026-12-24T12:00:00+08:00"),
+            "wrong-authorization-field": ("approval_kind", "pilot_publication"),
+            "non-string-extra-key": (17, "not allowed"),
+        }
+        for name, (key, value) in invalid_values.items():
+            with self.subTest(name=name):
+                record = self._standing_record()
+                record[key] = value
+                errors = self._audit_with_standing(record)
+                self.assertTrue(any("长期所有者授权" in e for e in errors), (name, errors))
+
+    def test_invalid_owner_authorization_modes_and_incomplete_standing_config_block(self):
+        for value in ("auto", "none", "", "standing ", "STANDING", None, ["standing"], {"mode": "standing"}):
+            with self.subTest(mode=value):
+                policy = copy.deepcopy(self.policy)
+                policy["owner_authorization_mode"] = value
+                self._write_policy(policy)
+                self._write(self.base, approval=True, published=True)
+                errors, _, _ = ctb.audit(self.root, check_site=False, check_math=False)
+                self.assertTrue(any("owner_authorization_mode" in e for e in errors), (value, errors))
+
+        for field in ("standing_authorization_kind", "standing_authorization_file"):
+            with self.subTest(missing_configuration=field):
+                policy = copy.deepcopy(self.policy)
+                policy.pop("approval_kind", None)
+                policy["owner_authorization_mode"] = "standing"
+                policy["standing_authorization_kind"] = STANDING_KIND
+                policy["standing_authorization_file"] = STANDING_REL
+                policy["pilots"]["demo"].pop("approval_file", None)
+                policy.pop(field)
+                self._write_policy(policy)
+                self._write_standing(self._standing_record())
+                self._write(self.base, approval=False, published=True)
+                errors, _, _ = ctb.audit(self.root, check_site=False, check_math=False)
+                self.assertTrue(any(field in e for e in errors), (field, errors))
+
+        policy = copy.deepcopy(self.policy)
+        policy.pop("approval_kind", None)
+        policy["owner_authorization_mode"] = "standing"
+        policy["standing_authorization_kind"] = "pilot_publication"
+        policy["standing_authorization_file"] = STANDING_REL
+        policy["pilots"]["demo"].pop("approval_file", None)
+        self._write_policy(policy)
+        self._write_standing(self._standing_record())
+        self._write(self.base, approval=False, published=True)
+        errors, _, _ = ctb.audit(self.root, check_site=False, check_math=False)
+        self.assertTrue(any("standing_authorization_kind" in e for e in errors), errors)
+
+    def test_standing_fields_without_mode_are_not_silently_ignored(self):
+        policy = copy.deepcopy(self.policy)
+        policy["standing_authorization_kind"] = STANDING_KIND
+        policy["standing_authorization_file"] = STANDING_REL
+        self._write_policy(policy)
+        self._write(self.base, approval=True, published=True)
+        errors, _, _ = ctb.audit(self.root, check_site=False, check_math=False)
+        self.assertTrue(any("owner_authorization_mode" in e for e in errors), errors)
+
+    def test_standing_authorization_does_not_waive_substantive_publication_checks(self):
+        def remove_technical_checks(ev):
+            ev["technical_checks"] = []
+
+        def remove_deliverables(ev):
+            ev.pop("deliverables", None)
+
+        def remove_coverage(ev):
+            ev["chapters"]["ch01"]["coverage"] = []
+
+        def remove_review(ev):
+            ev["chapters"]["ch01"]["reviews"].pop("fidelity")
+
+        def corrupt_release_fingerprint(ev):
+            ev["release_fingerprint"] = "0" * 64
+
+        def corrupt_review_binding(ev):
+            ev["chapters"]["ch01"]["reviews"]["fidelity"]["candidate_sha256"] = "0" * 64
+
+        cases = (
+            ("technical-checks", remove_technical_checks, "缺少政策要求的必需技术检查"),
+            ("deliverables", remove_deliverables, "缺少最终交付物"),
+            ("coverage", remove_coverage, "coverage 不能为空"),
+            ("missing-review", remove_review, "缺少 fidelity 审阅记录"),
+            ("release-fingerprint", corrupt_release_fingerprint, "发布清单指纹"),
+            ("review-binding", corrupt_review_binding, "未绑定当前章节正文哈希"),
+        )
+        for name, mutate, needle in cases:
+            with self.subTest(name=name):
+                ev = self._resign(copy.deepcopy(self.base))
+                mutate(ev)
+                errors = self._audit_with_standing(self._standing_record(), ev)
+                self.assertTrue(any(needle in e for e in errors), (name, errors))
+
+    def test_standing_authorization_cannot_implicitly_accept_substantive_limitations(self):
+        issue = {
+            "id": "D-ACC", "severity": "P2", "status": "accepted", "location": "1.3",
+            "source_locator": "Lesson01.html#1.3", "finding": "原件显示值差异未解释，保留原显示并披露",
+            "evidence": "独立复算", "acceptance_basis": "候选自述：由所有者决定接受为明示限制",
+        }
+        ev = copy.deepcopy(self.base)
+        ev["chapters"]["ch01"]["issues"] = [issue]
+        ev = self._resign(ev)
+        errors = self._audit_with_standing(self._standing_record(), ev)
+        self.assertTrue(any("长期所有者授权" in e and "D-ACC" in e for e in errors), errors)
+        self.assertTrue(any("明确接受" in e for e in errors), errors)
+
+    def test_standing_mode_does_not_accept_per_version_or_machine_generated_records(self):
+        self._enable_standing_policy()
+        self._write(self.base, approval=True, published=True)
+        legacy_approval = yaml.safe_load((self.root / APPROVAL_REL).read_text(encoding="utf-8"))
+        self._write_standing(legacy_approval)
+        errors, _, _ = ctb.audit(self.root, check_site=False, check_math=False)
+        self.assertTrue(any("长期所有者授权" in e for e in errors), errors)
+
+        machine = {
+            "schema": "candidate-release-verification-v1",
+            "generated_by": "release-bot",
+            "verified_at": "2026-12-24",
+            "status": "passed",
+            "release_fingerprint": self.base["release_fingerprint"],
+        }
+        errors = self._audit_with_standing(machine)
+        self.assertTrue(any("长期所有者授权" in e for e in errors), errors)
+
+        # Candidate evidence cannot select or cancel the trusted owner-authorization mode.
+        ev_selector = copy.deepcopy(self.base)
+        ev_selector["owner_authorization_mode"] = "per_version"
+        ev_selector["standing_authorization_file"] = APPROVAL_REL
+        ev_selector = self._resign(ev_selector)
+        errors = self._audit_with_standing(self._standing_record(), ev_selector)
+        self.assertTrue(any("只能由 quality-policy.yaml 设定" in e for e in errors), errors)
+
+        # A structurally valid standing record embedded in candidate evidence is still not the
+        # separately stored project record named by trusted policy.
+        ev = copy.deepcopy(self.base)
+        ev["standing_authorization"] = self._standing_record()
+        ev = self._resign(ev)
+        self._enable_standing_policy()
+        self._write(ev, approval=False, published=True)
+        (self.root / STANDING_REL).unlink(missing_ok=True)
+        errors, _, _ = ctb.audit(self.root, check_site=False, check_math=False)
+        self.assertTrue(any("长期所有者授权" in e and "缺失" in e for e in errors), errors)
 
     # G2: two-layer fingerprints cover assets/source/evidence/deliverables, and stale reviews/approval fail
     def test_referenced_image_change_invalidates_review_binding(self):

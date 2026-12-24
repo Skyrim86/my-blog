@@ -1,0 +1,305 @@
+{
+  "pdf": "builds/20261224T135028Z-3721b771/book.pdf",
+  "sha256": "e10a8c21680f9ef7048cb55218463c041b2a9ef7f55026a4bc24a6056cd62df0",
+  "bytes": 19285801,
+  "pages": 771,
+  "page_sizes_pt": [
+    [
+      595.3,
+      841.9
+    ]
+  ],
+  "title": "回归分析 · Regression Methods",
+  "producer": "xdvipdfmx (20260113)",
+  "toc_entries": 524,
+  "toc_first": [
+    [
+      1,
+      "出版说明",
+      17
+    ],
+    [
+      1,
+      "第 1 课 · 简单线性回归",
+      18
+    ],
+    [
+      2,
+      "概述",
+      18
+    ],
+    [
+      3,
+      "学习目标",
+      18
+    ],
+    [
+      2,
+      "1.1 什么是简单线性回归？",
+      18
+    ],
+    [
+      3,
+      "关系的类型",
+      19
+    ],
+    [
+      2,
+      "1.2 什么是``最佳拟合线''？",
+      21
+    ],
+    [
+      3,
+      "方差分析",
+      30
+    ]
+  ],
+  "unit_toc": [
+    [
+      "第 1 课 · 简单线性回归",
+      18
+    ],
+    [
+      "第 2 课 · 简单线性回归模型评估",
+      76
+    ],
+    [
+      "第 3 课 · 简单线性回归中的估计与预测",
+      129
+    ],
+    [
+      "第 4 课 · 简单线性回归模型的假设",
+      148
+    ],
+    [
+      "第 5 课 · 多元线性回归",
+      204
+    ],
+    [
+      "第 6 课 · 多元线性回归模型评估",
+      242
+    ],
+    [
+      "第 7 课 · 多元线性回归的估计、预测与模型假设",
+      298
+    ],
+    [
+      "第 8 课 · 分类预测变量",
+      320
+    ],
+    [
+      "第 9 课 · 数据变换",
+      379
+    ],
+    [
+      "第 10 课 · 模型构建",
+      460
+    ],
+    [
+      "第 11 课 · 影响点",
+      528
+    ],
+    [
+      "第 12 课 · 多重共线性与其他回归陷阱",
+      581
+    ],
+    [
+      "第 13 课 · 加权最小二乘与 Logistic 回归",
+      650
+    ],
+    [
+      "专题 1 · 稳健回归",
+      686
+    ],
+    [
+      "专题 2 · 时间序列与自相关",
+      693
+    ],
+    [
+      "专题 3 · 泊松回归与非线性回归",
+      725
+    ],
+    [
+      "附录 A · 课程记号",
+      751
+    ],
+    [
+      "附录 B · Minitab 操作",
+      752
+    ]
+  ],
+  "expected_titles": [
+    "第 1 课 · 简单线性回归",
+    "第 2 课 · 简单线性回归模型评估",
+    "第 3 课 · 简单线性回归中的估计与预测",
+    "第 4 课 · 简单线性回归模型的假设",
+    "第 5 课 · 多元线性回归",
+    "第 6 课 · 多元线性回归模型评估",
+    "第 7 课 · 多元线性回归的估计、预测与模型假设",
+    "第 8 课 · 分类预测变量",
+    "第 9 课 · 数据变换",
+    "第 10 课 · 模型构建",
+    "第 11 课 · 影响点",
+    "第 12 课 · 多重共线性与其他回归陷阱",
+    "第 13 课 · 加权最小二乘与 Logistic 回归",
+    "专题 1 · 稳健回归",
+    "专题 2 · 时间序列与自相关",
+    "专题 3 · 泊松回归与非线性回归",
+    "附录 A · 课程记号",
+    "附录 B · Minitab 操作"
+  ],
+  "titles_found": [
+    "第 1 课 · 简单线性回归",
+    "第 2 课 · 简单线性回归模型评估",
+    "第 3 课 · 简单线性回归中的估计与预测",
+    "第 4 课 · 简单线性回归模型的假设",
+    "第 5 课 · 多元线性回归",
+    "第 6 课 · 多元线性回归模型评估",
+    "第 7 课 · 多元线性回归的估计、预测与模型假设",
+    "第 8 课 · 分类预测变量",
+    "第 9 课 · 数据变换",
+    "第 10 课 · 模型构建",
+    "第 11 课 · 影响点",
+    "第 12 课 · 多重共线性与其他回归陷阱",
+    "第 13 课 · 加权最小二乘与 Logistic 回归",
+    "专题 1 · 稳健回归",
+    "专题 2 · 时间序列与自相关",
+    "专题 3 · 泊松回归与非线性回归",
+    "附录 A · 课程记号",
+    "附录 B · Minitab 操作"
+  ],
+  "titles_missing": [],
+  "toc_title_hits": [
+    "第 1 课 · 简单线性回归",
+    "第 2 课 · 简单线性回归模型评估",
+    "第 3 课 · 简单线性回归中的估计与预测",
+    "第 4 课 · 简单线性回归模型的假设",
+    "第 5 课 · 多元线性回归",
+    "第 6 课 · 多元线性回归模型评估",
+    "第 7 课 · 多元线性回归的估计、预测与模型假设",
+    "第 8 课 · 分类预测变量",
+    "第 9 课 · 数据变换",
+    "第 10 课 · 模型构建",
+    "第 11 课 · 影响点",
+    "第 12 课 · 多重共线性与其他回归陷阱",
+    "第 13 课 · 加权最小二乘与 Logistic 回归",
+    "专题 1 · 稳健回归",
+    "专题 2 · 时间序列与自相关",
+    "专题 3 · 泊松回归与非线性回归",
+    "附录 A · 课程记号",
+    "附录 B · Minitab 操作"
+  ],
+  "toc_all_18_titles": true,
+  "plan_order_ok": true,
+  "text_characters": 599290,
+  "replacement_char_pages": [],
+  "image_pages": 271,
+  "image_placements_total": 328,
+  "font_count": 21,
+  "fonts": {
+    "CPIORP+LatinModernMath-Regular-Identity-H": {
+      "type": "Type0",
+      "ext": "cid"
+    },
+    "CTOVYU+LMRoman10-Italic-Identity-H": {
+      "type": "Type0",
+      "ext": "cid"
+    },
+    "DMLEHF+LMRoman10-Bold": {
+      "type": "Type1",
+      "ext": "cff"
+    },
+    "DMTQTQ+LMSans10-Regular-Identity-H": {
+      "type": "Type0",
+      "ext": "cid"
+    },
+    "EPSCAB+LMRoman8-Regular-Identity-H": {
+      "type": "Type0",
+      "ext": "cid"
+    },
+    "FQEAPI+LMRoman17-Regular-Identity-H": {
+      "type": "Type0",
+      "ext": "cid"
+    },
+    "HYWHAQ+LMMono10-Regular-Identity-H": {
+      "type": "Type0",
+      "ext": "cid"
+    },
+    "IUWAZM+NotoSerifCJKsc-Regular-Identity-H": {
+      "type": "Type0",
+      "ext": "cid"
+    },
+    "IVMCQO+LMRoman12-Bold-Identity-H": {
+      "type": "Type0",
+      "ext": "cid"
+    },
+    "MABEFD+LMRoman12-Regular-Identity-H": {
+      "type": "Type0",
+      "ext": "cid"
+    },
+    "MNRXCD+LMRoman10-Regular-Identity-H": {
+      "type": "Type0",
+      "ext": "cid"
+    },
+    "OWMQVR+LMRoman10-BoldItalic-Identity-H": {
+      "type": "Type0",
+      "ext": "cid"
+    },
+    "PBDNSO+LMRoman6-Regular-Identity-H": {
+      "type": "Type0",
+      "ext": "cid"
+    },
+    "UFLEON+LMRoman10-Bold-Identity-H": {
+      "type": "Type0",
+      "ext": "cid"
+    },
+    "UJUNAC+LMMono10-Italic-Identity-H": {
+      "type": "Type0",
+      "ext": "cid"
+    },
+    "VDDZLL+LMRoman8-Bold-Identity-H": {
+      "type": "Type0",
+      "ext": "cid"
+    },
+    "VMJAWO+NotoSansCJKsc-Regular-Identity-H": {
+      "type": "Type0",
+      "ext": "cid"
+    },
+    "WHRRKT+LMRomanSlant10-Regular-Identity-H": {
+      "type": "Type0",
+      "ext": "cid"
+    },
+    "YEHCQQ+NotoSerifCJKsc-Bold-Identity-H": {
+      "type": "Type0",
+      "ext": "cid"
+    },
+    "YJODIZ+LMRoman5-Regular-Identity-H": {
+      "type": "Type0",
+      "ext": "cid"
+    },
+    "YKKXVK+LMMonoLt10-Bold-Identity-H": {
+      "type": "Type0",
+      "ext": "cid"
+    }
+  },
+  "toc_is_18_plus_frontmatter": 524,
+  "missing_title_hits": [],
+  "sample_pages_text_first_500": [
+    {
+      "page": 1,
+      "text": "回归分析·Regression Methods\n行间学社·中文译本（基于Penn State STAT 501 官方笔记）\n2026-12-24\n"
+    },
+    {
+      "page": 2,
+      "text": "目录\n出版说明\n1\n第一章\n第1 课·简单线性回归\n2\n概述\n. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .\n2\n学习目标\n. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .\n2\n1.1 什么是简单线性回归？. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .\n2\n关系的类型\n. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .\n3\n1.2 什么是“最佳拟合线”？. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .\n5\n方差分析\n. . . . . . . . . . . . . . . . . . . "
+    },
+    {
+      "page": 3,
+      "text": "目录\niii\n1.9 总体相关系数的假设检验. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .\n46\n对𝜌进行假设检验的步骤\n. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .\n48\nStudent t 分布（DF = 168）. . . . . . . . . . . . . . . . . . . . . . . . . . . .\n49\n相关性：WAge、HAge . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .\n49\n最后说明\n. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .\n49\n1.10 更多示例. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . ."
+    },
+    {
+      "page": 4,
+      "text": "iv\n目录\n系数\n. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .\n73\n回归方程\n. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .\n73\n2.3.1 回归平方和. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .\n75\n2.4 平方和（续）. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .\n75\n方差分析\n. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .\n76\n模型摘要\n. . . . . . . . . . . . . . . . . . . . . . . . . . . . "
+    }
+  ]
+}

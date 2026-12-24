@@ -1,0 +1,1375 @@
+{
+  "generatedAt": "2026-12-24T14:47:26.127Z",
+  "preview": "final 18-unit release QA copy; all 18 chapters published (matches final Blog manifest)",
+  "unitsExpected": 18,
+  "pages": [
+    {
+      "unit": "lesson-01",
+      "url": "/my-blog/courses/regression-analysis/lesson-01/",
+      "status": 200,
+      "title": "第 1 课 · 简单线性回归",
+      "contentFound": true,
+      "textLength": 45995,
+      "h2": 12,
+      "h3": 38,
+      "tables": 22,
+      "images": 43,
+      "brokenImages": 0,
+      "svg": 11,
+      "katex": 377,
+      "katexErrors": 0,
+      "preBlocks": 22,
+      "exercises": 0,
+      "renderedBr": 1,
+      "renderedSubSup": 0,
+      "dollarAnchors": [
+        "影响平均响应 $\\mu_{Y}$ 的 t 区间宽度的因素",
+        "什么时候可以使用 $\\mu_{Y}$ 的置信区间公式？",
+        "什么时候可以使用 $y_{new}$ 的预测区间公式？"
+      ],
+      "newDollarAnchors": [],
+      "rawDoubleDollarInText": 0,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "bodyHeight": 77924,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "requestFailed": []
+    },
+    {
+      "unit": "lesson-02",
+      "url": "/my-blog/courses/regression-analysis/lesson-02/",
+      "status": 200,
+      "title": "第 2 课 · 简单线性回归模型评估",
+      "contentFound": true,
+      "textLength": 49747,
+      "h2": 13,
+      "h3": 99,
+      "tables": 54,
+      "images": 15,
+      "brokenImages": 0,
+      "svg": 30,
+      "katex": 348,
+      "katexErrors": 0,
+      "preBlocks": 16,
+      "exercises": 0,
+      "renderedBr": 5,
+      "renderedSubSup": 0,
+      "dollarAnchors": [
+        "影响平均响应 $\\mu_{Y}$ 的 t 区间宽度的因素",
+        "什么时候可以使用 $\\mu_{Y}$ 的置信区间公式？",
+        "什么时候可以使用 $y_{new}$ 的预测区间公式？"
+      ],
+      "newDollarAnchors": [],
+      "rawDoubleDollarInText": 0,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "bodyHeight": 74119,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "requestFailed": []
+    },
+    {
+      "unit": "lesson-03",
+      "url": "/my-blog/courses/regression-analysis/lesson-03/",
+      "status": 200,
+      "title": "第 3 课 · 简单线性回归中的估计与预测",
+      "contentFound": true,
+      "textLength": 18068,
+      "h2": 6,
+      "h3": 17,
+      "tables": 14,
+      "images": 7,
+      "brokenImages": 0,
+      "svg": 12,
+      "katex": 120,
+      "katexErrors": 0,
+      "preBlocks": 6,
+      "exercises": 0,
+      "renderedBr": 0,
+      "renderedSubSup": 0,
+      "dollarAnchors": [
+        "影响平均响应 $\\mu_{Y}$ 的 t 区间宽度的因素",
+        "什么时候可以使用 $\\mu_{Y}$ 的置信区间公式？",
+        "什么时候可以使用 $y_{new}$ 的预测区间公式？"
+      ],
+      "newDollarAnchors": [],
+      "rawDoubleDollarInText": 0,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "bodyHeight": 26187,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "requestFailed": []
+    },
+    {
+      "unit": "lesson-04",
+      "url": "/my-blog/courses/regression-analysis/lesson-04/",
+      "status": 200,
+      "title": "第 4 课 · 简单线性回归模型的假设",
+      "contentFound": true,
+      "textLength": 32665,
+      "h2": 10,
+      "h3": 32,
+      "tables": 21,
+      "images": 47,
+      "brokenImages": 0,
+      "svg": 2,
+      "katex": 76,
+      "katexErrors": 0,
+      "preBlocks": 36,
+      "exercises": 0,
+      "renderedBr": 0,
+      "renderedSubSup": 0,
+      "dollarAnchors": [
+        "影响平均响应 $\\mu_{Y}$ 的 t 区间宽度的因素",
+        "什么时候可以使用 $\\mu_{Y}$ 的置信区间公式？",
+        "什么时候可以使用 $y_{new}$ 的预测区间公式？"
+      ],
+      "newDollarAnchors": [],
+      "rawDoubleDollarInText": 0,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "bodyHeight": 68371,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "requestFailed": []
+    },
+    {
+      "unit": "lesson-05",
+      "url": "/my-blog/courses/regression-analysis/lesson-05/",
+      "status": 200,
+      "title": "第 5 课 · 多元线性回归",
+      "contentFound": true,
+      "textLength": 36558,
+      "h2": 7,
+      "h3": 26,
+      "tables": 35,
+      "images": 6,
+      "brokenImages": 0,
+      "svg": 54,
+      "katex": 220,
+      "katexErrors": 0,
+      "preBlocks": 18,
+      "exercises": 0,
+      "renderedBr": 0,
+      "renderedSubSup": 0,
+      "dollarAnchors": [
+        "影响平均响应 $\\mu_{Y}$ 的 t 区间宽度的因素",
+        "什么时候可以使用 $\\mu_{Y}$ 的置信区间公式？",
+        "什么时候可以使用 $y_{new}$ 的预测区间公式？"
+      ],
+      "newDollarAnchors": [],
+      "rawDoubleDollarInText": 0,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "bodyHeight": 51355,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "requestFailed": [],
+      "screenshot": "screenshots/candidate-blog-lesson-05.png"
+    },
+    {
+      "unit": "lesson-06",
+      "url": "/my-blog/courses/regression-analysis/lesson-06/",
+      "status": 200,
+      "title": "第 6 课 · 多元线性回归模型评估",
+      "contentFound": true,
+      "textLength": 60912,
+      "h2": 9,
+      "h3": 29,
+      "tables": 37,
+      "images": 11,
+      "brokenImages": 0,
+      "svg": 0,
+      "katex": 685,
+      "katexErrors": 0,
+      "preBlocks": 12,
+      "exercises": 0,
+      "renderedBr": 16,
+      "renderedSubSup": 0,
+      "dollarAnchors": [
+        "影响平均响应 $\\mu_{Y}$ 的 t 区间宽度的因素",
+        "什么时候可以使用 $\\mu_{Y}$ 的置信区间公式？",
+        "什么时候可以使用 $y_{new}$ 的预测区间公式？"
+      ],
+      "newDollarAnchors": [],
+      "rawDoubleDollarInText": 0,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "bodyHeight": 74872,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "requestFailed": []
+    },
+    {
+      "unit": "lesson-07",
+      "url": "/my-blog/courses/regression-analysis/lesson-07/",
+      "status": 200,
+      "title": "第 7 课 · 多元线性回归的估计、预测与模型假设",
+      "contentFound": true,
+      "textLength": 23509,
+      "h2": 9,
+      "h3": 22,
+      "tables": 9,
+      "images": 8,
+      "brokenImages": 0,
+      "svg": 11,
+      "katex": 181,
+      "katexErrors": 0,
+      "preBlocks": 6,
+      "exercises": 0,
+      "renderedBr": 0,
+      "renderedSubSup": 0,
+      "dollarAnchors": [
+        "影响平均响应 $\\mu_{Y}$ 的 t 区间宽度的因素",
+        "什么时候可以使用 $\\mu_{Y}$ 的置信区间公式？",
+        "什么时候可以使用 $y_{new}$ 的预测区间公式？"
+      ],
+      "newDollarAnchors": [],
+      "rawDoubleDollarInText": 0,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "bodyHeight": 31087,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "requestFailed": []
+    },
+    {
+      "unit": "lesson-08",
+      "url": "/my-blog/courses/regression-analysis/lesson-08/",
+      "status": 200,
+      "title": "第 8 课 · 分类预测变量",
+      "contentFound": true,
+      "textLength": 56545,
+      "h2": 12,
+      "h3": 31,
+      "tables": 44,
+      "images": 25,
+      "brokenImages": 0,
+      "svg": 2,
+      "katex": 390,
+      "katexErrors": 0,
+      "preBlocks": 10,
+      "exercises": 0,
+      "renderedBr": 0,
+      "renderedSubSup": 0,
+      "dollarAnchors": [
+        "影响平均响应 $\\mu_{Y}$ 的 t 区间宽度的因素",
+        "什么时候可以使用 $\\mu_{Y}$ 的置信区间公式？",
+        "什么时候可以使用 $y_{new}$ 的预测区间公式？"
+      ],
+      "newDollarAnchors": [],
+      "rawDoubleDollarInText": 0,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "bodyHeight": 76821,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "requestFailed": [],
+      "screenshot": "screenshots/candidate-blog-lesson-08.png"
+    },
+    {
+      "unit": "lesson-09",
+      "url": "/my-blog/courses/regression-analysis/lesson-09/",
+      "status": 200,
+      "title": "第 9 课 · 数据变换",
+      "contentFound": true,
+      "textLength": 54979,
+      "h2": 10,
+      "h3": 30,
+      "tables": 56,
+      "images": 57,
+      "brokenImages": 0,
+      "svg": 24,
+      "katex": 256,
+      "katexErrors": 0,
+      "preBlocks": 14,
+      "exercises": 0,
+      "renderedBr": 0,
+      "renderedSubSup": 0,
+      "dollarAnchors": [
+        "影响平均响应 $\\mu_{Y}$ 的 t 区间宽度的因素",
+        "什么时候可以使用 $\\mu_{Y}$ 的置信区间公式？",
+        "什么时候可以使用 $y_{new}$ 的预测区间公式？"
+      ],
+      "newDollarAnchors": [],
+      "rawDoubleDollarInText": 0,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "bodyHeight": 96076,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "requestFailed": []
+    },
+    {
+      "unit": "lesson-10",
+      "url": "/my-blog/courses/regression-analysis/lesson-10/",
+      "status": 200,
+      "title": "第 10 课 · 模型构建",
+      "contentFound": true,
+      "textLength": 67745,
+      "h2": 11,
+      "h3": 30,
+      "tables": 73,
+      "images": 18,
+      "brokenImages": 0,
+      "svg": 1,
+      "katex": 702,
+      "katexErrors": 0,
+      "preBlocks": 18,
+      "exercises": 0,
+      "renderedBr": 0,
+      "renderedSubSup": 0,
+      "dollarAnchors": [
+        "影响平均响应 $\\mu_{Y}$ 的 t 区间宽度的因素",
+        "什么时候可以使用 $\\mu_{Y}$ 的置信区间公式？",
+        "什么时候可以使用 $y_{new}$ 的预测区间公式？"
+      ],
+      "newDollarAnchors": [],
+      "rawDoubleDollarInText": 0,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "bodyHeight": 96899,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "requestFailed": [],
+      "screenshot": "screenshots/candidate-blog-lesson-10.png"
+    },
+    {
+      "unit": "lesson-11",
+      "url": "/my-blog/courses/regression-analysis/lesson-11/",
+      "status": 200,
+      "title": "第 11 课 · 影响点",
+      "contentFound": true,
+      "textLength": 39815,
+      "h2": 10,
+      "h3": 27,
+      "tables": 38,
+      "images": 33,
+      "brokenImages": 0,
+      "svg": 13,
+      "katex": 168,
+      "katexErrors": 0,
+      "preBlocks": 12,
+      "exercises": 0,
+      "renderedBr": 0,
+      "renderedSubSup": 0,
+      "dollarAnchors": [
+        "影响平均响应 $\\mu_{Y}$ 的 t 区间宽度的因素",
+        "什么时候可以使用 $\\mu_{Y}$ 的置信区间公式？",
+        "什么时候可以使用 $y_{new}$ 的预测区间公式？"
+      ],
+      "newDollarAnchors": [],
+      "rawDoubleDollarInText": 0,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "bodyHeight": 72205,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "requestFailed": []
+    },
+    {
+      "unit": "lesson-12",
+      "url": "/my-blog/courses/regression-analysis/lesson-12/",
+      "status": 200,
+      "title": "第 12 课 · 多重共线性与其他回归陷阱",
+      "contentFound": true,
+      "textLength": 63295,
+      "h2": 11,
+      "h3": 27,
+      "tables": 85,
+      "images": 26,
+      "brokenImages": 0,
+      "svg": 0,
+      "katex": 618,
+      "katexErrors": 0,
+      "preBlocks": 16,
+      "exercises": 0,
+      "renderedBr": 0,
+      "renderedSubSup": 0,
+      "dollarAnchors": [
+        "影响平均响应 $\\mu_{Y}$ 的 t 区间宽度的因素",
+        "什么时候可以使用 $\\mu_{Y}$ 的置信区间公式？",
+        "什么时候可以使用 $y_{new}$ 的预测区间公式？"
+      ],
+      "newDollarAnchors": [],
+      "rawDoubleDollarInText": 0,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "bodyHeight": 92302,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "requestFailed": []
+    },
+    {
+      "unit": "lesson-13",
+      "url": "/my-blog/courses/regression-analysis/lesson-13/",
+      "status": 200,
+      "title": "第 13 课 · 加权最小二乘与 Logistic 回归",
+      "contentFound": true,
+      "textLength": 37860,
+      "h2": 4,
+      "h3": 26,
+      "tables": 36,
+      "images": 14,
+      "brokenImages": 0,
+      "svg": 10,
+      "katex": 184,
+      "katexErrors": 0,
+      "preBlocks": 14,
+      "exercises": 0,
+      "renderedBr": 0,
+      "renderedSubSup": 0,
+      "dollarAnchors": [
+        "影响平均响应 $\\mu_{Y}$ 的 t 区间宽度的因素",
+        "什么时候可以使用 $\\mu_{Y}$ 的置信区间公式？",
+        "什么时候可以使用 $y_{new}$ 的预测区间公式？"
+      ],
+      "newDollarAnchors": [],
+      "rawDoubleDollarInText": 0,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "bodyHeight": 51307,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "requestFailed": []
+    },
+    {
+      "unit": "optional-topic-01",
+      "url": "/my-blog/courses/regression-analysis/optional-topic-01/",
+      "status": 200,
+      "title": "专题 1 · 稳健回归",
+      "contentFound": true,
+      "textLength": 9955,
+      "h2": 4,
+      "h3": 7,
+      "tables": 1,
+      "images": 1,
+      "brokenImages": 0,
+      "svg": 4,
+      "katex": 98,
+      "katexErrors": 0,
+      "preBlocks": 0,
+      "exercises": 0,
+      "renderedBr": 0,
+      "renderedSubSup": 0,
+      "dollarAnchors": [
+        "影响平均响应 $\\mu_{Y}$ 的 t 区间宽度的因素",
+        "什么时候可以使用 $\\mu_{Y}$ 的置信区间公式？",
+        "什么时候可以使用 $y_{new}$ 的预测区间公式？"
+      ],
+      "newDollarAnchors": [],
+      "rawDoubleDollarInText": 0,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "bodyHeight": 10674,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "requestFailed": []
+    },
+    {
+      "unit": "optional-topic-02",
+      "url": "/my-blog/courses/regression-analysis/optional-topic-02/",
+      "status": 200,
+      "title": "专题 2 · 时间序列与自相关",
+      "contentFound": true,
+      "textLength": 38451,
+      "h2": 7,
+      "h3": 26,
+      "tables": 18,
+      "images": 10,
+      "brokenImages": 0,
+      "svg": 4,
+      "katex": 238,
+      "katexErrors": 0,
+      "preBlocks": 8,
+      "exercises": 0,
+      "renderedBr": 0,
+      "renderedSubSup": 2,
+      "dollarAnchors": [
+        "影响平均响应 $\\mu_{Y}$ 的 t 区间宽度的因素",
+        "什么时候可以使用 $\\mu_{Y}$ 的置信区间公式？",
+        "什么时候可以使用 $y_{new}$ 的预测区间公式？"
+      ],
+      "newDollarAnchors": [],
+      "rawDoubleDollarInText": 0,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "bodyHeight": 44876,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "requestFailed": []
+    },
+    {
+      "unit": "optional-topic-03",
+      "url": "/my-blog/courses/regression-analysis/optional-topic-03/",
+      "status": 200,
+      "title": "专题 3 · 泊松回归与非线性回归",
+      "contentFound": true,
+      "textLength": 26500,
+      "h2": 9,
+      "h3": 22,
+      "tables": 16,
+      "images": 7,
+      "brokenImages": 0,
+      "svg": 6,
+      "katex": 199,
+      "katexErrors": 0,
+      "preBlocks": 6,
+      "exercises": 0,
+      "renderedBr": 0,
+      "renderedSubSup": 0,
+      "dollarAnchors": [
+        "影响平均响应 $\\mu_{Y}$ 的 t 区间宽度的因素",
+        "什么时候可以使用 $\\mu_{Y}$ 的置信区间公式？",
+        "什么时候可以使用 $y_{new}$ 的预测区间公式？"
+      ],
+      "newDollarAnchors": [],
+      "rawDoubleDollarInText": 0,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "bodyHeight": 34370,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "requestFailed": [],
+      "screenshot": "screenshots/candidate-blog-optional-topic-03.png"
+    },
+    {
+      "unit": "appendix-notation",
+      "url": "/my-blog/courses/regression-analysis/appendix-notation/",
+      "status": 200,
+      "title": "附录 A · 课程记号",
+      "contentFound": true,
+      "textLength": 1388,
+      "h2": 0,
+      "h3": 1,
+      "tables": 0,
+      "images": 0,
+      "brokenImages": 0,
+      "svg": 0,
+      "katex": 43,
+      "katexErrors": 0,
+      "preBlocks": 0,
+      "exercises": 0,
+      "renderedBr": 0,
+      "renderedSubSup": 0,
+      "dollarAnchors": [
+        "影响平均响应 $\\mu_{Y}$ 的 t 区间宽度的因素",
+        "什么时候可以使用 $\\mu_{Y}$ 的置信区间公式？",
+        "什么时候可以使用 $y_{new}$ 的预测区间公式？"
+      ],
+      "newDollarAnchors": [],
+      "rawDoubleDollarInText": 0,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "bodyHeight": 2308,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "requestFailed": []
+    },
+    {
+      "unit": "appendix-minitab",
+      "url": "/my-blog/courses/regression-analysis/appendix-minitab/",
+      "status": 200,
+      "title": "附录 B · Minitab 操作",
+      "contentFound": true,
+      "textLength": 17975,
+      "h2": 29,
+      "h3": 35,
+      "tables": 6,
+      "images": 0,
+      "brokenImages": 0,
+      "svg": 6,
+      "katex": 57,
+      "katexErrors": 0,
+      "preBlocks": 0,
+      "exercises": 0,
+      "renderedBr": 5,
+      "renderedSubSup": 0,
+      "dollarAnchors": [
+        "影响平均响应 $\\mu_{Y}$ 的 t 区间宽度的因素",
+        "什么时候可以使用 $\\mu_{Y}$ 的置信区间公式？",
+        "什么时候可以使用 $y_{new}$ 的预测区间公式？"
+      ],
+      "newDollarAnchors": [],
+      "rawDoubleDollarInText": 0,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "bodyHeight": 29872,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "requestFailed": [],
+      "screenshot": "screenshots/candidate-blog-appendix-minitab.png"
+    }
+  ],
+  "checks": [
+    {
+      "name": "lesson-01: HTTP 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "lesson-01: content rendered",
+      "ok": true,
+      "detail": "45995"
+    },
+    {
+      "name": "lesson-01: images all loaded",
+      "ok": true,
+      "detail": "43 images, 0 broken"
+    },
+    {
+      "name": "lesson-01: KaTeX no errors",
+      "ok": true,
+      "detail": "377 katex nodes, 0 errors"
+    },
+    {
+      "name": "lesson-01: no new raw-$ TOC anchors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "lesson-01: no visible raw $$ display delimiters",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "lesson-01: no JS/network errors",
+      "ok": true,
+      "detail": "{\"consoleErrors\":[],\"pageErrors\":[],\"requestFailed\":[]}"
+    },
+    {
+      "name": "lesson-01: desktop no horizontal overflow",
+      "ok": true,
+      "detail": "1280 vs 1280"
+    },
+    {
+      "name": "lesson-02: HTTP 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "lesson-02: content rendered",
+      "ok": true,
+      "detail": "49747"
+    },
+    {
+      "name": "lesson-02: images all loaded",
+      "ok": true,
+      "detail": "15 images, 0 broken"
+    },
+    {
+      "name": "lesson-02: KaTeX no errors",
+      "ok": true,
+      "detail": "348 katex nodes, 0 errors"
+    },
+    {
+      "name": "lesson-02: no new raw-$ TOC anchors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "lesson-02: no visible raw $$ display delimiters",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "lesson-02: no JS/network errors",
+      "ok": true,
+      "detail": "{\"consoleErrors\":[],\"pageErrors\":[],\"requestFailed\":[]}"
+    },
+    {
+      "name": "lesson-02: desktop no horizontal overflow",
+      "ok": true,
+      "detail": "1280 vs 1280"
+    },
+    {
+      "name": "lesson-03: HTTP 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "lesson-03: content rendered",
+      "ok": true,
+      "detail": "18068"
+    },
+    {
+      "name": "lesson-03: images all loaded",
+      "ok": true,
+      "detail": "7 images, 0 broken"
+    },
+    {
+      "name": "lesson-03: KaTeX no errors",
+      "ok": true,
+      "detail": "120 katex nodes, 0 errors"
+    },
+    {
+      "name": "lesson-03: no new raw-$ TOC anchors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "lesson-03: no visible raw $$ display delimiters",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "lesson-03: no JS/network errors",
+      "ok": true,
+      "detail": "{\"consoleErrors\":[],\"pageErrors\":[],\"requestFailed\":[]}"
+    },
+    {
+      "name": "lesson-03: desktop no horizontal overflow",
+      "ok": true,
+      "detail": "1280 vs 1280"
+    },
+    {
+      "name": "lesson-04: HTTP 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "lesson-04: content rendered",
+      "ok": true,
+      "detail": "32665"
+    },
+    {
+      "name": "lesson-04: images all loaded",
+      "ok": true,
+      "detail": "47 images, 0 broken"
+    },
+    {
+      "name": "lesson-04: KaTeX no errors",
+      "ok": true,
+      "detail": "76 katex nodes, 0 errors"
+    },
+    {
+      "name": "lesson-04: no new raw-$ TOC anchors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "lesson-04: no visible raw $$ display delimiters",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "lesson-04: no JS/network errors",
+      "ok": true,
+      "detail": "{\"consoleErrors\":[],\"pageErrors\":[],\"requestFailed\":[]}"
+    },
+    {
+      "name": "lesson-04: desktop no horizontal overflow",
+      "ok": true,
+      "detail": "1280 vs 1280"
+    },
+    {
+      "name": "lesson-05: HTTP 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "lesson-05: content rendered",
+      "ok": true,
+      "detail": "36558"
+    },
+    {
+      "name": "lesson-05: images all loaded",
+      "ok": true,
+      "detail": "6 images, 0 broken"
+    },
+    {
+      "name": "lesson-05: KaTeX no errors",
+      "ok": true,
+      "detail": "220 katex nodes, 0 errors"
+    },
+    {
+      "name": "lesson-05: no new raw-$ TOC anchors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "lesson-05: no visible raw $$ display delimiters",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "lesson-05: no JS/network errors",
+      "ok": true,
+      "detail": "{\"consoleErrors\":[],\"pageErrors\":[],\"requestFailed\":[]}"
+    },
+    {
+      "name": "lesson-05: desktop no horizontal overflow",
+      "ok": true,
+      "detail": "1280 vs 1280"
+    },
+    {
+      "name": "lesson-06: HTTP 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "lesson-06: content rendered",
+      "ok": true,
+      "detail": "60912"
+    },
+    {
+      "name": "lesson-06: images all loaded",
+      "ok": true,
+      "detail": "11 images, 0 broken"
+    },
+    {
+      "name": "lesson-06: KaTeX no errors",
+      "ok": true,
+      "detail": "685 katex nodes, 0 errors"
+    },
+    {
+      "name": "lesson-06: no new raw-$ TOC anchors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "lesson-06: no visible raw $$ display delimiters",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "lesson-06: no JS/network errors",
+      "ok": true,
+      "detail": "{\"consoleErrors\":[],\"pageErrors\":[],\"requestFailed\":[]}"
+    },
+    {
+      "name": "lesson-06: desktop no horizontal overflow",
+      "ok": true,
+      "detail": "1280 vs 1280"
+    },
+    {
+      "name": "lesson-07: HTTP 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "lesson-07: content rendered",
+      "ok": true,
+      "detail": "23509"
+    },
+    {
+      "name": "lesson-07: images all loaded",
+      "ok": true,
+      "detail": "8 images, 0 broken"
+    },
+    {
+      "name": "lesson-07: KaTeX no errors",
+      "ok": true,
+      "detail": "181 katex nodes, 0 errors"
+    },
+    {
+      "name": "lesson-07: no new raw-$ TOC anchors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "lesson-07: no visible raw $$ display delimiters",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "lesson-07: no JS/network errors",
+      "ok": true,
+      "detail": "{\"consoleErrors\":[],\"pageErrors\":[],\"requestFailed\":[]}"
+    },
+    {
+      "name": "lesson-07: desktop no horizontal overflow",
+      "ok": true,
+      "detail": "1280 vs 1280"
+    },
+    {
+      "name": "lesson-08: HTTP 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "lesson-08: content rendered",
+      "ok": true,
+      "detail": "56545"
+    },
+    {
+      "name": "lesson-08: images all loaded",
+      "ok": true,
+      "detail": "25 images, 0 broken"
+    },
+    {
+      "name": "lesson-08: KaTeX no errors",
+      "ok": true,
+      "detail": "390 katex nodes, 0 errors"
+    },
+    {
+      "name": "lesson-08: no new raw-$ TOC anchors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "lesson-08: no visible raw $$ display delimiters",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "lesson-08: no JS/network errors",
+      "ok": true,
+      "detail": "{\"consoleErrors\":[],\"pageErrors\":[],\"requestFailed\":[]}"
+    },
+    {
+      "name": "lesson-08: desktop no horizontal overflow",
+      "ok": true,
+      "detail": "1280 vs 1280"
+    },
+    {
+      "name": "lesson-09: HTTP 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "lesson-09: content rendered",
+      "ok": true,
+      "detail": "54979"
+    },
+    {
+      "name": "lesson-09: images all loaded",
+      "ok": true,
+      "detail": "57 images, 0 broken"
+    },
+    {
+      "name": "lesson-09: KaTeX no errors",
+      "ok": true,
+      "detail": "256 katex nodes, 0 errors"
+    },
+    {
+      "name": "lesson-09: no new raw-$ TOC anchors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "lesson-09: no visible raw $$ display delimiters",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "lesson-09: no JS/network errors",
+      "ok": true,
+      "detail": "{\"consoleErrors\":[],\"pageErrors\":[],\"requestFailed\":[]}"
+    },
+    {
+      "name": "lesson-09: desktop no horizontal overflow",
+      "ok": true,
+      "detail": "1280 vs 1280"
+    },
+    {
+      "name": "lesson-10: HTTP 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "lesson-10: content rendered",
+      "ok": true,
+      "detail": "67745"
+    },
+    {
+      "name": "lesson-10: images all loaded",
+      "ok": true,
+      "detail": "18 images, 0 broken"
+    },
+    {
+      "name": "lesson-10: KaTeX no errors",
+      "ok": true,
+      "detail": "702 katex nodes, 0 errors"
+    },
+    {
+      "name": "lesson-10: no new raw-$ TOC anchors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "lesson-10: no visible raw $$ display delimiters",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "lesson-10: no JS/network errors",
+      "ok": true,
+      "detail": "{\"consoleErrors\":[],\"pageErrors\":[],\"requestFailed\":[]}"
+    },
+    {
+      "name": "lesson-10: desktop no horizontal overflow",
+      "ok": true,
+      "detail": "1280 vs 1280"
+    },
+    {
+      "name": "lesson-11: HTTP 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "lesson-11: content rendered",
+      "ok": true,
+      "detail": "39815"
+    },
+    {
+      "name": "lesson-11: images all loaded",
+      "ok": true,
+      "detail": "33 images, 0 broken"
+    },
+    {
+      "name": "lesson-11: KaTeX no errors",
+      "ok": true,
+      "detail": "168 katex nodes, 0 errors"
+    },
+    {
+      "name": "lesson-11: no new raw-$ TOC anchors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "lesson-11: no visible raw $$ display delimiters",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "lesson-11: no JS/network errors",
+      "ok": true,
+      "detail": "{\"consoleErrors\":[],\"pageErrors\":[],\"requestFailed\":[]}"
+    },
+    {
+      "name": "lesson-11: desktop no horizontal overflow",
+      "ok": true,
+      "detail": "1280 vs 1280"
+    },
+    {
+      "name": "lesson-12: HTTP 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "lesson-12: content rendered",
+      "ok": true,
+      "detail": "63295"
+    },
+    {
+      "name": "lesson-12: images all loaded",
+      "ok": true,
+      "detail": "26 images, 0 broken"
+    },
+    {
+      "name": "lesson-12: KaTeX no errors",
+      "ok": true,
+      "detail": "618 katex nodes, 0 errors"
+    },
+    {
+      "name": "lesson-12: no new raw-$ TOC anchors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "lesson-12: no visible raw $$ display delimiters",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "lesson-12: no JS/network errors",
+      "ok": true,
+      "detail": "{\"consoleErrors\":[],\"pageErrors\":[],\"requestFailed\":[]}"
+    },
+    {
+      "name": "lesson-12: desktop no horizontal overflow",
+      "ok": true,
+      "detail": "1280 vs 1280"
+    },
+    {
+      "name": "lesson-13: HTTP 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "lesson-13: content rendered",
+      "ok": true,
+      "detail": "37860"
+    },
+    {
+      "name": "lesson-13: images all loaded",
+      "ok": true,
+      "detail": "14 images, 0 broken"
+    },
+    {
+      "name": "lesson-13: KaTeX no errors",
+      "ok": true,
+      "detail": "184 katex nodes, 0 errors"
+    },
+    {
+      "name": "lesson-13: no new raw-$ TOC anchors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "lesson-13: no visible raw $$ display delimiters",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "lesson-13: no JS/network errors",
+      "ok": true,
+      "detail": "{\"consoleErrors\":[],\"pageErrors\":[],\"requestFailed\":[]}"
+    },
+    {
+      "name": "lesson-13: desktop no horizontal overflow",
+      "ok": true,
+      "detail": "1280 vs 1280"
+    },
+    {
+      "name": "optional-topic-01: HTTP 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "optional-topic-01: content rendered",
+      "ok": true,
+      "detail": "9955"
+    },
+    {
+      "name": "optional-topic-01: images all loaded",
+      "ok": true,
+      "detail": "1 images, 0 broken"
+    },
+    {
+      "name": "optional-topic-01: KaTeX no errors",
+      "ok": true,
+      "detail": "98 katex nodes, 0 errors"
+    },
+    {
+      "name": "optional-topic-01: no new raw-$ TOC anchors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "optional-topic-01: no visible raw $$ display delimiters",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "optional-topic-01: no JS/network errors",
+      "ok": true,
+      "detail": "{\"consoleErrors\":[],\"pageErrors\":[],\"requestFailed\":[]}"
+    },
+    {
+      "name": "optional-topic-01: desktop no horizontal overflow",
+      "ok": true,
+      "detail": "1280 vs 1280"
+    },
+    {
+      "name": "optional-topic-02: HTTP 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "optional-topic-02: content rendered",
+      "ok": true,
+      "detail": "38451"
+    },
+    {
+      "name": "optional-topic-02: images all loaded",
+      "ok": true,
+      "detail": "10 images, 0 broken"
+    },
+    {
+      "name": "optional-topic-02: KaTeX no errors",
+      "ok": true,
+      "detail": "238 katex nodes, 0 errors"
+    },
+    {
+      "name": "optional-topic-02: no new raw-$ TOC anchors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "optional-topic-02: no visible raw $$ display delimiters",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "optional-topic-02: no JS/network errors",
+      "ok": true,
+      "detail": "{\"consoleErrors\":[],\"pageErrors\":[],\"requestFailed\":[]}"
+    },
+    {
+      "name": "optional-topic-02: desktop no horizontal overflow",
+      "ok": true,
+      "detail": "1280 vs 1280"
+    },
+    {
+      "name": "optional-topic-03: HTTP 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "optional-topic-03: content rendered",
+      "ok": true,
+      "detail": "26500"
+    },
+    {
+      "name": "optional-topic-03: images all loaded",
+      "ok": true,
+      "detail": "7 images, 0 broken"
+    },
+    {
+      "name": "optional-topic-03: KaTeX no errors",
+      "ok": true,
+      "detail": "199 katex nodes, 0 errors"
+    },
+    {
+      "name": "optional-topic-03: no new raw-$ TOC anchors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "optional-topic-03: no visible raw $$ display delimiters",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "optional-topic-03: no JS/network errors",
+      "ok": true,
+      "detail": "{\"consoleErrors\":[],\"pageErrors\":[],\"requestFailed\":[]}"
+    },
+    {
+      "name": "optional-topic-03: desktop no horizontal overflow",
+      "ok": true,
+      "detail": "1280 vs 1280"
+    },
+    {
+      "name": "appendix-notation: HTTP 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "appendix-notation: content rendered",
+      "ok": true,
+      "detail": "1388"
+    },
+    {
+      "name": "appendix-notation: images all loaded",
+      "ok": true,
+      "detail": "0 images, 0 broken"
+    },
+    {
+      "name": "appendix-notation: KaTeX no errors",
+      "ok": true,
+      "detail": "43 katex nodes, 0 errors"
+    },
+    {
+      "name": "appendix-notation: no new raw-$ TOC anchors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "appendix-notation: no visible raw $$ display delimiters",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "appendix-notation: no JS/network errors",
+      "ok": true,
+      "detail": "{\"consoleErrors\":[],\"pageErrors\":[],\"requestFailed\":[]}"
+    },
+    {
+      "name": "appendix-notation: desktop no horizontal overflow",
+      "ok": true,
+      "detail": "1280 vs 1280"
+    },
+    {
+      "name": "appendix-minitab: HTTP 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "appendix-minitab: content rendered",
+      "ok": true,
+      "detail": "17975"
+    },
+    {
+      "name": "appendix-minitab: images all loaded",
+      "ok": true,
+      "detail": "0 images, 0 broken"
+    },
+    {
+      "name": "appendix-minitab: KaTeX no errors",
+      "ok": true,
+      "detail": "57 katex nodes, 0 errors"
+    },
+    {
+      "name": "appendix-minitab: no new raw-$ TOC anchors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "appendix-minitab: no visible raw $$ display delimiters",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "appendix-minitab: no JS/network errors",
+      "ok": true,
+      "detail": "{\"consoleErrors\":[],\"pageErrors\":[],\"requestFailed\":[]}"
+    },
+    {
+      "name": "appendix-minitab: desktop no horizontal overflow",
+      "ok": true,
+      "detail": "1280 vs 1280"
+    },
+    {
+      "name": "lesson-08: mobile 390 page renders",
+      "ok": true,
+      "detail": "{\"title\":\"第 8 课 · 分类预测变量\",\"scrollWidth\":390,\"innerWidth\":390,\"contentFound\":true,\"images\":25,\"broken\":0}"
+    },
+    {
+      "name": "lesson-08: mobile no horizontal page overflow",
+      "ok": true,
+      "detail": "390 vs 390"
+    },
+    {
+      "name": "lesson-10: mobile 390 page renders",
+      "ok": true,
+      "detail": "{\"title\":\"第 10 课 · 模型构建\",\"scrollWidth\":390,\"innerWidth\":390,\"contentFound\":true,\"images\":18,\"broken\":0}"
+    },
+    {
+      "name": "lesson-10: mobile no horizontal page overflow",
+      "ok": true,
+      "detail": "390 vs 390"
+    },
+    {
+      "name": "optional-topic-03: mobile 390 page renders",
+      "ok": true,
+      "detail": "{\"title\":\"专题 3 · 泊松回归与非线性回归\",\"scrollWidth\":390,\"innerWidth\":390,\"contentFound\":true,\"images\":7,\"broken\":0}"
+    },
+    {
+      "name": "optional-topic-03: mobile no horizontal page overflow",
+      "ok": true,
+      "detail": "390 vs 390"
+    },
+    {
+      "name": "appendix-minitab: mobile 390 page renders",
+      "ok": true,
+      "detail": "{\"title\":\"附录 B · Minitab 操作\",\"scrollWidth\":390,\"innerWidth\":390,\"contentFound\":true,\"images\":0,\"broken\":0}"
+    },
+    {
+      "name": "appendix-minitab: mobile no horizontal page overflow",
+      "ok": true,
+      "detail": "390 vs 390"
+    }
+  ],
+  "failures": [],
+  "summary": {
+    "desktopUnits": 18,
+    "checks": 152,
+    "passed": 152,
+    "failed": 0
+  }
+}

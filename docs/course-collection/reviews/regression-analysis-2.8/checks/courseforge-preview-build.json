@@ -1,0 +1,42 @@
+{
+  "course_id": "stat501-regression-analysis",
+  "preview": false,
+  "build_exit_code": 0,
+  "book_sha256": "3721b77140a5e2b8e4243bc198cba1a5d1201766ae149f91436c413d7025728e",
+  "artifact_dirs": {
+    "pdf": "builds/20261224T135028Z-3721b771",
+    "web": "builds/20261224T135028Z-3721b771-2",
+    "source": "builds/20261224T135028Z-3721b771-3"
+  },
+  "artifacts": {
+    "pdf": {
+      "path": "builds/20261224T135028Z-3721b771/book.pdf",
+      "bytes": 19285801,
+      "sha256": "e10a8c21680f9ef7048cb55218463c041b2a9ef7f55026a4bc24a6056cd62df0"
+    },
+    "html": {
+      "path": "builds/20261224T135028Z-3721b771-2/web/index.html",
+      "bytes": 32870468,
+      "sha256": "216238bab4bef2f2bd130d57266e81b8463d4d6a7836f85d818444b203ee78ca"
+    },
+    "source": {
+      "path": "builds/20261224T135028Z-3721b771-3/source.zip",
+      "bytes": 18675344,
+      "sha256": "36c51fd0c46afcd86f6706e22e11593cfa1e7f9422dc984de59276f8440266f6"
+    }
+  },
+  "toolchain": {
+    "pandoc": "pandoc 3.15",
+    "pandoc_crossref": "pandoc-crossref 0.3.27",
+    "xelatex": "XeTeX TeX Live 2026",
+    "fonts": "Noto Serif/Sans CJK SC"
+  },
+  "warnings": {
+    "web_math_conversion": "0 Could not convert TeX math (3 benign Pandoc warnings: deprecated --mathml, 2 localization messages)",
+    "pdf_hyperref_undefined": "2 source missing-anchor links (documented L09/L11; no visible ?? in 771 pages)",
+    "overfull_hbox": 0
+  },
+  "notes": "Final official non-preview CourseForge build under one book_sha256. Wrote builds/latest.json for the three targets; stage release_ready under owner standing authorization. PDF from canonical Markdown + Pandoc/XeLaTeX; web self-contained MathML. Candidate 2.7 latest archived; no per-version approval file.",
+  "stage_after_build": "release_ready",
+  "latest_written": "builds/latest.json"
+}

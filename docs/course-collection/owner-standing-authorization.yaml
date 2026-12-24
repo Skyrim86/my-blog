@@ -1,0 +1,19 @@
+# Long-lived project record of the owner's direct standing publication directive (2026-12-24).
+# This is NOT a per-version approval and must not bind any content or release fingerprint.
+schema: course-owner-standing-authorization-v1
+authorization_kind: standing_publication
+status: active
+authorized_by: owner
+recorded_by: lead
+recorded_at: '2026-12-24'
+effective_from: '2026-12-24'
+quote: '以后直接发布就行了，不要请求什么许可。'
+scope: 'confirmed stage plans in task scope after implementation, quality acceptance and pre-publish checks; may commit/push/deploy without per-version human approval'
+per_version_approval_required: false
+conditions:
+  - Applies only to confirmed stage plans in task scope; unconfirmed, out-of-scope or future publication needs its own confirmed plan.
+  - Implementation, independent quality acceptance and all pre-publish checks remain mandatory; this record waives no review, coverage, technical-evidence, deliverable, portability or fingerprint requirement.
+  - Per-version owner approval files and per-version fingerprint bindings are not required in this mode and must not be generated as the source of authorization.
+  - This record authorizes publication only; it is not explicit acceptance of a substantive limitation such as an accepted P0-P2 issue and cannot turn blocked or open issues into resolved.
+  - Candidate evidence, technical-check logs, machine-generated release verification and other machine output are not owner authorization and cannot substitute for this record.
+  - Revocation or narrowing requires an owner instruction and a truthful replacement or status change; this standing authorization is not tied to any content or release version.

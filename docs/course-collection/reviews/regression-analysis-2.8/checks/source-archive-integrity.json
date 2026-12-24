@@ -1,0 +1,21 @@
+{
+  "source_archive": {
+    "path": "deliverable/STAT501-2.8-source-archive.zip",
+    "bytes": 21309095,
+    "sha256": "ee230295b56be9eb33fc770317f8eb6998d5077a1290a084c7ae6f91ef4d2bfa",
+    "members": 356,
+    "html_pages": 19,
+    "local_img_refs": 394,
+    "missing_refs": 0,
+    "original_zip_sha256": "9497a0ffe0b25968578551dabeba6610b58d8c5e3a796195f96d4246bdbdd725"
+  },
+  "courseforge_source_zip": {
+    "path": "builds/20261224T135028Z-3721b771-3/source.zip",
+    "bytes": 18675344,
+    "sha256": "36c51fd0c46afcd86f6706e22e11593cfa1e7f9422dc984de59276f8440266f6",
+    "members": 341,
+    "chapter_manuscripts_matching_current_cf": 18,
+    "manuscript_mismatches": []
+  },
+  "passed": true
+}

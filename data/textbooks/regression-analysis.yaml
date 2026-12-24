@@ -1,15 +1,14 @@
-# 读本元数据与章节索引。章节正文在 course-chapters/<reader>/<slug>.md。
 name: Regression Methods
-published: '2026-12-18'
+published: '2026-12-24'
 byline:
 - Penn State STAT 501
 - Pennsylvania State University Department of Statistics
 - Iain Pardoe（基于 Laura Simon、Derek Young 原稿）
 credit: STAT 501 · 据 Penn State 官方现行在线笔记（2026-12-16 快照）译
-intro: 本读本是 Penn State STAT 501《Regression Methods》官方现行在线笔记的中文翻译，按原文顺序忠实翻译。读本从简单线性回归出发，涵盖最小二乘最佳拟合线、回归模型与假定、参数估计与假设检验、方差分析和失拟检验；附官网
-  Minitab/R 帮助、Try It 练习与解答、全部图表及视频/互动链接。已公开的单元、总范围与最近更新以页面状态和目录为准。
-source: '据 Penn State Department of Statistics 的 STAT 501: Regression Methods 官方现行在线笔记（2026-12-16 快照）译出；现行笔记由
-  Iain Pardoe 在 Laura Simon、Derek Young 原稿基础上整理补充。来源笔记采用 CC BY-NC 4.0 许可；本项目中文译本以 CC BY-NC-SA 4.0 共享。'
+intro: 本读本是 Penn State STAT 501《Regression Methods》官方在线笔记的中文译本，完整收录 13 课、3 个可选专题和 2 个附录，共 18 个登记单元。正文按官方顺序编排，附来源、许可与审阅说明；可在线逐章阅读并下载
+  A4 PDF。
+source: '据 Penn State Department of Statistics 的 STAT 501: Regression Methods 官方现行在线笔记（2026-12-16 快照；2026-12-24 核对 19 份 HTML
+  与锁定快照逐字节一致并补取同版官方图片）译出。原笔记采用 CC BY-NC 4.0；中文译本以 CC BY-NC-SA 4.0 共享。'
 links:
 - name: 官方课程主页
   url: https://online.stat.psu.edu/stat501/
@@ -23,26 +22,109 @@ chapters:
 - slug: lesson-01
   manifest_id: lesson-01
   status: published
-  published: '2026-12-16'
+  published: '2026-12-24'
   title: 第 1 课 · 简单线性回归
-  description: 从摄氏度—华氏度、高中 GPA—入学考试成绩等例子引入最小二乘最佳拟合线，讲解斜率与截距、回归模型与四个假定、公共误差方差与标准误、决定系数与相关系数、总体相关系数的假设检验；含
-    Minitab/R 输出与帮助、Try It 练习和官方解答。
+  description: 从摄氏度—华氏度、高中 GPA—入学考试成绩等例子引入最小二乘最佳拟合线，讲解斜率与截距、回归模型与四个假定、公共误差方差与标准误、决定系数与相关系数、总体相关系数的假设检验；含 Minitab/R 输出与帮助、Try
+    It 练习和官方解答。
 - slug: lesson-02
   manifest_id: lesson-02
   status: published
-  published: '2026-12-16'
+  published: '2026-12-24'
   title: 第 2 课 · 简单线性回归模型评估
-  description: 围绕截距与斜率的推断，讲解 t 检验与置信区间、平方和分解与方差分析、F 检验和 t 检验的等价性，以及失拟检验、纯误差与失拟平方和；含 Minitab/R 输出与帮助、Try
-    It 练习和官方解答。
+  description: 围绕截距与斜率的推断，讲解 t 检验与置信区间、平方和分解与方差分析、F 检验和 t 检验的等价性，以及失拟检验、纯误差与失拟平方和；含 Minitab/R 输出与帮助、Try It 练习和官方解答。
 - slug: lesson-03
   manifest_id: lesson-03
   status: published
-  published: '2026-12-18'
+  published: '2026-12-24'
   title: 第 3 课 · 简单线性回归中的估计与预测
   description: 区分平均响应的置信区间与新响应的预测区间，比较两种区间的宽度和适用条件。通过皮肤癌死亡率和医院感染风险等例子，阅读 Minitab 输出与 R 代码。
 - slug: lesson-04
   manifest_id: lesson-04
   status: published
-  published: '2026-12-18'
+  published: '2026-12-24'
   title: 第 4 课 · 简单线性回归模型的假设
   description: 通过残差对拟合值、预测变量和观测顺序的图形以及正态概率图，检查模型假设，识别非线性、误差方差不恒定和离群值。
+- slug: lesson-05
+  manifest_id: lesson-05
+  status: published
+  title: 第 5 课 · 多元线性回归
+  description: 从简单线性回归推广到多元线性回归：模型参数与解释、R² 与调整 R²、设计矩阵形式，以及多选题和 Minitab/R 帮助。
+  published: '2026-12-24'
+- slug: lesson-06
+  manifest_id: lesson-06
+  status: published
+  title: 第 6 课 · 多元线性回归模型评估
+  description: 学习针对单个、全部和子集斜率的检验、一般线性 F 检验、序列平方和、偏 R² 与失拟检验。
+  published: '2026-12-24'
+- slug: lesson-07
+  manifest_id: lesson-07
+  status: published
+  title: 第 7 课 · 多元线性回归的估计、预测与模型假设
+  description: 多元线性回归中的均值响应置信区间、新响应预测区间和模型假设评估，含残差诊断与误差正态性/等方差检验。
+  published: '2026-12-24'
+- slug: lesson-08
+  manifest_id: lesson-08
+  status: published
+  title: 第 8 课 · 分类预测变量
+  description: 分类预测变量的指示变量编码、参照组、交互作用、加性效应和分段线性模型，含 Minitab/R 帮助。
+  published: '2026-12-24'
+- slug: lesson-09
+  manifest_id: lesson-09
+  status: published
+  title: 第 9 课 · 数据变换
+  description: 数据变换：响应变量或预测变量的对数变换、Box-Cox、定量变量交互作用与多项式回归。
+  published: '2026-12-24'
+- slug: lesson-10
+  manifest_id: lesson-10
+  status: published
+  title: 第 10 课 · 模型构建
+  description: 模型构建：变量选择、逐步回归、最佳子集、调整 R²、Mallows Cp、信息准则、PRESS 与交叉验证。
+  published: '2026-12-24'
+- slug: lesson-11
+  manifest_id: lesson-11
+  status: published
+  title: 第 11 课 · 影响点
+  description: 识别离群点、高杠杆点与强影响点：杠杆、删除残差、学生化残差、DFFITS、Cook 距离及处理策略。
+  published: '2026-12-24'
+- slug: lesson-12
+  manifest_id: lesson-12
+  status: published
+  title: 第 12 课 · 多重共线性与其他回归陷阱
+  description: 多重共线性、相关预测变量、方差膨胀因子、结构性与数据性共线性，以及外推和其他回归陷阱。
+  published: '2026-12-24'
+- slug: lesson-13
+  manifest_id: lesson-13
+  status: published
+  title: 第 13 课 · 加权最小二乘与 Logistic 回归
+  description: 异方差下的加权最小二乘，以及二分类响应的 Logistic 回归、估计、解释、拟合优度与软件帮助。
+  published: '2026-12-24'
+- slug: optional-topic-01
+  manifest_id: optional-topic-01
+  status: published
+  title: 专题 1 · 稳健回归
+  description: 稳健回归与抵抗回归方法、回归深度，含原专题的官方例子和方法概述。
+  published: '2026-12-24'
+- slug: optional-topic-02
+  manifest_id: optional-topic-02
+  status: published
+  title: 专题 2 · 时间序列与自相关
+  description: 时间序列与自相关：AR 模型、自相关检验、Cochrane-Orcutt/Hildreth-Lu/一阶差分、ARIMA 与软件帮助。
+  published: '2026-12-24'
+- slug: optional-topic-03
+  manifest_id: optional-topic-03
+  status: published
+  title: 专题 3 · 泊松回归与非线性回归
+  description: 泊松回归、多项/有序 Logistic 回归、广义线性模型、非线性回归与指数增长实例。
+  published: '2026-12-24'
+- slug: appendix-notation
+  manifest_id: appendix-notation
+  status: published
+  title: 附录 A · 课程记号
+  description: 课程记号与符号对照：截距、斜率、误差、平方和、MSE、S、r/R²、均值与预测值等。
+  published: '2026-12-24'
+- slug: appendix-minitab
+  manifest_id: appendix-minitab
+  status: published
+  title: 附录 B · Minitab 操作
+  description: Minitab 操作参考：散点图、回归、残差图、杠杆与影响测度、区间、假设检验等。
+  published: '2026-12-24'

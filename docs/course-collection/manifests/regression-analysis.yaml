@@ -13,7 +13,7 @@ course:
   - Iain Pardoe
   - Laura Simon
   - Derek Young
-edition: STAT 501 Regression Methods 在线课程笔记 · 2026-12-16 快照
+edition: STAT 501 Regression Methods 在线课程笔记 · 2026-12-16 快照（2026-12-24 同版补取官方资产）
 sources:
 - id: stat501-online-2026-12-16
   title: 'STAT 501: Regression Methods — course notes'
@@ -28,19 +28,18 @@ sources:
   accessed_at: '2026-12-16'
   official_url: https://online.stat.psu.edu/stat501/
   file_name: stat501-2026-12-16.zip
-  local_archive: ../work/课程制作/regression-analysis/原始资料/stat501-2026-12-16.zip
+  local_archive: ../source-archive/stat501-2026-12-16.zip
   sha256: 9497a0ffe0b25968578551dabeba6610b58d8c5e3a796195f96d4246bdbdd725
   bytes: 1076034
   page_note: 非 PDF。zip 内含 19 个官方 HTML（index.html、Lesson01–13.html、3 个 optional topic、Minitab_procedures.html、notationused.html），条目前缀
-    stat501/；逐文件 SHA-256 见 ../work/课程制作/regression-analysis/原始资料/stat501/sha256.index.json。
+    stat501/；2026-12-24 逐页核对 live HTML 与本快照字节/SHA-256 完全一致，仅补取原快照缺失的同版官方图片，恢复记录见 ../source-archive/stat501-2026-12-24/asset-manifest.json。
   rights:
     license: CC BY-NC 4.0
     license_url: https://creativecommons.org/licenses/by-nc/4.0/
     evidence_url: https://online.stat.psu.edu/stat501/
-    evidence_note: 官网主页 “About this course” 写明：“These notes are free to use under Creative Commons license
-      CC BY-NC 4.0.” 课程页底部写明站内内容除另有标注外为 CC BY-NC 4.0。归档快照 index.html、Lesson01.html 等保留原文及链接。署名：Penn State
-      Department of Statistics；现行笔记由 Iain Pardoe 基于 Laura Simon、Derek Young 原稿整理补充。非商业使用、翻译/改编与公开传播按 CC
-      BY-NC 4.0 允许；本项目译本按 CC BY-NC-SA 4.0 共享。软件截图、商标等第三方内容逐项另核。
+    evidence_note: 官网主页 “About this course” 写明：“These notes are free to use under Creative Commons license CC BY-NC 4.0.”
+      课程页底部写明站内内容除另有标注外为 CC BY-NC 4.0。归档快照 index.html、Lesson01.html 等保留原文及链接。署名：Penn State Department of Statistics；现行笔记由
+      Iain Pardoe 基于 Laura Simon、Derek Young 原稿整理补充。非商业使用、翻译/改编与公开传播按 CC BY-NC 4.0 允许；本项目译本按 CC BY-NC-SA 4.0 共享。软件截图、商标等第三方内容逐项另核。
     private_use: ALLOWED
     translation: ALLOWED
     public_distribution: ALLOWED
@@ -51,8 +50,7 @@ legacy:
   scope: 旧课程库中的回归分析学习包在 2026-12-08 已从站点撤下，不属于新标准稿件；旧学习包不是本读本的翻译来源。
   evidence: ../work/备份/courses-2026-12-08/regression-analysis/
   paths: []
-coverage_note: ITERLIGHT 2.7 定向发布（所有者批准 2.7.0-closeout.1）：范围仅 lesson-01–lesson-04，共 4 课 / 18 个登记单元；四章已按获批候选发布，其余
-  14 个单元保持 not_started。公开教材已替换为获批候选；其他课程与正式艺术资产未改。
+coverage_note: ITERLIGHT 2.8 正式版：STAT 501 全部 18 个登记单元已发布并纳入公开读本、独立 HTML 与 PDF。18 个单元经独立三向审阅与整书终审，来源、许可与审阅记录可追溯。
 chapters:
 - id: lesson-01
   kind: lesson
@@ -126,14 +124,14 @@ chapters:
   source_locator: stat501/Lesson05.html
   source_url: https://online.stat.psu.edu/stat501/Lesson05.html
   translation:
-    status: not_started
-    manuscript_sha256: null
+    status: approved
+    manuscript_sha256: 34787fdcae3b4ab526145c6470ea222ab3c90dfb0737bfa15d5f8a556ebf1622
   review:
-    fidelity: not_reviewed
-    mathematics: not_reviewed
-    language: not_reviewed
+    fidelity: passed
+    mathematics: passed
+    language: passed
   publication:
-    status: not_published
+    status: published
 - id: lesson-06
   kind: lesson
   original_number: '6'
@@ -142,14 +140,14 @@ chapters:
   source_locator: stat501/Lesson06.html
   source_url: https://online.stat.psu.edu/stat501/Lesson06.html
   translation:
-    status: not_started
-    manuscript_sha256: null
+    status: approved
+    manuscript_sha256: 6849b16d4e114a236a8914abe89e68d00442e5f02002fb828a95634d76657e2a
   review:
-    fidelity: not_reviewed
-    mathematics: not_reviewed
-    language: not_reviewed
+    fidelity: passed
+    mathematics: passed
+    language: passed
   publication:
-    status: not_published
+    status: published
 - id: lesson-07
   kind: lesson
   original_number: '7'
@@ -158,14 +156,14 @@ chapters:
   source_locator: stat501/Lesson07.html
   source_url: https://online.stat.psu.edu/stat501/Lesson07.html
   translation:
-    status: not_started
-    manuscript_sha256: null
+    status: approved
+    manuscript_sha256: 95d8541641a21d7657b4cde507c9979ea45365bfbf4de78cb428ba6be3057da3
   review:
-    fidelity: not_reviewed
-    mathematics: not_reviewed
-    language: not_reviewed
+    fidelity: passed
+    mathematics: passed
+    language: passed
   publication:
-    status: not_published
+    status: published
 - id: lesson-08
   kind: lesson
   original_number: '8'
@@ -174,14 +172,14 @@ chapters:
   source_locator: stat501/Lesson08.html
   source_url: https://online.stat.psu.edu/stat501/Lesson08.html
   translation:
-    status: not_started
-    manuscript_sha256: null
+    status: approved
+    manuscript_sha256: 8d4f0368460ee97d70437a9d5e71b648026629933632c1be89d76444819feb56
   review:
-    fidelity: not_reviewed
-    mathematics: not_reviewed
-    language: not_reviewed
+    fidelity: passed
+    mathematics: passed
+    language: passed
   publication:
-    status: not_published
+    status: published
 - id: lesson-09
   kind: lesson
   original_number: '9'
@@ -190,14 +188,14 @@ chapters:
   source_locator: stat501/Lesson09.html
   source_url: https://online.stat.psu.edu/stat501/Lesson09.html
   translation:
-    status: not_started
-    manuscript_sha256: null
+    status: approved
+    manuscript_sha256: 100dd2b7bad594fec0e5ef174f190a989bc212bcb80a67dc5f3f55827cb8e051
   review:
-    fidelity: not_reviewed
-    mathematics: not_reviewed
-    language: not_reviewed
+    fidelity: passed
+    mathematics: passed
+    language: passed
   publication:
-    status: not_published
+    status: published
 - id: lesson-10
   kind: lesson
   original_number: '10'
@@ -206,14 +204,14 @@ chapters:
   source_locator: stat501/Lesson10.html
   source_url: https://online.stat.psu.edu/stat501/Lesson10.html
   translation:
-    status: not_started
-    manuscript_sha256: null
+    status: approved
+    manuscript_sha256: b2d36d82e84ec2a4f41f6b805a85b32f1398654e8a049624518e768633203965
   review:
-    fidelity: not_reviewed
-    mathematics: not_reviewed
-    language: not_reviewed
+    fidelity: passed
+    mathematics: passed
+    language: passed
   publication:
-    status: not_published
+    status: published
 - id: lesson-11
   kind: lesson
   original_number: '11'
@@ -222,14 +220,14 @@ chapters:
   source_locator: stat501/Lesson11.html
   source_url: https://online.stat.psu.edu/stat501/Lesson11.html
   translation:
-    status: not_started
-    manuscript_sha256: null
+    status: approved
+    manuscript_sha256: 458aaf08383fb8702b7a78118b869ea9871b2ca01bc4112a4421df5460bd17b1
   review:
-    fidelity: not_reviewed
-    mathematics: not_reviewed
-    language: not_reviewed
+    fidelity: passed
+    mathematics: passed
+    language: passed
   publication:
-    status: not_published
+    status: published
 - id: lesson-12
   kind: lesson
   original_number: '12'
@@ -238,14 +236,14 @@ chapters:
   source_locator: stat501/Lesson12.html
   source_url: https://online.stat.psu.edu/stat501/Lesson12.html
   translation:
-    status: not_started
-    manuscript_sha256: null
+    status: approved
+    manuscript_sha256: ca73d85bf0d97ceede12ab2d3d324060fc7eea17bde771bd6de5b2f3288b3366
   review:
-    fidelity: not_reviewed
-    mathematics: not_reviewed
-    language: not_reviewed
+    fidelity: passed
+    mathematics: passed
+    language: passed
   publication:
-    status: not_published
+    status: published
 - id: lesson-13
   kind: lesson
   original_number: '13'
@@ -254,14 +252,14 @@ chapters:
   source_locator: stat501/Lesson13.html
   source_url: https://online.stat.psu.edu/stat501/Lesson13.html
   translation:
-    status: not_started
-    manuscript_sha256: null
+    status: approved
+    manuscript_sha256: 26428fed00c39684d41a6b384111079b7f20753277120069805777290ad6c6e7
   review:
-    fidelity: not_reviewed
-    mathematics: not_reviewed
-    language: not_reviewed
+    fidelity: passed
+    mathematics: passed
+    language: passed
   publication:
-    status: not_published
+    status: published
 - id: optional-topic-01
   kind: optional_topic
   original_number: '1'
@@ -270,14 +268,14 @@ chapters:
   source_locator: stat501/Topic1Robustregression.html
   source_url: https://online.stat.psu.edu/stat501/Topic1Robustregression.html
   translation:
-    status: not_started
-    manuscript_sha256: null
+    status: approved
+    manuscript_sha256: 9e1375faf7b9b6f633f799992e86bf6f7f4f89140a9943216dfeb926b1f5ed54
   review:
-    fidelity: not_reviewed
-    mathematics: not_reviewed
-    language: not_reviewed
+    fidelity: passed
+    mathematics: passed
+    language: passed
   publication:
-    status: not_published
+    status: published
 - id: optional-topic-02
   kind: optional_topic
   original_number: '2'
@@ -286,14 +284,14 @@ chapters:
   source_locator: stat501/Topic2TSandAutocorr.html
   source_url: https://online.stat.psu.edu/stat501/Topic2TSandAutocorr.html
   translation:
-    status: not_started
-    manuscript_sha256: null
+    status: approved
+    manuscript_sha256: de3057e63357c3483dba30da7632c14fc903d264ff82ebe0c183a634c57ac6dc
   review:
-    fidelity: not_reviewed
-    mathematics: not_reviewed
-    language: not_reviewed
+    fidelity: passed
+    mathematics: passed
+    language: passed
   publication:
-    status: not_published
+    status: published
 - id: optional-topic-03
   kind: optional_topic
   original_number: '3'
@@ -302,14 +300,14 @@ chapters:
   source_locator: stat501/Topic3Poissonnonlinear.html
   source_url: https://online.stat.psu.edu/stat501/Topic3Poissonnonlinear.html
   translation:
-    status: not_started
-    manuscript_sha256: null
+    status: approved
+    manuscript_sha256: 87d11e02788ce65b81f9a2ba4761834b2f9021b3a1477fbeccc8822e0255f58b
   review:
-    fidelity: not_reviewed
-    mathematics: not_reviewed
-    language: not_reviewed
+    fidelity: passed
+    mathematics: passed
+    language: passed
   publication:
-    status: not_published
+    status: published
 - id: appendix-notation
   kind: appendix
   original_number: A
@@ -318,14 +316,14 @@ chapters:
   source_locator: stat501/notationused.html
   source_url: https://online.stat.psu.edu/stat501/notationused.html
   translation:
-    status: not_started
-    manuscript_sha256: null
+    status: approved
+    manuscript_sha256: ecf34781978d0c10a5f607fbd63be3a277bad71384487b221738462a0cfbd2a1
   review:
-    fidelity: not_reviewed
-    mathematics: not_reviewed
-    language: not_reviewed
+    fidelity: passed
+    mathematics: passed
+    language: passed
   publication:
-    status: not_published
+    status: published
 - id: appendix-minitab
   kind: appendix
   original_number: B
@@ -334,12 +332,12 @@ chapters:
   source_locator: stat501/Minitab_procedures.html
   source_url: https://online.stat.psu.edu/stat501/Minitab_procedures.html
   translation:
-    status: not_started
-    manuscript_sha256: null
+    status: approved
+    manuscript_sha256: 5bcc2cc54908570aba22f7332b59dc117af9118785ea1d80eb591d7a3ac50640
   review:
-    fidelity: not_reviewed
-    mathematics: not_reviewed
-    language: not_reviewed
+    fidelity: passed
+    mathematics: passed
+    language: passed
   publication:
-    status: not_published
-quality_evidence: docs/course-collection/reviews/regression-analysis-2.7/regression-analysis-2.7.yaml
+    status: published
+quality_evidence: docs/course-collection/reviews/regression-analysis-2.8/regression-analysis-2.8.yaml

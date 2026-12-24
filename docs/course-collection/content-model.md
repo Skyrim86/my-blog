@@ -140,12 +140,12 @@ chapters:
 
 - `to_blog_body(text, chapter_number=…)` 将练习标记与学术 fenced div 转成 Blog 短代码，编号与 PDF 对齐（Proof 除外不编号规则一致）。
 - `prepare_blog_change` 输出 schema v2 `data/course-catalog.yaml`、每 reader 的 `data/textbooks/<reader>.yaml` 与文件化 `course-chapters/<reader>/<slug>.md`；已存在课程不得被覆盖。
-- 适配器的 Blog 输出不会自动创建 PDF 资源条目：完整教材由 CourseForge 的 `build` 产出 PDF 后，把文件放到 `static/downloads/courses/`，在 `resources` 增加 `kind: download`、`status: published`、`url: /downloads/courses/…pdf` 并 `export_manifest.py` 更新快照；Aa 面板与课程门页会自动显示下载入口。当前 `regression-analysis-notes.pdf` 仅含已公开 4 / 18 单元（191 页，A4，封面/出版说明/目录/页码），不是全书。
+- 适配器的 Blog 输出不会自动创建 PDF 资源条目：完整教材由 CourseForge 的 `build` 产出 PDF 后，把文件放到 `static/downloads/courses/`，在 `resources` 增加 `kind: download`、`status: published`、`url: /downloads/courses/…pdf` 并 `export_manifest.py` 更新快照；Aa 面板与课程门页会自动显示下载入口。当前 `regression-analysis-notes.pdf` 为 ITERLIGHT 2.8 正式版全书，含全部 18 / 18 单元（771 页，A4，封面/出版说明/目录/页码）。
 - CourseForge 构建仍要求自己的批准链（`build` / `release_approval` / `release_ready`）。Blog 的审核状态是网站展示与发布门禁，两者不可互相冒名；迁移既有内容时要保留真实审阅证据。
 
 ### 6.1 2.7 质量证据门禁
 
-从 2026-12-23 返工起，新读本、重制正文或任何不同于 2.6 旧基线的章节须在 manifest 中提供 `quality_evidence`（`course-quality-v2`）。可信政策 `quality-policy.yaml` 决定首门试点身份、允许范围、必需覆盖/技术检查；内容指纹覆盖实际正文、引用资产和来源成员，发布清单指纹覆盖证据与最终 PDF/HTML/源包哈希；所有者批准独立存放在政策指定的 `approvals/` 文件，不嵌入 evidence。旧 `course-quality-v1` 与自声明 `pilot_approval` 不再接受。格式、机器/人工边界与身份局限见[课程质量证据门禁](quality-gate.md)。2.6 已公开 17 章按 `legacy-publication-baseline.yaml` 原样兼容；旧正文改动不再享有兼容例外。
+从 2026-12-23 返工起，新读本、重制正文或任何不同于 2.6 旧基线的章节须在 manifest 中提供 `quality_evidence`（`course-quality-v2`）。可信政策 `quality-policy.yaml` 决定首门试点身份、允许范围、必需覆盖/技术检查；内容指纹覆盖实际正文、引用资产和来源成员，发布清单指纹覆盖证据与最终 PDF/HTML/源包哈希；2026-12-24 起所有者授权由可信政策选择：当前 standing 模式校验独立的长期记录 `owner-standing-authorization.yaml`（不绑定指纹，不是逐版本批准，机器生成验证/候选 evidence 不能替代），旧逐版本模式才把所有者批准独立存放在政策指定的 `approvals/` 文件；授权均不嵌入 evidence。旧 `course-quality-v1` 与自声明 `pilot_approval` 不再接受。格式、机器/人工边界与身份局限见[课程质量证据门禁](quality-gate.md)。2.6 已公开 17 章按 `legacy-publication-baseline.yaml` 原样兼容；旧正文改动不再享有兼容例外。
 
 ## 7. 本地管理（Course Studio）
 

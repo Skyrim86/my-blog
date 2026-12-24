@@ -1,6 +1,6 @@
 # 课程模块维护说明（schema v2，2026-12-21）
 
-> **当前在架：`regression-analysis`（回归分析，已公开 4 / 18 个单元）与 `time-series-analysis`（时间序列分析，13 章：STAT 510 的 12 个教学单元 + 第 14 课复习）。** 其他旧课程/读本仍按 2026-12-17 的下架决定留在归档，不在站内恢复。课程目录、读本索引、正文、来源清单与发布 PDF 是站点的课程事实来源；本文件只说明维护口径。
+> **当前在架：`regression-analysis`（回归分析，已公开 18 / 18 个单元，ITERLIGHT 2.8 正式版）与 `time-series-analysis`（时间序列分析，13 章：STAT 510 的 12 个教学单元 + 第 14 课复习）。** 其他旧课程/读本仍按 2026-12-17 的下架决定留在归档，不在站内恢复。课程目录、读本索引、正文、来源清单与发布 PDF 是站点的课程事实来源；本文件只说明维护口径。
 
 ## 单一事实来源（schema v2）
 
@@ -65,7 +65,7 @@
 
 - 新课程从课程名称到 PDF/Web/Blog：`../courseforge/` + `../courseforge-library/`。课程选择、研究、来源归档/权利、教学计划、逐章规范稿、三向独立审阅（fidelity / specialist / language）、逐章交付决定与全书审阅、构建、发布批准、发布与线上验证均记录在课程库 `courses/<id>/`，流程与命令以 CourseForge 的 `skills/courseforge/SKILL.md`、`docs/` 为准。
 - 2026-12-21 本轮真实生产中补齐了：`blog_adapter` 输出与 `check_textbooks.py` 对齐的完整 manifest/来源权利/章节哈希与下载资源；`release.py` 默认验证会跑 Blog 的 `prepare-knowledge`（若存在）、`export_manifest --check`、`check_textbooks --no-site --no-math` 与 Hugo；PDF 随发布复制到 `static/downloads/courses/<id>-notes.pdf` 并登记；`source add-local` 可归档本地快照。本轮 `time-series-analysis` 的完整发布链以这些门禁为准。
-- **维护已有课程**：可直接改 `course-chapters/` 的派生正文并更新 `data/textbooks` 与 manifest（经 Course Studio/门禁）用于非 CourseForge 管理的旧课程；但 CourseForge 管理的课程（时间序列分析）应修改课程库规范源 → 重新审阅/批准 → 重新构建发布，避免两套正文。`regression-analysis` 是既有迁移课程，其 4 / 18 公开范围与来源/译校记录保持不变。
+- **维护已有课程**：可直接改 `course-chapters/` 的派生正文并更新 `data/textbooks` 与 manifest（经 Course Studio/门禁）用于非 CourseForge 管理的旧课程；但 CourseForge 管理的课程（时间序列分析）应修改课程库规范源 → 重新审阅/批准 → 重新构建发布，避免两套正文。`regression-analysis` 在 ITERLIGHT 2.8 正式版公开全部 18 / 18 个单元（2.7 的四课历史记录原样保留）。
 - **加新资源/章节**：按 `docs/course-collection/content-model.md` 更新目录、textbook、manifest 与正文，再跑：
   ```bash
   node scripts/prepare-knowledge.mjs

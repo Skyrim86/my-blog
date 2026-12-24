@@ -1,0 +1,132 @@
+{
+  "mode": "final published state; read-only sync check; --disable-publish only blocks accidental deploy",
+  "overview": {
+    "http": 200,
+    "ok": true,
+    "coursePublishedChapters": 18,
+    "publishDisabled": true,
+    "preview": {
+      "enabled": false,
+      "running": false,
+      "port": 1317,
+      "url": "http://127.0.0.1:1317",
+      "error": ""
+    }
+  },
+  "course_detail": {
+    "http": 200,
+    "chapterCount": 18,
+    "chapters": [
+      {
+        "slug": "lesson-01",
+        "status": "published"
+      },
+      {
+        "slug": "lesson-02",
+        "status": "published"
+      },
+      {
+        "slug": "lesson-03",
+        "status": "published"
+      },
+      {
+        "slug": "lesson-04",
+        "status": "published"
+      },
+      {
+        "slug": "lesson-05",
+        "status": "published"
+      },
+      {
+        "slug": "lesson-06",
+        "status": "published"
+      },
+      {
+        "slug": "lesson-07",
+        "status": "published"
+      },
+      {
+        "slug": "lesson-08",
+        "status": "published"
+      },
+      {
+        "slug": "lesson-09",
+        "status": "published"
+      },
+      {
+        "slug": "lesson-10",
+        "status": "published"
+      },
+      {
+        "slug": "lesson-11",
+        "status": "published"
+      },
+      {
+        "slug": "lesson-12",
+        "status": "published"
+      },
+      {
+        "slug": "lesson-13",
+        "status": "published"
+      },
+      {
+        "slug": "optional-topic-01",
+        "status": "published"
+      },
+      {
+        "slug": "optional-topic-02",
+        "status": "published"
+      },
+      {
+        "slug": "optional-topic-03",
+        "status": "published"
+      },
+      {
+        "slug": "appendix-notation",
+        "status": "published"
+      },
+      {
+        "slug": "appendix-minitab",
+        "status": "published"
+      }
+    ],
+    "resourceStatus": "published"
+  },
+  "chapter_before": {
+    "http": 200,
+    "ok": true,
+    "status": "published",
+    "manifestState": {
+      "translation": "approved",
+      "publication": "published",
+      "review": {
+        "fidelity": "passed",
+        "mathematics": "passed",
+        "language": "passed"
+      }
+    },
+    "bodyVersion": "28e24ef8149be34048d4687b91078433ff41acf8b9f725979d0184a3a294c9c7",
+    "metaVersion": "7d817145917d1b6bd087e994fa8d03896e2149e0b34ced436717e98259b8001f",
+    "route": "/courses/regression-analysis/"
+  },
+  "read_only_unchanged": {
+    "bodySame": true,
+    "textbookSame": true,
+    "catalogSame": true
+  },
+  "direct_publish_endpoint_disabled": {
+    "http": 403,
+    "code": "PUBLISH_DISABLED",
+    "ok": false,
+    "error": "课程工作台的直接发布已停用（--disable-publish）：请在 ITERLIGHT Studio 的「发布」工作区统一发布课程改动。"
+  },
+  "checks": {
+    "overview_ok": true,
+    "studio_shows_18_published": true,
+    "course_resource_published": true,
+    "chapter_detail_published": true,
+    "read_only_gets_left_files_unchanged": true,
+    "direct_publish_endpoint_disabled": true
+  },
+  "passed": true
+}

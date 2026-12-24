@@ -3,7 +3,7 @@
   "meta": {
     "title": "课程",
     "intro": "按学科编排的课程目录。每一门课以一套公开讲义为主线，逐步校订成可连续阅读的中文读本。",
-    "updated": "2026-12-21"
+    "updated": "2026-12-24"
   },
   "subjects": [
     {
@@ -46,7 +46,7 @@
           "group": "main",
           "kind": "reader",
           "title": "回归分析中文读本",
-          "description": "按 STAT 501 官方笔记的原文顺序翻译，可逐章连续阅读，也可下载已公开 4 课的 A4 打印版 PDF。",
+          "description": "按 STAT 501 官方笔记的原文顺序翻译，可逐章连续阅读，也可下载 18 单元完整版 A4 PDF。",
           "status": "published",
           "reader": "regression-analysis",
           "primary": true
@@ -55,8 +55,8 @@
           "id": "regression-analysis-pdf",
           "group": "main",
           "kind": "download",
-          "title": "回归分析读本 PDF · 第 1–4 课",
-          "description": "与在线读本同源的 A4 打印版，含来源与许可说明、目录、页码与公式排版；当前收录已公开的 4 / 18 个单元。",
+          "title": "回归分析读本 PDF · 18 单元完整版",
+          "description": "与在线读本同源的 A4 打印版，含正式出版说明、来源与许可、目录、页码、图与公式排版；收录全部 18 个登记单元。",
           "status": "published",
           "url": "/downloads/courses/regression-analysis-notes.pdf"
         },

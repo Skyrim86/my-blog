@@ -23,6 +23,7 @@ COPY_FILES = (
     "data/course-catalog.yaml",
     "docs/course-collection/legacy-publication-baseline.yaml",
     "docs/course-collection/quality-policy.yaml",
+    "docs/course-collection/owner-standing-authorization.yaml",
     "tools/course-catalog/export_manifest.py",
     "tools/course-catalog/check_textbooks.py",
     "tools/course-catalog/quality_gate.py",
@@ -34,6 +35,7 @@ COPY_GLOBS = (
     "docs/course-collection/approvals/*.yaml",
     "docs/course-collection/manifests/*.yaml",
 )
+STANDING_REL = "docs/course-collection/owner-standing-authorization.yaml"
 
 
 class StudioStoreTest(unittest.TestCase):
@@ -53,6 +55,35 @@ class StudioStoreTest(unittest.TestCase):
                 target = self.root / source.relative_to(REPO)
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(source, target)
+        # The live trusted policy now covers all 18 units under the owner's standing
+        # publication authorization. The historical 2.7 evidence copied above was reviewed
+        # only for its four published units, and its old approval must keep its exact bytes.
+        # Pin an isolated legacy per-version fixture policy in this temporary copy so the
+        # existing write/publish/rollback tests keep exercising that 2.7 evidence without
+        # weakening the live gate or rewriting historical records. Standing-mode publish is
+        # exercised separately below with the real owner standing record.
+        policy_path = self.root / "docs/course-collection/quality-policy.yaml"
+        policy = yaml.safe_load(policy_path.read_text(encoding="utf-8"))
+        pilot = policy["pilots"]["regression-analysis"]
+        evidence = yaml.safe_load(
+            (self.root / "docs/course-collection/reviews/regression-analysis-2.7/regression-analysis-2.7.yaml")
+            .read_text(encoding="utf-8")
+        )
+        reviewed_units = sorted(evidence["chapters"])
+        pilot["allowed_publish_units"] = reviewed_units
+        pilot["required_coverage"] = {unit: pilot["required_coverage"][unit] for unit in reviewed_units}
+        pilot.pop("require_portable_public_evidence", None)
+        pilot["approval_file"] = "docs/course-collection/approvals/regression-analysis-pilot.yaml"
+        policy["approval_kind"] = "pilot_publication"
+        policy["require_owner_approval"] = True
+        for field in ("owner_authorization_mode", "standing_authorization_kind", "standing_authorization_file"):
+            policy.pop(field, None)
+        policy["note"] = (
+            "Test fixture only: historical 2.7 per-version policy pinned over the copied four-unit "
+            "2.7 evidence; this is not the live 18-unit standing-authorization policy."
+        )
+        policy["regime"] = "legacy_per_version_fixture"
+        policy_path.write_text(yaml.safe_dump(policy, allow_unicode=True, sort_keys=False), encoding="utf-8")
         catalog = yaml.safe_load((self.root / "data/course-catalog.yaml").read_text(encoding="utf-8"))
         for course in catalog.get("courses", []):
             for resource in course.get("resources", []):
@@ -174,8 +205,11 @@ class StudioStoreTest(unittest.TestCase):
         ev["content_fingerprint"] = bundle
         ev["book_review"]["content_fingerprint"] = bundle
         ev["release_fingerprint"] = qg.release_fingerprint(ev)
-        app_path = self.root / pilot["approval_file"]
-        if approval:
+        approval_file = pilot.get("approval_file")
+        if approval and not approval_file:
+            raise AssertionError("a standing-authorization fixture must not generate a per-version owner approval")
+        app_path = self.root / approval_file if approval_file else None
+        if approval and app_path is not None:
             app = {
                 "schema": qg.APPROVAL_SCHEMA, "approval_kind": "pilot_publication",
                 "reader_id": "regression-analysis", "course_id": "regression-analysis",
@@ -186,13 +220,37 @@ class StudioStoreTest(unittest.TestCase):
             }
             app_path.parent.mkdir(parents=True, exist_ok=True)
             app_path.write_text(yaml.safe_dump(app, allow_unicode=True, sort_keys=False), encoding="utf-8")
-        else:
+        elif app_path is not None:
             app_path.unlink(missing_ok=True)
         path = reviews / "regression-analysis-quality.yaml"
         path.write_text(yaml.safe_dump(ev, allow_unicode=True, sort_keys=False), encoding="utf-8")
         manifest["quality_evidence"] = "docs/course-collection/reviews/regression-analysis-quality.yaml"
         (self.root / "docs/course-collection/manifests/regression-analysis.yaml").write_text(
             yaml.safe_dump(manifest, allow_unicode=True, sort_keys=False), encoding="utf-8")
+
+    def _use_standing_policy(self, *, with_record=True):
+        """Switch only the temporary copy from its pinned legacy fixture to standing mode."""
+        policy_path = self.root / "docs/course-collection/quality-policy.yaml"
+        policy = yaml.safe_load(policy_path.read_text(encoding="utf-8"))
+        pilot = policy["pilots"]["regression-analysis"]
+        policy.pop("approval_kind", None)
+        pilot.pop("approval_file", None)
+        policy["owner_authorization_mode"] = "standing"
+        policy["standing_authorization_kind"] = "standing_publication"
+        policy["standing_authorization_file"] = STANDING_REL
+        policy["require_owner_approval"] = True
+        policy["note"] = (
+            "Test fixture only: standing owner authorization over the copied four-unit 2.7 evidence; "
+            "the real owner standing record's bytes are copied unchanged."
+        )
+        policy["regime"] = "standing_owner_authorization_fixture"
+        policy_path.write_text(yaml.safe_dump(policy, allow_unicode=True, sort_keys=False), encoding="utf-8")
+        standing_path = self.root / STANDING_REL
+        if with_record:
+            standing_path.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(REPO / STANDING_REL, standing_path)
+        else:
+            standing_path.unlink(missing_ok=True)
 
     def test_overview_detail_and_chapter_versions(self):
         overview = self.store.overview()
@@ -400,6 +458,37 @@ class StudioStoreTest(unittest.TestCase):
         })
         self.assertEqual(published["status"], "published")
         self.assertEqual(self.course_summary()["publishedChapters"], 5)
+
+    def test_pilot_publishes_under_standing_authorization_without_per_version_approval(self):
+        self._use_standing_policy()
+        legacy_approval = self.root / "docs/course-collection/approvals/regression-analysis-pilot.yaml"
+        before = legacy_approval.read_bytes()  # copied historical 2.7 approval: remain byte-identical
+        saved = self._new_quality_chapter(approval=False)
+        published = self.store.publish_chapter({
+            "reader": "regression-analysis", "slug": "lesson-test", "confirm_review": True,
+            "bodyVersion": saved["bodyVersion"], "metaVersion": saved["metaVersion"],
+        })
+        self.assertEqual(published["status"], "published")
+        self.assertEqual(self.course_summary()["publishedChapters"], 5)
+        self.assertEqual(legacy_approval.read_bytes(), before)
+        policy = yaml.safe_load(
+            (self.root / "docs/course-collection/quality-policy.yaml").read_text(encoding="utf-8")
+        )
+        self.assertEqual(policy["owner_authorization_mode"], "standing")
+        self.assertNotIn("approval_file", policy["pilots"]["regression-analysis"])
+
+    def test_pilot_without_standing_authorization_is_blocked_in_standing_mode(self):
+        self._use_standing_policy()
+        saved = self._new_quality_chapter(approval=False)
+        (self.root / STANDING_REL).unlink()
+        with self.assertRaises(StoreError) as caught:
+            self.store.publish_chapter({
+                "reader": "regression-analysis", "slug": "lesson-test", "confirm_review": True,
+                "bodyVersion": saved["bodyVersion"], "metaVersion": saved["metaVersion"],
+            })
+        self.assertEqual(caught.exception.code, "QUALITY_GATE_FAILED")
+        self.assertIn("长期所有者授权", str(caught.exception))
+        self.assertEqual(self.course_summary()["publishedChapters"], 4)
 
     def test_register_pdf_replaces_download_and_can_unpublish_it(self):
         source = Path(self.temp.name) / "built.pdf"

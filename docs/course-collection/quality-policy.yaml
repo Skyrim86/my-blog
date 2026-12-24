@@ -1,11 +1,12 @@
 schema: course-quality-policy-v1
-policy_version: 1
-updated_at: '2026-12-23'
-note: ITERLIGHT 2.7 rework trusted quality policy. Pilot identity, allowed units, required coverage/checks and approval location are
-  project rules; candidate evidence cannot override them. 所有者批准只能写入独立批准文件；Codex/执行代理不得填写。
-regime: pilot_rework
+policy_version: 3
+updated_at: '2026-12-24'
+note: 'ITERLIGHT 2.8 live trusted quality policy for the 18-unit regression-analysis reader. The owner''s 2026-12-24 directive authorizes standing publication for confirmed stage plans in task scope after implementation, quality acceptance and pre-publish checks; per-version approval and its fingerprint binding are not required. require_owner_approval stays true: owner authorization is still required and is satisfied only by the separate standing record named below. The old 2.7 per-version approval file remains untouched as history and is not an active approval source. Candidate evidence cannot override this policy; all checks, reviews, coverage, technical evidence, deliverables, portability and fingerprint bindings remain mandatory.'
+regime: standing_owner_authorization
 require_owner_approval: true
-approval_kind: pilot_publication
+owner_authorization_mode: standing
+standing_authorization_kind: standing_publication
+standing_authorization_file: docs/course-collection/owner-standing-authorization.yaml
 pilots:
   regression-analysis:
     course_id: regression-analysis
@@ -15,7 +16,20 @@ pilots:
     - lesson-02
     - lesson-03
     - lesson-04
-    approval_file: docs/course-collection/approvals/regression-analysis-pilot.yaml
+    - lesson-05
+    - lesson-06
+    - lesson-07
+    - lesson-08
+    - lesson-09
+    - lesson-10
+    - lesson-11
+    - lesson-12
+    - lesson-13
+    - optional-topic-01
+    - optional-topic-02
+    - optional-topic-03
+    - appendix-notation
+    - appendix-minitab
     require_full_reviews: true
     required_technical_checks:
     - static-gate
@@ -619,3 +633,1162 @@ pilots:
         label: R · Car stopping distances
         source_hint: Lesson04.html:L2723–2761（h4；代码 L2741–2756）
         allow_not_applicable: false
+      lesson-05:
+      - id: L05-01
+        label: Overview
+        source_hint: Lesson05.html:L607–L632（h2；h3 L611/L621）
+        allow_not_applicable: false
+      - id: L05-02
+        label: 5.1 Example on IQ and Physical Characteristics
+        source_hint: Lesson05.html:L633–L857（h2；h3 L701；h4×5）
+        allow_not_applicable: false
+      - id: L05-03
+        label: 5.2 Example on Underground Air Quality
+        source_hint: Lesson05.html:L858–L1073（h2；h4×5）
+        allow_not_applicable: false
+      - id: L05-04
+        label: 5.3 The Multiple Linear Regression Model
+        source_hint: Lesson05.html:L1074–L1195（h2；h3 L1076/L1099/L1116/L1160/L1168；h4×2）
+        allow_not_applicable: false
+      - id: L05-05
+        label: 5.4 A Matrix Formulation of the Multiple Regression Model
+        source_hint: Lesson05.html:L1196–L1639（h2；h3 L1208/L1282/L1303/L1366/L1563；h4×11）
+        allow_not_applicable: false
+      - id: L05-06
+        label: 5.5 Further Examples
+        source_hint: Lesson05.html:L1640–L2537（h2；h3 L2090/L2094/L2245/L2332；h4×26）
+        allow_not_applicable: false
+      - id: L05-07
+        label: Software Help 5
+        source_hint: Lesson05.html:L2538–L2540（h2）
+        allow_not_applicable: false
+      - id: L05-08
+        label: 'Minitab Help 5: Multiple Linear Regression'
+        source_hint: Lesson05.html:L2541–L2542（h3）
+        allow_not_applicable: false
+      - id: L05-09
+        label: IQ and physical characteristics
+        source_hint: Lesson05.html:L2543–L2550（h4）
+        allow_not_applicable: false
+      - id: L05-10
+        label: Underground air quality
+        source_hint: Lesson05.html:L2551–L2559（h4）
+        allow_not_applicable: false
+      - id: L05-11
+        label: Soapsuds example (using matrices)
+        source_hint: Lesson05.html:L2560–L2571（h4）
+        allow_not_applicable: false
+      - id: L05-12
+        label: Pastry sweetness
+        source_hint: Lesson05.html:L2572–L2588（h4）
+        allow_not_applicable: false
+      - id: L05-13
+        label: Female stat students
+        source_hint: Lesson05.html:L2589–L2596（h4）
+        allow_not_applicable: false
+      - id: L05-14
+        label: Hospital infections
+        source_hint: Lesson05.html:L2597–L2602（h4）
+        allow_not_applicable: false
+      - id: L05-15
+        label: Physiological measurements (using matrices)
+        source_hint: Lesson05.html:L2603–L2612（h4）
+        allow_not_applicable: false
+      - id: L05-16
+        label: Peruvian blood pressure
+        source_hint: Lesson05.html:L2613–L2621（h4）
+        allow_not_applicable: false
+      - id: L05-17
+        label: Measurements of college students
+        source_hint: Lesson05.html:L2622–L2632（h4）
+        allow_not_applicable: false
+      - id: L05-18
+        label: 'R Help 5: Multiple Linear Regression'
+        source_hint: Lesson05.html:L2633–L2639（h3）
+        allow_not_applicable: false
+      - id: L05-19
+        label: IQ and physical characteristics
+        source_hint: Lesson05.html:L2640–L2673（h4）
+        allow_not_applicable: false
+      - id: L05-20
+        label: Underground air quality
+        source_hint: Lesson05.html:L2674–L2710（h4）
+        allow_not_applicable: false
+      - id: L05-21
+        label: Soapsuds example (using matrices)
+        source_hint: Lesson05.html:L2711–L2749（h4）
+        allow_not_applicable: false
+      - id: L05-22
+        label: Pastry sweetness
+        source_hint: Lesson05.html:L2750–L2791（h4）
+        allow_not_applicable: false
+      - id: L05-23
+        label: Female stat students
+        source_hint: Lesson05.html:L2792–L2822（h4）
+        allow_not_applicable: false
+      - id: L05-24
+        label: Hospital infections
+        source_hint: Lesson05.html:L2823–L2845（h4）
+        allow_not_applicable: false
+      - id: L05-25
+        label: Physiological measurements (using matrices)
+        source_hint: Lesson05.html:L2846–L2887（h4）
+        allow_not_applicable: false
+      - id: L05-26
+        label: Peruvian blood pressure
+        source_hint: Lesson05.html:L2888–L2930（h4）
+        allow_not_applicable: false
+      - id: L05-27
+        label: Measurements of college students
+        source_hint: Lesson05.html:L2931–L2984（h4）
+        allow_not_applicable: false
+      lesson-06:
+      - id: L06-01
+        label: Overview
+        source_hint: Lesson06.html:L623–L650（h2；h3 L632）
+        allow_not_applicable: false
+      - id: L06-02
+        label: 6.1 Three Types of Hyoptheses
+        source_hint: Lesson06.html:L651–L740（h2；h3 L685/L715/L724/L730）
+        allow_not_applicable: false
+      - id: L06-03
+        label: 6.2 The General Linear F-Test
+        source_hint: Lesson06.html:L741–L1056（h2；h3 L760/L796/L911；h4×2）
+        allow_not_applicable: false
+      - id: L06-04
+        label: 6.3 Sequential (or Extra) Sums of Squares
+        source_hint: Lesson06.html:L1057–L1946（h2；h3 L1160/L1246/L1344/L1357/L1427/L1512/L1602/L1613/L1688/L1722/L1725；h4×8）
+        allow_not_applicable: false
+      - id: L06-05
+        label: 6.4 The Hypotheses Tests for the Slopes
+        source_hint: Lesson06.html:L1947–L3006（h2；h3 L1974/L2068/L2089/L2188/L2430/L2671/L2700；h4×30；h5×3）
+        allow_not_applicable: false
+      - id: L06-06
+        label: 6.5 Partial R-squared
+        source_hint: Lesson06.html:L3007–L3020（h2）
+        allow_not_applicable: false
+      - id: L06-07
+        label: 6.6 Lack of Fit Testing in the Multiple Regression Setting
+        source_hint: Lesson06.html:L3021–L3074（h2）
+        allow_not_applicable: false
+      - id: L06-08
+        label: 6.7 Further Examples
+        source_hint: Lesson06.html:L3075–L3736（h2；h3 L3410/L3482；h4×9）
+        allow_not_applicable: false
+      - id: L06-09
+        label: Software Help 6
+        source_hint: Lesson06.html:L3737–L3739（h2）
+        allow_not_applicable: false
+      - id: L06-10
+        label: 'Minitab Help 6: MLR Model Evaluation'
+        source_hint: Lesson06.html:L3740–L3741（h3）
+        allow_not_applicable: false
+      - id: L06-11
+        label: Heart attacks in rabbits
+        source_hint: Lesson06.html:L3742–L3752（h4）
+        allow_not_applicable: false
+      - id: L06-12
+        label: Student heights and GPAs
+        source_hint: Lesson06.html:L3753–L3762（h4）
+        allow_not_applicable: false
+      - id: L06-13
+        label: Skin cancer mortality
+        source_hint: Lesson06.html:L3763–L3772（h4）
+        allow_not_applicable: false
+      - id: L06-14
+        label: Alcoholism and muscle strength
+        source_hint: Lesson06.html:L3773–L3781（h4）
+        allow_not_applicable: false
+      - id: L06-15
+        label: Allen cognitive level study
+        source_hint: Lesson06.html:L3782–L3794（h4）
+        allow_not_applicable: false
+      - id: L06-16
+        label: Heart attacks in rabbits (revisited)
+        source_hint: Lesson06.html:L3795–L3805（h4）
+        allow_not_applicable: false
+      - id: L06-17
+        label: R Help 6
+        source_hint: Lesson06.html:L3806–L3812（h3）
+        allow_not_applicable: false
+      - id: L06-18
+        label: Heart attacks in rabbits
+        source_hint: Lesson06.html:L3813–L3847（h4）
+        allow_not_applicable: false
+      - id: L06-19
+        label: Student heights and GPAs
+        source_hint: Lesson06.html:L3848–L3886（h4）
+        allow_not_applicable: false
+      - id: L06-20
+        label: Skin cancer mortality
+        source_hint: Lesson06.html:L3887–L3926（h4）
+        allow_not_applicable: false
+      - id: L06-21
+        label: Alcoholism and muscle strength
+        source_hint: Lesson06.html:L3927–L3957（h4）
+        allow_not_applicable: false
+      - id: L06-22
+        label: Allen cognitive level study
+        source_hint: Lesson06.html:L3958–L4003（h4）
+        allow_not_applicable: false
+      - id: L06-23
+        label: Heart attacks in rabbits (revisited)
+        source_hint: Lesson06.html:L4004–L4065（h4）
+        allow_not_applicable: false
+      lesson-07:
+      - id: L07-01
+        label: Overview
+        source_hint: Lesson07.html:L614–L645（h2；h3 L627）
+        allow_not_applicable: false
+      - id: L07-02
+        label: 7.1 Confidence Interval for the Mean Response
+        source_hint: Lesson07.html:L646–L775（h2；h3 L712/L768；h4×4）
+        allow_not_applicable: false
+      - id: L07-03
+        label: 7.2 Prediction Interval for a New Response
+        source_hint: Lesson07.html:L776–L870（h2；h3 L836/L844；h4×2）
+        allow_not_applicable: false
+      - id: L07-04
+        label: 7.3 MLR Model Assumptions
+        source_hint: Lesson07.html:L871–L882（h2）
+        allow_not_applicable: false
+      - id: L07-05
+        label: 7.4 Assessing the Model Assumptions
+        source_hint: Lesson07.html:L883–L1062（h2）
+        allow_not_applicable: false
+      - id: L07-06
+        label: 7.5 Tests for Error Normality
+        source_hint: Lesson07.html:L1063–L1125（h2；h3 L1068/L1102/L1109/L1116）
+        allow_not_applicable: false
+      - id: L07-07
+        label: 7.6 Tests for Constant Error Variance
+        source_hint: Lesson07.html:L1126–L1202（h2；h3 L1132/L1138/L1160/L1190）
+        allow_not_applicable: false
+      - id: L07-08
+        label: 7.7 Data Transformations
+        source_hint: Lesson07.html:L1203–L1206（h2）
+        allow_not_applicable: false
+      - id: L07-09
+        label: Software Help 7
+        source_hint: Lesson07.html:L1207–L1209（h2）
+        allow_not_applicable: false
+      - id: L07-10
+        label: 'Minitab Help 7: MLR Estimation, Prediction & Model Assumptions'
+        source_hint: Lesson07.html:L1210–L1211（h3）
+        allow_not_applicable: false
+      - id: L07-11
+        label: IQ and physical characteristics (confidence and prediction intervals)
+        source_hint: Lesson07.html:L1212–L1218（h4）
+        allow_not_applicable: false
+      - id: L07-12
+        label: IQ and physical characteristics (residual plots and normality tests)
+        source_hint: Lesson07.html:L1219–L1234（h4）
+        allow_not_applicable: false
+      - id: L07-13
+        label: Toluca refrigerator parts (tests for constant error variance)
+        source_hint: Lesson07.html:L1235–L1259（h4）
+        allow_not_applicable: false
+      - id: L07-14
+        label: 'R Help 7: MLR Estimation, Prediction & Model Assumptions'
+        source_hint: Lesson07.html:L1260–L1266（h3）
+        allow_not_applicable: false
+      - id: L07-15
+        label: IQ and physical characteristics (confidence and prediction intervals)
+        source_hint: Lesson07.html:L1267–L1300（h4）
+        allow_not_applicable: false
+      - id: L07-16
+        label: IQ and physical characteristics (residual plots and normality tests)
+        source_hint: Lesson07.html:L1301–L1352（h4）
+        allow_not_applicable: false
+      - id: L07-17
+        label: Toluca refrigerator parts (tests for constant error variance)
+        source_hint: Lesson07.html:L1353–L1390（h4）
+        allow_not_applicable: false
+      lesson-08:
+      - id: L08-01
+        label: Overview
+        source_hint: Lesson08.html:L624–L648（h2；h3 L629）
+        allow_not_applicable: false
+      - id: L08-02
+        label: 8.1 Example on Birth Weight and Smoking
+        source_hint: Lesson08.html:L649–L879（h2；h3 L730；h4×5）
+        allow_not_applicable: false
+      - id: L08-03
+        label: 8.2 The Basics
+        source_hint: Lesson08.html:L880–L1228（h2；h3 L1056/L1190；h4×3）
+        allow_not_applicable: false
+      - id: L08-04
+        label: 8.3 Two Separate Advantages
+        source_hint: Lesson08.html:L1229–L1674（h2；h3 L1232/L1540/L1544/L1584；h4×14）
+        allow_not_applicable: false
+      - id: L08-05
+        label: 8.4 Coding Qualitative Variables
+        source_hint: Lesson08.html:L1675–L1877（h2；h3 L1682/L1774；h4×4）
+        allow_not_applicable: false
+      - id: L08-06
+        label: 8.5 Additive Effects
+        source_hint: Lesson08.html:L1878–L1929（h2；h4×1）
+        allow_not_applicable: false
+      - id: L08-07
+        label: 8.6 Interaction Effects
+        source_hint: Lesson08.html:L1930–L2611（h2；h3 L2401；h4×6）
+        allow_not_applicable: false
+      - id: L08-08
+        label: 8.7 Leaving an Important Interaction Out of a Model
+        source_hint: Lesson08.html:L2612–L2985（h2；h3 L2614；h4×7）
+        allow_not_applicable: false
+      - id: L08-09
+        label: 8.8 Piecewise Linear Regression Models
+        source_hint: Lesson08.html:L2986–L3339（h2；h3 L3200；h4×4）
+        allow_not_applicable: false
+      - id: L08-10
+        label: 8.9 Further Examples
+        source_hint: Lesson08.html:L3340–L3572（h2）
+        allow_not_applicable: false
+      - id: L08-11
+        label: 8.10 Summary
+        source_hint: Lesson08.html:L3573–L3577（h2）
+        allow_not_applicable: false
+      - id: L08-12
+        label: Software Help 8
+        source_hint: Lesson08.html:L3578–L3580（h2）
+        allow_not_applicable: false
+      - id: L08-13
+        label: 'Minitab Help 8: Categorical Predictors'
+        source_hint: Lesson08.html:L3581–L3582（h3）
+        allow_not_applicable: false
+      - id: L08-14
+        label: Birthweight and smoking (2-level categorical predictor, additive model)
+        source_hint: Lesson08.html:L3583–L3596（h4）
+        allow_not_applicable: false
+      - id: L08-15
+        label: Depression treatment (3-level categorical predictor, interaction model)
+        source_hint: Lesson08.html:L3597–L3608（h4）
+        allow_not_applicable: false
+      - id: L08-16
+        label: Real estate air conditioning (2-level categorical predictor, interaction model, transformations)
+        source_hint: Lesson08.html:L3609–L3619（h4）
+        allow_not_applicable: false
+      - id: L08-17
+        label: Hospital infection risk (4-level categorical predictor, additive model)
+        source_hint: Lesson08.html:L3620–L3632（h4）
+        allow_not_applicable: false
+      - id: L08-18
+        label: 'R Help 8: Categorical Predictors'
+        source_hint: Lesson08.html:L3633–L3639（h3）
+        allow_not_applicable: false
+      - id: L08-19
+        label: Birthweight and smoking (2-level categorical predictor, additive model)
+        source_hint: Lesson08.html:L3640–L3706（h4）
+        allow_not_applicable: false
+      - id: L08-20
+        label: Depression treatments (3-level categorical predictor, interaction model)
+        source_hint: Lesson08.html:L3707–L3786（h4）
+        allow_not_applicable: false
+      - id: L08-21
+        label: Real estate air conditioning (2-level categorical predictor, interaction model, transformations)
+        source_hint: Lesson08.html:L3787–L3852（h4）
+        allow_not_applicable: false
+      - id: L08-22
+        label: Hospital infection risk (4-level categorical predictor, additive model)
+        source_hint: Lesson08.html:L3853–L3899（h4）
+        allow_not_applicable: false
+      lesson-09:
+      - id: L09-01
+        label: Overview
+        source_hint: Lesson09.html:L624–L669（h2；h3 L659）
+        allow_not_applicable: false
+      - id: L09-02
+        label: 9.1 Log-transforming Only the Predictor for SLR
+        source_hint: Lesson09.html:L670–L1154（h2；h3 L716；h4×7；h5×4）
+        allow_not_applicable: false
+      - id: L09-03
+        label: 9.2 Log-transforming Only the Response for SLR
+        source_hint: Lesson09.html:L1155–L1587（h2；h3 L1339/L1382/L1453/L1470；h4×2；h5×4）
+        allow_not_applicable: false
+      - id: L09-04
+        label: 9.3 Log-transforming Both the Predictor and Response
+        source_hint: Lesson09.html:L1588–L2442（h2；h3 L1902/L1926/L1969/L2025/L2042/L2194/L2197；h4×3；h5×4）
+        allow_not_applicable: false
+      - id: L09-05
+        label: 9.4 Other Data Transformations
+        source_hint: Lesson09.html:L2443–L2620（h2；h3 L2446/L2600/L2604/L2613）
+        allow_not_applicable: false
+      - id: L09-06
+        label: 9.5 More on Transformations
+        source_hint: Lesson09.html:L2621–L2654（h2；h3 L2624/L2628/L2632/L2646）
+        allow_not_applicable: false
+      - id: L09-07
+        label: 9.6 Interactions Between Quantitative Predictors
+        source_hint: Lesson09.html:L2655–L3223（h2；h3 L2657/L2783/L2787/L2816/L2839/L2958/L3043/L3114）
+        allow_not_applicable: false
+      - id: L09-08
+        label: 9.7 Polynomial Regression
+        source_hint: Lesson09.html:L3224–L3552（h2）
+        allow_not_applicable: false
+      - id: L09-09
+        label: 9.8 Polynomial Regression Examples
+        source_hint: Lesson09.html:L3553–L4403（h2；h4×17；h5×1）
+        allow_not_applicable: false
+      - id: L09-10
+        label: Software Help 9
+        source_hint: Lesson09.html:L4404–L4406（h2）
+        allow_not_applicable: false
+      - id: L09-11
+        label: 'Minitab Help 9: Data Transformations'
+        source_hint: Lesson09.html:L4407–L4408（h3）
+        allow_not_applicable: false
+      - id: L09-12
+        label: Word recall (log-transforming a predictor)
+        source_hint: Lesson09.html:L4409–L4427（h4）
+        allow_not_applicable: false
+      - id: L09-13
+        label: Mammal gestation (log-transforming the response)
+        source_hint: Lesson09.html:L4428–L4444（h4）
+        allow_not_applicable: false
+      - id: L09-14
+        label: Shortleaf pine trees (log-transforming both response and predictor)
+        source_hint: Lesson09.html:L4445–L4462（h4）
+        allow_not_applicable: false
+      - id: L09-15
+        label: Underground air quality (interactions)
+        source_hint: Lesson09.html:L4463–L4476（h4）
+        allow_not_applicable: false
+      - id: L09-16
+        label: Bluegill fish (polynomial regression)
+        source_hint: Lesson09.html:L4477–L4486（h4）
+        allow_not_applicable: false
+      - id: L09-17
+        label: Experiment yield (polynomial regression)
+        source_hint: Lesson09.html:L4487–L4496（h4）
+        allow_not_applicable: false
+      - id: L09-18
+        label: Chemical odor (polynomial regression)
+        source_hint: Lesson09.html:L4497–L4505（h4）
+        allow_not_applicable: false
+      - id: L09-19
+        label: 'R Help 9: Data Transformations'
+        source_hint: Lesson09.html:L4506–L4512（h3）
+        allow_not_applicable: false
+      - id: L09-20
+        label: Word recall (log-transforming a predictor)
+        source_hint: Lesson09.html:L4513–L4598（h4）
+        allow_not_applicable: false
+      - id: L09-21
+        label: Mammal gestation (log-transforming the response)
+        source_hint: Lesson09.html:L4599–L4676（h4）
+        allow_not_applicable: false
+      - id: L09-22
+        label: Shortleaf pine trees (log-transforming both response and predictor)
+        source_hint: Lesson09.html:L4677–L4763（h4）
+        allow_not_applicable: false
+      - id: L09-23
+        label: Underground air quality (interactions)
+        source_hint: Lesson09.html:L4764–L4826（h4）
+        allow_not_applicable: false
+      - id: L09-24
+        label: Bluegill fish (polynomial regression)
+        source_hint: Lesson09.html:L4827–L4868（h4）
+        allow_not_applicable: false
+      - id: L09-25
+        label: Experiment yield (polynomial regression)
+        source_hint: Lesson09.html:L4869–L4911（h4）
+        allow_not_applicable: false
+      - id: L09-26
+        label: Chemical odor (polynomial regression)
+        source_hint: Lesson09.html:L4912–L4948（h4）
+        allow_not_applicable: false
+      lesson-10:
+      - id: L10-01
+        label: Overview
+        source_hint: Lesson10.html:L620–L653（h2；h3 L640）
+        allow_not_applicable: false
+      - id: L10-02
+        label: 10.1 What if the Regression Equation Contains “Wrong” Predictors?
+        source_hint: Lesson10.html:L654–L750（h2；h3 L665/L739；h4×6）
+        allow_not_applicable: false
+      - id: L10-03
+        label: 10.2 Stepwise Regression
+        source_hint: Lesson10.html:L751–L2023（h2；h3 L790/L1684；h4×11）
+        allow_not_applicable: false
+      - id: L10-04
+        label: 10.3 Best Subsets Regression, Adjusted R-Sq, Mallows Cp
+        source_hint: Lesson10.html:L2024–L2916（h2；h3 L2028/L2379/L2389/L2456/L2469/L2820；h4×15；h5×1）
+        allow_not_applicable: false
+      - id: L10-05
+        label: 10.4 Some Examples
+        source_hint: Lesson10.html:L2917–L4589（h2；h4×32）
+        allow_not_applicable: false
+      - id: L10-06
+        label: 10.5 Information Criteria and PRESS
+        source_hint: Lesson10.html:L4590–L5083（h2；h3 L4610；h4×10）
+        allow_not_applicable: false
+      - id: L10-07
+        label: 10.6 Cross-validation
+        source_hint: Lesson10.html:L5084–L5093（h2）
+        allow_not_applicable: false
+      - id: L10-08
+        label: 10.7 One Model Building Strategy
+        source_hint: Lesson10.html:L5094–L5170（h2；h4×7）
+        allow_not_applicable: false
+      - id: L10-09
+        label: 10.8 Another Model Building Strategy
+        source_hint: Lesson10.html:L5171–L5216（h2；h4×6）
+        allow_not_applicable: false
+      - id: L10-10
+        label: 10.9 Further Examples
+        source_hint: Lesson10.html:L5217–L6210（h2；h3 L5526/L5706；h4×14；h5×2）
+        allow_not_applicable: false
+      - id: L10-11
+        label: Software Help 10
+        source_hint: Lesson10.html:L6211–L6213（h2）
+        allow_not_applicable: false
+      - id: L10-12
+        label: 'Minitab Help 10: Model Building'
+        source_hint: Lesson10.html:L6214–L6215（h3）
+        allow_not_applicable: false
+      - id: L10-13
+        label: Martians (underspecified model)
+        source_hint: Lesson10.html:L6216–L6226（h4）
+        allow_not_applicable: false
+      - id: L10-14
+        label: Cement hardening (variable selection using stepwise regression)
+        source_hint: Lesson10.html:L6227–L6233（h4）
+        allow_not_applicable: false
+      - id: L10-15
+        label: IQ and body size (variable selection using stepwise regression)
+        source_hint: Lesson10.html:L6234–L6240（h4）
+        allow_not_applicable: false
+      - id: L10-16
+        label: Blood pressure (variable selection using stepwise regression)
+        source_hint: Lesson10.html:L6241–L6247（h4）
+        allow_not_applicable: false
+      - id: L10-17
+        label: Cement hardening (variable selection using best subsets regression)
+        source_hint: Lesson10.html:L6248–L6258（h4）
+        allow_not_applicable: false
+      - id: L10-18
+        label: IQ and body size (variable selection using best subsets regression)
+        source_hint: Lesson10.html:L6259–L6266（h4）
+        allow_not_applicable: false
+      - id: L10-19
+        label: Blood pressure (variable selection using best subsets regression)
+        source_hint: Lesson10.html:L6267–L6274（h4）
+        allow_not_applicable: false
+      - id: L10-20
+        label: Peruvian blood pressure (variable selection using best subsets regression)
+        source_hint: Lesson10.html:L6275–L6283（h4）
+        allow_not_applicable: false
+      - id: L10-21
+        label: Measurements of college students (variable selection using stepwise regression)
+        source_hint: Lesson10.html:L6284–L6291（h4）
+        allow_not_applicable: false
+      - id: L10-22
+        label: 'R Help 10: Model Building'
+        source_hint: Lesson10.html:L6292–L6298（h3）
+        allow_not_applicable: false
+      - id: L10-23
+        label: Martians (underspecified model)
+        source_hint: Lesson10.html:L6299–L6340（h4）
+        allow_not_applicable: false
+      - id: L10-24
+        label: Cement hardening (variable selection using stepwise regression)
+        source_hint: Lesson10.html:L6341–L6379（h4）
+        allow_not_applicable: false
+      - id: L10-25
+        label: IQ and body size (variable selection using stepwise regression)
+        source_hint: Lesson10.html:L6380–L6412（h4）
+        allow_not_applicable: false
+      - id: L10-26
+        label: Blood pressure (variable selection using stepwise regression)
+        source_hint: Lesson10.html:L6413–L6451（h4）
+        allow_not_applicable: false
+      - id: L10-27
+        label: Cement hardening (variable selection using best subsets regression)
+        source_hint: Lesson10.html:L6452–L6509（h4）
+        allow_not_applicable: false
+      - id: L10-28
+        label: IQ and body size (variable selection using best subsets regression)
+        source_hint: Lesson10.html:L6510–L6543（h4）
+        allow_not_applicable: false
+      - id: L10-29
+        label: Blood pressure (variable selection using best subsets regression)
+        source_hint: Lesson10.html:L6544–L6579（h4）
+        allow_not_applicable: false
+      - id: L10-30
+        label: Peruvian blood pressure (variable selection using best subsets regression)
+        source_hint: Lesson10.html:L6580–L6630（h4）
+        allow_not_applicable: false
+      - id: L10-31
+        label: Measurements of college students (variable selection using stepwise regression)
+        source_hint: Lesson10.html:L6631–L6673（h4）
+        allow_not_applicable: false
+      lesson-11:
+      - id: L11-01
+        label: Overview
+        source_hint: Lesson11.html:L612–L634（h2；h3 L624）
+        allow_not_applicable: false
+      - id: L11-02
+        label: 11.1 Distinction Between Outliers & High Leverage Observations
+        source_hint: Lesson11.html:L635–L1167（h2；h3 L1162；h4×18）
+        allow_not_applicable: false
+      - id: L11-03
+        label: 11.2 Using Leverages to Help Identify Extreme x Values
+        source_hint: Lesson11.html:L1168–L1498（h2；h3 L1171/L1372；h4×5）
+        allow_not_applicable: false
+      - id: L11-04
+        label: 11.3 Identifying Outliers (Unusual y Values)
+        source_hint: Lesson11.html:L1499–L1827（h2；h3 L1507/L1553/L1664；h4×7）
+        allow_not_applicable: false
+      - id: L11-05
+        label: 11.4 Deleted Residuals
+        source_hint: Lesson11.html:L1828–L2057（h2；h3 L1831/L1867）
+        allow_not_applicable: false
+      - id: L11-06
+        label: 11.5 Identifying Influential Data Points
+        source_hint: Lesson11.html:L2058–L3126（h2；h3 L2066/L2560/L2638）
+        allow_not_applicable: false
+      - id: L11-07
+        label: 11.6 Further Examples
+        source_hint: Lesson11.html:L3127–L3329（h2；h4×1）
+        allow_not_applicable: false
+      - id: L11-08
+        label: 11.7 A Strategy for Dealing with Problematic Data Points
+        source_hint: Lesson11.html:L3330–L3354（h2）
+        allow_not_applicable: false
+      - id: L11-09
+        label: 11.8 Summary
+        source_hint: Lesson11.html:L3355–L3368（h2）
+        allow_not_applicable: false
+      - id: L11-10
+        label: Software Help 11
+        source_hint: Lesson11.html:L3369–L3371（h2）
+        allow_not_applicable: false
+      - id: L11-11
+        label: '11.8.1 Minitab Help 11: Influential Points'
+        source_hint: Lesson11.html:L3372–L3373（h3）
+        allow_not_applicable: false
+      - id: L11-12
+        label: Influence 1 (no influential points)
+        source_hint: Lesson11.html:L3374–L3379（h4）
+        allow_not_applicable: false
+      - id: L11-13
+        label: Influence 2 (outlier, low leverage, not influential)
+        source_hint: Lesson11.html:L3380–L3391（h4）
+        allow_not_applicable: false
+      - id: L11-14
+        label: Influence 3 (high leverage, not an outlier, not influential)
+        source_hint: Lesson11.html:L3392–L3403（h4）
+        allow_not_applicable: false
+      - id: L11-15
+        label: Influence 4 (outlier, high leverage, influential)
+        source_hint: Lesson11.html:L3404–L3415（h4）
+        allow_not_applicable: false
+      - id: L11-16
+        label: Foot length and height (outlier, high leverage, influential)
+        source_hint: Lesson11.html:L3416–L3423（h4）
+        allow_not_applicable: false
+      - id: L11-17
+        label: Hospital infection risk (two outliers, high leverages)
+        source_hint: Lesson11.html:L3424–L3431（h4）
+        allow_not_applicable: false
+      - id: L11-18
+        label: 'R Help 11: Influential Points'
+        source_hint: Lesson11.html:L3432–L3438（h3）
+        allow_not_applicable: false
+      - id: L11-19
+        label: Influence 1 (no influential points)
+        source_hint: Lesson11.html:L3439–L3461（h4）
+        allow_not_applicable: false
+      - id: L11-20
+        label: Influence 2 (outlier, low leverage, not influential)
+        source_hint: Lesson11.html:L3462–L3518（h4）
+        allow_not_applicable: false
+      - id: L11-21
+        label: Influence 3 (high leverage, not an outlier, not influential)
+        source_hint: Lesson11.html:L3519–L3569（h4）
+        allow_not_applicable: false
+      - id: L11-22
+        label: Influence 4 (outlier, high leverage, influential)
+        source_hint: Lesson11.html:L3570–L3620（h4）
+        allow_not_applicable: false
+      - id: L11-23
+        label: Foot length and height (outlier, high leverage, influential)
+        source_hint: Lesson11.html:L3621–L3659（h4）
+        allow_not_applicable: false
+      - id: L11-24
+        label: Hospital infection risk (two outliers, high leverages)
+        source_hint: Lesson11.html:L3660–L3695（h4）
+        allow_not_applicable: false
+      lesson-12:
+      - id: L12-01
+        label: Overview
+        source_hint: Lesson12.html:L631–L657（h2；h3 L643）
+        allow_not_applicable: false
+      - id: L12-02
+        label: 12.1 What is Multicollinearity?
+        source_hint: Lesson12.html:L658–L783（h2；h3 L663；h4×1）
+        allow_not_applicable: false
+      - id: L12-03
+        label: 12.2 Uncorrelated Predictors
+        source_hint: Lesson12.html:L784–L2203（h2；h3 L788/L1421/L2043；h4×29；h5×5）
+        allow_not_applicable: false
+      - id: L12-04
+        label: 12.3 Highly Correlated Predictors
+        source_hint: Lesson12.html:L2204–L3490（h2；h3 L2207/L3340/L3349；h4×24）
+        allow_not_applicable: false
+      - id: L12-05
+        label: 12.4 Detecting Multicollinearity Using Variance Inflation Factors
+        source_hint: Lesson12.html:L3491–L4379（h2；h3 L3501/L4255；h4×11）
+        allow_not_applicable: false
+      - id: L12-06
+        label: 12.5 Reducing Data-based Multicollinearity
+        source_hint: Lesson12.html:L4380–L4756（h2；h4×6）
+        allow_not_applicable: false
+      - id: L12-07
+        label: 12.6 Reducing Structural Multicollinearity
+        source_hint: Lesson12.html:L4757–L5427（h2；h3 L5415；h4×9）
+        allow_not_applicable: false
+      - id: L12-08
+        label: 12.7 Further Example
+        source_hint: Lesson12.html:L5428–L5576（h2；h3 L5456/L5491/L5526；h4×3）
+        allow_not_applicable: false
+      - id: L12-09
+        label: 12.8 Extrapolation
+        source_hint: Lesson12.html:L5577–L5611（h2）
+        allow_not_applicable: false
+      - id: L12-10
+        label: 12.9 Other Regression Pitfalls
+        source_hint: Lesson12.html:L5612–L5660（h2；h3 L5614；h4×5）
+        allow_not_applicable: false
+      - id: L12-11
+        label: Software Help 12
+        source_hint: Lesson12.html:L5661–L5663（h2）
+        allow_not_applicable: false
+      - id: L12-12
+        label: 'Minitab Help 12: Multicollinearity'
+        source_hint: Lesson12.html:L5664–L5665（h3）
+        allow_not_applicable: false
+      - id: L12-13
+        label: Blood pressure (multicollinearity)
+        source_hint: Lesson12.html:L5666–L5672（h4）
+        allow_not_applicable: false
+      - id: L12-14
+        label: Uncorrelated predictors (no multicollinearity)
+        source_hint: Lesson12.html:L5673–L5684（h4）
+        allow_not_applicable: false
+      - id: L12-15
+        label: Blood pressure (predictors with almost no multicollinearity)
+        source_hint: Lesson12.html:L5685–L5695（h4）
+        allow_not_applicable: false
+      - id: L12-16
+        label: Blood pressure (predictors with high multicollinearity)
+        source_hint: Lesson12.html:L5696–L5707（h4）
+        allow_not_applicable: false
+      - id: L12-17
+        label: Poverty and teen birth rate (high multicollinearity)
+        source_hint: Lesson12.html:L5708–L5717（h4）
+        allow_not_applicable: false
+      - id: L12-18
+        label: Blood pressure (high multicollinearity)
+        source_hint: Lesson12.html:L5718–L5725（h4）
+        allow_not_applicable: false
+      - id: L12-19
+        label: Allen Cognitive Level study (reducing data-based multicollinearity)
+        source_hint: Lesson12.html:L5726–L5734（h4）
+        allow_not_applicable: false
+      - id: L12-20
+        label: Exercise and immunity (reducing structural multicollinearity)
+        source_hint: Lesson12.html:L5735–L5753（h4）
+        allow_not_applicable: false
+      - id: L12-21
+        label: 'R Help 12: Multicollinearity'
+        source_hint: Lesson12.html:L5754–L5760（h3）
+        allow_not_applicable: false
+      - id: L12-22
+        label: Blood pressure (multicollinearity)
+        source_hint: Lesson12.html:L5761–L5787（h4）
+        allow_not_applicable: false
+      - id: L12-23
+        label: Uncorrelated predictors (no multicollinearity)
+        source_hint: Lesson12.html:L5788–L5841（h4）
+        allow_not_applicable: false
+      - id: L12-24
+        label: Blood pressure (predictors with almost no multicollinearity)
+        source_hint: Lesson12.html:L5842–L5890（h4）
+        allow_not_applicable: false
+      - id: L12-25
+        label: Blood pressure (predictors with high multicollinearity)
+        source_hint: Lesson12.html:L5891–L5945（h4）
+        allow_not_applicable: false
+      - id: L12-26
+        label: Poverty and teen birth rate (high multicollinearity)
+        source_hint: Lesson12.html:L5946–L5981（h4）
+        allow_not_applicable: false
+      - id: L12-27
+        label: Blood pressure (high multicollinearity)
+        source_hint: Lesson12.html:L5982–L6021（h4）
+        allow_not_applicable: false
+      - id: L12-28
+        label: Allen Cognitive Level study (reducing data-based multicollinearity)
+        source_hint: Lesson12.html:L6022–L6069（h4）
+        allow_not_applicable: false
+      - id: L12-29
+        label: Exercise and immunity (reducing structural multicollinearity)
+        source_hint: Lesson12.html:L6070–L6157（h4）
+        allow_not_applicable: false
+      lesson-13:
+      - id: L13-01
+        label: Objectives
+        source_hint: Lesson13.html:L620–L628（h2）
+        allow_not_applicable: false
+      - id: L13-02
+        label: 13.1 Weighted Least Squares
+        source_hint: Lesson13.html:L629–L1285（h2；h3 L675/L685/L695；h4×8）
+        allow_not_applicable: false
+      - id: L13-03
+        label: 13.2 Logistic Regression
+        source_hint: Lesson13.html:L1286–L2417（h2；h3 L1292/L1296/L1425/L1496/L1811/L2026；h4×16）
+        allow_not_applicable: false
+      - id: L13-04
+        label: Software Help 13
+        source_hint: Lesson13.html:L2418–L2420（h2）
+        allow_not_applicable: false
+      - id: L13-05
+        label: 'Minitab Help 13: Weighted Least Squares & Logistic Regressions'
+        source_hint: Lesson13.html:L2421–L2422（h3）
+        allow_not_applicable: false
+      - id: L13-06
+        label: Galton peas (nonconstant variance and weighted least squares)
+        source_hint: Lesson13.html:L2423–L2430（h4）
+        allow_not_applicable: false
+      - id: L13-07
+        label: Computer-assisted learning (nonconstant variance and weighted least squares)
+        source_hint: Lesson13.html:L2431–L2443（h4）
+        allow_not_applicable: false
+      - id: L13-08
+        label: Market share (nonconstant variance and weighted least squares)
+        source_hint: Lesson13.html:L2444–L2453（h4）
+        allow_not_applicable: false
+      - id: L13-09
+        label: Home price (nonconstant variance and weighted least squares)
+        source_hint: Lesson13.html:L2454–L2464（h4）
+        allow_not_applicable: false
+      - id: L13-10
+        label: Leukemia remission (logistic regression)
+        source_hint: Lesson13.html:L2465–L2475（h4）
+        allow_not_applicable: false
+      - id: L13-11
+        label: Disease outbreak (logistic regression)
+        source_hint: Lesson13.html:L2476–L2483（h4）
+        allow_not_applicable: false
+      - id: L13-12
+        label: Toxicity and insects (logistic regression using event/trial data format)
+        source_hint: Lesson13.html:L2484–L2493（h4）
+        allow_not_applicable: false
+      - id: L13-13
+        label: 'R Help 13: Weighted Least Squares & Logistic Regressions'
+        source_hint: Lesson13.html:L2494–L2500（h3）
+        allow_not_applicable: false
+      - id: L13-14
+        label: Galton peas (nonconstant variance and weighted least squares)
+        source_hint: Lesson13.html:L2501–L2533（h4）
+        allow_not_applicable: false
+      - id: L13-15
+        label: Computer-assisted learning (nonconstant variance and weighted least squares)
+        source_hint: Lesson13.html:L2534–L2576（h4）
+        allow_not_applicable: false
+      - id: L13-16
+        label: Market share (nonconstant variance and weighted least squares)
+        source_hint: Lesson13.html:L2577–L2611（h4）
+        allow_not_applicable: false
+      - id: L13-17
+        label: Home price (nonconstant variance and weighted least squares)
+        source_hint: Lesson13.html:L2612–L2648（h4）
+        allow_not_applicable: false
+      - id: L13-18
+        label: Leukemia remission (logistic regression)
+        source_hint: Lesson13.html:L2649–L2707（h4）
+        allow_not_applicable: false
+      - id: L13-19
+        label: Disease outbreak (logistic regression)
+        source_hint: Lesson13.html:L2708–L2743（h4）
+        allow_not_applicable: false
+      - id: L13-20
+        label: Toxicity and insects (logistic regression using event/trial data format)
+        source_hint: Lesson13.html:L2744–L2786（h4）
+        allow_not_applicable: false
+      optional-topic-01:
+      - id: T01-01
+        label: Overview
+        source_hint: Topic1Robustregression.html:L563–L579（h3）
+        allow_not_applicable: false
+      - id: T01-02
+        label: T.1.1 - Robust Regression Methods
+        source_hint: Topic1Robustregression.html:L580–L712（h2；h3 L655；h4×1）
+        allow_not_applicable: false
+      - id: T01-03
+        label: T.1.2 - Resistant Regression Methods
+        source_hint: Topic1Robustregression.html:L713–L758（h2）
+        allow_not_applicable: false
+      - id: T01-04
+        label: T.1.3 - Regression Depth
+        source_hint: Topic1Robustregression.html:L759–L773（h2）
+        allow_not_applicable: false
+      optional-topic-02:
+      - id: T02-01
+        label: Overview
+        source_hint: Topic2TSandAutocorr.html:L613–L637（h3）
+        allow_not_applicable: false
+      - id: T02-02
+        label: T.2.1 - Autoregressive Models
+        source_hint: Topic2TSandAutocorr.html:L638–L798（h2；h3 L647；h4×3）
+        allow_not_applicable: false
+      - id: T02-03
+        label: T.2.2 - Regression with Autoregressive Errors
+        source_hint: Topic2TSandAutocorr.html:L799–L816（h2）
+        allow_not_applicable: false
+      - id: T02-04
+        label: T.2.3 - Testing and Remedial Measures for Autocorrelation
+        source_hint: Topic2TSandAutocorr.html:L817–L1195（h2；h3 L820/L868/L899/L903/L959/L1067/L1171；h4×6）
+        allow_not_applicable: false
+      - id: T02-05
+        label: T.2.4 - Examples of Applying Cochrane-Orcutt Procedure
+        source_hint: Topic2TSandAutocorr.html:L1196–L1479（h2；h4×8；h5×3）
+        allow_not_applicable: false
+      - id: T02-06
+        label: T.2.5 - Advanced Methods
+        source_hint: Topic2TSandAutocorr.html:L1480–L1586（h2；h3 L1494/L1525/L1534/L1568）
+        allow_not_applicable: false
+      - id: T02-07
+        label: 'Software Help: Time & Series Autocorrelation'
+        source_hint: Topic2TSandAutocorr.html:L1587–L1589（h2）
+        allow_not_applicable: false
+      - id: T02-08
+        label: 'Minitab Help: Time Series & Autocorrelation'
+        source_hint: Topic2TSandAutocorr.html:L1590–L1591（h3）
+        allow_not_applicable: false
+      - id: T02-09
+        label: Google stock (autoregression model)
+        source_hint: Topic2TSandAutocorr.html:L1592–L1601（h4）
+        allow_not_applicable: false
+      - id: T02-10
+        label: Earthquakes (autoregression model)
+        source_hint: Topic2TSandAutocorr.html:L1602–L1610（h4）
+        allow_not_applicable: false
+      - id: T02-11
+        label: Blaisdell company (regression with autoregressive errors)
+        source_hint: Topic2TSandAutocorr.html:L1611–L1643（h4）
+        allow_not_applicable: false
+      - id: T02-12
+        label: Metal fabricator and vendor employees (regression with autoregressive errors)
+        source_hint: Topic2TSandAutocorr.html:L1644–L1655（h4）
+        allow_not_applicable: false
+      - id: T02-13
+        label: 'R Help: Time Series & Autocorrelation'
+        source_hint: Topic2TSandAutocorr.html:L1656–L1662（h3）
+        allow_not_applicable: false
+      - id: T02-14
+        label: Google stock (autoregression model)
+        source_hint: Topic2TSandAutocorr.html:L1663–L1704（h4）
+        allow_not_applicable: false
+      - id: T02-15
+        label: Earthquakes (autoregression model)
+        source_hint: Topic2TSandAutocorr.html:L1705–L1742（h4）
+        allow_not_applicable: false
+      - id: T02-16
+        label: Blaisdell company (regression with autoregressive errors)
+        source_hint: Topic2TSandAutocorr.html:L1743–L1831（h4）
+        allow_not_applicable: false
+      - id: T02-17
+        label: Metal fabricator and vendor employees (regression with autoregressive errors)
+        source_hint: Topic2TSandAutocorr.html:L1832–L1892（h4）
+        allow_not_applicable: false
+      optional-topic-03:
+      - id: T03-01
+        label: Overview
+        source_hint: Topic3Poissonnonlinear.html:L608–L622（h3）
+        allow_not_applicable: false
+      - id: T03-02
+        label: T.3.1 - Poisson Regression
+        source_hint: Topic3Poissonnonlinear.html:L623–L1036（h2；h3 L657/L702/L708/L791/L800/L843/L947/L1004；h4×7）
+        allow_not_applicable: false
+      - id: T03-03
+        label: T.3.2 - Polytomous Regression
+        source_hint: Topic3Poissonnonlinear.html:L1037–L1077（h2；h3 L1050/L1064）
+        allow_not_applicable: false
+      - id: T03-04
+        label: T.3.3 - Generalized Linear Models
+        source_hint: Topic3Poissonnonlinear.html:L1078–L1181（h2）
+        allow_not_applicable: false
+      - id: T03-05
+        label: T.3.4 - Nonlinear Regression
+        source_hint: Topic3Poissonnonlinear.html:L1182–L1222（h2；h3 L1194）
+        allow_not_applicable: false
+      - id: T03-06
+        label: T.3.5 - Exponential Regression Example
+        source_hint: Topic3Poissonnonlinear.html:L1223–L1363（h2；h4×3；h5×4）
+        allow_not_applicable: false
+      - id: T03-07
+        label: T.3.6 - Population Growth Example
+        source_hint: Topic3Poissonnonlinear.html:L1364–L1576（h2；h3 L1366/L1529/L1534；h4×2）
+        allow_not_applicable: false
+      - id: T03-08
+        label: 'Software Help: Poisson & Nonlinear Regression'
+        source_hint: Topic3Poissonnonlinear.html:L1577–L1580（h2）
+        allow_not_applicable: false
+      - id: T03-09
+        label: 'Minitab Help: Poisson & Nonlinear Regression'
+        source_hint: Topic3Poissonnonlinear.html:L1581–L1582（h3）
+        allow_not_applicable: false
+      - id: T03-10
+        label: Hospital recovery (exponential regression)
+        source_hint: Topic3Poissonnonlinear.html:L1583–L1591（h4）
+        allow_not_applicable: false
+      - id: T03-11
+        label: U.S. Census population (population growth nonlinear regression)
+        source_hint: Topic3Poissonnonlinear.html:L1592–L1600（h4）
+        allow_not_applicable: false
+      - id: T03-12
+        label: Poisson example (Poisson regression)
+        source_hint: Topic3Poissonnonlinear.html:L1601–L1611（h4）
+        allow_not_applicable: false
+      - id: T03-13
+        label: 'R Help: Poisson & Nonlinear Regression'
+        source_hint: Topic3Poissonnonlinear.html:L1612–L1618（h2）
+        allow_not_applicable: false
+      - id: T03-14
+        label: Hospital recovery (exponential regression)
+        source_hint: Topic3Poissonnonlinear.html:L1619–L1651（h4）
+        allow_not_applicable: false
+      - id: T03-15
+        label: U.S. Census population (population growth nonlinear regression)
+        source_hint: Topic3Poissonnonlinear.html:L1652–L1685（h4）
+        allow_not_applicable: false
+      - id: T03-16
+        label: Poisson example (Poisson regression)
+        source_hint: Topic3Poissonnonlinear.html:L1686–L1739（h4）
+        allow_not_applicable: false
+      appendix-notation:
+      - id: AN-01
+        label: Notation used in the course
+        source_hint: notationused.html:L533–L578（h1；页面无 h2/h3，整页一个覆盖项）
+        allow_not_applicable: false
+      appendix-minitab:
+      - id: AM-01
+        label: Calculate a T-Interval for a Population Mean
+        source_hint: Minitab_procedures.html:L673–L691（h2；h3 L684）
+        allow_not_applicable: false
+      - id: AM-02
+        label: Code Numeric to Numeric Data
+        source_hint: Minitab_procedures.html:L692–L722（h2；h3 L715）
+        allow_not_applicable: false
+      - id: AM-03
+        label: Code a Text Variable into a Numeric Variable
+        source_hint: Minitab_procedures.html:L723–L746（h2；h3 L739）
+        allow_not_applicable: false
+      - id: AM-04
+        label: Conduct Best Subsets Regression
+        source_hint: Minitab_procedures.html:L747–L770（h2；h3 L756）
+        allow_not_applicable: false
+      - id: AM-05
+        label: Conduct Regression Error Normality Tests
+        source_hint: Minitab_procedures.html:L771–L794（h2；h3 L787）
+        allow_not_applicable: false
+      - id: AM-06
+        label: Conduct Stepwise Regression
+        source_hint: Minitab_procedures.html:L795–L824（h2；h3 L809）
+        allow_not_applicable: false
+      - id: AM-07
+        label: Conduct a Lack of Fit Test
+        source_hint: Minitab_procedures.html:L825–L840（h2；h3 L833）
+        allow_not_applicable: false
+      - id: AM-08
+        label: Conducting a Hypothesis Test for the Population Correlation Coefficient P
+        source_hint: Minitab_procedures.html:L841–L1091（h2；h3 L860；h4×3）
+        allow_not_applicable: false
+      - id: AM-09
+        label: Create Interaction Variables
+        source_hint: Minitab_procedures.html:L1092–L1108（h2；h3 L1101）
+        allow_not_applicable: false
+      - id: AM-10
+        label: Create Residual Plots
+        source_hint: Minitab_procedures.html:L1109–L1133（h2；h3 L1126）
+        allow_not_applicable: false
+      - id: AM-11
+        label: Create a Basic Scatter Plot
+        source_hint: Minitab_procedures.html:L1134–L1151（h2；h3 L1143）
+        allow_not_applicable: false
+      - id: AM-12
+        label: Create a Fitted Line Plot
+        source_hint: Minitab_procedures.html:L1152–L1169（h2；h3 L1161）
+        allow_not_applicable: false
+      - id: AM-13
+        label: Create a Fitted Line Plot with Confidence and Prediction Bands
+        source_hint: Minitab_procedures.html:L1170–L1189（h2；h3 L1178）
+        allow_not_applicable: false
+      - id: AM-14
+        label: Create a Simple Matrix of Scatter Plots
+        source_hint: Minitab_procedures.html:L1190–L1206（h2；h3 L1199）
+        allow_not_applicable: false
+      - id: AM-15
+        label: Creating a Correlation Matrix
+        source_hint: Minitab_procedures.html:L1207–L1220（h2；h3 L1215）
+        allow_not_applicable: false
+      - id: AM-16
+        label: Display Data
+        source_hint: Minitab_procedures.html:L1221–L1235（h2；h3 L1228）
+        allow_not_applicable: false
+      - id: AM-17
+        label: Find a Confidence Interval and a Prediction Interval for the Response
+        source_hint: Minitab_procedures.html:L1236–L1262（h2；h3 L1251）
+        allow_not_applicable: false
+      - id: AM-18
+        label: Find a t Critical Value
+        source_hint: Minitab_procedures.html:L1263–L1283（h2；h3 L1273）
+        allow_not_applicable: false
+      - id: AM-19
+        label: Find a t-based P-value
+        source_hint: Minitab_procedures.html:L1284–L1305（h2；h3 L1295）
+        allow_not_applicable: false
+      - id: AM-20
+        label: Find an F Critical Value
+        source_hint: Minitab_procedures.html:L1306–L1325（h2；h3 L1317）
+        allow_not_applicable: false
+      - id: AM-21
+        label: Find an F-based P-value
+        source_hint: Minitab_procedures.html:L1326–L1350（h2；h3 L1336）
+        allow_not_applicable: false
+      - id: AM-22
+        label: Generate Random Normally Distributed Data
+        source_hint: Minitab_procedures.html:L1351–L1367（h2；h3 L1361）
+        allow_not_applicable: false
+      - id: AM-23
+        label: Obtain a Sample Correlation
+        source_hint: Minitab_procedures.html:L1368–L1390（h2；h3 L1379）
+        allow_not_applicable: false
+      - id: AM-24
+        label: Perform a Basic Regression Analysis
+        source_hint: Minitab_procedures.html:L1391–L1415（h2；h3 L1407）
+        allow_not_applicable: false
+      - id: AM-25
+        label: Perform a Linear Regression Analysis
+        source_hint: Minitab_procedures.html:L1416–L1444（h2；h3 L1433/L1437）
+        allow_not_applicable: false
+      - id: AM-26
+        label: Perform a t-test for a Population Mean µ
+        source_hint: Minitab_procedures.html:L1445–L1463（h2；h3 L1456）
+        allow_not_applicable: false
+      - id: AM-27
+        label: Randomly Sample Data with Replacement from Columns
+        source_hint: Minitab_procedures.html:L1464–L1483（h2；h3 L1475）
+        allow_not_applicable: false
+      - id: AM-28
+        label: Split the Worksheet Based on the Value of a Variable
+        source_hint: Minitab_procedures.html:L1484–L1498（h2；h3 L1491）
+        allow_not_applicable: false
+      - id: AM-29
+        label: Store Residuals, Leverages, and Influence Measures
+        source_hint: Minitab_procedures.html:L1499–L1517（h2；h3 L1507）
+        allow_not_applicable: false
+    require_portable_public_evidence: true

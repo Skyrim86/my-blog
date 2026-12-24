@@ -17,6 +17,7 @@ import hashlib
 import json
 import re
 import zipfile
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -28,6 +29,20 @@ SCHEMA = "course-quality-v2"
 POLICY_SCHEMA = "course-quality-policy-v1"
 POLICY_PATH = "docs/course-collection/quality-policy.yaml"
 APPROVAL_SCHEMA = "course-owner-approval-v1"
+STANDING_AUTHORIZATION_SCHEMA = "course-owner-standing-authorization-v1"
+STANDING_AUTHORIZATION_KIND = "standing_publication"
+STANDING_AUTHORIZATION_PATH = "docs/course-collection/owner-standing-authorization.yaml"
+STANDING_AUTHORIZATION_QUOTE = "以后直接发布就行了，不要请求什么许可。"
+STANDING_AUTHORIZATION_SCOPE = (
+    "confirmed stage plans in task scope after implementation, quality acceptance and "
+    "pre-publish checks; may commit/push/deploy without per-version human approval"
+)
+STANDING_AUTHORIZATION_FIELDS = frozenset({
+    "schema", "authorization_kind", "status", "authorized_by", "recorded_by",
+    "recorded_at", "effective_from", "quote", "scope", "per_version_approval_required",
+    "conditions",
+})
+OWNER_AUTHORIZATION_MODES = {"per_version", "standing"}
 LEGACY_SCHEMA = "course-legacy-publication-baseline-v1"
 LEGACY_PATH = "docs/course-collection/legacy-publication-baseline.yaml"
 DIRECTIONS = ("fidelity", "specialist", "language")
@@ -38,6 +53,7 @@ RESOLVED_OR_NOT_ISSUE = {"resolved", "verified", "closed", "not_an_issue"}
 COVERAGE_STATUSES = {"covered", "not_applicable"}
 REVIEW_SCOPES = {"full_chapter", "delta"}
 SHA_RE = re.compile(r"^[0-9a-f]{64}$")
+ISO_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 FIG_REF_RE = re.compile(r"\{\{<\s*reader-figure\b[^>]*?\bsrc\s*=\s*[\"']([^\"']+)[\"']")
 
 
@@ -357,6 +373,165 @@ def _validate_owner_approval(
     return errors
 
 
+def _owner_authorization_mode(policy: dict) -> tuple[str | None, list[str]]:
+    """Resolve the trusted owner-authorization mode; absent mode keeps the legacy per-version flow."""
+    errors: list[str] = []
+    mode = policy.get("owner_authorization_mode", "per_version")
+    standing_config_fields = [
+        field for field in ("standing_authorization_kind", "standing_authorization_file")
+        if field in policy
+    ]
+    if not isinstance(mode, str) or mode not in OWNER_AUTHORIZATION_MODES:
+        errors.append(
+            "可信政策 owner_authorization_mode 不合法："
+            f"{mode!r}；只允许 per_version 或 standing（Fail Closed，拒绝未知值或非字符串值）"
+        )
+        return None, errors
+    if mode == "per_version":
+        if standing_config_fields:
+            errors.append(
+                "可信政策 owner_authorization_mode 为 per_version/未显式选择 standing，却配置了 "
+                "standing_authorization_*；授权模式含糊，Fail Closed"
+            )
+            return None, errors
+        return "per_version", errors
+
+    # New standing mode: every selector and the trusted record must be present and consistent.
+    if policy.get("require_owner_approval", True) is not True:
+        errors.append(
+            "可信政策 owner_authorization_mode 为 standing，但 require_owner_approval 不是 true；"
+            "standing 仍是必须满足的所有者授权，拒绝关闭授权的配置（Fail Closed）"
+        )
+    kind = policy.get("standing_authorization_kind")
+    if kind != STANDING_AUTHORIZATION_KIND:
+        errors.append(
+            f"可信政策 standing_authorization_kind 必须为 {STANDING_AUTHORIZATION_KIND}（当前 {kind!r}）；Fail Closed"
+        )
+    rel = policy.get("standing_authorization_file")
+    if not isinstance(rel, str) or not rel.strip():
+        errors.append(
+            "可信政策 standing_authorization_file 必须配置非空文件路径；"
+            f"预期 {STANDING_AUTHORIZATION_PATH}（Fail Closed）"
+        )
+    return "standing", errors
+
+
+def _standing_authorization_date(value: Any) -> date | None:
+    if not isinstance(value, str) or not ISO_DATE_RE.fullmatch(value):
+        return None
+    try:
+        return date.fromisoformat(value)
+    except ValueError:
+        return None
+
+
+def _validate_standing_authorization(authorization: Any, *, reader_id: str) -> list[str]:
+    """Validate the long-lived owner standing authorization record fail-closed.
+
+    This is a project record of a direct owner directive. It is not a per-version approval
+    and must not bind any content/release fingerprint. The check validates structure only;
+    like the legacy approval record, it cannot authenticate the real-world owner identity.
+    """
+    prefix = f"{reader_id}: 长期所有者授权记录"
+    if not isinstance(authorization, dict) or not authorization:
+        actual = "空映射" if isinstance(authorization, dict) else "空值" if authorization is None else type(authorization).__name__
+        return [f"{prefix}必须是非空映射（实际 {actual}），不能作为有效发布授权"]
+
+    errors: list[str] = []
+    for key in sorted(set(authorization) - STANDING_AUTHORIZATION_FIELDS, key=str):
+        if "fingerprint" in str(key).lower():
+            errors.append(
+                f"{prefix}不得绑定内容/发布指纹（发现字段 {key!r}）；standing 授权是长期任务范围授权，"
+                "不得写成逐版本批准"
+            )
+        else:
+            errors.append(
+                f"{prefix}包含未声明字段 {key!r}；必须使用 {STANDING_AUTHORIZATION_SCHEMA}（不得混入逐版本批准、"
+                "机器生成发布验证或其他捷径）"
+            )
+    for field in sorted(STANDING_AUTHORIZATION_FIELDS):
+        if field not in authorization:
+            errors.append(f"{prefix}缺少 {field}")
+    for field in (
+        "schema", "authorization_kind", "status", "authorized_by", "recorded_by",
+        "recorded_at", "effective_from", "quote", "scope",
+    ):
+        if field in authorization and (
+            not isinstance(authorization[field], str) or not authorization[field].strip()
+        ):
+            errors.append(f"{prefix}的 {field} 必须是非空字符串")
+
+    expected_text = {
+        "schema": STANDING_AUTHORIZATION_SCHEMA,
+        "authorization_kind": STANDING_AUTHORIZATION_KIND,
+        "status": "active",
+        "authorized_by": "owner",
+        "recorded_by": "lead",
+        "quote": STANDING_AUTHORIZATION_QUOTE,
+        "scope": STANDING_AUTHORIZATION_SCOPE,
+    }
+    for field, expected in expected_text.items():
+        value = authorization.get(field)
+        if isinstance(value, str) and value.strip() and value != expected:
+            errors.append(
+                f"{prefix}的 {field} 与 {STANDING_AUTHORIZATION_SCHEMA} 的可信要求不符"
+            )
+
+    parsed_dates: dict[str, date] = {}
+    for field in ("recorded_at", "effective_from"):
+        value = authorization.get(field)
+        if not isinstance(value, str) or not value.strip():
+            continue
+        parsed = _standing_authorization_date(value)
+        if parsed is None:
+            errors.append(f"{prefix}的 {field} 必须是真实有效的 YYYY-MM-DD 日期（当前 {value!r}）")
+        else:
+            parsed_dates[field] = parsed
+    if len(parsed_dates) == 2 and parsed_dates["effective_from"] > parsed_dates["recorded_at"]:
+        errors.append(f"{prefix}的 effective_from 不得晚于 recorded_at；尚未生效的记录不能授权发布")
+
+    if "per_version_approval_required" in authorization:
+        flag = authorization.get("per_version_approval_required")
+        if flag is not False:
+            errors.append(
+                f"{prefix}的 per_version_approval_required 必须为布尔 false（当前 {flag!r}）；"
+                "standing 授权不要求逐版本批准，拒绝 true 或字符串/数字等价物"
+            )
+
+    conditions = authorization.get("conditions")
+    if "conditions" in authorization:
+        if not isinstance(conditions, list) or not conditions:
+            errors.append(f"{prefix}的 conditions 必须是非空字符串列表")
+        else:
+            for index, condition in enumerate(conditions):
+                if not isinstance(condition, str) or not condition.strip():
+                    errors.append(f"{prefix}的 conditions[{index}] 必须是非空字符串")
+    return errors
+
+
+def _validate_standing_authorization_file(root: Path, policy: dict, reader_id: str) -> list[str]:
+    rel = policy.get("standing_authorization_file")
+    path = _safe_repo_path(root, rel)
+    if path is None:
+        return [
+            f"{reader_id}: 可信政策 standing_authorization_file 缺失或路径非法，不能发布；"
+            f"长期授权记录必须位于 {STANDING_AUTHORIZATION_PATH}"
+        ]
+    if not path.is_file():
+        return [
+            f"{reader_id}: 长期所有者授权记录 {rel} 缺失，不能发布；standing 授权不是候选证据、"
+            "逐版本批准或机器发布验证可以替代的"
+        ]
+    try:
+        authorization = _read_yaml(path)
+    except Exception as exc:
+        return [
+            f"{reader_id}: 读取长期所有者授权记录 {rel} 失败（Fail Closed，{type(exc).__name__}）；"
+            "修复前不能发布"
+        ]
+    return _validate_standing_authorization(authorization, reader_id=reader_id)
+
+
 def validate_quality(
     root: Path,
     manifest: dict,
@@ -389,12 +564,28 @@ def validate_quality(
     if policy_entry is None:
         return errors + [f"{reader_id}: 未在可信质量政策中登记为试点；拒绝自声明试点/普通课程绕过"], warnings, notes
 
+    # Trusted policy alone selects the owner-authorization regime. No mode means legacy per-version
+    # approvals; standing mode must carry all its selector fields and must fail closed when invalid.
+    authorization_mode, authorization_mode_errors = _owner_authorization_mode(policy)
+    errors.extend(authorization_mode_errors)
+
     # Trusted policy, not candidate-supplied evidence, decides whether this reader is the first pilot.
     is_registered_pilot = True
     if evidence.get("pilot") is not True:
         errors.append(f"{reader_id}: 可信政策将本读本登记为首门试点；证据的 pilot={evidence.get('pilot')!r} 不能取消首门审批（禁止改 pilot=true 为 false 绕过）")
     if "pilot_approval" in evidence:
         errors.append(f"{reader_id}: 批准记录不得嵌入候选 evidence；必须存放在可信政策指定的独立所有者批准文件")
+    for embedded_authorization in ("standing_authorization", "owner_authorization", "owner_approval"):
+        if embedded_authorization in evidence:
+            errors.append(
+                f"{reader_id}: 长期所有者授权/批准不得嵌入候选 evidence（发现 {embedded_authorization}）；"
+                "必须只在可信政策指定的独立文件中记录，机器生成验证或候选自述不能替代"
+            )
+    for policy_field in ("owner_authorization_mode", "standing_authorization_kind", "standing_authorization_file"):
+        if policy_field in evidence:
+            errors.append(
+                f"{reader_id}: 可信授权配置只能由 quality-policy.yaml 设定；候选 evidence 不得声明 {policy_field}"
+            )
     if evidence.get("schema") != SCHEMA:
         errors.append(f"{reader_id}: 质量证据 schema 必须是 {SCHEMA}")
     if evidence.get("reader_id") != reader_id:
@@ -714,7 +905,21 @@ def validate_quality(
                 if not isinstance(issue.get("acceptance_basis"), str) or not issue.get("acceptance_basis", "").strip():
                     errors.append(f"{prefix}: 实质问题 {iid} 标 accepted 但缺少 acceptance_basis")
                 if not require_publish_ready:
-                    warnings.append(f"{prefix}: {iid}（{sev}）由候选标为 accepted；Reviewing 阶段不认证接受身份，只有独立所有者批准文件明确列出该 id 才可在发布门禁接受")
+                    if authorization_mode == "standing":
+                        warnings.append(
+                            f"{prefix}: {iid}（{sev}）由候选标为 accepted；standing 授权不是对该限制的明确接受，"
+                            "发布前仍须取得对具体 id 的独立明确接受"
+                        )
+                    else:
+                        warnings.append(f"{prefix}: {iid}（{sev}）由候选标为 accepted；Reviewing 阶段不认证接受身份，只有独立所有者批准文件明确列出该 id 才可在发布门禁接受")
+                elif authorization_mode == "standing":
+                    # The standing record authorizes publication for a task scope; it is not an
+                    # explicit acceptance of content-specific substantive limitations and binds no
+                    # fingerprint. Candidate-self-labeled "accepted" must therefore still block.
+                    errors.append(
+                        f"{prefix}: 实质问题 {iid}（{sev}）标 accepted，但长期所有者授权只授权发布，"
+                        f"不构成对 {iid} 的明确接受；须另行取得对该实质性限制的明确接受，当前不可发布"
+                    )
             if sev in SUBSTANTIVE and status in RESOLVED_OR_NOT_ISSUE and not issue.get("resolution"):
                 errors.append(f"{prefix}: 已解决实质性问题 {iid} 缺少 resolution")
         actual_snapshot[chid] = {"content": chapter_digest, "assets": len(actual_assets), "coverage": len(coverage_list_for_notes), "issues": len(issues)}
@@ -836,31 +1041,42 @@ def validate_quality(
                 f"{reader_id}: 发布清单指纹与证据/交付物不一致（声明 {declared_release[:12]}…，重算 {expected_release[:12]}…）；证据或交付物变化后必须重新批准"
             )
 
-        # Owner authorization lives outside candidate evidence. The policy names the only accepted path/kind.
-        if policy.get("require_owner_approval", True) is True:
-            approval_rel = policy_entry.get("approval_file")
-            approval_path = _safe_repo_path(root, approval_rel)
-            if approval_path is None:
-                errors.append(f"{reader_id}: 可信政策未配置有效的 owner approval_file")
-            elif not approval_path.is_file():
-                errors.append(f"{reader_id}: 首门试点尚未获得所有者明确批准（独立批准记录 {approval_rel} 缺失），不能发布；不得由执行代理填写/生成批准")
-            else:
-                try:
-                    approval = _read_yaml(approval_path)
-                except Exception as exc:
-                    errors.append(f"{reader_id}: 读取所有者批准记录失败：{exc}")
+        # Owner authorization lives outside candidate evidence. Trusted policy selects either the
+        # legacy per-version approval record or the long-lived standing authorization record.
+        if authorization_mode == "standing":
+            standing_errors = _validate_standing_authorization_file(root, policy, reader_id)
+            errors.extend(standing_errors)
+            if not standing_errors:
+                notes.append(
+                    f"{reader_id}: 已见长期所有者授权记录（standing_publication，schema/字段/日期/范围有效）；"
+                    "该记录由可信政策启用，不绑定内容或发布指纹、不需要逐版本批准文件；"
+                    "本工具不认证现实身份，发布仍以任务范围与全部质量门禁通过为前提"
+                )
+        elif authorization_mode == "per_version":
+            if policy.get("require_owner_approval", True) is True:
+                approval_rel = policy_entry.get("approval_file")
+                approval_path = _safe_repo_path(root, approval_rel)
+                if approval_path is None:
+                    errors.append(f"{reader_id}: 可信政策未配置有效的 owner approval_file")
+                elif not approval_path.is_file():
+                    errors.append(f"{reader_id}: 首门试点尚未获得所有者明确批准（独立批准记录 {approval_rel} 缺失），不能发布；不得由执行代理填写/生成批准")
                 else:
-                    approval_errors = _validate_owner_approval(
-                        approval, reader_id=reader_id, policy=policy, manifest=manifest,
-                        expected_content=overall_content, expected_release=expected_release,
-                        expected_ids=expected_ids, required_kinds=required_kinds,
-                        evidence_chapters=evidence_chapters,
-                    )
-                    errors.extend(approval_errors)
-                    if not approval_errors:
-                        notes.append(f"{reader_id}: 已见独立所有者批准记录（结构+版本绑定）；CI/本工具不认证现实身份，批准由所有者人工提供")
-        elif evidence.get("pilot") is True:
-            errors.append(f"{reader_id}: 可信政策未要求批准但证据自称 pilot；拒绝候选自声明试点")
+                    try:
+                        approval = _read_yaml(approval_path)
+                    except Exception as exc:
+                        errors.append(f"{reader_id}: 读取所有者批准记录失败：{exc}")
+                    else:
+                        approval_errors = _validate_owner_approval(
+                            approval, reader_id=reader_id, policy=policy, manifest=manifest,
+                            expected_content=overall_content, expected_release=expected_release,
+                            expected_ids=expected_ids, required_kinds=required_kinds,
+                            evidence_chapters=evidence_chapters,
+                        )
+                        errors.extend(approval_errors)
+                        if not approval_errors:
+                            notes.append(f"{reader_id}: 已见独立所有者批准记录（结构+版本绑定）；CI/本工具不认证现实身份，批准由所有者人工提供")
+            elif evidence.get("pilot") is True:
+                errors.append(f"{reader_id}: 可信政策未要求批准但证据自称 pilot；拒绝候选自声明试点")
         notes.append(f"{reader_id}: 发布清单指纹 {expected_release[:12]}…（绑定 {len(checks)} 项技术检查与 {len(deliverables)} 项交付物）")
 
     if target_chapter and target_chapter not in evidence_chapters:

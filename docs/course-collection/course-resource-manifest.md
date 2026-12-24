@@ -1,6 +1,6 @@
 # 课程目录清单
 
-> 由 `data/course-catalog.yaml`（schema_version 2）生成，最后更新：2026-12-21。
+> 由 `data/course-catalog.yaml`（schema_version 2）生成，最后更新：2026-12-24。
 > 公开页面只展示 `status: published` 的课程与资源；本清单也仅列出它们。
 
 按学科编排的课程目录。每一门课以一套公开讲义为主线，逐步校订成可连续阅读的中文读本。
@@ -19,8 +19,8 @@
 
 **主要学习资源**
 
-- [回归分析中文读本](/courses/regression-analysis/) · 站内读本（主资源） — 按 STAT 501 官方笔记的原文顺序翻译，可逐章连续阅读，也可下载已公开 4 课的 A4 打印版 PDF。
-- [回归分析读本 PDF · 第 1–4 课](/downloads/courses/regression-analysis-notes.pdf) · download — 与在线读本同源的 A4 打印版，含来源与许可说明、目录、页码与公式排版；当前收录已公开的 4 / 18 个单元。
+- [回归分析中文读本](/courses/regression-analysis/) · 站内读本（主资源） — 按 STAT 501 官方笔记的原文顺序翻译，可逐章连续阅读，也可下载 18 单元完整版 A4 PDF。
+- [回归分析读本 PDF · 18 单元完整版](/downloads/courses/regression-analysis-notes.pdf) · download — 与在线读本同源的 A4 打印版，含正式出版说明、来源与许可、目录、页码、图与公式排版；收录全部 18 个登记单元。
 
 **官方资料与参考书**
 

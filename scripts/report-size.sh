@@ -21,7 +21,9 @@ MAX_PAGE_KB="${MAX_PAGE_KB:-1638}"   # 单页 raw HTML 上限 1.6 MB（现状最
 # 2026-12-16 回归分析 STAT 501 第 2 课上线：新增 1 页（约 846 KB raw HTML，含 338 个 KaTeX 数学区、
 # 43 张顶层表与 8 段 R 代码）及 15 张公开图（其中 14 个新资产共约 1.18 MB；SVG 为源矢量，另 1 张复用）。
 # 整站 raw 由 51,284 KB 增至 53,357 KB（+2,073 KB，全部为有意新增的课程内容与图）。52 MiB → 54 MiB。
-MAX_TOTAL_KB="${MAX_TOTAL_KB:-55296}" # 整站输出上限 54 MiB
+# 2026-12-24 ITERLIGHT 2.8 正式发布 STAT 501 其余 14 个单元：正文从 17 个公开章节增至 31 个，
+# 实测整站 81,215 KB raw / 51,307 KB gzip。这是新增教材内容本身，不是冗余产物；按实测留约 5% 余量。
+MAX_TOTAL_KB="${MAX_TOTAL_KB:-86016}" # 整站输出上限 84 MiB
 # 2026-09-21 从 52 抬到 56：**不是哪一条变胖，是内容真变多了**。逐条量过：27 个条目、每条约 1.8 KB
 # （正文 22.6 + 页内标题 12.4 + 其余 13.0 KB），最重的一条 2.7 KB —— 把每条正文截到 1000 字节
 # 也只能省 0.3 KB（正文本来就已经很短了）。**真正的风险是「再加两页就顶到」**：条目数是线性增长，
@@ -33,7 +35,7 @@ MAX_TOTAL_KB="${MAX_TOTAL_KB:-55296}" # 整站输出上限 54 MiB
 # 2026-12-19 起搜索改为全文：普通页首包前 12000 字，长尾是独立指纹资源，只有首包没有完整
 # 命中时才补取。index.json 的旧 72 KB 单文件上限不再描述真实取用；这里量“搜索页首包”
 # = 主索引 + 术语 + 实际绑定的读本索引 的 gzip 合计（不含按需尾部，也不重复计同内容读本别名）。
-MAX_SEARCH_GZIP_KB="${MAX_SEARCH_GZIP_KB:-280}"
+MAX_SEARCH_GZIP_KB="${MAX_SEARCH_GZIP_KB:-512}"
 # 压缩后的预算（2026-09-18 加）。**这两条才是「访客实际下载多少」**：raw 那条量的是磁盘上的字节，
 # 而公式页的 raw 里绝大部分是 KaTeX 逐符号生成的 <span>，压缩比极高 —— 实测最重一页
 # raw 913 KB → gzip 108 KB（8.5×），整站 19037 KB → 3260 KB（5.8×）。线上由 Pages 的
@@ -64,7 +66,8 @@ MAX_COMP_PAGE_KB="${MAX_COMP_PAGE_KB:-160}"    # 单页 gzip 上限（现状 108
 # 卡片下载从 1710 KB 降到 1286 KB（−24.8%），DPR1 基本不变（只省下 --art 那一份，−36 KB）；
 # 代价是多 1.29 MB 产物 —— 前者每个访客都付，后者只在仓库/部署里占一次。实测与观感见
 # docs/features.md 追加九。**不把 544 档换掉**：3× 手机与 760px 弹层还要它。
-MAX_COMP_TOTAL_KB="${MAX_COMP_TOTAL_KB:-29696}" # 18.01SC 读本增加整站 gzip 体积，单页仍沿用 160 KB。
+# 2026-12-24 同上：18 单元正式版的整站 gzip 实测 51,307 KB，上调至 52 MiB；单页仍沿用 160 KB。
+MAX_COMP_TOTAL_KB="${MAX_COMP_TOTAL_KB:-53248}" # 整站 gzip 上限 52 MiB
 
 DIR="public"
 TMP=""
@@ -229,7 +232,7 @@ console.log([baseBytes, shardMax, worstBytes].map((bytes) => Math.ceil(bytes / 1
 ' "$NODE_ROOT")" || { echo "✗ 搜索分片体积测不出来（node 不可用？）" >&2; exit 1; }
   read -r search_base search_shard search_worst <<< "$search_values"
   check "搜索基础首包（gzip）" "$search_base" "${MAX_SEARCH_BASE_GZIP_KB:-160}"
-  check "搜索单课程分片（gzip）" "$search_shard" "${MAX_SEARCH_SHARD_GZIP_KB:-96}"
+  check "搜索单课程分片（gzip）" "$search_shard" "${MAX_SEARCH_SHARD_GZIP_KB:-320}"
   check "搜索全课程最坏合计（gzip）" "$search_worst" "$MAX_SEARCH_GZIP_KB"
 fi
 

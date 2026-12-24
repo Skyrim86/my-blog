@@ -1,18 +1,20 @@
-# 课程质量证据门禁（course-quality-v2，2.7 返工版）
+# 课程质量证据门禁（course-quality-v2；2026-12-24 起含所有者 standing 发布授权）
 
 > 2026-12-23 返工。取代首轮的 `course-quality-v1`（v1 已撤销：`pilot:false` 可取消试点、候选指纹只含正文、批准记录嵌在 evidence 内，均不能满足独立验收）。旧课程只继续按 legacy 基线原样兼容。
+> **2026-12-24**：所有者直接指示「以后直接发布就行了，不要请求什么许可。」项目把该指示落档为长期文件 [`owner-standing-authorization.yaml`](owner-standing-authorization.yaml)。可信政策升为 live 18 单元政策（v3），`owner_authorization_mode: standing` 使**已确认任务范围内的阶段计划**在实现、独立质量验收和全部预发布检查通过后可 commit/push/deploy，不再逐版本请求许可。该长期记录不绑定内容/发布指纹，不是逐版本批准，不得伪造或生成逐版本批准文件；旧 2.7 批准文件和旧证据保持原样、仅作历史。候选 evidence、技术检查日志、机器生成的发布验证/放行结论都是被检查对象，**不是所有者授权**；全部门禁一项也不放宽。
 > 本文是人工签核边界与机器门的唯一契约。机器检查哈希、结构、范围、绑定和证据完整性；**不自动证明数学/翻译正确，也不认证现实世界中是谁亲自作出批准**。
 
 ## 1. 分工与证据文件
 
 | 文件 | 角色 | 谁可提供 |
 | --- | --- | --- |
-| `docs/course-collection/quality-policy.yaml` | **可信政策**：首门试点身份、批准范围、必需覆盖小节、必需技术检查、必需交付物类型、独立批准文件位置 | 项目维护者/所有者；普通候选证据不能改它来降低要求 |
+| `docs/course-collection/quality-policy.yaml` | **可信政策**：首门试点身份、18 单元范围、432 项必需覆盖、必需技术检查/交付物类型、授权模式（当前 `owner_authorization_mode: standing`；旧模式才指定 `approval_file`） | 项目维护者/所有者；普通候选证据不能改它来降低要求 |
 | `manifest.quality_evidence` 指向 `docs/course-collection/reviews/<reader>-2.7.yaml` | 候选证据：内容/来源/资产/审查/覆盖/问题/技术检查/交付物/指纹 | 生产/统稿者（`producer`）；不是批准 |
-| 政策指定的 `approval_file`（现为 `docs/course-collection/approvals/regression-analysis-pilot.yaml`） | 所有者明确批准记录，必须独立于候选证据 | 仅所有者明确给出时由有权记录者落盘；**执行代理不得生成/填写** |
+| `docs/course-collection/owner-standing-authorization.yaml`（由可信政策 `standing_authorization_file` 指定） | 所有者 2026-12-24 直接指示的**长期 standing 发布授权**（`standing_publication`）；不绑定指纹，不是逐版本批准 | 项目按所有者直接指示落档；候选、执行代理或机器生成验证不得伪造/替代 |
+| `docs/course-collection/approvals/regression-analysis-pilot.yaml` | 旧 2.7 逐版本批准记录，**仅作历史**（旧逐版本模式的夹具仍用同形状记录） | 保持字节不变；standing 模式下不是活动的 `approval_file`，不能替代 standing 记录 |
 | `legacy-publication-baseline.yaml` | 2.6 公开 17 章原样兼容文件 | 项目基线；不是新稿免检通道 |
 
-真实写作/签核边界：`producer` 负责自荐稿与证据；三方向独立审查者（可同一报告但不得等于 producer）作语义判断；所有者决定是否批准发布。CI/本地门禁只能校验政策结构、独立批准文件的字段/版本指纹；无法验证 http 认证身份，因此不宣称“已证明是所有者本人”。当前实际候选的独立批准文件**不存在**，所有 Publish 路径必须被阻断。
+真实写作/签核边界：`producer` 负责自荐稿与证据；三方向独立审查者（可同一报告但不得等于 producer）作语义判断；所有者通过直接指示给出 standing 发布授权（已确认任务范围），或按旧的逐版本方式明确批准。CI/本地门禁只能校验政策结构、独立授权记录的字段/版本指纹；无法验证 http 认证身份，因此不宣称“已证明是所有者本人”。**standing 模式不要求逐版本批准文件，当前 live 政策未设置活动 `approval_file`；旧的 2.7 批准文件存在但只是历史，不能替代 standing 记录。**
 
 ## 2. `course-quality-v2` 证据结构（关键字段）
 
@@ -77,19 +79,26 @@ release_fingerprint: <对 evidence 全文(除本字段)+已校验 deliverables �
 
 1. **内容指纹 `content_fingerprint`**：由 *实际* 已固定章节集合（政策 allowed_publish_units 必须恰好覆盖）、正文实际哈希、每个章节被引用的**所有公开资产实际哈希**、每章 source locator/成员哈希、来源归档版本/许可计算。`assets` 必须列出正文 `reader-figure` 引用的每个文件；遗漏/多列/路径越界/实际 hash 变 → 门禁失败；已有审查绑定 `candidate_content_sha256`、`candidate_sha256`，图像修补而不复审即失败。来源归档在本机存在时实际计算归档 sha256 与成员；CI 无过程区归档时明确警告“未验证归档实际字节，仅验证 evidence 登记字段，不作实际复算”，绝不声称已复算。本地真实发布须先满足必需技术检查（含本机归档核对）。
 2. **发布清单指纹 `release_fingerprint`**：对整个 evidence（除 `release_fingerprint` 本身）做规范 JSON 排序哈希；其中含所有审查/覆盖/问题/技术检查及 `deliverables` 声明的 PDF/HTML/源包实际 SHA-256。声明哈希先与实际文件比对；实际交付物任一字节变化先报哈希不符；若同时改 evidence 声明而不更新发布指纹/所有者批准，则发布指纹或批准失配。原文/报告/证据的任何字段变化都会改变发布指纹；`approval` 不在此 payload 内，故无自引用循环。
-3. **独立批准**：`approval_file` 必须 `schema: course-owner-approval-v1`、`approval_kind` 与政策一致、reader/course 匹配、`approved_by/approved_at/quote` 非空、`content_fingerprint`=当前内容指纹、`release_fingerprint`=当前发布清单指纹、`scope.chapters`=政策允许范围、`scope.deliverables`=政策要求类型。证据中出现 `pilot_approval` 直接报错。内容、引用资产、来源成员、审查/报告、问题台账、技术证据或最终交付物任一实质变化 → 旧批准绑定失配。批准记录必须 **Fail Closed**：文件缺失、不可读、YAML 解析失败、空白、`null`、空映射 `{}`、序列、标量 `false`/字符串/数字、必填字段缺失或类型错误（包括 `scope.chapters`/`scope.deliverables`/`accepted_issues` 非字符串列表）一律以受控错误拒绝发布，不能跳过批准校验或抛出未捕获异常。批准的环境（人/所有者）不能由普通生产自动写入；本门禁验证授权记录结构与版本绑定，不证明现实签名。正式发布前仍须人工验收。
+3. **独立批准（仅旧逐版本模式；standing 模式见 §2.3）**：`approval_file` 必须 `schema: course-owner-approval-v1`、`approval_kind` 与政策一致、reader/course 匹配、`approved_by/approved_at/quote` 非空、`content_fingerprint`=当前内容指纹、`release_fingerprint`=当前发布清单指纹、`scope.chapters`=政策允许范围、`scope.deliverables`=政策要求类型。证据中出现 `pilot_approval` 直接报错。内容、引用资产、来源成员、审查/报告、问题台账、技术证据或最终交付物任一实质变化 → 旧批准绑定失配。批准记录必须 **Fail Closed**：文件缺失、不可读、YAML 解析失败、空白、`null`、空映射 `{}`、序列、标量 `false`/字符串/数字、必填字段缺失或类型错误（包括 `scope.chapters`/`scope.deliverables`/`accepted_issues` 非字符串列表）一律以受控错误拒绝发布，不能跳过批准校验或抛出未捕获异常。批准的环境（人/所有者）不能由普通生产自动写入；本门禁只验证授权记录结构与版本绑定，不证明现实签名。standing 模式不再逐版本请求人工许可，但仍须通过 §2.3 的长期授权校验及全部质量门禁。
 
 ### 2.2 真实阻断与所有者接受（不得把未解决写成已解决）
 
 - `P0–P2 open`：未处理，Reviewing 与发布都失败；必须先实质处理。
 - `blocked`：已调查并具 `blocker` 证据的真实外部限制（如官方原数据不可得）。它**不藏着过绿**：Reviewing 可在 warnings 中列明并交付给评审者；发布门禁永远报错，除非来源补齐或经所有者决定将其转为 `accepted`。不得把核心资料缺失写成 `resolved` 或降成 P3。
-- `accepted`：候选可如实标为已知限制并必须写 `acceptance_basis`；仅 Reviewing 可带警告。发布前独立所有者批准记录必须包含 `accepted_issues: [该 issue id,...]`，且与证据中全部 accepted 实质限制集合**精确一致**；否则发布阻断。当前 STAT 501 实际 `pilot_approval` 为空，不能靠自标 accepted 过关。
+- `accepted`：候选可如实标为已知限制并必须写 `acceptance_basis`；仅 Reviewing 可带警告。旧逐版本模式下，发布前独立所有者批准记录必须包含 `accepted_issues: [该 issue id,...]`，且与证据中全部 accepted 实质限制集合**精确一致**；否则发布阻断。standing 模式**不是**对实质限制的明确接受，任何实质 `accepted` 在发布时仍阻断，须另行取得明确接受。不得靠候选自标 accepted 过关。
+
+### 2.3 所有者长期授权模式（standing，2026-12-24）
+
+- **选择权只在可信政策**：顶层同时声明 `owner_authorization_mode: standing`、`standing_authorization_kind: standing_publication`、`standing_authorization_file: docs/course-collection/owner-standing-authorization.yaml` 才启用；`require_owner_approval` 仍为 `true`（授权仍必需，只是不再逐版本询问）。没有 `owner_authorization_mode` 的旧夹具/旧政策保持逐版本模式，显式 `per_version` 等价。未知/非字符串模式、standing 字段与模式不一致、standing 配置缺失或 `require_owner_approval` 不是 true：Fail Closed、受控拒绝。候选 evidence 不能设置或取消模式，也不能内嵌 `standing_authorization`/`owner_authorization`/`owner_approval` 等授权记录。
+- **长期记录必须到位并有效**：standing 文件必须是非空映射，且 `schema: course-owner-standing-authorization-v1`、`authorization_kind: standing_publication`、`status: active`、`authorized_by: owner`、`recorded_by: lead`、`recorded_at`/`effective_from` 为真实 `YYYY-MM-DD` 且 `effective_from <= recorded_at`、`quote` 为所有者 2026-12-24 的逐字指示「以后直接发布就行了，不要请求什么许可。」、`scope` 为 `confirmed stage plans in task scope after implementation, quality acceptance and pre-publish checks; may commit/push/deploy without per-version human approval`、`per_version_approval_required: false`、`conditions` 为非空字符串列表。文件缺失、空白/`null`/序列/标量、坏 YAML/编码、字段缺失或类型错误、未知字段、逐版本批准字段和任何 `*fingerprint*` 字段一律以受控错误阻断。
+- **不要求也不接受逐版本捷径**：standing 模式不读取 `approval_file`，不要求内容/发布指纹绑定，也不得生成逐版本批准文件。把旧逐版本批准、候选 evidence 里的自述或机器生成的 release verification/技术检查摘要放在 standing 位置仍按 schema/kind/字段校验拒绝；长期记录是项目对直接指示的落档，与旧模式一样不认证现实身份。
+- **其余门禁全部保留**：18 单元范围、432 项必需覆盖、三方向全篇审阅与正文/资产/来源内容指纹、公开证据可移植性扫描、必需技术检查、交付物实际哈希、`release_fingerprint`、`accepted_issues` 语义全部照常执行。standing 只免逐版本许可，不能豁免任何检查、审查、交付物、指纹、覆盖或实质限制的明确接受要求；缺失/无效 standing 授权时仍须阻断。
 
 ## 3. 可信政策、完整复审与基线+增量复核
 
-- **G1 首门不能自声明取消**：政策 `pilots` 明确登记 `regression-analysis` 为首门试点、`require_owner_approval: true`、`approval_kind: pilot_publication`；证据 `pilot` 必须为 true；改 false 失败；所有候选证据还必须在该政策登记，未登记不通过；批准不在 candidate evidence 内。
-- **范围**：政策 `allowed_publish_units: [lesson-01..lesson-04]`；候选证据 chapters 必须等于此集合（缺/多均失败）。`registered_units: 18` 记录课程登记总数，绝不表示本候选覆盖 18。
-- **覆盖清单**：政策 `required_coverage.<chapter>` 是经项目审查的必需小节 ID/label 清单（当前 146 项：L01 31、L02 31、L03 16、L04 68）；evidence `coverage[].section_id` 必须每个必需 ID 恰出现一次、字段完整、状态合法。必需项标 `not_applicable` 默认失败；只有政策显式 `allow_not_applicable:true` 且给出 `basis`/`reason` 才可依据例外（当前所有 146 项均不允许）。额外可选项不替代必需项。覆盖完整性仍由独立审查者语义负责 `coverage_complete:true`；机器只保证清单对账。
+- **G1 首门不能自声明取消，授权模式由可信政策选定**：政策 `pilots` 明确登记 `regression-analysis` 为首门试点，`require_owner_approval: true` 仍表示“必须获得所有者授权”；当前 live v3 以 `owner_authorization_mode: standing`、`standing_authorization_kind: standing_publication`、`standing_authorization_file: docs/course-collection/owner-standing-authorization.yaml` 生效（见 §2.3），不再有活动 `approval_file` 或逐版本指纹绑定。没有新模式的旧夹具/旧政策才回落逐版本：`approval_kind: pilot_publication` + 政策指定 `approval_file`，原行为不变。证据 `pilot` 必须为 true；改 false 失败；所有候选证据还必须在该政策登记，未登记不通过；授权不在 candidate evidence 内。
+- **范围**：当前 live 政策 `allowed_publish_units` 为 18 单元（lesson-01..lesson-13、optional-topic-01..03、appendix-notation、appendix-minitab）；候选证据 chapters 必须恰好等于此集合（缺/多均失败）。`registered_units: 18` 记录课程登记总数，这里与允许发布范围相同。旧 2.7 证据只覆盖 4 单元，不是当前 18 单元证据。
+- **覆盖清单**：政策 `required_coverage.<chapter>` 是经项目审查的必需小节 ID/label 清单（当前 18 单元共 432 项：L01 31、L02 31、L03 16、L04 68、L05 27、L06 23、L07 17、L08 22、L09 26、L10 31、L11 24、L12 29、L13 20、optional-topic-01 4、optional-topic-02 17、optional-topic-03 16、appendix-notation 1、appendix-minitab 29）；evidence `coverage[].section_id` 必须每个必需 ID 恰出现一次、字段完整、状态合法。必需项标 `not_applicable` 默认失败；只有政策显式 `allow_not_applicable:true` 且给出 `basis`/`reason` 才可依据例外（当前 432 项均不允许）。额外可选项不替代必需项。覆盖完整性仍由独立审查者语义负责 `coverage_complete:true`；机器只保证清单对账。
 - **三向审阅范围**：`scope: full_chapter` 表示审查者针对当前 content fingerprint 做完整该章该方向复审；`scope: delta` 须有 `baseline_content_sha256`（≠当前）、`baseline_report`+hash、`changed_scope` 非空且复核报告不能是基线同一文件。可信政策 `require_full_reviews: true` 的最终发布要求每章三方向都 `scope: full_chapter`；增量报告只能在 Reviewing 证据接受，**不能冒作全篇最终三向通过**。2.7 返工最终稿按指令对 L01 全章三方向重审，其余变更章对应重审，整书再终审。
 - `status: passed_with_minor` 表示三方向判断为通过，但仍有在报告和问题台账中明确披露的非阻断 P3/源精度限制；门禁把它与 `passed` 一样视为语义审查通过，绝不接受把 P0–P2 实质问题改标 P3 或藏在 `unresolved`。真实外部 `blocked` 继续由发布门禁拦截。
 - **必需技术检查**：政策 `required_technical_checks` 为 `static-gate, courseforge-check, courseforge-preview-build, pdf-audit, candidate-blog-browser, candidate-standalone-browser, candidate-studio-api, source-archive-integrity`；证据必须对每项恰有一个 id/status/时间/命令/证据文件与 hash；`status: not_applicable` 不能用于必需项。必需交付物类型 `pdf/html/source`，每项实际存在并 hash/bytes 匹配。
@@ -98,8 +107,8 @@ release_fingerprint: <对 evidence 全文(除本字段)+已校验 deliverables �
 
 - `draft` 草稿：未进入审阅；`reviewing` 已提交审阅但不可公开；`published` 已过门禁且可公开。`published` 不是永久冻结：任何正文保存撤回为审阅中并使旧审校失效。现在实际 STAT 501 四章在隔离候选内均为 reviewing/not_published。
 - `tools/course-catalog/check_textbooks.py`：真实公开仓库入口（CI、`push-blog.sh --validate-only`、管理页体检、CourseForge 发布校验）。有 published 章节时调用 `validate_publication_gate(...require_publish_ready=True)`；全为草稿/审阅中时只校验 evidence 结构/内容绑定/独立审阅（不要求所有批准）；无 `quality_evidence` 的旧章节只按 legacy baseline 原样兼容，改旧正文即失败。
-- `tools/course-studio/studio_store.py::publish_chapter()`：真实发布路径前置调用 `validate_publication_gate(require_publish_ready=True,target_chapter=...)`；`confirm_review` 单独不够。真实负向：带 confirm_review 的 API 请求在缺独立批准时返回 `422 PILOT_APPROVAL_REQUIRED`，无候选变更。
-- `courseforge build --preview`：审批前候选 PDF/网页/源包构建；要求全部章节三向审阅绑定当前 manuscript，但不要求批准、不写 latest、不进入 release。正式 `build/release` 仍要求完整审批链。
+- `tools/course-studio/studio_store.py::publish_chapter()`：真实发布路径前置调用 `validate_publication_gate(require_publish_ready=True,target_chapter=...)`；`confirm_review` 单独不够。真实负向：带 confirm_review 的 API 请求在缺独立批准时阻断且无候选变更（旧逐版本模式返回 `422 PILOT_APPROVAL_REQUIRED`；standing 模式缺/坏 standing 授权返回 `QUALITY_GATE_FAILED`）。
+- `courseforge build --preview`：审批前候选 PDF/网页/源包构建；要求全部章节三向审阅绑定当前 manuscript，但不要求所有者授权、不写 latest、不进入 release。正式 `build/release` 仍要求完整授权链：生效且校验通过的 standing 授权，或旧逐版本模式的独立批准（CourseForge 本身本轮未改）。
 
 ## 5. 旧基线兼容（17 章）
 
@@ -109,15 +118,14 @@ release_fingerprint: <对 evidence 全文(除本字段)+已校验 deliverables �
 
 ```powershell
 cd my-blog
-python -X utf8 tools/course-catalog/test_quality_gate.py   # v2 负向 + 合格夹具
+python -X utf8 tools/course-catalog/test_quality_gate.py   # 51 项：旧 v2 夹具 + 可移植性 + standing/legacy
 python -X utf8 tools/course-catalog/check_textbooks.py --self-test
-python -X utf8 tools/course-catalog/test_quality_gate.py
 python -X utf8 tools/course-studio/test_store.py
 python -X utf8 tools/course-studio/test_ui.py
 & 'D:\DevEnv\toolchains\Git\bin\bash.exe' scripts/push-blog.sh --validate-only
 ```
 
-`test_quality_gate.py` 实际在临时目录验证：Reviewing 证据无批准可过、完整绑定的所有者批准夹具可发布；pilot=false 无效；嵌在 evidence 的批准拒绝；缺批准/批准指纹不符阻断；**批准文件存在但为空白/`null`/`{}`/`[]`/`false`/字符串/数字/坏 YAML/不可读编码，或字段缺失、类型错误（如 scope 非映射、chapters/deliverables/accepted_issues 非字符串列表、数组内混入映射）时均受控阻断，不抛未捕获异常**；错误 reader/course/scope/内容或发布指纹也拒绝；改引用资产、来源成员、报告、证据、交付物均阻断旧审查/指纹/批准；delta 复核仅可 Reviewing、最终发布要求 full；缺必需技术检查/把必需项标不适用、缺/重覆盖小节、无依据 NA、producer 自审、未解决 P1、旧基线改文均阻断；旧基线原样通过。`test_store.py` 验证真实临时副本保存/回滚与发布入口。**测试夹具中的 owner 批准仅属临时文件，绝不写入真实候选/公开仓库。**
+`test_quality_gate.py` 实际在临时目录验证：Reviewing 证据无批准可过、完整绑定的所有者批准夹具可发布；pilot=false 无效；嵌在 evidence 的批准拒绝；缺批准/批准指纹不符阻断；**批准文件存在但为空白/`null`/`{}`/`[]`/`false`/字符串/数字/坏 YAML/不可读编码，或字段缺失、类型错误（如 scope 非映射、chapters/deliverables/accepted_issues 非字符串列表、数组内混入映射）时均受控阻断，不抛未捕获异常**；错误 reader/course/scope/内容或发布指纹也拒绝；改引用资产、来源成员、报告、证据、交付物均阻断旧审查/指纹/批准；delta 复核仅可 Reviewing、最终发布要求 full；缺必需技术检查/把必需项标不适用、缺/重覆盖小节、无依据 NA、producer 自审、未解决 P1、旧基线改文均阻断；旧基线原样通过。2026-12-24 新增 11 项 standing/legacy 用例：合法 standing 记录可发布且无逐版本批准；缺失、空白/坏 YAML/坏编码、字段缺失/类型错误、错误日期/quote/scope/条件、`per_version_approval_required:true`、未知字段或指纹字段、非法模式均受控阻断；旧 per-version 批准、候选内嵌记录、机器 release verification 不能代替 standing 记录；standing 不免必需技术检查、覆盖、审阅绑定、交付物、发布指纹；实质 `accepted` 仍阻断；没有新模式的旧夹具保持逐版本行为。`test_store.py` 验证真实临时副本保存/回滚与发布入口；其 2.7 历史证据夹具在临时副本中钉回旧逐版本模式（不改旧证据/批准），另以真实 standing 文件验证 standing 发布与缺 standing 阻断。**测试夹具中的 owner 记录仅属临时文件，绝不写入真实候选/公开仓库。**
 
 ### 6.1 返工段红→绿记录（真实命令输出）
 
@@ -126,9 +134,15 @@ python -X utf8 tools/course-studio/test_ui.py
 - 最终收尾 F1：先新增批准记录 Fail Closed 回归用例并观察到 10 项失败（空白/`null`/空映射/序列/标量被漏过，非法 scope/accepted_issues 类型触发未捕获 `TypeError`），随后把批准校验集中为 `_validate_owner_approval()` 的受控拒绝；质量门禁测试 **27/27 OK**。隔离临时批准夹具只在 `tempfile.TemporaryDirectory` 内有效；真实候选的独立批准文件仍不存在。
 - 真实 `check_textbooks` / `check_textbooks --self-test` / `validate-only` / `push-blog` 日志均在返工证据区，不以测试夹具代替真实运行。
 
+### 6.2 2026-12-24 standing 授权红→绿记录（真实命令输出）
+
+- 先写 11 项 standing/legacy 回归用例，实现前实跑：`Ran 51 tests ... FAILED (failures=70)`；失败均为旧门禁仍只查 `approval_file`（缺/坏 standing 记录未被识别，也无长期授权校验）。
+- 实现可信政策选模式与 standing 记录校验后：`python -X utf8 tools/course-catalog/test_quality_gate.py` **51/51 OK**。`test_store.py` 的旧 2.7 证据夹具在临时副本显式钉回旧逐版本模式，另增 standing 发布/缺授权阻断用例，**22/22 OK**；旧 2.7 证据与批准文件未改一字节。
+- live 18 单元政策同时启用 `require_portable_public_evidence: true`。在只改政策/门禁、尚未切到 2.8 evidence/manifest 的中间态，live `check_textbooks` 会因旧 2.7 证据只覆盖 4 单元且含本机路径而红；该中间态不是通过，不修改旧证据/旧批准，须在最终切换后重跑并另记。
+
 ## 7. ITERLIGHT 2.8 新候选：公开证据可移植性与 Git 字节保真（C2b）
 
-> 本节只在可信政策声明 `require_portable_public_evidence` 时改变新候选的门禁行为。当前 2.7 `quality-policy.yaml` **没有**这个键，2.7 的 evidence、批准、指纹和既有行为保持不变；已提交 2.7 证据中的本机绝对路径按 2.8 计划原样保留并披露，不追改、不清洗、不重算哈希。C2b 的具体审计与实测见过程区 `work/iterlight-2.8/reviews/C2b-evidence-portability.md`。
+> 本节机制只在可信政策声明 `require_portable_public_evidence` 时生效。2026-12-24 起 live v3 政策（18 单元、standing 授权）已声明 `require_portable_public_evidence: true`，因此仅覆盖 4 单元且含本机绝对路径的旧 2.7 证据在新政策下会按范围/可移植性 Fail Closed 规则阻断；旧 2.7 证据与批准保持字节不变，不追改、不清洗、不重算哈希，待 2.8 evidence/manifest 完成切换后重验。历史 2.7 政策（未声明该键）的兼容行为仍作为回归保留。C2b 的具体审计与实测见过程区 `work/iterlight-2.8/reviews/C2b-evidence-portability.md`。
 
 ### 7.1 门禁标志与 Fail Closed 扫描
 
@@ -146,7 +160,7 @@ python -X utf8 tools/course-studio/test_ui.py
 | `portable_environment(env, keep=("os","platform","python_version","tool_versions","runner"), ...)` | 环境描述**只保留 allowlist 字段**并净化其值；`hostname`/`username`/`cwd`/令牌等默认整项丢弃。 |
 | `scan_text` / `scan_public_evidence` / `scan_public_evidence_document` | 与门禁共用扫描器；命中结果只有 `kind` 与 `location`，不含命中值。 |
 
-使用顺序：**先生成并净化技术检查/日志摘要/环境描述，再生成 evidence、计算两层指纹、送独立审阅、最后由所有者单独批准**。原始浏览器/DOM dump、完整命令日志与环境原文留在 `work/iterlight-2.8/` 私有过程区；公开记录只写原始文件的 sha256/bytes 与必要的去标识摘要，不把原始日志整份复制到公开证据。辅助函数**不得**用于已批准 2.7 证据或已经签名的证据；门禁也不会自动“洗白”命中内容——它只拒绝，由候选在审阅与批准之前重新生成/修正。
+使用顺序：**先生成并净化技术检查/日志摘要/环境描述，再生成 evidence、计算两层指纹、送独立审阅；授权按可信政策：当前 standing 模式校验独立长期记录，不再逐版本批准；旧逐版本模式才写独立批准文件（不得由候选或机器生成）**。原始浏览器/DOM dump、完整命令日志与环境原文留在 `work/iterlight-2.8/` 私有过程区；公开记录只写原始文件的 sha256/bytes 与必要的去标识摘要，不把原始日志整份复制到公开证据。辅助函数**不得**用于已批准 2.7 证据或已经签名的证据；门禁也不会自动“洗白”命中内容——它只拒绝，由候选在审阅与授权之前重新生成/修正。
 
 ### 7.3 `.gitattributes` 新候选路径与 checkout 字节保真
 
@@ -165,7 +179,7 @@ python -X utf8 tools/course-studio/test_ui.py
 
 ```powershell
 cd my-blog
-python -X utf8 tools/course-catalog/test_quality_gate.py              # 40 项：27 旧 + 5 辅助 + 8 可移植性门禁
+python -X utf8 tools/course-catalog/test_quality_gate.py              # 51 项：40 既有（v2 + portability）+ 11 standing/legacy
 python -X utf8 tools/course-catalog/test_quality_gate.py -k portability
 python -X utf8 tools/course-catalog/check_textbooks.py --self-test
 python -X utf8 tools/course-catalog/check_textbooks.py --no-self-test --no-site --no-math

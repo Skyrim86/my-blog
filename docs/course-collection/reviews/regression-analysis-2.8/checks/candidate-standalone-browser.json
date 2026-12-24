@@ -1,0 +1,114 @@
+{
+  "generatedAt": "2026-12-24T13:57:53.908Z",
+  "artifact": "builds/20261224T135028Z-3721b771-2/web/index.html",
+  "desktop": {
+    "title": "回归分析 · Regression Methods",
+    "h1": 20,
+    "h2": 173,
+    "h3": 332,
+    "tables": 458,
+    "images": 328,
+    "brokenImages": 0,
+    "mathNodes": 4883,
+    "katex": 0,
+    "katexErrors": 0,
+    "preBlocks": 107,
+    "textLength": 601569,
+    "titlesFound": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "unresolvedQuestionPairs": 0,
+    "replacementChars": 0,
+    "scrollWidth": 1280,
+    "innerWidth": 1280,
+    "bodyHeight": 911404,
+    "hasTitleCover": true
+  },
+  "mobile": {
+    "content": true,
+    "images": 328,
+    "broken": 0,
+    "scrollWidth": 390,
+    "innerWidth": 390
+  },
+  "scrolledToLesson13": true,
+  "badResponses": [],
+  "benignFavicon404": false,
+  "checks": [
+    {
+      "name": "HTTP 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "cover and 18-unit text loaded",
+      "ok": true,
+      "detail": "601569"
+    },
+    {
+      "name": "18 title markers found",
+      "ok": true,
+      "detail": "[true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true]"
+    },
+    {
+      "name": "body has 18 chapters / headings",
+      "ok": true,
+      "detail": "h1=20 h2=173 h3=332"
+    },
+    {
+      "name": "images loaded",
+      "ok": true,
+      "detail": "328/0"
+    },
+    {
+      "name": "math rendered",
+      "ok": true,
+      "detail": "math=4883 katex=0 errors=0"
+    },
+    {
+      "name": "no unresolved ?? or replacement chars",
+      "ok": true,
+      "detail": "0/0"
+    },
+    {
+      "name": "desktop no horizontal overflow",
+      "ok": true,
+      "detail": "1280/1280"
+    },
+    {
+      "name": "no console/page/request errors (benign favicon 404 ignored)",
+      "ok": true,
+      "detail": "{\"consoleErrors\":[],\"pageErrors\":[],\"failedReq\":[],\"badResponses\":[]}"
+    },
+    {
+      "name": "mobile loads",
+      "ok": true,
+      "detail": "{\"content\":true,\"images\":328,\"broken\":0,\"scrollWidth\":390,\"innerWidth\":390}"
+    }
+  ],
+  "screenshots": [
+    "screenshots/candidate-standalone-html-top.png",
+    "screenshots/candidate-standalone-html-lesson13.png"
+  ],
+  "summary": {
+    "passed": 10,
+    "total": 10
+  }
+}
