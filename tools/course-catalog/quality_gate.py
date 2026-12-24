@@ -22,6 +22,8 @@ from typing import Any
 
 import yaml
 
+import evidence_privacy as evidence_privacy_helpers
+
 SCHEMA = "course-quality-v2"
 POLICY_SCHEMA = "course-quality-policy-v1"
 POLICY_PATH = "docs/course-collection/quality-policy.yaml"
@@ -403,6 +405,42 @@ def validate_quality(
         if not isinstance(evidence.get(field), str) or not evidence.get(field, "").strip():
             errors.append(f"{reader_id}: 质量证据缺少 {field}")
     producer = str(evidence.get("producer") or "")
+
+    # 2.8 new candidates may opt into portability/privacy scanning through trusted policy.
+    # Any trusted scope setting it true enables scanning; legacy 2.7 policy omits the flag entirely,
+    # so existing evidence and approval bindings are unaffected. Non-boolean values fail closed.
+    portable_flag_values = [
+        scope.get("require_portable_public_evidence")
+        for scope in (policy_entry, policy)
+        if isinstance(scope, dict) and "require_portable_public_evidence" in scope
+    ]
+    invalid_portability_flags = [value for value in portable_flag_values if not isinstance(value, bool)]
+    portable_required = False
+    if invalid_portability_flags:
+        errors.append(
+            f"{reader_id}: 可信政策 require_portable_public_evidence 必须是布尔值（当前 "
+            f"{', '.join(type(value).__name__ for value in invalid_portability_flags)}）；Fail Closed"
+        )
+    else:
+        portable_required = any(value is True for value in portable_flag_values)
+    if portable_required:
+        try:
+            findings = evidence_privacy_helpers.scan_public_evidence_document(root, str(rel), evidence)
+        except Exception as exc:  # fail closed; do not echo exception text/paths into gate output
+            errors.append(
+                f"{reader_id}: 公开证据可移植性扫描执行失败（Fail Closed，{type(exc).__name__}）；修复扫描错误前不能通过"
+            )
+        else:
+            if findings:
+                for finding in findings[:25]:
+                    errors.append(f"{reader_id}: 公开证据可移植性扫描未通过（Fail Closed）：{finding.describe()}")
+                if len(findings) > 25:
+                    errors.append(f"{reader_id}: 公开证据可移植性扫描另有 {len(findings) - 25} 项未逐项列出")
+            else:
+                notes.append(
+                    f"{reader_id}: 公开证据可移植性扫描通过（只接受相对 repo/workspace 路径；"
+                    "未发现绝对盘符、用户目录、邮箱或凭据模式）"
+                )
 
     allowed_units = policy_entry.get("allowed_publish_units")
     if not isinstance(allowed_units, list) or not allowed_units:

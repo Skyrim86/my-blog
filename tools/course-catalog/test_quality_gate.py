@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import copy
 import hashlib
+import json
 import shutil
 import sys
 import tempfile
@@ -18,6 +19,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import check_textbooks as ctb  # noqa: E402
 import quality_gate as qg  # noqa: E402
+import evidence_privacy as ep  # noqa: E402
 
 DIRECTIONS = qg.DIRECTIONS
 ARCHIVE_REL = "docs/course-collection/reviews/demo-source.zip"
@@ -26,6 +28,130 @@ APPROVAL_REL = "docs/course-collection/approvals/demo-pilot.yaml"
 
 def sha(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
+
+
+class EvidencePrivacyHelperTests(unittest.TestCase):
+    """公开证据可移植性辅助：生成器净化到相对路径，扫描器只报类别/位置、不回显命中值。"""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(prefix="evidence-privacy-")
+        self.workspace = Path(self.tmp.name) / "ws"
+        self.root = self.workspace / "my-blog"
+        self.review_dir = self.root / "docs/course-collection/reviews/stat501-2.8"
+        (self.review_dir / "checks").mkdir(parents=True)
+        self.evidence_path = self.review_dir / "checks/candidate-static-gate.json"
+        self.evidence_path.write_text("{}\n", encoding="utf-8")
+        self.raw_log = self.workspace / "work/iterlight-2.8/evidence/raw.log"
+        self.raw_log.parent.mkdir(parents=True)
+        self.raw_log.write_text("raw private executor log\n", encoding="utf-8")
+        self.fake_email = "alice@example.com"
+        self.fake_token = "ghp_" + "A1b2" * 9
+        self.payload = {
+            "schema": "candidate-technical-check",
+            "command": f"{str(self.root)}\\venv\\Scripts\\python.exe -X utf8 tools/course-catalog/check_textbooks.py",
+            "evidence": str(self.evidence_path),
+            "workspace_raw": str(self.raw_log),
+            "outside_drive": "C:\\Users\\alice\\miniconda3\\python.exe",
+            "outside_unc": "\\\\fileserver\\alice\\private.txt",
+            "outside_posix": "/home/alice/private/lesson-01.html",
+            "contact": self.fake_email,
+            "auth": "token=" + self.fake_token,
+            "password": "password=hunter2hunter2",
+            "content": "中文证据保留，哈希 " + "0123456789abcdef" * 4,
+        }
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_sanitize_public_evidence_removes_local_identity_before_fingerprint_or_review(self):
+        dirty_kinds = {f.kind for f in ep.scan_public_evidence(self.payload)}
+        self.assertTrue(
+            {"windows-absolute-path", "unc-absolute-path", "user-profile-path", "email-address", "credential-token", "credential-assignment"} <= dirty_kinds,
+            dirty_kinds,
+        )
+        clean = ep.sanitize_public_evidence(self.payload, repo_root=self.root, workspace_root=self.workspace)
+        self.assertEqual(clean["evidence"], "docs/course-collection/reviews/stat501-2.8/checks/candidate-static-gate.json")
+        self.assertEqual(clean["workspace_raw"], "work/iterlight-2.8/evidence/raw.log")
+        self.assertEqual(clean["command"], "venv/Scripts/python.exe -X utf8 tools/course-catalog/check_textbooks.py")
+        self.assertEqual(clean["outside_drive"], "<local-path>")
+        self.assertEqual(clean["outside_unc"], "<local-path>")
+        self.assertEqual(clean["outside_posix"], "<local-path>/private/lesson-01.html")
+        self.assertEqual(clean["contact"], "<redacted-email>")
+        self.assertEqual(clean["auth"], "token=<redacted-secret>")
+        self.assertEqual(clean["password"], "password=<redacted-secret>")
+        self.assertEqual(clean["content"], self.payload["content"])
+        serialized = json.dumps(clean, ensure_ascii=False)
+        self.assertNotIn("alice", serialized)
+        self.assertNotIn(str(Path.home()), serialized)
+        self.assertEqual(ep.scan_public_evidence(clean), [])
+        self.assertEqual(ep.sanitize_public_evidence(clean, repo_root=self.root, workspace_root=self.workspace), clean)
+        # 辅助函数不得就地改写调用者对象；已批准证据也绝不能被门禁自动“洗白”。
+        self.assertEqual(self.payload["contact"], self.fake_email)
+
+    def test_portable_environment_keeps_only_allowlisted_sanitized_fields(self):
+        env = {
+            "os": "Windows 11",
+            "python_version": "3.14.6",
+            "tool_versions": {"git": "2.51.0", "python": "3.14.6"},
+            "cwd": str(self.root),
+            "hostname": "alice-laptop",
+            "username": "alice",
+            "api_token": self.fake_token,
+            "raw_log": str(self.raw_log),
+        }
+        out = ep.portable_environment(env, repo_root=self.root, workspace_root=self.workspace)
+        self.assertEqual(set(out), {"os", "python_version", "tool_versions"})
+        self.assertEqual(out["tool_versions"], {"git": "2.51.0", "python": "3.14.6"})
+        self.assertNotIn("alice", json.dumps(out, ensure_ascii=False))
+        self.assertNotIn(str(Path.home()), json.dumps(out, ensure_ascii=False))
+        self.assertEqual(ep.scan_public_evidence(out), [])
+        kept = ep.portable_environment(env, keep=("os", "raw_log"), repo_root=self.root, workspace_root=self.workspace)
+        self.assertEqual(kept, {"os": "Windows 11", "raw_log": "work/iterlight-2.8/evidence/raw.log"})
+
+    def test_scanner_does_not_misclassify_public_urls_latex_or_relative_paths(self):
+        text = (
+            "相对路径 docs/course-collection/reviews/x.json；"
+            "公开许可 https://creativecommons.org/licenses/by-nc/4.0/；"
+            "公开站点 https://example.org/home/page 与 https://example.org/Users/alice；"
+            "量词 $\\forall i:\\ \\mu_i$ 与 $\\exists j:\\ x_j$。"
+        )
+        self.assertEqual(ep.scan_text(text, location="report.md"), [])
+        self.assertEqual(ep.sanitize_text(text), text)
+
+    def test_findings_expose_kind_and_location_but_never_echo_secret_values(self):
+        findings = ep.scan_text("第一行\npassword=hunter2hunter2 C:\\Users\\alice\\x alice@example.com\n", location="report.md")
+        self.assertTrue(findings)
+        described = "\n".join(f.describe() for f in findings)
+        self.assertNotIn("hunter2", described)
+        self.assertNotIn("alice", described)
+        self.assertNotIn("C:\\", described)
+        self.assertTrue(all(f.location.startswith("report.md:") for f in findings))
+
+    def test_document_scan_covers_raw_evidence_reports_and_check_files(self):
+        ev_rel = "docs/course-collection/reviews/stat501-2.8/evidence/quality.yaml"
+        ev_path = self.root / ev_rel
+        ev_path.parent.mkdir(parents=True, exist_ok=True)
+        ev_path.write_text("# local note: C:\\Users\\alice\\workspace\nschema: fixture\n", encoding="utf-8")
+        report_rel = "docs/course-collection/reviews/stat501-2.8/review.md"
+        (self.root / report_rel).write_text("clean review\n", encoding="utf-8")
+        check_rel = "docs/course-collection/reviews/stat501-2.8/checks/static.json"
+        (self.root / check_rel).write_text('{"status":"passed"}\n', encoding="utf-8")
+        evidence = {
+            "chapters": {"ch01": {"reviews": {"fidelity": {"report": report_rel}}}},
+            "book_review": {"report": report_rel},
+            "technical_checks": [{"id": "static-gate", "evidence": check_rel}],
+        }
+        kinds = {f.kind for f in ep.scan_public_evidence_document(self.root, ev_rel, evidence)}
+        self.assertIn("windows-absolute-path", kinds)  # raw YAML comment, not just parsed structure
+        (self.root / check_rel).write_text("contact alice@example.com\n", encoding="utf-8")
+        locs = [f.location for f in ep.scan_public_evidence_document(self.root, ev_rel, evidence)]
+        self.assertTrue(any(l.startswith(check_rel + ":") for l in locs), locs)
+        (self.root / report_rel).write_text("token " + self.fake_token + "\n", encoding="utf-8")
+        locs = [f.location for f in ep.scan_public_evidence_document(self.root, ev_rel, evidence)]
+        self.assertTrue(any(l.startswith(report_rel + ":") for l in locs), locs)
+        (self.root / check_rel).write_bytes(b"\xff\xfe\x00binary")
+        kinds = {f.kind for f in ep.scan_public_evidence_document(self.root, ev_rel, evidence)}
+        self.assertIn("unscannable-public-evidence", kinds)
 
 
 class QualityGateV2Tests(unittest.TestCase):
@@ -189,6 +315,111 @@ class QualityGateV2Tests(unittest.TestCase):
         self._write(ev, approval=approval, published=published)
         errors, _, _ = ctb.audit(self.root, check_site=False, check_math=False)
         return errors
+
+    def _set_portability_flag(self, value, *, level="pilot"):
+        policy = copy.deepcopy(self.policy)
+        target = policy["pilots"]["demo"] if level == "pilot" else policy
+        if value is None:
+            target.pop("require_portable_public_evidence", None)
+        else:
+            target["require_portable_public_evidence"] = value
+        (self.root / qg.POLICY_PATH).write_text(yaml.safe_dump(policy, allow_unicode=True, sort_keys=False), encoding="utf-8")
+
+    @staticmethod
+    def _resign(ev):
+        ev = copy.deepcopy(ev)
+        ev.pop("release_fingerprint", None)
+        ev.pop("content_fingerprint", None)
+        ev["book_review"].pop("content_fingerprint", None)
+        ev["content_fingerprint"] = qg.candidate_bundle_sha256(ev)
+        ev["book_review"]["content_fingerprint"] = ev["content_fingerprint"]
+        ev["release_fingerprint"] = qg.release_fingerprint(ev)
+        return ev
+
+    # C2b: 新候选的公开证据可移植性 Fail Closed；2.7 旧政策不声明标志时行为不变。
+    def test_portability_flag_accepts_clean_candidate_evidence(self):
+        self._set_portability_flag(True)
+        self.assertEqual(self._audit(self.base, published=False), [])
+
+    def test_portability_flag_rejects_absolute_profile_email_and_token_patterns(self):
+        self._set_portability_flag(True)
+        leaks = {
+            "windows-drive": r"来源快照位于 D:\Workspace\02_Work\private\lesson-01.html",
+            "windows-user-profile": r"运行环境 C:\Users\alice\miniconda3\python.exe",
+            "posix-home": "原记录 /home/alice/private/lesson-01.html",
+            "email": "可联系 alice@example.com",
+            "github-token": "冒烟命令 token=ghp_" + "A1b2" * 9,
+            "password-assignment": "调试快照 password=hunter2hunter2",
+        }
+        for name, leak in leaks.items():
+            with self.subTest(name=name):
+                ev = copy.deepcopy(self.base)
+                ev["chapters"]["ch01"]["coverage"][0]["evidence"] = leak
+                errors = self._audit(self._resign(ev), published=False)
+                self.assertTrue(any("公开证据可移植性扫描未通过" in e for e in errors), (name, errors))
+                joined = "\n".join(errors)
+                self.assertNotIn("alice", joined)
+                self.assertNotIn("hunter2", joined)
+                self.assertNotIn("ghp_", joined)
+                self.assertNotIn("D:\\Workspace", joined)
+
+    def test_portability_flag_rejects_leaks_in_referenced_check_and_review_files(self):
+        self._set_portability_flag(True)
+        self.tech_log.write_text("run contact alice@example.com\n", encoding="utf-8")
+        ev = copy.deepcopy(self.base)
+        ev["technical_checks"][0]["sha256"] = sha(self.tech_log.read_bytes())
+        errors = self._audit(self._resign(ev), published=False)
+        self.assertTrue(any("公开证据可移植性扫描未通过" in e and "demo-checks.txt" in e for e in errors), errors)
+        self.assertNotIn("alice", "\n".join(errors))
+
+        self.tech_log.write_text("static gate passed\n", encoding="utf-8")
+        self.report_path.write_text("reviewer notes mention /home/alice/private/source\n", encoding="utf-8")
+        ev = copy.deepcopy(self.base)
+        for review in ev["chapters"]["ch01"]["reviews"].values():
+            review["report_sha256"] = sha(self.report_path.read_bytes())
+        errors = self._audit(self._resign(ev), published=False)
+        self.assertTrue(any("公开证据可移植性扫描未通过" in e and "demo-review.md" in e for e in errors), errors)
+        self.assertNotIn("alice", "\n".join(errors))
+
+    def test_portability_flag_fails_closed_on_unscannable_public_evidence(self):
+        self._set_portability_flag(True)
+        self.tech_log.write_bytes(b"\xff\xfe\x00\x01not-utf8\n")
+        ev = copy.deepcopy(self.base)
+        ev["technical_checks"][0]["sha256"] = sha(self.tech_log.read_bytes())
+        errors = self._audit(self._resign(ev), published=False)
+        self.assertTrue(any("无法按 UTF-8 文本扫描的公开证据文件" in e for e in errors), errors)
+
+    def test_portability_flag_scans_raw_evidence_file_comments(self):
+        self._set_portability_flag(True)
+        self._write(self.base, published=False)
+        evidence_path = self.root / "docs/course-collection/reviews/demo-quality.yaml"
+        with evidence_path.open("a", encoding="utf-8") as handle:
+            handle.write("# raw comment: local copy at C:\\Users\\alice\\private\\candidate.yaml\n")
+        errors, _, _ = ctb.audit(self.root, check_site=False, check_math=False)
+        self.assertTrue(any("公开证据可移植性扫描未通过" in e for e in errors), errors)
+
+    def test_portability_flag_absent_or_false_keeps_2_7_evidence_compatible(self):
+        leak = r"D:\Workspace\02_Work\private\lesson-01.html；alice@example.com；token=ghp_" + "A1b2" * 9
+        for name, flag in (("absent", None), ("false", False)):
+            with self.subTest(name=name):
+                self._set_portability_flag(flag)
+                ev = copy.deepcopy(self.base)
+                ev["chapters"]["ch01"]["coverage"][0]["evidence"] = leak
+                errors = self._audit(self._resign(ev), published=False)
+                self.assertEqual(errors, [], (name, errors))
+
+    def test_top_level_portability_flag_applies_to_candidates(self):
+        self._set_portability_flag(True, level="policy")
+        self.assertEqual(self._audit(self.base, published=False), [])
+        ev = copy.deepcopy(self.base)
+        ev["chapters"]["ch01"]["coverage"][0]["evidence"] = "见 D:\\Workspace\\private\\lesson-01.html"
+        errors = self._audit(self._resign(ev), published=False)
+        self.assertTrue(any("公开证据可移植性扫描未通过" in e for e in errors), errors)
+
+    def test_invalid_portability_flag_type_fails_closed(self):
+        self._set_portability_flag("true")
+        errors = self._audit(self.base, published=False)
+        self.assertTrue(any("require_portable_public_evidence 必须是布尔值" in e for e in errors), errors)
 
     # positive fixtures / green paths
     def test_reviewing_candidate_passes_without_owner_approval(self):

@@ -32,3 +32,10 @@
 # checks 内有 CRLF 的 JSON/TXT/LOG，artifacts 内的 HTML/Source ZIP/PDF 亦按原字节绑定 SHA-256。
 docs/course-collection/reviews/regression-analysis-2.7/checks/* -text
 docs/course-collection/reviews/regression-analysis-2.7/artifacts/* binary
+
+# ITERLIGHT 2.8 新候选公开证据的字节保真：只覆盖 reviews/<reader>-2.8/ 新候选目录，
+# 不回溯 2.7 已批准路径，也不泛化到全仓。该目录下的审阅报告(.md)、质量证据(.yaml)、
+# 检查结果(.json/.txt/.log)与交付物都用原始字节参与 report_sha256 / 内容与发布绑定，
+# 因此禁止 EOL 转换；artifacts 再按 binary 标记（含 HTML 等文本型交付物）。
+docs/course-collection/reviews/*-2.8/** -text -eol
+docs/course-collection/reviews/*-2.8/artifacts/** binary

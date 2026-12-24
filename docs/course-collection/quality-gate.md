@@ -125,3 +125,50 @@ python -X utf8 tools/course-studio/test_ui.py
 - 负向项在最终候选对应实现后由同一测试实跑；与真实候选的对照：Reviewing 候选过（无批准），模拟 published 仅缺独立批准等具体失败，详见验收报告 §G。
 - 最终收尾 F1：先新增批准记录 Fail Closed 回归用例并观察到 10 项失败（空白/`null`/空映射/序列/标量被漏过，非法 scope/accepted_issues 类型触发未捕获 `TypeError`），随后把批准校验集中为 `_validate_owner_approval()` 的受控拒绝；质量门禁测试 **27/27 OK**。隔离临时批准夹具只在 `tempfile.TemporaryDirectory` 内有效；真实候选的独立批准文件仍不存在。
 - 真实 `check_textbooks` / `check_textbooks --self-test` / `validate-only` / `push-blog` 日志均在返工证据区，不以测试夹具代替真实运行。
+
+## 7. ITERLIGHT 2.8 新候选：公开证据可移植性与 Git 字节保真（C2b）
+
+> 本节只在可信政策声明 `require_portable_public_evidence` 时改变新候选的门禁行为。当前 2.7 `quality-policy.yaml` **没有**这个键，2.7 的 evidence、批准、指纹和既有行为保持不变；已提交 2.7 证据中的本机绝对路径按 2.8 计划原样保留并披露，不追改、不清洗、不重算哈希。C2b 的具体审计与实测见过程区 `work/iterlight-2.8/reviews/C2b-evidence-portability.md`。
+
+### 7.1 门禁标志与 Fail Closed 扫描
+
+- 可信政策可在**顶层**或 `pilots.<reader>` 声明布尔 `require_portable_public_evidence`。任一可信范围为 `true` 即启用；显式 `false` 只在没有任何范围为 `true` 时生效；存在非布尔值（如 `"true"`、`1`）直接报错阻断，不静默视为未启用。候选 evidence 不能设置/取消这个标志。
+- 启用后，`validate_quality` 扫描：质量证据 YAML **原文（含注释）**、解析后的全部字符串值，以及被证据引用的审阅/基线审阅/全书终审报告（`.md`）与技术检查证据文件（`.json`/`.txt`/`.log` 等）。任一命中即报错拒绝；错误只写“类别 + JSON 路径/文件:行”，不回显命中值。引用文件不是可扫描的 UTF-8 文本（解码失败或含 NUL）、读取失败或扫描抛出异常，同样阻断（Fail Closed）。
+- 拒绝类别：Windows 绝对盘符（含 JSON 转义的 `\\`；小写盘符仅当紧跟常见根目录时判定，避免把 LaTeX `i:\ \mu_i` 误报为盘符）、UNC 绝对路径、`C:\Users\...`/`/home/...`/`/Users/...`/`/root`/`$HOME`/`%USERPROFILE%`/`~/` 等用户或主目录路径、邮箱、私钥块、常见令牌前缀（如 `ghp_`、`github_pat_`、`sk-`、`xox?-`、`AKIA...`）、JWT、`Authorization`/`Bearer`、URL 内嵌口令，以及 `password|token|secret|api_key` 等带值赋值。
+- 定向扫描是启发式，不替代独立隐私审查：它**不扫描最终 deliverables（PDF/HTML/source ZIP）正文**，不能保证识别无标签的自由文本用户名或未知格式的凭据。`scan_public_evidence_document()` 返回空列表只表示本次命中的模式集合为空，不能宣称现实身份或隐私绝对安全。
+
+### 7.2 新候选生成器的净化辅助（`tools/course-catalog/evidence_privacy.py`）
+
+| 函数 | 用途 |
+| --- | --- |
+| `sanitize_text(text, repo_root=..., workspace_root=...)` | repo 内绝对路径 → repo 相对 POSIX 路径；workspace 内（repo 外）路径 → workspace 相对路径；其他本机绝对路径/用户目录 → `<local-path>`；邮箱 → `<redacted-email>`；凭据 → `<redacted-secret>`。只返回新字符串，不写文件。 |
+| `sanitize_public_evidence(value, ...)` | 对 dict/list/字符串递归净化，返回新对象，不修改调用者对象。 |
+| `portable_environment(env, keep=("os","platform","python_version","tool_versions","runner"), ...)` | 环境描述**只保留 allowlist 字段**并净化其值；`hostname`/`username`/`cwd`/令牌等默认整项丢弃。 |
+| `scan_text` / `scan_public_evidence` / `scan_public_evidence_document` | 与门禁共用扫描器；命中结果只有 `kind` 与 `location`，不含命中值。 |
+
+使用顺序：**先生成并净化技术检查/日志摘要/环境描述，再生成 evidence、计算两层指纹、送独立审阅、最后由所有者单独批准**。原始浏览器/DOM dump、完整命令日志与环境原文留在 `work/iterlight-2.8/` 私有过程区；公开记录只写原始文件的 sha256/bytes 与必要的去标识摘要，不把原始日志整份复制到公开证据。辅助函数**不得**用于已批准 2.7 证据或已经签名的证据；门禁也不会自动“洗白”命中内容——它只拒绝，由候选在审阅与批准之前重新生成/修正。
+
+### 7.3 `.gitattributes` 新候选路径与 checkout 字节保真
+
+- 新候选公开证据目录约定为 `docs/course-collection/reviews/<reader>-2.8/`（当前 2.7 为 `regression-analysis-2.7/`）。其 `evidence/` 可放审阅报告、质量证据 YAML、检查 JSON/LOG；`artifacts/` 放候选最终交付物；`checks/` 等子目录同样被覆盖。
+- `.gitattributes` 仅对**新 2.8 候选目录**新增规则（按 2.7 套件既有路径命名习惯）：
+
+  ```gitattributes
+  docs/course-collection/reviews/*-2.8/** -text -eol
+  docs/course-collection/reviews/*-2.8/artifacts/** binary
+  ```
+
+  它不匹配 2.7 路径、不泛化到全仓。整个新候选目录禁止 EOL/编码转换（包括 `.md` 报告、`.yaml` 证据、`.json`/`.txt`/`.log` 检查记录），`artifacts` 再按 binary 标记（含 HTML 等文本型交付物）。若完整候选最终选用不匹配 `*-2.8` 的目录，必须同步调整规则并重跑下述探针，不能依赖“碰巧一致”。
+- 复跑字节探针：`python -X utf8 ../work/iterlight-2.8/scripts/c2b_git_bytes_check.py`。脚本只用临时 Git 仓库，复制当前 `.gitattributes` 作为唯一属性来源，分别以 `core.autocrlf=true/false` 全新 clone 并 `reset --hard`，比较每个夹具原始字节的 SHA-256；覆盖新 evidence 的 CRLF/LF/混合换行、新审阅报告/检查 JSON/LOG、artifact HTML/PDF、既有 2.7 已钉路径与不相关 `.md` 正向对照。绿色结果应为 9/9 通过且 `all_passed=true`；探针红→绿记录和实际 `git check-attr`/`ls-files --eol` 输出在 `work/iterlight-2.8/evidence/c2b-git-bytes-*`。既有 2.7 根目录 `.md` 审阅报告并未新增属性（按本轮“不改动 2.7”的范围），在 `core.autocrlf=true` 的全新 Windows clone 上仍可能被转成 CRLF；CI/Linux 或当前工作树不受影响，此既有风险已在 C2b 报告披露。
+
+### 7.4 复跑清单
+
+```powershell
+cd my-blog
+python -X utf8 tools/course-catalog/test_quality_gate.py              # 40 项：27 旧 + 5 辅助 + 8 可移植性门禁
+python -X utf8 tools/course-catalog/test_quality_gate.py -k portability
+python -X utf8 tools/course-catalog/check_textbooks.py --self-test
+python -X utf8 tools/course-catalog/check_textbooks.py --no-self-test --no-site --no-math
+python -X utf8 ../work/iterlight-2.8/scripts/c2b_git_bytes_check.py
+python -X utf8 ../work/iterlight-2.8/scripts/c2b_audit_2_7.py         # 只读披露，不改 2.7
+```
