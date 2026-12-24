@@ -35,6 +35,7 @@ courses:
     subject: statistics           # 必须在 subjects 中声明
     intro: 课程介绍
     status: published            # draft | reviewing | published
+    updated: '2026-12-24'         # 可选；本课程目录条目的最近更新日，缺省回退 meta.updated
     resource_groups:              # 顺序即页面顺序；空分组不展示
       - {id: main, title: 主要学习资源}
       - {id: reference, title: 官方资料与参考书}
@@ -66,6 +67,7 @@ courses:
 5. 草稿课程可以是 `resources: []`（Course Studio 新建课程就是这个状态）；`draft`/`reviewing` 的课程、资源、章节和读本都不进入公开页面、搜索或索引。
 6. `primary`、`official` 为可选布尔值；其他未知字段不应依赖——需要新字段时同步改校验器与快照格式。
 7. `resource_groups` 的顺序决定课程页分组顺序；组内资源顺序由 `resources` 中的出现顺序决定。
+8. `courses[].updated` 为可选 ISO 日期：存在时该课程的主页日期取它，缺省时回退共享 `meta.updated`，所以旧数据无需迁移。`meta.updated` 是目录级共享日期，不因单门课程的新建、保存或 PDF 登记而刷新；单课程有内容变化时只写目标课程的 `updated`，重复保存/登记同一内容是无写入的 no-op（仍走只读门禁，不刷新任何日期）。`export_manifest.py` 校验该字段并把可选值带入 JSON 快照（Markdown 在已发布课程下显示「更新」）。
 
 **状态含义**：`draft` 草稿（未进入审阅）；`reviewing` 已提交审阅但不可公开；`published` 已通过门禁、可公开。课程与资源的公开状态还要求其 `reader` 与章节一致。`published` 并不意味着内容永久冻结：任何正文保存都会把该章撤回 `reviewing` 并使其旧审校绑定失效。
 

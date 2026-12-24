@@ -13,6 +13,8 @@
 {{- range $catalog.courses -}}
   {{- $course := . -}}
   {{- if ne $course.status "published" -}}{{- continue -}}{{- end -}}
+  {{- /* 课程自己的日期只影响本课程；没有该字段的旧课程沿用共享 meta.updated。 */ -}}
+  {{- $updated := $course.updated | default $catalog.meta.updated -}}
   {{- $manualHome := fileExists (printf "content/courses/%s/_index.md" $course.id) -}}
   {{- if not $manualHome -}}
     {{- $.AddPage (dict
@@ -21,7 +23,7 @@
         "layout" "book-home"
         "title" $course.title
         "description" $course.intro
-        "dates" (dict "date" (time.AsTime $catalog.meta.updated) "lastmod" (time.AsTime $catalog.meta.updated))
+        "dates" (dict "date" (time.AsTime $updated) "lastmod" (time.AsTime $updated))
         "params" (dict
           "courseId" $course.id
           "hiddenInRss" true

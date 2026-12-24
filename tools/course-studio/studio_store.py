@@ -150,6 +150,10 @@ class StudioStore:
     def run_export(self) -> None:
         self.run_check("tools/course-catalog/export_manifest.py", timeout=90)
 
+    def run_export_check(self) -> None:
+        # Read-only form for no-op saves: validate without refreshing snapshots.
+        self.run_check("tools/course-catalog/export_manifest.py", "--check", timeout=90)
+
     def run_textbook_source_check(self) -> None:
         # check-textbooks.mjs 自己寻找带 PyYAML 的 Python；--no-site 不需要先构建。
         cmd = ["node", "scripts/check-textbooks.mjs", "--no-site", "--no-math", "--no-self-test"]
@@ -401,9 +405,9 @@ class StudioStore:
             "resources": [],
         }
         course = self._normalise_course({**defaults, **payload, "status": "draft"})
+        course["updated"] = _now_date()
         candidate = copy.deepcopy(catalog)
         candidate.setdefault("courses", []).append(course)
-        candidate.setdefault("meta", {})["updated"] = _now_date()
         backup = self.backup([self.catalog_path, self.root / "docs/course-collection/course-resource-manifest.json", self.root / "docs/course-collection/course-resource-manifest.md"])
         try:
             self.write_atomic(self.catalog_path, _dump_catalog(candidate))
@@ -424,9 +428,18 @@ class StudioStore:
         if existing is None:
             raise StoreError("未知课程", 404, "COURSE_NOT_FOUND")
         course = self._normalise_course(payload["course"], existing)
+        # Course content belongs to this course only; the shared meta.updated is
+        # the fallback for legacy courses without their own date.
+        if {key: value for key, value in course.items() if key != "updated"} == {
+            key: value for key, value in existing.items() if key != "updated"
+        }:
+            self.run_export_check()
+            if course["status"] == "published":
+                self.run_textbook_source_check()
+            return self.course_detail(course["id"])
+        course["updated"] = _now_date()
         candidate = copy.deepcopy(catalog)
         candidate["courses"][index] = course
-        candidate.setdefault("meta", {})["updated"] = _now_date()
         paths = [self.catalog_path, self.root / "docs/course-collection/course-resource-manifest.json", self.root / "docs/course-collection/course-resource-manifest.md"]
         backup = self.backup(paths)
         try:
@@ -517,28 +530,44 @@ class StudioStore:
             raise StoreError("PDF 目标必须以 .pdf 结尾", 400, "PDF_PATH_INVALID")
 
         course["resources"] = resources
-        candidate = copy.deepcopy(catalog)
-        candidate["courses"][index] = course
-        candidate.setdefault("meta", {})["updated"] = _now_date()
-        paths = [
-            self.catalog_path,
-            self.root / "docs/course-collection/course-resource-manifest.json",
-            self.root / "docs/course-collection/course-resource-manifest.md",
-            target,
-        ]
-        backup = self.backup(paths)
-        try:
-            target.parent.mkdir(parents=True, exist_ok=True)
-            tmp = target.with_name(target.name + f".{os.getpid()}.tmp")
-            shutil.copyfile(source, tmp)
-            os.replace(tmp, target)
-            self.write_atomic(self.catalog_path, _dump_catalog(candidate))
-            self.run_export()
+        pdf_changed = not target.is_file()
+        if not pdf_changed:
+            pdf_changed = (
+                target.stat().st_size != size
+                or _sha256_bytes(target.read_bytes()) != _sha256_bytes(source.read_bytes())
+            )
+        content_changed = resources != existing_course.get("resources", []) or pdf_changed
+        if content_changed:
+            # A single-course registration moves only this course's own date;
+            # repeated identical registrations are a true no-op.
+            course["updated"] = _now_date()
+            candidate = copy.deepcopy(catalog)
+            candidate["courses"][index] = course
+            paths = [
+                self.catalog_path,
+                self.root / "docs/course-collection/course-resource-manifest.json",
+                self.root / "docs/course-collection/course-resource-manifest.md",
+                target,
+            ]
+            backup = self.backup(paths)
+            try:
+                target.parent.mkdir(parents=True, exist_ok=True)
+                tmp = target.with_name(target.name + f".{os.getpid()}.tmp")
+                shutil.copyfile(source, tmp)
+                os.replace(tmp, target)
+                self.write_atomic(self.catalog_path, _dump_catalog(candidate))
+                self.run_export()
+                if course.get("status") == "published":
+                    self.run_textbook_source_check()
+            except Exception:
+                self.restore(backup, paths)
+                raise
+        else:
+            # A no-op still proves the existing catalog/snapshots pass the same
+            # gates, but is read-only and never refreshes any date.
+            self.run_export_check()
             if course.get("status") == "published":
                 self.run_textbook_source_check()
-        except Exception:
-            self.restore(backup, paths)
-            raise
         detail = self.course_detail(course_id)
         return {
             **detail,

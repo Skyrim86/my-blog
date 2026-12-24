@@ -108,6 +108,8 @@ def validate(data):
             raise ValueError(f"{where}.subject 未在 subjects 声明：{course['subject']}")
         if course["status"] not in STATUSES:
             raise ValueError(f"{where}.status 应为 {'/'.join(sorted(STATUSES))}")
+        if "updated" in course:
+            verify_date(course["updated"], f"{where}.updated")
         if course["status"] == "published":
             published_courses += 1
 
@@ -205,8 +207,10 @@ def render(data: dict) -> str:
             f"- 标识：`{course['id']}`",
             f"- 学科：{subject_names[course['subject']]}",
             f"- 简介：{course['intro']}",
-            "",
         ]
+        if course.get("updated"):
+            lines.append(f"- 更新：{course['updated']}")
+        lines.append("")
         groups = {g["id"]: g for g in course["resource_groups"]}
         for group_id, group in groups.items():
             items = [r for r in course["resources"] if r["group"] == group_id and r["status"] == "published"]
