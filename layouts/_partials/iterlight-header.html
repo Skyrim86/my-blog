@@ -18,7 +18,7 @@
     </a>
     <nav class="il-nav" aria-label="{{ i18n "roomNavMain" }}">
       {{- range $nav }}
-      <a href="{{ .url }}"{{ if .current }} aria-current="page"{{ end }}>{{ .name }}</a>
+      <a href="{{ .url }}"{{ if .current }} aria-current="page"{{ end }}>{{ .name }}{{ if .current }}<span class="il-nav-indicator" aria-hidden="true"></span>{{ end }}</a>
       {{- end }}
     </nav>
     <div class="il-tools">

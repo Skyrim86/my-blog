@@ -11,6 +11,9 @@
      0 → 1 透明度并上移 4px 落定。只动 opacity / transform，不做 blur / mask。
    - 共享外壳（.il-header/.il-footer 与 PaperMod 的 .header/.footer）具名、不参与 root 位移，
      直接换成新页快照：导航稳定，没有 250ms 的 group 位移或交叉淡化。
+   - 五栏目活动指示器（.il-nav-indicator，当前栏目链接里的 2px 蓝线）单独具名：
+     旧页与目标页各一枚同名快照，由浏览器把同一根线从旧栏目位置移到新栏目位置，
+     宽度也随目标文字变化；220ms 缓动，不做弹跳。无 JS、无链接拦截。
    - 读本（baseof 给 book-chapter 的 <html> 加 .il-reader）：仅 120ms 透明度，不位移。
    - 不拦截链接、不等网络：浏览器原生跨文档过渡；不支持 @view-transition 的浏览器忽略它。
    - 明暗切换（static/bell/tone.js 的 eclipse / quiet）在下方用更具体的 theme-* 规则
@@ -91,6 +94,27 @@ html.il-reader::view-transition-new(root) {
   mix-blend-mode: normal;
 }
 
+/* ── 五栏目活动指示器：同一根线跨文档移动 ────────────────────────────────
+   只有当前栏目链接里才渲染 .il-nav-indicator（见 iterlight-header.html）。
+   它从 il-site-header 快照里单独抽出：旧页新页同名，浏览器默认的 group
+   动画负责位置；尺寸不同（栏目文字宽度不同）时浏览器同时插值 width，
+   所以宽度贴合目标文字。新快照直接不透明、旧快照隐藏，画面里始终只有
+   一根 2px 蓝线在走，而不是两条线交叉淡化。--il-dur-base 是既有 220ms
+   令牌；缺少令牌的旧页面上回退到同样的 220ms 与既有缓动。 */
+::view-transition-group(il-nav-indicator) {
+  z-index: 3;
+  animation-duration: var(--il-dur-base, 220ms);
+  animation-timing-function: var(--il-ease, cubic-bezier(0.2, 0.72, 0.2, 1));
+}
+::view-transition-image-pair(il-nav-indicator) { isolation: isolate; }
+::view-transition-old(il-nav-indicator),
+::view-transition-new(il-nav-indicator) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(il-nav-indicator) { opacity: 0; }
+::view-transition-new(il-nav-indicator) { opacity: 1; }
+
 /* ── 减少动态 ───────────────────────────────────────────────────────────
    不跑任何过渡：旧快照直接隐藏、新快照直接完整显示（动画 none 时 UA 的 plus-lighter
    关键帧也不生效，这里显式写 normal 与 opacity，避免任何混合/叠影）。 */
@@ -111,7 +135,7 @@ html.il-reader::view-transition-new(root) {
    artwork and text arrive together. Reader pages use a quiet crossfade
    (html.theme-quiet). 这些规则在切页规则之后，用更具体的选择器把 root 的
    il-page-enter / il-reader-enter 覆盖为 none —— 明暗切换不会叠加切页动画。 */
-html.theme-switching :is(.il-header, .il-footer, .header, .footer) { view-transition-name: none; }
+html.theme-switching :is(.il-header, .il-footer, .header, .footer, .il-nav-indicator) { view-transition-name: none; }
 html.theme-switching::view-transition { pointer-events: none; }
 html.theme-switching::view-transition-group(root) { animation: none; }
 html.theme-switching::view-transition-old(root),

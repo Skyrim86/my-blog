@@ -37,6 +37,13 @@ body.il-page code, body.il-page pre, body.il-page kbd, body.il-page samp { font-
    scripts/check-css-split.mjs. */
 :where(body.il-page p) { margin: 0; }
 body.il-page > .main, body.il-page > main { width: 100%; max-width: none; flex: 1; padding: 0; }
+/* baseof also puts il-<section> on <body>. On these two rooms that collides with
+   the component-level `.il-courses` / `.il-library` top padding, which pushed the
+   sticky header 43–46px down and made the shared shell jump between pages.
+   Keep that top padding on the in-main <article>; the page shell itself stays
+   flush so the navigation and its indicator share one origin on every room. */
+body.il-page.il-courses,
+body.il-page.il-library { padding-top: 0; }
 body.il-page .skip-link {
   position: fixed; z-index: 500; left: 14px; top: 10px; transform: translateY(-180%);
   padding: 10px 16px; background: var(--il-ink); color: var(--il-paper) !important;
@@ -137,8 +144,18 @@ html[data-theme="dark"] .il-btn--light:hover { background: var(--il-acid); borde
   background: var(--il-blue); transition: right var(--il-dur-base) var(--il-ease);
 }
 .il-nav a:hover, .il-nav a[aria-current] { color: var(--il-ink) !important; }
-.il-nav a:hover::after, .il-nav a[aria-current]::after { right: 0; }
+.il-nav a:hover::after { right: 0; }
 .il-nav a[aria-current] { font-weight: 750; }
+/* The active room's underline is a real child of its link (the template emits it
+   once, only for the current room). Keeping it out of ::after gives the shared
+   View Transitions layer something to name and glide across documents; without
+   View Transitions it is simply the same static 2px bar. Hover keeps the existing
+   per-link ::after sweep. */
+.il-nav-indicator {
+  position: absolute; left: 0; right: 0; bottom: 7px; height: 2px;
+  display: block; background: var(--il-blue); pointer-events: none;
+  view-transition-name: il-nav-indicator;
+}
 .il-tools { display: flex; align-items: center; gap: 7px; flex: none; }
 .il-search-link {
   display: inline-flex; align-items: center; gap: 6px; min-height: 42px; padding: 0 8px;
