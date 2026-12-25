@@ -54,6 +54,9 @@
     courseId: null,
     loading: false,
     busy: false,
+    targetSelection: null,
+    targetNeedsReselect: false,
+    missingCourseId: null,
   };
 
   function E(tag, className, text) {
@@ -136,12 +139,51 @@
     return state.data.courses.find((course) => course.id === state.courseId) || null;
   }
 
+  function targetKey(target) {
+    return `${target.kind}:${target.id}`;
+  }
+
+  function hasDraftQuote() {
+    return Boolean(($('cc-quote')?.value || '').trim());
+  }
+
+  function getSelectedTarget(course) {
+    if (!course || state.targetNeedsReselect) return null;
+    const key = $('cc-target')?.value || '';
+    if (!key) return null;
+    const target = (course.feedback_targets || []).find((item) => targetKey(item) === key);
+    if (!target) return null;
+    if (!state.targetSelection
+      || state.targetSelection.key !== key
+      || state.targetSelection.sha256 !== target.sha256) return null;
+    return target;
+  }
+
+  function applyControlLocks() {
+    const locked = state.loading || state.busy;
+    const course = currentCourse();
+    const refresh = $('cc-refresh');
+    const kind = $('cc-kind');
+    const target = $('cc-target');
+    const submit = $('cc-submit');
+    const quote = $('cc-quote');
+    if (refresh) refresh.disabled = locked;
+    if (kind) kind.disabled = locked || !course;
+    if (target) target.disabled = locked || !course || target.options.length === 0;
+    if (quote) quote.readOnly = state.busy;
+    if (submit) submit.disabled = locked || !getSelectedTarget(course);
+    for (const button of document.querySelectorAll('.cc-course-button')) button.disabled = locked;
+  }
+
   function updateTargetMeta() {
     const course = currentCourse();
-    const select = $('cc-target');
     const meta = $('cc-target-meta');
-    if (!course || !select || !meta) return;
-    const target = course.feedback_targets.find((item) => String(item.index) === select.value);
+    if (!meta) return;
+    if (state.targetNeedsReselect) {
+      meta.textContent = '原绑定目标的内容已变化或已不存在；请在上方重新选择目标后再提交，未提交原文仍保留。';
+      return;
+    }
+    const target = getSelectedTarget(course);
     meta.textContent = target
       ? `将绑定：${target.path} · SHA-256 ${shortHash(target.sha256)}（提交时重新核对，过期会拒绝）`
       : '当前反馈类型没有可绑定的真实目标。';
@@ -151,33 +193,68 @@
     const course = currentCourse();
     const kindSelect = $('cc-kind');
     const targetSelect = $('cc-target');
-    const submit = $('cc-submit');
-    if (!course || !kindSelect || !targetSelect || !submit) return;
+    if (!course || !kindSelect || !targetSelect) {
+      updateTargetMeta();
+      applyControlLocks();
+      return;
+    }
     const kind = kindSelect.value;
+    const allowedKinds = COMPAT[kind] || [];
+    const allTargets = course.feedback_targets || [];
+    const selectable = [];
     targetSelect.replaceChildren();
-    for (const kindKey of (COMPAT[kind] || [])) {
+    for (const kindKey of allowedKinds) {
       if (!TARGET_LABELS[kindKey]) continue;
-      const targets = (course.feedback_targets || []).filter((target) => target.kind === kindKey);
+      const targets = allTargets.filter((target) => target.kind === kindKey);
       if (!targets.length) continue;
       const group = E('optgroup');
       group.label = TARGET_LABELS[kindKey];
       for (const target of targets) {
         const option = E('option', '', `${target.label}${target.kind === 'candidate' ? ` · ${target.id}` : ''}`);
-        option.value = String(target.index);
+        option.value = targetKey(target);
         group.append(option);
+        selectable.push(target);
       }
       targetSelect.append(group);
     }
-    const hasTarget = targetSelect.options.length > 0;
-    targetSelect.disabled = !hasTarget || state.busy;
-    submit.disabled = !hasTarget || state.busy;
+    if (!state.targetNeedsReselect && state.targetSelection) {
+      const prior = state.targetSelection;
+      const current = allTargets.find((target) => targetKey(target) === prior.key);
+      const stillAllowed = current && allowedKinds.includes(current.kind);
+      if (stillAllowed && current.sha256 === prior.sha256) {
+        state.targetSelection = { key: prior.key, sha256: prior.sha256 };
+        targetSelect.value = prior.key;
+      } else {
+        // The target changed or vanished since the draft was written. Never fall back
+        // to the first option; require an explicit new selection.
+        state.targetNeedsReselect = true;
+      }
+    }
+    if (!state.targetNeedsReselect && !state.targetSelection) {
+      const first = selectable[0] || null;
+      state.targetSelection = first ? { key: targetKey(first), sha256: first.sha256 } : null;
+      if (first) targetSelect.value = state.targetSelection.key;
+    }
+    if (state.targetNeedsReselect) {
+      const placeholder = E('option', '', '请重新选择目标（原目标内容已变化或已不存在）');
+      placeholder.value = '';
+      placeholder.disabled = true;
+      placeholder.selected = true;
+      targetSelect.prepend(placeholder);
+      targetSelect.value = '';
+    }
     updateTargetMeta();
+    applyControlLocks();
   }
 
   function renderCourseList() {
     const list = $('cc-course-list');
     clear(list);
     list.append(E('p', 'cc-course-list-title', 'COURSEFORGE LIBRARY'));
+    if (!state.data) {
+      list.append(empty('课程库暂不可用，未显示旧数据。'));
+      return;
+    }
     const courses = state.data?.courses || [];
     if (!courses.length) {
       list.append(empty('课程库中没有课程。'));
@@ -187,6 +264,7 @@
       const blockers = course.status?.blockers || [];
       const button = E('button', 'cc-course-button');
       button.type = 'button';
+      button.dataset.courseId = course.id;
       button.setAttribute('aria-pressed', String(course.id === state.courseId));
       button.append(E('span', 'cc-course-id', course.id));
       button.append(E('span', 'cc-course-title', course.title));
@@ -196,11 +274,23 @@
       if (course.collaboration?.length) meta.append(E('span', '', `${course.collaboration.length} 条协作`));
       button.append(meta);
       button.addEventListener('click', () => {
-        if (state.busy || state.courseId === course.id) return;
+        if (state.busy || state.loading || state.courseId === course.id) return;
+        if (hasDraftQuote()) {
+          setFormStatus('还有未提交的反馈原文；请先提交，或清空原文后再切换课程（避免把原文绑到别的课程）。', 'error');
+          const currentButton = [...list.querySelectorAll('.cc-course-button')]
+            .find((item) => item.dataset.courseId === state.courseId);
+          currentButton?.focus();
+          return;
+        }
         state.courseId = course.id;
-        $('cc-quote').value = '';
+        state.targetSelection = null;
+        state.targetNeedsReselect = false;
+        state.missingCourseId = null;
         setFormStatus('');
         render();
+        const selectedButton = [...list.querySelectorAll('.cc-course-button')]
+          .find((item) => item.dataset.courseId === course.id);
+        selectedButton?.focus();
       });
       list.append(button);
     }
@@ -217,11 +307,13 @@
     return dl;
   }
 
-  function reviewBadge(reviews) {
+  function reviewBadge(chapter) {
+    const reviews = chapter?.reviews;
     const keys = ['fidelity', 'specialist', 'language'];
     const values = keys.map((key) => reviews?.[key]?.status);
     const passed = values.filter((value) => value === 'passed').length;
     if (!values.some(Boolean)) return badge('未记录审阅');
+    if (chapter?.reviews_current !== true) return badge('审阅已过期 · 需重新审阅', 'danger');
     if (values.some((value) => value === 'failed')) return badge(`${passed}/3 通过 · 有未通过`, 'danger');
     if (passed === 3) return badge('三向审阅通过', 'ok');
     return badge(`${passed}/3 已通过`, 'warn');
@@ -298,7 +390,12 @@
       const row = E('p', 'cc-candidate-meta');
       row.style.marginTop = '12px';
       row.append('全书审阅：');
-      row.append(badge(review.status || 'unknown', review.status === 'passed' ? 'ok' : 'warn'));
+      if (course.book_review_current === true) {
+        row.append(badge(review.status || 'unknown', review.status === 'passed' ? 'ok' : 'warn'));
+      } else {
+        row.append(badge('已过期 · 需重新审阅', 'danger'));
+        row.append(` 原记录 ${review.status || 'unknown'} 不再对应当前全书内容`);
+      }
       row.append(` ${review.reviewer || '—'} · ${fmtTime(review.reviewed_at)}`);
       box.append(row);
     } else if (build) {
@@ -317,11 +414,12 @@
       const row = E('p', 'cc-candidate-meta');
       row.style.marginTop = '6px';
       row.append(`部署验证：commit ${shortHash(verification.commit)} · `);
-      const verified = typeof verification.verified === 'boolean'
-        ? verification.verified
-        : Boolean(verification.verified_head && !verification.follow_up_commits?.length
-          && (!verification.commit || verification.verified_head === verification.commit));
-      row.append(badge(verified ? '部署验证匹配当前提交' : '部署未验证', verified ? 'ok' : 'warn'));
+      const releaseVerification = course.release_verification || {};
+      const verified = releaseVerification.verified === true;
+      row.append(badge(verified ? '部署验证有效（CourseForge 派生）' : '部署验证未生效', verified ? 'ok' : 'warn'));
+      if (releaseVerification.follow_up_commit_count > 0) {
+        row.append(` · 发布后站点后继提交 ${releaseVerification.follow_up_commit_count} 个`);
+      }
       box.append(row);
     }
     if (!result && !verification) {
@@ -437,7 +535,7 @@
       wrap.append(E('span', 'cc-chapter-title', chapter.title || chapter.id));
       wrap.append(E('span', 'cc-chapter-id', `${chapter.id} · 正文 ${shortHash(chapter.manuscript_sha256)} · ${chapter.manuscript_bytes ?? '—'} B`));
       item.append(wrap);
-      item.append(reviewBadge(chapter.reviews));
+      item.append(reviewBadge(chapter));
       list.append(item);
     });
     box.append(list);
@@ -473,8 +571,10 @@
     if (!course) {
       for (const id of ['cc-stage', 'cc-artifacts', 'cc-candidates', 'cc-decisions', 'cc-plan', 'cc-history']) clear($(id));
       $('cc-target').replaceChildren();
-      $('cc-submit').disabled = true;
-      $('cc-target-meta').textContent = '没有可用的课程。';
+      $('cc-target-meta').textContent = state.missingCourseId
+        ? `原选择课程 ${state.missingCourseId} 已不在课程库；未提交原文仍保留，请先清空原文再手动选择另一门课程。`
+        : '没有可用的课程。';
+      applyControlLocks();
       return;
     }
     renderStage(course);
@@ -488,50 +588,71 @@
   async function loadOverview(options) {
     if (state.loading) return;
     state.loading = true;
-    const refresh = $('cc-refresh');
-    if (refresh) refresh.disabled = true;
+    applyControlLocks();
     setStatus('正在读取真实 CourseForge 课程库与产物…', '');
     try {
       const payload = await apiJson('/api/course-collab/overview');
       state.data = payload;
       const courses = Array.isArray(payload.courses) ? payload.courses : [];
-      for (const course of courses) {
-        for (const [index, target] of (course.feedback_targets || []).entries()) target.index = index;
-      }
-      if (!state.courseId || !courses.some((course) => course.id === state.courseId)) {
+      const priorCourseId = state.courseId;
+      const priorStillExists = Boolean(priorCourseId && courses.some((course) => course.id === priorCourseId));
+      if (!priorCourseId) {
         state.courseId = courses[0]?.id || null;
+        state.targetSelection = null;
+        state.targetNeedsReselect = false;
+        state.missingCourseId = null;
+      } else if (!priorStillExists) {
+        if (hasDraftQuote()) {
+          // Preserve the draft and never fall back to another course while it is unsent.
+          state.missingCourseId = priorCourseId;
+          state.targetSelection = null;
+          state.targetNeedsReselect = false;
+        } else {
+          state.courseId = courses[0]?.id || null;
+          state.targetSelection = null;
+          state.targetNeedsReselect = false;
+          state.missingCourseId = null;
+        }
+      } else {
+        state.missingCourseId = null;
       }
       render();
       const selected = currentCourse();
-      const summary = selected
-        ? `已读取真实课程库 ${payload.library || ''}：${courses.length} 门课程 · 当前 ${selected.id}`
-        : `已读取真实课程库 ${payload.library || ''}，但其中没有课程。`;
-      if (!options?.quietSuccess) setStatus(summary, 'ok');
-      else setStatus(summary, 'ok');
+      if (state.missingCourseId) {
+        setStatus(
+          `原选择课程 ${state.missingCourseId} 已不在课程库；未提交原文仍保留。请先清空原文，再手动选择另一门课程。`,
+          'error'
+        );
+      } else if (selected) {
+        setStatus(`已读取真实课程库 ${payload.library || ''}：${courses.length} 门课程 · 当前 ${selected.id}`, 'ok');
+      } else {
+        setStatus(`已读取真实课程库 ${payload.library || ''}，但其中没有课程。`, '');
+      }
     } catch (err) {
       state.data = null;
-      state.courseId = null;
+      // Keep state.courseId, targetSelection and draft so a retry cannot silently
+      // rebind an unsent quote to another course or target.
       render();
+      const draftNote = hasDraftQuote()
+        ? ' 未提交原文仍保留；重试读取成功后仍停留原课程，不会自动改绑。'
+        : '';
       setStatus(
-        `无法读取 CourseForge：${err.message}${err.code ? `（${err.code}）` : ''}。请检查 COURSEFORGE_HOME / COURSEFORGE_LIBRARY 与 .venv；界面不会显示旧缓存或假状态。`,
+        `无法读取 CourseForge：${err.message}${err.code ? `（${err.code}）` : ''}。请检查 COURSEFORGE_HOME / COURSEFORGE_LIBRARY 与 .venv；界面不会显示旧缓存或假状态。${draftNote}`,
         'error'
       );
     } finally {
       state.loading = false;
-      if (refresh) refresh.disabled = false;
-      if (state.busy) $('cc-submit').disabled = true;
+      applyControlLocks();
     }
   }
 
   async function submitFeedback(event) {
     event.preventDefault();
-    if (state.busy) return;
+    if (state.busy || state.loading) return;
     const course = currentCourse();
     const quote = $('cc-quote').value.trim();
-    const targetSelect = $('cc-target');
-    const target = course?.feedback_targets.find((item) => String(item.index) === targetSelect.value);
-    if (!course || !target) {
-      setFormStatus('没有可绑定的真实目标，未提交。', 'error');
+    if (!course) {
+      setFormStatus('课程库当前不可用或没有选中的课程，未提交。', 'error');
       return;
     }
     if (!quote) {
@@ -539,10 +660,19 @@
       $('cc-quote').focus();
       return;
     }
+    const target = getSelectedTarget(course);
+    if (!target) {
+      setFormStatus(
+        state.targetNeedsReselect
+          ? '原绑定目标的内容已变化或已不存在；请在上方重新选择目标后再提交，未提交原文仍保留。'
+          : '没有可绑定的真实目标，未提交。',
+        'error'
+      );
+      if (state.targetNeedsReselect) $('cc-target').focus();
+      return;
+    }
     state.busy = true;
-    const submit = $('cc-submit');
-    submit.disabled = true;
-    targetSelect.disabled = true;
+    applyControlLocks();
     setFormStatus('正在写入课程 collaboration.yaml 并核对目标哈希…', '');
     try {
       const entry = await apiJson('/api/course-collab/feedback', {
@@ -559,7 +689,8 @@
       });
       $('cc-quote').value = '';
       state.busy = false;
-      await loadOverview({ quietSuccess: true });
+      applyControlLocks();
+      await loadOverview();
       if (state.data) {
         setStatus(`已把协作反馈 ${entry.id} 追加到 ${course.id} · ${entry.target_path}；课程阶段与发布状态未改变。`, 'ok');
         setFormStatus(`已记录 ${entry.id}，并重新读取真实状态。`, 'ok');
@@ -569,6 +700,9 @@
       $('cc-quote').focus();
     } catch (err) {
       state.busy = false;
+      if (err.code === 'COLLAB_TARGET_STALE' || err.code === 'COLLAB_TARGET_MISMATCH') {
+        state.targetNeedsReselect = true;
+      }
       rebuildTargets();
       const hint = ERROR_HINTS[err.code] ? ` ${ERROR_HINTS[err.code]}` : (err.status === 409 ? ' 请刷新后核对目标内容再提交。' : '');
       setFormStatus(
@@ -577,22 +711,37 @@
       );
     } finally {
       state.busy = false;
-      if ($('cc-kind') && $('cc-target')) rebuildTargets();
-      submit.disabled = targetSelect.options.length === 0;
+      applyControlLocks();
     }
   }
 
   function bind() {
     if (!$('panel-collab')) return;
     $('cc-refresh')?.addEventListener('click', () => {
+      if (state.loading || state.busy) return;
       setFormStatus('');
       void loadOverview();
     });
     $('cc-kind')?.addEventListener('change', () => {
+      if (state.loading || state.busy) return;
       setFormStatus('');
+      // Changing the kind is an explicit new choice; pick the first compatible target
+      // instead of carrying a selection that may no longer be allowed.
+      state.targetSelection = null;
+      state.targetNeedsReselect = false;
       rebuildTargets();
     });
-    $('cc-target')?.addEventListener('change', updateTargetMeta);
+    $('cc-target')?.addEventListener('change', () => {
+      if (state.loading || state.busy) return;
+      const course = currentCourse();
+      const key = $('cc-target').value;
+      const target = (course?.feedback_targets || []).find((item) => targetKey(item) === key);
+      if (!target) return;
+      state.targetSelection = { key, sha256: target.sha256 };
+      state.targetNeedsReselect = false;
+      updateTargetMeta();
+      applyControlLocks();
+    });
     $('cc-feedback-form')?.addEventListener('submit', submitFeedback);
   }
 

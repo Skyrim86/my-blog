@@ -56,6 +56,7 @@ test('课程协作工位：真实读写接口、绑定目标、错误状态与�
   const app = await read('tools/admin/ui/app.js')
   assert.match(app, /const TABS = \[[^\]]*'collab'[^\]]*\]/)
   assert.match(app, /if \(name === 'collab'\) \{ window\.CourseCollab\?\.activate\?\.\(\); return; \}/)
+  assert.match(app, /去「课程 · 协作与反馈」[^\n]*activateTab\('collab'\)/)
   assert.doesNotMatch(app, /PREVIEW_TABS = new Set\([^)]*'collab'/, '课程协作不应抢占文稿/课程工作台预览栏')
 
   const js = await read('tools/admin/ui/course-collab.js')
@@ -63,6 +64,9 @@ test('课程协作工位：真实读写接口、绑定目标、错误状态与�
     "'/api/course-collab/overview'", "'/api/course-collab/feedback'", "'X-Admin-Request': '1'",
     'expectedSha256: target.sha256', 'feedback_targets', 'COLLAB_TARGET_STALE', 'COLLAB_TARGET_MISMATCH',
     '未形成有效绑定', '不会显示旧缓存或假状态', '课程阶段与发布状态未改变', '不把反馈当批准',
+    'targetSelection', 'targetNeedsReselect', 'missingCourseId', 'hasDraftQuote()',
+    '请重新选择目标', '不会自动改绑', '未提交原文仍保留', 'selectedButton?.focus()',
+    'reviews_current', 'book_review_current', 'release_verification', '部署验证有效（CourseForge 派生）',
   ]) {
     assert.ok(js.includes(needle), `course-collab.js 缺少契约：${needle}`)
   }
@@ -82,4 +86,16 @@ test('课程协作样式：沿用工作室令牌、短屏单列与减弱动态�
     assert.ok(css.includes(needle), `course-collab.css 缺少：${needle}`)
   }
   assert.doesNotMatch(css, /@import|url\(\s*["']?https?:|fonts\.googleapis|@font-face/)
+})
+
+test('窄屏上下文菜单不被横向滚动条裁掉；折叠菜单可点', async () => {
+  const css = await read('tools/admin/ui/studio-25.css')
+  assert.match(
+    css,
+    /\.workspace-subnav \{ order: 5; flex: 1 1 100%; flex-wrap: wrap; overflow: visible; padding-bottom: 2px; \}/,
+    '窄屏子导航必须改为换行且不建立裁剪绝对定位菜单的滚动容器'
+  )
+  assert.doesNotMatch(css, /\.workspace-subnav \{ order: 5; flex: 1 1 100%; overflow-x: auto;/, '旧的 overflow-x:auto 规则会让「更多」菜单不可点击')
+  assert.match(css, /\.subnav-more-menu \{ right: 0; left: auto; max-width: calc\(100vw - 24px\); \}/)
+  assert.match(css, /\.subnav-group\[data-workspace="appearance"\] \.subnav-more-menu \{ right: auto; left: 0; \}/)
 })

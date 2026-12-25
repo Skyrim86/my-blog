@@ -7,7 +7,7 @@ import path from 'node:path';
 import { run } from './exec.mjs';
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const COURSE_ID = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
+const COURSE_ID = /^[a-z][a-z0-9]+(?:-[a-z0-9]+)*$/;
 const SHA256 = /^[0-9a-f]{64}$/;
 const FEEDBACK_KINDS = new Set(['source', 'outline', 'sample', 'learning', 'correction', 'other']);
 const TARGET_KINDS = new Map([
@@ -28,6 +28,11 @@ const ERROR_STATUS = new Map([
   ['COLLAB_FEEDBACK_TOO_LONG', 400],
   ['INVALID_FEEDBACK_KIND', 400],
   ['INVALID_COLLAB_TARGET', 400],
+  ['INVALID_ID', 400],
+  ['INVALID_DOCUMENT', 422],
+  ['INVALID_YAML', 422],
+  ['COLLAB_LOCK_TIMEOUT', 409],
+  ['COLLAB_LOCK_FAILED', 503],
   ['COURSE_NOT_FOUND', 404],
   ['COURSEFORGE_NOT_FOUND', 503],
   ['COURSEFORGE_RUNTIME_MISSING', 503],
@@ -136,11 +141,23 @@ async function runCourseForge(args, { repoRoot, env = process.env, timeoutMs = 2
   const library = resolveCourseLibrary(courseforge, { repoRoot, env });
   const interpreter = resolveInterpreter(courseforge, env);
   const childEnv = { ...process.env, ...env, PYTHONUTF8: '1', PYTHONIOENCODING: 'utf-8' };
-  const result = await run(
-    interpreter,
-    ['-m', 'courseforge', '--library', library, ...args],
-    { cwd: courseforge, env: childEnv, timeoutMs }
-  );
+  let result;
+  try {
+    result = await run(
+      interpreter,
+      ['-m', 'courseforge', '--library', library, ...args],
+      { cwd: courseforge, env: childEnv, timeoutMs }
+    );
+  } catch (error) {
+    throw new CollaborationError(`无法启动或等待 CourseForge：${error.message}`, {
+      code: 'COURSEFORGE_RUNTIME_FAILED', status: 503,
+    });
+  }
+  if (result.timedOut) {
+    throw new CollaborationError('CourseForge 读取课程库超时；未确认写入，请稍后重试。', {
+      code: 'COURSEFORGE_TIMEOUT', status: 504,
+    });
+  }
   if (result.code !== 0) {
     throw parseError(result.stderr || result.stdout, result.code);
   }
@@ -180,6 +197,11 @@ function cleanText(value, name, maxLength) {
 }
 
 export async function addCourseFeedback(input = {}, { repoRoot, env = process.env } = {}) {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) {
+    throw new CollaborationError('请求体必须是 JSON 对象。', {
+      code: 'INVALID_COLLAB_REQUEST', status: 400,
+    });
+  }
   const courseId = cleanText(input.courseId, '课程 ID', 64);
   const kind = cleanText(input.kind, '反馈类型', 20);
   const targetKind = cleanText(input.targetKind, '目标类型', 20);

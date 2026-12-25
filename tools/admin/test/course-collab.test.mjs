@@ -96,6 +96,9 @@ test('课程协作桥只读真实 CourseForge 数据并返回全部目标类型'
   assert.deepEqual(item.candidates.map((candidate) => candidate.id), ['course-a', 'course-b'])
   assert.equal(item.plan.chapters[0].id, 'lesson-01')
   assert.equal(item.latest_build.build_ids.pdf, '20261225T000000Z-aaaa')
+  assert.equal(item.book_review_current, false)
+  assert.equal(item.release_verification.verified, false)
+  assert.equal(item.plan.chapters[0].reviews_current, false)
   assert.deepEqual(
     new Set(item.feedback_targets.map((target) => target.kind)),
     new Set(['course', 'candidate', 'plan', 'chapter', 'build'])
@@ -241,4 +244,55 @@ test('协作 HTTP 接口：概览只读、缺少安全头拒绝、成功与过�
   assert.equal(refreshed.courses[0].collaboration.length, 1)
   assert.equal(refreshed.courses[0].collaboration[0].id, entry.id)
   assert.equal(refreshed.courses[0].status.course_id, 'collab-course')
+
+  const nullBody = await fetch(base + '/api/course-collab/feedback', {
+    method: 'POST', headers, body: 'null',
+  })
+  assert.equal(nullBody.status, 400)
+  assert.equal((await nullBody.json()).code, 'INVALID_COLLAB_REQUEST')
+  const arrayBody = await fetch(base + '/api/course-collab/feedback', {
+    method: 'POST', headers, body: '[]',
+  })
+  assert.equal(arrayBody.status, 400)
+  const invalidCourse = await fetch(base + '/api/course-collab/feedback', {
+    method: 'POST', headers, body: JSON.stringify({ ...payload, courseId: 'x' }),
+  })
+  assert.equal(invalidCourse.status, 400)
+  assert.equal((await invalidCourse.json()).code, 'INVALID_COLLAB_REQUEST')
+
+  // Two tabs / HTTP writers submitting together must both persist (file lock in CF).
+  const concurrent = await Promise.all([1, 2].map((index) => fetch(base + '/api/course-collab/feedback', {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ ...payload, quote: `并发反馈 ${index}` }),
+  })))
+  assert.deepEqual(concurrent.map((response) => response.status), [200, 200])
+  const concurrentEntries = await Promise.all(concurrent.map((response) => response.json()))
+  assert.notEqual(concurrentEntries[0].id, concurrentEntries[1].id)
+  const afterConcurrent = await (await fetch(base + '/api/course-collab/overview')).json()
+  assert.equal(afterConcurrent.courses[0].collaboration.length, 3)
+  assert.deepEqual(
+    new Set(afterConcurrent.courses[0].collaboration.map((item) => item.quote)),
+    new Set([payload.quote, '并发反馈 1', '并发反馈 2'])
+  )
+})
+
+test('运行时缺失或无法启动时桥接层返回可操作错误，而不是 500', async (t) => {
+  const { library } = await makeLibrary(t)
+  const fake = await mkdtemp(path.join(tmpdir(), 'blog-courseforge-missing-'))
+  t.after(() => rm(fake, { recursive: true, force: true }))
+  await mkdir(path.join(fake, 'src', 'courseforge'), { recursive: true })
+  await writeFile(path.join(fake, 'pyproject.toml'), '[project]\nname = "courseforge"\n')
+  await assert.rejects(
+    collaborationOverview({
+      repoRoot,
+      env: {
+        ...process.env,
+        COURSEFORGE_HOME: fake,
+        COURSEFORGE_LIBRARY: library,
+        COURSEFORGE_PYTHON: path.join(fake, 'missing-python.exe'),
+      },
+    }),
+    (error) => error instanceof CollaborationError && error.code === 'COURSEFORGE_RUNTIME_MISSING' && error.status === 503
+  )
 })

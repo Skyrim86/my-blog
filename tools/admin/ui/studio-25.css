@@ -1619,7 +1619,12 @@ html[data-theme="dark"] .tree-item.active { box-shadow: inset 3px 0 0 var(--acce
   .top-title h2 { font-size: 24px; }
   .topbar-actions { margin-left: auto; }
   .topbar .chips { flex: 0 1 auto; order: 6; margin: 0; max-width: 100%; }
-  .workspace-subnav { order: 5; flex: 1 1 100%; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+  /* Narrow screens: wrap the context tabs instead of making this strip a scroll
+     container. An overflow-x:auto flex strip also clips its absolutely positioned
+     "更多" dropdown below the header, making 收藏库/卡片库/旧版 entries unclickable. */
+  .workspace-subnav { order: 5; flex: 1 1 100%; flex-wrap: wrap; overflow: visible; padding-bottom: 2px; }
+  .subnav-more-menu { right: 0; left: auto; max-width: calc(100vw - 24px); }
+  .subnav-group[data-workspace="appearance"] .subnav-more-menu { right: auto; left: 0; }
   .workspace-subnav::-webkit-scrollbar { display: none; }
   .workspace-subnav button { white-space: nowrap; }
   #main { padding: 16px 16px 34px; gap: 0; }
