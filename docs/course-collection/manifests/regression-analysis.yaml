@@ -37,9 +37,10 @@ sources:
     license: CC BY-NC 4.0
     license_url: https://creativecommons.org/licenses/by-nc/4.0/
     evidence_url: https://online.stat.psu.edu/stat501/
-    evidence_note: 官网主页 “About this course” 写明：“These notes are free to use under Creative Commons license CC BY-NC 4.0.”
-      课程页底部写明站内内容除另有标注外为 CC BY-NC 4.0。归档快照 index.html、Lesson01.html 等保留原文及链接。署名：Penn State Department of Statistics；现行笔记由
-      Iain Pardoe 基于 Laura Simon、Derek Young 原稿整理补充。非商业使用、翻译/改编与公开传播按 CC BY-NC 4.0 允许；本项目译本按 CC BY-NC-SA 4.0 共享。软件截图、商标等第三方内容逐项另核。
+    evidence_note: 官网主页 “About this course” 写明：“These notes are free to use under Creative Commons license
+      CC BY-NC 4.0.” 课程页底部写明站内内容除另有标注外为 CC BY-NC 4.0。归档快照 index.html、Lesson01.html 等保留原文及链接。署名：Penn State
+      Department of Statistics；现行笔记由 Iain Pardoe 基于 Laura Simon、Derek Young 原稿整理补充。非商业使用、翻译/改编与公开传播按 CC
+      BY-NC 4.0 允许；本项目译本按 CC BY-NC-SA 4.0 共享。软件截图、商标等第三方内容逐项另核。
     private_use: ALLOWED
     translation: ALLOWED
     public_distribution: ALLOWED
@@ -340,4 +341,4 @@ chapters:
     language: passed
   publication:
     status: published
-quality_evidence: docs/course-collection/reviews/regression-analysis-2.8/regression-analysis-2.8.yaml
+quality_evidence: docs/course-collection/reviews/regression-analysis-3.0/regression-analysis-3.0.yaml
