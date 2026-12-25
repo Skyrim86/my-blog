@@ -2,6 +2,8 @@
 
 > 2026-12-23 返工。取代首轮的 `course-quality-v1`（v1 已撤销：`pilot:false` 可取消试点、候选指纹只含正文、批准记录嵌在 evidence 内，均不能满足独立验收）。旧课程只继续按 legacy 基线原样兼容。
 > **2026-12-24**：所有者直接指示「以后直接发布就行了，不要请求什么许可。」项目把该指示落档为长期文件 [`owner-standing-authorization.yaml`](owner-standing-authorization.yaml)。可信政策升为 live 18 单元政策（v3），`owner_authorization_mode: standing` 使**已确认任务范围内的阶段计划**在实现、独立质量验收和全部预发布检查通过后可 commit/push/deploy，不再逐版本请求许可。该长期记录不绑定内容/发布指纹，不是逐版本批准，不得伪造或生成逐版本批准文件；旧 2.7 批准文件和旧证据保持原样、仅作历史。候选 evidence、技术检查日志、机器生成的发布验证/放行结论都是被检查对象，**不是所有者授权**；全部门禁一项也不放宽。
+>
+> **2026-12-25（R2）**：可信政策升为 v4，为 `regression-analysis` 试点显式开启 `allow_scoped_batches: true` 与 `allow_delta_batch_reviews: true`。证据可选声明 `publication_scope` 来记录**本批范围/累计范围**；批次终审不再冒充全书终审。旧 v2 证据（无 `publication_scope`）仍按 18 单元全量语义校验；详见 §8。
 > 本文是人工签核边界与机器门的唯一契约。机器检查哈希、结构、范围、绑定和证据完整性；**不自动证明数学/翻译正确，也不认证现实世界中是谁亲自作出批准**。
 
 ## 1. 分工与证据文件
@@ -186,3 +188,82 @@ python -X utf8 tools/course-catalog/check_textbooks.py --no-self-test --no-site 
 python -X utf8 ../work/iterlight-2.8/scripts/c2b_git_bytes_check.py
 python -X utf8 ../work/iterlight-2.8/scripts/c2b_audit_2_7.py         # 只读披露，不改 2.7
 ```
+
+## 8. R2：批次 / 累计出版范围（`publication_scope`，2026-12-25）
+
+> 实现：`tools/course-catalog/quality_gate.py` 的 `validate_publication_scope`、
+> `_validate_review_record` 批次扩展、`validate_quality` / `validate_publication_gate`
+> 新增的仅关键字参数 `baseline_content_fingerprint` 与 `baseline_chapter_content_sha256`；
+> `tools/course-catalog/batch_scope.py` 是同一解析器的兼容再导出入口。
+> 测试：`test_quality_gate.py`（55 项，原 51 + R2 4）、`test_batch_scope.py`（29 项）、
+> `test_batch_baseline_archive.py`（2 项）。本次真实运行：55/55、29/29、2/2 通过。
+
+### 8.1 可信政策开关（不是候选自报）
+
+- `allow_scoped_batches: true` 必须写在 `quality-policy.yaml` 的
+  `pilots.<reader_id>` 下；缺失/false 保持旧全量语义；任何非布尔值 fail closed。
+  `allow_delta_batch_reviews` 同理，只有 true 时批次发布才接受合法 `delta` 三向记录。
+- 候选 evidence 顶层或 `publication_scope` 内出现这两个开关、或未知字段，都拒绝。
+- live policy v4 已为 `regression-analysis` 开启两者；其它课程仍需可信政策登记，
+  普通候选不能自行启用。
+
+### 8.2 证据字段
+
+```yaml
+publication_scope:
+  mode: batch                     # 或 full_book；缺省 publication_scope = 旧全量
+  batch_id: batch-l05-ab-markup-20261225
+  units: [lesson-05]              # 本批变更/新增的登记单元
+  cumulative_units: [...]         # 本批后应全部公开的累计单元（含本批）
+  baseline_content_fingerprint: d5cd4e99...   # 首批 null；非首批上一版 content_fingerprint
+  baseline_chapter_content_sha256: {lesson-05: d715e84b...}   # 可选；delta 审阅需要
+```
+
+- `mode: batch`：`chapters` 键必须**恰好等于** `cumulative_units`；`units` 非空且
+  `units ⊆ cumulative_units ⊆ allowed_publish_units`；`book_review.review_scope: batch`
+  时必须声明一致的 `batch_id`/`cumulative_units`。哪怕累计覆盖全部 allowed，
+  没有 `review_scope: full_book` 仍只标「批次终审」，绝不写「全书完成」。
+- `mode: full_book` / 旧证据：仍要求覆盖全部 allowed 单元，`book_review` 按全书终审。
+- 非首批 `baseline_content_fingerprint` 不能自报生效：调用方必须传入上一版已发布
+  证据的 `content_fingerprint` 且相等，否则报告 `调用方未提供…` / 不一致阻断。
+  Blog 门禁入口 `check_textbooks.py` 已实现 `_archived_batch_baseline`：在
+  `docs/course-collection/reviews/**` 找旧 `course-quality-v2` 证据，重新计算
+  `candidate_bundle_sha256` 核对内容指纹与逐章 content hash，再作为可信基线传给
+  `validate_publication_gate`；找不到/被改/多份冲突则 fail closed。
+- 发布期 `units` 中的章节必须有当前绑定的三方向有效审阅；当政策允许 delta 且
+  `baseline_chapter_content_sha256` 与该章上一版指纹一致，才接受合法 `delta`
+  （基线报告存在且哈希有效、基线指纹≠当前指纹、当前报告哈希不得复用基线）。
+  不在本批 `units` 的累计旧单元仍要求三向审阅绑定当前正文与内容指纹，不能借
+  累计范围绕过已出版内容的审阅/正文/资产/来源/问题/交付物/授权全部门禁。
+- 所有现有强门禁（覆盖、问题、8 类技术检查、3 类交付物、双层指纹、standing
+  授权、可移植性扫描）对批次证据的每个累计单元原样生效。`require_publish_ready=False`
+  的 Reviewing/preview 语义不变：delta 可供审阅但发布仍需当前全篇或合法 delta。
+
+### 8.3 STAT 501 L05 增量修订（真实使用）
+
+- 证据：`docs/course-collection/reviews/regression-analysis-3.0/regression-analysis-3.0.yaml`。
+- `publication_scope`: `mode=batch`, `batch_id=batch-l05-ab-markup-20261225`,
+  `units=[lesson-05]`, `cumulative_units=18`, `baseline_content_fingerprint=d5cd4e99…287c91`；
+  `book_review.review_scope=batch`，报告为 `book-delta-review.md`：只做增量全书
+  一致性与批次终审，不是 771 页重审。公开正文 18/18 与 2.8 `candidate_sha256`
+  逐字节不变，L05 canonical 单行修订以 `canonical_revision` 独立登记并绑定新的
+  原始稿哈希与公开可移植 delta 报告。
+- 真实 `check_textbooks.py --no-self-test --no-site --no-math` 在隔离候选克隆上：
+  exit 0；实际复算来源归档 `9497a0ff…` 与成员哈希；8 项技术检查、3 项交付物；
+  notes 明确「覆盖批次范围 18/18，累计已出版 18/18；`review_scope=batch`，
+  未声明整书终审」。本地额外把只读官方归档放在 `../source-archive/` 供本地门禁
+  实际复算；CI/其他克隆若无该过程区归档则按原有规则给 warning、不冒称已复算。
+- `quality-policy.yaml` v4 与门禁改动由 `36544c1c` 提交；3.0 证据/交付物同提交归档。
+  独立报告见该目录两份 md；历史 2.8 证据/PDF/交付物原字节保留。
+
+### 8.4 负例与未验证边界
+
+- 拒绝：未 opt-in 的 batch、非布尔开关、空/未知/重复 units、cumulative 漏项、
+  跨范围 `chapters`、伪 `full_book`、缺失/错配/自报基线、无上一版指纹的 delta、
+  复用同哈希报告、旧累计单元正文变化但审阅未更新、缺必需技术检查/交付物、
+  batch 的 `book_review` 不绑定当前内容指纹、篡改 archived 基线证据等。测试覆盖
+  29 + 2 项；真实 3.0 证据另在隔离克隆实跑门禁通过。
+- 未验证：真实在线部署后的 3.0 页面/PDF 哈希需发布后线上核验；本次没有用
+  `validate_quality` 替代真实浏览器/PDF 视觉审阅。partial 范围的**实际目录与
+  搜索索引只暴露 cumulative_units**由上层 manifest/textbook 生成与 `check_textbooks`
+  既有目录/正文/索引一致性检查负责（本次 3.0 是累计 18/18，不是新增部分课程）。

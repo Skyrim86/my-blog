@@ -37,6 +37,38 @@ const ERROR_STATUS = new Map([
   ['COURSEFORGE_NOT_FOUND', 503],
   ['COURSEFORGE_RUNTIME_MISSING', 503],
   ['LIBRARY_NOT_FOUND', 503],
+  ['TASK_STALE', 409],
+  ['TASK_BASE_MISMATCH', 409],
+  ['TASK_ALREADY_COMPLETED', 409],
+  ['TASK_ALREADY_SUBMITTED', 409],
+  ['TASK_NOT_FOUND', 404],
+  ['TASK_CONFLICT', 409],
+  ['TASK_BRIEF_INCOMPLETE', 409],
+  ['TASK_PLAN_NOT_CONFIRMED', 409],
+  ['TASK_SCOPE_NOT_READY', 409],
+  ['ISSUE_NOT_FOUND', 404],
+  ['ISSUE_TARGET_STALE', 409],
+  ['ISSUE_EVENT_ID_CONFLICT', 409],
+  ['ISSUE_LOCK_TIMEOUT', 409],
+  ['ISSUE_LOCK_FAILED', 503],
+  ['BATCH_EXISTS', 409],
+  ['BATCH_LOCK_TIMEOUT', 409],
+  ['BATCH_LOCK_FAILED', 503],
+  ['BATCH_PLAN_NOT_CONFIRMED', 409],
+  ['BATCH_PLAN_REQUIRED', 409],
+  ['BATCH_PLAN_INCOMPLETE', 409],
+  ['BATCH_BASELINE_NOT_FOUND', 409],
+  ['PUBLICATION_IDENTITY_CONFLICT', 409],
+  ['PUBLICATION_IDENTITY_SOURCE_MISMATCH', 409],
+  ['NOT_READY_TO_RELEASE', 409],
+  ['BLOG_REPO_DIRTY', 409],
+  ['BLOG_COURSE_EXISTS', 409],
+  ['BLOG_PUBLIC_TARGET_MISSING', 409],
+  ['BLOG_PUBLIC_MANIFEST_STALE', 409],
+  ['BLOG_EXISTING_MANIFEST_STALE', 409],
+  ['ALREADY_EXISTS', 409],
+  ['INVALID_TITLE', 400],
+  ['INVALID_ID', 400],
 ]);
 
 export class CollaborationError extends Error {
@@ -136,7 +168,7 @@ function parseError(output, exitCode) {
   );
 }
 
-async function runCourseForge(args, { repoRoot, env = process.env, timeoutMs = 20000 } = {}) {
+export async function runCourseForge(args, { repoRoot, env = process.env, timeoutMs = 20000 } = {}) {
   const courseforge = resolveCourseForge({ repoRoot, env });
   const library = resolveCourseLibrary(courseforge, { repoRoot, env });
   const interpreter = resolveInterpreter(courseforge, env);

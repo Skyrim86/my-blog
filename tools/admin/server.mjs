@@ -82,6 +82,24 @@ import {
   restoreArtBackup, saveArtDraft,
 } from './lib/artworkbench.mjs';
 import { addCourseFeedback, collaborationOverview } from './lib/coursecollab.mjs';
+import {
+  addWorkshopIssue,
+  cancelWorkshopTask,
+  createWorkshopBatch,
+  createWorkshopCourse,
+  createWorkshopTask,
+  issueFromWorkshopFeedback,
+  recordWorkshopDecision,
+  saveCourseBrief,
+  showWorkshopTask,
+  submitWorkshopTaskResult,
+  taskResultTemplate,
+  updateWorkshopIssue,
+  workshopArtifact,
+  workshopManuscript,
+  workshopOverview,
+  workshopRelease,
+} from './lib/courseworkshop.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const UI_DIR = path.join(HERE, 'ui');
@@ -1090,6 +1108,81 @@ const server = http.createServer(async (req, res) => {
         );
         return;
       }
+      case 'GET /api/course-workshop/overview': {
+        json(res, 200, await workshopOverview({
+          repoRoot: REPO_ROOT,
+          courseId: searchParams.get('courseId'),
+        }));
+        return;
+      }
+      case 'GET /api/course-workshop/artifact': {
+        const file = await workshopArtifact({
+          repoRoot: REPO_ROOT,
+          courseId: searchParams.get('courseId'),
+          kind: searchParams.get('kind'),
+          relPath: searchParams.get('path'),
+        });
+        const data = await fs.readFile(file.abs);
+        res.writeHead(200, {
+          'Content-Type': file.mime,
+          'Content-Length': String(data.length),
+          'Content-Disposition': `inline; filename="${file.name.replace(/[^A-Za-z0-9._-]/g, '_')}"`,
+          'Cache-Control': 'no-store',
+          'X-Content-Type-Options': 'nosniff',
+        });
+        res.end(data);
+        return;
+      }
+      case 'GET /api/course-workshop/manuscript': {
+        json(res, 200, await workshopManuscript({
+          repoRoot: REPO_ROOT,
+          courseId: searchParams.get('courseId'),
+          unit: searchParams.get('unit'),
+        }));
+        return;
+      }
+      case 'POST /api/course-workshop/create':
+        json(res, 200, await createWorkshopCourse(await readJsonBody(req, 64 * 1024), { repoRoot: REPO_ROOT }));
+        return;
+      case 'POST /api/course-workshop/brief':
+        json(res, 200, await saveCourseBrief(await readJsonBody(req, 256 * 1024), { repoRoot: REPO_ROOT }));
+        return;
+      case 'POST /api/course-workshop/task':
+        json(res, 200, await createWorkshopTask(await readJsonBody(req, 256 * 1024), { repoRoot: REPO_ROOT }));
+        return;
+      case 'POST /api/course-workshop/task/show':
+        json(res, 200, await showWorkshopTask(await readJsonBody(req, 16 * 1024), { repoRoot: REPO_ROOT }));
+        return;
+      case 'POST /api/course-workshop/task/template':
+        json(res, 200, await taskResultTemplate(await readJsonBody(req, 16 * 1024), { repoRoot: REPO_ROOT }));
+        return;
+      case 'POST /api/course-workshop/task/result':
+        json(res, 200, await submitWorkshopTaskResult(await readJsonBody(req, 8 * 1024 * 1024), {
+          repoRoot: REPO_ROOT,
+          stateDir: STATE_DIR,
+        }));
+        return;
+      case 'POST /api/course-workshop/task/cancel':
+        json(res, 200, await cancelWorkshopTask(await readJsonBody(req, 32 * 1024), { repoRoot: REPO_ROOT }));
+        return;
+      case 'POST /api/course-workshop/decision':
+        json(res, 200, await recordWorkshopDecision(await readJsonBody(req, 64 * 1024), { repoRoot: REPO_ROOT }));
+        return;
+      case 'POST /api/course-workshop/batch':
+        json(res, 200, await createWorkshopBatch(await readJsonBody(req, 64 * 1024), { repoRoot: REPO_ROOT }));
+        return;
+      case 'POST /api/course-workshop/issue':
+        json(res, 200, await addWorkshopIssue(await readJsonBody(req, 128 * 1024), { repoRoot: REPO_ROOT }));
+        return;
+      case 'POST /api/course-workshop/issue/from-feedback':
+        json(res, 200, await issueFromWorkshopFeedback(await readJsonBody(req, 64 * 1024), { repoRoot: REPO_ROOT }));
+        return;
+      case 'POST /api/course-workshop/issue/update':
+        json(res, 200, await updateWorkshopIssue(await readJsonBody(req, 128 * 1024), { repoRoot: REPO_ROOT }));
+        return;
+      case 'POST /api/course-workshop/release':
+        json(res, 200, await workshopRelease(await readJsonBody(req, 64 * 1024), { repoRoot: REPO_ROOT }));
+        return;
       case 'GET /api/knowledge/overview': {
         const data = await knowledgeOverview({ root: KB_ROOT_DIR, vault: KB_VAULT });
         json(res, 200, {

@@ -747,6 +747,7 @@
 
   window.CourseCollab = {
     activate() {
+      window.CourseWorkshop?.activate?.();
       if (!state.data && !state.loading) void loadOverview();
     },
     refresh() {

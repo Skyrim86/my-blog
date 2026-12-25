@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="/art-theme.css">
 <link rel="stylesheet" href="/studio-25.css">
 <link rel="stylesheet" href="/course-collab.css">
+<link rel="stylesheet" href="/course-workshop.css">
 <!-- 必须是同步脚本：主题属性要在首屏绘制前写进 <html>，加 defer 会闪一下 -->
 <script src="/theme.js"></script>
 </head>
@@ -95,7 +96,7 @@
         </div>
         <div class="subnav-group" data-workspace="course">
           <button type="button" data-tab="course" class="subnav-tab">课程工作台</button>
-          <button type="button" data-tab="collab" class="subnav-tab">协作与反馈</button>
+          <button type="button" data-tab="collab" class="subnav-tab">课程工坊</button>
         </div>
         <div class="subnav-group" data-workspace="appearance">
           <button type="button" data-tab="art" class="subnav-tab">新站外观</button>
@@ -358,7 +359,21 @@
         </section>
 
         <!-- ============ 课程协作：真实 CourseForge 状态 + 所有者反馈台账 ============ -->
-        <section class="panel" id="panel-collab" aria-labelledby="cc-title">
+        <section class="panel" id="panel-collab" aria-labelledby="cw-title">
+          <!-- R2-3 课程工坊：真实状态与所有者显式操作；原有 cc-* 协作反馈区域保留在下方。 -->
+          <div id="cw-app" class="cw-app">
+            <div class="cw-head">
+              <div class="cw-head-copy">
+                <p class="cw-eyebrow">COURSE WORKSHOP · R2-3</p>
+                <h2 id="cw-title">课程工坊</h2>
+                <p class="cw-intro">把课程需求、来源、计划、阶段任务、批次审阅与发布门禁放在同一条真实工作流里。Studio 只生成阶段任务提示词，不调用 AI、不自动写正文；确认原话必须由你实际填写，正式发布需要精确输入并二次确认。</p>
+              </div>
+              <button type="button" class="cw-btn" id="cw-refresh">刷新</button>
+            </div>
+            <div id="cw-status" class="cw-status" role="status" aria-live="polite">切到本页时读取真实课程工坊状态…</div>
+            <div id="cw-mount"></div>
+          </div>
+          <div class="cw-old-divider" role="presentation"><span>原有协作与反馈记录</span></div>
           <div class="cc-head">
             <div>
               <h2 id="cc-title">课程协作</h2>
@@ -943,6 +958,7 @@
 <script src="/art-workbench.js"></script>
 <script src="/theme-panel.js"></script>
 <script src="/course-collab.js"></script>
+<script src="/course-workshop.js"></script>
 <script src="/app.js"></script>
 </body>
 </html>
