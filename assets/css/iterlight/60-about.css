@@ -13,7 +13,9 @@
 .il-about-hero h1 { display: flex; flex-direction: column; align-items: flex-start; margin: 15px 0 0; }
 .il-about-zh { font: 900 clamp(5.2rem, 10.4vw, 9.4rem)/0.88 var(--il-sans); letter-spacing: -0.085em; }
 .il-about-en { margin-top: 22px; color: var(--il-blue-ink); font: 850 clamp(2rem, 4vw, 3.8rem)/1 var(--il-display); letter-spacing: -0.055em; }
-.il-about-lead { max-width: 27em; margin-top: clamp(22px, 2.8vw, 36px); color: var(--il-body); font: 600 clamp(1.08rem, 1.55vw, 1.32rem)/1.85 var(--il-sans); letter-spacing: -0.015em; }
+/* One sentence, so give it enough measure to stay on one line where the
+   viewport allows; when it must wrap, pretty avoids breaking a word in half. */
+.il-about-lead { max-width: 34em; margin-top: clamp(22px, 2.8vw, 36px); color: var(--il-body); font: 600 clamp(1.08rem, 1.55vw, 1.32rem)/1.85 var(--il-sans); letter-spacing: -0.015em; text-wrap: pretty; }
 .il-about-mark { margin: 0; justify-self: end; display: flex; flex-direction: column; align-items: center; gap: 11px; transform: rotate(-7deg); }
 .il-about-mark img { width: clamp(170px, 21vw, 292px); height: auto; }
 .il-about-mark figcaption { color: var(--il-muted); font: 500 10px/1.6 var(--il-mono); letter-spacing: 0.06em; }

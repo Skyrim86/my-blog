@@ -36,6 +36,11 @@
   padding: 4px 9px 5px; border: 1px solid var(--il-hair); background: var(--il-paper);
   color: var(--il-muted); font: 500 10.5px/1.5 var(--il-mono); letter-spacing: 0.04em;
 }
+/* 901–1599px: the fixed up/down pair sits in the right gutter lane and its top
+   button was cutting the credit's right edge. Keep the caption 56px clear. */
+@media (min-width: 901px) and (max-width: 1599px) {
+  .il-hero-art-credit { right: calc(var(--il-hero-pad) + 56px); }
+}
 .il-hero-copy {
   position: relative; z-index: 5; min-height: 100%;
   display: flex; flex-direction: column; align-items: flex-start; justify-content: center;

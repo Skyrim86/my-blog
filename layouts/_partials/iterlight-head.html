@@ -43,6 +43,13 @@
 {{- $practiceJS := resources.Get "js/reader-practice.js" | minify | fingerprint }}
 <script defer src="{{ $practiceJS.RelPermalink }}" integrity="{{ $practiceJS.Data.Integrity }}" crossorigin="anonymous"></script>
 {{- end }}
+{{- if and (eq .Section "projects") (eq .Kind "page") }}
+{{- /* Wide inline formulas in CMC solution docs scroll inside their text
+       column instead of letting the whole page slide sideways on phones. */ -}}
+{{- $projectScroll := resources.Get "js/project-scroll.js" | minify | fingerprint }}
+<script defer src="{{ $projectScroll.RelPermalink }}" integrity="{{ $projectScroll.Data.Integrity }}" crossorigin="anonymous"
+  data-scroll-label="{{ i18n "ilScrollRegion" }}"></script>
+{{- end }}
 {{- if eq .Layout "quotes" }}
 <script defer src="{{ "bell/quotes.js" | relURL }}"></script>
 <script defer src="{{ "bell/translation.js" | relURL }}"></script>

@@ -147,6 +147,16 @@ html[data-theme="dark"] .il-project-hero { background: #07051B; border-bottom: 1
 .il-detail-body :not(pre) > code { padding: 0.1em 0.3em; border: 1px solid var(--il-formula-rule); border-radius: 2px; background: var(--il-formula-bg); color: var(--il-ink); font-size: 0.86em; }
 .il-detail-body pre { margin: 1.35em 0; padding: 16px 18px; overflow-x: auto; border-radius: 2px; background: var(--il-code-bg); color: var(--il-code-ink); font-size: 12.5px; line-height: 1.8; }
 .il-detail-body table { display: block; max-width: 100%; overflow-x: auto; margin: 1.3em 0; border-collapse: collapse; font-size: 13px; }
+/* Project documents: scroll the wide things inside their own box, never the
+   page. Tables are wrapped in .table-scroll by layouts/projects/single.html;
+   wide inline formulas (long coordinate lists on CMC pages) scroll in place
+   instead of pushing the 390/320px layout past the viewport. */
+.il-detail-body .table-scroll { width: 100%; max-width: 100%; box-sizing: border-box; margin: 1.3em 0; overflow-x: auto; overscroll-behavior-x: contain; contain: paint; }
+.il-detail-body .table-scroll > table { display: table; width: 100%; max-width: none; margin: 0; overflow: visible; }
+/* Only formulas measured as wider than their text column get a scroller
+   (assets/js/project-scroll.js adds the class); ordinary inline math stays
+   plain inline so its baseline and tiny italic overhang are untouched. */
+.il-detail-body .katex.il-katex-wide { display: inline-block; max-width: 100%; overflow-x: auto; overflow-y: hidden; }
 .il-detail-body th, .il-detail-body td { padding: 7px 10px; border: 1px solid var(--il-hair-strong); text-align: left; vertical-align: top; }
 .il-detail-body th { background: var(--il-wash); color: var(--il-ink); font-weight: 700; }
 .il-detail-body img { max-width: 100%; height: auto; }

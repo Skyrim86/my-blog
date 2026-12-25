@@ -1,5 +1,11 @@
 {{ define "main" }}
 {{- $top := eq .Parent.RelPermalink (site.GetPage "/projects").RelPermalink -}}
+{{- /* Plain content tables get their own keyboard-reachable scroll region,
+      matching the reader's .table-scroll contract. Wide CMC solution tables
+      were letting the page itself scroll sideways at 390/320px. Chroma's
+      line-number tables carry attributes on <table>, so the exact-tag pattern
+      leaves them alone (same rule as layouts/courses/book-chapter.html). */ -}}
+{{- $content := .Content | replaceRE `(?s)<table>.*?</table>` (printf `<div class="table-scroll" role="group" aria-label="%s" tabindex="0">${0}</div>` (i18n "ilDataTable")) | safeHTML -}}
 {{- if $top -}}
 <article class="il-project il-project--file">
   <div class="il-shell">
@@ -16,7 +22,7 @@
     </div>
     <div class="il-project-file-grid">
       <div class="il-project-file-content">
-        {{- with .Content }}<div class="post-content il-detail-body">{{ partial "anchored_headings.html" . }}</div>{{ end }}
+        {{- with $content }}<div class="post-content il-detail-body">{{ partial "anchored_headings.html" . }}</div>{{ end }}
         {{- partial "related-content.html" . }}
         <nav class="il-project-foot">
           <a class="il-link" href="{{ "projects/" | relURL }}"><span aria-hidden="true">←</span> {{ i18n "ilProjectBack" }}</a>
@@ -27,7 +33,6 @@
 </article>
 {{- else -}}
 {{- /* Nested long-form document: quiet reading page. */ -}}
-{{- $content := .Content -}}
 {{- $content = replaceRE `^\s*<h1([^>]*)>(.*?)</h1>` `<h2 class="il-doc-content-title"$1>$2</h2>` $content -}}
 <article class="il-doc il-shell">
   {{ partial "il-breadcrumb.html" . }}
