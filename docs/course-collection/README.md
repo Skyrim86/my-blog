@@ -64,6 +64,8 @@
 ## 课程生产与发布（CourseForge）
 
 - 新课程从课程名称到 PDF/Web/Blog：`../courseforge/` + `../courseforge-library/`。课程选择、研究、来源归档/权利、教学计划、逐章规范稿、三向独立审阅（fidelity / specialist / language）、逐章交付决定与全书审阅、构建、发布批准、发布与线上验证均记录在课程库 `courses/<id>/`，流程与命令以 CourseForge 的 `skills/courseforge/SKILL.md`、`docs/` 为准。
+- **R2 起（2026-12-25）**：Studio 的「课程 → 课程工坊」已接入真实 CourseForge：需求 Brief、来源调研/原件归档权利任务、主来源与计划原话决定、代表样章、阶段任务提示词/任务包、真实结果回填、问题台账（含反馈转问题/关闭/重开/修订任务）、制作批次与发布入口。所有者请按 [R2-WORKSHOP-USER-GUIDE](R2-WORKSHOP-USER-GUIDE.md) 操作；交给外部 Agent 的任务与回填格式见 [R2-WORKSHOP-AGENT-GUIDE](R2-WORKSHOP-AGENT-GUIDE.md)。Studio 不调用 AI、不自动写正文，也不替所有者选真实 ML 来源或填写确认原话。
+- R2 的政策 v4 为 `regression-analysis` 试点显式启用 `allow_scoped_batches` 与 `allow_delta_batch_reviews`；批次/累计范围证据、standing authorization、真实来源归档复算与 delta 审阅规则见 [quality-gate.md](quality-gate.md) §8。批次终审不冒充整书终审；既有 2.8 全量证据原样保留。
 - 2026-12-21 本轮真实生产中补齐了：`blog_adapter` 输出与 `check_textbooks.py` 对齐的完整 manifest/来源权利/章节哈希与下载资源；`release.py` 默认验证会跑 Blog 的 `prepare-knowledge`（若存在）、`export_manifest --check`、`check_textbooks --no-site --no-math` 与 Hugo；PDF 随发布复制到 `static/downloads/courses/<id>-notes.pdf` 并登记；`source add-local` 可归档本地快照。本轮 `time-series-analysis` 的完整发布链以这些门禁为准。
 - **维护已有课程**：可直接改 `course-chapters/` 的派生正文并更新 `data/textbooks` 与 manifest（经 Course Studio/门禁）用于非 CourseForge 管理的旧课程；但 CourseForge 管理的课程（时间序列分析）应修改课程库规范源 → 重新审阅/批准 → 重新构建发布，避免两套正文。`regression-analysis` 在 ITERLIGHT 2.8 正式版公开全部 18 / 18 个单元（2.7 的四课历史记录原样保留）。
 - **加新资源/章节**：按 `docs/course-collection/content-model.md` 更新目录、textbook、manifest 与正文，再跑：
