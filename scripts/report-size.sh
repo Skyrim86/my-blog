@@ -67,7 +67,12 @@ MAX_COMP_PAGE_KB="${MAX_COMP_PAGE_KB:-160}"    # 单页 gzip 上限（现状 108
 # 代价是多 1.29 MB 产物 —— 前者每个访客都付，后者只在仓库/部署里占一次。实测与观感见
 # docs/features.md 追加九。**不把 544 档换掉**：3× 手机与 760px 弹层还要它。
 # 2026-12-24 同上：18 单元正式版的整站 gzip 实测 51,307 KB，上调至 52 MiB；单页仍沿用 160 KB。
-MAX_COMP_TOTAL_KB="${MAX_COMP_TOTAL_KB:-53248}" # 整站 gzip 上限 52 MiB
+# 2026-12-26 R2-5：所有者选定 ANIREEAL 风格后，真实生成并应用 4 个插画槽位，新增 12 个公开
+# WebP 衍生（4 个图族 × 560/840/1536；原 PNG 母版不进仓库）。整站实测 54,799 KB gzip /
+# 84,713 KB raw，较 2.8 的 81,215 KB raw 增约 3,498 KB：这是四个可见主视觉的实际访客下载
+# 资产（webp 已压缩，gzip 与 raw 几乎等大），不是冗余产物或未优化文本。按实测上调 gzip 上限
+# 至 56 MiB（留约 2,545 KB 余量）；raw 仍沿用 84 MiB 上限（余约 1,303 KB），单页预算不变。
+MAX_COMP_TOTAL_KB="${MAX_COMP_TOTAL_KB:-57344}" # 整站 gzip 上限 56 MiB
 
 DIR="public"
 TMP=""
