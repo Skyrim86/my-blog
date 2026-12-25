@@ -108,7 +108,20 @@ for (const p of pages) {
     if (/\/css\/folio\/(?:30-courses|40-directories)\.min\./.test(t)) errors.push(`${rel} 是新主题页面，不应加载旧功能版式表。`);
   }
   if (kind === 'home') {
-    for (const needle of ['il-hero', 'il-rail', 'il-home-courses', 'il-home-work', 'il-home-about', 'il-hero-portrait', 'iterlight/art/mio-day-', 'iterlight/art/celeste-night-', 'iterlight/art/field-phase-day']) {
+    // Art slots are owner-configurable since 2.4. Read the current day/night
+    // families instead of pinning the original R3 defaults, so an intentional
+    // Studio apply does not make this structural check fail. field-phase-day
+    // remains a dedicated home-only illustration slot.
+    let homeDay = 'mio-day';
+    let homeNight = 'celeste-night';
+    try {
+      const config = readFileSync('hugo.toml', 'utf8');
+      const day = config.match(/^\s*ilHomeDay\s*=\s*['"]([a-z0-9-]+)['"]/m);
+      const night = config.match(/^\s*ilHomeNight\s*=\s*['"]([a-z0-9-]+)['"]/m);
+      if (day) homeDay = day[1];
+      if (night) homeNight = night[1];
+    } catch { /* keep defaults when run outside the repository root */ }
+    for (const needle of ['il-hero', 'il-rail', 'il-home-courses', 'il-home-work', 'il-home-about', 'il-hero-portrait', `iterlight/art/${homeDay}-`, `iterlight/art/${homeNight}-`, 'iterlight/art/field-phase-day']) {
       if (!t.includes(needle)) errors.push(`首页缺少 ITERLIGHT 首页构件/主视觉：${needle}`);
     }
     if (/\/css\/folio\/30-courses\.min\./.test(t) || /\/css\/interlinear\.min\./.test(t)) errors.push('首页不应加载内页或旧版式表。');

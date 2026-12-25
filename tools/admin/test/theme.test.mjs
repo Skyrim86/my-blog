@@ -168,17 +168,21 @@ test('真实仓库主题概览：hugo.toml 版本、预设、只读令牌、角�
   assert.deepEqual(overview.tokens.warnings, []);
 
   // 角色作品引用来自模板只读扫描。
+  const currentArt = overview.iterlight.current;
   const homeDay = overview.roles.home.day.map((item) => item.file);
   const homeNight = overview.roles.home.night.map((item) => item.file);
-  assert.ok(homeDay.includes('static/iterlight/art/mio-day-r3-1536.webp'));
-  assert.ok(homeNight.includes('static/iterlight/art/celeste-night-r3-1536.webp'));
+  const expectedHomeDay = `static/iterlight/art/${currentArt.ilHomeDay}-1536.webp`;
+  const expectedHomeNight = `static/iterlight/art/${currentArt.ilHomeNight}-1536.webp`;
+  assert.ok(homeDay.includes(expectedHomeDay), `首页日间应引用当前槽位图族 ${currentArt.ilHomeDay}`);
+  assert.ok(homeNight.includes(expectedHomeNight), `首页夜间应引用当前槽位图族 ${currentArt.ilHomeNight}`);
   const aboutDay = overview.roles.about.day.map((item) => item.file);
   const aboutNight = overview.roles.about.night.map((item) => item.file);
-  assert.ok(aboutDay.includes('static/iterlight/art/mio-day-r3-1536.webp'));
-  assert.ok(aboutNight.includes('static/iterlight/art/celeste-night-r3-1536.webp'));
+  assert.ok(aboutDay.includes(`static/iterlight/art/${currentArt.ilAboutDay}-1536.webp`));
+  assert.ok(aboutNight.includes(`static/iterlight/art/${currentArt.ilAboutNight}-1536.webp`));
   assert.equal(overview.roles.readOnly, true);
   assert.ok(overview.roles.home.day.every((item) => item.previewUrl.startsWith('/api/art/file?path=')));
-  assert.equal(overview.roles.home.day.find((item) => item.file.endsWith('mio-day-r3-1536.webp')).title, '昼棱镜 · 潮光 · 1536 原图');
+  const currentHomeDayItem = overview.roles.home.day.find((item) => item.file === expectedHomeDay);
+  assert.ok(currentHomeDayItem?.title?.length > 0, '当前首页日间图族应有真实清单图注');
 
   // 预览禁用时 href 为空；只读概览绝不改写 hugo.toml。
   const noPreview = await themeOverview(repoRoot, { stateDir: state, previewEnabled: false, previewStatus: { running: false, ready: false, port: null } });

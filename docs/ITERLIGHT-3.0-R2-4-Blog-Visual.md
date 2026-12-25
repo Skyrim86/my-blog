@@ -4,6 +4,8 @@
 完整报告（含全部命令输出、前后截图索引与字标判断）：`work/iterlight-3.0/r2/blog-visual/REPORT.md`。  
 状态：**本地完成与验证，未 commit / 未 push / 未部署；未改 `hugo.toml` 品牌槽位、正式 Logo / H1 / 原画、内容与工具目录。字标 4 套仅为候选。**
 
+> **后续状态（2026-12-26）**：本报告的 7 个视觉修复已提交（Blog `2229c769`）并随发布上线；文中「未 commit/未部署、未改槽位」是当时状态。之后所有者允许使用本地模型服务并选定 ANIREEAL 风格，主控真实生成并应用了四个角色插画槽位（`ilAboutStudy` 原抽象习作保留）；字标 4 套仍是未上线候选。最新艺术记录见过程区 `work/iterlight-3.0/r2/art/R2-5-EXECUTION-REPORT.md`。
+
 ## 1. 真实看到的三个问题（已修）
 
 - **CMC 项目长文在 390 整页横向溢出**（实际量测 `documentElement.scrollWidth − clientWidth`）：

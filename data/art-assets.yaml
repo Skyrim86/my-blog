@@ -426,6 +426,161 @@ assets:
     notes: 数据驱动引用，文本搜索不到不等于未使用。
     order: 71
 
+  - path: static/iterlight/art/local-d8d8df6b8d487d26-560.webp
+    title: '风起檐廊 · 560 衍生'
+    work: '风起檐廊'
+    character: '司昼 / Asanagi Mio'
+    category: other
+    tone: both
+    variants: '560 宽 WebP 衍生（本地候选）'
+    source: 'ANIREEAL 既有本地工作流 ANIREEAL-Turbo-v1.2b-ANIFR-dual.json（SHA-256 73d06a4667a34493…） · anima-turbo-v1.2b.safetensors + ANIMA\画风\ANIFR_V1.2_Pb.safetensors · run r2-art-dual-02 · mio-day-dual-a'
+    license: 'Anima/AniFrame 本地非商业生成评估；公开、商业与再利用许可须在发布前由所有者核实（本轮按所有者 2026-12-25 指示使用 ANIREEAL 风格；未重分发模型权重）'
+    usage: '首页 · 日间主视觉 · Studio 外观槽位'
+    notes: '司昼 / Asanagi Mio；原始构图；源 PNG SHA-256 4c64cfd51b9459b4fe69c46269ee2e61a0dee96c89f81c0dc218b24e97d6f63d；本地上传候选 PNG SHA-256 d8d8df6b8d487d26c4b0c7075d200b2e4476ab58a63733a7f713eef376bbac48。原始生成 PNG 与运行回执保存在过程区；本文件条目由 Studio 外观应用生成 560/840/1536 宽 WebP 衍生。许可说明仅如实记录来源与边界，不构成法律意见或权利担保。'
+    order: 901
+
+  - path: static/iterlight/art/local-d8d8df6b8d487d26-840.webp
+    title: '风起檐廊 · 840 衍生'
+    work: '风起檐廊'
+    character: '司昼 / Asanagi Mio'
+    category: other
+    tone: both
+    variants: '840 宽 WebP 衍生（本地候选）'
+    source: 'ANIREEAL 既有本地工作流 ANIREEAL-Turbo-v1.2b-ANIFR-dual.json（SHA-256 73d06a4667a34493…） · anima-turbo-v1.2b.safetensors + ANIMA\画风\ANIFR_V1.2_Pb.safetensors · run r2-art-dual-02 · mio-day-dual-a'
+    license: 'Anima/AniFrame 本地非商业生成评估；公开、商业与再利用许可须在发布前由所有者核实（本轮按所有者 2026-12-25 指示使用 ANIREEAL 风格；未重分发模型权重）'
+    usage: '首页 · 日间主视觉 · Studio 外观槽位'
+    notes: '司昼 / Asanagi Mio；原始构图；源 PNG SHA-256 4c64cfd51b9459b4fe69c46269ee2e61a0dee96c89f81c0dc218b24e97d6f63d；本地上传候选 PNG SHA-256 d8d8df6b8d487d26c4b0c7075d200b2e4476ab58a63733a7f713eef376bbac48。原始生成 PNG 与运行回执保存在过程区；本文件条目由 Studio 外观应用生成 560/840/1536 宽 WebP 衍生。许可说明仅如实记录来源与边界，不构成法律意见或权利担保。'
+    order: 902
+
+  - path: static/iterlight/art/local-d8d8df6b8d487d26-1536.webp
+    title: '风起檐廊 · 1536 衍生'
+    work: '风起檐廊'
+    character: '司昼 / Asanagi Mio'
+    category: other
+    tone: both
+    variants: '1536 宽 WebP 衍生（本地候选）'
+    source: 'ANIREEAL 既有本地工作流 ANIREEAL-Turbo-v1.2b-ANIFR-dual.json（SHA-256 73d06a4667a34493…） · anima-turbo-v1.2b.safetensors + ANIMA\画风\ANIFR_V1.2_Pb.safetensors · run r2-art-dual-02 · mio-day-dual-a'
+    license: 'Anima/AniFrame 本地非商业生成评估；公开、商业与再利用许可须在发布前由所有者核实（本轮按所有者 2026-12-25 指示使用 ANIREEAL 风格；未重分发模型权重）'
+    usage: '首页 · 日间主视觉 · Studio 外观槽位'
+    notes: '司昼 / Asanagi Mio；原始构图；源 PNG SHA-256 4c64cfd51b9459b4fe69c46269ee2e61a0dee96c89f81c0dc218b24e97d6f63d；本地上传候选 PNG SHA-256 d8d8df6b8d487d26c4b0c7075d200b2e4476ab58a63733a7f713eef376bbac48。原始生成 PNG 与运行回执保存在过程区；本文件条目由 Studio 外观应用生成 560/840/1536 宽 WebP 衍生。许可说明仅如实记录来源与边界，不构成法律意见或权利担保。'
+    order: 903
+
+  - path: static/iterlight/art/local-7493fd1530685fdb-560.webp
+    title: '绯月藏书廊 · 560 衍生'
+    work: '绯月藏书廊'
+    character: '司夜 / Céleste de Valmont'
+    category: other
+    tone: both
+    variants: '560 宽 WebP 衍生（本地候选）'
+    source: 'ANIREEAL 既有本地工作流 ANIREEAL-Turbo-v1.2b-ANIFR-dual.json（SHA-256 73d06a4667a34493…） · anima-turbo-v1.2b.safetensors + ANIMA\画风\ANIFR_V1.2_Pb.safetensors · run r2-art-dual-02 · celeste-night-dual-a'
+    license: 'Anima/AniFrame 本地非商业生成评估；公开、商业与再利用许可须在发布前由所有者核实（本轮按所有者 2026-12-25 指示使用 ANIREEAL 风格；未重分发模型权重）'
+    usage: '首页 · 夜间主视觉 · Studio 外观槽位'
+    notes: '司夜 / Céleste de Valmont；镜像规范侧别；源 PNG SHA-256 d9542730cd6d0636ccacbbce6222157a9bf16aa28326395e69e3080c8d09b318；本地上传候选 PNG SHA-256 7493fd1530685fdbd6005a8519b658005653515cd5e4006cf5495b4f2a7add7d。原始生成 PNG 与运行回执保存在过程区；本文件条目由 Studio 外观应用生成 560/840/1536 宽 WebP 衍生。许可说明仅如实记录来源与边界，不构成法律意见或权利担保。'
+    order: 904
+
+  - path: static/iterlight/art/local-7493fd1530685fdb-840.webp
+    title: '绯月藏书廊 · 840 衍生'
+    work: '绯月藏书廊'
+    character: '司夜 / Céleste de Valmont'
+    category: other
+    tone: both
+    variants: '840 宽 WebP 衍生（本地候选）'
+    source: 'ANIREEAL 既有本地工作流 ANIREEAL-Turbo-v1.2b-ANIFR-dual.json（SHA-256 73d06a4667a34493…） · anima-turbo-v1.2b.safetensors + ANIMA\画风\ANIFR_V1.2_Pb.safetensors · run r2-art-dual-02 · celeste-night-dual-a'
+    license: 'Anima/AniFrame 本地非商业生成评估；公开、商业与再利用许可须在发布前由所有者核实（本轮按所有者 2026-12-25 指示使用 ANIREEAL 风格；未重分发模型权重）'
+    usage: '首页 · 夜间主视觉 · Studio 外观槽位'
+    notes: '司夜 / Céleste de Valmont；镜像规范侧别；源 PNG SHA-256 d9542730cd6d0636ccacbbce6222157a9bf16aa28326395e69e3080c8d09b318；本地上传候选 PNG SHA-256 7493fd1530685fdbd6005a8519b658005653515cd5e4006cf5495b4f2a7add7d。原始生成 PNG 与运行回执保存在过程区；本文件条目由 Studio 外观应用生成 560/840/1536 宽 WebP 衍生。许可说明仅如实记录来源与边界，不构成法律意见或权利担保。'
+    order: 905
+
+  - path: static/iterlight/art/local-7493fd1530685fdb-1536.webp
+    title: '绯月藏书廊 · 1536 衍生'
+    work: '绯月藏书廊'
+    character: '司夜 / Céleste de Valmont'
+    category: other
+    tone: both
+    variants: '1536 宽 WebP 衍生（本地候选）'
+    source: 'ANIREEAL 既有本地工作流 ANIREEAL-Turbo-v1.2b-ANIFR-dual.json（SHA-256 73d06a4667a34493…） · anima-turbo-v1.2b.safetensors + ANIMA\画风\ANIFR_V1.2_Pb.safetensors · run r2-art-dual-02 · celeste-night-dual-a'
+    license: 'Anima/AniFrame 本地非商业生成评估；公开、商业与再利用许可须在发布前由所有者核实（本轮按所有者 2026-12-25 指示使用 ANIREEAL 风格；未重分发模型权重）'
+    usage: '首页 · 夜间主视觉 · Studio 外观槽位'
+    notes: '司夜 / Céleste de Valmont；镜像规范侧别；源 PNG SHA-256 d9542730cd6d0636ccacbbce6222157a9bf16aa28326395e69e3080c8d09b318；本地上传候选 PNG SHA-256 7493fd1530685fdbd6005a8519b658005653515cd5e4006cf5495b4f2a7add7d。原始生成 PNG 与运行回执保存在过程区；本文件条目由 Studio 外观应用生成 560/840/1536 宽 WebP 衍生。许可说明仅如实记录来源与边界，不构成法律意见或权利担保。'
+    order: 906
+
+  - path: static/iterlight/art/local-925a60c543b86e4b-560.webp
+    title: '檐下闻铃 · 560 衍生'
+    work: '檐下闻铃'
+    character: '司昼 / Asanagi Mio'
+    category: other
+    tone: both
+    variants: '560 宽 WebP 衍生（本地候选）'
+    source: 'ANIREEAL 既有本地工作流 ANIREEAL-Turbo-v1.2b-ANIFR-fast.json（SHA-256 10aa620a1bed9173…） · anima-turbo-v1.2b.safetensors + ANIMA\画风\ANIFR_V1.2_Pb.safetensors · run r2-art-fast-01 · mio-day-fast-a'
+    license: 'Anima/AniFrame 本地非商业生成评估；公开、商业与再利用许可须在发布前由所有者核实（本轮按所有者 2026-12-25 指示使用 ANIREEAL 风格；未重分发模型权重）'
+    usage: '关于页 · 司昼双联左图 · Studio 外观槽位'
+    notes: '司昼 / Asanagi Mio；原始构图；源 PNG SHA-256 1b68e4acae8eb4185eb28af1efe133f1edae1a1dd900b89f5843e7d4fd11095c；本地上传候选 PNG SHA-256 925a60c543b86e4b168e22734f3dd6eb2f9335db402882d8cbd04c0fa26e2594。原始生成 PNG 与运行回执保存在过程区；本文件条目由 Studio 外观应用生成 560/840/1536 宽 WebP 衍生。许可说明仅如实记录来源与边界，不构成法律意见或权利担保。'
+    order: 907
+
+  - path: static/iterlight/art/local-925a60c543b86e4b-840.webp
+    title: '檐下闻铃 · 840 衍生'
+    work: '檐下闻铃'
+    character: '司昼 / Asanagi Mio'
+    category: other
+    tone: both
+    variants: '840 宽 WebP 衍生（本地候选）'
+    source: 'ANIREEAL 既有本地工作流 ANIREEAL-Turbo-v1.2b-ANIFR-fast.json（SHA-256 10aa620a1bed9173…） · anima-turbo-v1.2b.safetensors + ANIMA\画风\ANIFR_V1.2_Pb.safetensors · run r2-art-fast-01 · mio-day-fast-a'
+    license: 'Anima/AniFrame 本地非商业生成评估；公开、商业与再利用许可须在发布前由所有者核实（本轮按所有者 2026-12-25 指示使用 ANIREEAL 风格；未重分发模型权重）'
+    usage: '关于页 · 司昼双联左图 · Studio 外观槽位'
+    notes: '司昼 / Asanagi Mio；原始构图；源 PNG SHA-256 1b68e4acae8eb4185eb28af1efe133f1edae1a1dd900b89f5843e7d4fd11095c；本地上传候选 PNG SHA-256 925a60c543b86e4b168e22734f3dd6eb2f9335db402882d8cbd04c0fa26e2594。原始生成 PNG 与运行回执保存在过程区；本文件条目由 Studio 外观应用生成 560/840/1536 宽 WebP 衍生。许可说明仅如实记录来源与边界，不构成法律意见或权利担保。'
+    order: 908
+
+  - path: static/iterlight/art/local-925a60c543b86e4b-1536.webp
+    title: '檐下闻铃 · 1536 衍生'
+    work: '檐下闻铃'
+    character: '司昼 / Asanagi Mio'
+    category: other
+    tone: both
+    variants: '1536 宽 WebP 衍生（本地候选）'
+    source: 'ANIREEAL 既有本地工作流 ANIREEAL-Turbo-v1.2b-ANIFR-fast.json（SHA-256 10aa620a1bed9173…） · anima-turbo-v1.2b.safetensors + ANIMA\画风\ANIFR_V1.2_Pb.safetensors · run r2-art-fast-01 · mio-day-fast-a'
+    license: 'Anima/AniFrame 本地非商业生成评估；公开、商业与再利用许可须在发布前由所有者核实（本轮按所有者 2026-12-25 指示使用 ANIREEAL 风格；未重分发模型权重）'
+    usage: '关于页 · 司昼双联左图 · Studio 外观槽位'
+    notes: '司昼 / Asanagi Mio；原始构图；源 PNG SHA-256 1b68e4acae8eb4185eb28af1efe133f1edae1a1dd900b89f5843e7d4fd11095c；本地上传候选 PNG SHA-256 925a60c543b86e4b168e22734f3dd6eb2f9335db402882d8cbd04c0fa26e2594。原始生成 PNG 与运行回执保存在过程区；本文件条目由 Studio 外观应用生成 560/840/1536 宽 WebP 衍生。许可说明仅如实记录来源与边界，不构成法律意见或权利担保。'
+    order: 909
+
+  - path: static/iterlight/art/local-73c1be2e4bb934c6-560.webp
+    title: '雪夜花房 · 560 衍生'
+    work: '雪夜花房'
+    character: '司夜 / Céleste de Valmont'
+    category: other
+    tone: both
+    variants: '560 宽 WebP 衍生（本地候选）'
+    source: 'ANIREEAL 既有本地工作流 ANIREEAL-Turbo-v1.2b-ANIFR-dual.json（SHA-256 73d06a4667a34493…） · anima-turbo-v1.2b.safetensors + ANIMA\画风\ANIFR_V1.2_Pb.safetensors · run r2-art-dual-02 · celeste-night-dual-b'
+    license: 'Anima/AniFrame 本地非商业生成评估；公开、商业与再利用许可须在发布前由所有者核实（本轮按所有者 2026-12-25 指示使用 ANIREEAL 风格；未重分发模型权重）'
+    usage: '关于页 · 司夜双联右图 · Studio 外观槽位'
+    notes: '司夜 / Céleste de Valmont；镜像规范侧别；源 PNG SHA-256 1272dfb336f834bbb94ff3b1f210f59799d22b71a820cd0008f76303a2d7b8e7；本地上传候选 PNG SHA-256 73c1be2e4bb934c6bf2f16bd32f90c15f2eec443cd9e3a01fa29c0eac78ab839。原始生成 PNG 与运行回执保存在过程区；本文件条目由 Studio 外观应用生成 560/840/1536 宽 WebP 衍生。许可说明仅如实记录来源与边界，不构成法律意见或权利担保。'
+    order: 910
+
+  - path: static/iterlight/art/local-73c1be2e4bb934c6-840.webp
+    title: '雪夜花房 · 840 衍生'
+    work: '雪夜花房'
+    character: '司夜 / Céleste de Valmont'
+    category: other
+    tone: both
+    variants: '840 宽 WebP 衍生（本地候选）'
+    source: 'ANIREEAL 既有本地工作流 ANIREEAL-Turbo-v1.2b-ANIFR-dual.json（SHA-256 73d06a4667a34493…） · anima-turbo-v1.2b.safetensors + ANIMA\画风\ANIFR_V1.2_Pb.safetensors · run r2-art-dual-02 · celeste-night-dual-b'
+    license: 'Anima/AniFrame 本地非商业生成评估；公开、商业与再利用许可须在发布前由所有者核实（本轮按所有者 2026-12-25 指示使用 ANIREEAL 风格；未重分发模型权重）'
+    usage: '关于页 · 司夜双联右图 · Studio 外观槽位'
+    notes: '司夜 / Céleste de Valmont；镜像规范侧别；源 PNG SHA-256 1272dfb336f834bbb94ff3b1f210f59799d22b71a820cd0008f76303a2d7b8e7；本地上传候选 PNG SHA-256 73c1be2e4bb934c6bf2f16bd32f90c15f2eec443cd9e3a01fa29c0eac78ab839。原始生成 PNG 与运行回执保存在过程区；本文件条目由 Studio 外观应用生成 560/840/1536 宽 WebP 衍生。许可说明仅如实记录来源与边界，不构成法律意见或权利担保。'
+    order: 911
+
+  - path: static/iterlight/art/local-73c1be2e4bb934c6-1536.webp
+    title: '雪夜花房 · 1536 衍生'
+    work: '雪夜花房'
+    character: '司夜 / Céleste de Valmont'
+    category: other
+    tone: both
+    variants: '1536 宽 WebP 衍生（本地候选）'
+    source: 'ANIREEAL 既有本地工作流 ANIREEAL-Turbo-v1.2b-ANIFR-dual.json（SHA-256 73d06a4667a34493…） · anima-turbo-v1.2b.safetensors + ANIMA\画风\ANIFR_V1.2_Pb.safetensors · run r2-art-dual-02 · celeste-night-dual-b'
+    license: 'Anima/AniFrame 本地非商业生成评估；公开、商业与再利用许可须在发布前由所有者核实（本轮按所有者 2026-12-25 指示使用 ANIREEAL 风格；未重分发模型权重）'
+    usage: '关于页 · 司夜双联右图 · Studio 外观槽位'
+    notes: '司夜 / Céleste de Valmont；镜像规范侧别；源 PNG SHA-256 1272dfb336f834bbb94ff3b1f210f59799d22b71a820cd0008f76303a2d7b8e7；本地上传候选 PNG SHA-256 73c1be2e4bb934c6bf2f16bd32f90c15f2eec443cd9e3a01fa29c0eac78ab839。原始生成 PNG 与运行回执保存在过程区；本文件条目由 Studio 外观应用生成 560/840/1536 宽 WebP 衍生。许可说明仅如实记录来源与边界，不构成法律意见或权利担保。'
+    order: 912
 candidates:
   - id: math-art-unreleased
     label: 数学艺术研究候选（未上线）

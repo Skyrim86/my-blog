@@ -165,15 +165,19 @@ test('theme.mjs：il* 解析走独立 iterlight 字段；旧请求不触碰 il*�
   assert.equal(overview.iterlight.current.ilPalette, 'vermilion');
   assert.ok(overview.iterlight.families.some((f) => f.family === 'mio-day-r3'));
   assert.ok(overview.roles.home.day.some((r) => r.file.endsWith('mio-day-r3-1536.webp')));
-  assert.equal(overview.iterlight.families.length, 4);
+  // The fixture copies real static art; after an intentional Studio apply
+  // there are more complete families (including local-*), but no family may
+  // silently disappear during this save/read round-trip.
+  assert.equal(overview.iterlight.families.length, families.length);
 });
 
 // ---------------- real repo overview smoke (no writes) ----------------
 
 test('真实仓库：themeOverview 暴露新站外观当前值、3 套配色与 5 个槽位', async () => {
   const overview = await themeOverview(repoRoot, { stateDir: null, previewEnabled: false, previewStatus: {} });
+  const parsedConfig = parseAppearanceToml(await readFile(path.join(repoRoot, 'hugo.toml'), 'utf8'));
   assert.equal(overview.iterlight.current.ilPalette, 'spectrum');
-  assert.equal(overview.iterlight.current.ilHomeDay, 'mio-day-r3');
+  assert.equal(overview.iterlight.current.ilHomeDay, parsedConfig.iterlight.ilHomeDay);
   assert.equal(overview.iterlight.slots.length, 5);
   assert.equal(overview.iterlight.palettes.length, 3);
   assert.equal(overview.iterlight.contrasts.length, 2);
@@ -303,7 +307,7 @@ test('artworkbench：导入→衍生→真实预览(不写仓库)→保存→幂
   assert.equal(await readFile(path.join(site, 'data/art-assets.yaml'), 'utf8'), beforeManifest);
   for (const size of [560, 840, 1536]) await assert.rejects(() => readFile(path.join(site, `static/iterlight/art/local-${id}-${size}.webp`)));
   const wb3 = await artWorkbench(site, state);
-  assert.equal(wb3.saved.ilHomeDay, 'mio-day-r3');
+  assert.equal(wb3.saved.ilHomeDay, wb0.saved.ilHomeDay, '回滚应恢复本轮应用前的真实槽位');
   assert.ok(!wb3.families.some((f) => f.family === `local-${id}`));
 
   // 移除候选（撤销后不再被已保存配置引用）

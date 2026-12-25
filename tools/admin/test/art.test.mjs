@@ -68,12 +68,23 @@ test('艺术清单：真实路径/URL/字节/像素/SHA-256/引用/分类，全�
   assert.equal(overview.readOnly, true);
   assert.equal(overview.writeEnabled, false);
   assert.equal(overview.manifest, 'data/art-assets.yaml');
-  assert.equal(overview.assets.length, 35);
-  assert.equal(overview.summary.published, 35);
+  // The original 35 published assets remain, plus any intentional Studio
+  // local-candidate derivations listed in the manifest. Every listed asset is
+  // checked against its real bytes below; this is not a relaxation of checks.
+  assert.ok(overview.assets.length >= 35);
+  assert.equal(overview.summary.published, overview.assets.length);
   assert.equal(overview.summary.referenced, overview.assets.filter((asset) => asset.referenced).length);
   assert.deepEqual(overview.warnings, []);
 
   const byId = new Map(overview.assets.map((asset) => [asset.id, asset]));
+  const configText = await readFile(path.join(repoRoot, 'hugo.toml'), 'utf8');
+  const slotFamily = (key) => configText.match(new RegExp(`^\\s*${key}\\s*=\\s*['"]([a-z0-9-]+)['"]`, 'm'))?.[1];
+  const currentHomeDay = slotFamily('ilHomeDay');
+  const currentHomeNight = slotFamily('ilHomeNight');
+  const currentAboutDay = slotFamily('ilAboutDay');
+  const currentAboutNight = slotFamily('ilAboutNight');
+  const currentAboutStudy = slotFamily('ilAboutStudy');
+  assert.ok(currentHomeDay && currentHomeNight && currentAboutDay && currentAboutNight && currentAboutStudy);
   for (const asset of overview.assets) {
     const raw = await readFile(path.join(repoRoot, ...asset.path.split('/')));
     assert.equal(asset.bytes, raw.length, `${asset.path} 字节数`);
@@ -107,11 +118,7 @@ test('艺术清单：真实路径/URL/字节/像素/SHA-256/引用/分类，全�
   assert.equal(mioR3.category, 'character');
   assert.equal(mioR3.tone, 'day');
   assert.match(mioR3.title, /昼棱镜/);
-  assert.equal(mioR3.referenced, true);
-  // 2.4：首页 / 关于页主视觉改由 [params.appearance].il* 槽位 + il-art-family.html 解析，
-  // 引用证据来自 hugo.toml 的槽位值（模板不再逐字写死文件名）。
-  assert.ok(mioR3.references.some((ref) => ref.file === 'hugo.toml' && /ilHomeDay/.test(ref.text)));
-  assert.ok(mioR3.references.some((ref) => ref.file === 'hugo.toml' && /ilAboutDay/.test(ref.text)));
+  assert.equal(mioR3.referenced, currentHomeDay === 'mio-day-r3' || currentAboutDay === 'mio-day-r3');
 
   const nightR3 = byId.get('static/iterlight/art/celeste-night-r3-1536.webp');
   assert.equal(nightR3.width, 1536);
@@ -119,17 +126,28 @@ test('艺术清单：真实路径/URL/字节/像素/SHA-256/引用/分类，全�
   assert.equal(nightR3.category, 'character');
   assert.equal(nightR3.tone, 'night');
   assert.match(nightR3.title, /夜棱镜/);
-  assert.equal(nightR3.referenced, true);
-  assert.ok(nightR3.references.some((ref) => ref.file === 'hugo.toml' && /ilHomeNight/.test(ref.text)));
-  assert.ok(nightR3.references.some((ref) => ref.file === 'hugo.toml' && /ilAboutNight/.test(ref.text)));
+  assert.equal(nightR3.referenced, currentHomeNight === 'celeste-night-r3' || currentAboutNight === 'celeste-night-r3');
 
   const studyR3 = byId.get('static/iterlight/art/double-lens-study-1536.webp');
   assert.equal(studyR3.width, 1536);
   assert.equal(studyR3.height, 1024);
   assert.equal(studyR3.category, 'abstract');
   assert.equal(studyR3.tone, 'day');
-  assert.equal(studyR3.referenced, true);
-  assert.ok(studyR3.references.some((ref) => ref.file === 'hugo.toml' && /ilAboutStudy/.test(ref.text)));
+  assert.equal(studyR3.referenced, currentAboutStudy === 'double-lens-study');
+
+  // 2.4+：首页 / 关于页主视觉由 [params.appearance].il* 槽位解析；验证当前槽位
+  // 指向的 1536 图确实在公开清单中，并被 hugo.toml 对应槽位引用。这样替换艺术
+  // 后仍守住引用链，而不是把旧默认家族写死。
+  for (const [key, family] of [
+    ['ilHomeDay', currentHomeDay], ['ilHomeNight', currentHomeNight],
+    ['ilAboutDay', currentAboutDay], ['ilAboutNight', currentAboutNight],
+    ['ilAboutStudy', currentAboutStudy],
+  ]) {
+    const current = byId.get(`static/iterlight/art/${family}-1536.webp`);
+    assert.ok(current, `当前槽位 ${key}=${family} 的 1536 衍生应存在并登记`);
+    assert.equal(current.referenced, true, `当前槽位 ${key} 应被引用`);
+    assert.ok(current.references.some((ref) => ref.file === 'hugo.toml' && ref.text.includes(key)), `hugo.toml 槽位 ${key} 应引用 ${family}`);
+  }
 
   const phaseDay = byId.get('static/iterlight/art/field-phase-day.webp');
   assert.equal(phaseDay.category, 'abstract');
@@ -162,7 +180,7 @@ test('艺术清单：真实路径/URL/字节/像素/SHA-256/引用/分类，全�
 
   // 人工清单只登记已发布路径；候选条目不得带路径/缩略图/哈希字段。
   const manifest = parseArtManifestText(await readFile(path.join(repoRoot, 'data/art-assets.yaml'), 'utf8'));
-  assert.equal(manifest.assets.length, 35);
+  assert.equal(manifest.assets.length, overview.assets.length);
   for (const entry of manifest.assets) {
     assert.ok(byId.has(entry.path), `清单路径应为已发布资产：${entry.path}`);
     assert.doesNotMatch(entry.path, /tools\/|prototype|\.\./);
