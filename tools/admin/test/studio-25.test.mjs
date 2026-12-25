@@ -6,12 +6,12 @@ import test from 'node:test'
 const root = new URL('../../..', import.meta.url)
 const read = async (rel) => readFile(new URL(rel, root), 'utf8')
 
-test('Studio 2.5 信息架构：五个主入口、上下文子视图、折叠帮助与外观高级区', async () => {
+test('Studio 3.0 信息架构：四个主入口、上下文子视图、折叠帮助与外观高级区', async () => {
   const html = await read('tools/admin/ui/index.html')
   const nav = html.slice(html.indexOf('<nav id="tabs"'), html.indexOf('</nav>', html.indexOf('<nav id="tabs"')))
   const labels = [...nav.matchAll(/<strong>([^<]+)<\/strong>/g)].map((m) => m[1])
-  assert.deepEqual(labels.slice(0, 5), ['内容', '课程', '知识库', '外观', '发布'])
-  assert.equal((nav.match(/data-workspace="/g) || []).length, 5, '主入口只保留五个工作区')
+  assert.deepEqual(labels.slice(0, 4), ['内容', '课程', '外观', '发布'])
+  assert.equal((nav.match(/data-workspace="/g) || []).length, 4, '主入口只保留四个工作区')
   assert.doesNotMatch(nav, /data-tab="(?!check")/, '#tabs 不再堆放旧的业务子项；旧工具在上下文视图里')
   assert.match(html, /id="workspace-subnav"[\s\S]*?data-tab="create"[\s\S]*?data-tab="edit"[\s\S]*?data-tab="course"/)
   assert.match(html, /<details class="shortcuts-help" id="shortcuts-help">/, '快捷键帮助默认折叠')
@@ -20,7 +20,7 @@ test('Studio 2.5 信息架构：五个主入口、上下文子视图、折叠帮
   assert.match(html, /art-inbox[\s\S]*?id="art-import-file"/)
 
   const subviews = html.slice(html.indexOf('<nav id="workspace-subnav"'), html.indexOf('</nav>', html.indexOf('<nav id="workspace-subnav"')))
-  for (const tab of ['create', 'edit', 'course', 'knowledge', 'cards', 'concepts', 'notes', 'art', 'theme', 'music', 'publish', 'check', 'deck']) {
+  for (const tab of ['create', 'edit', 'course', 'collab', 'knowledge', 'cards', 'concepts', 'notes', 'art', 'theme', 'music', 'publish', 'check', 'deck']) {
     assert.ok(subviews.includes(`data-tab="${tab}"`), `上下文视图或折叠工具应保留 data-tab=${tab}`)
   }
 

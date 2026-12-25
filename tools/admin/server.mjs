@@ -81,6 +81,7 @@ import {
   removeArtCandidate, resetArtDraft, resolveCandidateFile, resolvePreviewFile,
   restoreArtBackup, saveArtDraft,
 } from './lib/artworkbench.mjs';
+import { addCourseFeedback, collaborationOverview } from './lib/coursecollab.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const UI_DIR = path.join(HERE, 'ui');
@@ -1075,6 +1076,18 @@ const server = http.createServer(async (req, res) => {
           detail = err?.name === 'TimeoutError' || err?.name === 'AbortError' ? '连接超时' : '端口未响应';
         }
         json(res, 200, { ok: true, url: COURSE_STUDIO_URL, running, detail, courses, legacyKbEnabled: LEGACY_KB });
+        return;
+      }
+      case 'GET /api/course-collab/overview': {
+        json(res, 200, await collaborationOverview({ repoRoot: REPO_ROOT }));
+        return;
+      }
+      case 'POST /api/course-collab/feedback': {
+        json(
+          res,
+          200,
+          await addCourseFeedback(await readJsonBody(req, 16 * 1024), { repoRoot: REPO_ROOT })
+        );
         return;
       }
       case 'GET /api/knowledge/overview': {

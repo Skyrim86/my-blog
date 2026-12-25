@@ -4,6 +4,19 @@
 卡片工具支持在现有课程下新增数学卡，使用课程生成器输出页面并标记 `edited: true`。
 编辑数学卡时立即同步页面标题，沿用原日期与网址；课程导入也保留其他课程的卡片网址。
 
+## 0.2 ITERLIGHT Studio 3.0（2026-12-25）：四工作区与课程协作
+
+管理页仍是 `tools/admin/server.mjs` 的零依赖本机服务；2.5–2.8 的嵌入、预览、外观、发布与体检能力保留。3.0 只把主导航收拢为四个语义工作区，并新增一个读取真实 CourseForge 数据的协作工位：
+
+- **四工作区**：`内容`（新建、文稿；知识确认、卡片库、收藏库与旧版工具移到内容工作区顶栏的「更多」，旧 tab 与旧 hash 都保留）、`课程`（课程工作台、协作与反馈）、`外观`（新站外观、旧主题、歌单）、`发布`（发布、体检）。`#knowledge`、`#kb`、`#cards`、`#concepts`、`#notes`、`#deck`、`#course` 等旧深链仍打开原面板；`#collab`、`#collaboration`、`#course-collab` 打开新协作工位（`shell.js` 的 `WORKSPACE_ORDER` 为 `content/course/appearance/publish` 四项，`knowledge` 相关 tab 归入 `content`）。工具区 `体检` 仍是侧栏底部入口，不算第五个工作区。
+- **为什么合并知识入口**：知识确认、卡片库与收藏库都是内容工作流的一部分，不再另占一级侧栏；`#panel-knowledge` 的 DOM、`kb.mjs` 调用与停用旧通道的边界没有改变，`applyPreviewVisibility` 仍按原 tab 规则隐藏不相关预览栏。旧说明中的「五工作区」属于 2.5 历史。
+- **课程协作工位（`#panel-collab` / `ui/course-collab.js` + `ui/course-collab.css`）**：只从真实课程库读数据。后端 `lib/coursecollab.mjs` 调 CourseForge 自身 CLI（`courseforge collab overview --json`），不读取副本、不在 Node 重写 YAML；课程、阶段、阻断、候选、来源与权利、计划单元、审阅状态、构建/发布记录、决定历史与 `collaboration.yaml` 都由课程库当前字节派生。没有 `plan.yaml` 的课程（例如仍在来源研究阶段、旧选择因许可被阻断的机器学习课程）如实显示没有方案；没有 `latest.json` 不显示通过。
+- **所有者协作反馈**：`POST /api/course-collab/feedback` 需要 `X-Admin-Request: 1` 与合法 Host，字段 `courseId/kind/targetKind/targetId/quote/expectedSha256`。`kind` 为 `source/outline/sample/learning/correction/other`，目标仅允许白名单类型（来源建议→候选/课程，大纲→方案/课程，样章→章节/方案，学习疑问→章节/方案/课程/构建等）。后端通过 `courseforge collab add-feedback` 重新解析目标并重算 SHA-256：目标缺失、类型不匹配或预览后变化（`COLLAB_TARGET_STALE` / 409）都拒绝且不写。成功只追加到 `courses/<id>/collaboration.yaml`，不修改 `candidates.yaml/plan.yaml/正文/审阅/决定/latest`，不构成批准，不改变课程阶段或发布状态。反馈不是逐版本艺术/课程批准，也不是学习跟踪数据库。
+- **真实外观/发布能力不变**：新站外观工位（五槽位、草稿、真实 Hugo 预览、样式保存、候选导入/暂存/应用/回滚）与 `/api/art/*`、`/api/theme/*` 保持原实现；本次没有生成或替换正式艺术，也没有改正式槽位。发布仍按既有可信门禁；`--no-preview` 时协作与课程工作台照常可用（协作工位本来不需要预览栏）。
+- **启动/体检**：`node tools/studio/launch.mjs --no-open --no-preview` 继续只监听 `127.0.0.1`；协作视图需要本机 Python + CourseForge `.venv` 与真实课程库，可通过 `COURSEFORGE_HOME`、`COURSEFORGE_LIBRARY`、`COURSEFORGE_PYTHON` 指定。读失败在页内给出可操作错误，不展示缓存假状态；缺依赖/库不影响其它工作区。
+- **测试**：`node --test tools/admin/test/course-collab.test.mjs tools/admin/test/course-collab-ui.test.mjs tools/admin/test/workbench.test.mjs tools/admin/test/art-theme-ui.test.mjs tools/admin/test/studio-25.test.mjs tools/admin/test/studio-ui.test.mjs tools/studio/test/studio-preview.test.mjs`。其中 `course-collab.test.mjs` 用临时课程库经真实 CourseForge CLI + 临时管理服务验证只读概览、追加写入、旧哈希拒绝、类型错配、安全头与刷新后记录；`course-collab-ui.test.mjs` 锁定四工作区、旧深链、真实接口调用与无外链/无第二存储的 DOM 契约。真实浏览器证据在过程区 `work/iterlight-3.0/evidence/p2-browser-check.json` 与 `p2-screens/`（只读真实库，不提交反馈）。
+- **已知边界**：本工位提供的是「真实只读状态 + 所有者反馈台账」，不是招生/审核后台；不自动把反馈转为 `plan.yaml` 改动或 `decision record`，后续由 P3 审阅与共同策划流程显式处理。未提供在线登录；安全边界仍依靠本地绑定、Host 白名单与 `X-Admin-Request`。
+
 ## 0. ITERLIGHT Studio（2026-12-22 起；统一本地工作台）
 
 管理页现在是 **ITERLIGHT Studio** 的壳与工作区，仍是零依赖 Node 本地服务（`tools/admin/server.mjs`，默认 `127.0.0.1:1414`，预览 1313）。**2026-12-22 ITERLIGHT 2.5** 起，Studio 用新立体主义的专业创作工作台：`ui/studio-25.css` 最后加载，覆盖 `style.css` / `workbench.css` / `studio.css` / `art-theme.css` 的壳层与工作区视觉（暖纸 `#EFEADF` / 墨 `#14130F` / 钴蓝 `#1C3ED1`、品牌区 `#1D3BD0` / 朱红 `#E44A31` / 酸黄 `#E7DB4A`；夜间深墨 `#11110F` + 提亮色），旧组件契约与面板脚本不变。四块平面的品牌标记写在 `index.html` 内联 SVG 中。不加载任何外部字体、图片或 CDN（系统 `Segoe UI` / `Microsoft YaHei UI` / `Cascadia Mono` 回退栈）。

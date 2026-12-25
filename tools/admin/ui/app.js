@@ -396,7 +396,7 @@ $('music-save').onclick=async()=>{
   }catch(e){toast(e.message,'error')}
 };
 
-const TABS = ['create', 'edit', 'course', 'knowledge', 'publish', 'art', 'theme', 'deck', 'cards', 'notes', 'concepts', 'music', 'check'];
+const TABS = ['create', 'edit', 'course', 'collab', 'knowledge', 'publish', 'art', 'theme', 'deck', 'cards', 'notes', 'concepts', 'music', 'check'];
 
 $('tabs').addEventListener('click', (ev) => {
   const ws = ev.target.closest('button[data-workspace]');
@@ -418,7 +418,7 @@ document.addEventListener('click', (ev) => {
 });
 
 function activateWorkspace(name) {
-  const tab = shell?.defaultTabOfWorkspace ? shell.defaultTabOfWorkspace(name) : ({ content: 'create', course: 'course', knowledge: 'knowledge', appearance: 'art', publish: 'publish' }[name] || 'create');
+  const tab = shell?.defaultTabOfWorkspace ? shell.defaultTabOfWorkspace(name) : ({ content: 'create', course: 'course', appearance: 'art', publish: 'publish' }[name] || 'create');
   activateTab(tab);
 }
 
@@ -449,6 +449,7 @@ function activateTab(name, { silent = false, reuseList = false } = {}) {
   }
   if (name === 'cards') loadCards();
   if (name === 'course') { window.initCourseWorkspace?.(); return; }
+  if (name === 'collab') { window.CourseCollab?.activate?.(); return; }
   if (name === 'knowledge') { window.loadKnowledge?.(); return; }
   if (name === 'notes') return window.loadNotes();
   if (name === 'concepts') return window.loadConcepts();

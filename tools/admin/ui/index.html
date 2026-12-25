@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="/studio.css">
 <link rel="stylesheet" href="/art-theme.css">
 <link rel="stylesheet" href="/studio-25.css">
+<link rel="stylesheet" href="/course-collab.css">
 <!-- 必须是同步脚本：主题属性要在首屏绘制前写进 <html>，加 defer 会闪一下 -->
 <script src="/theme.js"></script>
 </head>
@@ -28,10 +29,10 @@
         </svg>
         <span class="brand-word"><span class="brand-title">ITERLIGHT<i> Studio</i></span><span class="brand-sub">行间学社 · 本地工作台</span></span>
       </a></h1>
-      <p class="brand-tag">内容、课程、知识与发布，<br>在一处完成。</p>
+      <p class="brand-tag">内容、课程、外观与发布，<br>在一处完成。</p>
     </div>
 
-    <!-- 主导航只保留五个语义工作区；子视图与旧工具在顶栏的上下文切换条里。
+    <!-- 主导航只保留四个语义工作区；子视图与旧工具在顶栏的上下文切换条里。
          旧 data-tab id 与旧 hash 深链仍由 shell.js / app.js 兼容。 -->
     <nav id="tabs" class="nav" aria-label="主导航">
       <button type="button" class="nav-item" data-workspace="content" data-default-tab="create">
@@ -41,10 +42,6 @@
       <button type="button" class="nav-item" data-workspace="course" data-default-tab="course">
         <span class="nav-mark" aria-hidden="true"></span>
         <span class="nav-text"><strong>课程</strong><small>目录 · 读本 · PDF</small></span>
-      </button>
-      <button type="button" class="nav-item" data-workspace="knowledge" data-default-tab="knowledge">
-        <span class="nav-mark" aria-hidden="true"></span>
-        <span class="nav-text"><strong>知识库</strong><small>确认 · 撤回 · 编译</small></span>
       </button>
       <button type="button" class="nav-item" data-workspace="appearance" data-default-tab="art">
         <span class="nav-mark" aria-hidden="true"></span>
@@ -85,26 +82,20 @@
         <div class="subnav-group" data-workspace="content">
           <button type="button" data-tab="create" class="subnav-tab">新建</button>
           <button type="button" data-tab="edit" class="subnav-tab">文稿</button>
+          <button type="button" data-tab="knowledge" class="subnav-tab">知识确认</button>
           <details class="subnav-more">
             <summary>更多</summary>
             <div class="subnav-more-menu">
+              <button type="button" data-tab="cards"><span>卡片库</span><span class="nav-pill" data-feature-pill="cards"></span></button>
               <button type="button" data-tab="deck"><span>收藏库</span><span class="nav-pill" data-feature-pill="deck"></span></button>
+              <button type="button" data-tab="concepts"><span>旧版知识库</span><span class="nav-pill" data-feature-pill="concepts"></span></button>
+              <button type="button" data-tab="notes"><span>旧版笔记</span><span class="nav-pill" data-feature-pill="notes"></span></button>
             </div>
           </details>
         </div>
         <div class="subnav-group" data-workspace="course">
           <button type="button" data-tab="course" class="subnav-tab">课程工作台</button>
-        </div>
-        <div class="subnav-group" data-workspace="knowledge">
-          <button type="button" data-tab="knowledge" class="subnav-tab">确认与编译</button>
-          <button type="button" data-tab="cards" class="subnav-tab">卡片库</button>
-          <details class="subnav-more">
-            <summary>旧版</summary>
-            <div class="subnav-more-menu">
-              <button type="button" data-tab="concepts"><span>旧版知识库</span><span class="nav-pill" data-feature-pill="concepts"></span></button>
-              <button type="button" data-tab="notes"><span>旧版笔记</span><span class="nav-pill" data-feature-pill="notes"></span></button>
-            </div>
-          </details>
+          <button type="button" data-tab="collab" class="subnav-tab">协作与反馈</button>
         </div>
         <div class="subnav-group" data-workspace="appearance">
           <button type="button" data-tab="art" class="subnav-tab">新站外观</button>
@@ -363,6 +354,78 @@
               <button type="button" class="primary" id="course-retry">重试连接</button>
             </div>
             <iframe id="course-frame" title="Course Studio 课程工作台" hidden></iframe>
+          </div>
+        </section>
+
+        <!-- ============ 课程协作：真实 CourseForge 状态 + 所有者反馈台账 ============ -->
+        <section class="panel" id="panel-collab" aria-labelledby="cc-title">
+          <div class="cc-head">
+            <div>
+              <h2 id="cc-title">课程协作</h2>
+              <p class="hint">直接读取真实 CourseForge 课程库与产物，供所有者共同确认主来源、目录范围与样章标准。反馈只追加到课程的 <code>collaboration.yaml</code>，不改变审阅、批准、构建或发布状态。</p>
+            </div>
+            <button type="button" class="ghost tiny" id="cc-refresh">刷新真实状态</button>
+          </div>
+          <div id="cc-status" class="cc-status" role="status">切到本页时读取 CourseForge 课程库…</div>
+          <div class="cc-layout">
+            <aside class="cc-course-list" id="cc-course-list" aria-label="课程库中的课程"></aside>
+            <div class="cc-main">
+              <section class="cc-card" id="cc-course-head" hidden></section>
+              <div class="cc-grid">
+                <section class="cc-card" aria-labelledby="cc-stage-title">
+                  <h3 id="cc-stage-title">真实阶段与阻断</h3>
+                  <div id="cc-stage"></div>
+                </section>
+                <section class="cc-card" aria-labelledby="cc-artifact-title">
+                  <h3 id="cc-artifact-title">当前构建、审阅与发布记录</h3>
+                  <div id="cc-artifacts"></div>
+                </section>
+              </div>
+              <section class="cc-card" aria-labelledby="cc-source-title">
+                <h3 id="cc-source-title">主来源候选与已记录决定</h3>
+                <p class="hint">候选评价与历史决定原样来自课程库。许可或来源未确认时不能开始正文；旧决定不会因本次查看而刷新或重写。</p>
+                <div id="cc-candidates"></div>
+                <h4>决定记录（只读历史）</h4>
+                <div id="cc-decisions"></div>
+              </section>
+              <section class="cc-card" aria-labelledby="cc-plan-title">
+                <h3 id="cc-plan-title">大纲与代表样章</h3>
+                <div id="cc-plan"></div>
+              </section>
+              <section class="cc-card cc-feedback-card" aria-labelledby="cc-feedback-title">
+                <h3 id="cc-feedback-title">记录我的协作反馈</h3>
+                <p class="hint">请由所有者自己写下实际选择、修改意见或学习疑问。系统只保存原话并绑定你当前看到的目标哈希，不代填、不把反馈当批准，也不自动修改课程。</p>
+                <form id="cc-feedback-form">
+                  <div class="cc-form-row">
+                    <label for="cc-kind">反馈类型
+                      <select id="cc-kind" name="kind">
+                        <option value="source">来源选择 / 许可</option>
+                        <option value="outline">大纲 / 范围</option>
+                        <option value="sample">样章深度 / 表达</option>
+                        <option value="learning">学习疑问 / 不理解处</option>
+                        <option value="correction">勘误线索</option>
+                        <option value="other">其他协作</option>
+                      </select>
+                    </label>
+                    <label for="cc-target">绑定目标
+                      <select id="cc-target" name="target"></select>
+                    </label>
+                  </div>
+                  <p class="hint" id="cc-target-meta"></p>
+                  <label class="cc-quote-label" for="cc-quote">我的原话 / 反馈内容
+                    <textarea id="cc-quote" name="quote" rows="4" maxlength="4000" required placeholder="例如：先比较这两门课的范围与许可，再决定主来源；或：样章的这一步推导我没看懂……"></textarea>
+                  </label>
+                  <div class="cc-form-actions">
+                    <button type="submit" id="cc-submit" class="primary">记录协作反馈</button>
+                    <span id="cc-form-status" role="status"></span>
+                  </div>
+                </form>
+              </section>
+              <section class="cc-card" aria-labelledby="cc-history-title">
+                <h3 id="cc-history-title">本课程协作记录</h3>
+                <div id="cc-history"></div>
+              </section>
+            </div>
           </div>
         </section>
 
@@ -879,6 +942,7 @@
 <script src="/art.js"></script>
 <script src="/art-workbench.js"></script>
 <script src="/theme-panel.js"></script>
+<script src="/course-collab.js"></script>
 <script src="/app.js"></script>
 </body>
 </html>

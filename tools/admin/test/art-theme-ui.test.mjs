@@ -8,13 +8,13 @@ import shell from '../ui/shell.js';
 const root = new URL('../../..', import.meta.url);
 const read = async (rel) => readFile(new URL(rel, root), 'utf8');
 
-test('Studio 导航与壳层：五工作区导航、外观两个子视图、旧 hash 全部保留且深链别名归一', async () => {
+test('Studio 导航与壳层：四工作区导航、外观两个子视图、旧 hash 全部保留且深链别名归一', async () => {
   const html = await read('tools/admin/ui/index.html');
   for (const needle of [
     'data-tab="art"', 'data-tab="theme"', 'id="panel-art"', 'id="panel-theme"',
     'href="/art-theme.css"', 'src="/art.js"', 'src="/theme-panel.js"',
     'href="/studio-25.css"',
-    'data-workspace="content"', 'data-workspace="course"', 'data-workspace="knowledge"', 'data-workspace="appearance"', 'data-workspace="publish"',
+    'data-workspace="content"', 'data-workspace="course"', 'data-workspace="appearance"', 'data-workspace="publish"',
     'id="workspace-subnav"', 'id="ia-preview-stage"', 'id="ia-page-switch"', 'id="ia-tone-switch"', 'id="ia-device-switch"',
     'id="ia-preview-status"', 'id="ia-preview-placeholder"', 'id="art-advanced"', 'id="shortcuts-help"',
     'id="art-search"', 'id="art-grid"', 'id="art-detail"', 'id="art-candidates"',
@@ -48,11 +48,11 @@ test('Studio 导航与壳层：五工作区导航、外观两个子视图、旧 
   assert.deepEqual(shell.resolveHashLocation('#edit/content/posts/demo/index.md'), { tab: 'edit', relPath: 'content/posts/demo/index.md' });
   assert.deepEqual(shell.resolveHashLocation('#library/cards'), { tab: 'cards', relPath: null });
   assert.equal(shell.resolveHashLocation('#nope'), null);
-  assert.deepEqual(shell.WORKSPACE_ORDER, ['content', 'course', 'knowledge', 'appearance', 'publish']);
+  assert.deepEqual(shell.WORKSPACE_ORDER, ['content', 'course', 'appearance', 'publish']);
   assert.equal(shell.workspaceOfTab('create'), 'content');
   assert.equal(shell.workspaceOfTab('edit'), 'content');
-  assert.equal(shell.workspaceOfTab('knowledge'), 'knowledge');
-  assert.equal(shell.workspaceOfTab('cards'), 'knowledge');
+  assert.equal(shell.workspaceOfTab('knowledge'), 'content');
+  assert.equal(shell.workspaceOfTab('cards'), 'content');
   assert.equal(shell.workspaceOfTab('art'), 'appearance');
   assert.equal(shell.workspaceOfTab('theme'), 'appearance');
   assert.equal(shell.workspaceOfTab('publish'), 'publish');

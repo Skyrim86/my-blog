@@ -8,28 +8,27 @@
   'use strict';
 
   // tab id 保持旧值（#create / #edit/<path> / #deck …）—— 旧深链、历史记录与快捷键都还认它。
-  // ITERLIGHT 2.5 把入口收拢成五个工作区；旧 tab 仍保留，只是变成工作区内的子视图或折叠工具。
-  const TAB_ORDER = ['create', 'edit', 'course', 'knowledge', 'publish', 'art', 'theme', 'deck', 'cards', 'notes', 'concepts', 'music', 'check'];
+  // ITERLIGHT 3.0 把入口收拢成四个工作区；旧 tab 仍保留，只是变成工作区内的子视图或折叠工具。
+  // 知识收录归入「内容」，课程协作归入「课程」；旧 hash 与 tab id 不变。
+  const TAB_ORDER = ['create', 'edit', 'course', 'collab', 'knowledge', 'publish', 'art', 'theme', 'deck', 'cards', 'notes', 'concepts', 'music', 'check'];
   const LIBRARY_TABS = ['deck', 'cards', 'notes', 'concepts', 'music'];
-  const WORKSPACE_ORDER = ['content', 'course', 'knowledge', 'appearance', 'publish'];
+  const WORKSPACE_ORDER = ['content', 'course', 'appearance', 'publish'];
   const WORKSPACE_CODES = {
     content: '01 / CONTENT',
     course: '02 / COURSE',
-    knowledge: '03 / KNOWLEDGE',
-    appearance: '04 / APPEARANCE',
-    publish: '05 / PUBLISH',
+    appearance: '03 / APPEARANCE',
+    publish: '04 / PUBLISH',
   };
   const WORKSPACES = {
-    content: { label: '内容', hint: '新建 · 文稿 · 导入', defaultTab: 'create' },
-    course: { label: '课程', hint: '目录 · 读本 · PDF', defaultTab: 'course' },
-    knowledge: { label: '知识库', hint: '确认 · 撤回 · 编译', defaultTab: 'knowledge' },
+    content: { label: '内容', hint: '新建 · 文稿 · 知识收录', defaultTab: 'create' },
+    course: { label: '课程', hint: '课程工作台 · 协作与反馈', defaultTab: 'course' },
     appearance: { label: '外观', hint: '配色 · 主视觉 · 真实预览', defaultTab: 'art' },
     publish: { label: '发布', hint: '差异 · 校验 · 提交', defaultTab: 'publish' },
   };
   const TAB_WORKSPACE = {
     create: 'content', edit: 'content', deck: 'content',
-    course: 'course',
-    knowledge: 'knowledge', cards: 'knowledge', concepts: 'knowledge', notes: 'knowledge',
+    knowledge: 'content', cards: 'content', concepts: 'content', notes: 'content',
+    course: 'course', collab: 'course',
     art: 'appearance', theme: 'appearance', music: 'appearance',
     publish: 'publish', check: 'publish',
   };
@@ -37,7 +36,8 @@
     create: { group: 'desk', primary: '内容', label: '新建', title: '新建内容', eyebrow: 'ITERLIGHT STUDIO / 内容', sub: '新建内容、导入 Markdown' },
     edit: { group: 'manuscripts', primary: '内容', label: '文稿', title: '文稿', eyebrow: 'ITERLIGHT STUDIO / 内容', sub: '按文件编辑正文与元数据' },
     course: { group: 'course', primary: '课程', label: '课程工作台', title: '课程', eyebrow: 'ITERLIGHT STUDIO / 课程', sub: '课程目录、读本、章节、PDF 出版（Course Studio）' },
-    knowledge: { group: 'knowledge', primary: '知识库', label: '确认与编译', title: '知识库', eyebrow: 'ITERLIGHT STUDIO / 知识', sub: '笔记块确认、撤销、sync 与 check（kb.mjs）' },
+    collab: { group: 'course', primary: '课程', label: '协作与反馈', title: '课程协作', eyebrow: 'ITERLIGHT STUDIO / 课程', sub: '真实 CourseForge 状态、来源/大纲/样章对照与所有者反馈' },
+    knowledge: { group: 'knowledge', primary: '内容', label: '确认与编译', title: '知识库', eyebrow: 'ITERLIGHT STUDIO / 知识', sub: '笔记块确认、撤销、sync 与 check（kb.mjs）' },
     publish: { group: 'publish', primary: '发布', label: '发布', title: '发布', eyebrow: 'ITERLIGHT STUDIO / 发布', sub: '核对差异、校验、提交与推送（含课程改动）' },
     art: { group: 'appearance', primary: '外观', label: '新站外观', title: '新站外观', eyebrow: 'ITERLIGHT STUDIO / 外观', sub: '配色、对比与主视觉槽位；真实 Hugo 草稿预览、保存与回滚' },
     theme: { group: 'appearance', primary: '外观', label: '旧主题', title: '旧主题', eyebrow: 'ITERLIGHT STUDIO / 外观', sub: 'PaperMod 内页的预设、壁纸与蒙版；保留旧主题的保存与回滚' },
@@ -55,6 +55,7 @@
     content: 'create',
     manuscript: 'edit', manuscripts: 'edit', edit: 'edit',
     course: 'course', courses: 'course', curriculum: 'course',
+    collab: 'collab', collaboration: 'collab', 'course-collab': 'collab', feedback: 'collab',
     knowledge: 'knowledge', kb: 'knowledge', confirm: 'knowledge',
     publish: 'publish',
     art: 'art', arts: 'art', artwork: 'art', artworks: 'art', gallery: 'art',
