@@ -1,0 +1,38 @@
+{
+  "course_id": "stat501-regression-analysis",
+  "preview": false,
+  "build_exit_code": 0,
+  "book_sha256": "baace6fdc082c465a0303ff7df00a3a217929623c415a15dbb266eb0d0c10217",
+  "artifact_dirs": {
+    "pdf": "builds/20261225T143505Z-baace6fd",
+    "html": "builds/20261225T143505Z-baace6fd-2/web",
+    "source": "builds/20261225T143505Z-baace6fd-3"
+  },
+  "artifacts": {
+    "pdf": {
+      "path": "builds/20261225T143505Z-baace6fd/book.pdf",
+      "bytes": 19285655,
+      "sha256": "3219ce474026fa3e6b9003973770d97e853a3b255ab485acf0dc46e76e9d7f7b"
+    },
+    "html": {
+      "path": "builds/20261225T143505Z-baace6fd-2/web/index.html",
+      "bytes": 32870439,
+      "sha256": "99109bb435da903a06885e1c7e708a24deb584d559e7baaa0a40dce05f6aaa46"
+    },
+    "source": {
+      "path": "builds/20261225T143505Z-baace6fd-3/source.zip",
+      "bytes": 18675338,
+      "sha256": "0c396b057c869fd869462186ac079783c3cba29c9907b0d926a5fd9a1410daa8"
+    }
+  },
+  "toolchain": {
+    "pandoc": "pandoc 3.15",
+    "pandoc_crossref": "pandoc-crossref 0.3.27",
+    "xelatex": "XeTeX TeX Live 2026",
+    "fonts": "Noto Serif/Sans CJK SC"
+  },
+  "notes": "Final non-preview CourseForge build under one book_sha256; all three targets generated; latest.json written; stage release_ready.",
+  "stage_after_build": "release_ready",
+  "latest_written": "builds/latest.json",
+  "checked_at": "2026-12-25T15:01:12Z"
+}

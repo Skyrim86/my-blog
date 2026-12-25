@@ -1,7 +1,7 @@
 schema: course-quality-policy-v1
-policy_version: 3
-updated_at: '2026-12-24'
-note: 'ITERLIGHT 2.8 live trusted quality policy for the 18-unit regression-analysis reader. The owner''s 2026-12-24 directive authorizes standing publication for confirmed stage plans in task scope after implementation, quality acceptance and pre-publish checks; per-version approval and its fingerprint binding are not required. require_owner_approval stays true: owner authorization is still required and is satisfied only by the separate standing record named below. The old 2.7 per-version approval file remains untouched as history and is not an active approval source. Candidate evidence cannot override this policy; all checks, reviews, coverage, technical evidence, deliverables, portability and fingerprint bindings remain mandatory.'
+policy_version: 4
+updated_at: '2026-12-25'
+note: 'ITERLIGHT 3.0 live trusted quality policy for the 18-unit regression-analysis reader. The owner''s 2026-12-24 directive authorizes standing publication for confirmed stage plans in task scope after implementation, quality acceptance and pre-publish checks; per-version approval and its fingerprint binding are not required. require_owner_approval stays true: owner authorization is still required and is satisfied only by the separate standing record named below. The old 2.7 per-version approval file remains untouched as history and is not an active approval source. R2 adds explicit batch/cumulative publication_scope semantics (allow_scoped_batches/allow_delta_batch_reviews): trusted policy opts in, batches cannot self-declare full-book completion, prior cumulative units stay bound, and all existing checks, reviews, coverage, technical evidence, deliverables, portability and fingerprint bindings remain mandatory. Candidate evidence cannot override this policy.'
 regime: standing_owner_authorization
 require_owner_approval: true
 owner_authorization_mode: standing
@@ -31,6 +31,8 @@ pilots:
     - appendix-notation
     - appendix-minitab
     require_full_reviews: true
+    allow_scoped_batches: true
+    allow_delta_batch_reviews: true
     required_technical_checks:
     - static-gate
     - courseforge-check

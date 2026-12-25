@@ -1,0 +1,11 @@
+{
+  "check": "static-gate",
+  "command": "cd candidate/blog-repo && python -X utf8 tools/course-catalog/check_textbooks.py --no-self-test --no-site --no-math",
+  "expected_scope": "R2 scoped-batch evidence: batch_id=batch-l05-ab-markup-20261225, units=[lesson-05], cumulative_units=18 under trusted policy v4 + standing owner authorization; prior 2.8 baseline content fingerprint resolved from the immutable archive; no per-version approval/latest written by quality gate",
+  "notes": "Final live gate run on the isolated candidate clone after all deliverables/checks/evidence were written: exit 0, 0 errors. The only warning is the unrelated time-series-analysis source archive path being unavailable in this clone (documented normal local/CI behavior). regression-analysis portability scan, actual source archive hash 9497a0ffe0b2… and member hashes, 18/18 chapter bindings, 432 required coverage IDs, 8 technical checks, 3 deliverables, batch scope and standing owner authorization validated.",
+  "exit_code": 0,
+  "error_lines": 0,
+  "warning_lines": 1,
+  "pass_lines": 1,
+  "checked_at": "2026-12-25T15:01:46Z"
+}

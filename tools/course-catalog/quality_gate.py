@@ -92,6 +92,553 @@ def _safe_repo_path(root: Path, rel: Any) -> Path | None:
     return p
 
 
+# ---------------------------------------------------------------------------
+# R2-2 批次/累计出版范围（publication_scope）的纯解析与规范化
+#
+# 该逻辑放在 quality_gate.py 内而不是强依赖新模块，使只复制 quality_gate.py 的
+# 隔离部署副本（如 Studio 临时仓库、旧派生工具）保持可用；batch_scope.py 仅作
+# 同对象再导出的兼容入口。函数不读文件、不读政策、不写盘；候选 evidence 只能
+# 声明范围事实，是否允许新语义由可信政策 pilots.<reader_id>.allow_scoped_batches
+# 显式 true 决定。
+#
+# 证据顶层可选字段 publication_scope：
+#   mode: batch | full_book        # 缺失 publication_scope 或 mode 缺失=旧全量 full_book
+#   batch_id: batch-...            # mode=batch 必填；[A-Za-z0-9][A-Za-z0-9._-]{0,127}
+#   units: [lesson-02, ...]        # 本批涉及/变更/新增单元；非空、无重复、⊆ allowed_publish_units
+#   cumulative_units: [...]        # 本批后累计范围；非空、无重复、包含 units、⊆ allowed
+#   baseline_content_fingerprint: <sha256|null>
+#                                  # mode=batch 必填；首批 null，非首批=上一份已发布证据的
+#                                  # content_fingerprint，且必须由调用方经
+#                                  # validate_quality(..., baseline_content_fingerprint=...)
+#                                  # 从不可变上一份证据/可信清单传入；不能靠证据自报。
+#   baseline_chapter_content_sha256:   # 可选：单元 -> 上一版该章 chapter_content_sha256
+#     lesson-02: <sha256>          # 仅 mode=batch；用于发布期 delta 复核的基线关联（见下）
+#
+# Delta 审阅基线（仅可信政策 allow_delta_batch_reviews: true 时可用于批次发布）：
+# * 现有 _validate_review_record 继续校验 scope: delta 的 baseline_content_sha256、
+#   baseline_report/baseline_report_sha256、changed_scope，且基线不得等于当前章节
+#   内容指纹、报告不得与基线报告同一文件。
+# * 批次发布期另要求 delta 的 baseline_content_sha256 与声明的上一版该章指纹
+#   （publication_scope.baseline_chapter_content_sha256[unit]，可由调用方更可信的
+#   baseline_chapter_content_sha256 参数补充/核对；同时存在时两者必须一致）逐字相等；
+#   未声明对应映射就不放行 delta（fail closed）。这样 delta 不再只凭“不等于当前”
+#   的自报哈希过关，而是与上一版该章内容指纹显式关联。
+# * 首批（baseline_content_fingerprint=null）没有上一版已发布证据，发布期拒绝 delta。
+#   审阅中/预览（require_publish_ready=False）保持原有结构性 delta 允许。
+# * 本模块只校验范围事实，不判断“未列入 cumulative_units 的章节是否真的未公开”
+#   （由上层公开目录/清单/构建门禁负责），也不认证现实身份。
+# ---------------------------------------------------------------------------
+SCOPE_MODES = ("batch", "full_book")
+BOOK_REVIEW_SCOPES = ("full_book", "batch")
+PUBLICATION_SCOPE_FIELDS = frozenset({
+    "mode",
+    "batch_id",
+    "units",
+    "cumulative_units",
+    "baseline_content_fingerprint",
+    "baseline_chapter_content_sha256",
+})
+BATCH_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
+SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
+
+
+def is_sha256(value: Any) -> bool:
+    return isinstance(value, str) and bool(SHA256_RE.fullmatch(value))
+
+
+def is_safe_batch_id(value: Any) -> bool:
+    return isinstance(value, str) and bool(BATCH_ID_RE.fullmatch(value))
+
+
+def _parse_unit_list(
+    raw: Any,
+    field: str,
+    allowed: set[str],
+    prefix: str,
+    errors: list[str],
+) -> list[str]:
+    """Parse a non-empty unique unit-id list, rejecting unknown units and duplicates."""
+    if not isinstance(raw, list):
+        errors.append(f"{prefix}.{field} 必须是字符串列表（当前 {type(raw).__name__}）")
+        return []
+    if not raw:
+        errors.append(f"{prefix}.{field} 不能为空（拒绝空范围/伪 full_book）")
+        return []
+    valid: list[str] = []
+    seen: set[str] = set()
+    duplicates: set[str] = set()
+    for item in raw:
+        if not isinstance(item, str) or not item.strip() or item != item.strip():
+            errors.append(f"{prefix}.{field} 含非字符串、空白或首尾空白的单元标识 {item!r}")
+            continue
+        if item in seen:
+            duplicates.add(item)
+            continue
+        seen.add(item)
+        if item not in allowed:
+            errors.append(
+                f"{prefix}.{field} 含未登记/不允许发布的单元 {item!r}（必须在可信政策 allowed_publish_units 内）"
+            )
+            continue
+        valid.append(item)
+    if duplicates:
+        errors.append(f"{prefix}.{field} 含重复单元 {sorted(duplicates)}")
+    return sorted(valid)
+
+
+def validate_publication_scope(
+    evidence: Any,
+    *,
+    allowed_publish_units: list[str] | tuple[str, ...],
+    allow_scoped_batches: bool = False,
+    baseline_content_fingerprint: str | None = None,
+    baseline_chapter_content_sha256: dict[str, str] | None = None,
+) -> tuple[dict | None, list[str]]:
+    """Validate/normalize publication scope facts fail-closed (pure, no I/O).
+
+    Returns ``(scope, errors)``. ``scope`` is ``None`` only when the scope cannot be
+    interpreted safely (non-mapping, invalid mode, or new scope evidence under a
+    trusted policy without ``allow_scoped_batches=true``); the caller then must not
+    ignore the errors or treat the evidence as accepted.
+
+    Caller-supplied ``baseline_content_fingerprint`` is authoritative for non-first
+    batches: it must be the previous published evidence's ``content_fingerprint``
+    read from immutable evidence/trusted manifest, never from the current candidate
+    evidence's self-declaration alone. A first batch declares null and must not be
+    paired with a caller-supplied previous fingerprint.
+
+    ``baseline_chapter_content_sha256`` is an optional caller-verified mapping from
+    unit id to the previous published chapter's ``chapter_content_sha256``; when
+    present it must agree with any evidence declaration and is exposed in the
+    normalized scope for delta-review baseline linking in the gate.
+
+    Normalized scope keys: declared, mode, batch_id, units (sorted), cumulative_units
+    (sorted), baseline_content_fingerprint, first_batch,
+    baseline_chapter_content_sha256, book_review_scope, book_review_batch_id,
+    book_review_cumulative_units, full_book_completed, allowed_publish_units.
+    ``full_book_completed`` is true only when the whole allowed scope is covered and
+    book_review.review_scope is full_book (legacy/default full_book included); a
+    batch reaching all units with review_scope=batch remains a batch-only final review.
+    """
+    errors: list[str] = []
+    if not isinstance(evidence, dict):
+        return None, ["publication_scope 校验要求质量证据顶层为映射"]
+
+    if not isinstance(allow_scoped_batches, bool):
+        errors.append(
+            f"allow_scoped_batches 必须是布尔值（当前 {allow_scoped_batches!r}）；Fail Closed，按未启用处理"
+        )
+        allow_scoped_batches = False
+
+    allowed_list: list[str] = []
+    if not isinstance(allowed_publish_units, (list, tuple)) or not allowed_publish_units:
+        errors.append("可信 allowed_publish_units 缺失或不是非空列表；不能校验 publication_scope")
+    else:
+        for item in allowed_publish_units:
+            if not isinstance(item, str) or not item.strip() or item != item.strip():
+                errors.append(f"allowed_publish_units 含非法单元标识 {item!r}")
+            elif item not in allowed_list:
+                allowed_list.append(item)
+    allowed_sorted = sorted(allowed_list)
+    allowed_set = set(allowed_list)
+
+    declared = "publication_scope" in evidence
+    raw_scope = evidence.get("publication_scope")
+
+    if declared and not allow_scoped_batches:
+        # Never silently ignore a candidate-declared scope: without trusted policy opt-in,
+        # any new scope evidence (batch or explicit full_book) is unsupported.
+        return None, errors + [
+            "publication_scope unsupported：可信政策 pilots.<reader>.allow_scoped_batches 未显式设为 true；"
+            "未启用批次/累计出版范围语义，不得忽略 publication_scope 或按旧全量放行新范围证据"
+        ]
+
+    # Legacy evidence without publication_scope: keep old full-book semantics.
+    if not declared:
+        scope = {
+            "declared": False,
+            "mode": "full_book",
+            "batch_id": None,
+            "units": list(allowed_sorted),
+            "cumulative_units": list(allowed_sorted),
+            "baseline_content_fingerprint": None,
+            "first_batch": False,
+            "baseline_chapter_content_sha256": {},
+            "book_review_scope": "full_book",
+            "book_review_batch_id": None,
+            "book_review_cumulative_units": None,
+            "full_book_completed": True,
+            "allowed_publish_units": list(allowed_sorted),
+        }
+        book = evidence.get("book_review")
+        if isinstance(book, dict):
+            if "review_scope" in book:
+                review_scope = book.get("review_scope")
+                if review_scope != "full_book":
+                    errors.append(
+                        "publication_scope unsupported / book_review.review_scope：旧证据未声明 publication_scope 时 "
+                        f"review_scope 只能缺省或为 'full_book'（当前 {review_scope!r}）；不得声明批次终审"
+                    )
+            for field in ("batch_id", "cumulative_units"):
+                if field in book:
+                    errors.append(
+                        f"book_review.{field} 仅能与 publication_scope.mode=batch 一起使用；"
+                        "旧证据/无 publication_scope 不得声明"
+                    )
+        return scope, errors
+
+    if not isinstance(raw_scope, dict):
+        return None, errors + [
+            f"publication_scope 必须是映射（当前 {type(raw_scope).__name__}）；Fail Closed"
+        ]
+
+    prefix = "publication_scope"
+    unknown = sorted(str(key) for key in raw_scope if key not in PUBLICATION_SCOPE_FIELDS)
+    if unknown:
+        errors.append(
+            f"{prefix} 含未知字段 {unknown}；只接受 {sorted(PUBLICATION_SCOPE_FIELDS)}（Fail Closed）"
+        )
+
+    # ---- mode -----------------------------------------------------------
+    if "mode" in raw_scope:
+        raw_mode = raw_scope.get("mode")
+        if not isinstance(raw_mode, str) or raw_mode not in SCOPE_MODES:
+            errors.append(
+                f"{prefix}.mode 只能是 'batch' 或 'full_book'（当前 {raw_mode!r}）；Fail Closed"
+            )
+            return None, errors
+        mode = raw_mode
+    else:
+        # field omitted inside an explicit scope: compatible default = full_book
+        mode = "full_book"
+
+    # ---- batch_id -------------------------------------------------------
+    batch_id: str | None = None
+    if "batch_id" in raw_scope:
+        raw_bid = raw_scope.get("batch_id")
+        if is_safe_batch_id(raw_bid):
+            batch_id = raw_bid
+        else:
+            errors.append(
+                f"{prefix}.batch_id 必须是非空、仅含字母/数字/._- 的安全标识"
+                f"（1..128 字符，当前 {raw_bid!r}）"
+            )
+    elif mode == "batch":
+        errors.append(f"{prefix}.batch_id 在 mode=batch 时必填（非空、安全字符）；当前缺失")
+
+    # ---- units / cumulative_units --------------------------------------
+    if "units" not in raw_scope:
+        errors.append(f"{prefix}.units 必填（非空字符串列表）")
+        units: list[str] = []
+    else:
+        units = _parse_unit_list(raw_scope.get("units"), "units", allowed_set, prefix, errors)
+    if "cumulative_units" not in raw_scope:
+        errors.append(f"{prefix}.cumulative_units 必填（非空字符串列表）")
+        cumulative: list[str] = []
+    else:
+        cumulative = _parse_unit_list(
+            raw_scope.get("cumulative_units"), "cumulative_units", allowed_set, prefix, errors
+        )
+    units_set = set(units)
+    cumulative_set = set(cumulative)
+
+    if mode == "batch":
+        if "units" in raw_scope and isinstance(raw_scope.get("units"), list) and not raw_scope.get("units"):
+            errors.append(f"{prefix}.units 不能为空（拒绝空范围、全空或伪 full_book）")
+        if "cumulative_units" in raw_scope and isinstance(raw_scope.get("cumulative_units"), list) and not raw_scope.get("cumulative_units"):
+            errors.append(f"{prefix}.cumulative_units 不能为空（拒绝空累计范围）")
+        missing_from_cumulative = sorted(units_set - cumulative_set)
+        if missing_from_cumulative:
+            errors.append(
+                f"{prefix}: 本批 units 必须全部包含于 cumulative_units；缺少 {missing_from_cumulative}"
+            )
+    else:
+        # explicit full_book scope must enumerate exactly allowed_publish_units in both fields
+        if set(units) != allowed_set or len(units) != len(allowed_sorted):
+            missing = sorted(allowed_set - set(units))
+            extra = sorted(set(units) - allowed_set)
+            errors.append(
+                f"{prefix} mode=full_book 要求 units 等于 allowed_publish_units {allowed_sorted}"
+                f"（缺少 {missing}，多余 {extra}，当前 {sorted(units)}）"
+            )
+        if set(cumulative) != allowed_set or len(cumulative) != len(allowed_sorted):
+            missing = sorted(allowed_set - set(cumulative))
+            extra = sorted(set(cumulative) - allowed_set)
+            errors.append(
+                f"{prefix} mode=full_book 要求 cumulative_units 等于 allowed_publish_units {allowed_sorted}"
+                f"（缺少 {missing}，多余 {extra}，当前 {sorted(cumulative)}）"
+            )
+
+    # ---- baseline_content_fingerprint ----------------------------------
+    declared_baseline: str | None = None
+    first_batch = False
+    if mode == "batch":
+        if "baseline_content_fingerprint" not in raw_scope:
+            errors.append(
+                f"{prefix}.baseline_content_fingerprint 在 mode=batch 时必填（首批必须显式 null，非首批为上一版 content_fingerprint）"
+            )
+        else:
+            baseline_value = raw_scope.get("baseline_content_fingerprint")
+            if baseline_value is None:
+                declared_baseline = None
+                first_batch = True
+            elif is_sha256(baseline_value):
+                declared_baseline = baseline_value
+            else:
+                errors.append(
+                    f"{prefix}.baseline_content_fingerprint 必须是 null 或 64 位小写十六进制 SHA-256"
+                    f"（当前 {baseline_value!r}）"
+                )
+
+        caller_ok = True
+        if baseline_content_fingerprint is not None and not is_sha256(baseline_content_fingerprint):
+            errors.append(
+                "调用方 baseline_content_fingerprint 必须是 64 位小写十六进制 SHA-256 或 None"
+                f"（当前 {baseline_content_fingerprint!r}）"
+            )
+            caller_ok = False
+        baseline_value = raw_scope.get("baseline_content_fingerprint")
+        if "baseline_content_fingerprint" in raw_scope:
+            if baseline_value is None:
+                if baseline_content_fingerprint is not None and caller_ok:
+                    errors.append(
+                        f"{prefix} 声明首批（baseline_content_fingerprint=null），但调用方提供了上一版已发布证据内容指纹 "
+                        f"{str(baseline_content_fingerprint)[:12]}…；两者矛盾，不能作为首批发布"
+                    )
+            elif is_sha256(baseline_value):
+                if baseline_content_fingerprint is None:
+                    errors.append(
+                        f"{prefix} 为非首批（baseline_content_fingerprint={baseline_value[:12]}…），但调用方未提供"
+                        "上一版已发布证据内容指纹 baseline_content_fingerprint；非首批不得靠证据自报，Fail Closed"
+                    )
+                elif caller_ok and baseline_content_fingerprint != baseline_value:
+                    errors.append(
+                        f"{prefix}.baseline_content_fingerprint 与调用方提供的上一版已发布证据内容指纹不一致"
+                        f"（声明 {baseline_value[:12]}…，调用方 {baseline_content_fingerprint[:12]}…）"
+                    )
+    else:
+        if "baseline_content_fingerprint" in raw_scope and raw_scope.get("baseline_content_fingerprint") is not None:
+            errors.append(
+                f"{prefix} mode=full_book 不使用批次基线，baseline_content_fingerprint 只能缺省或为 null"
+                f"（当前 {raw_scope.get('baseline_content_fingerprint')!r}）"
+            )
+
+    # ---- baseline_chapter_content_sha256 (delta baseline linking) -------
+    effective_baseline_map: dict[str, str] = {}
+    if "baseline_chapter_content_sha256" in raw_scope:
+        raw_map = raw_scope.get("baseline_chapter_content_sha256")
+        if not isinstance(raw_map, dict):
+            errors.append(
+                f"{prefix}.baseline_chapter_content_sha256 必须是 单元->SHA-256 的映射"
+                f"（当前 {type(raw_map).__name__}）"
+            )
+        else:
+            for key, value in raw_map.items():
+                if not isinstance(key, str) or key not in cumulative_set:
+                    errors.append(
+                        f"{prefix}.baseline_chapter_content_sha256 含不在 cumulative_units 内的单元 {key!r}"
+                    )
+                    continue
+                if not is_sha256(value):
+                    errors.append(
+                        f"{prefix}.baseline_chapter_content_sha256[{key!r}] 必须是 64 位小写 SHA-256（当前 {value!r}）"
+                    )
+                    continue
+                if mode != "batch":
+                    errors.append(
+                        f"{prefix}.baseline_chapter_content_sha256 仅用于 mode=batch 的 delta 审阅基线关联"
+                    )
+                    continue
+                effective_baseline_map[key] = value
+    if baseline_chapter_content_sha256 is not None:
+        if not isinstance(baseline_chapter_content_sha256, dict):
+            errors.append(
+                "调用方 baseline_chapter_content_sha256 必须是 单元->SHA-256 的映射或 None"
+                f"（当前 {type(baseline_chapter_content_sha256).__name__}）"
+            )
+        else:
+            for key, value in baseline_chapter_content_sha256.items():
+                if not isinstance(key, str) or key not in cumulative_set:
+                    errors.append(
+                        f"调用方 baseline_chapter_content_sha256 含不在 cumulative_units 内的单元 {key!r}"
+                    )
+                    continue
+                if not is_sha256(value):
+                    errors.append(
+                        f"调用方 baseline_chapter_content_sha256[{key!r}] 必须是 64 位小写 SHA-256（当前 {value!r}）"
+                    )
+                    continue
+                if mode != "batch":
+                    errors.append("调用方 baseline_chapter_content_sha256 仅用于 mode=batch 的 delta 审阅基线关联")
+                    continue
+                if key in effective_baseline_map and effective_baseline_map[key] != value:
+                    errors.append(
+                        f"baseline_chapter_content_sha256[{key!r}] 证据声明 {effective_baseline_map[key][:12]}… "
+                        f"与调用方可信基线 {value[:12]}… 不一致"
+                    )
+                    continue
+                effective_baseline_map[key] = value
+
+    # ---- chapters must exactly equal cumulative_units ------------------
+    evidence_chapters = evidence.get("chapters")
+    if isinstance(evidence_chapters, dict) and evidence_chapters:
+        chapter_keys = set(evidence_chapters.keys())
+        expected_keys = cumulative_set
+        if chapter_keys != expected_keys:
+            missing = sorted(str(x) for x in expected_keys - chapter_keys)
+            extra = sorted(str(x) for x in chapter_keys - expected_keys)
+            errors.append(
+                f"{prefix} 要求证据 chapters 恰好等于 cumulative_units（缺少 {missing}，多余 {extra}）；不得缺/多列章节"
+            )
+
+    # ---- book_review.review_scope + batch fields -----------------------
+    book = evidence.get("book_review")
+    book_review_scope = "full_book"
+    book_review_batch_id: str | None = None
+    book_review_cumulative: list[str] | None = None
+    if not isinstance(book, dict) and mode == "batch" and sorted(cumulative) != allowed_sorted:
+        errors.append(
+            "book_review.review_scope 缺省视为 full_book，但 cumulative_units 未覆盖全部 allowed_publish_units "
+            f"{allowed_sorted}；部分范围必须显式 review_scope=batch（且须有合法 book_review 记录）"
+        )
+    if isinstance(book, dict):
+        has_review_scope = "review_scope" in book
+        raw_review_scope = book.get("review_scope", "full_book")
+        if has_review_scope and (not isinstance(raw_review_scope, str) or raw_review_scope not in BOOK_REVIEW_SCOPES):
+            errors.append(
+                f"book_review.review_scope 只能是 'full_book' 或 'batch'（当前 {raw_review_scope!r}）；Fail Closed"
+            )
+            raw_review_scope = "full_book"
+        book_review_scope = raw_review_scope
+
+        has_book_batch_id = "batch_id" in book
+        if has_book_batch_id:
+            book_bid = book.get("batch_id")
+            if is_safe_batch_id(book_bid):
+                book_review_batch_id = book_bid
+            else:
+                errors.append(
+                    f"book_review.batch_id 必须是非空安全标识（1..128 字符，当前 {book_bid!r}）"
+                )
+        has_book_cumulative = "cumulative_units" in book
+        if has_book_cumulative:
+            raw_book_cumulative = book.get("cumulative_units")
+            if not isinstance(raw_book_cumulative, list) or not raw_book_cumulative or any(
+                not isinstance(item, str) or not item.strip() or item != item.strip()
+                for item in raw_book_cumulative
+            ):
+                errors.append("book_review.cumulative_units 必须是非空字符串列表")
+            else:
+                duplicate_units = sorted({item for item in raw_book_cumulative if raw_book_cumulative.count(item) > 1})
+                if duplicate_units:
+                    errors.append(f"book_review.cumulative_units 含重复单元 {duplicate_units}")
+                unknown_units = sorted(set(raw_book_cumulative) - allowed_set)
+                if unknown_units:
+                    errors.append(
+                        f"book_review.cumulative_units 含不在 allowed_publish_units 内的单元 {unknown_units}"
+                    )
+                book_review_cumulative = sorted(set(raw_book_cumulative))
+
+        if book_review_scope == "batch":
+            if not (declared and mode == "batch"):
+                errors.append(
+                    "book_review.review_scope=batch 仅适用于 publication_scope.mode=batch；"
+                    "旧证据或 full_book 范围必须为 full_book，批次终审不得用于旧全量证据"
+                )
+            else:
+                if not has_book_batch_id:
+                    errors.append(
+                        "book_review.review_scope=batch 时必须提供 batch_id 且与 publication_scope.batch_id 一致；当前缺失"
+                    )
+                elif book_review_batch_id is not None and batch_id is not None and book_review_batch_id != batch_id:
+                    errors.append(
+                        f"book_review.batch_id {book_review_batch_id!r} 与 publication_scope.batch_id {batch_id!r} 不一致"
+                    )
+                if not has_book_cumulative:
+                    errors.append(
+                        "book_review.review_scope=batch 时必须提供 cumulative_units 且与 publication_scope.cumulative_units 一致；当前缺失"
+                    )
+                elif book_review_cumulative is not None and book_review_cumulative != sorted(cumulative):
+                    errors.append(
+                        f"book_review.cumulative_units {book_review_cumulative} 与 publication_scope.cumulative_units "
+                        f"{sorted(cumulative)} 不一致"
+                    )
+        else:  # review_scope == full_book
+            if mode == "batch":
+                if sorted(cumulative) != allowed_sorted:
+                    errors.append(
+                        "book_review.review_scope=full_book 只有在 cumulative_units 覆盖全部 allowed_publish_units "
+                        f"{allowed_sorted} 时才可声明整书终审；当前 cumulative_units={sorted(cumulative)} 为部分范围，"
+                        "不得声明 full_book（部分范围必须 review_scope=batch）"
+                    )
+                if has_book_batch_id and book_review_batch_id is not None:
+                    if batch_id is None or book_review_batch_id != batch_id:
+                        errors.append(
+                            f"book_review.batch_id {book_review_batch_id!r} 与 publication_scope.batch_id {batch_id!r} 不一致"
+                        )
+                if (
+                    has_book_cumulative
+                    and book_review_cumulative is not None
+                    and book_review_cumulative != sorted(cumulative)
+                ):
+                    errors.append(
+                        f"book_review.cumulative_units {book_review_cumulative} 与 publication_scope.cumulative_units "
+                        f"{sorted(cumulative)} 不一致"
+                    )
+            else:  # explicit full_book scope
+                if has_book_batch_id and book_review_batch_id is not None:
+                    if batch_id is None or book_review_batch_id != batch_id:
+                        errors.append(
+                            f"book_review.batch_id {book_review_batch_id!r} 与 publication_scope.batch_id {batch_id!r} 不一致"
+                        )
+                if (
+                    has_book_cumulative
+                    and book_review_cumulative is not None
+                    and book_review_cumulative != allowed_sorted
+                ):
+                    errors.append(
+                        f"book_review.cumulative_units {book_review_cumulative} 与 full_book 范围 {allowed_sorted} 不一致"
+                    )
+
+    if mode == "full_book":
+        full_book_completed = (
+            isinstance(book, dict)
+            and book_review_scope == "full_book"
+            and sorted(units) == allowed_sorted
+            and len(units) == len(allowed_sorted)
+            and sorted(cumulative) == allowed_sorted
+            and len(cumulative) == len(allowed_sorted)
+            and bool(allowed_sorted)
+        )
+    else:
+        full_book_completed = (
+            isinstance(book, dict)
+            and book_review_scope == "full_book"
+            and sorted(cumulative) == allowed_sorted
+            and len(cumulative) == len(allowed_sorted)
+            and bool(allowed_sorted)
+        )
+
+    scope = {
+        "declared": True,
+        "mode": mode,
+        "batch_id": batch_id,
+        "units": sorted(units),
+        "cumulative_units": sorted(cumulative),
+        "baseline_content_fingerprint": declared_baseline,
+        "first_batch": first_batch,
+        "baseline_chapter_content_sha256": {
+            key: effective_baseline_map[key] for key in sorted(effective_baseline_map)
+        },
+        "book_review_scope": book_review_scope,
+        "book_review_batch_id": book_review_batch_id,
+        "book_review_cumulative_units": book_review_cumulative,
+        "full_book_completed": full_book_completed,
+        "allowed_publish_units": list(allowed_sorted),
+    }
+    return scope, errors
+
+
 def load_policy(root: Path) -> tuple[dict, list[str]]:
     path = root / POLICY_PATH
     if not path.is_file():
@@ -110,6 +657,77 @@ def load_policy(root: Path) -> tuple[dict, list[str]]:
     return data, errors
 
 
+def _policy_pilot_bool(policy_entry: dict, field: str, reader_id: str) -> tuple[bool, list[str]]:
+    """Read a trusted pilot-scoped boolean switch; absent/false = legacy, non-bool = fail closed."""
+    if field not in policy_entry:
+        return False, []
+    value = policy_entry.get(field)
+    if not isinstance(value, bool):
+        return False, [
+            f"{reader_id}: 可信政策 pilots.{reader_id}.{field} 必须是布尔值"
+            f"（当前 {value!r}，{type(value).__name__}）；Fail Closed，不能静默按 false 处理"
+        ]
+    return value, []
+
+
+def _registered_units_count(policy_entry: dict, allowed_units: list[str]) -> int:
+    registered = policy_entry.get("registered_units")
+    if isinstance(registered, int) and not isinstance(registered, bool):
+        return registered
+    if isinstance(registered, list):
+        return len(registered)
+    return len(allowed_units)
+
+
+def _append_publication_scope_notes(
+    notes: list[str],
+    reader_id: str,
+    scope: dict,
+    policy_entry: dict,
+    allowed_units: list[str],
+    *,
+    gate_ok: bool = True,
+) -> None:
+    """Expose machine-checkable normalized scope fields and an honest coverage summary."""
+    units = list(scope.get("units") or [])
+    cumulative = list(scope.get("cumulative_units") or [])
+    book_scope = scope.get("book_review_scope", "full_book")
+    notes.append(
+        f"{reader_id}: publication_scope mode={scope.get('mode')} batch_id={scope.get('batch_id')!r} "
+        f"units={json.dumps(units, ensure_ascii=False)} "
+        f"cumulative_units={json.dumps(cumulative, ensure_ascii=False)} "
+        f"book_review_scope={book_scope}"
+    )
+    registered = _registered_units_count(policy_entry, allowed_units)
+    allowed_count = len(allowed_units)
+    if scope.get("mode") == "batch":
+        base = (
+            f"{reader_id}: 本证据覆盖批次范围 {len(cumulative)}/{allowed_count} 单元"
+            f"（本批 units {len(units)} 个，batch_id={scope.get('batch_id')}），"
+            f"累计已出版 {len(cumulative)}/{registered}"
+        )
+        if scope.get("full_book_completed"):
+            if gate_ok:
+                notes.append(
+                    base + "；book_review.review_scope=full_book 且累计覆盖全部 allowed_publish_units，"
+                    "本证据声明整书终审（全书完成）"
+                )
+            else:
+                notes.append(
+                    base + "；book_review.review_scope=full_book 且累计覆盖全部 allowed_publish_units，"
+                    "范围声明整书终审（其他门禁仍有错误，尚不能视为全书完成）"
+                )
+        elif book_scope == "full_book":
+            notes.append(base + "；book_review.review_scope=full_book 与部分累计范围冲突，未声明有效整书终审")
+        else:
+            notes.append(base + f"；book_review.review_scope={book_scope}，未声明整书终审")
+    else:
+        notes.append(
+            f"{reader_id}: 本证据为 full_book 全量范围 {len(cumulative)}/{allowed_count} 单元"
+            f"（累计已出版 {len(cumulative)}/{registered}）；book_review.review_scope={book_scope}，整书范围"
+        )
+
+
 def candidate_bundle_sha256(evidence: dict) -> str:
     """v2 内容指纹：实际章节正文、引用资产、来源成员；由 validate_quality 基于实际文件重算。"""
     chapters = evidence.get("chapters")
@@ -117,7 +735,7 @@ def candidate_bundle_sha256(evidence: dict) -> str:
         return ""
     source = evidence.get("source") if isinstance(evidence.get("source"), dict) else {}
     chapter_payload = []
-    for cid, ch in sorted(chapters.items()):
+    for cid, ch in sorted(chapters.items(), key=lambda item: str(item[0])):
         if not isinstance(ch, dict):
             continue
         assets = ch.get("assets") if isinstance(ch.get("assets"), list) else []
@@ -271,6 +889,65 @@ def _validate_review_record(root: Path, prefix: str, direction: str, rv: Any, *,
             errors.append(f"{label}: 增量复核报告不能与基线审核报告是同一文件")
     if require_full and scope != "full_chapter":
         errors.append(f"{label}: 关键发布门禁要求全篇三方向复审（scope=full_chapter），当前为 {scope!r}；不得用增量/基线报告替代全篇复审")
+    return errors
+
+
+def _validate_batch_delta_linkage(
+    scope: dict,
+    chapter_id: str,
+    rv: Any,
+    *,
+    prefix: str,
+    require_publish_ready: bool,
+    allow_delta_batch_reviews: bool,
+) -> list[str]:
+    """Batch-mode delta review baseline association (see batch_scope.py docstring).
+
+    A delta record is only an admissible substitute for a full_chapter review when the
+    trusted policy explicitly allows delta batch reviews. At publication time its
+    baseline_content_sha256 must equal the declared previous chapter content digest
+    (publication_scope.baseline_chapter_content_sha256, optionally verified/overlaid by
+    the caller's baseline_chapter_content_sha256 argument), must be a real SHA-256, and
+    the baseline/current reports must not be the same file or the same content. The
+    first batch has no previous published version, so delta cannot be used there.
+    Reviewing/preview keeps the pre-existing structural delta allowance.
+    """
+    if not isinstance(rv, dict) or rv.get("scope") != "delta":
+        return []
+    errors: list[str] = []
+    declared_map = scope.get("baseline_chapter_content_sha256") or {}
+    baseline = rv.get("baseline_content_sha256")
+    if chapter_id in declared_map and declared_map[chapter_id] != baseline:
+        errors.append(
+            f"{prefix}: delta baseline_content_sha256 与声明的上一版该章内容指纹"
+            f"（publication_scope.baseline_chapter_content_sha256[{chapter_id!r}]）不一致"
+        )
+    if not require_publish_ready:
+        return errors
+    if not allow_delta_batch_reviews:
+        # _validate_review_record(require_full=True) already reports the full_chapter requirement.
+        return errors
+    if scope.get("first_batch"):
+        errors.append(
+            f"{prefix}: 首批批次没有上一版已发布证据，不得使用 delta 复核；"
+            "必须使用当前绑定的 full_chapter 三方向审阅"
+        )
+    if not isinstance(baseline, str) or not SHA_RE.fullmatch(baseline):
+        errors.append(
+            f"{prefix}: 发布期 delta baseline_content_sha256 必须是 64 位小写十六进制 SHA-256（当前 {baseline!r}）"
+        )
+    if chapter_id not in declared_map:
+        errors.append(
+            f"{prefix}: 发布期 delta 复核须在 publication_scope.baseline_chapter_content_sha256 声明上一版该章内容指纹"
+            "（或由调用方 baseline_chapter_content_sha256 传入）；未关联上一版章节内容指纹的 delta 不能用于批次发布"
+        )
+    if (
+        isinstance(rv.get("baseline_report_sha256"), str)
+        and rv.get("baseline_report_sha256") == rv.get("report_sha256")
+    ):
+        errors.append(
+            f"{prefix}: 增量复核报告不能与基线审核报告内容相同（report_sha256 == baseline_report_sha256）"
+        )
     return errors
 
 
@@ -540,7 +1217,18 @@ def validate_quality(
     chapter_hashes: dict[str, str] | None = None,
     require_publish_ready: bool = True,
     target_chapter: str | None = None,
+    baseline_content_fingerprint: str | None = None,
+    baseline_chapter_content_sha256: dict[str, str] | None = None,
 ) -> tuple[list[str], list[str], list[str]]:
+    """Validate course-quality-v2 evidence.
+
+    ``baseline_content_fingerprint`` is the previous published evidence's
+    ``content_fingerprint`` supplied by the caller from immutable evidence/trusted
+    manifest; non-first ``publication_scope.mode=batch`` evidence fails closed
+    without it. ``baseline_chapter_content_sha256`` optionally supplies trusted
+    previous per-chapter ``chapter_content_sha256`` values to verify/strengthen
+    batch delta review baseline linkage. Return tuple shape is unchanged.
+    """
     errors: list[str] = []
     warnings: list[str] = []
     notes: list[str] = []
@@ -585,6 +1273,12 @@ def validate_quality(
         if policy_field in evidence:
             errors.append(
                 f"{reader_id}: 可信授权配置只能由 quality-policy.yaml 设定；候选 evidence 不得声明 {policy_field}"
+            )
+    for policy_field in ("allow_scoped_batches", "allow_delta_batch_reviews"):
+        if policy_field in evidence:
+            errors.append(
+                f"{reader_id}: 可信政策开关 {policy_field} 只能由 quality-policy.yaml 的 pilots.<reader_id> 设定；"
+                "候选 evidence 不得声明或自启用批次/增量范围策略"
             )
     if evidence.get("schema") != SCHEMA:
         errors.append(f"{reader_id}: 质量证据 schema 必须是 {SCHEMA}")
@@ -637,19 +1331,43 @@ def validate_quality(
     if not isinstance(allowed_units, list) or not allowed_units:
         errors.append(f"{reader_id}: 可信政策缺少 allowed_publish_units")
         allowed_units = []
+    allowed_units = [unit for unit in allowed_units if isinstance(unit, str)]
+
+    # R2-2: trusted policy opt-in is pilot-scoped and boolean-typed. Absent/false keeps
+    # the legacy full-book semantics; non-boolean values fail closed (never silently false).
+    allow_scoped_batches, batch_flag_errors = _policy_pilot_bool(policy_entry, "allow_scoped_batches", reader_id)
+    allow_delta_batch_reviews, delta_flag_errors = _policy_pilot_bool(
+        policy_entry, "allow_delta_batch_reviews", reader_id
+    )
+    errors.extend(batch_flag_errors)
+    errors.extend(delta_flag_errors)
+    scope, scope_errors = validate_publication_scope(
+        evidence,
+        allowed_publish_units=allowed_units,
+        allow_scoped_batches=allow_scoped_batches,
+        baseline_content_fingerprint=baseline_content_fingerprint,
+        baseline_chapter_content_sha256=baseline_chapter_content_sha256,
+    )
+    errors.extend(scope_errors)
+    batch_mode = bool(scope is not None and scope.get("declared") and scope.get("mode") == "batch")
+
     manifest_chapters = {c.get("id"): c for c in (manifest.get("chapters") or []) if isinstance(c, dict) and c.get("id")}
     evidence_chapters = evidence.get("chapters")
     if not isinstance(evidence_chapters, dict) or not evidence_chapters:
         return errors + [f"{reader_id}: 质量证据缺少 chapters"], warnings, notes
     expected_ids = sorted(allowed_units)
-    actual_ids = sorted(evidence_chapters.keys())
-    if actual_ids != expected_ids:
+    actual_ids = sorted(evidence_chapters.keys(), key=str)
+    if not (scope is not None and scope.get("declared")) and actual_ids != expected_ids:
         missing = sorted(set(expected_ids) - set(actual_ids))
-        extra = sorted(set(actual_ids) - set(expected_ids))
+        extra = sorted(str(item) for item in (set(actual_ids) - set(expected_ids)))
         if missing:
             errors.append(f"{reader_id}: 可信试点范围缺少批准单元 {missing}")
         if extra:
             errors.append(f"{reader_id}: 候选超出批准试点范围或包含未登记单元 {extra}")
+        if not allow_scoped_batches:
+            errors.append(
+                f"{reader_id}: 章节范围不是旧全量 allowed_publish_units，但可信政策未显式 allow_scoped_batches=true；unsupported，不能按旧证据接受新范围"
+            )
 
     source_info = evidence.get("source") if isinstance(evidence.get("source"), dict) else {}
     source_id = source_info.get("id")
@@ -699,7 +1417,7 @@ def validate_quality(
         )
 
     actual_snapshot: dict[str, dict] = {}
-    for chid in sorted(evidence_chapters):
+    for chid in sorted(evidence_chapters, key=str):
         ch = evidence_chapters.get(chid)
         if not isinstance(ch, dict):
             errors.append(f"{reader_id}/{chid}: 质量证据章节条目不是映射")
@@ -857,15 +1575,29 @@ def validate_quality(
             errors.append(f"{prefix}: 独立审查未确认覆盖完整（coverage_complete 必须为 true）")
 
         reviews = ch.get("reviews")
-        require_full = bool(policy_entry.get("require_full_reviews")) and require_publish_ready
+        if batch_mode:
+            # Batch publication: changed/new units need full_chapter unless the trusted policy
+            # explicitly allows delta batch reviews; old cumulative units still need three-way
+            # passed reviews bound to their current content (no automatic re-review required).
+            # Reviewing/preview keeps the pre-existing structural delta allowance.
+            require_full = bool(require_publish_ready and not allow_delta_batch_reviews)
+        else:
+            require_full = bool(policy_entry.get("require_full_reviews")) and require_publish_ready
         if not isinstance(reviews, dict):
             errors.append(f"{prefix}: 缺少三方向 reviews")
         else:
             for direction in DIRECTIONS:
+                rv = reviews.get(direction)
                 errors.extend(_validate_review_record(
-                    root, prefix, direction, reviews.get(direction), producer=producer,
+                    root, prefix, direction, rv, producer=producer,
                     body_sha=str(actual or declared or ""), chapter_digest=chapter_digest, require_full=require_full,
                 ))
+                if batch_mode:
+                    errors.extend(_validate_batch_delta_linkage(
+                        scope, chid, rv, prefix=f"{prefix}/{direction}",
+                        require_publish_ready=require_publish_ready,
+                        allow_delta_batch_reviews=allow_delta_batch_reviews,
+                    ))
 
         issues = ch.get("issues", [])
         if not isinstance(issues, list):
@@ -931,25 +1663,31 @@ def validate_quality(
         )
 
     # Book-level final review binds the whole content fingerprint (body+assets+source), not just bodies.
+    # In batch mode a book_review with review_scope=batch binds the cumulative evidence range/content
+    # fingerprint but is only a batch final review; it is never described as a full-book final review.
+    book_review_scope = (
+        scope.get("book_review_scope", "full_book") if isinstance(scope, dict) else "full_book"
+    )
+    book_label = "批次终审" if book_review_scope == "batch" else "全书终审"
     book = evidence.get("book_review")
     if not isinstance(book, dict):
-        errors.append(f"{reader_id}: 缺少 book_review（全书终审）")
+        errors.append(f"{reader_id}: 缺少 book_review（{book_label}）")
     else:
         if book.get("status") not in {"passed", "passed_with_minor"}:
-            errors.append(f"{reader_id}: 全书终审未通过")
+            errors.append(f"{reader_id}: {book_label}未通过")
         if book.get("content_fingerprint") != overall_content:
-            errors.append(f"{reader_id}: 全书终审未绑定当前内容指纹（正文+引用资产+来源）")
+            errors.append(f"{reader_id}: {book_label}未绑定当前内容指纹（正文+引用资产+来源）")
         if not isinstance(book.get("reviewer"), str) or not book.get("reviewer", "").strip():
-            errors.append(f"{reader_id}: 全书终审缺少 reviewer")
+            errors.append(f"{reader_id}: {book_label}缺少 reviewer")
         elif book.get("reviewer", "").strip() == producer.strip():
-            errors.append(f"{reader_id}: 全书终审者不能是生成者 {producer!r}")
+            errors.append(f"{reader_id}: {book_label}者不能是生成者 {producer!r}")
         if not isinstance(book.get("reviewed_at"), str) or not book.get("reviewed_at"):
-            errors.append(f"{reader_id}: 全书终审缺少 reviewed_at")
+            errors.append(f"{reader_id}: {book_label}缺少 reviewed_at")
         brp = _safe_repo_path(root, book.get("report"))
         if brp is None or not brp.is_file():
-            errors.append(f"{reader_id}: 全书终审报告不存在：{book.get('report')!r}")
+            errors.append(f"{reader_id}: {book_label}报告不存在：{book.get('report')!r}")
         elif book.get("report_sha256") != sha256_file(brp):
-            errors.append(f"{reader_id}: 全书终审报告哈希不一致")
+            errors.append(f"{reader_id}: {book_label}报告哈希不一致")
 
     if require_publish_ready:
         checks = evidence.get("technical_checks")
@@ -1079,8 +1817,23 @@ def validate_quality(
                 errors.append(f"{reader_id}: 可信政策未要求批准但证据自称 pilot；拒绝候选自声明试点")
         notes.append(f"{reader_id}: 发布清单指纹 {expected_release[:12]}…（绑定 {len(checks)} 项技术检查与 {len(deliverables)} 项交付物）")
 
-    if target_chapter and target_chapter not in evidence_chapters:
-        errors.append(f"{reader_id}/{target_chapter}: 质量证据未覆盖该章")
+    if scope is not None and scope.get("declared"):
+        _append_publication_scope_notes(
+            notes, reader_id, scope, policy_entry, allowed_units, gate_ok=not errors
+        )
+
+    if target_chapter:
+        if scope is not None and scope.get("declared"):
+            # Batch evidence may target a unit in cumulative_units even if it is not part of
+            # this batch's newly changed units; it must never target outside cumulative scope.
+            if target_chapter not in (scope.get("cumulative_units") or []):
+                errors.append(
+                    f"{reader_id}/{target_chapter}: 目标章节不在累计出版范围 cumulative_units 内，批次不能处理范围外章节"
+                )
+            elif target_chapter not in evidence_chapters:
+                errors.append(f"{reader_id}/{target_chapter}: 质量证据未覆盖该章")
+        elif target_chapter not in evidence_chapters:
+            errors.append(f"{reader_id}/{target_chapter}: 质量证据未覆盖该章")
     return errors, warnings, notes
 
 
@@ -1092,12 +1845,16 @@ def validate_publication_gate(
     *,
     require_publish_ready: bool = True,
     target_chapter: str | None = None,
+    baseline_content_fingerprint: str | None = None,
+    baseline_chapter_content_sha256: dict[str, str] | None = None,
 ) -> tuple[list[str], list[str], list[str]]:
     """已发布（或待发布）章节的总门禁：course-quality-v2 优先，否则只允许旧基线原样兼容。"""
     if manifest.get("quality_evidence"):
         errors, warnings, notes = validate_quality(
             root, manifest, reader_id, chapter_hashes=chapter_hashes,
             require_publish_ready=require_publish_ready, target_chapter=target_chapter,
+            baseline_content_fingerprint=baseline_content_fingerprint,
+            baseline_chapter_content_sha256=baseline_chapter_content_sha256,
         )
         try:
             evidence = _read_yaml(_safe_repo_path(root, manifest.get("quality_evidence")) or Path("__missing__"))

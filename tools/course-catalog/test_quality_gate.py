@@ -993,6 +993,120 @@ class QualityGateV2Tests(unittest.TestCase):
         errors, _, _ = ctb.audit(self.root, check_site=False, check_math=False)
         self.assertEqual(errors, [])
 
+    # R2-2: publication_scope opt-in (batch/cumulative) on the original single-unit fixture.
+    def _set_pilot_flag(self, key, value=ABSENT):
+        policy = copy.deepcopy(self.policy)
+        if value is ABSENT:
+            policy["pilots"]["demo"].pop(key, None)
+        else:
+            policy["pilots"]["demo"][key] = value
+        self._write_policy(policy)
+
+    def _scoped(self, ev, *, mode="batch", batch_id=ABSENT, baseline=ABSENT, include_baseline=True,
+                book_scope="batch", extra_book=None, baseline_map=ABSENT, omit_scope_fields=()):
+        ev = copy.deepcopy(ev)
+        scope = {"mode": mode, "units": ["ch01"], "cumulative_units": ["ch01"]}
+        if batch_id is not ABSENT:
+            scope["batch_id"] = batch_id
+        elif mode == "batch":
+            scope["batch_id"] = "batch-001"
+        if include_baseline and (mode == "batch" or baseline is not ABSENT):
+            scope["baseline_content_fingerprint"] = None if baseline is ABSENT else baseline
+        if baseline_map is not ABSENT:
+            scope["baseline_chapter_content_sha256"] = baseline_map
+        for field in omit_scope_fields:
+            scope.pop(field, None)
+        ev["publication_scope"] = scope
+        if book_scope == "batch":
+            ev["book_review"].update({"review_scope": "batch", "batch_id": scope.get("batch_id"), "cumulative_units": ["ch01"]})
+        elif book_scope == "full_book":
+            ev["book_review"]["review_scope"] = "full_book"
+        for key, value in (extra_book or {}).items():
+            if value is ABSENT:
+                ev["book_review"].pop(key, None)
+            else:
+                ev["book_review"][key] = value
+        return self._resign(ev)
+
+    def test_publication_scope_requires_trusted_policy_opt_in(self):
+        batch = self._scoped(self.base)
+        # absent / false pilot flag keeps legacy full-book semantics and rejects new scope as unsupported
+        self._set_pilot_flag("allow_scoped_batches", ABSENT)
+        errors = self._audit(batch, published=False)
+        self.assertTrue(any("unsupported" in e and "allow_scoped_batches" in e for e in errors), errors)
+        self._set_pilot_flag("allow_scoped_batches", False)
+        errors = self._audit(batch, published=False)
+        self.assertTrue(any("unsupported" in e and "allow_scoped_batches" in e for e in errors), errors)
+        # top-level policy flag alone is not the pilot opt-in
+        policy = copy.deepcopy(self.policy)
+        policy["pilots"]["demo"].pop("allow_scoped_batches", None)
+        policy["allow_scoped_batches"] = True
+        self._write_policy(policy)
+        errors = self._audit(batch, published=False)
+        self.assertTrue(any("unsupported" in e for e in errors), errors)
+        # non-boolean trusted flag fails closed, not silently false
+        self._set_pilot_flag("allow_scoped_batches", "true")
+        errors = self._audit(self.base, published=False)
+        self.assertTrue(any("allow_scoped_batches" in e and "必须是布尔值" in e for e in errors), errors)
+        # opt-in true accepts new scope and keeps old no-scope evidence on legacy full-book behavior
+        self._set_pilot_flag("allow_scoped_batches", True)
+        self.assertEqual(self._audit(self.base, published=False), [])
+
+    def test_publication_scope_opt_in_full_book_and_batch_first_batch_pass(self):
+        self._set_pilot_flag("allow_scoped_batches", True)
+        # explicit full_book scope with complete units/cumulative
+        full = self._scoped(self.base, mode="full_book", batch_id=ABSENT, include_baseline=False, book_scope="full_book")
+        self.assertEqual(self._audit(full, published=False), [])
+        # legacy no-scope evidence still passes unchanged under opt-in
+        self.assertEqual(self._audit(self.base, published=False), [])
+        # first batch with batch review passes and reports honest scope notes
+        batch = self._scoped(self.base)
+        self._write(batch, published=False)
+        errors, _, notes = ctb.audit(self.root, check_site=False, check_math=False)
+        self.assertEqual(errors, [])
+        joined = "\n".join(notes)
+        self.assertIn("本证据覆盖批次范围 1/1 单元", joined)
+        self.assertIn("未声明整书终审", joined)
+        self.assertIn("batch_id=batch-001", joined)
+
+    def test_publication_scope_opt_in_later_batch_requires_caller_baseline(self):
+        self._set_pilot_flag("allow_scoped_batches", True)
+        first = self._scoped(self.base)
+        previous_fp = first["content_fingerprint"]
+        later = self._scoped(self.base, baseline=previous_fp)
+        # without caller-supplied previous fingerprint -> fail closed despite self-declared match
+        errors = self._audit(later, published=False)
+        self.assertTrue(any("调用方" in e and "baseline_content_fingerprint" in e for e in errors), errors)
+        # with caller-supplied trusted previous fingerprint -> passes through validate_quality
+        self._write(later, published=False)
+        q_errors, _, q_notes = qg.validate_quality(
+            self.root, self.manifest, "demo", chapter_hashes={"ch01": sha(self.body.encode())},
+            require_publish_ready=False, baseline_content_fingerprint=previous_fp,
+        )
+        self.assertEqual(q_errors, [])
+        self.assertTrue(any("本证据覆盖批次范围 1/1 单元" in n for n in q_notes), q_notes)
+        # wrong caller baseline is rejected
+        self._write(later, published=False)
+        q_errors, _, _ = qg.validate_quality(
+            self.root, self.manifest, "demo", chapter_hashes={"ch01": sha(self.body.encode())},
+            require_publish_ready=False, baseline_content_fingerprint="0" * 64,
+        )
+        self.assertTrue(any("不一致" in e for e in q_errors), q_errors)
+
+    def test_publication_scope_opt_in_book_review_batch_fields_are_checked(self):
+        self._set_pilot_flag("allow_scoped_batches", True)
+        for name, extra in (
+            ("missing-batch-id", {"batch_id": ABSENT}),
+            ("wrong-batch-id", {"batch_id": "batch-other"}),
+            ("missing-cumulative", {"cumulative_units": ABSENT}),
+            ("wrong-cumulative", {"cumulative_units": ["ch02"]}),
+        ):
+            with self.subTest(name=name):
+                ev = self._scoped(self.base, extra_book=extra)
+                errors = self._audit(ev, published=False)
+                self.assertTrue(errors, (name, errors))
+                self.assertTrue(any("book_review" in e or "batch_id" in e or "cumulative_units" in e for e in errors), (name, errors))
+
     def test_old_legacy_unchanged_still_passes_and_changed_legacy_blocks(self):
         # Remove quality evidence and restore old fixture body / legacy baseline hash.
         old_body = ctb._fixture()[1]["chapters"][0]["body"]

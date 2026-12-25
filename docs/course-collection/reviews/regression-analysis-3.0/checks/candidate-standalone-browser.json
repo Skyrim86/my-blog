@@ -1,0 +1,120 @@
+{
+  "generatedAt": "2026-12-25T14:44:30.048Z",
+  "artifact": "builds/20261225T143505Z-baace6fd-2/web/index.html",
+  "mode": "read-only final standalone HTML browser check; not a visual design signoff",
+  "checks": [
+    {
+      "name": "standalone HTML served with HTTP 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "title present",
+      "ok": true,
+      "detail": "回归分析 · Regression Methods"
+    },
+    {
+      "name": "18 unit titles found",
+      "ok": true,
+      "detail": "[true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true]"
+    },
+    {
+      "name": "all images decoded",
+      "ok": true,
+      "detail": "328 images, 0 broken"
+    },
+    {
+      "name": "desktop has no horizontal overflow",
+      "ok": true,
+      "detail": "1280/1280"
+    },
+    {
+      "name": "no KaTeX errors",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "L05 literal AB*** absent in rendered text",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "L05 C = AB sentence present",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "no replacement character in text",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "no unresolved question pairs",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "no browser console errors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "no uncaught page errors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "no failed requests",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "no bad HTTP responses",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "failures": [],
+  "metrics": {
+    "title": "回归分析 · Regression Methods",
+    "h1": 20,
+    "h2": 173,
+    "h3": 332,
+    "tables": 458,
+    "images": 328,
+    "brokenImages": 0,
+    "mathNodes": 4883,
+    "katexErrors": 0,
+    "preBlocks": 107,
+    "textLength": 601566,
+    "titlesFound": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "replacementChars": 0,
+    "unresolvedQuestionPairs": 0,
+    "literalBrokenAB": 0,
+    "hasFixedCAB": true,
+    "hasLesson5Content": true,
+    "scrollWidth": 1280,
+    "innerWidth": 1280,
+    "bodyHeight": 911404
+  },
+  "l05Anchor": "5 第 5 课 · 多元线性回归"
+}

@@ -30,7 +30,11 @@ from pathlib import Path
 
 import yaml
 
-from quality_gate import validate_publication_gate, validate_quality
+from quality_gate import (
+    candidate_bundle_sha256,
+    validate_publication_gate,
+    validate_quality,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 SCHEMA = 'course-manifest-v1'
@@ -98,6 +102,65 @@ def short_quote_args(text: str) -> list[str]:
 def count_reader_exercises(body: str) -> int:
     """与 book-home.html、scan_provenance 同一口径：Hugo 允许 {{< 与名称间有任意空白。"""
     return len(re.findall(r'\{\{<\s*reader-exercise\b', body))
+
+
+def _archived_batch_baseline(root: Path, reader_id: str, evidence_path: Path):
+    """Resolve a non-first batch's baseline from the immutable review archive.
+
+    The candidate evidence's own baseline declaration is never trusted on its
+    own: a prior ``course-quality-v2`` document must exist in the repository's
+    review archive and its content fingerprint must be recomputable from its
+    own chapter bindings. Returns (fingerprint, chapter_digests, archive_path).
+    """
+    try:
+        evidence = yaml.safe_load(evidence_path.read_text(encoding='utf-8')) or {}
+    except Exception:
+        return None, None, None
+    if not isinstance(evidence, dict):
+        return None, None, None
+    scope = evidence.get('publication_scope')
+    if not isinstance(scope, dict) or scope.get('mode') != 'batch':
+        return None, None, None
+    declared = scope.get('baseline_content_fingerprint')
+    if declared is None:
+        return None, None, None
+    if not isinstance(declared, str) or not SHA_RE.fullmatch(declared):
+        return None, None, None
+    reviews_root = root / 'docs' / 'course-collection' / 'reviews'
+    matches: list[tuple[Path, dict]] = []
+    if reviews_root.is_dir():
+        for path in sorted(reviews_root.rglob('*.yaml')):
+            if path.resolve() == evidence_path.resolve():
+                continue
+            try:
+                prior = yaml.safe_load(path.read_text(encoding='utf-8')) or {}
+            except Exception:
+                continue
+            if not isinstance(prior, dict):
+                continue
+            if prior.get('schema') != 'course-quality-v2':
+                continue
+            if prior.get('reader_id') != reader_id or prior.get('course_id') != evidence.get('course_id'):
+                continue
+            if prior.get('content_fingerprint') != declared:
+                continue
+            recomputed = candidate_bundle_sha256({**prior, 'schema': 'course-quality-v2'})
+            if recomputed != declared:
+                continue
+            matches.append((path, prior))
+    if not matches:
+        return None, None, None
+    chapter_maps = [
+        {
+            str(chapter_id): str(chapter.get('chapter_content_sha256'))
+            for chapter_id, chapter in (prior.get('chapters') or {}).items()
+            if isinstance(chapter, dict) and chapter.get('chapter_content_sha256')
+        }
+        for _, prior in matches
+    ]
+    if any(mapping != chapter_maps[0] for mapping in chapter_maps[1:]):
+        return None, None, None
+    return declared, chapter_maps[0], matches[0][0]
 
 
 def scan_provenance(body: str) -> list[str]:
@@ -474,8 +537,22 @@ def audit(root: Path, *, check_site: bool = True, check_math: bool = True):
         }
         if hashes:
             # 有已发布章节：执行完整发布门禁（含技术检查证据与试点批准）。
+            baseline_fp = None
+            baseline_chapters = None
+            if m.get('quality_evidence'):
+                qpath = (root / str(m['quality_evidence'])).resolve()
+                try:
+                    qpath.relative_to(root.resolve())
+                except Exception:
+                    qpath = Path('__outside_repo__')
+                if qpath.is_file():
+                    baseline_fp, baseline_chapters, _ = _archived_batch_baseline(
+                        root, cid, qpath
+                    )
             q_errors, q_warnings, q_notes = validate_publication_gate(
-                root, m, cid, hashes, require_publish_ready=True
+                root, m, cid, hashes, require_publish_ready=True,
+                baseline_content_fingerprint=baseline_fp,
+                baseline_chapter_content_sha256=baseline_chapters,
             )
         elif m.get('quality_evidence'):
             # 全是草稿/审阅中：只校验候选证据结构，不要求技术检查或所有者批准。

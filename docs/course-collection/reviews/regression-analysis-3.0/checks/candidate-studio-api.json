@@ -1,0 +1,123 @@
+{
+  "generatedAt": "2026-12-25T14:57:34Z",
+  "mode": "candidate clone Course Studio read-only API; --disable-publish; not a public deployment",
+  "overview": {
+    "http": 200,
+    "ok": true,
+    "coursePublishedChapters": 18,
+    "publishDisabled": true
+  },
+  "course_detail": {
+    "http": 200,
+    "chapterCount": 18,
+    "chapters": [
+      {
+        "slug": "lesson-01",
+        "status": "published"
+      },
+      {
+        "slug": "lesson-02",
+        "status": "published"
+      },
+      {
+        "slug": "lesson-03",
+        "status": "published"
+      },
+      {
+        "slug": "lesson-04",
+        "status": "published"
+      },
+      {
+        "slug": "lesson-05",
+        "status": "published"
+      },
+      {
+        "slug": "lesson-06",
+        "status": "published"
+      },
+      {
+        "slug": "lesson-07",
+        "status": "published"
+      },
+      {
+        "slug": "lesson-08",
+        "status": "published"
+      },
+      {
+        "slug": "lesson-09",
+        "status": "published"
+      },
+      {
+        "slug": "lesson-10",
+        "status": "published"
+      },
+      {
+        "slug": "lesson-11",
+        "status": "published"
+      },
+      {
+        "slug": "lesson-12",
+        "status": "published"
+      },
+      {
+        "slug": "lesson-13",
+        "status": "published"
+      },
+      {
+        "slug": "optional-topic-01",
+        "status": "published"
+      },
+      {
+        "slug": "optional-topic-02",
+        "status": "published"
+      },
+      {
+        "slug": "optional-topic-03",
+        "status": "published"
+      },
+      {
+        "slug": "appendix-notation",
+        "status": "published"
+      },
+      {
+        "slug": "appendix-minitab",
+        "status": "published"
+      }
+    ],
+    "resourceStatus": "published"
+  },
+  "chapter_before": {
+    "http": 200,
+    "ok": true,
+    "status": "published",
+    "manifestState": {
+      "translation": "approved",
+      "publication": "published",
+      "review": {
+        "fidelity": "passed",
+        "mathematics": "passed",
+        "language": "passed"
+      }
+    },
+    "route": "/courses/regression-analysis/"
+  },
+  "read_only_unchanged": {
+    "bodySame": true,
+    "textbookSame": true,
+    "catalogSame": true
+  },
+  "direct_publish_endpoint_disabled": {
+    "http": 403,
+    "code": "PUBLISH_DISABLED",
+    "ok": false
+  },
+  "checks": {
+    "overview_ok": true,
+    "studio_shows_18_published": true,
+    "course_resource_published": true,
+    "chapter_detail_published": true,
+    "read_only_gets_left_files_unchanged": true,
+    "direct_publish_endpoint_disabled": true
+  },
+  "passed": true
+}

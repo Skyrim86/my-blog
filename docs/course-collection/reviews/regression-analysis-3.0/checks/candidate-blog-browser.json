@@ -1,0 +1,242 @@
+{
+  "generatedAt": "2026-12-25T14:56:25.823Z",
+  "preview": "isolated candidate clone with current 2.8 public bodies + new manifest/PDF; 18-unit public scope",
+  "unitsExpected": 18,
+  "pages": [
+    {
+      "name": "blog-l05-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "status": 200,
+      "title": "第 5 课 · 多元线性回归 | 行间学社 · ITERLIGHT 迭光",
+      "textLength": 37266,
+      "h1": 1,
+      "h2": 8,
+      "h3": 26,
+      "tables": 35,
+      "images": 7,
+      "emptySrcImagePlaceholders": 1,
+      "brokenImages": 0,
+      "brokenImageInfo": [],
+      "katex": 220,
+      "katexErrors": 0,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "literalBrokenAB": 0,
+      "hasFixedCAB": true,
+      "hasLessonTitle": true,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "requestFailed": [],
+      "badResponses": []
+    },
+    {
+      "name": "blog-course-home",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "status": 200,
+      "title": "回归分析 | 行间学社 · ITERLIGHT 迭光",
+      "textLength": 762,
+      "h1": 1,
+      "h2": 1,
+      "h3": 0,
+      "tables": 0,
+      "images": 1,
+      "emptySrcImagePlaceholders": 0,
+      "brokenImages": 0,
+      "brokenImageInfo": [],
+      "katex": 0,
+      "katexErrors": 0,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "literalBrokenAB": 0,
+      "hasFixedCAB": false,
+      "hasLessonTitle": true,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "requestFailed": [],
+      "badResponses": []
+    },
+    {
+      "name": "blog-l05-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "status": 200,
+      "title": "第 5 课 · 多元线性回归 | 行间学社 · ITERLIGHT 迭光",
+      "textLength": 36809,
+      "h1": 1,
+      "h2": 8,
+      "h3": 26,
+      "tables": 35,
+      "images": 7,
+      "emptySrcImagePlaceholders": 1,
+      "brokenImages": 0,
+      "brokenImageInfo": [],
+      "katex": 220,
+      "katexErrors": 0,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "literalBrokenAB": 0,
+      "hasFixedCAB": true,
+      "hasLessonTitle": true,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "requestFailed": [],
+      "badResponses": []
+    }
+  ],
+  "checks": [
+    {
+      "name": "blog-l05-desktop: HTTP 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "blog-l05-desktop: no horizontal overflow (1280px)",
+      "ok": true,
+      "detail": "1280/1280"
+    },
+    {
+      "name": "blog-l05-desktop: images decoded",
+      "ok": true,
+      "detail": "7/0 []"
+    },
+    {
+      "name": "blog-l05-desktop: no KaTeX errors",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "blog-l05-desktop: console/page errors 0",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "blog-l05-desktop: failed requests 0 (giscus/favicon excluded by no external network policy)",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "blog-l05-desktop: bad responses 0",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "L05 desktop: title contains 多元线性回归",
+      "ok": true,
+      "detail": "第 5 课 · 多元线性回归 | 行间学社 · ITERLIGHT 迭光"
+    },
+    {
+      "name": "L05 desktop: literal AB*** is 0 in rendered text",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "L05 desktop: C = AB sentence present",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "blog-course-home: HTTP 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "blog-course-home: no horizontal overflow (1280px)",
+      "ok": true,
+      "detail": "1280/1280"
+    },
+    {
+      "name": "blog-course-home: images decoded",
+      "ok": true,
+      "detail": "1/0 []"
+    },
+    {
+      "name": "blog-course-home: no KaTeX errors",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "blog-course-home: console/page errors 0",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "blog-course-home: failed requests 0 (giscus/favicon excluded by no external network policy)",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "blog-course-home: bad responses 0",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "course home: title contains 回归分析",
+      "ok": true,
+      "detail": "回归分析 | 行间学社 · ITERLIGHT 迭光"
+    },
+    {
+      "name": "course home: real content visible",
+      "ok": true,
+      "detail": "762"
+    },
+    {
+      "name": "course catalog HTTP 200 and lists regression-analysis",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "blog-l05-mobile: HTTP 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "blog-l05-mobile: no horizontal overflow (390px)",
+      "ok": true,
+      "detail": "390/390"
+    },
+    {
+      "name": "blog-l05-mobile: images decoded",
+      "ok": true,
+      "detail": "7/0 []"
+    },
+    {
+      "name": "blog-l05-mobile: no KaTeX errors",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "blog-l05-mobile: console/page errors 0",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "blog-l05-mobile: failed requests 0 (giscus/favicon excluded by no external network policy)",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "blog-l05-mobile: bad responses 0",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "L05 mobile: literal AB*** is 0 in rendered text",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "L05 mobile: C = AB sentence present",
+      "ok": true,
+      "detail": "true"
+    }
+  ],
+  "failures": []
+}

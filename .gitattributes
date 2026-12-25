@@ -39,3 +39,8 @@ docs/course-collection/reviews/regression-analysis-2.7/artifacts/* binary
 # 因此禁止 EOL 转换；artifacts 再按 binary 标记（含 HTML 等文本型交付物）。
 docs/course-collection/reviews/*-2.8/** -text -eol
 docs/course-collection/reviews/*-2.8/artifacts/** binary
+
+# ITERLIGHT 3.0 incremental evidence byte fidelity: reports, YAML, check JSON
+# and artifacts are hash-bound. No EOL conversion or encoding translation.
+docs/course-collection/reviews/*-3.0/** -text -eol
+docs/course-collection/reviews/*-3.0/artifacts/** binary

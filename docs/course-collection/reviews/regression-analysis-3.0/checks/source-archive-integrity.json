@@ -1,0 +1,20 @@
+{
+  "source_archive": {
+    "original_archive": "courses/stat501-regression-analysis/originals/stat501-online-2026-12-16/stat501-2026-12-16.zip",
+    "original_archive_sha256": "9497a0ffe0b25968578551dabeba6610b58d8c5e3a796195f96d4246bdbdd725",
+    "original_archive_bytes": 1076034,
+    "source_member": "stat501/Lesson05.html",
+    "source_member_sha256": "c7eb1ac675fffa3493ca7644a47f8a36e96fa53d301d2f8191c7ac4ca82edec6",
+    "source_member_bytes": 221341
+  },
+  "courseforge_source_zip": {
+    "path": "builds/20261225T143505Z-baace6fd-3/source.zip",
+    "bytes": 18675338,
+    "sha256": "0c396b057c869fd869462186ac079783c3cba29c9907b0d926a5fd9a1410daa8",
+    "members": 341,
+    "chapter_manuscripts_matching_current_cf": 18,
+    "manuscript_mismatches": []
+  },
+  "passed": true,
+  "checked_at": "2026-12-25T15:01:12Z"
+}

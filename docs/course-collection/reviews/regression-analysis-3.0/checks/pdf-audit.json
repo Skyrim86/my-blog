@@ -1,0 +1,175 @@
+{
+  "schema": "r2-stat501-l05-audit-v1",
+  "generated_at": "2026-12-25T14:47:31.453273+00:00",
+  "course_id": "stat501-regression-analysis",
+  "public_course_id": "regression-analysis",
+  "book_sha256": "baace6fdc082c465a0303ff7df00a3a217929623c415a15dbb266eb0d0c10217",
+  "pdf": {
+    "path": "builds/20261225T143505Z-baace6fd/book.pdf",
+    "bytes": 19285655,
+    "sha256": "3219ce474026fa3e6b9003973770d97e853a3b255ab485acf0dc46e76e9d7f7b",
+    "pages": 771,
+    "title": "回归分析 · Regression Methods",
+    "ab_literal_pages": [],
+    "cab_pages": [
+      216
+    ],
+    "fixed_sentence_pages": [
+      216
+    ],
+    "old_public_pdf_sha256": "e10a8c21680f9ef7048cb55218463c041b2a9ef7f55026a4bc24a6056cd62df0",
+    "old_public_pdf_ab_literal_pages": [
+      216
+    ]
+  },
+  "html": {
+    "path": "builds/20261225T143505Z-baace6fd-2/web/index.html",
+    "bytes": 32870439,
+    "sha256": "99109bb435da903a06885e1c7e708a24deb584d559e7baaa0a40dce05f6aaa46"
+  },
+  "source_zip": {
+    "path": "builds/20261225T143505Z-baace6fd-3/source.zip",
+    "bytes": 18675338,
+    "sha256": "0c396b057c869fd869462186ac079783c3cba29c9907b0d926a5fd9a1410daa8",
+    "members": 341,
+    "manuscript_count": 18,
+    "manuscripts_match_current_cf": true,
+    "manuscript_checks": [
+      {
+        "unit": "appendix-minitab",
+        "member": "chapters/appendix-minitab/manuscript.md",
+        "matches_current_cf": true,
+        "sha256": "1e5a23f21be326278476d3f19b1a47b184ba39c3df3f14e805e1def1bac48da9",
+        "bytes": 42900
+      },
+      {
+        "unit": "appendix-notation",
+        "member": "chapters/appendix-notation/manuscript.md",
+        "matches_current_cf": true,
+        "sha256": "dfeb9e485f7db026fd306ec9d519eb0fcc072ff69fbc51127ae5034e7ca5398f",
+        "bytes": 2512
+      },
+      {
+        "unit": "lesson-01",
+        "member": "chapters/lesson-01/manuscript.md",
+        "matches_current_cf": true,
+        "sha256": "f88635bfaab4ad2463c00559e1ef059bf2bb1568641c3369e2a4b2430d55e761",
+        "bytes": 101412
+      },
+      {
+        "unit": "lesson-02",
+        "member": "chapters/lesson-02/manuscript.md",
+        "matches_current_cf": true,
+        "sha256": "244683b2219cfb7305dafe0205fb508772bfa04a4b4ab71975cd17311dc8a6e3",
+        "bytes": 101722
+      },
+      {
+        "unit": "lesson-03",
+        "member": "chapters/lesson-03/manuscript.md",
+        "matches_current_cf": true,
+        "sha256": "5ef3969d8928d693e327bdc3cb3ff9dddef3ea0613ef214d1451a6abafceecaa",
+        "bytes": 34822
+      },
+      {
+        "unit": "lesson-04",
+        "member": "chapters/lesson-04/manuscript.md",
+        "matches_current_cf": true,
+        "sha256": "0ef721669648f6ea045a5a3b2f60f3c0fce45e458cc64f8a77881ed373ac8192",
+        "bytes": 80657
+      },
+      {
+        "unit": "lesson-05",
+        "member": "chapters/lesson-05/manuscript.md",
+        "matches_current_cf": true,
+        "sha256": "edafa6c76d2c30567b1d61edc1a9b8fe46393dddb4d207fe89d3f59fea8544d7",
+        "bytes": 68847
+      },
+      {
+        "unit": "lesson-06",
+        "member": "chapters/lesson-06/manuscript.md",
+        "matches_current_cf": true,
+        "sha256": "51ee6a5ebac2c26bed6ac6c009a6b0954d08d00d2d814e6c62db2c710208ba3a",
+        "bytes": 106903
+      },
+      {
+        "unit": "lesson-07",
+        "member": "chapters/lesson-07/manuscript.md",
+        "matches_current_cf": true,
+        "sha256": "77a1df3f308ee738924cd2c26bceff94544e834d78226a32c140bbf19fe4c800",
+        "bytes": 42073
+      },
+      {
+        "unit": "lesson-08",
+        "member": "chapters/lesson-08/manuscript.md",
+        "matches_current_cf": true,
+        "sha256": "1cdb9a5b3be2843297c1cff95eb79aa55d75ce3f2a4c9344d2509fe2b98c760f",
+        "bytes": 106295
+      },
+      {
+        "unit": "lesson-09",
+        "member": "chapters/lesson-09/manuscript.md",
+        "matches_current_cf": true,
+        "sha256": "eec57d630c357cb598a89b9ad0b0d15ac607155ad8506e687478437ff0fc0e25",
+        "bytes": 113924
+      },
+      {
+        "unit": "lesson-10",
+        "member": "chapters/lesson-10/manuscript.md",
+        "matches_current_cf": true,
+        "sha256": "3d48dddab8994e7e685b18790043b010be65a5b2901c66e53ca9788c171e4b5e",
+        "bytes": 136076
+      },
+      {
+        "unit": "lesson-11",
+        "member": "chapters/lesson-11/manuscript.md",
+        "matches_current_cf": true,
+        "sha256": "a56b76bc425f247be09b9df65761ead55790488118113ea1e5a1d929169a0f9b",
+        "bytes": 78872
+      },
+      {
+        "unit": "lesson-12",
+        "member": "chapters/lesson-12/manuscript.md",
+        "matches_current_cf": true,
+        "sha256": "18dc73d01103dc6f9e148255aad78c197047a6fa900625fe7b7cef9de03b4415",
+        "bytes": 124295
+      },
+      {
+        "unit": "lesson-13",
+        "member": "chapters/lesson-13/manuscript.md",
+        "matches_current_cf": true,
+        "sha256": "2244c2431bf66d47af29ec014f69cebbdf917084000f26baad8755a69e3348c7",
+        "bytes": 66170
+      },
+      {
+        "unit": "optional-topic-01",
+        "member": "chapters/optional-topic-01/manuscript.md",
+        "matches_current_cf": true,
+        "sha256": "d79547bf334b41cebd3ff0460a53e012c11738e907734b310b6deaa1fc76ed5e",
+        "bytes": 17351
+      },
+      {
+        "unit": "optional-topic-02",
+        "member": "chapters/optional-topic-02/manuscript.md",
+        "matches_current_cf": true,
+        "sha256": "34a596ace09b6363206416c8b92c98022b54fa1fdc0c4e4b0b72098c1f2e9aa7",
+        "bytes": 62542
+      },
+      {
+        "unit": "optional-topic-03",
+        "member": "chapters/optional-topic-03/manuscript.md",
+        "matches_current_cf": true,
+        "sha256": "df9fc904e3025ea55ab471772689184e1b0013f6b5c05e357a23dbc242bbcb29",
+        "bytes": 42827
+      }
+    ]
+  },
+  "source_archive": {
+    "original_archive": "courses/stat501-regression-analysis/originals/stat501-online-2026-12-16/stat501-2026-12-16.zip",
+    "original_archive_sha256": "9497a0ffe0b25968578551dabeba6610b58d8c5e3a796195f96d4246bdbdd725",
+    "original_archive_bytes": 1076034,
+    "source_member": "stat501/Lesson05.html",
+    "source_member_sha256": "c7eb1ac675fffa3493ca7644a47f8a36e96fa53d301d2f8191c7ac4ca82edec6",
+    "source_member_bytes": 221341
+  },
+  "passed": true
+}
