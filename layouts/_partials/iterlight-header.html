@@ -6,15 +6,10 @@
 <header class="il-header">
   <div class="il-shell il-header-inner">
     <a class="il-brand" href="{{ site.Home.RelPermalink }}">
-      <svg class="il-brand-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-        <defs><clipPath id="il-header-lens"><circle cx="39" cy="32" r="21"/></clipPath></defs>
-        <circle cx="25" cy="32" r="21" fill="#1F3BFF"/>
-        <circle cx="39" cy="32" r="21" fill="#FF3F83"/>
-        <g clip-path="url(#il-header-lens)"><circle cx="25" cy="32" r="21" fill="#101118"/></g>
-        <circle cx="32" cy="32" r="6.2" fill="#DFFF3F"/>
-      </svg>
+      <img class="il-brand-symbol il-only-light" src="{{ "iterlight/brand/brand-symbol-day.svg" | relURL }}" width="341" height="162" alt="">
+      <img class="il-brand-symbol il-only-dark" src="{{ "iterlight/brand/brand-symbol-night.svg" | relURL }}" width="341" height="162" alt="">
       <span class="il-brand-name">ITERLIGHT</span>
-      <span class="il-brand-cn">{{ i18n "ilHeroCn" }}</span>
+      <span class="il-sr">· {{ i18n "ilHeroCn" }}</span>
     </a>
     <nav class="il-nav" aria-label="{{ i18n "roomNavMain" }}">
       {{- range $nav }}

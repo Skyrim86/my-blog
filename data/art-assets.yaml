@@ -278,8 +278,8 @@ assets:
     variants: SVG（viewBox 0 0 64 64）
     source: 原创几何标记：电光蓝 + 粉两枚透镜、酸绿圆点
     license: 项目原创（docs §11 来源与许可）
-    usage: 关于页等纸面底的品牌标记（layouts/_partials/iterlight-about.html）
-    notes: 最小高度 22px；不旋转、不拉伸、不加投影。
+    usage: 旧版 Double Lens 品牌标记（本轮保留回滚；不再用于页眉/首页/关于/404）
+    notes: 2026-12-26 起公开壳字标改为 C1+B2；本文件仅作旧版资源保留，最小高度 22px。
     order: 50
   - path: static/iterlight/brand/brand-mark-paper.svg
     title: 双透镜品牌标记（深底反白版）
@@ -290,8 +290,8 @@ assets:
     variants: SVG（viewBox 0 0 64 64）
     source: 原创几何标记反白版
     license: 项目原创（docs §11 来源与许可）
-    usage: 深色底反白版（页脚等处按底色使用）
-    notes: 与纸面版同几何，仅配色适配深底。
+    usage: 旧版 Double Lens 深底反白版（本轮保留回滚；页脚已改 C1+B2 夜字标）
+    notes: 与纸面版同几何，仅配色适配深底；当前模板不再引用。
     order: 51
   - path: static/iterlight/brand/brand-mark-mono.svg
     title: 双透镜品牌标记（单色轮廓版）
@@ -329,6 +329,66 @@ assets:
     usage: 首页 Open Graph / Twitter 分享图（hugo.toml [params].images）
     notes: 源模板 tools/iterlight/og-source.html 已改用 mio-day-r3-1536.webp；改图后需重跑 render-og.cjs。
     order: 54
+  - path: static/iterlight/brand/brand-wordmark-day.svg
+    title: C1 英文星轨 + B2 中文几何字标（日间完整版）
+    work: ITERLIGHT · 迭光
+    character: ""
+    category: brand
+    tone: day
+    variants: SVG（viewBox 0 0 1020 535，透明底）
+    source: ITERLIGHT-C1-B2-brand-kit.zip（iterlight-day.svg，SHA-256 33bdc752…）；显式轮廓矢量稿
+    license: 项目原创（所有者确认 C1+B2 方向；docs §11 来源与许可）
+    usage: 首页 H1、关于页、404 的日间完整字标（layouts/home.html、iterlight-about.html、404.html）
+    notes: 电光蓝 #2635ED / 墨黑 #15151F；与 night 同几何仅换色，接入不重描、不旋转、不拉伸。
+    order: 55
+  - path: static/iterlight/brand/brand-wordmark-night.svg
+    title: C1 英文星轨 + B2 中文几何字标（夜间完整版）
+    work: ITERLIGHT · 迭光
+    character: ""
+    category: brand
+    tone: night
+    variants: SVG（viewBox 0 0 1020 535，透明底）
+    source: ITERLIGHT-C1-B2-brand-kit.zip（iterlight-night.svg，SHA-256 15e36776…）；显式轮廓矢量稿
+    license: 项目原创（所有者确认 C1+B2 方向；docs §11 来源与许可）
+    usage: 首页 H1 / 关于 / 404 夜间完整字标，及恒深底页脚（iterlight-footer.html）
+    notes: 荧光黄绿 #E2FC64 / 月白 #F2EFE6；与 day 同几何仅换色。
+    order: 56
+  - path: static/iterlight/brand/brand-wordmark-mono.svg
+    title: C1 英文星轨 + B2 中文几何字标（currentColor 版）
+    work: ITERLIGHT · 迭光
+    character: ""
+    category: brand
+    tone: neutral
+    variants: SVG（viewBox 0 0 1020 535，透明底）
+    source: ITERLIGHT-C1-B2-brand-kit.zip（iterlight-monochrome.svg，SHA-256 aaee7336…）；显式轮廓矢量稿
+    license: 项目原创（所有者确认 C1+B2 方向；docs §11 来源与许可）
+    usage: 品牌目录保留的 currentColor 矢量源；当前模板未直接引用
+    notes: 外部 img 不继承宿主 CSS currentColor；若内联需保证 mask id 页内唯一。
+    order: 57
+  - path: static/iterlight/brand/brand-symbol-day.svg
+    title: B2 抽象中文几何标识（日间独立版）
+    work: ITERLIGHT · 迭光
+    character: ""
+    category: brand
+    tone: day
+    variants: SVG（viewBox 0 0 341 162，透明底）
+    source: ITERLIGHT-C1-B2-brand-kit.zip（iterlight-symbol-day.svg，SHA-256 c94d8d50…）；显式轮廓矢量稿
+    license: 项目原创（所有者确认 C1+B2 方向；docs §11 来源与许可）
+    usage: 页眉品牌符号日间版（layouts/_partials/iterlight-header.html；34 / 30 / 26px 高）
+    notes: 独立中文图形；与相邻 ITERLIGHT 文本 + .il-sr 共同构成返回首页链接名，不塞入完整字标。
+    order: 58
+  - path: static/iterlight/brand/brand-symbol-night.svg
+    title: B2 抽象中文几何标识（夜间独立版）
+    work: ITERLIGHT · 迭光
+    character: ""
+    category: brand
+    tone: night
+    variants: SVG（viewBox 0 0 341 162，透明底）
+    source: ITERLIGHT-C1-B2-brand-kit.zip（iterlight-symbol-night.svg，SHA-256 ab246975…）；显式轮廓矢量稿
+    license: 项目原创（所有者确认 C1+B2 方向；docs §11 来源与许可）
+    usage: 页眉品牌符号夜间版（layouts/_partials/iterlight-header.html；随 data-theme 切换）
+    notes: 荧光黄绿 #E2FC64 / 月白 #F2EFE6；与 day 同几何仅换色。
+    order: 59
   - path: assets/images/snow-castle.webp
     title: 雪城（外观预设 · 日间壁纸）
     work: 雪城与绯月

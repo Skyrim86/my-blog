@@ -9,6 +9,11 @@
 [ITERLIGHT Implementation & Acceptance Report](ITERLIGHT-Implementation-and-Acceptance-Report.md)。
 更早的 PALIMPSEST / 行间试验只留作历史（`docs/interlinear.md`、git 历史）。
 
+> **品牌增量（2026-12-26）**：所有者确认 C1 英文星轨 + B2 抽象中文几何标识；公开壳
+> 字标位已按 [品牌接入记录](ITERLIGHT-3.0-C1-B2-Brand-Integration.md) 替换（页眉、首页 H1、
+> 页脚、关于页、404）。角色原画、色令牌、字体、布局与交互沿用本文；旧 Double Lens
+> 字标资源保留用于回滚，现有 favicon 与 OG 分享卡本轮未改。
+
 ## 1. 方向
 
 **当代艺术机构的海报，不是个人主页模板。** 每一页只有一个主张、一件主物：大字、真实
@@ -20,26 +25,36 @@
 2. **角色原画与标题共用一张海报。** 日间首页是满幅《昼棱镜 · 潮光》，夜间是深墨场里的
    《夜棱镜 · 静潮》；两者都由右侧角色原画、左侧刊名与真实数字组成，原画在靠纸/墨色的
    一侧渐变淡入底色，不再使用独立的墨色刊名块。字不压人脸与公式。
-3. **一套几何，两种光。** 标记是双透镜；最重的字形用无衬线 900；英文用 Archivo 的紧凑
-   全大写。黏贴的荧光渐变已退场（`--il-grad` 只留给可选的品牌注记，不在新主页面使用）。
+3. **一套原画，两种光。** 2.3 基线标记为双透镜；2026-12-26 起公开壳字标改为 C1+B2
+   （见 §2.1）。最重的字形用无衬线 900；英文用 Archivo 的紧凑全大写。黏贴的荧光渐变
+   已退场（`--il-grad` 只留给可选的品牌注记，不在新主页面使用）。
 4. **该空就空。** 手记、知识库、收藏馆的空态只有一个小色面板和两个真出口，
    不画假封面，不恢复已归档课程。
 
 ## 2. 品牌与视觉资产
 
-### 2.1 Double Lens / 双透镜
+### 2.1 C1 英文星轨 + B2 抽象中文几何标识
 
-| 文件 | 用途 |
+2026-12-26 起，公开壳字标由所有者确认的 C1 英文星轨 + B2 抽象中文几何标识替换
+（概念参考包 `reference-B2.png` 中央 B2 栏；矢量稿来自 `ITERLIGHT-C1-B2-brand-kit.zip`，
+接入文件与 `SHA256SUMS.txt` 字节一致，未重描、未调用生成模型、未新增字体）。
+几何轮廓不因接入而改。
+
+| 文件 | 来源 / 用途 |
 | --- | --- |
-| `static/iterlight/brand/brand-mark.svg` | 纸面深墨版：左#1F3BFF、右#FF3F83 两枚透镜，交叠为深墨，中心一枚酸绿点 |
-| `static/iterlight/brand/brand-mark-paper.svg` | 深色底反白版（页脚等处按底色使用） |
-| `static/iterlight/brand/brand-mark-mono.svg` | 单色版：只用两个菱形轮廓，供小尺寸单色印刷 |
-| `static/iterlight/brand/favicon.svg` | 64px 圆角纸底的双透镜母图 |
-| `static/favicon.ico`、`favicon-16x16.png`、`favicon-32x32.png`、`apple-touch-icon.png`、`safari-pinned-tab.svg` | 由 `tools/iterlight/make-brand-icons.py` 同几何栅格化/单色化 |
-| `static/iterlight/og-1200x630.jpg` | 1200×630 分享卡：全幅《昼棱镜 · 潮光》+ 左下墨色刊名板；源 `tools/iterlight/og-source.html`、渲染器 `render-og.cjs` |
+| `static/iterlight/brand/brand-wordmark-day.svg` | kit `iterlight-day.svg`；完整字标，透明底，电光蓝 #2635ED / 墨黑 #15151F；首页 H1、关于页、404 的日间版 |
+| `static/iterlight/brand/brand-wordmark-night.svg` | kit `iterlight-night.svg`；同一几何，荧光黄绿 #E2FC64 / 月白 #F2EFE6；夜间版与恒深底的页脚 |
+| `static/iterlight/brand/brand-wordmark-mono.svg` | kit `iterlight-monochrome.svg`；currentColor 版，随品牌目录保留（外部 `<img>` 不继承宿主 CSS `currentColor`；若内联须保证 mask id 页内唯一）；本轮页面未引用 |
+| `static/iterlight/brand/brand-symbol-day.svg` / `brand-symbol-night.svg` | kit `iterlight-symbol-{day,night}.svg`；独立 B2 中文图形；页眉日/夜符号（`alt=""`，由相邻 `ITERLIGHT` + `.il-sr`「· 迭光」给出链接名） |
+| 接入位置 | 首页 H1 完整字标（`alt="ITERLIGHT · 迭光"`）；页眉 B2 符号 + `ITERLIGHT`（≤860px 高 30px、≤360px 高 26px）；关于页右上（`aria-hidden`，可见阈值 >860px）；404 右图（`aria-hidden`）；页脚完整 night 版（深底，240–300px） |
+| 旧 `brand-mark*.svg`、`favicon.svg`、根目录 favicon 与 `og-1200x630.jpg` | Double Lens 旧资源及图标保留用于回滚；favicon 与 OG 分享卡本轮未改，不用于上述新字标位 |
 
-标记的最小高度：界面 22px、favicon 16px；不旋转、不拉伸、不加投影。旧 PALIMPSEST 的
-“行间折光 / 棱镜柱”标记、旧首页轨道、旧吉祥物图标均已退场。
+使用边界：完整字标最小约 240px 宽（首页桌面宽 min(440px, 30.5vw)，留在纸色面纱的
+实底区；移动端 ≤440px、受 56px 右边距约束时最小 244px；关于 240–320px；404 最大
+420px；页脚 240–300px）。窄于约 240px 的页眉位不再塞完整字标，改用独立 B2 符号 +
+可读文字。页面字标按 `html[data-theme]` 切换 day/night，同一几何仅换色；页脚恒为
+夜墨底（#09081D / 夜 #050416），固定 night 版。不旋转、不拉伸、不加投影。
+旧 PALIMPSEST“行间折光 / 棱镜柱”、旧首页轨道、旧吉祥物图标均已退场。
 
 ### 2.2 两位主持者
 
@@ -160,23 +175,23 @@ Serif used 717,356 B；extra 分别为 589,300 B / 775,484 B，按缺字 `unicod
 - **手记**：大 H1 → 粉色空态小面板（两个行动）→ 回到首页；有公开文章时才渲染列表。
 - **工坊**：深场 CMC 主档（整幅概念图）→ “其他项目”两行（含本博客，含真实标签/链接）→ 回首页。
   CMC 项目页：深场 H1、标签、海报与图注、项目说明、2 列文档目录（16 篇）。
-- **关于**：H1 + Double Lens 大标 → 四格真实统计 → 两位原画双联（日/夜）→ 本站事实与
+- **关于**：H1 + C1+B2 完整字标（>860px；更窄隐藏，保留文字 H1）→ 四格真实统计 → 两位原画双联（日/夜）→ 本站事实与
   站点说明链接 → 刊记。统计来自真实数据（课程 / 已上线 / 工坊 / 手记）。
 - **搜索**：大 H1；输入框 + 范围选择；两列 8 条真实快速入口（首页、知识库、课程、笔记、
   工坊、手记、标签、关于）。首屏不预取 `index.json`；第一次查询才取主索引与术语，
   读本全文按课程分片、按需取（见 §7 与 architecture.md）。
-- **404**：深色/浅色都用 Double Lens 大图；不写英文口号，三个出口（首页/搜索/课程）。
+- **404**：深色/浅色按主题切换 C1+B2 完整字标；不写英文口号，三个出口（首页/搜索/课程）。
 - **空页**：知识库、手记、收藏馆、笔记 → 紧凑 `il-blank` 面板（标题 + 一句解释 + 出口）。
   语录 40 条保留搜索/语言筛选；标签总览按学科分组 + 本地筛选（`terms-filter.js`）；
   标签词条页分页列出（每页 10 条，沿用旧 `/page/1/` 重定向）。
-- **页脚**：夜墨底、反白 Double Lens、品牌短句、音乐/RSS/源码入口、阅读与站点索引
+- **页脚**：夜墨底、night 完整字标（240–300px，不随页面主题改色）、品牌短句、音乐/RSS/源码入口、阅读与站点索引
   两列真实链接、版权与构建注记；不出现装饰编号、卷次与英文口号。
 
 ## 6. 组件与交互
 
 | 组件 | 规则 |
 | --- | --- |
-| `.il-header` | 70px 纸/夜底；品牌 = Double Lens + `ITERLIGHT` + 小型「迭光」黑签；五项主导航固定为 课程 / 知识库 / 手记 / 工坊 / 关于（`_partials/il-nav-items.html` 从菜单生成，知识库始终在）；当前栏目 2px 下划线；搜索与主题按钮有可见文字；≤860px 收为「主题」「目录」两按钮。 |
+| `.il-header` | 70px 纸/夜底；品牌 = B2 独立中文符号（34px 高；≤860px 30px、≤360px 26px）+ `ITERLIGHT` + `.il-sr`「· 迭光」；符号本身读作迭光，不再另挂可见黑签；五项主导航固定为 课程 / 知识库 / 手记 / 工坊 / 关于（`_partials/il-nav-items.html` 从菜单生成，知识库始终在）；当前栏目 2px 下划线；搜索与主题按钮有可见文字；≤860px 收为「主题」「目录」两按钮。 |
 | `.il-index` | 原生 popover 全站目录：五个 room 为主，另有搜索/标签/语录等次级入口；点击外区/Esc 关闭，焦点回到目录按钮；屏幕内 10px 边。 |
 | 按钮 | `.il-btn` = 2px 圆角实底（日间近黑底暖白字；夜间酸绿底深字）；`.il-link` 为带粉色下划线的文字链接；不出现胶囊按钮。 |
 | 首页 rail | 五项等高格：课程、知识库、手记、工坊、向下箭头；1px 分隔；手机 2×2+1 布局。 |
@@ -202,7 +217,7 @@ Serif used 717,356 B；extra 分别为 589,300 B / 775,484 B，按缺字 `unicod
 - 动效仅有：链接/箭头 4px 位移、卡片/色块 2px 过渡、控件约 140ms 色彩反馈、
   主题日食约 600ms（读本页更安静）、View Transition 的旧/新快照；`prefers-reduced-motion:
   reduce` 全部立即切换。`view-transition.css` 用命名区域固定页头页脚，避免整页晃动。
-- 不使用全站性壁纸或动态背景；除角色原画、CMC 概念图与 Double Lens 外不铺插画。旧
+- 不使用全站性壁纸或动态背景；除角色原画、CMC 概念图与品牌字标外不铺插画。旧
   `bg-image`、`bell` 样式不再进入新页面；当前只剩课程 toolbox 一页走旧功能表。
 
 ## 8. 无障碍、可验证的底线
@@ -264,7 +279,7 @@ Serif used 717,356 B；extra 分别为 589,300 B / 775,484 B，按缺字 `unicod
   拉丁名）、`data/textbooks/<reader>.yaml` 的公开状态、项目 front matter、`site.RegularPages`；
   首页/关于页数字由模板计算，不写死可验证数字（数字通过 i18n 占位符带入）。
   `data/workshop.yaml` 的 `my-blog` 自环已删除。
-- **资产重生成**：`python tools/iterlight/make-brand-icons.py`（图标）；
+- **资产重生成**：C1+B2 字标直接使用 `static/iterlight/brand/brand-{wordmark,symbol}-*.svg` 静态源，不靠脚本重画路径；`python tools/iterlight/make-brand-icons.py` 仍只负责旧 Double Lens 根图标回滚；
   `node tools/iterlight/render-og.cjs`（OG）；`python tools/iterlight/math-art/convert-site-webp.py`
   （数学封面转码；原图生成见其 README）；中文字体子集见 `tools/iterlight/subset-fonts.py`。
 - **验收**：任何视觉改动后：`hugo --minify --gc --cleanDestinationDir` + 全部 `scripts/check-*`
@@ -283,7 +298,8 @@ Serif used 717,356 B；extra 分别为 589,300 B / 775,484 B，按缺字 `unicod
 | 司昼《昼棱镜 · 潮光》、司夜《夜棱镜 · 静潮》、抽象《双透镜习作》 | 官方 Codex 内置 `image_gen`（ChatGPT Plus 额度），1536×1024；原图 sha256 `da4e687d…`、`f609ef26…`、`1e5285da…`；过程区 `work/iterlight-2.3/codex-art/` 与 `art-review/README.md` | 项目原创资产；身份参考为 2.2 原图，不复制旧构图；内置工具不提供逐张 quality/seed 参数，不宣称具体 quality 档；人工审阅后接入 |
 | 2.2/第一轮历史角色图（《向日面》《夜棱镜回望》《光先落在她眼里》） | 2.2 及更早记录，见 `docs/ITERLIGHT-2.2-Acceptance-Report.md` 与过程区 | 保留归档；不再用于当前首页/关于页 |
 | CMC Phase Plate | `tools/iterlight/math-art/scripts/generate_cover.py` 确定性计算绘制 | 项目原创；明确为概念图版，非数据/计算结果 |
-| Double Lens / OG 字排 | 本项目设计与栅格化 | 项目原创 |
+| C1 英文星轨 + B2 中文几何 | `ITERLIGHT-C1-B2-brand-kit.zip`（所有者确认；`generate.py` 显式轮廓，非生成图描摹）；接入文件见 §2.1 | 项目原创；本次接入不改路径/轮廓，旧包过程归档在 `work/iterlight-3.0/brand-kit-input/` |
+| 旧 Double Lens / OG 字排 | 本项目设计与栅格化 | 项目原创；字标为回滚资源，OG 卡本轮未改 |
 | 课程笔记、公式与项目文档 | 见 `data/textbooks/`、项目正文与原许可 | 本轮未改正文，许可不变 |
 
 ## 12. 2.4 可配置外观层（Studio → 新站，未改变默认观感）

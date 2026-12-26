@@ -50,15 +50,15 @@
 .il-hero-kicker {
   margin: 0; color: var(--il-blue-ink); font: 650 12px/1.6 var(--il-sans); letter-spacing: 0.11em;
 }
-.il-hero h1 { display: flex; flex-direction: column; align-items: flex-start; margin: clamp(16px, 2vw, 26px) 0 0; }
-.il-hero-cn {
-  display: block; margin-left: -0.045em; color: var(--il-ink);
-  font: 900 clamp(5.5rem, 9.5vw, 9rem)/0.82 var(--il-sans); letter-spacing: -0.085em;
+.il-hero h1 {
+  display: flex; flex-direction: column; align-items: flex-start;
+  width: 100%; max-width: 440px; margin: clamp(16px, 2vw, 26px) 0 0;
 }
-.il-hero-en {
-  display: block; margin-top: clamp(8px, 1.1vw, 14px); color: var(--il-blue-ink);
-  font: 850 clamp(3.2rem, 5.5vw, 5.2rem)/0.88 var(--il-display); letter-spacing: -0.068em; white-space: nowrap;
-}
+/* C1+B2 full wordmark. On the side-by-side desktop hero the veil is solid
+   paper only to 34vw; keeping the mark inside 30.5vw prevents the blue orbit
+   or white night stroke from drifting over the illustration's fade. Phones
+   stack the art above, so the mark can use the full 440px measure there. */
+.il-hero h1 .il-hero-wordmark { display: block; width: 100%; max-width: min(440px, 30.5vw); height: auto; }
 .il-hero-lede {
   max-width: 25em; margin-top: clamp(20px, 2.4vw, 30px);
   color: var(--il-body); font: 500 clamp(1rem, 1.22vw, 1.12rem)/1.85 var(--il-serif); letter-spacing: 0.005em;
@@ -81,7 +81,6 @@ html[data-theme="dark"] .il-hero::before {
   mask-image: linear-gradient(90deg, #000 0%, #000 36%, transparent 64%);
 }
 html[data-theme="dark"] .il-hero-kicker { color: var(--il-cyan-ink); }
-html[data-theme="dark"] .il-hero-en { color: var(--il-acid); }
 html[data-theme="dark"] .il-hero-lede { color: var(--il-body); }
 
 /* ── index rail ──────────────────────────────────────────────────────────── */
@@ -199,8 +198,6 @@ html[data-theme="dark"] .il-home-work { background: #07051B; border-block: 1px s
 /* ── responsive ──────────────────────────────────────────────────────────── */
 @media (max-width: 1120px) and (min-width: 861px) {
   .il-hero-copy { width: min(48%, 560px); }
-  .il-hero-cn { font-size: clamp(5rem, 8.8vw, 7.2rem); }
-  .il-hero-en { font-size: clamp(2.8rem, 5vw, 4.1rem); }
   .il-course-shelf { gap: 14px; }
   .il-shelf-link { padding: 24px; }
 }
@@ -237,8 +234,7 @@ html[data-theme="dark"] .il-home-work { background: #07051B; border-block: 1px s
   }
   .il-hero-kicker { font-size: 11.5px; }
   .il-hero h1 { margin-top: 12px; }
-  .il-hero-cn { font-size: clamp(4.8rem, 20vw, 7.4rem); }
-  .il-hero-en { font-size: clamp(2.9rem, 12vw, 4.4rem); margin-top: 9px; }
+  .il-hero h1 .il-hero-wordmark { max-width: 440px; }
   .il-hero-lede { margin-top: 18px; font-size: 15.5px; }
   .il-hero-actions { margin-top: 15px; }
   .il-hero-facts { margin-top: 22px; padding-top: 12px; gap: 6px 20px; }
@@ -279,8 +275,6 @@ html[data-theme="dark"] .il-home-work { background: #07051B; border-block: 1px s
   .il-home-about p { font-size: 16px; }
 }
 @media (max-width: 380px) {
-  .il-hero-cn { font-size: 4.4rem; }
-  .il-hero-en { font-size: 2.65rem; }
   .il-rail-inner { grid-template-columns: 1fr; }
   .il-rail a:nth-child(even) { padding-left: 0; border-left: 0; }
 }

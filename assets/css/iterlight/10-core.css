@@ -124,15 +124,11 @@ html[data-theme="dark"] .il-btn--light:hover { background: var(--il-acid); borde
 }
 .il-header-inner { display: flex; align-items: center; gap: clamp(14px, 2.2vw, 30px); height: var(--il-header-h); min-height: var(--il-header-h); }
 .il-brand {
-  display: inline-flex; align-items: center; gap: 10px; flex: none;
+  display: inline-flex; align-items: center; gap: 9px; flex: none;
   color: var(--il-ink) !important; text-decoration: none !important; line-height: 1;
 }
-.il-brand-mark { width: 34px; height: 34px; flex: none; }
+.il-brand .il-brand-symbol { width: auto; height: 34px; flex: none; }
 .il-brand-name { font: 800 20px/1 var(--il-display); letter-spacing: -0.035em; white-space: nowrap; }
-.il-brand-cn {
-  display: inline-block; padding: 5px 7px 6px; border-radius: 1px;
-  background: var(--il-ink); color: var(--il-paper); font: 800 12.5px/1 var(--il-sans); letter-spacing: 0.06em;
-}
 .il-nav { display: flex; align-items: center; gap: clamp(17px, 2.3vw, 34px); margin-left: auto; }
 .il-nav a {
   position: relative; display: inline-flex; align-items: center; min-height: 44px;
@@ -217,9 +213,7 @@ html[data-theme="dark"] .il-footer { background: #050416; }
   padding: clamp(34px, 4.4vw, 56px) 0 30px;
 }
 .il-footer-brandrow { display: flex; gap: 12px; align-items: center; }
-.il-footer-mark { width: 42px; height: 42px; flex: none; }
-.il-footer-name { display: flex; align-items: center; gap: 9px; color: #F8F2E9; font: 800 25px/1 var(--il-display); letter-spacing: -0.03em; }
-.il-footer-name span { padding: 4px 6px; border: 1px solid rgba(248, 242, 233, 0.42); font: 700 11px/1 var(--il-sans); letter-spacing: 0.08em; }
+.il-footer-wordmark { display: block; width: clamp(240px, 22vw, 300px); max-width: 100%; height: auto; }
 .il-footer-note { max-width: 28em; margin-top: 14px; color: #CFC8E1; font-size: 13px; line-height: 1.9; }
 .il-footer-cols { display: grid; grid-template-columns: repeat(2, minmax(108px, auto)); gap: clamp(26px, 5vw, 76px); }
 .il-footer-nav { display: flex; flex-direction: column; align-items: flex-start; gap: 0; }
@@ -263,7 +257,6 @@ html[data-theme="dark"] .il-art-pair > .il-art-night { display: block; }
 
 /* ── responsive shell ───────────────────────────────────────────────────── */
 @media (max-width: 1040px) {
-  .il-brand-cn { display: none; }
   .il-search-link span { display: none; }
   .il-footer-top { grid-template-columns: minmax(0, 1fr) auto; gap: 28px 40px; }
 }
@@ -274,7 +267,7 @@ html[data-theme="dark"] .il-art-pair > .il-art-night { display: block; }
   .il-tools { margin-left: auto; }
   .il-header-inner { gap: 10px; }
   .il-brand-name { font-size: 18px; }
-  .il-brand-mark { width: 31px; height: 31px; }
+  .il-brand .il-brand-symbol { height: 30px; }
   .il-footer-top { grid-template-columns: 1fr; }
   .il-footer-cols { gap: 20px 40px; }
 }
@@ -282,7 +275,6 @@ html[data-theme="dark"] .il-art-pair > .il-art-night { display: block; }
   body.il-page { font-size: 15.5px; }
   .il-search-link { display: none; }
   .il-brand { gap: 8px; }
-  .il-brand-cn { display: inline-block; font-size: 11px; padding: 4px 5px 5px; }
   .il-brand-name { font-size: 17px; }
   .il-theme { padding: 7px 9px; }
   .il-footer-cols { grid-template-columns: 1fr 1fr; gap: 20px 24px; }
@@ -297,7 +289,7 @@ html[data-theme="dark"] .il-art-pair > .il-art-night { display: block; }
 @media (max-width: 360px) {
   .il-header-inner { gap: 6px; }
   .il-brand { gap: 6px; }
-  .il-brand-cn { display: none; }
+  .il-brand .il-brand-symbol { height: 26px; }
   .il-tools { gap: 4px; }
   .il-theme { padding-inline: 7px; }
   .il-menu-btn { padding-inline: 8px; }

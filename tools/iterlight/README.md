@@ -3,6 +3,27 @@
 This folder contains the reproducible sources for ITERLIGHT brand assets.
 They are build-time helpers, not part of the generated site.
 
+## C1+B2 wordmark (current public shell)
+
+On 2026-12-26 the owner-confirmed **C1 English star orbit + B2 abstract Chinese
+geometry** replaced Double Lens in the public shell (header, home H1, footer,
+about and 404). The five shipped vectors are byte-identical copies from
+`ITERLIGHT-C1-B2-brand-kit.zip`; no outline or colour was edited:
+
+| Kit file | Site file (`static/iterlight/brand/`) | Use |
+| --- | --- | --- |
+| `iterlight-day.svg` | `brand-wordmark-day.svg` | full day wordmark (home H1 / about / 404) |
+| `iterlight-night.svg` | `brand-wordmark-night.svg` | full night wordmark (same places + dark footer) |
+| `iterlight-monochrome.svg` | `brand-wordmark-mono.svg` | currentColor source, retained for future inline use |
+| `iterlight-symbol-day.svg` | `brand-symbol-day.svg` | standalone B2 header symbol, day |
+| `iterlight-symbol-night.svg` | `brand-symbol-night.svg` | standalone B2 header symbol, night |
+
+The SVGs are static masters; there is no generator to rerun during normal site
+maintenance. The old `brand-mark*.svg`, the Double Lens favicon masters, root
+raster icons and the OG card remain for rollback/unchanged sharing; they are
+not the current navigation/hero/footer wordmark. See
+`docs/ITERLIGHT-3.0-C1-B2-Brand-Integration.md` for wiring, widths and checks.
+
 ## Fonts
 
 `subset-fonts.py` scans the built site + `content/`, `course-chapters/`, `i18n/`,
@@ -55,7 +76,8 @@ The first-round `field-cmc.svg` and `make-field-art.py` are superseded and were 
 ## Share card
 
 `og-source.html` is the 1200×630 source layout (Archivo + Noto SC, day hero art,
-Double Lens mark). From the repository root:
+Double Lens mark). The share card was **not redrawn** for the C1+B2 integration.
+From the repository root:
 
 ```powershell
 node tools/iterlight/render-og.cjs
@@ -67,9 +89,10 @@ is elsewhere. The image is double-checked with the social/SEO gate.
 
 ## Icons
 
-`static/iterlight/brand/favicon.svg` and `brand-mark*.svg` are the vector masters for
-the **Double Lens** mark (two overlapping spectrum discs, dark lens overlap, acid
-centre). Regenerate the root raster icons and Safari mask with:
+`static/iterlight/brand/favicon.svg` and `brand-mark*.svg` are the legacy vector
+masters for the **Double Lens** mark (two overlapping spectrum discs, dark lens
+overlap, acid centre). They are kept for rollback; the current C1+B2 wordmark is
+in the section above. If the legacy root rasters must be rebuilt, run:
 
 ```powershell
 python tools/iterlight/make-brand-icons.py

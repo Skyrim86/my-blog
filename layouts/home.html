@@ -90,8 +90,9 @@
       <div class="il-hero-copy">
         <p class="il-hero-kicker">{{ i18n "ilHeroCaption" }}</p>
         <h1 id="il-hero-title">
-          <span class="il-hero-cn">{{ i18n "ilHeroCn" }}</span>
-          <span class="il-hero-en" lang="en">ITERLIGHT</span>
+          <span class="il-sr" aria-hidden="true">ITERLIGHT · {{ i18n "ilHeroCn" }}</span>
+          <img class="il-hero-wordmark il-only-light" src="{{ "iterlight/brand/brand-wordmark-day.svg" | relURL }}" width="1020" height="535" alt="ITERLIGHT · {{ i18n "ilHeroCn" }}" decoding="async">
+          <img class="il-hero-wordmark il-only-dark" src="{{ "iterlight/brand/brand-wordmark-night.svg" | relURL }}" width="1020" height="535" alt="ITERLIGHT · {{ i18n "ilHeroCn" }}" decoding="async">
         </h1>
         <p class="il-hero-lede">{{ i18n "ilHeroLede" }}</p>
         <div class="il-hero-actions">
