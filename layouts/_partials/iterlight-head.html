@@ -80,6 +80,7 @@
        still read by fastsearch.js from this element. */ -}}
 {{- end }}
 {{- $searchKey := resources.Get "js/search-shortcut.js" | minify | fingerprint }}
+{{- $landing := resources.Get "js/search-landing.js" | js.Build (dict "format" "iife") | minify | fingerprint }}
 <script defer src="{{ $searchKey.RelPermalink }}" integrity="{{ $searchKey.Data.Integrity }}" crossorigin="anonymous"
   data-search-url="{{ "search/" | relLangURL }}"
   {{- if eq .Layout "search" }}
@@ -101,4 +102,4 @@
   data-index-error="{{ i18n "searchIndexError" }}"
   data-retry="{{ i18n "searchRetry" }}"
   data-partial="{{ i18n "searchIndexPartial" }}"
-  {{- end }}></script>
+  {{- end }} data-landing-src="{{ $landing.RelPermalink }}"></script>

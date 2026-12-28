@@ -1,5 +1,38 @@
+{{- /* Reader figures are evidence screenshots and plots: keep the source PNG
+       untouched for provenance, and deliver lossless WebP candidates at the
+       same pixels (original) and at the two layout-relevant widths. A
+       candidate only ships when it is smaller than the PNG; if none is, the
+       original PNG remains the output. The site already requires WebP for its
+       hero and cover art, so no second PNG copy is published as a fallback. */ -}}
+{{- $img := .img -}}
+{{- $alt := .alt -}}
+{{- $srcset := slice -}}
+{{- $candidates := slice -}}
+{{- if eq $img.MediaType.SubType "png" -}}
+  {{- range (slice 720 1080) -}}
+    {{- if lt (add . 80) $img.Width -}}
+      {{- $candidate := $img.Resize (printf "%dx webp lossless" .) -}}
+      {{- if lt (len $candidate.Content) (len $img.Content) -}}
+        {{- $candidates = $candidates | append $candidate -}}
+        {{- $srcset = $srcset | append (printf "%s %dw" $candidate.RelPermalink $candidate.Width) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- /* Canvas exports can be 8000×4500 while weighing only ~200 KB. Encoding
+         that many lossless pixels would cost hundreds of MB in CI and is not
+         useful at the reader's 980 px maximum column width. */ -}}
+  {{- if le (mul $img.Width $img.Height) 2000000 -}}
+    {{- $original := $img.Resize (printf "%dx%d webp lossless" $img.Width $img.Height) -}}
+    {{- if lt (len $original.Content) (len $img.Content) -}}
+      {{- $candidates = $candidates | append $original -}}
+      {{- $srcset = $srcset | append (printf "%s %dw" $original.RelPermalink $original.Width) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $fallback := $img -}}
+{{- if $candidates -}}{{- $fallback = index $candidates (sub (len $candidates) 1) -}}{{- end -}}
 <figure class="reader-figure">
-  <img src="{{ .img.RelPermalink }}" width="{{ .width }}" height="{{ .height }}" alt="{{ .alt }}" loading="lazy" decoding="async">
+  <img src="{{ $fallback.RelPermalink }}"{{ with $srcset }} srcset="{{ delimit . ", " }}" sizes="(max-width: 860px) calc(100vw - 32px), (max-width: 1180px) 680px, 980px"{{ end }} width="{{ .width }}" height="{{ .height }}" alt="{{ $alt }}" loading="lazy" decoding="async">
   {{- /* Captions may contain inline math (e.g. $\phi_1=0.6$); render the
          caption as inline Markdown so the build-time KaTeX passthrough hook
          styles formulas instead of showing raw dollar/backslash source. */ -}}

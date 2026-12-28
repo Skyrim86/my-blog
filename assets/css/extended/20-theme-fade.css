@@ -1,7 +1,0 @@
-/* 旧浏览器只过渡少量容器，避免为每个正文、公式和伪元素创建动画。 */
-@media (prefers-reduced-motion: no-preference) {
-  html.theme-fading :is(.header, .footer, .home-hero, .home-intro, .home-side > section,
-    .post-single, .reader-main, .reader-side, .page-header, .catalog-hero) {
-    transition: background-color .3s ease, border-color .3s ease, color .3s ease;
-  }
-}

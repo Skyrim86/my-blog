@@ -50,7 +50,6 @@ my-blog/
 │   │   ├── 17-a11y.css        #     跳过导航链接 + .sr-only（见 features.md 第 4 节的第 7 处覆盖）
 │   │   ├── 18-bg-switch.css   #     顶栏背景套切换按钮（配合 assets/js/bg-switch.js，见 ⑫）
 │   │   ├── 19-nav-px.css      #     导航图标蒙版（见第 6 节）
-│   │   ├── 20-theme-fade.css  #     明暗切换的过渡（施加时机在 assets/js/theme-fade.js）
 │   │   ├── 22-reveal.css      #     滚动出现动画（配对脚本：assets/js/reveal.js）
 │   │   ├── 26-lightbox.css    #     正文图片灯箱（配对脚本：assets/js/lightbox.js）
 │   │   └── 27-bento.css       #     关于页的拼贴 Bento（模板 _shortcodes/bento.html，数据 data/about-bento.yaml）
@@ -94,7 +93,6 @@ my-blog/
 │       ├── search-shortcut.js    # Ctrl/⌘+K 与「/」快捷键
 │       ├── search-rank.mjs       # 站内搜索和读本搜索共用的匹配规则
 │       ├── terms-filter.js       # 标签/分类/系列总览页的词条筛选框
-│       ├── theme-fade.js         # 明暗切换的过渡时机（样式在 20-theme-fade.css）
 │       └── toolbox.js            # 数学/CS 卡片的引用弹窗与卡片墙筛选
 ├── content/                   # 站点内容（详见 docs/content.md）
 │   ├── about.md  search.md                       # archives.md 已于 2026-09-15 删除（见第 3 节）

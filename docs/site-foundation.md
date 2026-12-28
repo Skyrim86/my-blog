@@ -10,8 +10,8 @@
 | `layouts/baseof.html` | 通用内页，组合 PaperMod、导航、正文和迷你播放器 | `layouts/_partials/extend_head.html`、`bell-styles.html`、`music.html`。关于页由 `bell-about.html` 输出 |
 | `layouts/_partials/room-header.html` | 品牌、图标、菜单顺序、更多菜单、主题按钮 | 首页直接渲染。内页由 `room-nav-script.html` 将同一模板与样式编成 `bell/nav.js`，用 `assets/js/room-nav.js` 挂到 `#room-head` 的 Shadow DOM |
 | `static/quotes/index.html` | 语录库独立页面，跳过 Hugo 模板 | 使用构建后的 `bell/initial-tone.js`、`bell/nav.js` 固定路径和 `static/bell/` 下的样式。直接打开源码目录不能预览完整导航 |
-| `static/bell/tone.js` | 换色、主题随链接传递、搜索快捷键 | 首页和内页都以 `html[data-theme]` 为准；导航内看 `.room.dark`。首页的 `body.dark` 只给仍用旧选择器的首页样式，不能再单独作为主题判据。导航必须先于 tone.js 初始化 |
-| `layouts/_partials/music-scripts.html` | 首页与内页的播放逻辑、Media Chrome、曲目 | `assets/js/music.js`、`assets/css/music/player.css`、`static/bell/tracks.js`。保留同站导航、返回与原曲链接，不预取音频 |
+| `assets/js/tone.js` | 换色、主题随链接传递、搜索快捷键 | 首页和内页都以 `html[data-theme]` 为准；导航内看 `.room.dark`。首页的 `body.dark` 只给仍用旧选择器的首页样式，不能再单独作为主题判据。导航必须先于 tone.js 初始化 |
+| `layouts/_partials/music-scripts.html` | 首页与内页的播放逻辑、Media Chrome、曲目 | `assets/js/music.js`、`assets/css/music/player.css`、`assets/js/tracks.js`。保留同站导航、返回与原曲链接，不预取音频 |
 | `layouts/index.json` | 公开搜索索引 | `assets/js/fastsearch.js`、`search-rank.mjs`、`scripts/check-search.mjs`。搜索输入优先于全站快捷键 |
 | `tools/admin/` | 仅本机运行的管理页 | 界面在 ui，服务在 server.mjs，预览与发布走[现有流程](admin.md)。公开资源不得引用管理页 |
 
@@ -79,7 +79,7 @@ node tools/site-baseline.mjs http://127.0.0.1:14860/my-blog/ 3
 
 ### 搜索、打印与本地发布加固（2026-12-19）
 
-- **搜索**：`assets/js/search-rank.mjs` 是中文多词、摘录与排序的唯一实现；`fastsearch.js` 把主索引、按课程按需取到的读本分片、术语与按需长尾合并后再取前 20。`layouts/index.json` 只带每页前 12000 字，长尾按内容指纹写入 `search/deep/`；2.2 起搜索页首屏不预加载索引，第一次查询的基础首包约 123 KiB gzip，2.8 的 18 单元 STAT 501 单课程分片最大约 266 KiB，全课程最坏约 459 KiB（预算：首包 160 / 单课程 320 / 最坏 512 KiB）。结果链接的 `find` 是查询、`hit` 是上下文定位片段，`search-landing.js` 在落地页只处理这两个参数：滚动对应块、聚焦、用 `mark` 标出词项，公式内部不改。正常阅读页正文由 `baseof.html` 延迟加载这个不超过 2 KiB gzip 的落地样式与脚本；搜索索引不在非搜索页下载。搜索引擎先做的无构建回归是 `scripts/check-search-engine.mjs`，生产检查是 `scripts/check-search.mjs`，两者口径见[架构](architecture.md)第 3 节。
+- **搜索**：`assets/js/search-rank.mjs` 是中文多词、摘录与排序的唯一实现；`fastsearch.js` 把主索引、按课程按需取到的读本分片、术语与按需长尾合并后再取前 20。`layouts/index.json` 只带每页前 12000 字，长尾按内容指纹写入 `search/deep/`；2.2 起搜索页首屏不预加载索引，第一次查询的基础首包约 123 KiB gzip，2.8 的 18 单元 STAT 501 单课程分片最大约 266 KiB，全课程最坏约 459 KiB（预算：首包 160 / 单课程 320 / 最坏 512 KiB）。结果链接的 `find` 是查询、`hit` 是上下文定位片段，`search-landing.js` 在落地页只处理这两个参数：滚动对应块、聚焦、用 `mark` 标出词项，公式内部不改。落地样式并入全站共享样式包；`search-landing.js` 只在网址带 `find` 时由 `search-shortcut.js` 按需加载，普通页面不下载。搜索索引不在非搜索页下载。搜索引擎先做的无构建回归是 `scripts/check-search-engine.mjs`，生产检查是 `scripts/check-search.mjs`，两者口径见[架构](architecture.md)第 3 节。
 - **打印**：课程读本的“打印本页”和 A4 样式延续原实现；文章／笔记的 `paper-tools` 新增同名按钮，`paper.js` 与 `course-mode.mjs` 在原生 `beforeprint` 时展开折叠内容、`afterprint` 还原。`assets/css/features/paper.css` 新增打印规则，隐藏站点壳与工具栏，正文独占纸面；实际 PDF 用 Chromium 生成并抽查公式、图、表与最后一页。打印不存储额外状态，也不依赖服务端。
 - **管理后端**：编辑写盘必须携带 GET 文件时返回的 `version`，不匹配返回 409、缺版本返回 428；同仓库同时只允许一个管理服务，发布任务、已审阅快照、对账状态落盘到管理状态目录；源码快照在独立目录校验并试恢复构建。具体 API、环境变量和失败口径见[管理手册](admin.md)，快照命令见[维护手册](maintenance.md)。
 
@@ -88,7 +88,7 @@ node tools/site-baseline.mjs http://127.0.0.1:14860/my-blog/ 3
 - 首页和内页共用 `assets/js/home-tone.js`，在首屏应用昼夜选择并把结果写到 `html[data-theme]`。链接的 `?tone=dark` 或 `?tone=light` 优先。只有手动切换才写入本机 `skyrim-tone-v1`；读取时兼容旧站的 `pref-theme`，避免访客原有选择丢失。
 - 首页喇叭控制静音，歌单内调音量与播放模式。内页点黑胶展开，电脑可拖到左右边缘，手机未播放时放在页头，播放后固定在安全区。播放期间由外层页面保留音频元素，内页共享控制。浏览器允许时可使用系统媒体键。
 - 曲目、进度、音量、静音、播放模式、浮窗位置存在浏览器的 `skyrim-music-v1`。播放意图仅保留在当前标签页。新访客不预取音频，不主动缓存歌曲。受到自动播放限制时需点播放。
-- `static/bell/tracks.js` 只登记站主选定的歌单。新增主题时在 `blogPlaylists` 添加稳定 id、title 和非空 tracks，存在多份歌单时自动显示选择框。每首保留 title、kind、page 及按优先级排列的匿名 HTTPS sources。首个 URL 兼作曲目标识。只有配置了备选地址才会在错误或持续等待时切源。改动后同步更新 music-scripts.html 中的曲目版本。
+- `assets/js/tracks.js` 只登记站主选定的歌单。新增主题时在 `blogPlaylists` 添加稳定 id、title 和非空 tracks，存在多份歌单时自动显示选择框。每首保留 title、kind、page 及按优先级排列的匿名 HTTPS sources。首个 URL 兼作曲目标识。只有配置了备选地址才会在错误或持续等待时切源。改动后内容指纹会自动更新，无需再手改版本参数。
 
 ## 后续维护与恢复
 

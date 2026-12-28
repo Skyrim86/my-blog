@@ -9,6 +9,17 @@
     const searchURL = script?.dataset.searchUrl || '';
     const input = document.getElementById('searchInput');
 
+    // Search-result landing pages are the only consumers of this helper.
+    // Loading the matcher only when ?find= is present keeps ordinary pages
+    // free of a script they would never execute.
+    const landingSrc = script?.dataset.landingSrc || '';
+    if (landingSrc && new URLSearchParams(location.search).has('find')) {
+        const landing = document.createElement('script');
+        landing.src = landingSrc;
+        landing.async = false;
+        document.head.appendChild(landing);
+    }
+
     const isTyping = (el) => {
         if (!el) {
             return false;

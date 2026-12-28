@@ -1,4 +1,4 @@
-/* ITERLIGHT 2.2 — theme controller.
+/* ITERLIGHT 2.2 — theme controller (assets/js/tone.js, minified + fingerprinted).
    html[data-theme] + skyrim-tone-v1 remain the only state chain.
    Theme switching uses one native View Transition: the new light (or night)
    is revealed as a circle growing from the switch button.  Browsers without

@@ -16,7 +16,7 @@
      宽度也随目标文字变化；220ms 缓动，不做弹跳。无 JS、无链接拦截。
    - 读本（baseof 给 book-chapter 的 <html> 加 .il-reader）：仅 120ms 透明度，不位移。
    - 不拦截链接、不等网络：浏览器原生跨文档过渡；不支持 @view-transition 的浏览器忽略它。
-   - 明暗切换（static/bell/tone.js 的 eclipse / quiet）在下方用更具体的 theme-* 规则
+   - 明暗切换（assets/js/tone.js 的 eclipse / quiet）在下方用更具体的 theme-* 规则
      覆盖为 none，不会叠加切页动画；reduced-motion 下 tone.js 直接提交。
    ============================================ */
 

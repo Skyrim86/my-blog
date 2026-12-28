@@ -130,13 +130,13 @@ Instrument Serif 仅留给旧功能表的历史调用；新页面不使用。字
 `static/fonts/iterlight/fonts.css`（OFL 许可在 `licenses/`），不走外部 CDN。
 
 2.2 起 CJK 可变字体按字形使用频率拆成 `*-used.woff2` 与 `*-extra.woff2` 两档，
-`static/fonts/iterlight/fonts-cjk.css` 用互不重叠的 `unicode-range` 声明，`fonts.css`
-只 `@import` 这份生成表。当前页面实际只取 `used` 档与拉丁字体（Sans used 552,664 B、
-Serif used 717,356 B；extra 分别为 589,300 B / 775,484 B，按缺字 `unicode-range` 才会取）。
+`static/fonts/iterlight/fonts.css` 用互不重叠的 `unicode-range` 声明 CJK 两档与拉丁字体。
+2026-12-28 起 `fonts.css` 是唯一生成的声明表（不再用 `@import` 串行取第二张 CSS），
+当前页面实际只取 `used` 档与拉丁字体；extra 仅在缺字命中其 `unicode-range` 时才会取。
 拆分前的完整子集已移到 `tools/iterlight/font-sources/`，供重新生成、OG 渲染与
 `tools/iterlight/math-art/` 使用，不再随公开站点发布。重新生成用
 `python tools/iterlight/subset-fonts.py --sans … --serif …`；改字形覆盖后重跑并检查
-`fonts-cjk.css`，不要手工编辑它。
+`fonts.css`，不要手工编辑它。
 
 - 大标题：`font-weight: 900`，`line-height 0.86–0.98`，`letter-spacing −0.085em`（中文）
   / `−0.05em`（Archivo）。中文行与紧接的英文行之间至少留 24–34px 的上边距：

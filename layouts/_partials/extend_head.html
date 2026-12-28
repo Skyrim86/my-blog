@@ -590,8 +590,9 @@ document.documentElement.setAttribute("data-bg",w)})()</script>
 {{- /* 搜索快捷键（Ctrl/⌘+K，或不在输入框时按 "/"）：全站加载，脚本本身很小。
        搜索页 URL 由 relLangURL 拼出，站点换子路径不用改脚本。 */ -}}
 {{- $searchKey := resources.Get "js/search-shortcut.js" | minify | fingerprint }}
+{{- $landing := resources.Get "js/search-landing.js" | js.Build (dict "format" "iife") | minify | fingerprint }}
 <script defer src="{{ $searchKey.RelPermalink }}" integrity="{{ $searchKey.Data.Integrity }}" crossorigin="anonymous"
-        data-search-url="{{ "search/" | relLangURL }}"
+        data-search-url="{{ "search/" | relLangURL }}" data-landing-src="{{ $landing.RelPermalink }}"
         {{- if eq .Layout "search" }}
         {{- $routes := slice }}
         {{- range site.Menus.main }}

@@ -28,7 +28,9 @@ not the current navigation/hero/footer wordmark. See
 
 `subset-fonts.py` scans the built site + `content/`, `course-chapters/`, `i18n/`,
 `layouts/`, `data/` for characters actually used and regenerates the two variable Noto SC
-subsets. It keeps printable ASCII (including U+0020), Greek/maths/punctuation, GB 2312
+subsets. It writes the complete `static/fonts/iterlight/fonts.css` (CJK `unicode-range`
+faces plus the Latin `@font-face` block) as one stylesheet, so pages don't serialize font
+discovery behind an `@import`. It keeps printable ASCII (including U+0020), Greek/maths/punctuation, GB 2312
 level-1 Han characters, and the site's actual text. Run from the repository root after
 adding new visitor-facing copy:
 

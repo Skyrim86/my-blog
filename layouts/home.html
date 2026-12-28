@@ -28,6 +28,8 @@
 {{- $css := slice (resources.Get "css/iterlight/00-tokens.css") (resources.Get "css/iterlight/10-core.css") (resources.Get "css/quick-nav.css") (resources.Get "css/iterlight/20-home.css") | resources.Concat "css/iterlight/home.css" | resources.Minify | fingerprint -}}
 {{- $early := resources.Get "js/home-tone.js" | minify | fingerprint -}}
 {{- $searchKey := resources.Get "js/search-shortcut.js" | minify | fingerprint -}}
+{{- $landing := resources.Get "js/search-landing.js" | js.Build (dict "format" "iife") | minify | fingerprint -}}
+{{- $tone := resources.Get "js/tone.js" | minify | fingerprint -}}
 <!doctype html>
 <html lang="{{ site.Language.Locale }}" data-theme="light" data-il-palette="{{ $ilLook.palette }}" data-il-contrast="{{ $ilLook.contrast }}">
 <head>
@@ -197,7 +199,7 @@
   </main>
   {{ partial "iterlight-footer.html" . }}
   {{ partial "music.html" false }}
-  <script defer src="{{ $searchKey.RelPermalink }}" integrity="{{ $searchKey.Data.Integrity }}" crossorigin="anonymous" data-search-url="{{ "search/" | relLangURL }}"></script>
-  <script src="{{ "bell/tone.js" | relURL }}?v=06" data-scroll-label="{{ i18n "ilScrollRegion" }}"></script>
+  <script defer src="{{ $searchKey.RelPermalink }}" integrity="{{ $searchKey.Data.Integrity }}" crossorigin="anonymous" data-search-url="{{ "search/" | relLangURL }}" data-landing-src="{{ $landing.RelPermalink }}"></script>
+  <script src="{{ $tone.RelPermalink }}" integrity="{{ $tone.Data.Integrity }}" crossorigin="anonymous" data-scroll-label="{{ i18n "ilScrollRegion" }}"></script>
 </body>
 </html>

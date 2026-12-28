@@ -91,7 +91,7 @@ Hugo 静态博客（中文）。本文件只放**每次动手都要遵守的规�
 | 相关内容区块 | `_partials/related-content.html`、`07-related.css` | [`docs/features.md`](docs/features.md) |
 | 词条筛选框 | `assets/js/terms-filter.js`、`06-terms-filter.css` | 同上 |
 | 搜索索引 | `layouts/index.json` + `hugo.toml` 的 `fuseOpts.keys`（**改一处必须同步另一处**） | 同上 |
-| 站点外观（配色 / 深色令牌 / 面板透亮度 / 控件细边 `--edge` / 装饰层 / **明暗切换的过渡**） | `assets/css/extended/00-theme.css`、`03`…`13` 组件样式、`20-theme-fade.css` + `assets/js/theme-fade.js`（切换过渡） | [`docs/features.md`](docs/features.md) 第 3 节 ⑫（令牌、24 组对比度实测、过渡的实测代价）与 ㊱（导航/分页的交互） |
+| 站点外观（配色 / 深色令牌 / 面板透亮度 / 控件细边 `--edge` / 装饰层 / **明暗切换的过渡**） | `assets/css/iterlight/00-tokens.css` 与各页 `assets/css/iterlight/*.css`、`assets/js/tone.js`（主题切换）、`assets/css/view-transition.css` | [`docs/ITERLIGHT-Visual-Identity-and-Design-System.md`](docs/ITERLIGHT-Visual-Identity-and-Design-System.md) |
 | 图标（favicon / apple-touch / 桌面快捷方式）与**导航栏的像素小人** | `tools/icons/make-icons.py`（**生成产物，不要手改 `static/` 下的 png/ico，也不要手改 `assets/images/nav/*.png`**）；图标位在 `hugo.toml` 菜单的 `pre` 字段、接线在 `extend_head.html`、样式在 `19-nav-px.css` | [`docs/architecture.md`](docs/architecture.md) 第 6 节 |
 | 阅读进度条 / 目录当前项 | `assets/js/reading-progress.js`、`08-reader.css` | 同上 |
 | 顶栏吸顶（毛玻璃吸顶 + 滚动后加深） | `assets/css/extended/10-nav.css`（「五、顶栏吸顶」）、`assets/js/header-sticky.js`、`00-theme.css` 的 `--surface-header` / `--shadow-sticky` | [`docs/features.md`](docs/features.md) ㊶ |
