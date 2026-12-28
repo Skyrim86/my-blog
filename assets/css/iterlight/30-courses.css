@@ -611,6 +611,12 @@ html[data-theme] .il-courses .il-directory-tools {
 .il-courses .il-directory-grid li[hidden] { display: none; }
 .il-courses .il-directory-empty { margin-top: 18px; padding: 22px 0; font-size: 14px; }
 
+.il-directory-search:focus-within { box-shadow: 0 2px var(--il-blue-ink); }
+.il-directory-facet-set button:active { transform: translateY(1px); }
+@media (pointer: coarse) {
+  .il-courses .il-directory-facet-set button { min-height: 44px; }
+}
+
 /* Portal */
 html[data-theme] .il-book { padding-top: 0; }
 .il-course-shell { max-width: 1100px; }

@@ -2413,10 +2413,10 @@ other = "查看全部"
 other = "返回首页"
 
 [ilToneNight]
-other = "夜间"
+other = "司夜"
 
 [ilToneDay]
-other = "日间"
+other = "司昼"
 
 [ilTopLink]
 other = "回到顶部"

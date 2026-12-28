@@ -82,7 +82,8 @@ check('old-root-static', () => {
   need(/animation\s*:\s*none/.test(b), 'old root must not animate (no fade-out -> no flash)');
   need(/mix-blend-mode\s*:\s*normal/.test(b), 'old root must use normal blending');
   need(/z-index\s*:\s*1/.test(b), 'old root z-index must be 1 (under new root)');
-  return 'opaque underneath, normal blend, z=1';
+  need(/opacity\s*:\s*0\b/.test(b), 'outgoing page must not show through incoming text');
+  return 'hidden, normal blend, z=1';
 });
 check('root-group-static', () => {
   const b = block('::view-transition-group(root)');
@@ -93,7 +94,8 @@ check('new-root-normal-above', () => {
   const b = block('::view-transition-new(root)');
   need(/mix-blend-mode\s*:\s*normal/.test(b), 'new root blend must be normal');
   need(/z-index\s*:\s*2/.test(b), 'new root z-index must be 2');
-  return 'fades in over static old snapshot';
+  need(/opacity\s*:\s*1\b/.test(b), 'incoming snapshot must be opaque');
+  return 'opaque on entry';
 });
 check('transition-layer-click-through', () => {
   const b = block('::view-transition');
@@ -107,7 +109,7 @@ check('reader-quiet-variant', () => {
   need(m, 'reader rule does not use il-reader-enter');
   need(Number(m[1]) <= 220, 'reader duration too long');
   need(!/translate/i.test(code.slice(code.indexOf('@keyframes il-reader-enter'), code.indexOf('@keyframes il-reader-enter') + 160)), 'reader keyframes should not translate');
-  return `${m[1]}ms opacity only`;
+  return `${m[1]}ms without displacement`;
 });
 check('baseof-reader-class', () => {
   const src = read('layouts/baseof.html');

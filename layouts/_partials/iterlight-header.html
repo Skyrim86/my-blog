@@ -23,8 +23,14 @@
         <span>{{ i18n "ilSearchLabel" }}</span>
       </a>
       <button class="il-theme toggle" type="button" data-day="{{ i18n "roomNavDay" }}" data-night="{{ i18n "roomNavNight" }}" data-label-day="{{ i18n "ilToneDay" }}" data-label-night="{{ i18n "ilToneNight" }}" aria-label="{{ i18n "roomNavNight" }}" aria-pressed="false">
-        <svg class="il-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.8M18.6 5.4 17 7M7 17l-1.6 1.6"/></svg>
-        <svg class="il-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15.2A8.4 8.4 0 0 1 8.8 4a8.8 8.8 0 1 0 11.2 11.2Z"/></svg>
+        <svg class="il-sun" viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M16 1C17 11 22 15 31 16C22 17 17 21 16 31C15 21 10 17 1 16C10 15 15 11 16 1Z" fill="currentColor" stroke="none"/>
+          <circle cx="16" cy="16" r="9.5" stroke-width="1"/>
+        </svg>
+        <svg class="il-moon" viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M24 23A12 12 0 1 1 12 4A11 11 0 0 0 24 23Z" fill="currentColor" stroke="none"/>
+          <path d="M22 4Q23 10 29 11Q23 12 22 18Q21 12 15 11Q21 10 22 4Z" fill="currentColor" stroke="none"/>
+        </svg>
         <span data-theme-label>{{ i18n "ilToneNight" }}</span>
       </button>
       <button class="il-menu-btn" type="button" popovertarget="il-index" aria-label="{{ i18n "roomNavMenuLabel" }}">

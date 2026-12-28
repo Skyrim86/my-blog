@@ -9,7 +9,7 @@
   bottom: max(clamp(16px, 2.5vh, 24px), env(safe-area-inset-bottom, 0px));
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 0;
   margin: 0;
   padding: 0;
   pointer-events: none;
@@ -26,20 +26,25 @@
   color: var(--il-muted, #5C566B);
   background: var(--il-surface, #FFFDF8);
   border: 1px solid var(--il-hair-strong, rgba(16, 17, 24, .42));
-  border-radius: 2px;
+  border-radius: 22px 22px 0 0;
   box-shadow: 0 10px 24px -20px rgba(16, 17, 24, .55);
   cursor: pointer;
   transition: color .16s, background-color .16s, border-color .16s, opacity .16s, transform .16s;
 }
+.il-quick-nav__btn + .il-quick-nav__btn {
+  border-radius: 0 0 22px 22px; margin-top: -1px;
+}
+.il-quick-nav__btn:not(:disabled) { position: relative; color: var(--il-blue-ink); }
 .il-quick-nav__btn svg {
   display: block;
-  width: 18px;
-  height: 18px;
+  width: 21px;
+  height: 21px;
 }
 .il-quick-nav__btn:is(:hover, :focus-visible):not(:disabled) {
   color: var(--il-blue-ink, #1A2ED0);
   border-color: var(--il-blue-ink, #1A2ED0);
-  background: var(--il-surface, #FFFDF8);
+  background: var(--il-wash-strong, #eff1ff);
+  background: color-mix(in srgb, var(--il-blue) 12%, var(--il-surface));
 }
 .il-quick-nav__btn:active:not(:disabled) { transform: translateY(1px); }
 .il-quick-nav__btn:focus-visible { outline: 2px solid var(--il-focus, #1A2ED0); outline-offset: 2px; }
@@ -123,7 +128,7 @@ html.js .il-footer-toplink { display: none !important; }
   html.js body.il-page:not(:has(.reader-shell.study-reader)) { --il-quick-lane: 56px; }
 }
 @media (max-width: 860px) {
-  html.js body.il-home .il-hero-copy { padding-right: var(--il-quick-lane, 56px); }
+  html.js body.il-home .il-hero-copy { padding-inline: var(--il-quick-lane, 56px); }
 }
 /* The 56px project display title is a single unbreakable word: on the
    narrowest phones its old 17.6vw size ran past the reserved lane. Keep the
@@ -135,6 +140,7 @@ html.js .il-footer-toplink { display: none !important; }
 /* Reserve the right lane in the footer colophon so the fixed pair never
    covers its right-aligned text when the page rests at the bottom. */
 html.js .il-footer-bottom { padding-right: 56px; }
+html.js .il-footer-cols { padding-right: 42px; }
 @media (max-width: 900px) {
   html.js .il-footer-bottom { padding-right: 48px; }
 }
@@ -162,7 +168,7 @@ html.js body.reading-focus .il-quick-nav { display: none !important; }
   color: inherit;
   background: color-mix(in srgb, var(--accent) 20%, transparent);
   border-bottom: 1px solid color-mix(in srgb, var(--accent) 65%, transparent);
-  border-radius: 2px;
+  border-radius: 22px 22px 0 0;
   padding: 0 .08em;
 }
 .search-landing-target {

@@ -610,7 +610,7 @@ html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading
   display: inline-flex; align-items: center; justify-content: center; gap: 7px;
   width: auto; min-height: 40px; height: 40px; padding: 0 12px; margin: 0;
   color: var(--il-ink); background: var(--il-surface);
-  border: 1px solid var(--il-hair-strong); border-radius: 2px;
+  border: 1px solid var(--il-hair-strong); border-radius: 10px;
   box-shadow: 0 10px 24px -20px rgba(16, 17, 24, .55);
   font: 600 12px/1 var(--il-sans); letter-spacing: .02em; text-decoration: none; cursor: pointer;
   transition: color .18s, background-color .18s, border-color .18s;
@@ -620,12 +620,16 @@ html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading
 html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls > .study-menu:is(:hover, :focus-visible) {
   color: var(--il-blue-ink); border-color: var(--il-blue-ink); background: var(--il-surface);
 }
-html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls > .reading-open { width: 40px; padding: 0; font: 600 16px/1 Georgia, "Times New Roman", serif; }
-html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls > .reading-search-btn::before { content: "⌕"; font: 500 17px/1 var(--il-sans); }
+html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls > .reading-open { width: 40px; padding: 0; font: 600 17px/1 var(--il-serif); letter-spacing: -.05em; }
+html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls > .reading-search-btn::before {
+  content: ""; width: 16px; height: 16px; flex: none;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cg fill='none' stroke='black' stroke-width='2'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='M12 12L18 18'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;
+}
 html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls > .study-menu { display: none; }
 html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls > .reading-side-btn { display: inline-flex; }
 html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls > .reading-side-btn[aria-expanded="false"] { color: var(--il-muted); }
-html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls > .reading-side-btn[aria-expanded="true"] { color: var(--il-blue-ink); border-color: var(--il-blue-ink); }
+html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls > .reading-side-btn[aria-expanded="true"] { color: var(--il-blue-ink); border-color: var(--il-blue-ink); background: var(--il-wash-strong); }
 html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls > .reading-focus-exit {
   color: var(--il-paper); background: var(--il-ink); border-color: var(--il-ink);
 }
@@ -648,7 +652,7 @@ html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading
   max-height: min(590px, calc(100dvh - clamp(14px, 2.5vh, 28px) - 40px - 9px - var(--il-header-h) - 9px));
   overflow-y: auto; overscroll-behavior: contain; scroll-padding-block: 6px;
   padding: 11px; color: var(--il-ink); background: var(--il-surface);
-  border: 1px solid var(--il-hair-strong); border-radius: 3px;
+  border: 1px solid var(--il-hair-strong); border-radius: 12px;
   box-shadow: 0 24px 56px -30px rgba(10, 8, 30, .62);
 }
 html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls #reading-panel > [role="group"] {
@@ -898,7 +902,7 @@ html[data-theme] body.il-page.reading-focus .main:has(> .reader-shell.study-read
   }
   html[data-theme] body.il-page:not(.reading-focus) .main:has(> .reader-shell.study-reader) > .reading-controls > .reading-side-btn > span { display: none; }
   html[data-theme] body.il-page:not(.reading-focus) .main:has(> .reader-shell.study-reader) > .reading-controls > .reading-search-btn { width: 40px; padding: 0; font-size: 0; }
-  html[data-theme] body.il-page:not(.reading-focus) .main:has(> .reader-shell.study-reader) > .reading-controls > .reading-search-btn::before { font-size: 18px; }
+  html[data-theme] body.il-page:not(.reading-focus) .main:has(> .reader-shell.study-reader) > .reading-controls > .reading-search-btn::before { width: 18px; height: 18px; }
   html[data-theme] body.il-page:not(.reading-focus) .main:has(> .reader-shell.study-reader) > .reading-controls #reading-panel {
     position: fixed; right: 56px; bottom: max(12px, env(safe-area-inset-bottom)); top: auto; left: auto;
     width: min(282px, calc(100vw - 68px));
@@ -946,7 +950,7 @@ html[data-theme] body.il-page.reading-focus .main:has(> .reader-shell.study-read
   html[data-theme] body.il-page:not(.reading-focus) .main:has(> .reader-shell.study-reader) > .reading-controls > .study-menu { font-size: 0; }
   html[data-theme] body.il-page:not(.reading-focus) .main:has(> .reader-shell.study-reader) > .reading-controls > .reading-side-btn > span { display: none; }
   html[data-theme] body.il-page:not(.reading-focus) .main:has(> .reader-shell.study-reader) > .reading-controls > .reading-search-btn { width: 40px; padding: 0; font-size: 0; }
-  html[data-theme] body.il-page:not(.reading-focus) .main:has(> .reader-shell.study-reader) > .reading-controls > .reading-search-btn::before { font-size: 18px; }
+  html[data-theme] body.il-page:not(.reading-focus) .main:has(> .reader-shell.study-reader) > .reading-controls > .reading-search-btn::before { width: 18px; height: 18px; }
   html[data-theme] body.il-page:not(.reading-focus) .main:has(> .reader-shell.study-reader) > .reading-controls #reading-panel {
     position: fixed; right: 56px; bottom: max(10px, env(safe-area-inset-bottom)); top: auto; left: auto;
     width: min(282px, calc(100vw - 68px));

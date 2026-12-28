@@ -137,7 +137,7 @@
       root.style.setProperty('--il-eclipse-x', x + 'px');
       root.style.setProperty('--il-eclipse-y', y + 'px');
       root.style.setProperty('--il-eclipse-r', r + 'px');
-      root.style.setProperty('--il-eclipse-duration', document.body.classList.contains('il-home') ? '600ms' : '460ms');
+      root.style.setProperty('--il-eclipse-duration', document.body.classList.contains('il-home') ? '340ms' : '280ms');
       // Reader / focus mode uses a quiet crossfade; other pages use the eclipse.
       const quiet = document.body.classList.contains('reading-focus') || !!document.querySelector('.study-reader');
       root.classList.add('theme-switching', quiet ? 'theme-quiet' : 'theme-reveal');

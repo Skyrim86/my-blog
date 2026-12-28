@@ -7,11 +7,11 @@
 {{- end -}}
 <div class="reading-controls" id="reading-controls" hidden data-exit="{{ i18n "readExit" }}" data-focus="{{ i18n "readFocus" }}" data-copied="{{ i18n "readCopied" }}" data-manual="{{ i18n "readManual" }}" data-loading="{{ i18n "readLoading" }}" data-retry="{{ i18n "readRetry" }}" data-hide-contents="{{ i18n "readHideContents" }}" data-show-contents="{{ i18n "readShowContents" }}" data-code-copy="{{ i18n "code_copy" }}" data-code-copied="{{ i18n "code_copied" }}">
   <a class="study-menu" href="#book-contents" aria-controls="book-contents" aria-haspopup="dialog">
-    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 3h14M1 8h14M1 13h14"/></svg>
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 2H14V14H2ZM6 2V14M8.5 6H12M8.5 10H12"/></svg>
     {{ i18n "readerBookContents" }}
   </a>
   <button type="button" class="reading-side-btn" data-side-toggle aria-controls="book-contents" aria-expanded="true" aria-label="{{ i18n "readContents" }}" title="{{ i18n "readContents" }}">
-    <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 3h14M1 8h14M1 13h14"/></svg>
+    <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 2H14V14H2ZM6 2V14M8.5 6H12M8.5 10H12"/></svg>
     <span>{{ i18n "readContents" }}</span>
   </button>
   <button type="button" class="reading-search-btn js-reader-search" hidden aria-label="{{ i18n "readerSearchLabel" }}">{{ i18n "readSearch" }}</button>
@@ -39,7 +39,7 @@
         <button type="button" data-reader-leading="relaxed" aria-pressed="false">{{ i18n "readLeadingRelaxed" }}</button>
       </div>
     </div>
-    <button type="button" data-focus-mode aria-pressed="false">{{ i18n "readFocus" }}</button>
+    <button type="button" data-focus-mode aria-pressed="false"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 5V1H5M11 1H15V5M15 11V15H11M5 15H1V11M5 6H11M5 10H11"/></svg>{{ i18n "readFocus" }}</button>
     <button type="button" data-copy-math hidden>{{ i18n "readTex" }}</button>
     {{- with $pdf }}<a class="reading-pdf" href="{{ . | relURL }}" download data-pdf-download>{{ i18n "readPrintPdf" }} <span aria-hidden="true">↓</span></a>{{- end }}
     <button type="button" data-print-page>{{ i18n "readPrint" }}</button>

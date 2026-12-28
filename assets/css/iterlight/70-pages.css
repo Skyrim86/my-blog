@@ -25,9 +25,10 @@
   font: 600 clamp(1.35rem, 2.2vw, 1.95rem)/1.3 var(--il-sans); letter-spacing: -0.025em;
 }
 .il-search #searchInput::placeholder { color: var(--il-muted); opacity: 0.8; }
+.il-search .local-fields:focus-within { border-color: var(--il-blue-ink); }
 .il-search #searchInput:focus-visible { outline: 2px solid var(--il-blue); outline-offset: 6px; }
 .il-search .local-fields select {
-  min-height: 44px; padding: 0 4px 0 14px; border: 0; background: transparent;
+  min-height: 44px; padding: 0 8px 0 14px; border: 0; background: var(--il-paper-2);
   color: var(--il-blue-ink); font: 650 13px var(--il-sans); cursor: pointer;
 }
 .il-search .searchbox > p:is(.search-count, .search-empty) {

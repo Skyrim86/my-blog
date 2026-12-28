@@ -17,20 +17,20 @@
   position: relative; display: flex; flex-direction: column; overflow: hidden;
   width: min(680px, 100%); max-height: min(72vh, 640px);
   background: var(--il-paper-2); color: var(--il-ink);
-  border: 1px solid var(--il-hair-strong); border-top: 2px solid var(--il-blue);
-  border-radius: 2px; box-shadow: 0 30px 80px -30px rgba(5, 4, 22, 0.65);
+  border: 1px solid var(--il-hair-strong); border-top: 3px solid var(--il-blue);
+  border-radius: 14px; box-shadow: 0 30px 80px -30px rgba(5, 4, 22, 0.65);
 }
 .reader-search-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: 18px 22px 10px; }
 .reader-search-head h2 { margin: 0; color: var(--il-ink); font: 650 1.05rem/1.5 var(--il-sans); letter-spacing: 0.05em; }
 .reader-search-close {
-  padding: 5px 9px; color: var(--il-muted); background: transparent;
+  min-height: 38px; padding: 5px 11px; color: var(--il-muted); background: transparent;
   border: 1px solid var(--il-hair-strong); border-radius: 2px;
-  font: 500 0.68rem/1.5 var(--il-sans); cursor: pointer;
+  font: 500 0.84rem/1.5 var(--il-sans); cursor: pointer;
 }
 .reader-search-close:is(:hover, :focus-visible) { color: var(--il-blue-ink); border-color: var(--il-blue); }
 .reader-search-input {
   margin: 0 22px 12px; padding: 11px 13px; color: var(--il-ink);
-  background: var(--il-surface); border: 1px solid var(--il-hair-strong); border-radius: 2px;
+  background: var(--il-surface); border: 1px solid var(--il-hair-strong); border-radius: 7px;
   font: 400 0.95rem/1.5 var(--il-sans);
 }
 .reader-search-input:focus { border-color: var(--il-blue); outline: 2px solid color-mix(in srgb, var(--il-blue) 45%, transparent); outline-offset: 1px; }
