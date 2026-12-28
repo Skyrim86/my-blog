@@ -160,7 +160,7 @@ a { color: var(--accent); }
   padding: 24px 19px 22px;
   background:
     linear-gradient(145deg, transparent 0 68%, rgba(255, 255, 255, .055) 68% 100%),
-    var(--brand);
+    #2635ED;
   color: var(--brand-ink);
   border-bottom: 0;
   position: relative;
@@ -172,9 +172,9 @@ a { color: var(--accent); }
   bottom: 0;
   width: 42px;
   height: 11px;
-  background: var(--acid);
+  background: #E2FC64;
 }
-html[data-theme="dark"] .brand-wrap::after { background: var(--acid); }
+html[data-theme="dark"] .brand-wrap::after { background: #E2FC64; }
 .brand { margin: 0; font-weight: 400; }
 .brand::before { display: none; content: none; }
 .brand a {
@@ -186,7 +186,7 @@ html[data-theme="dark"] .brand-wrap::after { background: var(--acid); }
   outline-offset: 4px;
 }
 .brand a:hover .brand-title { color: #fff; }
-.brand-mark { width: 38px; height: 38px; flex: none; border-radius: 0; box-shadow: none; }
+.brand-mark { width: 38px; height: 38px; flex: none; border-radius: 50%; box-shadow: none; }
 .brand-word { display: flex; flex-direction: column; line-height: 1.1; min-width: 0; }
 .brand-title {
   font-family: var(--font-display);
@@ -197,7 +197,7 @@ html[data-theme="dark"] .brand-wrap::after { background: var(--acid); }
   white-space: nowrap;
   text-transform: uppercase;
 }
-.brand-title i { font-style: normal; font-weight: 500; color: var(--acid); margin-left: .25em; letter-spacing: .01em; text-transform: none; }
+.brand-title i { font-style: normal; font-weight: 500; color: #E2FC64; margin-left: .25em; letter-spacing: .01em; text-transform: none; }
 .brand-sub {
   margin-top: 6px;
   font: 600 9.5px/1.35 var(--font-mono);
