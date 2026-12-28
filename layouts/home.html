@@ -9,11 +9,6 @@
 {{- range $courses -}}
   {{- if not (in $editorial.order .id) -}}{{- $orderedCourses = $orderedCourses | append . -}}{{- end -}}
 {{- end -}}
-{{- $chapterTotal := 0 -}}
-{{- range $courses -}}
-  {{- $primary := partial "course-primary-resource.html" . -}}
-  {{- with index hugo.Data.textbooks $primary.reader -}}{{- $chapterTotal = add $chapterTotal (len (where .chapters "status" "published")) -}}{{- end -}}
-{{- end -}}
 {{- $concepts := hugo.Data.concepts -}}
 {{- $posts := where (where site.RegularPages "Section" "posts") "Draft" false -}}
 {{- $cmc := site.GetPage "/projects/cmc2026" -}}
@@ -73,15 +68,20 @@
   <main class="il-main" id="main-content" tabindex="-1">
     <section class="il-hero" aria-labelledby="il-hero-title">
       <figure class="il-hero-art il-art-pair">
-        <img class="il-hero-portrait il-art-day" data-src="{{ $homeDay.mid | relURL }}"
+        <svg class="il-cover-orbit" viewBox="0 0 600 620" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M-30 605C260 624 579 394 548 141C534 36 393 14 215 58" />
+          <path d="M-30 617C210 635 554 432 571 162" />
+          <path class="il-cover-star" d="M548 122Q551 139 568 141Q551 144 548 161Q545 144 528 141Q545 139 548 122Z"/>
+        </svg>
+        <img class="il-hero-portrait il-art-day" data-family="{{ $homeDay.family }}" data-src="{{ $homeDay.mid | relURL }}"
           data-srcset="{{ $homeDay.small | relURL }} 560w, {{ $homeDay.mid | relURL }} 840w, {{ $homeDay.large | relURL }} 1536w"
-          sizes="100vw" width="{{ $homeDay.width }}" height="{{ $homeDay.height }}"
+          sizes="(max-width: 860px) 100vw, 78vw" width="{{ $homeDay.width }}" height="{{ $homeDay.height }}"
           alt="{{ if $homeDay.usedFallback }}{{ i18n "ilHeroAltDay" }}{{ else }}{{ i18n "ilArtAltGeneric" (dict "work" ($homeDay.work | default (i18n "ilArtWorkFallback"))) }}{{ end }}" fetchpriority="high" decoding="async">
-        <img class="il-hero-portrait il-art-night" data-src="{{ $homeNight.mid | relURL }}"
+        <img class="il-hero-portrait il-art-night" data-family="{{ $homeNight.family }}" data-src="{{ $homeNight.mid | relURL }}"
           data-srcset="{{ $homeNight.small | relURL }} 560w, {{ $homeNight.mid | relURL }} 840w, {{ $homeNight.large | relURL }} 1536w"
-          sizes="100vw" width="{{ $homeNight.width }}" height="{{ $homeNight.height }}"
+          sizes="(max-width: 860px) 100vw, 88vw" width="{{ $homeNight.width }}" height="{{ $homeNight.height }}"
           alt="{{ if $homeNight.usedFallback }}{{ i18n "ilHeroAltNight" }}{{ else }}{{ i18n "ilArtAltGeneric" (dict "work" ($homeNight.work | default (i18n "ilArtWorkFallback"))) }}{{ end }}" decoding="async">
-        <noscript><img class="il-hero-portrait il-art-day" src="{{ $homeDay.mid | relURL }}"
+        <noscript><img class="il-hero-portrait il-art-day" data-family="{{ $homeDay.family }}" src="{{ $homeDay.mid | relURL }}"
           srcset="{{ $homeDay.small | relURL }} 560w, {{ $homeDay.mid | relURL }} 840w, {{ $homeDay.large | relURL }} 1536w"
           sizes="100vw" width="{{ $homeDay.width }}" height="{{ $homeDay.height }}" alt="{{ if $homeDay.usedFallback }}{{ i18n "ilHeroAltDay" }}{{ else }}{{ i18n "ilArtAltGeneric" (dict "work" ($homeDay.work | default (i18n "ilArtWorkFallback"))) }}{{ end }}"></noscript>
         <figcaption class="il-hero-art-credit">
@@ -100,11 +100,6 @@
           <a class="il-btn" href="#courses">{{ i18n "ilHeroCtaCourse" }} <span class="il-arrow" aria-hidden="true">→</span></a>
           <a class="il-link" href="{{ "projects/" | relURL }}">{{ i18n "ilHeroCtaWork" }} <span class="il-arrow" aria-hidden="true">↗</span></a>
         </div>
-        <ul class="il-hero-facts" aria-label="{{ i18n "ilHeroFactsLabel" }}">
-          <li><strong>{{ len $courses }}</strong><span>{{ i18n "roomNavCourses" }}</span></li>
-          <li><strong>{{ $chapterTotal }}</strong><span>{{ i18n "ilHeroFactsChapters" }}</span></li>
-          <li><strong>{{ len $projects }}</strong><span>{{ i18n "roomNavProjects" }}</span></li>
-        </ul>
       </div>
     </section>
 
@@ -120,10 +115,7 @@
 
     <section class="il-home-courses il-shell" id="courses" aria-labelledby="il-home-courses-title">
       <header class="il-section-head">
-        <div>
-          <p class="il-section-kicker">{{ i18n "ilHomeCoursesKicker" }}</p>
-          <h2 id="il-home-courses-title">{{ i18n "roomNavCourses" }}</h2>
-        </div>
+        <h2 id="il-home-courses-title">{{ i18n "roomNavCourses" }}</h2>
         <a class="il-link" href="{{ "courses/" | relURL }}">{{ i18n "ilHomeCoursesAll" }} <span class="il-arrow" aria-hidden="true">↗</span></a>
       </header>
       <div class="il-course-shelf">

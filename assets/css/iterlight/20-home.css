@@ -11,30 +11,65 @@
 .il-hero {
   --il-hero-pad: max(var(--il-gutter), calc((100vw - var(--il-max)) / 2 + var(--il-gutter)));
   position: relative; isolation: isolate; overflow: clip;
-  min-height: 560px;
-  height: clamp(580px, calc(100svh - var(--il-header-h) - 76px), 790px);
+  min-height: 474px;
+  height: clamp(474px, calc(100svh - var(--il-header-h) - 76px), 850px);
   background: var(--il-paper); color: var(--il-ink);
 }
-/* A paper veil fades the art into the text field.  This is one continuous
-   surface; there is no solid title box covering the character. */
-.il-hero::before {
-  content: ""; position: absolute; z-index: 3; inset: 0; pointer-events: none;
-  background: var(--il-paper);
-  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 34%, transparent 61%);
-  mask-image: linear-gradient(90deg, #000 0%, #000 34%, transparent 61%);
-}
+/* Keep the portrait crop tied to the approved family. New Studio art
+   starts with the neutral full-bleed crop until it has a focal point. */
 .il-hero-art { position: absolute; inset: 0; z-index: 1; margin: 0; pointer-events: none; }
 .il-hero-portrait {
   position: absolute; top: 0; right: 0; width: 100%; height: 100%; max-width: none;
-  object-fit: cover; object-position: 50% 0%;
+  object-fit: cover; object-position: 50% 46%;
 }
-.il-hero-portrait.il-art-night {
-  width: 100%; height: 100%; object-fit: cover; object-position: 50% 0%;
+@media (min-width: 861px) {
+  .il-hero { container-type: size; }
+  .il-hero-portrait[data-family="local-d8d8df6b8d487d26"] {
+    width: 78%; object-position: 50% 13%;
+    /* Align the eyes across aspect ratios, including shallow laptop screens. */
+    object-position: 50% clamp(-24vw, calc(61cqh - 35vw), 0px);
+  }
+  .il-hero-portrait[data-family="local-7493fd1530685fdb"] {
+    width: 88%; object-position: 50% 4%;
+    object-position: 50% clamp(-8vw, calc(64cqh - 42vw), 0px);
+  }
+  .il-hero::before {
+    content: ""; position: absolute; z-index: 3; inset: 0; pointer-events: none;
+    background: linear-gradient(90deg, var(--il-paper) 0 35%, color-mix(in srgb, var(--il-paper) 92%, transparent) 39%, transparent 62%);
+  }
+  html[data-theme="dark"] .il-hero::before {
+    background: linear-gradient(90deg, var(--il-paper) 0 35%, color-mix(in srgb, var(--il-paper) 88%, transparent) 39%, transparent 57%);
+  }
+  .il-cover-orbit {
+    position: absolute; z-index: 4; left: 0; top: 1%; width: 44%; height: 98%;
+    color: var(--il-blue); fill: none; stroke: currentColor; stroke-width: 1;
+    opacity: .48;
+  }
+  .il-cover-orbit path { vector-effect: non-scaling-stroke; }
+  .il-cover-orbit path:nth-child(2) { opacity: .4; }
+  .il-cover-star { fill: currentColor; stroke: none; }
+  html[data-theme="dark"] .il-cover-orbit { color: var(--il-acid); }
+  .il-hero-art { z-index: auto; }
+  .il-hero-portrait { z-index: 1; }
+
+  .il-hero-lede { text-wrap: balance; }
+}
+@media (min-width: 861px) and (max-height: 700px) {
+  .il-cover-orbit { width: 46%; height: 96%; top: 2%; }
+  .il-hero-portrait[data-family="local-7493fd1530685fdb"] { width: 80%; object-position: 50% -6vw; }
+  .il-hero-copy { padding-block: 16px; }
+  .il-hero h1 .il-hero-wordmark { max-width: min(31vw, 53vh); }
+  .il-hero-lede { margin-top: 16px; }
+  .il-hero-actions { margin-top: 14px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .il-cover-orbit path:first-child { stroke-dasharray: 1100; animation: il-trace 1.25s ease-out both; }
+  @keyframes il-trace { from { stroke-dashoffset: 1100; } to { stroke-dashoffset: 0; } }
 }
 .il-hero-art-credit {
   position: absolute; z-index: 6; right: var(--il-hero-pad); bottom: 22px;
   padding: 4px 9px 5px; border: 1px solid var(--il-hair); background: var(--il-paper);
-  color: var(--il-muted); font: 500 10.5px/1.5 var(--il-mono); letter-spacing: 0.04em;
+  color: var(--il-body); font: 500 12px/1.5 var(--il-sans); letter-spacing: .1em;
 }
 /* 901–1599px: the fixed up/down pair sits in the right gutter lane and its top
    button was cutting the credit's right edge. Keep the caption 56px clear. */
@@ -44,42 +79,25 @@
 .il-hero-copy {
   position: relative; z-index: 5; min-height: 100%;
   display: flex; flex-direction: column; align-items: flex-start; justify-content: center;
-  width: min(46%, 620px); margin-left: var(--il-hero-pad);
-  padding: clamp(32px, 4vw, 56px) 0;
+  width: min(34%, 590px); margin-left: var(--il-hero-pad);
+  padding: 26px 0;
 }
 .il-hero-kicker {
   margin: 0; color: var(--il-blue-ink); font: 650 12px/1.6 var(--il-sans); letter-spacing: 0.11em;
 }
 .il-hero h1 {
   display: flex; flex-direction: column; align-items: flex-start;
-  width: 100%; max-width: 440px; margin: clamp(16px, 2vw, 26px) 0 0;
+  width: 100%; max-width: 540px; margin: clamp(12px, 2vw, 24px) 0 0;
 }
-/* C1+B2 full wordmark. On the side-by-side desktop hero the veil is solid
-   paper only to 34vw; keeping the mark inside 30.5vw prevents the blue orbit
-   or white night stroke from drifting over the illustration's fade. Phones
-   stack the art above, so the mark can use the full 440px measure there. */
-.il-hero h1 .il-hero-wordmark { display: block; width: 100%; max-width: min(440px, 30.5vw); height: auto; }
+/* Keep the full wordmark inside the paper field. */
+.il-hero h1 .il-hero-wordmark { display: block; width: 100%; max-width: min(540px, 33vw, 57vh); height: auto; }
 .il-hero-lede {
-  max-width: 25em; margin-top: clamp(20px, 2.4vw, 30px);
+  max-width: 24em; margin-top: clamp(18px, 2.4vw, 32px);
   color: var(--il-body); font: 500 clamp(1rem, 1.22vw, 1.12rem)/1.85 var(--il-serif); letter-spacing: 0.005em;
 }
 .il-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; margin-top: 20px; }
 .il-hero .il-btn { min-height: 44px; padding: 10px 18px; }
 .il-hero .il-link { min-height: 42px; }
-.il-hero-facts {
-  display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px clamp(18px, 2.4vw, 32px);
-  width: min(100%, 430px); margin: clamp(26px, 3vw, 40px) 0 0; padding: 14px 0 0;
-  border-top: 1px solid var(--il-hair-strong); list-style: none;
-}
-.il-hero-facts li { display: inline-flex; align-items: baseline; gap: 5px; }
-.il-hero-facts strong { color: var(--il-ink); font: 800 1.35rem/1 var(--il-display); letter-spacing: -0.04em; }
-.il-hero-facts span { color: var(--il-muted); font: 500 11px/1.5 var(--il-sans); }
-
-html[data-theme="dark"] .il-hero { color: var(--il-ink); }
-html[data-theme="dark"] .il-hero::before {
-  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 36%, transparent 64%);
-  mask-image: linear-gradient(90deg, #000 0%, #000 36%, transparent 64%);
-}
 html[data-theme="dark"] .il-hero-kicker { color: var(--il-cyan-ink); }
 html[data-theme="dark"] .il-hero-lede { color: var(--il-body); }
 
@@ -197,7 +215,7 @@ html[data-theme="dark"] .il-home-work { background: #07051B; border-block: 1px s
 
 /* ── responsive ──────────────────────────────────────────────────────────── */
 @media (max-width: 1120px) and (min-width: 861px) {
-  .il-hero-copy { width: min(48%, 560px); }
+  .il-hero-copy { width: 35%; }
   .il-course-shelf { gap: 14px; }
   .il-shelf-link { padding: 24px; }
 }
@@ -212,13 +230,13 @@ html[data-theme="dark"] .il-home-work { background: #07051B; border-block: 1px s
    the title and actions stay inside the first viewport. */
 @media (max-width: 860px) {
   .il-hero { height: auto; min-height: 0; display: flex; flex-direction: column; }
-  .il-hero::before { display: none; }
+  .il-cover-orbit { display: none; }
   .il-hero-art {
-    position: relative; inset: auto; order: 1; width: 100%; height: clamp(280px, 63vw, 440px);
+    position: relative; inset: auto; order: 1; width: 100%; height: clamp(300px, 67vw, 560px);
     overflow: hidden; background: var(--il-paper-2);
   }
   .il-hero-art::after {
-    content: ""; position: absolute; inset: auto 0 0 0; z-index: 2; height: 34%;
+    content: ""; position: absolute; inset: auto 0 0 0; z-index: 2; height: 28%;
     background: linear-gradient(to bottom, transparent, var(--il-paper)); pointer-events: none;
   }
   .il-hero-portrait, html[data-theme="dark"] .il-hero-portrait {
@@ -226,19 +244,19 @@ html[data-theme="dark"] .il-home-work { background: #07051B; border-block: 1px s
     object-fit: cover; object-position: 50% 20%;
     -webkit-mask-image: none; mask-image: none;
   }
-  .il-hero-portrait.il-art-night { object-position: 50% 15%; }
+  .il-hero-portrait.il-art-night { object-position: 50% 10%; }
+  .il-hero-portrait[data-family="local-d8d8df6b8d487d26"] { object-position: 50% 18%; }
   .il-hero-art-credit { display: none; }
   .il-hero-copy {
     position: relative; inset: auto; order: 2; width: 100%; min-height: 0; margin: 0;
-    padding: 0 var(--il-gutter) 30px;
+    padding: 0 var(--il-gutter) 36px; align-items: center; text-align: center;
   }
-  .il-hero-kicker { font-size: 11.5px; }
-  .il-hero h1 { margin-top: 12px; }
-  .il-hero h1 .il-hero-wordmark { max-width: 440px; }
+  .il-hero-kicker { font-size: 12px; }
+  .il-hero h1 { margin-top: 12px; align-items: center; }
+  .il-hero h1 .il-hero-wordmark { max-width: min(90%, 420px); }
   .il-hero-lede { margin-top: 18px; font-size: 15.5px; }
-  .il-hero-actions { margin-top: 15px; }
-  .il-hero-facts { margin-top: 22px; padding-top: 12px; gap: 6px 20px; }
-  .il-rail-inner { grid-template-columns: 1fr 1fr; min-height: 0; }
+  .il-hero-actions { margin-top: 18px; justify-content: center; }
+  .il-rail-inner { grid-template-columns: 1fr 1fr; min-height: 0; padding-right: 34px; }
   .il-rail a { padding: 12px 0; border-left: 0; border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
   .il-rail a:nth-child(odd) { padding-right: 16px; }
   .il-rail a:nth-child(even) { padding-left: 16px; border-left: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
@@ -254,10 +272,9 @@ html[data-theme="dark"] .il-home-work { background: #07051B; border-block: 1px s
   .il-home-post-list { grid-template-columns: 1fr; gap: 18px; }
 }
 @media (max-width: 560px) {
-  .il-hero-art { height: clamp(270px, 76vw, 400px); }
-  .il-hero-actions .il-btn { min-height: 42px; padding: 9px 14px; font-size: 13px; }
+  .il-hero-art { height: clamp(270px, 82vw, 410px); }
+  .il-hero-actions .il-btn { min-height: 44px; padding: 9px 14px; font-size: 13px; }
   .il-hero-actions .il-link { font-size: 13px; }
-  .il-hero-facts strong { font-size: 1.15rem; }
   .il-section-head { align-items: flex-end; gap: 12px; padding-bottom: 12px; }
   .il-section-head h2 { font-size: 2.25rem; }
   .il-section-head > .il-link { font-size: 12px; }
@@ -267,7 +284,7 @@ html[data-theme="dark"] .il-home-work { background: #07051B; border-block: 1px s
   .il-shelf-foot { padding-top: 24px; }
   .il-shelf-meter i { width: 7px; }
   .il-home-work { padding-block: 36px 34px; }
-  .il-home-feature h3 { font-size: clamp(3rem, 15.5vw, 4.2rem); }
+  .il-home-feature h3 { font-size: clamp(2.5rem, 13vw, 4.2rem); }
   .il-home-feature-desc { font-size: 14px; }
   .il-home-projects a { grid-template-columns: 1fr 26px; gap: 5px 12px; padding: 14px 0; }
   .il-home-projects span { grid-column: 1; }
@@ -275,6 +292,5 @@ html[data-theme="dark"] .il-home-work { background: #07051B; border-block: 1px s
   .il-home-about p { font-size: 16px; }
 }
 @media (max-width: 380px) {
-  .il-rail-inner { grid-template-columns: 1fr; }
-  .il-rail a:nth-child(even) { padding-left: 0; border-left: 0; }
+  .il-rail a:nth-child(even) { padding-left: 12px; }
 }
