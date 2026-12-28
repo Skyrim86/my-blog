@@ -12,7 +12,7 @@
   padding-bottom: clamp(20px, 2.4vw, 30px); border-bottom: 2px solid var(--il-ink);
 }
 .il-search-kicker { margin: 0 0 8px; color: var(--il-blue-ink); font: 650 11px/1.6 var(--il-sans); letter-spacing: 0.13em; }
-.il-search-head h1 { margin: 0; font: 900 clamp(4.2rem, 8.6vw, 7.8rem)/0.88 var(--il-sans); letter-spacing: -0.085em; }
+.il-search-head h1 { margin: 0; font: var(--il-room-title); letter-spacing: -.045em; }
 .il-search-lead { max-width: 27em; margin-bottom: 5px; color: var(--il-body); font: 500 clamp(1.03rem, 1.36vw, 1.22rem)/1.88 var(--il-sans); letter-spacing: -0.018em; }
 .il-search-box { width: 100%; max-width: none; margin: clamp(24px, 3.2vw, 40px) 0 0; padding: 0; }
 .il-search .local-fields {
@@ -175,7 +175,7 @@ html[data-theme="dark"] .il-notfound-art .il-only-dark { display: block !importa
   .il-notfound-art { min-height: 0; padding-top: 8px; }
 }
 @media (max-width: 560px) {
-  .il-search-head h1 { font-size: clamp(4rem, 24vw, 6rem); }
+  .il-search-head h1 { margin: 0; font: var(--il-room-title); letter-spacing: -.045em; }
   .il-search-lead { font-size: 15px; }
   .il-search #searchResults[data-mode="quick"] { grid-template-columns: 1fr; }
   .il-search #searchInput { height: 62px; font-size: 1.35rem; padding-right: 2px; }
@@ -199,7 +199,7 @@ html[data-theme="dark"] .il-notfound-art .il-only-dark { display: block !importa
 .il-library-head { padding-bottom: clamp(20px, 2.6vw, 30px); border-bottom: 2px solid var(--il-ink); }
 .il-library-kicker { margin: 0 0 9px; color: var(--il-blue-ink); font: 650 11px/1.6 var(--il-sans); letter-spacing: 0.13em; }
 .il-library-title-row { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: clamp(20px, 5vw, 70px); align-items: end; }
-.il-library-head h1 { margin: 0; font: 900 clamp(4.4rem, 9.2vw, 8.4rem)/0.88 var(--il-sans); letter-spacing: -0.085em; }
+.il-library-head h1 { margin: 0; font: var(--il-room-title); letter-spacing: -.045em; }
 .il-library-lead { max-width: 27em; margin-bottom: 5px; color: var(--il-body); font: 500 clamp(1.03rem, 1.36vw, 1.22rem)/1.88 var(--il-sans); letter-spacing: -0.015em; }
 .il-library-empty {
   display: grid; grid-template-columns: minmax(240px, 0.75fr) minmax(0, 1.25fr);
@@ -218,7 +218,7 @@ html[data-theme="dark"] .il-notfound-art .il-only-dark { display: block !importa
 
 @media (max-width: 860px) {
   .il-library-title-row { grid-template-columns: 1fr; gap: 12px; }
-  .il-library-head h1 { font-size: clamp(3.7rem, 15vw, 5.6rem); }
+  .il-library-head h1 { margin: 0; font: var(--il-room-title); letter-spacing: -.045em; }
   .il-library-empty { grid-template-columns: 1fr; }
   .il-library-plate { width: 176px; margin: 20px auto 0; }
   .il-library-empty-copy { padding: 0 20px 28px; }

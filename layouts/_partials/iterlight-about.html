@@ -23,21 +23,7 @@
       <h1><span class="il-about-zh">{{ i18n "roomNavAbout" }}</span></h1>
       <p class="il-about-lead">{{ i18n "ilAboutLead" }}</p>
     </div>
-    <figure class="il-about-mark">
-      <img class="il-only-light" src="{{ "iterlight/brand/brand-wordmark-day.svg" | relURL }}" width="1020" height="535" alt="">
-      <img class="il-only-dark" src="{{ "iterlight/brand/brand-wordmark-night.svg" | relURL }}" width="1020" height="535" alt="">
-      <figcaption>{{ i18n "ilAboutMark" }}</figcaption>
-    </figure>
   </header>
-
-  <section class="il-about-stats" aria-label="{{ i18n "ilAboutStatsLabel" }}">
-    <dl class="il-shell il-about-stats-inner">
-      <div><dt>{{ i18n "roomNavCourses" }}</dt><dd>{{ len $publishedCourses }}</dd></div>
-      <div><dt>{{ i18n "ilAboutStatPublished" }}</dt><dd>{{ $publishedChapters }}</dd></div>
-      <div><dt>{{ i18n "roomNavProjects" }}</dt><dd>{{ len $projects }}</dd></div>
-      <div><dt>{{ i18n "roomNavPosts" }}</dt><dd>{{ len $posts }}</dd></div>
-    </dl>
-  </section>
 
   <section class="il-about-figures" aria-labelledby="il-about-figures-title">
     <div class="il-shell">
@@ -80,21 +66,37 @@
         </article>
       </div>
 
-      <figure class="il-about-study">
-        <div class="il-about-study-art">
-          <img src="{{ $aboutStudy.mid | relURL }}"
-            srcset="{{ $aboutStudy.small | relURL }} 560w, {{ $aboutStudy.mid | relURL }} 840w, {{ $aboutStudy.large | relURL }} 1536w"
-            sizes="(max-width: 860px) 92vw, 58vw" width="{{ $aboutStudy.width }}" height="{{ $aboutStudy.height }}"
-            data-family="{{ $aboutStudy.family }}" alt="{{ if $aboutStudy.usedFallback }}{{ i18n "ilAboutStudyAlt" }}{{ else }}{{ i18n "ilArtAltGeneric" (dict "work" ($aboutStudy.work | default (i18n "ilArtWorkFallback"))) }}{{ end }}" loading="lazy" decoding="async">
-        </div>
-        <figcaption class="il-about-study-copy">
-          <p class="il-figure-role">{{ i18n "ilAboutStudyKicker" }}</p>
-          <h3>{{ if $aboutStudy.usedFallback }}{{ i18n "ilAboutStudyTitle" }}{{ else }}《{{ $aboutStudy.work | default (i18n "ilArtWorkFallback") }}》{{ end }}</h3>
-          <p>{{ i18n "ilAboutStudyBody" }}</p>
-          {{ with $aboutStudy.credit }}<p class="il-figure-credit">{{ . }}</p>{{ end }}
-        </figcaption>
-      </figure>
+      <div class="il-about-design">
+        <figure class="il-about-study">
+          <div class="il-about-study-art">
+            <img src="{{ $aboutStudy.mid | relURL }}"
+              srcset="{{ $aboutStudy.small | relURL }} 560w, {{ $aboutStudy.mid | relURL }} 840w, {{ $aboutStudy.large | relURL }} 1536w"
+              sizes="(max-width: 860px) 92vw, 58vw" width="{{ $aboutStudy.width }}" height="{{ $aboutStudy.height }}"
+              data-family="{{ $aboutStudy.family }}" alt="{{ if $aboutStudy.usedFallback }}{{ i18n "ilAboutStudyAlt" }}{{ else }}{{ i18n "ilArtAltGeneric" (dict "work" ($aboutStudy.work | default (i18n "ilArtWorkFallback"))) }}{{ end }}" loading="lazy" decoding="async">
+          </div>
+          <figcaption class="il-about-study-copy">
+            <p class="il-figure-role">{{ i18n "ilAboutStudyKicker" }}</p>
+            <h3>{{ if $aboutStudy.usedFallback }}{{ i18n "ilAboutStudyTitle" }}{{ else }}《{{ $aboutStudy.work | default (i18n "ilArtWorkFallback") }}》{{ end }}</h3>
+            <p>{{ i18n "ilAboutStudyBody" }}</p>
+            {{ with $aboutStudy.credit }}<p class="il-figure-credit">{{ . }}</p>{{ end }}
+          </figcaption>
+        </figure>
+        <figure class="il-about-mark">
+          <img class="il-only-light" src="{{ "iterlight/brand/brand-wordmark-day.svg" | relURL }}" width="1020" height="535" alt="">
+          <img class="il-only-dark" src="{{ "iterlight/brand/brand-wordmark-night.svg" | relURL }}" width="1020" height="535" alt="">
+          <figcaption>{{ i18n "ilAboutMark" }}</figcaption>
+        </figure>
+      </div>
     </div>
+  </section>
+
+  <section class="il-about-stats" aria-label="{{ i18n "ilAboutStatsLabel" }}">
+    <dl class="il-shell il-about-stats-inner">
+      <div><dt>{{ i18n "roomNavCourses" }}</dt><dd>{{ len $publishedCourses }}</dd></div>
+      <div><dt>{{ i18n "ilAboutStatPublished" }}</dt><dd>{{ $publishedChapters }}</dd></div>
+      <div><dt>{{ i18n "roomNavProjects" }}</dt><dd>{{ len $projects }}</dd></div>
+      <div><dt>{{ i18n "roomNavPosts" }}</dt><dd>{{ len $posts }}</dd></div>
+    </dl>
   </section>
 
   <section class="il-about-colophon il-shell" aria-labelledby="il-about-colophon-title">

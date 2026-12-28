@@ -24,7 +24,7 @@
   gap: clamp(26px, 6vw, 92px); align-items: end;
   padding-bottom: clamp(24px, 3vw, 36px); border-bottom: 2px solid var(--il-ink);
 }
-.il-atelier-head h1 { margin: 0; font: 900 clamp(4.2rem, 8.8vw, 8.2rem)/0.9 var(--il-sans); letter-spacing: -0.085em; }
+.il-atelier-head h1 { margin: 0; font: var(--il-room-title); letter-spacing: -.045em; }
 .il-atelier-head-note { padding-bottom: 3px; min-width: 0; }
 .il-atelier-head-note > p { max-width: 30em; color: var(--il-body); font: 500 clamp(1.08rem, 1.46vw, 1.3rem)/1.86 var(--il-sans); letter-spacing: -0.018em; }
 .il-atelier-count { display: inline-block; margin-top: 11px; color: var(--il-muted); font: 500 12px/1.7 var(--il-sans); }
@@ -207,7 +207,7 @@ html[data-theme="dark"] .il-project-hero { background: #07051B; border-bottom: 1
   .il-doc-main { order: 1; }
 }
 @media (max-width: 560px) {
-  .il-atelier-head h1 { font-size: clamp(4.6rem, 25vw, 6.4rem); }
+  .il-atelier-head h1 { margin: 0; font: var(--il-room-title); letter-spacing: -.045em; }
   .il-atelier-feature { padding-block: 25px 28px; }
   .il-atelier-feature h2 { font-size: clamp(2.5rem, 13vw, 4.1rem); }
   .il-atelier-desc { font-size: 14px; }

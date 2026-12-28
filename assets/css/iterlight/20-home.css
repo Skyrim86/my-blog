@@ -105,12 +105,12 @@ html[data-theme="dark"] .il-hero-lede { color: var(--il-body); }
 .il-rail-inner { display: grid; grid-template-columns: 1.05fr 1.15fr 1fr 1fr 62px; min-height: 76px; margin-top: 0; }
 .il-rail a {
   display: flex; flex-direction: column; justify-content: center; gap: 4px; min-width: 0;
-  padding: 12px 18px; border-left: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  padding: 12px 22px; border-left: 1px solid color-mix(in srgb, currentColor 18%, transparent);
   color: inherit !important; text-decoration: none;
 }
 .il-rail a:first-child { border-left: 0; padding-left: 0; }
-.il-rail a span { color: inherit; font: 600 13px/1.35 var(--il-sans); letter-spacing: 0.02em; }
-.il-rail a b { color: inherit; font: 500 11px/1.45 var(--il-mono); letter-spacing: 0.02em; opacity: 0.72; }
+.il-rail a span { color: inherit; font: 650 14px/1.35 var(--il-sans); letter-spacing: 0.02em; }
+.il-rail a b { color: inherit; font: 500 12px/1.45 var(--il-sans); letter-spacing: 0.02em; opacity: 0.8; }
 .il-rail a:not(.il-rail-go):hover span { text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: var(--il-pink); text-underline-offset: 0.28em; }
 .il-rail a:not(.il-rail-go):hover b { opacity: 1; }
 .il-rail .il-rail-go { align-items: center; padding: 0; font: 400 23px/1 var(--il-sans); border-left: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
@@ -121,11 +121,11 @@ html[data-theme="dark"] .il-hero-lede { color: var(--il-body); }
 .il-section-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 18px; padding-bottom: 15px; border-bottom: 2px solid var(--il-ink); }
 .il-section-kicker { margin: 0 0 6px; color: var(--il-blue-ink); font: 650 11px/1.6 var(--il-sans); letter-spacing: 0.14em; }
 .il-section-tag { margin: 0 0 6px; color: var(--il-blue-ink); font: 700 11.5px/1.6 var(--il-sans); letter-spacing: 0.14em; }
-.il-section-head h2 { margin: 0; font: 900 clamp(2rem, 3.7vw, 3.6rem)/1.05 var(--il-sans); letter-spacing: -0.06em; }
+.il-section-head h2 { margin: 0; font: 800 clamp(2rem, 3.4vw, 3.2rem)/1.05 var(--il-sans); letter-spacing: -0.045em; }
 .il-section-head > .il-link { flex: none; min-height: 36px; font-size: 13px; margin-bottom: 2px; }
 
 /* ── course shelf ────────────────────────────────────────────────────────── */
-.il-home-courses { padding-block: clamp(48px, 6vw, 86px) clamp(18px, 2.5vw, 34px); }
+.il-home-courses { padding-block: clamp(40px, 4.6vw, 68px) clamp(18px, 2.5vw, 34px); }
 .il-course-shelf { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 1.8vw, 24px); margin-top: clamp(24px, 3vw, 38px); }
 /* ── journal (only rendered when public posts exist) ─────────────────────── */
 .il-home-posts { padding-block: clamp(40px, 5vw, 68px) 0; }
@@ -217,10 +217,10 @@ html[data-theme="dark"] .il-home-work { background: #07051B; border-block: 1px s
   }
   .il-hero-kicker { font-size: 12px; }
   .il-hero h1 { margin-top: 12px; align-items: center; }
-  .il-hero h1 .il-hero-wordmark { max-width: min(90%, 420px); }
+  .il-hero h1 .il-hero-wordmark { max-width: min(96%, 420px); }
   .il-hero-lede { margin-top: 18px; font-size: 15.5px; }
   .il-hero-actions { margin-top: 18px; justify-content: center; }
-  .il-rail-inner { grid-template-columns: 1fr 1fr; min-height: 0; padding-right: 34px; }
+  .il-rail-inner { grid-template-columns: 1fr 1fr; min-height: 0; }
   .il-rail a { padding: 12px 0; border-left: 0; border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
   .il-rail a:nth-child(odd) { padding-right: 16px; }
   .il-rail a:nth-child(even) { padding-left: 16px; border-left: 1px solid color-mix(in srgb, currentColor 18%, transparent); }

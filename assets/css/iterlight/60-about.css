@@ -4,37 +4,41 @@
    ========================================================================== */
 .il-about { padding-top: 0; }
 .il-about-hero {
-  display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(240px, 0.48fr);
+  display: grid; grid-template-columns: 1fr;
   gap: clamp(24px, 4vw, 64px); align-items: center;
-  padding: clamp(30px, 4vw, 58px) 0 clamp(34px, 4.4vw, 62px);
+  padding: clamp(24px, 3vw, 42px) 0;
   border-bottom: 2px solid var(--il-ink);
 }
-.il-about-kicker { margin: 0; color: var(--il-blue-ink); font: 600 13px/1.6 var(--il-sans); letter-spacing: 0.12em; }
+.il-about-hero-copy {
+  display: grid; grid-template-columns: auto minmax(0, 1fr);
+  align-items: end; column-gap: clamp(32px, 6vw, 100px);
+}
+.il-about-kicker { grid-column: 1 / -1; margin: 0; color: var(--il-blue-ink); font: 600 13px/1.6 var(--il-sans); letter-spacing: 0.12em; }
 .il-about-hero h1 { display: flex; flex-direction: column; align-items: flex-start; margin: 15px 0 0; }
-.il-about-zh { font: 900 clamp(5.2rem, 10.4vw, 9.4rem)/0.88 var(--il-sans); letter-spacing: -0.085em; }
+.il-about-zh { font: 900 clamp(3.5rem, 5vw, 5rem)/1 var(--il-sans); letter-spacing: -0.05em; }
 /* One sentence, so give it enough measure to stay on one line where the
    viewport allows; when it must wrap, pretty avoids breaking a word in half. */
-.il-about-lead { max-width: 34em; margin-top: clamp(22px, 2.8vw, 36px); color: var(--il-body); font: 600 clamp(1.08rem, 1.55vw, 1.32rem)/1.85 var(--il-sans); letter-spacing: -0.015em; text-wrap: pretty; }
-.il-about-mark { margin: 0; justify-self: end; display: flex; flex-direction: column; align-items: center; }
+.il-about-lead { max-width: 34em; margin-top: 0; color: var(--il-body); font: 500 clamp(1rem, 1.35vw, 1.2rem)/1.8 var(--il-serif); letter-spacing: -0.015em; text-wrap: pretty; }
+.il-about-mark { margin: 0; justify-self: center; display: flex; flex-direction: column; align-items: center; }
 .il-about-mark img { display: block; width: clamp(180px, 17vw, 248px); height: auto; }
 .il-about-mark .il-only-light { display: block; }
 html[data-theme="dark"] .il-about-mark .il-only-dark { display: block !important; }
 
 
 /* real content counts instead of a prose "now" section */
-.il-about-stats { background: var(--il-ink); color: var(--il-paper); transition: background-color 0.28s var(--il-ease), color 0.28s var(--il-ease); }
+.il-about-stats { margin-top: 48px; background: var(--il-paper-2); color: var(--il-ink); transition: background-color 0.28s var(--il-ease), color 0.28s var(--il-ease); }
 .il-about-stats-inner { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0 auto; }
 .il-about-stats-inner > div { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; padding: 17px 0 15px 22px; border-left: 1px solid color-mix(in srgb, currentColor 20%, transparent); }
 .il-about-stats-inner > div:first-child { padding-left: 0; border-left: 0; }
 .il-about-stats dt { color: inherit; font: 600 12px/1.5 var(--il-sans); letter-spacing: 0.08em; opacity: 0.76; }
-.il-about-stats dd { margin: 0; color: inherit; font: 800 clamp(2.2rem, 3.4vw, 3.3rem)/0.9 var(--il-display); letter-spacing: -0.05em; }
+.il-about-stats dd { margin: 0; color: inherit; font: 700 clamp(1.6rem, 2.5vw, 2.4rem)/0.9 var(--il-display); letter-spacing: -0.05em; }
 .il-about-stats dd span { margin-left: 4px; font: 500 13px/1 var(--il-mono); opacity: 0.7; letter-spacing: 0; }
 
-.il-about-figures { padding-top: clamp(42px, 5.5vw, 78px); }
-.il-about-figures-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; padding-bottom: 15px; border-bottom: 2px solid var(--il-ink); }
-.il-about-figures-head h2 { margin: 0; font: 900 clamp(2rem, 3.6vw, 3.4rem)/1.08 var(--il-sans); letter-spacing: -0.055em; }
+.il-about-figures { padding-top: clamp(22px, 2.5vw, 36px); }
+.il-about-figures-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; padding-bottom: 15px; border-bottom: 1px solid var(--il-hair); }
+.il-about-figures-head h2 { margin: 0; font: 900 clamp(1.5rem, 2.1vw, 2rem)/1.08 var(--il-sans); letter-spacing: -0.055em; }
 .il-about-figures-head p { max-width: 29em; color: var(--il-muted); font-size: 13.5px; line-height: 1.9; }
-.il-about-diptych { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(20px, 4vw, 52px); padding-top: clamp(24px, 3.4vw, 44px); }
+.il-about-diptych { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(20px, 4vw, 52px); padding-top: clamp(16px, 2vw, 28px); }
 .il-figure { display: flex; flex-direction: column; min-width: 0; }
 .il-figure-art { margin: 0; overflow: hidden; background: var(--il-surface-2); border: 1px solid var(--il-hair); }
 .il-figure-art img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 18%; transition: transform 0.5s var(--il-ease); }
@@ -44,13 +48,14 @@ html[data-theme="dark"] .il-about-mark .il-only-dark { display: block !important
 .il-about-mark figcaption, .il-figure-credit {
   font: 500 12px/1.7 var(--il-sans); color: var(--il-muted); margin-top: 9px;
 }
-.il-figure-copy { border-top: 3px solid var(--il-blue); }
+.il-figure-copy { border-top: 3px solid var(--il-blue); padding-top: 15px; }
 .il-figure--celeste .il-figure-copy { border-color: var(--il-pink); }
 .il-figure-copy .il-figure-arttitle { font-family: var(--il-serif); font-size: 16px; }
-.il-figure:hover .il-figure-art img { transform: scale(1.015); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .il-figure:hover .il-figure-art img { transform: scale(1.015); }
+}
 .il-figure--mio .il-figure-art { background: #02A6EE; }
 .il-figure--celeste .il-figure-art { background: #0D082C; }
-.il-figure-copy { padding-top: 15px; }
 .il-figure-role { margin: 0; color: var(--il-blue-ink); font: 700 11.5px/1.6 var(--il-sans); letter-spacing: 0.13em; }
 .il-figure--celeste .il-figure-role { color: var(--il-pink-ink); }
 .il-figure-copy h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px 13px; margin: 6px 0 0; font: 850 clamp(1.7rem, 2.6vw, 2.45rem)/1.3 var(--il-sans); letter-spacing: -0.04em; }
@@ -58,11 +63,16 @@ html[data-theme="dark"] .il-about-mark .il-only-dark { display: block !important
 .il-figure-body { max-width: 31em; margin-top: 8px; color: var(--il-muted); font-size: 14px; line-height: 1.9; }
 .il-figure-arttitle { margin-top: 9px; color: var(--il-ink); font: 600 13px/1.7 var(--il-sans); }
 
-.il-about-study {
-  display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
-  gap: clamp(20px, 3.5vw, 48px); align-items: end;
+.il-about-design {
+  display: grid; grid-template-columns: minmax(0, 2.7fr) minmax(0, 1fr);
+  align-items: center; gap: clamp(24px, 4vw, 60px);
   margin-top: clamp(32px, 4.5vw, 64px); padding-top: clamp(22px, 2.8vw, 36px);
   border-top: 1px solid var(--il-hair-strong);
+}
+.il-about-study {
+  display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: clamp(20px, 3.5vw, 48px); align-items: end;
+  margin: 0;
 }
 .il-about-study-art { margin: 0; overflow: hidden; border: 1px solid var(--il-hair); background: var(--il-paper-2); }
 .il-about-study-art img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
@@ -70,9 +80,9 @@ html[data-theme="dark"] .il-about-mark .il-only-dark { display: block !important
 .il-about-study-copy > p:last-child { max-width: 28em; margin-top: 10px; color: var(--il-muted); font-size: 14px; line-height: 1.9; }
 
 .il-about-colophon {
-  display: grid; grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: clamp(26px, 5vw, 76px); align-items: start;
-  margin-top: clamp(44px, 5.6vw, 80px); padding-top: clamp(24px, 3vw, 40px); border-top: 2px solid var(--il-ink);
+  margin-top: clamp(24px, 3vw, 40px); padding-top: clamp(24px, 3vw, 40px); border-top: 2px solid var(--il-ink);
 }
 .il-about-colophon h2 { margin: 6px 0 0; font: 900 clamp(1.9rem, 3.2vw, 3rem)/1.12 var(--il-sans); letter-spacing: -0.05em; }
 .il-about-colophon-copy > p:not(.il-section-tag) { max-width: 32em; margin-top: 13px; color: var(--il-muted); font-size: 14px; line-height: 1.95; }
@@ -83,26 +93,27 @@ html[data-theme="dark"] .il-about-mark .il-only-dark { display: block !important
 .il-about-facts dd { margin: 0; color: var(--il-ink); font: 600 12.5px/1.7 var(--il-sans); overflow-wrap: anywhere; }
 
 @media (max-width: 980px) {
-  .il-about-hero { grid-template-columns: minmax(0, 1fr) minmax(240px, 0.46fr); gap: 22px; }
-  .il-about-figures-head { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .il-about-hero-copy { grid-template-columns: 1fr; gap: 12px; }
+  .il-about-hero h1 { margin: 0; }
+  .il-about-design { grid-template-columns: 1fr; }
+  .il-about-figures-head { flex-direction: column; align-items: flex-start; gap: 6px; }
   .il-about-colophon { grid-template-columns: 1fr; gap: 22px; }
 }
 @media (max-width: 860px) {
-  .il-about-hero { grid-template-columns: 1fr; gap: 16px; }
+  .il-about-hero { padding-block: 24px; }
   .il-about-mark { justify-self: start; align-items: flex-start; }
-  .il-about-zh { font-size: clamp(3rem, 12vw, 6rem); }
+  .il-about-zh { font-size: clamp(2.65rem, 6vw, 4rem); }
   .il-about-stats-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .il-about-stats-inner > div { padding: 15px 0 14px 18px; }
   .il-about-stats-inner > div:nth-child(odd) { padding-left: 0; border-left: 0; }
   .il-about-stats-inner > div:nth-child(n+3) { border-top: 1px solid color-mix(in srgb, currentColor 20%, transparent); }
   .il-about-diptych { grid-template-columns: 1fr; gap: 38px; }
-  .il-about-study { grid-template-columns: 1fr; gap: 14px; align-items: start; }
+  .il-about-study { grid-template-columns: 1fr; gap: 20px; align-items: start; }
 }
 @media (max-width: 560px) {
   .il-about-hero { padding-top: 28px; }
-  .il-about-zh { font-size: 3.2rem; }
-    .il-about-lead { font-size: 16.5px; }
-  .il-about-figures-head h2 { font-size: 2.15rem; }
+  .il-about-lead { font-size: 16.5px; }
+  .il-about-figures-head h2 { font-size: 1.5rem; }
   .il-figure-copy h3 { font-size: 1.75rem; }
   .il-about-facts > div { grid-template-columns: 78px minmax(0, 1fr); gap: 8px 12px; }
 }

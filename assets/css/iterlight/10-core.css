@@ -87,6 +87,8 @@ a:hover > .il-arrow, button:hover > .il-arrow { transform: translate(3px, -3px);
 }
 .il-btn:hover { background: var(--il-blue); border-color: var(--il-blue); color: #fff !important; transform: translateY(-1px); box-shadow: 0 8px 20px -14px var(--il-blue); }
 .il-btn:active { transform: translateY(0); }
+.il-btn:focus-visible { outline-color: var(--il-blue-ink); }
+.il-footer :is(a,button):focus-visible { outline-color: var(--il-acid); }
 .il-btn--ink { background: var(--il-ink); border-color: var(--il-ink); color: var(--il-paper) !important; }
 .il-btn--ink:hover { background: var(--il-blue); border-color: var(--il-blue); color: #fff !important; }
 .il-btn--light { background: #fff; border-color: #fff; color: var(--il-on-vivid) !important; }
@@ -147,6 +149,7 @@ html[data-theme="dark"] .il-btn--light:hover { background: var(--il-acid); borde
 }
 .il-nav a:hover, .il-nav a[aria-current] { color: var(--il-ink) !important; }
 .il-nav a:hover::after { right: 0; }
+.il-nav a[aria-current]::after { display: none; }
 .il-nav a[aria-current] { font-weight: 750; }
 /* Focus stays on the destination label, even when the route skips rooms. */
 .il-nav-indicator {

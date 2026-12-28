@@ -155,7 +155,7 @@ html[data-theme] body.il-page .study-reader > .reader-side {
   border: 1px solid var(--il-hair-strong);
   border-color: color-mix(in srgb, var(--il-blue-ink) 45%, transparent);
   border-radius: 2px;
-  font: 650 10px/1.65 var(--il-sans); letter-spacing: .04em; white-space: nowrap;
+  font: 650 11px/1.65 var(--il-sans); letter-spacing: .04em; white-space: nowrap;
 }
 .study-reader .study-outline > summary i { flex: none; margin-top: 1px; font: 500 15px/1.4 var(--il-mono); font-style: normal; transition: transform .18s; }
 .study-reader .study-outline[open] > summary i { transform: rotate(180deg); }
@@ -170,14 +170,14 @@ html[data-theme] body.il-page .study-reader > .reader-side {
 .study-reader .study-outline-start {
   display: block; padding: 5px 5px 5px 9px; margin-left: -10px;
   color: var(--il-muted); border-left: 2px solid transparent;
-  font: 500 12.4px/1.56 var(--il-sans); letter-spacing: .006em;
+  font: 500 13px/1.55 var(--il-sans); letter-spacing: .006em;
   text-decoration: none; overflow-wrap: anywhere;
   transition: color .18s, background-color .18s, border-color .18s;
 }
 .study-reader .study-outline-sections nav a:is(:hover, :focus-visible) { color: var(--il-ink); }
 .study-reader .study-outline-sections nav a:is(.is-active, [aria-current="location"]) {
   color: var(--il-blue-ink); font-weight: 650; border-left-color: var(--il-blue-ink);
-  background: color-mix(in srgb, var(--il-blue) 7%, transparent);
+  background: linear-gradient(90deg, var(--il-wash-strong), transparent);
 }
 .study-reader .study-outline-sections nav a:focus-visible,
 .study-reader .study-outline-start:focus-visible { outline: 2px solid var(--il-focus); outline-offset: 2px; }
