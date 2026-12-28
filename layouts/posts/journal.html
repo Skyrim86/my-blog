@@ -5,7 +5,7 @@
     <h1>{{ .Title }}</h1>
     <div class="il-journal-head-note">
       <p class="il-journal-desc">{{ i18n "ilJournalLead" }}</p>
-      <p class="il-journal-count">{{ if $posts }}{{ i18n "ilJournalCount" (dict "count" (len $posts)) }}{{ else }}{{ i18n "ilJournalEmptyCount" }}{{ end }}</p>
+      {{ with $posts }}<p class="il-journal-count">{{ i18n "ilJournalCount" (dict "count" (len .)) }}</p>{{ end }}
     </div>
   </header>
 
@@ -27,6 +27,7 @@
   </section>
   {{- else }}
   <section class="il-journal-empty il-shell" aria-labelledby="il-journal-empty-title">
+    <img class="il-journal-seal" src="{{ "favicon-64x64.png" | relURL }}" alt="" width="64" height="64">
     <div class="il-journal-empty-copy">
       <h2 id="il-journal-empty-title">{{ i18n "ilJournalEmptyLine" }}</h2>
       <p>{{ i18n "ilJournalEmptyBody" }}</p>

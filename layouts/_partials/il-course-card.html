@@ -1,24 +1,22 @@
-{{- /* One shelf card on the home page. Input: course (catalog entry). */ -}}
-{{- $catalog := index hugo.Data "course-catalog" -}}
-{{- $editorial := index hugo.Data "course-editorial" -}}
+{{- /* Shared published-course card for both the home shelf and catalogue. */ -}}
 {{- $course := . -}}
+{{- $catalog := index hugo.Data "course-catalog" -}}
 {{- $subject := index (where $catalog.subjects "id" $course.subject) 0 -}}
 {{- $primary := partial "course-primary-resource.html" $course -}}
 {{- $progress := partial "course-progress.html" $primary.reader -}}
-{{- $book := index hugo.Data.textbooks $primary.reader -}}
-{{- $ed := index $editorial.courses $course.id -}}
-{{- $summary := $course.intro -}}
-{{- with $ed.summary }}{{ $summary = . }}{{ end -}}
-{{- $latin := $book.name -}}
-{{- with $ed.latin }}{{ $latin = . }}{{ end -}}
-<article class="il-shelf">
-  <a class="il-shelf-link" href="{{ printf "courses/%s/" $course.id | relURL }}">
+{{- $ed := index (index hugo.Data "course-editorial").courses $course.id -}}
+{{- $summary := ($ed.summary | default $course.intro) | plainify | htmlUnescape -}}
+<a class="il-shelf-link" href="{{ printf "courses/%s/" $course.id | relLangURL }}">
+    {{- with resources.Get (printf "images/course-covers/%s.svg" $course.id) }}
+      {{- $cover := . | fingerprint }}
+      <img class="il-course-cover" src="{{ $cover.RelPermalink }}" alt="" width="1000" height="320" loading="lazy" decoding="async">
+    {{- end }}
     <span class="il-shelf-top">
       <span class="il-shelf-subject">{{ $subject.name }}</span>
       {{- with $ed.code }}<span class="il-shelf-code" lang="en">{{ . }}</span>{{ end -}}
     </span>
     <h3>{{ $course.title }}</h3>
-    <p class="il-shelf-latin" lang="en">{{ $latin }}</p>
+    {{ with $ed.latin }}<p class="il-shelf-latin" lang="en">{{ . }}</p>{{ end }}
     <p class="il-shelf-summary">{{ $summary }}</p>
     <span class="il-shelf-foot">
       <span class="il-shelf-progress">
@@ -29,5 +27,4 @@
       </span>
       <span class="il-shelf-go">{{ i18n "ilHomeCourseStart" }} <b aria-hidden="true">→</b></span>
     </span>
-  </a>
-</article>
+</a>

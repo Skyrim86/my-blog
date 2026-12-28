@@ -56,14 +56,17 @@
     </div>
   </header>
   <section class="il-library-empty" aria-labelledby="il-library-empty-title">
-    <div class="il-library-empty-index" aria-hidden="true">
-      <span>{{ i18n "ilLibraryIndexDefinition" }}</span>
-      <span>{{ i18n "ilLibraryIndexTheorem" }}</span>
-      <span>{{ i18n "ilLibraryIndexProof" }}</span>
-      <span>{{ i18n "ilLibraryIndexMethod" }}</span>
-    </div>
+    <svg class="il-library-plate" viewBox="0 0 320 220" aria-hidden="true">
+      <g fill="none" stroke="currentColor" stroke-width="1.6">
+        <path d="M160 82Q125 43 57 59L44 170Q104 150 160 186Q216 150 276 170L263 59Q195 43 160 82V186"/>
+        <path d="M60 76L42 75L27 184Q89 168 160 198Q231 168 293 184L278 75L260 76"/>
+        <ellipse cx="160" cy="113" rx="143" ry="37" transform="rotate(-23 160 113)"/>
+        <ellipse cx="160" cy="113" rx="136" ry="29" transform="rotate(-23 160 113)" opacity=".46"/>
+      </g>
+      <path fill="currentColor" d="M179 8Q183 28 201 31Q183 35 179 54Q175 35 157 31Q175 28 179 8Z"/>
+      <circle cx="270" cy="43" r="8" fill="var(--il-pink)"/>
+    </svg>
     <div class="il-library-empty-copy">
-      <p class="il-library-empty-kicker">{{ i18n "ilLibraryEmptyKicker" }}</p>
       <h2 id="il-library-empty-title">{{ i18n "ilLibraryEmptyTitle" }}</h2>
       <p>{{ i18n "ilLibraryEmptyBody" }}</p>
       <div class="il-library-empty-actions">

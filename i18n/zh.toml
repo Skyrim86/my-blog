@@ -2692,7 +2692,7 @@ other = "还在落笔。"
 other = "目前还没有公开的文章。等第一篇真正写完、校过一遍，会出现在这里。"
 
 [ilJournalEmptyBody]
-other = "草稿尚未发布，可以先看课程或项目。"
+other = "学习记录和项目随记将在这里刊出。"
 
 [ilJournalEmptyNote]
 other = "草稿先留在抽屉里；公开之前，不在这里预支标题。"
@@ -3085,7 +3085,7 @@ other = "学习记录与项目随记。"
 other = "{{ .count }} 篇公开文章"
 
 [ilJournalEmptyLine]
-other = "还没有公开文章。"
+other = "暂无公开文章"
 
 [ilCoursesLead]
 other = "目前收录回归分析一门课程，内容为 Penn State STAT 501《Regression Methods》官方笔记的中文译本。"
@@ -3127,10 +3127,10 @@ other = "学习笔记中被明确确认的定义、定理与算法。"
 other = "个人学术索引"
 
 [ilLibraryEmptyTitle]
-other = "尚未收录。"
+other = "尚未收录"
 
 [ilLibraryEmptyBody]
-other = "这里只收录经你明确确认的个人笔记。确认之后，下一次构建会在这里建立索引，并在相关课程中生成链接。"
+other = "这里收录经站主确认的学习笔记，相关课程将链接到对应条目。"
 
 [ilLibraryEmptyKicker]
 other = "0 条已确认"
@@ -3402,3 +3402,12 @@ other = "复制"
 
 [code_copied]
 other = "已复制！"
+
+[ilCreditAni]
+other = "插画 · ANIREEAL / Anima Turbo + AniFrame"
+
+[ilCreditImage]
+other = "图像 · OpenAI ImageGen"
+
+[ilAboutMark]
+other = "C1 英文星轨与 B2 中文几何字标"

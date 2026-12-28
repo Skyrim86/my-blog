@@ -17,7 +17,6 @@
   <div class="il-shell il-directory-shell">
     <header class="il-directory-head">
       <div class="il-directory-title">
-        <p class="il-directory-kicker">{{ i18n "ilCoursesKicker" }}</p>
         <h1>{{ $catalog.meta.title }}</h1>
       </div>
       <p class="il-directory-intro">{{ $catalog.meta.intro }}</p>
@@ -53,25 +52,11 @@
       <ul class="il-directory-grid">
         {{- range $ordered }}
           {{- $subject := index (where $subjects "id" .subject) 0 }}
-          {{- $primary := partial "course-primary-resource.html" . }}
-          {{- $progress := partial "course-progress.html" $primary.reader }}
           {{- $ed := index $editorial.courses .id }}
           {{- $summary := .intro | plainify | htmlUnescape }}
           {{- with $ed.summary }}{{ $summary = . | plainify | htmlUnescape }}{{ end }}
           <li data-course-card data-subject="{{ .subject }}" data-search="{{ printf "%s %s %s" .title $subject.name $summary | lower }}">
-      <a href="{{ printf "courses/%s/" .id | relLangURL }}">
-              <span class="il-course-card-top">
-                <span class="il-course-card-subject">{{ $subject.name }}</span>
-                {{- with $ed.code }}<span class="il-course-card-code" lang="en">{{ . }}</span>{{ end -}}
-              </span>
-              <span class="il-course-card-title">{{ .title }}</span>
-              {{- with $ed.latin }}<span class="il-course-card-latin" lang="en">{{ . }}</span>{{ end -}}
-              <span class="il-course-card-summary">{{ $summary }}</span>
-              <span class="il-course-card-foot">
-                <span class="il-course-card-progress">{{ i18n "ilHomeProgressCompact" (dict "published" $progress.published "total" $progress.total) }}</span>
-                <span class="il-course-card-go">{{ i18n "ilHomeCourseStart" }} <b aria-hidden="true">→</b></span>
-              </span>
-            </a>
+            {{ partial "il-course-card.html" . }}
           </li>
         {{- end }}
       </ul>

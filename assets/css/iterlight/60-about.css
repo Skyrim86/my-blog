@@ -12,12 +12,11 @@
 .il-about-kicker { margin: 0; color: var(--il-blue-ink); font: 600 13px/1.6 var(--il-sans); letter-spacing: 0.12em; }
 .il-about-hero h1 { display: flex; flex-direction: column; align-items: flex-start; margin: 15px 0 0; }
 .il-about-zh { font: 900 clamp(5.2rem, 10.4vw, 9.4rem)/0.88 var(--il-sans); letter-spacing: -0.085em; }
-.il-about-en { margin-top: 22px; color: var(--il-blue-ink); font: 850 clamp(2rem, 4vw, 3.8rem)/1 var(--il-display); letter-spacing: -0.055em; }
 /* One sentence, so give it enough measure to stay on one line where the
    viewport allows; when it must wrap, pretty avoids breaking a word in half. */
 .il-about-lead { max-width: 34em; margin-top: clamp(22px, 2.8vw, 36px); color: var(--il-body); font: 600 clamp(1.08rem, 1.55vw, 1.32rem)/1.85 var(--il-sans); letter-spacing: -0.015em; text-wrap: pretty; }
 .il-about-mark { margin: 0; justify-self: end; display: flex; flex-direction: column; align-items: center; }
-.il-about-mark img { display: block; width: clamp(240px, 22vw, 320px); height: auto; }
+.il-about-mark img { display: block; width: clamp(180px, 17vw, 248px); height: auto; }
 .il-about-mark .il-only-light { display: block; }
 html[data-theme="dark"] .il-about-mark .il-only-dark { display: block !important; }
 
@@ -38,7 +37,16 @@ html[data-theme="dark"] .il-about-mark .il-only-dark { display: block !important
 .il-about-diptych { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(20px, 4vw, 52px); padding-top: clamp(24px, 3.4vw, 44px); }
 .il-figure { display: flex; flex-direction: column; min-width: 0; }
 .il-figure-art { margin: 0; overflow: hidden; background: var(--il-surface-2); border: 1px solid var(--il-hair); }
-.il-figure-art img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; object-position: 50% 0%; transition: transform 0.5s var(--il-ease); }
+.il-figure-art img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 18%; transition: transform 0.5s var(--il-ease); }
+/* Balance the face heights without altering the images or mirroring the art. */
+.il-figure-art img[data-family="local-925a60c543b86e4b"] { object-position: 50% 15%; }
+.il-figure-art img[data-family="local-73c1be2e4bb934c6"] { object-position: 50% 12%; }
+.il-about-mark figcaption, .il-figure-credit {
+  font: 500 12px/1.7 var(--il-sans); color: var(--il-muted); margin-top: 9px;
+}
+.il-figure-copy { border-top: 3px solid var(--il-blue); }
+.il-figure--celeste .il-figure-copy { border-color: var(--il-pink); }
+.il-figure-copy .il-figure-arttitle { font-family: var(--il-serif); font-size: 16px; }
 .il-figure:hover .il-figure-art img { transform: scale(1.015); }
 .il-figure--mio .il-figure-art { background: #02A6EE; }
 .il-figure--celeste .il-figure-art { background: #0D082C; }
@@ -80,9 +88,9 @@ html[data-theme="dark"] .il-about-mark .il-only-dark { display: block !important
   .il-about-colophon { grid-template-columns: 1fr; gap: 22px; }
 }
 @media (max-width: 860px) {
-  .il-about-hero { grid-template-columns: 1fr; }
-  .il-about-mark { display: none; }
-  .il-about-zh { font-size: clamp(5.8rem, 23vw, 9rem); }
+  .il-about-hero { grid-template-columns: 1fr; gap: 16px; }
+  .il-about-mark { justify-self: start; align-items: flex-start; }
+  .il-about-zh { font-size: clamp(3rem, 12vw, 6rem); }
   .il-about-stats-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .il-about-stats-inner > div { padding: 15px 0 14px 18px; }
   .il-about-stats-inner > div:nth-child(odd) { padding-left: 0; border-left: 0; }
@@ -92,9 +100,8 @@ html[data-theme="dark"] .il-about-mark .il-only-dark { display: block !important
 }
 @media (max-width: 560px) {
   .il-about-hero { padding-top: 28px; }
-  .il-about-zh { font-size: clamp(5.7rem, 26vw, 7.5rem); }
-  .il-about-en { font-size: 2.2rem; }
-  .il-about-lead { font-size: 16.5px; }
+  .il-about-zh { font-size: 3.2rem; }
+    .il-about-lead { font-size: 16.5px; }
   .il-about-figures-head h2 { font-size: 2.15rem; }
   .il-figure-copy h3 { font-size: 1.75rem; }
   .il-about-facts > div { grid-template-columns: 78px minmax(0, 1fr); gap: 8px 12px; }

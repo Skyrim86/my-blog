@@ -30,7 +30,7 @@
 .il-atelier-count { display: inline-block; margin-top: 11px; color: var(--il-muted); font: 500 12px/1.7 var(--il-sans); }
 
 .il-atelier-feature {
-  display: grid; grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+  display: grid; grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
   gap: clamp(26px, 4.4vw, 64px); align-items: center;
   margin-top: clamp(24px, 3.2vw, 42px);
   padding: clamp(28px, 4vw, 56px) max(var(--il-gutter), calc((100vw - var(--il-max)) / 2));
@@ -39,7 +39,7 @@
 html[data-theme="dark"] .il-atelier-feature { background: #07051B; border-block: 1px solid var(--il-hair); }
 .il-atelier-feature-copy { min-width: 0; }
 .il-atelier-tag { margin: 0; color: var(--il-cyan); font: 600 11.5px/1.6 var(--il-sans); letter-spacing: 0.11em; }
-.il-atelier-feature h2 { margin: 11px 0 0; font: 900 clamp(3.5rem, 7.2vw, 7.2rem)/0.92 var(--il-display); letter-spacing: -0.062em; }
+.il-atelier-feature h2 { margin: 11px 0 0; font: 900 clamp(3.2rem, 6.1vw, 6.1rem)/0.92 var(--il-display); letter-spacing: -0.062em; }
 .il-atelier-feature h2 a { color: #F8F2E9; text-decoration: none; }
 .il-atelier-feature h2 a:hover { color: var(--il-acid); }
 .il-atelier-desc { max-width: 28em; margin-top: 14px; color: #D3CCE5; font-size: 14.5px; line-height: 1.95; }
@@ -209,7 +209,7 @@ html[data-theme="dark"] .il-project-hero { background: #07051B; border-bottom: 1
 @media (max-width: 560px) {
   .il-atelier-head h1 { font-size: clamp(4.6rem, 25vw, 6.4rem); }
   .il-atelier-feature { padding-block: 25px 28px; }
-  .il-atelier-feature h2 { font-size: clamp(3rem, 16vw, 4.1rem); }
+  .il-atelier-feature h2 { font-size: clamp(2.5rem, 13vw, 4.1rem); }
   .il-atelier-desc { font-size: 14px; }
   .il-atelier-row-main h3 { font-size: 1.8rem; }
   .il-project-hero h1 { font-size: clamp(3.3rem, 17.6vw, 4.3rem); }
