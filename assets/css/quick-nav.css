@@ -137,9 +137,12 @@ html.js .il-footer-toplink { display: none !important; }
   html.js body.il-projects .il-project-hero h1 { font-size: clamp(3rem, 16vw, 4.3rem); }
 }
 
-/* Reserve the right lane in the footer colophon so the fixed pair never
-   covers its right-aligned text when the page rests at the bottom. */
-html.js .il-footer-bottom { padding-right: 56px; }
+/* The persistent disc may belong to the parent music shell, outside this
+   document. Reserve both corners even when the player is in another frame. */
+html.js .il-footer-bottom {
+  padding-left: max(0px, calc(clamp(16px, 2.4vw, 32px) + 68px - max(var(--il-gutter), (100vw - var(--il-max)) / 2)));
+  padding-right: 56px;
+}
 html.js .il-footer-cols { padding-right: 42px; }
 @media (max-width: 900px) {
   html.js .il-footer-bottom { padding-right: 48px; }
