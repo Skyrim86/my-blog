@@ -3,7 +3,8 @@
 """生成图标，分两条独立的线：
 
   站点图标（static/favicon.ico / favicon-16x16.png / favicon-32x32.png /
-  apple-touch-icon.png / safari-pinned-tab.svg）：**Q 版黑长直大小姐**，
+  apple-touch-icon.png）：默认使用 character-a/ 的初代 A 定稿，无重绘。
+  历史 art 风格为 Q 版黑长直大小姐，
   素材 source-ojou-chibi.png，抠掉平灰背景压到酒红底板上。
 
   管理页图标（tools/admin/ui/ayaka.ico，只本地用 + 桌面快捷方式）：**Q 版神里绫华**，
@@ -13,8 +14,9 @@
 为什么要有这个脚本：图标是二进制产物，手改一次就没人知道它从哪来。这里把「图」按风格定义成
 可复现的输入，脚本负责栅格化成各尺寸——改裁切框、改色只改本文件。
 
-两种风格（--style）：
-  art（默认）从 tools/icons/source-ojou-chibi.png 裁头部、抠掉平灰背景、压到酒红底板上。
+三种风格（--style）：
+  badge（默认）逐字节发布正式 A 图标，保留浅底和作者提供的大图缩小稿。
+  art从 tools/icons/source-ojou-chibi.png 裁头部、抠掉平灰背景、压到酒红底板上。
             出处与许可见 docs/architecture.md。
   pixel      脚本自绘的像素风（32x32 调色板网格），不依赖任何外部素材，许可干净。
 
@@ -719,8 +721,8 @@ def nav_preview(out):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--style", choices=("art", "pixel"), default="art",
-                    help="art = 裁 Q 版插画（默认）；pixel = 脚本自绘的 32x32 像素风")
+    ap.add_argument("--style", choices=("badge", "art", "pixel"), default="badge",
+                    help="badge = 初代 A，art = 裁 Q 版插画（默认）；pixel = 脚本自绘的 32x32 像素风")
     ap.add_argument("--preview", metavar="OUT", help="只渲染预览图，不写 static/")
     ap.add_argument("--preview-nav", metavar="OUT", help="只渲染导航像素小人预览（浅底/深底各一行）")
     ap.add_argument("--check", action="store_true", help="比对 static/ 与 assets/images/nav/ 是否与脚本一致")
@@ -729,7 +731,17 @@ def main():
     if a.preview_nav:
         return nav_preview(Path(a.preview_nav))
 
-    if a.style == "art":
+    if a.style == "badge":
+        badge = Path(__file__).with_name("character-a")
+        flat = Image.open(badge / "icon-original.png").convert("RGBA")
+
+        def source_at(size):
+            path = badge / f"icon-{size}.png"
+            if path.is_file():
+                return Image.open(path).convert("RGBA")
+            return flat.resize((size, size), Image.Resampling.LANCZOS)
+
+    elif a.style == "art":
         base = art_source()
 
         def source_at(size):
@@ -762,19 +774,27 @@ def main():
         print("preview:", out, "style:", a.style)
         return 0
 
-    apple = art_render(base, 180, 0) if a.style == "art" else _apple_pixel(source_at(180))
-    outputs = {
-        "favicon-16x16.png": source_at(16),
-        "favicon-32x32.png": source_at(32),
-        # iOS 自己会切圆角，这里给不带圆角、不透明的整幅。
-        # 180x180 的真彩 PNG 有 61 KB，而它只在「加入主屏幕/收藏」时下载一次；
-        # 量化到 256 色后 13 KB，180px 下肉眼无差（对比图见提交说明）。
-        "apple-touch-icon.png": png_bytes(apple, quantize=True),
-    }
-    outputs["safari-pinned-tab.svg"] = mask_svg(mask_grid, 64)
-    # 站点 favicon.ico 只放小尺寸。ICO 是「所有条目一起下载」的容器，加一张 256x256
-    # 的真图会让每个访客多下 ~160 KB——图标本身成了页面上最重的东西。
-    ico = ico_bytes([(sz, source_at(sz)) for sz in ICO_SITE_SIZES])
+    if a.style == "badge":
+        outputs = {
+            f"favicon-{size}x{size}.png": (badge / f"icon-{size}.png").read_bytes()
+            for size in (16, 32, 48, 64)
+        }
+        outputs["apple-touch-icon.png"] = (badge / "icon-180.png").read_bytes()
+        ico = (badge / "favicon.ico").read_bytes()
+    else:
+        apple = art_render(base, 180, 0) if a.style == "art" else _apple_pixel(source_at(180))
+        outputs = {
+            "favicon-16x16.png": source_at(16),
+            "favicon-32x32.png": source_at(32),
+            # iOS 自己会切圆角，这里给不带圆角、不透明的整幅。
+            # 180x180 的真彩 PNG 有 61 KB，而它只在「加入主屏幕/收藏」时下载一次；
+            # 量化到 256 色后 13 KB，180px 下肉眼无差（对比图见提交说明）。
+            "apple-touch-icon.png": png_bytes(apple, quantize=True),
+        }
+        outputs["safari-pinned-tab.svg"] = mask_svg(mask_grid, 64)
+        # 站点 favicon.ico 只放小尺寸。ICO 是「所有条目一起下载」的容器，加一张 256x256
+        # 的真图会让每个访客多下 ~160 KB——图标本身成了页面上最重的东西。
+        ico = ico_bytes([(sz, source_at(sz)) for sz in ICO_SITE_SIZES])
     # 管理页那个图标兼作 Windows 桌面快捷方式图标，需要大尺寸（资源管理器的大图标视图）。
     # 管理页图标走自己那条线（绫华）：与站点人设解耦，站点换图不影响它
     app_ico = ico_bytes([(sz, app_render(sz)) for sz in ICO_APP_SIZES])

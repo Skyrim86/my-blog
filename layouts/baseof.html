@@ -47,7 +47,7 @@
     {{- else }}
     {{- block "head" . }}{{ partial "head.html" . }}{{ end }}
     {{- end }}
-    <link rel="icon" href="{{ "iterlight/brand/favicon.svg" | relURL }}" type="image/svg+xml">
+    {{ partialCached "iterlight-icons.html" . }}
     <link rel="stylesheet" href="{{ "fonts/iterlight/fonts.css" | relURL }}">
     {{- if not $isFresh }}
     {{ partialCached "bell-styles.html" (slice "study" "finish") "inner" }}

@@ -1,0 +1,7 @@
+{{- /* Stable compatibility URLs, with a content version for browser favicon caches. */ -}}
+{{- $version := readFile "static/favicon.ico" | md5 -}}
+<link rel="icon" href="{{ "favicon.ico" | relURL }}?v={{ $version }}" sizes="16x16 32x32 48x48 64x64">
+{{- range slice 16 32 48 64 }}
+<link rel="icon" type="image/png" sizes="{{ . }}x{{ . }}" href="{{ printf "favicon-%dx%d.png" . . | relURL }}?v={{ $version }}">
+{{- end }}
+<link rel="apple-touch-icon" sizes="180x180" href="{{ "apple-touch-icon.png" | relURL }}?v={{ $version }}">

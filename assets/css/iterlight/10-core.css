@@ -127,8 +127,14 @@ html[data-theme="dark"] .il-btn--light:hover { background: var(--il-acid); borde
   display: inline-flex; align-items: center; gap: 9px; flex: none;
   color: var(--il-ink) !important; text-decoration: none !important; line-height: 1;
 }
-.il-brand .il-brand-symbol { width: auto; height: 34px; flex: none; }
-.il-brand-name { font: 800 20px/1 var(--il-display); letter-spacing: -0.035em; white-space: nowrap; }
+/* The masthead uses the original C1 paths above the B2 lockup, followed by the
+   matching independent B2 symbol. The full wordmark is shared with the cover. */
+.il-brand .il-brand-word {
+  width: 158px; height: 54px; object-fit: cover; object-position: top;
+}
+.il-brand .il-brand-symbol { width: auto; height: 24px; flex: none; }
+.il-brand { gap: 12px; min-height: 44px; }
+.il-brand:hover .il-brand-word { filter: brightness(1.12); }
 .il-nav { display: flex; align-items: center; gap: clamp(17px, 2.3vw, 34px); margin-left: auto; }
 .il-nav a {
   position: relative; display: inline-flex; align-items: center; min-height: 44px;
@@ -213,7 +219,7 @@ html[data-theme="dark"] .il-footer { background: #050416; }
   padding: clamp(34px, 4.4vw, 56px) 0 30px;
 }
 .il-footer-brandrow { display: flex; gap: 12px; align-items: center; }
-.il-footer-wordmark { display: block; width: clamp(240px, 22vw, 300px); max-width: 100%; height: auto; }
+.il-footer-wordmark { display: block; width: clamp(186px, 16vw, 224px); max-width: 100%; height: auto; }
 .il-footer-note { max-width: 28em; margin-top: 14px; color: #CFC8E1; font-size: 13px; line-height: 1.9; }
 .il-footer-cols { display: grid; grid-template-columns: repeat(2, minmax(108px, auto)); gap: clamp(26px, 5vw, 76px); }
 .il-footer-nav { display: flex; flex-direction: column; align-items: flex-start; gap: 0; }
@@ -266,16 +272,17 @@ html[data-theme="dark"] .il-art-pair > .il-art-night { display: block; }
   .il-menu-btn { display: inline-flex; }
   .il-tools { margin-left: auto; }
   .il-header-inner { gap: 10px; }
-  .il-brand-name { font-size: 18px; }
-  .il-brand .il-brand-symbol { height: 30px; }
+  .il-brand .il-brand-word { width: 142px; height: 49px; }
+  .il-brand .il-brand-symbol { height: 21px; }
   .il-footer-top { grid-template-columns: 1fr; }
   .il-footer-cols { gap: 20px 40px; }
 }
 @media (max-width: 560px) {
   body.il-page { font-size: 15.5px; }
   .il-search-link { display: none; }
-  .il-brand { gap: 8px; }
-  .il-brand-name { font-size: 17px; }
+  .il-brand { gap: 6px; }
+  .il-brand .il-brand-word { width: clamp(110px, 34vw, 142px); height: auto; aspect-ratio: 1020 / 350; }
+  .il-brand .il-brand-symbol { height: 18px; }
   .il-theme { padding: 7px 9px; }
   .il-footer-cols { grid-template-columns: 1fr 1fr; gap: 20px 24px; }
   .il-footer-bottom { font-size: 9.5px; }
@@ -288,8 +295,7 @@ html[data-theme="dark"] .il-art-pair > .il-art-night { display: block; }
    aria-label). Before this rule .il-tools ended at x=341 on a 320px viewport. */
 @media (max-width: 360px) {
   .il-header-inner { gap: 6px; }
-  .il-brand { gap: 6px; }
-  .il-brand .il-brand-symbol { height: 26px; }
+  .il-brand .il-brand-symbol { display: none !important; }
   .il-tools { gap: 4px; }
   .il-theme { padding-inline: 7px; }
   .il-menu-btn { padding-inline: 8px; }

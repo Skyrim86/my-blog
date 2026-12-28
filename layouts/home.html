@@ -39,7 +39,7 @@
   <meta name="description" content="{{ i18n "ilHomeDescription" }}">
   <link rel="canonical" href="{{ .Permalink }}">
   <link rel="alternate" type="application/rss+xml" href="{{ "index.xml" | relURL }}" title="{{ i18n "ixBrandName" }}">
-  <link rel="icon" href="{{ "iterlight/brand/favicon.svg" | relURL }}" type="image/svg+xml">
+  {{ partialCached "iterlight-icons.html" . }}
   <meta name="theme-color" content="#F4F0E7" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0B0822" media="(prefers-color-scheme: dark)">
   <meta property="og:site_name" content="{{ i18n "ixBrandName" }}">
@@ -92,7 +92,6 @@
       <div class="il-hero-copy">
         <p class="il-hero-kicker">{{ i18n "ilHeroCaption" }}</p>
         <h1 id="il-hero-title">
-          <span class="il-sr" aria-hidden="true">ITERLIGHT · {{ i18n "ilHeroCn" }}</span>
           <img class="il-hero-wordmark il-only-light" src="{{ "iterlight/brand/brand-wordmark-day.svg" | relURL }}" width="1020" height="535" alt="ITERLIGHT · {{ i18n "ilHeroCn" }}" decoding="async">
           <img class="il-hero-wordmark il-only-dark" src="{{ "iterlight/brand/brand-wordmark-night.svg" | relURL }}" width="1020" height="535" alt="ITERLIGHT · {{ i18n "ilHeroCn" }}" decoding="async">
         </h1>
