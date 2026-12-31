@@ -303,7 +303,7 @@ html[data-theme] body.il-page .reader-main .post-content :is(h5, h6) {
 html[data-theme] body.il-page .reader-main .post-content :is(h2, h3, h4, h5, h6) a { color: inherit; text-decoration: none; }
 
 html[data-theme] body.il-page .reader-main .post-content p { margin: 0 0 .78em; line-height: inherit; text-wrap: pretty; }
-html[data-theme] body.il-page .reader-main .post-content :is(p, li, dd, td, th) { overflow-wrap: anywhere; }
+html[data-theme] body.il-page .reader-main .post-content :is(p, li, dd) { overflow-wrap: anywhere; }
 html[data-theme] body.il-page .reader-main .post-content strong,
 html[data-theme] body.il-page .reader-main .post-content b {
   color: var(--il-ink);
@@ -409,7 +409,7 @@ html[data-theme] body.il-page .reader-main .post-content .table-scroll {
   contain: paint;
   border: 1px solid var(--il-hair); border-radius: 2px;
 }
-html[data-theme] body.il-page .reader-main .post-content .table-scroll > table { margin: 0; border: 0; }
+html[data-theme] body.il-page .reader-main .post-content .table-scroll > table { min-width: 100%; margin: 0; border: 0; }
 html[data-theme] body.il-page .reader-main .post-content table {
   width: auto; max-width: none; margin: 1.25em 0; border-collapse: collapse;
   color: var(--il-ink); background: transparent;
@@ -419,6 +419,12 @@ html[data-theme] body.il-page .reader-main .post-content table {
 html[data-theme] body.il-page .reader-main .post-content :is(th, td) {
   padding: 8px 12px; border: 0; border-bottom: 1px solid var(--il-hair);
   text-align: left; vertical-align: top;
+  /* Keep decimal values intact. Prose still wraps at normal word boundaries,
+     and the focusable wrapper handles wider columns. */
+  overflow-wrap: normal; word-break: normal;
+}
+@media (max-width: 600px) {
+  html[data-theme] body.il-page .reader-main .post-content :is(th, td) { padding: 7px 8px; }
 }
 html[data-theme] body.il-page .reader-main .post-content thead th {
   color: var(--il-ink); background: var(--il-paper);
