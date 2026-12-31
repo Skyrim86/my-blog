@@ -451,13 +451,15 @@ html[data-theme] body.il-page .reader-main .post-content figcaption {
   font: 500 .72em/1.65 var(--il-sans); letter-spacing: .02em; text-align: center;
 }
 
-/* Math: keep KaTeX's metrics and baseline; only make long display lines scroll. */
+/* Tight Markdown lists omit the paragraph wrapper. Constrain their inline
+   formulas to the indented text column just like formulas inside paragraphs. */
 html[data-theme] body.il-page .reader-main .post-content .katex { font-size: 1.06em; }
 html[data-theme] body.il-page .reader-main .post-content .katex-display {
   margin: 1.05em 0; padding: .15em 0; overflow-x: auto; overflow-y: hidden;
   overscroll-behavior-x: contain; scrollbar-width: thin;
 }
-html[data-theme] body.il-page .reader-main .post-content p .katex {
+html[data-theme] body.il-page .reader-main .post-content p .katex,
+html[data-theme] body.il-page .reader-main .post-content :is(li, dd) > .katex {
   display: inline-block; max-width: 100%; overflow-x: auto; overflow-y: hidden;
   white-space: nowrap; vertical-align: middle; overscroll-behavior-x: contain;
 }
