@@ -80,6 +80,7 @@ for (const page of books) {
   }
   const sectionLabel = coursePath(page.permalink).startsWith('/courses/time-series-analysis/') ? '时间序列分析' : '回归分析';
   if (!page.content || !page.section?.includes(sectionLabel)) throw new Error('全文索引条目缺少归属或正文：' + page.permalink);
+  if (page.content.includes('{.unnumbered}')) throw new Error('读本搜索摘录含标题排版标记 ' + page.permalink);
 }
 if (!shouldLoadReader('最小二乘') || shouldLoadReader('ML')) throw new Error('英文/中文正文搜索的索引加载阈值不正确');
 const regressionBooks = books.filter((page) => coursePath(page.permalink).startsWith('/courses/regression-analysis/'));

@@ -3,9 +3,9 @@
   <div class="il-shell">
     <div class="il-footer-top">
       <div class="il-footer-brand">
-        <div class="il-footer-brandrow">
-          <img class="il-footer-wordmark" src="{{ "iterlight/brand/brand-wordmark-night.svg" | relURL }}" width="1020" height="535" alt="ITERLIGHT · {{ i18n "ilHeroCn" }}">
-        </div>
+        <a class="il-brand" href="{{ site.Home.RelPermalink }}">
+          <img class="il-footer-wordmark" src="{{ "iterlight/brand/brand-wordmark-night.svg" | relURL }}" width="1020" height="535" alt="{{ .Site.Title }}">
+        </a>
         <p class="il-footer-note">{{ i18n "ilFooterNote" }}</p>
         <div class="il-footer-meta">
           <button class="il-footer-linkbtn" type="button" data-music-open>{{ i18n "ilFooterMusic" }} <span aria-hidden="true">♪</span></button>
@@ -22,7 +22,7 @@
         </nav>
         <nav class="il-footer-nav il-footer-nav--index" aria-label="{{ i18n "ilFooterIndex" }}">
           <p class="il-footer-heading">{{ i18n "ilFooterIndex" }}</p>
-          <a href="{{ "search/" | relURL }}">{{ i18n "roomNavSearch" }}</a>
+          <a href="{{ "search/" | relURL }}" data-site-search>{{ i18n "roomNavSearch" }}</a>
           <a href="{{ "tags/" | relURL }}">{{ i18n "roomNavTags" }}</a>
           <a href="{{ "quotes/" | relURL }}">{{ i18n "roomNavQuotes" }}</a>
           <a class="il-footer-toplink" href="#top">{{ i18n "ilTopLink" }} <span aria-hidden="true">↑</span></a>

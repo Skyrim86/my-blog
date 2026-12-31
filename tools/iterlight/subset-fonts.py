@@ -204,6 +204,10 @@ def main() -> None:
         + BASE_FONTS_CSS
     )
     (OUT / "fonts.css").write_text(fonts_css, encoding="utf-8", newline="\n")
+    # In a built checkout, also refresh the per-page unicode ranges and
+    # the font files preloaded in the reader head.
+    if (ROOT / "public/index.html").exists():
+        subprocess.run([sys.executable, str(Path(__file__).with_name("slice-fonts.py"))], check=True)
     print("→ static/fonts/iterlight/fonts.css (CJK + Latin in one stylesheet)")
     for p in sorted((OUT / "files").glob("*.woff2")):
         print(f"  {p.name}: {p.stat().st_size:,} B")

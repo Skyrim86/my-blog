@@ -9,7 +9,6 @@
 {{- range $courses -}}
   {{- if not (in $editorial.order .id) -}}{{- $orderedCourses = $orderedCourses | append . -}}{{- end -}}
 {{- end -}}
-{{- $concepts := hugo.Data.concepts -}}
 {{- $posts := where (where site.RegularPages "Section" "posts") "Draft" false -}}
 {{- $cmc := site.GetPage "/projects/cmc2026" -}}
 {{- $projectsRoot := site.GetPage "/projects" -}}
@@ -22,45 +21,38 @@
 {{- $homeNight := partial "il-art-family.html" (dict "id" $appearance.ilHomeNight "fallback" "celeste-night-r3") -}}
 {{- $css := slice (resources.Get "css/iterlight/00-tokens.css") (resources.Get "css/iterlight/10-core.css") (resources.Get "css/quick-nav.css") (resources.Get "css/iterlight/20-home.css") (resources.Get "css/iterlight/25-course-cards.css") | resources.Concat "css/iterlight/home.css" | resources.Minify | fingerprint -}}
 {{- $early := resources.Get "js/home-tone.js" | minify | fingerprint -}}
-{{- $searchKey := resources.Get "js/search-shortcut.js" | minify | fingerprint -}}
-{{- $landing := resources.Get "js/search-landing.js" | js.Build (dict "format" "iife") | minify | fingerprint -}}
 {{- $tone := resources.Get "js/tone.js" | minify | fingerprint -}}
 <!doctype html>
 <html lang="{{ site.Language.Locale }}" data-theme="light" data-il-palette="{{ $ilLook.palette }}" data-il-contrast="{{ $ilLook.contrast }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>{{ i18n "ilHomeTitle" }}</title>
-  <meta name="description" content="{{ i18n "ilHomeDescription" }}">
+  <title>{{ .Site.Title }}</title>
+  <meta name="description" content="{{ .Site.Params.description }}">
   <link rel="canonical" href="{{ .Permalink }}">
   <link rel="alternate" type="application/rss+xml" href="{{ "index.xml" | relURL }}" title="{{ i18n "ixBrandName" }}">
   {{ partialCached "iterlight-icons.html" . }}
   <meta name="theme-color" content="#F4F0E7" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0B0822" media="(prefers-color-scheme: dark)">
   <meta property="og:site_name" content="{{ i18n "ixBrandName" }}">
-  <meta property="og:title" content="{{ i18n "ilHomeTitle" }}">
-  <meta property="og:description" content="{{ i18n "ilHomeDescription" }}">
+  <meta property="og:title" content="{{ .Site.Title }}">
+  <meta property="og:description" content="{{ .Site.Params.description }}">
   <meta property="og:type" content="website">
   <meta property="og:url" content="{{ .Permalink }}">
   <meta property="og:image" content="{{ "iterlight/og-1200x630.jpg" | absURL }}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="{{ i18n "ilHomeDescription" }}">
+  <meta property="og:image:alt" content="{{ .Site.Params.description }}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="{{ "iterlight/og-1200x630.jpg" | absURL }}">
-  <link rel="preload" href="{{ $early.RelPermalink }}" as="script" fetchpriority="high" integrity="{{ $early.Data.Integrity }}" crossorigin="anonymous">
-  <link rel="stylesheet" href="{{ "fonts/iterlight/fonts.css" | relURL }}">
+  <link rel="preload" href="{{ "fonts/iterlight/NotoSerifSC-VF-used-cover.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
+  {{- /* Register navigation transitions before the blocking theme script.
+         Otherwise a history return can reveal the document before opt-in. */}}
   {{- $vt := resources.Get "css/view-transition.css" | fingerprint }}
   <link rel="stylesheet" href="{{ $vt.RelPermalink }}" integrity="{{ $vt.Data.Integrity }}" crossorigin="anonymous">
+  <script src="{{ $early.RelPermalink }}" integrity="{{ $early.Data.Integrity }}" crossorigin="anonymous" data-home="true"></script>
+  <link rel="stylesheet" href="{{ "fonts/iterlight/fonts.css" | relURL }}">
   <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}" crossorigin="anonymous">
-  <script src="{{ $early.RelPermalink }}" integrity="{{ $early.Data.Integrity }}" crossorigin="anonymous"
-    data-home="true"
-    data-day="{{ $homeDay.large | relURL }}"
-    data-day-mid="{{ $homeDay.mid | relURL }}"
-    data-day-small="{{ $homeDay.small | relURL }}"
-    data-night="{{ $homeNight.large | relURL }}"
-    data-night-mid="{{ $homeNight.mid | relURL }}"
-    data-night-small="{{ $homeNight.small | relURL }}"></script>
 </head>
 <body class="il-page il-home" id="top" data-night-hero="true">
   <a class="skip-link" href="#main-content">{{ i18n "skipToContent" }}</a>
@@ -68,47 +60,68 @@
   <main class="il-main" id="main-content" tabindex="-1">
     <section class="il-hero" aria-labelledby="il-hero-title">
       <figure class="il-hero-art il-art-pair">
-        <svg class="il-cover-orbit" viewBox="0 0 600 620" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M-30 605C260 624 579 394 548 141C534 36 393 14 215 58" />
-          <path d="M-30 617C210 635 554 432 571 162" />
-          <path class="il-cover-star" d="M548 122Q551 139 568 141Q551 144 548 161Q545 144 528 141Q545 139 548 122Z"/>
+        <svg class="il-cover-orbit" viewBox="0 0 1440 800" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M758 -30 Q452 400 758 830"/>
+          <path d="M735 -30 Q413 400 735 830"/>
+          <path class="il-orbit-ticks" d="M744 -30 Q430 400 744 830"/>
+          <path class="il-cover-star" d="M627 159Q632 194 660 196Q632 200 627 233Q623 200 594 196Q623 194 627 159Z"/>
+          <circle cx="584" cy="508" r="6"/>
+          <circle cx="645" cy="618" r="4"/>
         </svg>
         <img class="il-hero-portrait il-art-day" data-family="{{ $homeDay.family }}" data-src="{{ $homeDay.mid | relURL }}"
           data-srcset="{{ $homeDay.small | relURL }} 560w, {{ $homeDay.mid | relURL }} 840w, {{ $homeDay.large | relURL }} 1536w"
-          sizes="(max-width: 860px) 100vw, 78vw" width="{{ $homeDay.width }}" height="{{ $homeDay.height }}"
+          sizes="(max-width: 860px) 100vw, 71vw" width="{{ $homeDay.width }}" height="{{ $homeDay.height }}"
           alt="{{ if $homeDay.usedFallback }}{{ i18n "ilHeroAltDay" }}{{ else }}{{ i18n "ilArtAltGeneric" (dict "work" ($homeDay.work | default (i18n "ilArtWorkFallback"))) }}{{ end }}" fetchpriority="high" decoding="async">
         <img class="il-hero-portrait il-art-night" data-family="{{ $homeNight.family }}" data-src="{{ $homeNight.mid | relURL }}"
           data-srcset="{{ $homeNight.small | relURL }} 560w, {{ $homeNight.mid | relURL }} 840w, {{ $homeNight.large | relURL }} 1536w"
           sizes="(max-width: 860px) 100vw, 88vw" width="{{ $homeNight.width }}" height="{{ $homeNight.height }}"
-          alt="{{ if $homeNight.usedFallback }}{{ i18n "ilHeroAltNight" }}{{ else }}{{ i18n "ilArtAltGeneric" (dict "work" ($homeNight.work | default (i18n "ilArtWorkFallback"))) }}{{ end }}" decoding="async">
+          alt="{{ if $homeNight.usedFallback }}{{ i18n "ilHeroAltNight" }}{{ else }}{{ i18n "ilArtAltGeneric" (dict "work" ($homeNight.work | default (i18n "ilArtWorkFallback"))) }}{{ end }}" fetchpriority="high" decoding="async">
         <noscript><img class="il-hero-portrait il-art-day" data-family="{{ $homeDay.family }}" src="{{ $homeDay.mid | relURL }}"
           srcset="{{ $homeDay.small | relURL }} 560w, {{ $homeDay.mid | relURL }} 840w, {{ $homeDay.large | relURL }} 1536w"
           sizes="100vw" width="{{ $homeDay.width }}" height="{{ $homeDay.height }}" alt="{{ if $homeDay.usedFallback }}{{ i18n "ilHeroAltDay" }}{{ else }}{{ i18n "ilArtAltGeneric" (dict "work" ($homeDay.work | default (i18n "ilArtWorkFallback"))) }}{{ end }}"></noscript>
         <figcaption class="il-hero-art-credit">
-          <span class="il-only-light">{{ if $homeDay.usedFallback }}{{ i18n "ilHeroCaptionDayName" }}{{ else }}{{ $homeDay.work | default (i18n "ilArtWorkFallback") }}{{ end }}</span>
-          <span class="il-only-dark">{{ if $homeNight.usedFallback }}{{ i18n "ilHeroCaptionNightName" }}{{ else }}{{ $homeNight.work | default (i18n "ilArtWorkFallback") }}{{ end }}</span>
+          <a href="{{ "about/" | relURL }}#il-about-figures-title">
+            <span class="il-only-light">{{ $homeDay.work | default (i18n "ilHeroCaptionDayName") }}</span>
+            <span class="il-only-dark">{{ $homeNight.work | default (i18n "ilHeroCaptionNightName") }}</span>
+            <span aria-hidden="true">↗</span>
+          </a>
         </figcaption>
       </figure>
       <div class="il-hero-copy">
-        <p class="il-hero-kicker">{{ i18n "ilHeroCaption" }}</p>
-        <h1 id="il-hero-title">
-          <img class="il-hero-wordmark il-only-light" src="{{ "iterlight/brand/brand-wordmark-day.svg" | relURL }}" width="1020" height="535" alt="ITERLIGHT · {{ i18n "ilHeroCn" }}" decoding="async">
-          <img class="il-hero-wordmark il-only-dark" src="{{ "iterlight/brand/brand-wordmark-night.svg" | relURL }}" width="1020" height="535" alt="ITERLIGHT · {{ i18n "ilHeroCn" }}" decoding="async">
-        </h1>
+        <p class="il-hero-kicker"><a href="{{ "about/" | relURL }}" lang="en">{{ i18n "ilHeroAuthor" }}</a></p>
+        <h1 id="il-hero-title">{{ i18n "ixBrandName" }}<span class="il-sr"> · {{ i18n "ilHeroEn" }} {{ i18n "ilHeroCn" }}</span></h1>
         <p class="il-hero-lede">{{ i18n "ilHeroLede" }}</p>
         <div class="il-hero-actions">
           <a class="il-btn" href="#courses">{{ i18n "ilHeroCtaCourse" }} <span class="il-arrow" aria-hidden="true">→</span></a>
           <a class="il-link" href="{{ "projects/" | relURL }}">{{ i18n "ilHeroCtaWork" }} <span class="il-arrow" aria-hidden="true">↗</span></a>
         </div>
+        <a class="il-hero-resume" data-recent-reader hidden>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5h10v15L10 14l-5 3.5z"/></svg>
+          <strong>{{ i18n "ilCourseResumeTitle" }}</strong>
+          <span></span>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"/></svg>
+        </a>
+        <button type="button" class="il-plate-toggle" data-plate-toggle>
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <circle cx="24" cy="24" r="20" fill="none" stroke="currentColor"/>
+            <path fill="currentColor" d="M24 8a16 16 0 1 0 0 32Z"/>
+            <path fill="currentColor" d="M31 15q1 8 7 9-6 1-7 9-1-8-7-9 6-1 7-9Z"/>
+          </svg>
+          <span class="il-only-light">{{ i18n "ilHeroCaptionDayName" }}<small>{{ i18n "roomNavNight" }}</small></span>
+          <span class="il-only-dark">{{ i18n "ilHeroCaptionNightName" }}<small>{{ i18n "roomNavDay" }}</small></span>
+        </button>
       </div>
     </section>
 
     <nav class="il-rail" aria-label="{{ i18n "ilHomeRailLabel" }}">
       <div class="il-shell il-rail-inner">
-        <a href="{{ "courses/" | relURL }}"><span>{{ i18n "roomNavCourses" }}</span><b>{{ i18n "ilCoursesCount" (dict "count" (len $courses)) }}</b></a>
-        <a href="{{ "library/" | relURL }}"><span>{{ i18n "roomNavLibrary" }}</span><b>{{ if $concepts }}{{ i18n "ilHomeRailLibraryValue" (dict "count" (len $concepts)) }}{{ else }}{{ i18n "ilHomeRailLibraryEmpty" }}{{ end }}</b></a>
-        <a href="{{ "posts/" | relURL }}"><span>{{ i18n "roomNavPosts" }}</span><b>{{ if $posts }}{{ i18n "ilJournalPublishedCount" (dict "count" (len $posts)) }}{{ else }}{{ i18n "ilHomeRailJournalEmpty" }}{{ end }}</b></a>
+        {{- range first 2 $orderedCourses }}
+          {{- $primary := partial "course-primary-resource.html" . -}}
+          {{- $progress := partial "course-progress.html" $primary.reader -}}
+          <a href="{{ $progress.home }}"><span>{{ .title }}</span><b>{{ i18n "ilRailLessons" (dict "count" $progress.published) }}</b></a>
+        {{- end }}
         <a href="{{ "projects/" | relURL }}"><span>{{ i18n "roomNavProjects" }}</span><b>{{ i18n "ilAtelierCount" (dict "count" (len $projects)) }}</b></a>
+        <a href="{{ "quotes/" | relURL }}"><span>{{ i18n "roomNavQuotes" }}</span><b>{{ i18n "ilRailQuotes" }}</b></a>
         <a class="il-rail-go" href="#courses"><span>↓</span><span class="il-sr">{{ i18n "ilHeroScroll" }}</span></a>
       </div>
     </nav>
@@ -120,7 +133,9 @@
       </header>
       <div class="il-course-shelf">
         {{- range $orderedCourses }}
-          <article class="il-shelf">{{ partial "il-course-card.html" . }}</article>
+          <article class="il-shelf">
+            {{ partial "il-course-card.html" . }}
+          </article>
         {{- end }}
       </div>
     </section>
@@ -190,7 +205,8 @@
   </main>
   {{ partial "iterlight-footer.html" . }}
   {{ partial "music.html" false }}
-  <script defer src="{{ $searchKey.RelPermalink }}" integrity="{{ $searchKey.Data.Integrity }}" crossorigin="anonymous" data-search-url="{{ "search/" | relLangURL }}" data-landing-src="{{ $landing.RelPermalink }}"></script>
+  {{ partial "il-course-resume-script.html" . }}
+  {{ partialCached "il-search-setup.html" . (eq .Layout "search") }}
   <script src="{{ $tone.RelPermalink }}" integrity="{{ $tone.Data.Integrity }}" crossorigin="anonymous" data-scroll-label="{{ i18n "ilScrollRegion" }}"></script>
 </body>
 </html>

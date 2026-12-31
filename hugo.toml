@@ -94,7 +94,7 @@ pagerSize = 10
   env = 'production'
 
   #站点介绍（首页 meta description，以及没写 description 的页面的兜底描述）
-  description = '行间学社是 Skyrim 的个人数字空间：回归分析中文读本、学习手记、数学建模与工程工坊，以及司昼、司夜两位原创角色。'
+  description = '行间学社是 Skyrim 的个人网站，收录统计学课程读本、学习手记、数学建模与工程项目。'
 
   # 显示阅读时间
   ShowReadingTime = true

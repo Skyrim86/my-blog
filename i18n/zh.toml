@@ -1969,6 +1969,9 @@ other = "目录"
 [roomNavMenuLabel]
 other = "全站目录"
 
+[ilCloseMenu]
+other = "关闭全站目录"
+
 [folioFooterNav]
 other = "页脚导航"
 
@@ -2374,7 +2377,7 @@ other = "全站目录 / INDEX"
 other = "从这里开始"
 
 [ilIndexMain]
-other = "五个房间"
+other = "栏目"
 
 [ilIndexMore]
 other = "索引"
@@ -2392,7 +2395,7 @@ other = "站点索引"
 other = "学社"
 
 [ilFooterNote]
-other = "行间学社 · Skyrim 的课程读本、数学图版与手记。"
+other = "Skyrim 的课程读本、数学图版与手记。"
 
 [ilFooterTheme]
 other = "ITERLIGHT · 迭光"
@@ -2412,22 +2415,10 @@ other = "查看全部"
 [ilBackHome]
 other = "返回首页"
 
-[ilToneNight]
-other = "司夜"
-
-[ilToneDay]
-other = "司昼"
-
 [ilTopLink]
 other = "回到顶部"
 
 # ---- 首页 / Home ----
-
-[ilHomeTitle]
-other = "ITERLIGHT · 迭光 — Skyrim 的个人网站"
-
-[ilHomeDescription]
-other = "行间学社是 Skyrim 的个人网站：回归分析中文读本、CMC2026 建模记录、本站工程说明，以及司昼与司夜两位原创角色。"
 
 [ilHeroOverlinePlace]
 other = "Skyrim 的个人数字空间"
@@ -2436,7 +2427,7 @@ other = "Skyrim 的个人数字空间"
 other = "迭光"
 
 [ilHeroEn]
-other = "Iterlight"
+other = "ITERLIGHT"
 
 [ilHeroLedeStrong]
 other = "把喜欢的颜色、人物和问题放在一起。"
@@ -2792,7 +2783,7 @@ other = "目录"
 other = "行间学社"
 
 [ilAboutLatin]
-other = "Academy of Interlinear Studies"
+other = "ITERLIGHT"
 
 [ilAboutLead]
 other = "Skyrim 的个人网站，收录课程读本、数学建模项目与原创角色设定。"
@@ -2960,6 +2951,15 @@ other = "已上线"
 
 [ilAboutStatsLabel]
 other = "站点内容统计"
+
+[ilHeroAuthor]
+other = "by Skyrim"
+
+[ilRailLessons]
+other = "{{ .count }} 课"
+
+[ilRailQuotes]
+other = "多语选集"
 
 [ilHeroCaption]
 other = "行间学社 · 个人数字空间"
@@ -3227,7 +3227,7 @@ other = "全部"
 other = "搜索课程"
 
 [ilCourseDirectorySearchPlaceholder]
-other = "搜索课程或简介"
+other = "搜索课程名、编号或简介"
 
 [ilCourseDirectorySubjectFilter]
 other = "学科"
@@ -3411,3 +3411,27 @@ other = "图像 · OpenAI ImageGen"
 
 [ilAboutMark]
 other = "C1 英文星轨与 B2 中文几何字标"
+
+[ilCourseResumeTitle]
+other = "继续阅读"
+
+[ilSearchBook]
+other = "本书"
+
+[ilSearchSite]
+other = "全站"
+
+[ilSearchRange]
+other = "搜索范围"
+
+[ilSearchBookHint]
+other = "输入关键词，搜索当前读本。"
+
+[ilSearchClose]
+other = "关闭搜索"
+
+[ilSearchFullPage]
+other = "在搜索页查看"
+
+[ilSearchOpen]
+other = "搜索（Ctrl / ⌘ + K）"

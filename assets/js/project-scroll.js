@@ -10,6 +10,18 @@
   const label = script && script.dataset.scrollLabel;
   const root = document.querySelector('.il-detail-body');
   if (!root) return;
+  const toc = document.querySelector('.il-doc-toc');
+  if (toc) {
+    const compact = matchMedia('(max-width: 980px)');
+    const syncToc = () => { toc.open = !compact.matches; };
+    syncToc();
+    compact.addEventListener('change', syncToc);
+    toc.addEventListener('click', event => {
+      const link = event.target.closest('a[href^="#"]');
+      if (!link || !compact.matches || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      toc.open = false;
+    });
+  }
   const HOSTS = 'p, li, dd, blockquote';
   let frame = 0;
 

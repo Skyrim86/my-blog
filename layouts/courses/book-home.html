@@ -16,6 +16,7 @@
 {{- $readerOnly := .Params.readerOnly | default false -}}
 {{- $readerId := .Params.readerId | default $primary.reader -}}
 {{- $readerProgress := partial "course-progress.html" $readerId -}}
+{{ partial "il-course-resume-script.html" . }}
 {{- $readerBook := index hugo.Data.textbooks $readerId -}}
 {{- $readerResource := false -}}
 {{- range $course.resources -}}{{- if eq .reader $readerId -}}{{- $readerResource = . -}}{{- end -}}{{- end -}}
@@ -47,6 +48,7 @@
         {{- end }}
         <a class="il-link" href="{{ $home }}">{{ i18n "ilCourseBackOverview" }} <span aria-hidden="true">↗</span></a>
       </div>
+      {{ partial "il-course-resume.html" $readerProgress }}
     </header>
     {{- else }}
     <header class="il-course-head">
@@ -62,6 +64,7 @@
         <a class="il-btn il-btn--quiet" href="{{ strings.TrimPrefix "/" .url | relURL }}" download>{{ i18n "readPrintPdf" }} <span aria-hidden="true">↓</span></a>
         {{- end }}
       </div>
+      {{ partial "il-course-resume.html" $primaryProgress }}
     </header>
     {{- end }}
 

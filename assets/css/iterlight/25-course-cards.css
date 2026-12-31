@@ -1,37 +1,56 @@
-.il-shelf { min-width: 0; }
+.il-shelf { min-width: 0; display: flex; flex-direction: column; }
+.il-shelf .il-shelf-link { flex: 1; height: auto; }
+.il-resume a:not([hidden]) {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 48px; padding: 12px clamp(18px, 2.3vw, 32px);
+  border-radius: var(--il-button-radius);
+  color: var(--il-blue-ink); background: var(--il-wash);
+  font: 600 14px/1.6 var(--il-sans); text-decoration: none;
+}
+.il-course-head .il-resume { margin-top: 12px; width: fit-content; max-width: 100%; }
+.il-shelf .il-resume { margin-top: 8px; }
+@supports (grid-template-rows: subgrid) {
+  .il-shelf {
+    display: grid; grid-template-rows: subgrid; grid-row: span 2; row-gap: 0;
+  }
+}
+.il-resume a:hover { background: var(--il-wash-strong); text-decoration: underline; text-underline-offset: .25em; }
 .il-shelf-link {
   --inset: clamp(20px, 2.3vw, 32px);
   display: flex; flex-direction: column; align-items: stretch;
   min-width: 0; height: 100%; padding: var(--inset); gap: 0;
   color: var(--il-ink) !important; text-decoration: none;
-  border: 1px solid var(--il-hair); background: var(--il-paper-2);
+  border: 1px solid var(--il-hair); border-radius: 6px; background: var(--il-surface);
+  --course-ink: var(--il-blue-ink);
   transition: border-color var(--il-dur-base), box-shadow var(--il-dur-base), transform var(--il-dur-base);
 }
+.il-shelf-link[href*="/regression-analysis/"] { --course-ink: var(--il-pink-ink); }
 .il-course-cover {
   display: block; width: calc(100% + 2 * var(--inset)); max-width: none;
   margin: calc(-1 * var(--inset)) calc(-1 * var(--inset)) 22px;
   aspect-ratio: 1000 / 320; object-fit: cover;
+  border-radius: 5px 5px 0 0;
 }
 body.il-page .il-course-cover { max-width: none; }
 .il-shelf-link:is(:hover, :focus-visible) {
-  border-color: var(--il-blue-ink); box-shadow: var(--il-shadow-1);
+  border-color: var(--course-ink); box-shadow: var(--il-shadow-1);
   transform: translateY(-3px);
 }
 .il-shelf-link:active { transform: translateY(0); }
 .il-shelf-top { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
-.il-shelf-subject { color: var(--il-blue-ink); font: 650 12px/1.6 var(--il-sans); letter-spacing: 0.1em; }
+.il-shelf-subject { color: var(--course-ink); font: 650 12px/1.6 var(--il-sans); letter-spacing: 0.1em; }
 .il-shelf-code { color: var(--il-muted); font: 500 12px/1.6 var(--il-mono); letter-spacing: 0.04em; }
-.il-shelf-link h3 { margin: 12px 0 0; font: 780 clamp(2.1rem, 3.5vw, 3.2rem)/1.16 var(--il-sans); letter-spacing: -0.04em; }
-.il-shelf-latin { margin-top: 10px; color: var(--il-blue-ink); font: 650 clamp(1.08rem, 1.55vw, 1.46rem)/1.2 var(--il-display); letter-spacing: -0.03em; }
+.il-shelf-link h3 { margin: 12px 0 0; font: 750 clamp(2.1rem, 3.35vw, 3rem)/1.2 var(--il-sans); letter-spacing: -0.04em; }
+.il-shelf-latin { margin-top: 10px; color: var(--course-ink); font: 650 clamp(1.08rem, 1.55vw, 1.46rem)/1.2 var(--il-display); letter-spacing: -0.03em; }
 .il-shelf-summary { max-width: 35em; margin-top: 12px; text-wrap: pretty; color: var(--il-muted); font-size: 14px; line-height: 1.9; }
 .il-shelf-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px 20px; margin-top: auto; padding-top: 20px; }
 .il-shelf-progress { display: flex; flex-direction: column; gap: 8px; color: var(--il-muted); font: 500 12.5px/1.4 var(--il-sans); }
 .il-shelf-meter { display: flex; flex-wrap: wrap; gap: 3px; max-width: 220px; }
 .il-shelf-meter i { display: block; width: 8px; height: 4px; border-radius: 1px; background: var(--il-hair); }
-.il-shelf-meter i.is-on { background: var(--il-blue); }
-html[data-theme="dark"] .il-shelf-meter i.is-on { background: var(--il-acid); }
+.il-shelf-meter i.is-on { background: var(--course-ink); }
+
 .il-shelf-go { display: inline-flex; align-items: center; gap: 7px; color: var(--il-ink); font: 650 14px/1.4 var(--il-sans); white-space: nowrap; }
-.il-shelf-go b { color: var(--il-blue-ink); font-size: 17px; font-weight: 400; transition: transform var(--il-dur-base) var(--il-ease); }
+.il-shelf-go b { color: var(--course-ink); font-size: 17px; font-weight: 400; transition: transform var(--il-dur-base) var(--il-ease); }
 .il-shelf-link:hover .il-shelf-go b { transform: translateX(4px); }
 
 @media (max-width: 560px) {

@@ -1,0 +1,26 @@
+{{- $reader := eq .Layout "book-chapter" -}}
+<dialog class="il-search-dialog{{ if $reader }} reader-search{{ end }}" id="{{ if $reader }}readerSearch{{ else }}siteSearch{{ end }}" aria-labelledby="il-search-title"
+  {{- if $reader }} data-index="{{ partialCached "book-search-index.html" . .Params.readerId }}"{{ end }}>
+  <div class="il-search-panel">
+    <div class="il-panel-head">
+      <h2 id="il-search-title">{{ i18n "ilSearchLabel" }}</h2>
+      <button type="button" data-search-close aria-label="{{ i18n "ilSearchClose" }}" title="{{ i18n "ilSearchClose" }}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg>
+      </button>
+    </div>
+    {{- if $reader }}
+    <div class="il-search-range" role="group" aria-label="{{ i18n "ilSearchRange" }}">
+      <button type="button" data-range="book" aria-pressed="true">{{ i18n "ilSearchBook" }}</button>
+      <button type="button" data-range="site" aria-pressed="false">{{ i18n "ilSearchSite" }}</button>
+    </div>
+    {{- end }}
+    <div class="il-search-query">
+      {{ partial "il-search-icon.html" . }}
+      <input autofocus type="search" id="{{ if $reader }}readerSearchInput{{ else }}siteSearchInput{{ end }}" aria-label="{{ i18n "searchInputLabel" }}" placeholder="{{ i18n "ilSearchPlaceholder" }}" maxlength="64" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="il-search-status" role="status" hidden></div>
+    <button type="button" class="il-search-retry" hidden>{{ i18n "searchRetry" }}</button>
+    <ul class="il-search-results" id="{{ if $reader }}readerSearchResults{{ else }}siteSearchResults{{ end }}" aria-label="{{ i18n "searchResultsLabel" }}"></ul>
+    <a class="il-search-more" href="{{ "search/" | relLangURL }}" hidden>{{ i18n "ilSearchFullPage" }} <span aria-hidden="true">↗</span></a>
+  </div>
+</dialog>

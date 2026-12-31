@@ -346,7 +346,7 @@
       doc.addEventListener('keydown', event => {
         if (event.key !== 'Escape' || event.defaultPrevented) return
         // Let an open in-page dialog or the reader's own first Escape win.
-        if (doc.querySelector('dialog[open], .reader-search:not([hidden])')) return
+        if (doc.querySelector('dialog[open]')) return
         if (wasFocus && !doc.body?.classList.contains('reading-focus')) return
         event.preventDefault()
         event.stopPropagation()
@@ -604,6 +604,7 @@
     opener = source || firstVisibleTrigger()
     setQueue(false)
     syncChrome()
+    panel.scrollTop = 0
     render()
     panelRefs.play.focus({ preventScroll: true })
   }

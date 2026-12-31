@@ -104,7 +104,7 @@
   };
 
   function eclipseOrigin(event) {
-    const rect = button.getBoundingClientRect();
+    const rect = (event?.currentTarget || button).getBoundingClientRect();
     let x = rect.left + rect.width / 2;
     let y = rect.top + rect.height / 2;
     if (event && event.detail && Number.isFinite(event.clientX) && Number.isFinite(event.clientY)) {
@@ -128,12 +128,13 @@
         return;
       }
       const nextDark = !isNight();
+      const origin = eclipseOrigin(event);
       await warmArt(nextDark ? 'night' : 'day');
       if (reduced.matches || !document.startViewTransition || document.hidden) {
         commit(nextDark);
         return;
       }
-      const { x, y, r } = eclipseOrigin(event);
+      const { x, y, r } = origin;
       root.style.setProperty('--il-eclipse-x', x + 'px');
       root.style.setProperty('--il-eclipse-y', y + 'px');
       root.style.setProperty('--il-eclipse-r', r + 'px');
@@ -171,9 +172,11 @@
       }
     }
   }
-  button.addEventListener('click', switchTheme);
   const warmNext = () => warmArt(isNight() ? 'day' : 'night');
-  button.addEventListener('pointerenter', warmNext, { passive: true });
-  button.addEventListener('pointerdown', warmNext, { passive: true });
-  button.addEventListener('focus', warmNext);
+  for (const control of [button, ...document.querySelectorAll('[data-plate-toggle]')]) {
+    control.addEventListener('click', switchTheme);
+    control.addEventListener('pointerenter', warmNext, { passive: true });
+    control.addEventListener('pointerdown', warmNext, { passive: true });
+    control.addEventListener('focus', warmNext);
+  }
 })();

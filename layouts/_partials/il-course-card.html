@@ -6,7 +6,7 @@
 {{- $progress := partial "course-progress.html" $primary.reader -}}
 {{- $ed := index (index hugo.Data "course-editorial").courses $course.id -}}
 {{- $summary := ($ed.summary | default $course.intro) | plainify | htmlUnescape -}}
-<a class="il-shelf-link" href="{{ printf "courses/%s/" $course.id | relLangURL }}">
+<a class="il-shelf-link" href="{{ $progress.home }}">
     {{- with resources.Get (printf "images/course-covers/%s.svg" $course.id) }}
       {{- $cover := . | fingerprint }}
       <img class="il-course-cover" src="{{ $cover.RelPermalink }}" alt="" width="1000" height="320" loading="lazy" decoding="async">
@@ -25,6 +25,7 @@
           {{- range seq $progress.total }}<i{{ if le . $progress.published }} class="is-on"{{ end }}></i>{{ end -}}
         </span>
       </span>
-      <span class="il-shelf-go">{{ i18n "ilHomeCourseStart" }} <b aria-hidden="true">→</b></span>
+    <span class="il-shelf-go">{{ i18n "ilHomeCourseHome" }} <b aria-hidden="true">→</b></span>
     </span>
 </a>
+{{ partial "il-course-resume.html" $progress }}

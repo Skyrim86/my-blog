@@ -11,8 +11,8 @@
   --reader-measure: var(--il-type-size-reader-standard);
   --reader-art-pad: clamp(22px, 3vw, 46px);
   --reader-page-pad: clamp(14px, 3.2vw, 44px);
-  --reader-side-w: 252px;
-  --reader-gap: clamp(24px, 3.2vw, 48px);
+  --reader-side-w: 256px;
+  --reader-gap: clamp(24px, 3vw, 42px);
   --reader-leading: var(--il-type-leading-body);
   --reader-body-size: clamp(17.4px, 0.34vw + 16.4px, 19.2px);
   --reader-accent: var(--il-blue-ink);
@@ -127,7 +127,7 @@ html[data-theme] body.il-page .study-reader > .reader-side {
 .study-reader .book-navigation { display: flex; flex-direction: column; gap: 2px; }
 .study-reader .study-outline {
   margin: 0; padding: 0;
-  border: 0; border-left: 2px solid transparent; border-radius: 2px;
+  border: 0; border-left: 2px solid transparent; border-radius: 0 10px 10px 0;
   background: transparent;
   transition: background-color .18s, border-color .18s;
 }
@@ -154,7 +154,7 @@ html[data-theme] body.il-page .study-reader > .reader-side {
   color: var(--il-blue-ink);
   border: 1px solid var(--il-hair-strong);
   border-color: color-mix(in srgb, var(--il-blue-ink) 45%, transparent);
-  border-radius: 2px;
+  border-radius: 5px;
   font: 650 11px/1.65 var(--il-sans); letter-spacing: .04em; white-space: nowrap;
 }
 .study-reader .study-outline > summary i { flex: none; margin-top: 1px; font: 500 15px/1.4 var(--il-mono); font-style: normal; transition: transform .18s; }
@@ -170,14 +170,14 @@ html[data-theme] body.il-page .study-reader > .reader-side {
 .study-reader .study-outline-start {
   display: block; padding: 5px 5px 5px 9px; margin-left: -10px;
   color: var(--il-muted); border-left: 2px solid transparent;
-  font: 500 13px/1.55 var(--il-sans); letter-spacing: .006em;
+  font: 500 13.5px/1.6 var(--il-sans); letter-spacing: .006em;
   text-decoration: none; overflow-wrap: anywhere;
   transition: color .18s, background-color .18s, border-color .18s;
 }
 .study-reader .study-outline-sections nav a:is(:hover, :focus-visible) { color: var(--il-ink); }
 .study-reader .study-outline-sections nav a:is(.is-active, [aria-current="location"]) {
   color: var(--il-blue-ink); font-weight: 650; border-left-color: var(--il-blue-ink);
-  background: linear-gradient(90deg, var(--il-wash-strong), transparent);
+  background: var(--il-surface); border-radius: 0 6px 6px 0;
 }
 .study-reader .study-outline-sections nav a:focus-visible,
 .study-reader .study-outline-start:focus-visible { outline: 2px solid var(--il-focus); outline-offset: 2px; }
@@ -216,7 +216,7 @@ html[data-theme] body.il-page .reader-shell.study-reader > .reader-main {
   color: var(--il-body);
   background: var(--il-surface);
   border: 1px solid var(--il-hair);
-  border-top: 2px solid var(--il-ink);
+  border-top: 3px solid var(--reader-accent);
   border-radius: 2px;
   box-shadow: none;
   font-family: var(--il-serif);
@@ -237,7 +237,7 @@ html[data-theme="dark"] body.il-page .reader-shell.study-reader > .reader-main {
 .reader-main[data-leading="relaxed"] { --reader-leading: 2.08; }
 
 html[data-theme] body.il-page .reader-shell.study-reader > .reader-main .reader-head {
-  margin: 0 0 1.55em; padding: 0 0 1.15em;
+  margin: 0 0 1.4em; padding: 0 0 .95em;
   border: 0; border-bottom: 1px solid var(--il-hair);
 }
 .reader-main .reader-head::before,
@@ -278,8 +278,8 @@ html[data-theme] body.il-page .reader-main .post-content h6 {
   text-wrap: balance;
 }
 html[data-theme] body.il-page .reader-main .post-content h2 {
-  margin: 2.35em 0 .82em; padding: 0 0 .42em;
-  border: 0; border-bottom: 1px solid var(--il-hair-strong);
+  margin: 2.35em 0 .82em; padding: 0 0 0 .6em;
+  border: 0; border-left: 3px solid var(--reader-accent);
   font-size: 1.38em; font-weight: var(--il-type-weight-display);
   line-height: 1.42; letter-spacing: .012em;
 }
@@ -395,7 +395,7 @@ html[data-theme] body.il-page .reader-main .post-content .code-head .copy-code {
   transition: color .12s ease, background-color .12s ease, border-color .12s ease;
 }
 html[data-theme] body.il-page .reader-main .post-content .code-head .copy-code:is(:hover, :focus-visible) {
-  color: var(--il-paper); background: var(--il-ink); border-color: var(--il-ink);
+  color: var(--il-blue-ink); background: var(--il-wash-strong); border-color: var(--il-blue-ink);
 }
 html[data-theme] body.il-page .reader-main .post-content .code-head .copy-code:focus-visible {
   outline: 2px solid var(--il-focus); outline-offset: 2px;
@@ -610,7 +610,7 @@ html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading
   display: inline-flex; align-items: center; justify-content: center; gap: 7px;
   width: auto; min-height: 40px; height: 40px; padding: 0 12px; margin: 0;
   color: var(--il-ink); background: var(--il-surface);
-  border: 1px solid var(--il-hair-strong); border-radius: 10px;
+  border: 1px solid var(--il-control-border); border-radius: var(--il-button-radius);
   box-shadow: 0 10px 24px -20px rgba(16, 17, 24, .55);
   font: 600 12px/1 var(--il-sans); letter-spacing: .02em; text-decoration: none; cursor: pointer;
   transition: color .18s, background-color .18s, border-color .18s;
@@ -618,14 +618,10 @@ html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading
 html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls > button:is(:hover, :focus-visible),
 html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls > .reading-open:is(:hover, :focus-visible, [aria-expanded="true"]),
 html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls > .study-menu:is(:hover, :focus-visible) {
-  color: var(--il-blue-ink); border-color: var(--il-blue-ink); background: var(--il-surface);
+  color: var(--il-blue-ink); border-color: var(--il-blue-ink); background: var(--il-control-hover);
 }
 html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls > .reading-open { width: 40px; padding: 0; font: 600 17px/1 var(--il-serif); letter-spacing: -.05em; }
-html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls > .reading-search-btn::before {
-  content: ""; width: 16px; height: 16px; flex: none;
-  background: currentColor;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cg fill='none' stroke='black' stroke-width='2'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='M12 12L18 18'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;
-}
+
 html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls > .study-menu { display: none; }
 html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls > .reading-side-btn { display: inline-flex; }
 html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls > .reading-side-btn[aria-expanded="false"] { color: var(--il-muted); }
@@ -638,21 +634,21 @@ html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading
   font: 500 10px/1 var(--il-mono); opacity: .76;
 }
 html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls > .reading-focus-exit:is(:hover, :focus-visible) {
-  color: #fff; background: var(--il-blue-ink); border-color: var(--il-blue-ink);
+  color: var(--il-paper); background: var(--il-blue-ink); border-color: var(--il-blue-ink);
 }
 html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls > button:focus-visible { outline: 2px solid var(--il-focus); outline-offset: 2px; }
 
 html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls #reading-panel {
   position: absolute; right: 0; bottom: calc(100% + 9px); left: auto; top: auto;
-  display: grid; gap: 3px; width: min(282px, calc(100vw - 24px));
+  display: grid; gap: 4px; width: min(282px, calc(100vw - 24px));
   /* Height follows the real viewport, not only width breakpoints. Above the
      bottom dock only the space left after its inset, 40px height, 9px gap, the
      sticky header (z-index 80, always on top in normal reading) and an 8px gap
      is available; the panel scrolls internally when needed. */
   max-height: min(590px, calc(100dvh - clamp(14px, 2.5vh, 28px) - 40px - 9px - var(--il-header-h) - 9px));
   overflow-y: auto; overscroll-behavior: contain; scroll-padding-block: 6px;
-  padding: 11px; color: var(--il-ink); background: var(--il-surface);
-  border: 1px solid var(--il-hair-strong); border-radius: 12px;
+  padding: 14px; color: var(--il-ink); background: var(--il-surface);
+  border: 1px solid var(--il-control-border); border-radius: var(--il-panel-radius);
   box-shadow: 0 24px 56px -30px rgba(10, 8, 30, .62);
 }
 html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls #reading-panel > [role="group"] {
@@ -661,29 +657,29 @@ html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading
 }
 html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls #reading-panel > [role="group"] button {
   flex: 1; min-height: 36px; padding: 4px 6px;
-  color: var(--il-ink); background: transparent; border: 1px solid transparent; border-radius: 2px;
-  font: 550 12.5px/1.4 var(--il-sans); cursor: pointer;
+  color: var(--il-ink); background: transparent; border: 1px solid transparent; border-radius: var(--il-button-radius);
+  font: 550 13px/1.4 var(--il-sans); cursor: pointer;
 }
 html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls #reading-panel > [role="group"] button:hover { color: var(--il-blue-ink); background: var(--il-wash); }
 html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls #reading-panel > [role="group"] button[aria-label] { font-family: var(--il-serif); font-size: 13px; }
 html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls #reading-panel .reading-field { display: grid; gap: 4px; padding: 5px 0 8px; border-bottom: 1px solid var(--il-hair); }
-html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls #reading-panel .reading-field-label { color: var(--il-muted); font: 600 10.5px/1.5 var(--il-sans); letter-spacing: .08em; }
+html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls #reading-panel .reading-field-label { color: var(--il-muted); font: 600 12px/1.5 var(--il-sans); letter-spacing: .04em; }
 html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls #reading-panel .reading-segmented { display: flex; gap: 3px; padding: 0; border: 0; }
 html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls #reading-panel .reading-segmented button {
-  flex: 1; min-height: 34px; padding: 4px 6px;
-  color: var(--il-muted); background: var(--il-paper); border: 1px solid transparent; border-radius: 2px;
-  font: 550 12px/1.35 var(--il-sans); cursor: pointer;
+  flex: 1; min-height: 38px; padding: 4px 6px;
+  color: var(--il-muted); background: var(--il-paper); border: 1px solid transparent; border-radius: var(--il-button-radius);
+  font: 550 13px/1.35 var(--il-sans); cursor: pointer;
 }
 html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls #reading-panel .reading-segmented button[aria-pressed="true"] {
-  color: var(--il-paper); background: var(--il-ink); border-color: var(--il-ink);
+  color: var(--il-blue-ink); background: var(--il-wash-strong); border-color: var(--il-blue-ink);
 }
 html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls #reading-panel .reading-segmented button:focus-visible { outline: 2px solid var(--il-focus); outline-offset: 1px; }
 html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls #reading-panel > button,
 html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls #reading-panel > a {
   display: flex; align-items: center; justify-content: flex-start; gap: 7px;
   width: 100%; min-height: 38px; padding: 6px 9px; margin: 0;
-  color: var(--il-ink); background: transparent; border: 0; border-radius: 2px;
-  font: 550 12.5px/1.5 var(--il-sans); text-align: left; text-decoration: none; cursor: pointer;
+  color: var(--il-ink); background: transparent; border: 0; border-radius: var(--il-button-radius);
+  font: 550 13px/1.5 var(--il-sans); text-align: left; text-decoration: none; cursor: pointer;
 }
 html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls #reading-panel > :is(button, a):is(:hover, :focus-visible) { color: var(--il-blue-ink); background: var(--il-wash); }
 html[data-theme] body.il-page .main:has(> .reader-shell.study-reader) > .reading-controls #reading-panel > button:disabled { opacity: .4; cursor: default; }
@@ -881,6 +877,11 @@ html[data-theme] body.il-page.reading-focus .main:has(> .reader-shell.study-read
       calc(var(--reader-measure) + 2 * var(--reader-art-pad))
     );
   }
+}
+@media (min-width: 1440px) and (max-width: 1599px) {
+  body.il-page:not(.reading-focus) .study-reader { --reader-page-pad: 58px; }
+}
+@media (min-width: 901px) and (max-width: 1599px) {
   html[data-theme] body.il-page:not(.reading-focus) .main:has(> .reader-shell.study-reader) > .reading-controls {
     /* Center the rail without transform/translate: a transformed fixed ancestor
        becomes the containing block for position:fixed descendants, which pinned
@@ -902,7 +903,7 @@ html[data-theme] body.il-page.reading-focus .main:has(> .reader-shell.study-read
   }
   html[data-theme] body.il-page:not(.reading-focus) .main:has(> .reader-shell.study-reader) > .reading-controls > .reading-side-btn > span { display: none; }
   html[data-theme] body.il-page:not(.reading-focus) .main:has(> .reader-shell.study-reader) > .reading-controls > .reading-search-btn { width: 40px; padding: 0; font-size: 0; }
-  html[data-theme] body.il-page:not(.reading-focus) .main:has(> .reader-shell.study-reader) > .reading-controls > .reading-search-btn::before { width: 18px; height: 18px; }
+  html[data-theme] body.il-page:not(.reading-focus) .main:has(> .reader-shell.study-reader) > .reading-controls > .reading-search-btn svg { width: 19px; height: 19px; }
   html[data-theme] body.il-page:not(.reading-focus) .main:has(> .reader-shell.study-reader) > .reading-controls #reading-panel {
     position: fixed; right: 56px; bottom: max(12px, env(safe-area-inset-bottom)); top: auto; left: auto;
     width: min(282px, calc(100vw - 68px));
@@ -947,10 +948,13 @@ html[data-theme] body.il-page.reading-focus .main:has(> .reader-shell.study-read
     background: var(--il-surface);
     box-shadow: 0 10px 24px -20px rgba(16, 17, 24, .55);
   }
-  html[data-theme] body.il-page:not(.reading-focus) .main:has(> .reader-shell.study-reader) > .reading-controls > .study-menu { font-size: 0; }
+  html[data-theme] body.il-page:not(.reading-focus) .main:has(> .reader-shell.study-reader) > .reading-controls > .study-menu {
+    font-size: 12px; line-height: 1.25; padding-inline: 5px; height: 50px;
+  }
+  html[data-theme] body.il-page:not(.reading-focus) .reading-controls > .study-menu svg { display: none; }
   html[data-theme] body.il-page:not(.reading-focus) .main:has(> .reader-shell.study-reader) > .reading-controls > .reading-side-btn > span { display: none; }
   html[data-theme] body.il-page:not(.reading-focus) .main:has(> .reader-shell.study-reader) > .reading-controls > .reading-search-btn { width: 40px; padding: 0; font-size: 0; }
-  html[data-theme] body.il-page:not(.reading-focus) .main:has(> .reader-shell.study-reader) > .reading-controls > .reading-search-btn::before { width: 18px; height: 18px; }
+  html[data-theme] body.il-page:not(.reading-focus) .main:has(> .reader-shell.study-reader) > .reading-controls > .reading-search-btn svg { width: 19px; height: 19px; }
   html[data-theme] body.il-page:not(.reading-focus) .main:has(> .reader-shell.study-reader) > .reading-controls #reading-panel {
     position: fixed; right: 56px; bottom: max(10px, env(safe-area-inset-bottom)); top: auto; left: auto;
     width: min(282px, calc(100vw - 68px));
@@ -962,8 +966,21 @@ html[data-theme] body.il-page.reading-focus .main:has(> .reader-shell.study-read
   }
 }
 @media (max-width: 420px) {
-  html[data-theme] body.il-page:not(.reading-focus) .reader-shell.study-reader > .reader-main { margin: 8px 54px 0 6px !important; }
+  html[data-theme] body.il-page:not(.reading-focus) .reader-shell.study-reader > .reader-main { margin: 8px 54px 0 6px !important; padding-inline: 14px; }
 }
 @media (pointer: coarse) {
   html[data-theme] body.il-page .reader-main .post-content .code-head .copy-code { min-height: 38px; padding: 4px 12px; }
+}
+
+/* Page position remains visible when the header scrolls away. No layout
+   measurements or scroll handlers, and no indicator in focus/print mode. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll(root block)) {
+    html.il-reader body:not(.reading-focus)::before {
+      content: ""; position: fixed; z-index: 81; inset: 0 0 auto; height: 3px;
+      pointer-events: none; background: var(--il-blue-ink); transform-origin: left;
+      animation: il-page-position linear both; animation-timeline: scroll(root block);
+    }
+    @keyframes il-page-position { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  }
 }

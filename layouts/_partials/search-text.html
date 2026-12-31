@@ -3,6 +3,8 @@
        KaTeX 的三份数学文本把索引撑大，也避免中文查询被数学输出干扰。
        调用方传入字符串，本 partial 返回可检索的纯文本。 */ -}}
 {{- $text := string . -}}
+{{- /* Heading attributes describe presentation, not searchable prose. */ -}}
+{{- $text = replaceRE `(?m)^([ \t]{0,3}#{1,6}[ \t]+.+?)[ \t]+\{\.unnumbered\}[ \t]*\r?$` "$1" $text -}}
 {{- $text = replaceRE `(?s)\{\{[<%].*?[>%]\}\}` " " $text -}}
 {{- $text = replaceRE `(?s)\$\$.*?\$\$` " " $text -}}
 {{- $text = replaceRE `(?s)\$[^$\n]*\$` " " $text -}}

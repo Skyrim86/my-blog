@@ -67,7 +67,7 @@
       <nav class="folio-blank-elsewhere" aria-label="{{ i18n "roomNavMenuLabel" }}">
         {{- with .Parent }}<a href="{{ .RelPermalink }}">{{ i18n "courseHomeLink" }}</a>{{ end }}
         <a href="{{ "courses/" | relURL }}">{{ i18n "courseBackCatalog" }}</a>
-        <a href="{{ "search/" | relURL }}">{{ i18n "roomNavSearch" }}</a>
+        <a href="{{ "search/" | relURL }}" data-site-search>{{ i18n "roomNavSearch" }}</a>
       </nav>
     </div>
     <div class="folio-blank-art" aria-hidden="true">

@@ -12,6 +12,9 @@
           <p class="il-kicker il-kicker--bright">{{ i18n "ilProjectCmcTag" }}</p>
           <h1>{{ .Title }}</h1>
           <p class="il-project-lead">{{ .Description }}</p>
+          {{- if $docs }}
+          <a class="il-btn il-btn--light il-doc-jump" href="#il-doc-index-title">{{ i18n "ilProjectDocsTitle" }} <span aria-hidden="true">↓</span></a>
+          {{- end }}
           {{ partial "il-project-meta.html" . }}
         </div>
         <figure class="il-project-hero-figure">
@@ -30,7 +33,7 @@
     {{- end }}
     <section class="il-doc-index" aria-labelledby="il-doc-index-title">
       <header class="il-doc-index-head">
-        <h2 id="il-doc-index-title">{{ i18n "ilProjectDocsTitle" }}</h2>
+        <h2 id="il-doc-index-title" tabindex="-1">{{ i18n "ilProjectDocsTitle" }}</h2>
         <p>{{ i18n "ilProjectDocsNote" (dict "sections" $parts "docs" $docs) }}</p>
       </header>
       <div class="il-doc-groups">

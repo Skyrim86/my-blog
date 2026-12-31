@@ -1,0 +1,39 @@
+{{- $bundle := partialCached "il-search-bundle.html" . -}}
+{{- $bookMap := dict -}}
+{{- range where (index hugo.Data "course-catalog").courses "status" "published" -}}
+  {{- $courseId := .id -}}
+  {{- range .resources -}}
+    {{- if and (eq .kind "reader") (eq .status "published") -}}
+      {{- $url := partialCached "book-search-index-for.html" (dict "readerId" .reader) .reader -}}
+      {{- $current := index $bookMap $courseId | default slice -}}
+      {{- $bookMap = merge $bookMap (dict $courseId ($current | append $url)) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $searchKey := resources.Get "js/search-shortcut.js" | minify | fingerprint }}
+{{- $landing := resources.Get "js/search-landing.js" | js.Build (dict "format" "iife") | minify | fingerprint }}
+<script defer src="{{ $searchKey.RelPermalink }}" integrity="{{ $searchKey.Data.Integrity }}" crossorigin="anonymous"
+  data-search-url="{{ "search/" | relLangURL }}"
+  {{- if ne .Layout "search" }}
+  data-panel-src="{{ $bundle.RelPermalink }}" data-panel-integrity="{{ $bundle.Data.Integrity }}"
+  {{- end }}
+  {{- $routes := slice }}
+  {{- range site.Menus.main }}
+    {{- if not (in (slice "search" "collection") .Identifier) }}
+      {{- $routes = $routes | append (dict "title" .Name "permalink" .URL "key" .Identifier) }}
+    {{- end }}
+  {{- end }}
+  data-routes="{{ $routes | jsonify }}"
+  data-scope="{{ i18n "findScope" }}" data-all="{{ i18n "findAll" }}" data-quick="{{ i18n "findQuick" }}"
+  data-terms-index="{{ partialCached "term-search-index.html" . }}"
+  data-search-index="{{ "index.json" | relLangURL }}"
+  data-books-index="{{ partialCached "textbook-search-index.html" . "textbooks" }}"
+  data-books-map="{{ $bookMap | jsonify }}"
+  data-count="{{ i18n "searchResultCount" }}"
+  data-none="{{ i18n "searchNoResult" }}"
+  data-loading="{{ i18n "searchIndexLoading" }}"
+  data-index-error="{{ i18n "searchIndexError" }}"
+  data-retry="{{ i18n "searchRetry" }}"
+  data-partial="{{ i18n "searchIndexPartial" }}"
+  data-book-hint="{{ i18n "ilSearchBookHint" }}" data-book-placeholder="{{ i18n "courseReaderSearchHint" }}" data-site-placeholder="{{ i18n "ilSearchPlaceholder" }}"
+  data-landing-src="{{ $landing.RelPermalink }}"></script>

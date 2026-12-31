@@ -6,7 +6,7 @@
     <p class="il-notfound-hint">{{ i18n "notFoundHint" }}</p>
     <nav class="il-notfound-links" aria-label="{{ i18n "notFoundLinks" }}">
       <a class="il-btn" href="{{ site.Home.RelPermalink }}">{{ i18n "notFoundHome" }} <span class="il-arrow" aria-hidden="true">→</span></a>
-      <a class="il-link" href="{{ "search/" | relLangURL }}">{{ i18n "notFoundSearch" }} <span class="il-arrow" aria-hidden="true">↗</span></a>
+      <a class="il-link" href="{{ "search/" | relLangURL }}" data-site-search>{{ i18n "notFoundSearch" }} <span class="il-arrow" aria-hidden="true">↗</span></a>
       <a class="il-link" href="{{ "courses/" | relURL }}">{{ i18n "roomNavCourses" }} <span class="il-arrow" aria-hidden="true">↗</span></a>
     </nav>
   </div>

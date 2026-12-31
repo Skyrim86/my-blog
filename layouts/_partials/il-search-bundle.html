@@ -1,0 +1,5 @@
+{{- $fastsearch := resources.Get "js/fastsearch.js" | js.Build (dict "params" (dict "fuseOpts" site.Params.fuseOpts)) | resources.Minify }}
+{{- $fusejs := resources.Get "js/fuse.basic.min.js" }}
+{{- $licenseJS := resources.Get "js/license.js" }}
+{{- $search := (slice $fusejs $licenseJS $fastsearch) | resources.Concat "assets/js/search.js" | fingerprint }}
+{{- return $search -}}

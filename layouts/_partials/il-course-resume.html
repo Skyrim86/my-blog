@@ -1,0 +1,8 @@
+{{- $book := index hugo.Data.textbooks .id -}}
+<div class="il-resume" data-resume-reader="{{ .id }}" data-course-title="{{ .title }}" hidden>
+  {{- range where $book.chapters "status" "published" }}
+    <a hidden href="{{ printf "%s/%s/" $.chapterBase .slug | relLangURL }}?resume=1">
+      <span>{{ i18n "ilCourseResumeTitle" }} · <span data-chapter-title>{{ .title }}</span></span> <span aria-hidden="true">→</span>
+    </a>
+  {{- end }}
+</div>

@@ -14,7 +14,9 @@
     <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 2H14V14H2ZM6 2V14M8.5 6H12M8.5 10H12"/></svg>
     <span>{{ i18n "readContents" }}</span>
   </button>
-  <button type="button" class="reading-search-btn js-reader-search" hidden aria-label="{{ i18n "readerSearchLabel" }}">{{ i18n "readSearch" }}</button>
+  <button type="button" class="reading-search-btn js-reader-search" hidden aria-label="{{ i18n "ilSearchLabel" }}" title="{{ i18n "ilSearchOpen" }}">
+    {{ partial "il-search-icon.html" . }}{{ i18n "readSearch" }}
+  </button>
   <button type="button" class="reading-focus-exit" data-focus-exit hidden title="{{ i18n "readExit" }} · Esc">{{ i18n "readExit" }} <kbd>Esc</kbd></button>
   <button type="button" class="reading-open" aria-expanded="false" aria-controls="reading-panel" title="{{ i18n "readTools" }}">Aa<span class="il-sr"> {{ i18n "readTools" }}</span></button>
   <div id="reading-panel" hidden>

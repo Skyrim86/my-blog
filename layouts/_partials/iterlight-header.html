@@ -6,11 +6,7 @@
 <header class="il-header">
   <div class="il-shell il-header-inner">
     <a class="il-brand" href="{{ site.Home.RelPermalink }}">
-      <img class="il-brand-word il-only-light" src="{{ "iterlight/brand/brand-wordmark-day.svg" | relURL }}" width="1020" height="535" alt="">
-      <img class="il-brand-word il-only-dark" src="{{ "iterlight/brand/brand-wordmark-night.svg" | relURL }}" width="1020" height="535" alt="">
-      <img class="il-brand-symbol il-only-light" src="{{ "iterlight/brand/brand-symbol-day.svg" | relURL }}" width="341" height="162" alt="">
-      <img class="il-brand-symbol il-only-dark" src="{{ "iterlight/brand/brand-symbol-night.svg" | relURL }}" width="341" height="162" alt="">
-      <span class="il-sr">{{ i18n "ixBrandName" }}</span>
+      {{ partial "il-brand-name.html" . }}
     </a>
     <nav class="il-nav" aria-label="{{ i18n "roomNavMain" }}">
       {{- range $nav }}
@@ -18,46 +14,54 @@
       {{- end }}
     </nav>
     <div class="il-tools">
-      <a class="il-search-link" href="{{ "search/" | relURL }}"{{ if $currentSearch }} aria-current="page"{{ end }} aria-label="{{ i18n "ilSearchLabel" }}">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.7"/><path d="m15.8 15.8 5.2 5.2"/></svg>
+      <a class="il-search-link" href="{{ "search/" | relURL }}"{{ if $currentSearch }} aria-current="page"{{ end }} aria-label="{{ i18n "ilSearchLabel" }}" title="{{ i18n "ilSearchOpen" }}" data-site-search>
+        {{ partial "il-search-icon.html" . }}
         <span>{{ i18n "ilSearchLabel" }}</span>
       </a>
-      <button class="il-theme toggle" type="button" data-day="{{ i18n "roomNavDay" }}" data-night="{{ i18n "roomNavNight" }}" data-label-day="{{ i18n "ilToneDay" }}" data-label-night="{{ i18n "ilToneNight" }}" aria-label="{{ i18n "roomNavNight" }}" aria-pressed="false">
-        <svg class="il-sun" viewBox="0 0 32 32" aria-hidden="true">
-          <path d="M16 1C17 11 22 15 31 16C22 17 17 21 16 31C15 21 10 17 1 16C10 15 15 11 16 1Z" fill="currentColor" stroke="none"/>
-          <circle cx="16" cy="16" r="9.5" stroke-width="1"/>
+      <button class="il-theme toggle" type="button" data-day="{{ i18n "roomNavDay" }}" data-night="{{ i18n "roomNavNight" }}" aria-label="{{ i18n "roomNavNight" }}" title="{{ i18n "roomNavNight" }}" aria-pressed="false">
+        <svg class="il-moon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20.8 14.8A9 9 0 0 1 9.2 3.2a9 9 0 1 0 11.6 11.6Z"/>
+          <path d="M17 3v6m-3-3h6" stroke-width="1.5"/>
         </svg>
-        <svg class="il-moon" viewBox="0 0 32 32" aria-hidden="true">
-          <path d="M24 23A12 12 0 1 1 12 4A11 11 0 0 0 24 23Z" fill="currentColor" stroke="none"/>
-          <path d="M22 4Q23 10 29 11Q23 12 22 18Q21 12 15 11Q21 10 22 4Z" fill="currentColor" stroke="none"/>
+        <svg class="il-sun" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.5"/>
+          <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.5 1.5m11.2 11.2 1.5 1.5m0-14.2-1.5 1.5M6.4 17.6l-1.5 1.5"/>
         </svg>
-        <span data-theme-label>{{ i18n "ilToneNight" }}</span>
       </button>
-      <button class="il-menu-btn" type="button" popovertarget="il-index" aria-label="{{ i18n "roomNavMenuLabel" }}">
-        <span class="il-menu-bars" aria-hidden="true"><i></i><i></i><i></i></span>
-        <span>{{ i18n "ilMenuLabel" }}</span>
+      <button class="il-menu-btn" type="button" popovertarget="il-index" aria-label="{{ i18n "roomNavMenuLabel" }}" title="{{ i18n "roomNavMenuLabel" }}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
       </button>
     </div>
   </div>
-  <div id="il-index" class="il-index" popover="auto" role="navigation" aria-label="{{ i18n "ilMenuLabel" }}">
-    <p class="il-index-title">{{ i18n "ilIndexTitle" }}</p>
+  <div id="il-index" class="il-index" popover="auto" role="navigation" aria-label="{{ i18n "roomNavMenuLabel" }}">
+    <div class="il-index-head">
+      <p class="il-index-title">{{ i18n "roomNavMenuLabel" }}</p>
+      <button type="button" popovertarget="il-index" popovertargetaction="hide" aria-label="{{ i18n "ilCloseMenu" }}" title="{{ i18n "ilCloseMenu" }}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg>
+      </button>
+    </div>
     <div class="il-index-grid">
       <nav class="il-index-main" aria-label="{{ i18n "ilIndexMain" }}">
         <p class="il-index-label">{{ i18n "ilIndexMain" }}</p>
-        <a href="{{ site.Home.RelPermalink }}">{{ i18n "roomNavStart" }}</a>
+        <a href="{{ site.Home.RelPermalink }}"{{ if .IsHome }} aria-current="page"{{ end }}>{{ i18n "roomNavStart" }}</a>
         {{- range $nav }}
         <a href="{{ .url }}"{{ if .current }} aria-current="page"{{ end }}>{{ .name }}</a>
         {{- end }}
       </nav>
       <nav aria-label="{{ i18n "ilIndexMore" }}">
         <p class="il-index-label">{{ i18n "ilIndexMore" }}</p>
-        <a href="{{ "tags/" | relURL }}">{{ i18n "roomNavTags" }}</a>
-        <a href="{{ "quotes/" | relURL }}">{{ i18n "roomNavQuotes" }}</a>
-        <a href="{{ "search/" | relURL }}">{{ i18n "roomNavSearch" }}</a>
+        {{- range site.Menus.main }}
+          {{- if in (slice "notes" "collection" "tags") .Identifier }}
+            <a href="{{ .URL | relLangURL }}"{{ if eq $p.Section .Identifier }} aria-current="page"{{ end }}>{{ .Name }}</a>
+          {{- end }}
+        {{- end }}
+        <a href="{{ "quotes/" | relURL }}"{{ if eq .Layout "quotes" }} aria-current="page"{{ end }}>{{ i18n "roomNavQuotes" }}</a>
+        <a href="{{ "search/" | relURL }}" data-site-search{{ if $currentSearch }} aria-current="page"{{ end }}>{{ i18n "roomNavSearch" }}</a>
         <a href="{{ "index.xml" | relLangURL }}">RSS</a>
-        {{- if (index hugo.Data "home-cards") }}<a href="{{ "collection/" | relURL }}">{{ i18n "roomNavCollection" }}</a>{{ end }}
       </nav>
     </div>
-    <p class="il-index-foot">{{ i18n "ilIndexFoot" }}</p>
   </div>
 </header>
+{{- if not $currentSearch }}
+  {{ partial "il-search-dialog.html" . }}
+{{- end }}

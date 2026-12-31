@@ -20,8 +20,9 @@
 {{- $vt := resources.Get "css/view-transition.css" | fingerprint }}
 <link rel="stylesheet" href="{{ $vt.RelPermalink }}" integrity="{{ $vt.Data.Integrity }}" crossorigin="anonymous">
 {{- if eq .Layout "book-chapter" }}
-<link rel="preload" href="{{ "fonts/iterlight/NotoSerifSC-VF-used.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="{{ "fonts/iterlight/NotoSansSC-VF-used.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{ "fonts/iterlight/NotoSerifSC-VF-used-text.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{ "fonts/iterlight/NotoSerifSC-VF-used-cover.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{ "fonts/iterlight/NotoSansSC-VF-used-cover.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
 {{- end }}
 {{- $needsMath := or site.Params.math .Params.math (strings.Contains (string .Content) "class=\"katex") }}
 {{- if $needsMath }}
@@ -59,47 +60,4 @@
   data-empty="{{ i18n "ilQuotesNone" }}" data-lang-zh="{{ i18n "ilQuotesLangZh" }}" data-lang-en="English"
   data-lang-ja="日本語" data-lang-de="Deutsch" data-lang-fr="Français" data-lang-la="Latina"></script>
 {{- end }}
-{{- $bookMap := dict -}}
-{{- if eq .Layout "search" }}
-{{- range where (index hugo.Data "course-catalog").courses "status" "published" -}}
-  {{- $courseId := .id -}}
-  {{- range .resources -}}
-    {{- if and (eq .kind "reader") (eq .status "published") -}}
-      {{- $url := partialCached "book-search-index-for.html" (dict "readerId" .reader) .reader -}}
-      {{- $current := index $bookMap $courseId | default slice -}}
-      {{- $bookMap = merge $bookMap (dict $courseId ($current | append $url)) -}}
-    {{- end -}}
-  {{- end -}}
-{{- end -}}
-{{- /* The search bundle is loaded at the end of layouts/search.html (inside
-       the parsed #searchbox markup) instead of deferred here: fastsearch.js
-       fills the quick-link list synchronously on first run, and a deferred
-       script can execute after first paint — which shifted the footer by
-       224px (CLS 0.06). Keeping it parser-ordered before first paint removes
-       that layout shift without hiding content. The data-* config below is
-       still read by fastsearch.js from this element. */ -}}
-{{- end }}
-{{- $searchKey := resources.Get "js/search-shortcut.js" | minify | fingerprint }}
-{{- $landing := resources.Get "js/search-landing.js" | js.Build (dict "format" "iife") | minify | fingerprint }}
-<script defer src="{{ $searchKey.RelPermalink }}" integrity="{{ $searchKey.Data.Integrity }}" crossorigin="anonymous"
-  data-search-url="{{ "search/" | relLangURL }}"
-  {{- if eq .Layout "search" }}
-  {{- $routes := slice }}
-  {{- range site.Menus.main }}
-    {{- if not (in (slice "search" "collection") .Identifier) }}
-      {{- $routes = $routes | append (dict "title" .Name "permalink" .URL "key" .Identifier) }}
-    {{- end }}
-  {{- end }}
-  data-routes="{{ $routes | jsonify }}"
-  data-scope="{{ i18n "findScope" }}" data-all="{{ i18n "findAll" }}" data-quick="{{ i18n "findQuick" }}"
-  data-terms-index="{{ partialCached "term-search-index.html" . }}"
-  data-search-index="{{ "index.json" | relLangURL }}"
-  data-books-index="{{ partialCached "textbook-search-index.html" . "textbooks" }}"
-  data-books-map="{{ $bookMap | jsonify }}"
-  data-count="{{ i18n "searchResultCount" }}"
-  data-none="{{ i18n "searchNoResult" }}"
-  data-loading="{{ i18n "searchIndexLoading" }}"
-  data-index-error="{{ i18n "searchIndexError" }}"
-  data-retry="{{ i18n "searchRetry" }}"
-  data-partial="{{ i18n "searchIndexPartial" }}"
-  {{- end }} data-landing-src="{{ $landing.RelPermalink }}"></script>
+{{ partialCached "il-search-setup.html" . (eq .Layout "search") }}

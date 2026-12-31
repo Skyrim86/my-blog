@@ -60,7 +60,7 @@
   --il-type-weight-emphasis: 600;
   --il-type-weight-section: 600;
   --il-type-weight-display: 660;
-  --il-room-title: 800 clamp(2.65rem, 5.1vw, 4.6rem)/1.05 var(--il-sans);
+  --il-room-title: 800 clamp(2.65rem, 5.1vw, 4.6rem)/1.14 var(--il-serif);
   --il-type-weight-nav: 550;
   --il-type-weight-label: 600;
   --il-type-leading-body: 1.88;
@@ -79,7 +79,11 @@
   --il-content-max: 1180px;
   --il-header-h: 70px;
   --il-radius: 2px;
-  --il-button-radius: 2px;
+  --il-button-radius: 8px;
+  --il-panel-radius: 14px;
+  --il-control-size: 44px;
+  --il-control-border: color-mix(in srgb, var(--il-ink) 24%, transparent);
+  --il-control-hover: color-mix(in srgb, var(--il-blue-ink) 9%, var(--il-paper));
   /* spacing scale — used by the 2.2 shell and editorial layouts */
   --il-space-1: 4px;
   --il-space-2: 8px;

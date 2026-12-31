@@ -6,22 +6,19 @@
   const script = document.currentScript;
   const home = !!(script && script.dataset.home);
   const tone = new URLSearchParams(location.search).get('tone');
-  let saved;
+  let saved = null;
   try { saved = localStorage.getItem(key) || localStorage.getItem('pref-theme'); } catch {}
   let systemDark = false;
   try { systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches; } catch {}
   const dark = tone === 'dark' || (tone !== 'light' && (location.hash === '#night' || saved === 'dark' || (saved === null && systemDark)));
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const narrow = window.matchMedia('(max-width: 860px)');
-  let painted = null;
 
   function syncButton(value) {
     const button = document.querySelector('.il-header .toggle');
     if (!button) return;
-    button.setAttribute('aria-label', value ? button.dataset.day : button.dataset.night);
+    const label = value ? button.dataset.day : button.dataset.night;
+    button.setAttribute('aria-label', label);
+    button.title = label;
     button.setAttribute('aria-pressed', value ? 'true' : 'false');
-    const label = button.querySelector('[data-theme-label]');
-    if (label) label.textContent = value ? (button.dataset.labelDay || '日间') : (button.dataset.labelNight || '夜间');
   }
 
   function apply(value, remember = false) {
@@ -73,7 +70,7 @@
   });
   if (!activateArt()) observer.observe(document.documentElement, { childList: true, subtree: true });
   document.addEventListener('DOMContentLoaded', () => {
-    activateArt();
+    if (!document.querySelector('.il-hero-portrait[data-activated]')) activateArt();
     observer.disconnect();
     syncButton(document.documentElement.dataset.theme === 'dark');
   }, { once: true });

@@ -13,6 +13,7 @@
 {{- end -}}
 {{- $js := resources.Get "js/course-catalog.js" | minify | fingerprint -}}
 <script defer src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" crossorigin="anonymous"></script>
+{{ partial "il-course-resume-script.html" . }}
 <article class="il-courses il-directory">
   <div class="il-shell il-directory-shell">
     <header class="il-directory-head">
@@ -29,7 +30,7 @@
         <span class="ix-sr">{{ i18n "ilCourseDirectorySearch" }}</span>
         <input type="search" id="course-directory-search" data-course-search autocomplete="off" spellcheck="false"
           placeholder="{{ i18n "ilCourseDirectorySearchPlaceholder" }}" aria-controls="course-directory-list">
-        <span class="il-directory-search-icon" aria-hidden="true">⌕</span>
+        <span class="il-directory-search-icon" aria-hidden="true">{{ partial "il-search-icon.html" . }}</span>
       </label>
       <div class="il-directory-facets">
         <span class="il-directory-facet-label">{{ i18n "ilCourseDirectorySubjectFilter" }}</span>
@@ -55,7 +56,7 @@
           {{- $ed := index $editorial.courses .id }}
           {{- $summary := .intro | plainify | htmlUnescape }}
           {{- with $ed.summary }}{{ $summary = . | plainify | htmlUnescape }}{{ end }}
-          <li data-course-card data-subject="{{ .subject }}" data-search="{{ printf "%s %s %s" .title $subject.name $summary | lower }}">
+          <li class="il-shelf" data-course-card data-subject="{{ .subject }}" data-search="{{ .title }} {{ $subject.name }} {{ $ed.code }} {{ $ed.latin }} {{ $summary }}">
             {{ partial "il-course-card.html" . }}
           </li>
         {{- end }}

@@ -14,8 +14,8 @@
   align-items: end; column-gap: clamp(32px, 6vw, 100px);
 }
 .il-about-kicker { grid-column: 1 / -1; margin: 0; color: var(--il-blue-ink); font: 600 13px/1.6 var(--il-sans); letter-spacing: 0.12em; }
-.il-about-hero h1 { display: flex; flex-direction: column; align-items: flex-start; margin: 15px 0 0; }
-.il-about-zh { font: 900 clamp(3.5rem, 5vw, 5rem)/1 var(--il-sans); letter-spacing: -0.05em; }
+.il-about-hero h1 { font: var(--il-room-title); display: flex; flex-direction: row; align-items: flex-start; margin: 15px 0 0; }
+.il-about-zh { font: var(--il-room-title); letter-spacing: -0.05em; }
 /* One sentence, so give it enough measure to stay on one line where the
    viewport allows; when it must wrap, pretty avoids breaking a word in half. */
 .il-about-lead { max-width: 34em; margin-top: 0; color: var(--il-body); font: 500 clamp(1rem, 1.35vw, 1.2rem)/1.8 var(--il-serif); letter-spacing: -0.015em; text-wrap: pretty; }
@@ -40,7 +40,7 @@ html[data-theme="dark"] .il-about-mark .il-only-dark { display: block !important
 .il-about-figures-head p { max-width: 29em; color: var(--il-muted); font-size: 13.5px; line-height: 1.9; }
 .il-about-diptych { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(20px, 4vw, 52px); padding-top: clamp(16px, 2vw, 28px); }
 .il-figure { display: flex; flex-direction: column; min-width: 0; }
-.il-figure-art { margin: 0; overflow: hidden; background: var(--il-surface-2); border: 1px solid var(--il-hair); }
+.il-figure-art { margin: 0; border-radius: 0 clamp(36px, 6vw, 100px) 0 0; overflow: hidden; background: var(--il-surface-2); border: 1px solid var(--il-hair); }
 .il-figure-art img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 18%; transition: transform 0.5s var(--il-ease); }
 /* Balance the face heights without altering the images or mirroring the art. */
 .il-figure-art img[data-family="local-925a60c543b86e4b"] { object-position: 50% 15%; }
@@ -55,7 +55,7 @@ html[data-theme="dark"] .il-about-mark .il-only-dark { display: block !important
   .il-figure:hover .il-figure-art img { transform: scale(1.015); }
 }
 .il-figure--mio .il-figure-art { background: #02A6EE; }
-.il-figure--celeste .il-figure-art { background: #0D082C; }
+.il-figure--celeste .il-figure-art { border-radius: clamp(36px, 6vw, 100px) 0 0 0; background: #0D082C; }
 .il-figure-role { margin: 0; color: var(--il-blue-ink); font: 700 11.5px/1.6 var(--il-sans); letter-spacing: 0.13em; }
 .il-figure--celeste .il-figure-role { color: var(--il-pink-ink); }
 .il-figure-copy h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px 13px; margin: 6px 0 0; font: 850 clamp(1.7rem, 2.6vw, 2.45rem)/1.3 var(--il-sans); letter-spacing: -0.04em; }

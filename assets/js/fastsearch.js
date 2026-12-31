@@ -2,18 +2,21 @@
 import { analyzeQuery, createSearchEngine, findHighlights, highlightParts, indexLoader } from './search-rank.mjs';
 
 const config = document.querySelector('[data-search-index]').dataset;
-const box = document.getElementById('searchbox');
-const input = document.getElementById('searchInput');
-const list = document.getElementById('searchResults');
+const panel = document.querySelector('.il-search-dialog');
+const box = panel || document.getElementById('searchbox');
+const input = box.querySelector('input');
+const list = box.querySelector('ul');
+const ranges = panel?.querySelectorAll('[data-range]') || [];
+const inBook = () => panel?.querySelector('[data-range="book"][aria-pressed="true"]');
+const fullPage = panel?.querySelector('.il-search-more');
 const scope = document.createElement('select');
 const routes = JSON.parse(config.routes);
 const params = new URLSearchParams(location.search);
-let resume = history.state?.searchHit;
+let resume = panel ? null : history.state?.searchHit;
 let parsedQuery = analyzeQuery('');
 let currentQuery = '';
 let version = 0;
 let timer;
-let lastFailed = false;
 scope.setAttribute('aria-label', config.scope);
 scope.add(new Option(config.all, 'all'));
 for (const route of routes) {
@@ -23,20 +26,26 @@ for (const route of routes) {
 }
 scope.value = params.get('scope') || 'all';
 if (scope.selectedIndex < 0) scope.value = 'all';
-const fields = document.createElement('div');
-fields.className = 'local-fields';
-input.before(fields);
-fields.append(input, scope);
-const feedback = document.createElement('p');
-feedback.setAttribute('role', 'status');
-feedback.hidden = true;
-list.before(feedback);
-const retry = document.createElement('button');
-retry.type = 'button';
-retry.className = 'search-retry';
-retry.textContent = config.retry;
-retry.hidden = true;
-feedback.after(retry);
+if (panel) {
+    input.after(scope);
+} else {
+    const fields = document.createElement('div');
+    fields.className = 'local-fields';
+    input.before(fields);
+    fields.append(input, scope);
+}
+const feedback = panel?.querySelector('[role="status"]') || document.createElement('p');
+const retry = panel?.querySelector('.il-search-retry') || document.createElement('button');
+if (!panel) {
+    feedback.setAttribute('role', 'status');
+    feedback.hidden = true;
+    list.before(feedback);
+    retry.type = 'button';
+    retry.className = 'search-retry';
+    retry.textContent = config.retry;
+    retry.hidden = true;
+    feedback.after(retry);
+}
 retry.addEventListener('click', () => schedule(0));
 scope.addEventListener('change', () => { save(null); schedule(0); });
 
@@ -45,6 +54,8 @@ const loadTerms = indexLoader(config.termsIndex);
 const loadBooks = config.booksIndex ? indexLoader(config.booksIndex) : null;
 const booksMap = config.booksMap ? JSON.parse(config.booksMap) : null;
 const bookLoaders = new Map();
+const currentBook = panel?.dataset.index;
+if (currentBook) bookLoaders.set(currentBook, indexLoader(currentBook));
 const booksByCourse = new Map();
 const tailLoaders = new Map();
 const deepLoaded = new Set();
@@ -61,11 +72,12 @@ async function loadDocs(field) {
         const includeTerms = field === 'courses' || field === 'all';
         const [all, termsData] = await Promise.all([
             loadSite(),
-            includeTerms ? loadTerms().catch(() => []) : [],
+            includeTerms ? loadTerms().catch(() => null) : [],
         ]);
         const selected = field === 'all' ? all : all.filter((page) => page.scope === field);
-        const docs = selected.concat(includeTerms ? termsData : []);
-        return docs;
+        const docs = selected.concat(termsData || []);
+        if (!termsData) docsByScope.delete(field);
+        return { docs, partial: !termsData };
     })();
     docsByScope.set(field, p);
     p.catch(() => docsByScope.delete(field));
@@ -105,12 +117,13 @@ function loadedBookDocs() {
 
 async function loadBookUrls(urls) {
     const pending = urls.filter((url) => !booksByCourse.has(url));
-    if (!pending.length) return;
-    const loaded = await Promise.all(pending.map(async (url) => {
+    // A failed course must not discard another course's successful download.
+    const loaded = await Promise.allSettled(pending.map(async (url) => {
         if (!bookLoaders.has(url)) bookLoaders.set(url, url === '__combined' ? loadBooks : indexLoader(url));
-        return [url, await bookLoaders.get(url)()];
+        const docs = await bookLoaders.get(url)();
+        booksByCourse.set(url, docs);
     }));
-    for (const [url, docs] of loaded) booksByCourse.set(url, docs);
+    return loaded.some(result => result.status === 'rejected');
 }
 
 // 内容尾部只在“现有首包没有完整命中”时补取；已取到的尾部在本页内复用。
@@ -125,6 +138,7 @@ async function deepen(docs) {
             return;
         }
         const page = pending[index];
+        if (deepLoaded.has(page.tail)) return;
         page.content = [page.content, result.value.content].filter(Boolean).join(' ');
         deepLoaded.add(page.tail);
     });
@@ -165,12 +179,19 @@ function resultURL(page, query, snippet) {
     return url.href;
 }
 
+// Theme navigation may add ?tone=… to an anchor before the click handler.
+function hitKey(link) {
+    const url = new URL(link.href);
+    url.searchParams.delete('tone');
+    return url.pathname + url.search + url.hash;
+}
+
 function renderQuick() {
     parsedQuery = analyzeQuery('');
     const pages = routes.filter((route) => scope.value === 'all' || scope.value === route.key);
     render(pages.map((page) => ({ page, snippets: [] })), '', false, true);
     feedback.textContent = config.quick;
-    feedback.className = 'search-empty';
+    if (!panel) feedback.className = 'search-empty';
     feedback.hidden = !feedback.textContent;
     retry.hidden = true;
 }
@@ -196,7 +217,7 @@ function render(hits, message = '', append = false, quick = false) {
             label.append(section);
         }
         appendHighlighted(label, page.title, allowWords);
-        for (const snippet of (hit.snippets || []).slice(0, 2)) {
+        for (const snippet of (hit.snippets || []).slice(0, panel ? 1 : 2)) {
             const context = document.createElement('span');
             context.className = 'search-snippet';
             appendHighlighted(context, snippet, allowWords);
@@ -204,10 +225,16 @@ function render(hits, message = '', append = false, quick = false) {
         }
         const accessible = [page.title, page.section, (hit.snippets || []).join(' ')].filter(Boolean).join(' · ');
         link.setAttribute('aria-label', accessible);
-        item.append(label, arrow, link);
+        if (panel) {
+            link.className = inBook() ? 'reader-search-hit' : 'il-search-hit';
+            link.append(label, arrow);
+            item.append(link);
+        } else {
+            item.append(label, arrow, link);
+        }
         rows.append(item);
     }
-    const active = document.activeElement?.closest?.('#searchResults a');
+    const active = list.contains(document.activeElement) ? document.activeElement.closest('a') : null;
     const activeHref = active?.getAttribute('href');
     if (append) list.append(rows);
     else list.replaceChildren(rows);
@@ -216,7 +243,7 @@ function render(hits, message = '', append = false, quick = false) {
         Array.from(list.querySelectorAll('a')).find((a) => a.getAttribute('href') === activeHref)?.focus();
     }
     const count = list.childElementCount;
-    feedback.className = count ? 'search-count' : 'search-empty';
+    if (!panel) feedback.className = count ? 'search-count' : 'search-empty';
     feedback.textContent = count
         ? message ? config.count.replace('{count}', String(count)) + ' · ' + message : config.count.replace('{count}', String(count))
         : message;
@@ -224,12 +251,13 @@ function render(hits, message = '', append = false, quick = false) {
     if (resume) {
         const hit = Array.from(list.querySelectorAll('a')).find((a) => {
             const saved = resume;
-            return a.pathname + a.search + a.hash === saved ||
+            return hitKey(a) === saved ||
                 (saved && a.pathname + a.hash === saved && !saved.includes('?'));
         });
         if (hit) {
             hit.focus({ preventScroll: true });
-            hit.scrollIntoView({ block: 'center', behavior: 'instant' });
+            if (panel) list.scrollTop = history.state?.searchPanel?.scroll || 0;
+            else hit.scrollIntoView({ block: 'center', behavior: 'instant' });
             resume = null;
         }
     }
@@ -242,19 +270,28 @@ async function update(query, request) {
     parsedQuery = parsed;
     currentQuery = query;
     try {
-        let docs = await loadDocs(field);
+        if (inBook()) {
+            const pages = await bookLoaders.get(currentBook)();
+            if (request !== version) return;
+            const hits = createSearchEngine(pages, null).searchDetailed(query).slice(0, 20);
+            list.removeAttribute('aria-busy');
+            render(hits, hits.length ? '' : config.none);
+            return;
+        }
+        const base = await loadDocs(field);
+        let docs = base.docs;
         const baseDocs = docs;
         if (request !== version) return;
         let engine = createSearchEngine(docs, Fuse);
         let hits = engine.searchDetailed(query);
-        let incomplete = false;
+        let incomplete = base.partial;
         if (docs.some((page) => page.tail && !deepLoaded.has(page.tail)) &&
             (!hits.length || !hits.some((hit) => hit.coverage === 1))) {
             if (!hits.length) render([], config.loading);
             list.setAttribute('aria-busy', 'true');
             const failed = await deepen(docs);
             if (request !== version) return;
-            incomplete = failed;
+            incomplete = incomplete || failed;
             engine = createSearchEngine(docs, Fuse);
             hits = engine.searchDetailed(query);
         }
@@ -272,20 +309,16 @@ async function update(query, request) {
             };
             let candidateIds = booksMap ? candidateCourseIds(hits) : [];
             if (booksMap && field === 'courses' && !candidateIds.length) candidateIds = allBookCourseIds();
-            let urls = booksMap ? bookUrlsFor(candidateIds) : ['__combined'];
-            let pending = urls.filter((url) => !booksByCourse.has(url));
+            const urls = booksMap ? bookUrlsFor(candidateIds) : ['__combined'];
+            const pending = urls.filter((url) => !booksByCourse.has(url));
             if (pending.length) {
                 if (!hits.length) render([], config.loading);
                 list.setAttribute('aria-busy', 'true');
-                try {
-                    await loadBookUrls(pending);
-                    if (request !== version) return;
-                } catch {
-                    if (!hits.length) throw new Error(config.indexError);
-                    incomplete = true;
-                }
+                const failed = await loadBookUrls(pending);
+                if (request !== version) return;
+                incomplete = incomplete || failed;
             }
-            if (loadedBookDocs().length) {
+            if (booksByCourse.size) {
                 // 第二次搜索时两门课的分片都已在缓存里，或者本次取新片失败但旧片仍在：
                 // 都要把已取到的分片并回索引，不能只拿主索引重查而悄悄丢掉正文。
                 useLoadedBooks();
@@ -293,26 +326,21 @@ async function update(query, request) {
             // If the candidate pass still has no complete hit, widen once to
             // the remaining course indexes (the long-tail search guarantee).
             if (booksMap && (!hits.length || !hits.some((hit) => hit.coverage === 1))) {
-                const remainingIds = allBookCourseIds().filter((id) =>
-                    bookUrlsFor([id]).some((url) => !booksByCourse.has(url)));
-                if (remainingIds.length) {
+                const remaining = bookUrlsFor(allBookCourseIds()).filter(url =>
+                    !booksByCourse.has(url) && !pending.includes(url));
+                if (remaining.length) {
                     list.setAttribute('aria-busy', 'true');
-                    try {
-                        await loadBookUrls(bookUrlsFor(remainingIds));
-                        if (request !== version) return;
-                        useLoadedBooks();
-                    } catch {
-                        if (!hits.length) throw new Error(config.indexError);
-                        incomplete = true;
-                    }
+                    const failed = await loadBookUrls(remaining);
+                    if (request !== version) return;
+                    incomplete = incomplete || failed;
+                    useLoadedBooks();
                 }
             }
         }
         list.removeAttribute('aria-busy');
         if (incomplete && !hits.length) throw new Error(config.indexError);
-        render(hits, incomplete ? config.partial : '', false, false);
+        render(hits, incomplete ? config.partial : hits.length ? '' : config.none);
         retry.hidden = !incomplete;
-        if (!hits.length) feedback.textContent = config.none;
     } catch {
         if (request !== version) return;
         list.removeAttribute('aria-busy');
@@ -326,9 +354,18 @@ function schedule(delay = 110) {
     const request = ++version;
     const query = input.value.trim();
     currentQuery = query;
+    retry.hidden = true;
+    if (panel) {
+        const url = new URL(config.searchUrl, location.href);
+        if (query) url.searchParams.set('q', query);
+        if (scope.value !== 'all') url.searchParams.set('scope', scope.value);
+        fullPage.href = url.href;
+        fullPage.hidden = Boolean(inBook());
+    }
     list.setAttribute('aria-busy', 'false');
     if (!query) {
-        renderQuick();
+        if (inBook()) render([], config.bookHint);
+        else renderQuick();
         return;
     }
     render([], config.loading);
@@ -337,8 +374,15 @@ function schedule(delay = 110) {
 
 // Keep the search in this history entry. Never store queries in local storage.
 function save(hit) {
-    const url = new URL(location.href);
     const q = input.value.trim();
+    if (panel) {
+        const searchPanel = hit ? {
+            hit, q, scope: scope.value, range: inBook() ? 'book' : 'site', scroll: list.scrollTop,
+        } : null;
+        history.replaceState({ ...history.state, searchPanel }, '');
+        return;
+    }
+    const url = new URL(location.href);
     if (q) url.searchParams.set('q', q);
     else url.searchParams.delete('q');
     if (scope.value === 'all') url.searchParams.delete('scope');
@@ -347,13 +391,49 @@ function save(hit) {
 }
 list.addEventListener('click', (event) => {
     const link = event.target.closest('a');
-    if (link) save(link.pathname + link.search + link.hash);
+    if (link && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey) save(hitKey(link));
 }, true);
 input.addEventListener('change', () => save(null));
 input.disabled = false;
-input.value = (new URLSearchParams(location.search).get('q') ?? '').slice(0, input.maxLength);
-if (matchMedia('(pointer: fine)').matches) input.focus({ preventScroll: true });
-schedule(0);
+if (panel) {
+    function selectRange(range) {
+        for (const button of ranges) {
+            button.setAttribute('aria-pressed', String(button.dataset.range === range));
+        }
+        scope.hidden = Boolean(inBook());
+        input.placeholder = inBook() ? config.bookPlaceholder : config.sitePlaceholder;
+    }
+
+    for (const button of ranges) {
+        button.addEventListener('click', () => {
+            selectRange(button.dataset.range);
+            resume = null;
+            input.focus({ preventScroll: true });
+            schedule(0);
+        });
+    }
+    panel.addEventListener('search-open', event => {
+        const saved = event.detail ? history.state?.searchPanel : null;
+        if (saved) {
+            input.value = saved.q;
+            scope.value = saved.scope;
+            resume = saved.hit;
+        }
+        selectRange(saved?.range || (currentBook ? 'book' : 'site'));
+        schedule(0);
+    });
+    panel.addEventListener('close', () => {
+        if (panel.open) return;
+        version++;
+        clearTimeout(timer);
+        resume = null;
+        save(null);
+    });
+} else {
+    input.value = (params.get('q') ?? '').slice(0, input.maxLength);
+    if (matchMedia('(pointer: fine)').matches) input.focus({ preventScroll: true });
+    schedule(0);
+}
 
 input.addEventListener('input', (event) => {
     if (!event.isComposing) schedule();
@@ -364,6 +444,11 @@ input.addEventListener('search', () => { if (!input.value) schedule(0); });
 box.addEventListener('keydown', (event) => {
     if (event.isComposing || event.target === scope) return;
     const active = document.activeElement;
+    if (event.key === 'Escape' && panel) {
+        event.preventDefault();
+        panel.close();
+        return;
+    }
     if (event.key === 'Escape') {
         event.preventDefault();
         input.value = '';

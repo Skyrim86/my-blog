@@ -1,0 +1,2 @@
+{{- $resume := resources.Get "js/course-resume.js" | js.Build | minify | fingerprint -}}
+<script defer src="{{ $resume.RelPermalink }}" integrity="{{ $resume.Data.Integrity }}" crossorigin="anonymous"></script>

@@ -330,7 +330,7 @@ export function initReading() {
     if (!panel.hidden && !tools.contains(event.target)) expand(false);
   });
   document.addEventListener('keydown', event => {
-    if (event.defaultPrevented || document.querySelector('dialog[open], .reader-search:not([hidden])')) return;
+    if (event.defaultPrevented || document.querySelector('dialog[open]')) return;
     if (event.altKey && !event.ctrlKey && !event.metaKey && event.key.toLowerCase() === 'f' &&
         !event.target.closest('input, textarea, select, [contenteditable]')) {
       event.preventDefault();

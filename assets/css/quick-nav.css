@@ -25,26 +25,26 @@
   padding: 0;
   color: var(--il-muted, #5C566B);
   background: var(--il-surface, #FFFDF8);
-  border: 1px solid var(--il-hair-strong, rgba(16, 17, 24, .42));
-  border-radius: 22px 22px 0 0;
+  border: 1px solid var(--il-control-border, rgba(16, 17, 24, .24));
+  border-radius: var(--il-button-radius, 8px) var(--il-button-radius, 8px) 0 0;
   box-shadow: 0 10px 24px -20px rgba(16, 17, 24, .55);
   cursor: pointer;
   transition: color .16s, background-color .16s, border-color .16s, opacity .16s, transform .16s;
 }
 .il-quick-nav__btn + .il-quick-nav__btn {
-  border-radius: 0 0 22px 22px; margin-top: -1px;
+  border-radius: 0 0 var(--il-button-radius, 8px) var(--il-button-radius, 8px); margin-top: -1px;
 }
 .il-quick-nav__btn:not(:disabled) { position: relative; color: var(--il-blue-ink); }
 .il-quick-nav__btn svg {
   display: block;
-  width: 21px;
-  height: 21px;
+  width: 19px;
+  height: 19px;
 }
 .il-quick-nav__btn:is(:hover, :focus-visible):not(:disabled) {
   color: var(--il-blue-ink, #1A2ED0);
   border-color: var(--il-blue-ink, #1A2ED0);
   background: var(--il-wash-strong, #eff1ff);
-  background: color-mix(in srgb, var(--il-blue) 12%, var(--il-surface));
+  background: var(--il-control-hover, #eff1ff);
 }
 .il-quick-nav__btn:active:not(:disabled) { transform: translateY(1px); }
 .il-quick-nav__btn:focus-visible { outline: 2px solid var(--il-focus, #1A2ED0); outline-offset: 2px; }
@@ -69,9 +69,9 @@ html.js .il-footer-toplink { display: none !important; }
 #top-link,
 #bottom-link { display: none !important; }
 
-/* Reader normal mode: share the right control lane; at >=1440 the Aa/search
+/* Reader normal mode: share the right control lane; at >=1600 the Aa/search
    dock sits at the bottom right, so stack the pair directly above it. */
-@media (max-width: 1439px) {
+@media (max-width: 1599px) {
   html.js body.il-page:has(.main > .reader-shell.study-reader) .il-quick-nav {
     right: max(8px, env(safe-area-inset-right, 0px));
     bottom: max(12px, env(safe-area-inset-bottom, 0px));
@@ -87,7 +87,7 @@ html.js .il-footer-toplink { display: none !important; }
     bottom: max(12px, env(safe-area-inset-bottom, 0px));
   }
 }
-@media (min-width: 1440px) {
+@media (min-width: 1600px) {
   html.js body.il-page:has(.main > .reader-shell.study-reader) .il-quick-nav {
     right: max(clamp(14px, 2.4vw, 32px), env(safe-area-inset-right, 0px));
     bottom: calc(max(clamp(14px, 2.5vh, 28px), env(safe-area-inset-bottom, 0px)) + 40px + 12px);
@@ -128,7 +128,9 @@ html.js .il-footer-toplink { display: none !important; }
   html.js body.il-page:not(:has(.reader-shell.study-reader)) { --il-quick-lane: 56px; }
 }
 @media (max-width: 860px) {
-  html.js body.il-home .il-hero-copy { padding-inline: var(--il-quick-lane, 56px); }
+  /* Clear the floating controls without squeezing the masthead into two lines. */
+  html.js body.il-home .il-hero-copy { padding-inline: 12px; }
+  html.js body.il-home .il-hero-actions { max-width: calc(100vw - 2 * var(--il-quick-lane)); justify-content: center; }
 }
 /* The 56px project display title is a single unbreakable word: on the
    narrowest phones its old 17.6vw size ran past the reserved lane. Keep the
@@ -151,8 +153,7 @@ html.js .il-footer-cols { padding-right: 42px; }
 /* Modal overlays own the screen: the contents drawer, reader search and any
    other light-DOM dialog cover with a scrim/backdrop, so keep the pair out
    of that layer instead of letting it show dimmed behind the drawer. */
-html.js body:has(dialog[open]) .il-quick-nav,
-html.js body:has(.reader-search:not([hidden])) .il-quick-nav { display: none !important; }
+html.js body:has(dialog[open]) .il-quick-nav { display: none !important; }
 
 /* Focus mode hides all site chrome, including these two controls. */
 html.js body.reading-focus .il-quick-nav { display: none !important; }

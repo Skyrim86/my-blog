@@ -17,7 +17,7 @@
   var state = { subject: 'all', query: '' };
 
   function normalise(value) {
-    return String(value || '').trim().toLocaleLowerCase();
+    return String(value || '').normalize('NFKC').trim().toLowerCase();
   }
 
   function readURL() {
@@ -75,15 +75,17 @@
   tools.hidden = false;
   update({ url: false });
 
-  input.addEventListener('input', function () {
+  function filterInput(event) {
+    if (event.isComposing) return;
     state.query = normalise(input.value);
     update();
-  });
+  }
+  input.addEventListener('input', filterInput);
+  input.addEventListener('compositionend', filterInput);
   facets.forEach(function (button) {
     button.addEventListener('click', function () {
       state.subject = button.dataset.courseSubject;
       update();
-      input.focus({ preventScroll: true });
     });
   });
   if (clear) {
