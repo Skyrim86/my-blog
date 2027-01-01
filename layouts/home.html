@@ -45,7 +45,7 @@
   <meta property="og:image:alt" content="{{ .Site.Params.description }}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="{{ "iterlight/og-1200x630.jpg" | absURL }}">
-  <link rel="preload" href="{{ "fonts/iterlight/NotoSerifSC-VF-used-cover.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{{ "fonts/iterlight/NotoSerifSC-VF-front.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
   {{- /* Register navigation transitions before the blocking theme script.
          Otherwise a history return can reveal the document before opt-in. */}}
   {{- $vt := resources.Get "css/view-transition.css" | fingerprint }}
@@ -60,6 +60,13 @@
   <main class="il-main" id="main-content" tabindex="-1">
     <section class="il-hero" aria-labelledby="il-hero-title">
       <figure class="il-hero-art il-art-pair">
+        <svg class="il-cover-atlas" viewBox="0 0 320 110" aria-hidden="true" fill="none" stroke="currentColor">
+          <path d="M2 92Q181 89 316 4M21 95Q186 92 315 13" stroke-width=".8" stroke-opacity=".36"/>
+          <path d="M54 42L107 65L163 30L223 54L285 25" opacity=".55" stroke-dasharray="2 4"/>
+          <circle cx="54" cy="42" r="2"/><circle cx="107" cy="65" r="2.5"/><circle cx="223" cy="54" r="3"/>
+          <path fill="currentColor" stroke="none" d="M163 18Q164 29 175 30Q164 31 163 42Q162 31 151 30Q162 29 163 18ZM67 82Q68 88 74 89Q68 90 67 96Q66 90 60 89Q66 88 67 82Z"/>
+          <circle cx="285" cy="25" r="4" fill="var(--il-pink)" stroke="none"/>
+        </svg>
         <svg class="il-cover-orbit" viewBox="0 0 1440 800" preserveAspectRatio="none" aria-hidden="true">
           <path d="M758 -30 Q452 400 758 830"/>
           <path d="M735 -30 Q413 400 735 830"/>
@@ -118,10 +125,10 @@
         {{- range first 2 $orderedCourses }}
           {{- $primary := partial "course-primary-resource.html" . -}}
           {{- $progress := partial "course-progress.html" $primary.reader -}}
-          <a href="{{ $progress.home }}"><span>{{ .title }}</span><b>{{ i18n "ilRailLessons" (dict "count" $progress.published) }}</b></a>
+          <a href="{{ $progress.home }}">{{ partial "il-rail-icon.html" .id }}<span>{{ .title }}</span><b>{{ i18n "ilRailLessons" (dict "count" $progress.published) }}</b></a>
         {{- end }}
-        <a href="{{ "projects/" | relURL }}"><span>{{ i18n "roomNavProjects" }}</span><b>{{ i18n "ilAtelierCount" (dict "count" (len $projects)) }}</b></a>
-        <a href="{{ "quotes/" | relURL }}"><span>{{ i18n "roomNavQuotes" }}</span><b>{{ i18n "ilRailQuotes" }}</b></a>
+        <a href="{{ "projects/" | relURL }}">{{ partial "il-rail-icon.html" "projects" }}<span>{{ i18n "roomNavProjects" }}</span><b>{{ i18n "ilAtelierCount" (dict "count" (len $projects)) }}</b></a>
+        <a href="{{ "quotes/" | relURL }}">{{ partial "il-rail-icon.html" "quotes" }}<span>{{ i18n "roomNavQuotes" }}</span><b>{{ i18n "ilRailQuotes" }}</b></a>
         <a class="il-rail-go" href="#courses"><span>↓</span><span class="il-sr">{{ i18n "ilHeroScroll" }}</span></a>
       </div>
     </nav>
@@ -176,7 +183,7 @@
             <a class="il-btn il-btn--light" href="{{ .RelPermalink }}">{{ i18n "ilHomeFeatureOpen" }} <span class="il-arrow" aria-hidden="true">↗</span></a>
           </div>
           <a class="il-home-feature-art" href="{{ .RelPermalink }}">
-            <img src="{{ "iterlight/art/field-phase-day.webp" | relURL }}" srcset="{{ "iterlight/art/field-phase-day-820.webp" | relURL }} 820w, {{ "iterlight/art/field-phase-day.webp" | relURL }} 1640w" sizes="(max-width: 860px) 92vw, 56vw" width="1640" height="1280" loading="lazy" decoding="async" alt="{{ i18n "ilFieldArtAlt" }}">
+            <img src="{{ "iterlight/art/field-phase-day.webp" | relURL }}" srcset="{{ "iterlight/art/field-phase-day-820.webp" | relURL }} 820w, {{ "iterlight/art/field-phase-day.webp" | relURL }} 1640w" sizes="(max-width: 860px) 92vw, 56vw" width="1640" height="1280" fetchpriority="low" loading="lazy" decoding="async" alt="{{ i18n "ilFieldArtAlt" }}">
             <span>{{ i18n "ilFieldCaption" }}</span>
           </a>
         </article>

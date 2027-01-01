@@ -410,3 +410,41 @@ html[data-theme="dark"] .il-art-pair > .il-art-night { display: block; }
   html[data-theme] .il-brand .il-brand-symbol { display: none !important; }
   .il-tools { gap: 0; }
 }
+
+/* The engraved plate follows the same orbit as the cover. It lives in its
+   own grid cell so larger text, long leads and the quick controls stay clear. */
+html[data-theme] body.il-page header.il-room-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) clamp(168px, 18vw, 264px);
+  align-items: center;
+  gap: 12px clamp(28px, 5vw, 84px);
+  border-bottom: 1px solid var(--il-hair-strong);
+  padding-bottom: clamp(20px, 2vw, 32px);
+}
+.il-room-head > .il-plate {
+  grid-area: 1 / 3; width: 100%; display: block;
+  color: var(--il-blue-ink); pointer-events: none;
+}
+.il-plate-sky { opacity: .62; }
+.il-plate-accent { fill: var(--il-pink); stroke: var(--il-pink); }
+.il-room-head :is(.il-about-hero-copy, .il-library-title-row) { display: block; }
+.il-room-head :is(h1, .il-about-zh) { text-wrap: balance; }
+.il-room-head > :is(p,div) { text-wrap: pretty; }
+.il-room-head > p:last-child { margin-block: 0; justify-self: start; }
+.il-room-head h1::after { transform: rotate(8deg); }
+@media (max-width: 960px) {
+  html[data-theme] body.il-page header.il-room-head {
+    grid-template-columns: minmax(0, 1fr) clamp(78px, 25vw, 172px);
+    gap: 12px 6px;
+  }
+  .il-room-head > .il-plate { grid-area: 1 / 2; }
+  .il-room-head > :nth-child(3) { grid-column: 1 / -1; }
+}
+@media (max-width: 480px) {
+  .il-room-head > .il-plate { stroke-width: 2.3; }
+  .il-room-head .il-plate-sky { opacity: .82; }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .il-room-head .il-plate-sky { transform-origin: center; transition: transform .55s var(--il-ease); }
+  .il-room-head:hover .il-plate-sky { transform: rotate(-5deg); }
+}

@@ -23,8 +23,37 @@ def characters(path):
     return set(map(ord, unescape(text)))
 
 
+def front(path):
+    """A smaller first request for the three serif runs on the home page."""
+    html = path.read_text(encoding="utf-8")
+    sections = [
+        r'<h1\b[^>]*\bil-hero-title\b[^>]*>(.*?)</h1>',
+        r'<p\b[^>]*\bil-hero-lede\b[^>]*>(.*?)</p>',
+        r'<section\b[^>]*\bil-home-about\b[^>]*>.*?<p\b[^>]*>(.*?)</p>',
+    ]
+    codes = set()
+    for pattern in sections:
+        match = re.search(pattern, html, re.S)
+        if not match:
+            raise ValueError(f"Home typography no longer matches {pattern}")
+        codes.update(map(ord, unescape(re.sub(r'<[^>]+>', '', match[1])).strip()))
+    target = out / "NotoSerifSC-VF-front.woff2"
+    with TTFont(out / "NotoSerifSC-VF-used.woff2", recalcTimestamp=False) as font:
+        codes &= set(font.getBestCmap())
+        options = subset.Options()
+        options.layout_features = ["*"]
+        builder = subset.Subsetter(options=options)
+        builder.populate(unicodes=codes)
+        builder.subset(font)
+        font.save(target)
+    with TTFont(target) as check:
+        assert codes and codes <= set(check.getBestCmap()) and "fvar" in check
+    print(target.name, len(codes), target.stat().st_size)
+
+
 def build():
     public = root / "public"
+    front(public / "index.html")
     cover = characters(public / "index.html") | set(range(32, 127))
     rooms = set()
     for path in public.glob("*/index.html"):

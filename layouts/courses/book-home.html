@@ -52,6 +52,11 @@
     </header>
     {{- else }}
     <header class="il-course-head">
+      {{- with resources.Get (printf "images/course-covers/%s.svg" $course.id) }}
+      <div class="il-book-plate" aria-hidden="true">
+        <img src="{{ (. | fingerprint).RelPermalink }}" width="1000" height="320" alt="">
+      </div>
+      {{- end }}
       <p class="il-course-subject">{{ $subject.name }}{{ with $ed.code }} <span aria-hidden="true">/</span> {{ . }}{{ end }}</p>
       <h1>{{ $course.title }}</h1>
       {{- with $ed.latin }}<p class="il-course-latin" lang="en">{{ . }}</p>{{ end -}}

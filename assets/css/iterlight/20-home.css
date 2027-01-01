@@ -1,3 +1,12 @@
+/* The original serif with just the glyphs used on this page. Other glyphs
+   fall through to the complete family if the homepage copy changes. */
+@font-face {
+  font-family: "ITERLIGHT Front";
+  src: url("../../fonts/iterlight/NotoSerifSC-VF-front.woff2") format("woff2");
+  font-weight: 200 900; font-display: swap;
+}
+.il-home { --il-front: "ITERLIGHT Front", var(--il-serif); }
+
 /* The cover shares a curved edge with the orbital scale. Keep the portrait
    separate from the scale so Studio artwork can change without a new mask. */
 .il-hero {
@@ -14,6 +23,15 @@ html[data-theme="dark"] .il-hero { --plate: var(--il-acid); background: var(--il
   content: ""; position: absolute; inset: 0;
   background: radial-gradient(circle, var(--plate) .8px, transparent 1px) 0 0 / 16px 16px;
   opacity: .2; mask-image: linear-gradient(145deg, #000, transparent 24% 43%, #000 67%);
+}
+.il-cover-atlas {
+  position: absolute; top: 4%; right: 55%; width: min(17vw, 32vh, 300px);
+  color: var(--plate); opacity: .84;
+}
+.il-hero::after {
+  content: ""; pointer-events: none; position: absolute; inset: 0; z-index: -1;
+  background: radial-gradient(ellipse 42% 68% at 34% 105%, color-mix(in srgb, var(--il-blue) 10%, transparent), transparent),
+    radial-gradient(ellipse 32% 54% at 0 -5%, color-mix(in srgb, var(--il-cyan) 9%, transparent), transparent);
 }
 .il-hero-art { position: absolute; inset: 0; margin: 0; pointer-events: none; }
 body.il-page .il-hero-portrait {
@@ -63,12 +81,12 @@ body.il-page .il-hero-portrait {
 .il-hero-kicker a { color: inherit; text-decoration: none; }
 .il-hero-kicker a:hover { text-decoration: underline; }
 .il-hero h1 {
-  margin: clamp(14px, 2.4vh, 28px) 0 0 -.045em; font: 850 min(8vw, 15vh, 142px)/1.16 var(--il-serif);
+  margin: clamp(14px, 2.4vh, 28px) 0 0 -.045em; font: 850 min(8vw, 15vh, 142px)/1.16 var(--il-front);
   letter-spacing: -.025em; white-space: nowrap;
 }
 .il-hero-lede {
   margin-top: clamp(16px, 3vh, 32px); color: var(--il-body);
-  font: 500 clamp(15px, 1.35vw, 22px)/1.85 var(--il-serif); letter-spacing: .03em; text-wrap: balance;
+  font: 500 clamp(15px, 1.35vw, 22px)/1.85 var(--il-front); letter-spacing: .03em; text-wrap: balance;
 }
 .il-hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: clamp(22px, 4vh, 44px); }
 .il-hero-actions :is(.il-btn,.il-link) {
@@ -122,10 +140,24 @@ html[data-theme="dark"] .il-plate-toggle svg { transform: rotate(180deg); }
 }
 
 /* Quick links lead into published work even when the journal is empty. */
-.il-rail { background: var(--il-ink); color: var(--il-paper); }
+.il-rail {
+  --key-ink: #aebaff;
+  color: var(--il-night-text); background: var(--il-night);
+  box-shadow: inset 0 1px rgb(255 255 255 / .12), inset 0 -1px rgb(255 255 255 / .1);
+}
+html[data-theme="dark"] .il-rail { background: var(--il-surface); --key-ink: var(--il-acid); }
+.il-key { grid-row: 1 / 3; width: 32px; color: var(--key-ink); }
+.il-key circle { fill: var(--il-night); }
+.il-rail a:nth-child(even) .il-key { color: #ffa7ce; }
+.il-rail a:is(:hover,:focus-visible) .il-key { color: var(--il-night-text); }
+.il-rail a:not(.il-rail-go) {
+  display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto;
+  align-content: center; gap: 1px clamp(12px, 1.15vw, 18px);
+}
+.il-rail a:not(.il-rail-go) b { grid-column: 2; color: var(--il-night-muted); opacity: 1; }
 .il-rail-inner { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)) 68px; min-height: 80px; }
 .il-rail a {
-  display: flex; align-items: center; gap: 14px; min-width: 0; padding: 10px clamp(14px, 2.6vw, 52px);
+  display: flex; align-items: center; min-width: 0; padding: 10px clamp(14px, 2.6vw, 52px);
   border-left: 1px solid color-mix(in srgb, currentColor 18%, transparent); color: inherit !important; text-decoration: none;
 }
 .il-rail a:first-child { border-left: 0; padding-left: 0; }
@@ -159,9 +191,10 @@ html[data-theme="dark"] .il-plate-toggle svg { transform: rotate(180deg); }
 /* ── workshop band ───────────────────────────────────────────────────────── */
 .il-home-work {
   margin-top: clamp(34px, 4.8vw, 68px); padding-block: clamp(44px, 5.4vw, 76px) clamp(38px, 4.8vw, 66px);
-  background: var(--il-night); color: #F8F2E9;
+  background: radial-gradient(ellipse at 4% 90%, #1b205d, transparent 53%), var(--il-night);
+  color: #F8F2E9;
 }
-html[data-theme="dark"] .il-home-work { background: #07051B; border-block: 1px solid var(--il-hair); }
+html[data-theme="dark"] .il-home-work { background-color: #07051B; border-block: 1px solid var(--il-hair); }
 .il-section-head--dark { border-bottom-color: rgba(248, 242, 233, 0.42); }
 .il-section-head--dark .il-section-kicker { color: var(--il-cyan); }
 .il-section-head--dark h2 { color: #F8F2E9; }
@@ -194,11 +227,13 @@ html[data-theme="dark"] .il-home-work { background: #07051B; border-block: 1px s
   padding-block: clamp(42px, 5vw, 68px) 0;
 }
 .il-home-about h2 { margin: 0; color: var(--il-ink); font: 850 1.3rem/1.5 var(--il-sans); letter-spacing: -0.02em; }
-.il-home-about p { max-width: 42em; color: var(--il-body); font: 400 clamp(1.02rem, 1.34vw, 1.2rem)/1.85 var(--il-serif); letter-spacing: -0.012em; }
+.il-home-about p { max-width: 42em; color: var(--il-body); font: 400 clamp(1.02rem, 1.34vw, 1.2rem)/1.85 var(--il-front); letter-spacing: -0.012em; }
 .il-home-about .il-link { min-height: 36px; font-size: 13px; }
 
 /* ── responsive ──────────────────────────────────────────────────────────── */
 @media (max-width: 1120px) and (min-width: 861px) {
+  .il-rail a:not(.il-rail-go) { column-gap: 10px; }
+  .il-key { width: 27px; }
   .il-hero-actions :is(.il-btn,.il-link) { padding-inline: 14px; gap: 8px; font-size: 14px; }
   .il-rail a { padding-inline: 14px; }
   .il-course-shelf { gap: 14px; }
@@ -217,12 +252,17 @@ html[data-theme="dark"] .il-home-work { background: #07051B; border-block: 1px s
   body.il-page .il-hero-portrait { object-position: 50% 16%; clip-path: ellipse(86% 100% at 50% 0); }
   body.il-page .il-hero-portrait.il-art-night { object-position: 50% 13%; }
   .il-hero-art-credit { display: none; }
-  .il-cover-orbit { display: none; }
+  .il-cover-orbit, .il-cover-atlas { display: none; }
+  .il-hero-art::before {
+    content: ""; position: absolute; bottom: calc(-3% - 8px); left: calc(50% - 9px);
+    width: 18px; height: 18px; background: var(--plate); z-index: 2;
+    clip-path: polygon(50% 0,62% 34%,70% 40%,100% 50%,68% 60%,60% 70%,50% 100%,38% 68%,30% 60%,0 50%,30% 40%,38% 32%);
+  }
   .il-hero-art::after {
     content: ""; position: absolute; inset: -97% -36% -3%;
     border-radius: 50%; border-bottom: 1px solid var(--plate);
   }
-  .il-hero-copy { width: 100%; margin: 0; padding: 24px 16px 22px; align-items: center; text-align: center; }
+  .il-hero-copy { width: 100%; margin: 0; padding: 31px 16px 22px; align-items: center; text-align: center; }
   .il-hero-kicker { font-size: 25px; gap: 10px; }
   .il-hero-kicker::after { content: ""; width: 6vw; height: 1px; background: currentColor; }
   .il-hero h1 { margin: 9px 0 0; font-size: clamp(55px, 16.5vw, 84px); }
@@ -238,9 +278,11 @@ html[data-theme="dark"] .il-home-work { background: #07051B; border-block: 1px s
   .il-plate-toggle svg { width: 32px; height: 32px; }
   .il-plate-toggle small { display: inline; margin-left: 10px; }
   .il-rail-inner { grid-template-columns: 1fr 1fr; }
-  .il-rail a { min-height: 56px; padding: 8px 0; border: 0; gap: 8px; flex-wrap: wrap; }
+  .il-rail a { padding: 8px 0; border: 0; }
   .il-rail a:nth-child(even) { padding-left: 12px; border-left: 1px solid color-mix(in srgb,currentColor 22%,transparent); }
   .il-rail a:nth-child(n+3) { border-top: 1px solid color-mix(in srgb,currentColor 22%,transparent); }
+  .il-rail a:not(.il-rail-go) { min-height: 68px; column-gap: 9px; }
+  .il-key { width: 26px; }
   .il-rail a b { font-size: 12px; }
   .il-rail .il-rail-go { display: none; }
   .il-course-shelf { grid-template-columns: 1fr; gap: 12px; }
@@ -265,7 +307,7 @@ html[data-theme="dark"] .il-home-work { background: #07051B; border-block: 1px s
 }
 @media (max-width: 860px) and (max-height: 650px) {
   .il-hero-art { height: clamp(186px, 37svh, 236px); }
-  .il-hero-copy { padding-block: 16px; }
+  .il-hero-copy { padding-block: 24px 16px; }
   .il-hero-kicker { font-size: 22px; }
   .il-hero h1 { font-size: 50px; }
   .il-hero-actions, .il-plate-toggle { margin-top: 10px; }
@@ -273,7 +315,9 @@ html[data-theme="dark"] .il-home-work { background: #07051B; border-block: 1px s
 @media (max-width: 380px) {
   .il-hero-resume:not([hidden]) { font-size: 12px; gap: 4px; }
   .il-hero-resume svg:last-child { display: none; }
-  .il-rail a { align-items: flex-start; flex-direction: column; gap: 2px; }
+  .il-rail a:not(.il-rail-go) { column-gap: 6px; }
+  .il-rail a span { font-size: 13px; }
+  .il-key { width: 21px; }
   .il-hero-actions { gap: 7px; }
   .il-hero-actions :is(.il-btn,.il-link) { padding-inline: 8px; gap: 4px; font-size: 13px; }
   .il-plate-toggle { gap: 6px; font-size: 12px; }

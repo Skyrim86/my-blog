@@ -5,7 +5,8 @@
 {{- $others := $children -}}
 {{- with $cmc }}{{ $others = where $children "RelPermalink" "ne" .RelPermalink }}{{ end -}}
 <article class="il-atelier">
-  <header class="il-atelier-head il-shell">
+  <header class="il-atelier-head il-shell il-room-head">
+    {{ partial "il-room-plate.html" "projects" }}
     <h1>{{ .Title }}</h1>
     <div class="il-atelier-head-note">
       <p>{{ i18n "ilAtelierLead" }}</p>

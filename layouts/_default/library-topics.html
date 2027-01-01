@@ -48,12 +48,13 @@
 </article>
 {{ else }}
 <article class="il-library il-shell">
-  <header class="il-library-head">
-    <p class="il-library-kicker">{{ i18n "ilLibraryKicker" }}</p>
+  <header class="il-library-head il-room-head">
+    {{ partial "il-room-plate.html" "library" }}
     <div class="il-library-title-row">
+      <p class="il-library-kicker">{{ i18n "ilLibraryKicker" }}</p>
       <h1>{{ .Title }}</h1>
-      <p class="il-library-lead">{{ i18n "ilLibraryLead" }}</p>
     </div>
+    <p class="il-library-lead">{{ i18n "ilLibraryLead" }}</p>
   </header>
   <section class="il-library-empty" aria-labelledby="il-library-empty-title">
     <svg class="il-library-plate" viewBox="0 0 320 220" aria-hidden="true">

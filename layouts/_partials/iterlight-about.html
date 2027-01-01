@@ -17,12 +17,13 @@
 {{- $aboutNight := partial "il-art-family.html" (dict "id" $appearance.ilAboutNight "fallback" "celeste-night-r3") -}}
 {{- $aboutStudy := partial "il-art-family.html" (dict "id" $appearance.ilAboutStudy "fallback" "double-lens-study") -}}
 <article class="il-about">
-  <header class="il-about-hero il-shell">
+  <header class="il-about-hero il-shell il-room-head">
+    {{ partial "il-room-plate.html" "about" }}
     <div class="il-about-hero-copy">
       <p class="il-about-kicker">{{ i18n "ilAboutKicker" }}</p>
       <h1><span class="il-about-zh">{{ i18n "roomNavAbout" }}</span></h1>
-      <p class="il-about-lead">{{ i18n "ilAboutLead" }}</p>
     </div>
+    <p class="il-about-lead">{{ i18n "ilAboutLead" }}</p>
   </header>
 
   <section class="il-about-figures" aria-labelledby="il-about-figures-title">

@@ -1,7 +1,8 @@
 {{- define "main" }}
 {{- if not (index hugo.Data "home-cards") }}
 <article class="il-blank il-shell">
-  <header class="il-blank-head">
+  <header class="il-blank-head il-room-head">
+    {{ partial "il-room-plate.html" "collection" }}
     <h1>{{ .Title }}</h1>
     <p class="il-blank-lead">{{ i18n "ilCollectionLead" }}</p>
   </header>

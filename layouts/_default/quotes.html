@@ -1,6 +1,7 @@
 {{ define "main" }}
 <article class="il-quotes il-shell">
-  <header class="il-quotes-head">
+  <header class="il-quotes-head il-room-head">
+    {{ partial "il-room-plate.html" "quotes" }}
     <h1>{{ .Title }}</h1>
     <p class="il-quotes-lead">{{ i18n "ilQuotesLead" }}</p>
   </header>

@@ -748,3 +748,32 @@ html[data-theme] .il-course-reference {
   .il-courses .il-directory-grid { grid-template-columns: 1fr; gap: 10px; }
   .il-course-head .il-course-latin { font-size: 1.15rem; margin-top: 12px; }
 }
+
+/* Use the same artwork on the shelf and on the book's title page. */
+.il-book-plate {
+  position: relative; overflow: hidden; isolation: isolate;
+  margin-bottom: 24px; border-radius: 3px 24px 3px 3px;
+}
+.il-book-plate img { display: block; width: 100%; }
+.il-book-plate::after {
+  content: ""; position: absolute; inset: 6px;
+  border: 1px solid rgb(255 255 255 / .44); border-radius: 1px 19px 1px 1px;
+}
+@media (min-width: 900px) {
+  html[data-theme] .il-course-head:has(.il-book-plate) {
+    position: relative; padding-inline-end: 47%;
+  }
+  .il-book-plate {
+    position: absolute; right: 0; top: 50%; transform: translateY(-50%);
+    width: 42%; margin: 0; border-radius: 4px 54px 4px 4px;
+    box-shadow: 0 8px 24px rgb(15 13 62 / .12);
+  }
+  .il-book-plate::after { inset: 9px; border-radius: 2px 46px 2px 2px; }
+  .il-book-plate img { aspect-ratio: 1.85; object-fit: cover; }
+}
+html[data-theme="dark"] .il-course-actions .il-btn--quiet {
+  color: var(--il-ink) !important; background: transparent; border-color: var(--il-hair-strong);
+}
+html[data-theme="dark"] .il-course-actions .il-btn--quiet:hover {
+  color: var(--il-acid) !important; background: var(--il-wash); border-color: currentColor;
+}

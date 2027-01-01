@@ -1,0 +1,71 @@
+{{- /* Decorative printer's marks. Only the current room is rendered.
+       The geometry uses the same ink, paper and orbit as the cover. */ -}}
+<svg class="il-plate" viewBox="0 0 224 110" fill="none" stroke="currentColor" stroke-width="1.6"
+     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+  <g class="il-plate-sky">
+    <circle cx="113" cy="55" r="48" fill="currentColor" fill-opacity=".06" stroke-opacity=".23"/>
+    <circle cx="113" cy="55" r="53" stroke-dasharray=".5 5" stroke-width="1.3"/>
+    <path d="M3 70C60 91 197 62 222 34M11 75C72 98 202 63 216 50" stroke-opacity=".55" stroke-width=".9"/>
+    <path d="M26 33h8m-4-4v8m149 42h6m-3-3v6M194 14h6m-3-3v6M48 90h4m-2-2v4"/>
+    <circle cx="184" cy="57" r="3.1" fill="currentColor"/>
+    <circle cx="51" cy="50" r="2" fill="currentColor"/>
+  </g>
+  <g fill="var(--il-paper)">
+    {{- if eq . "courses" }}
+    <path d="M66 67Q86 60 110 73Q130 62 160 64L157 79Q135 78 110 87Q85 76 66 80Z"/>
+    <path d="M70 32Q94 29 111 43Q130 26 155 29V72Q132 69 111 82Q88 69 70 74Z"/>
+    <path d="M111 43V82M77 42Q91 41 103 48M77 49Q91 48 103 55M77 56Q91 55 99 61M118 61L126 51L135 55L148 40"/>
+    <path class="il-plate-accent" d="M132 32L140 30V49L136 45L132 50Z"/>
+    {{- else if eq . "library" }}
+    <g transform="rotate(-12 110 54)">
+      <rect x="72" y="29" width="19" height="54" rx="2"/><rect x="92" y="18" width="18" height="65" rx="2"/>
+      <path d="M72 38H91M72 43H91M72 75H91M92 26H110M92 72H110M92 77H110"/>
+      <path d="M110 33L127 27L146 78L129 84Z"/><path d="M113 40L130 34M125 74L142 68"/>
+      <path class="il-plate-accent" d="M101 36L105 44L101 52L97 44Z"/>
+    </g>
+    {{- else if eq . "notes" }}
+    <g transform="rotate(12 112 55)">
+      <rect x="86" y="22" width="54" height="68" rx="4"/>
+      <rect x="82" y="18" width="54" height="68" rx="4"/>
+      <path d="M92 18V86M78 29H87M78 41H87M78 53H87M78 65H87M78 77H87M100 36H123M100 44H119M100 52H124M100 60H115"/>
+      <path class="il-plate-accent" d="M119 19H126V34L122 30L119 34Z"/>
+    </g>
+    {{- else if eq . "collection" }}
+    <path d="M69 43L90 22H135L155 43L112 91Z"/>
+    <path d="M69 43H155M90 22L97 43L112 91L128 43L135 22M97 43L112 22L128 43"/>
+    <path class="il-plate-accent" d="M131 35Q132 45 142 46Q132 47 131 57Q130 47 120 46Q130 45 131 35Z"/>
+    {{- else if eq . "journal" }}
+    <path d="M66 83C68 70 125 66 132 79C138 89 95 91 102 82C108 75 142 80 157 84" fill="none"/>
+    <path d="M87 74C89 54 99 29 153 16L143 32L131 35L139 37L124 51L110 54L117 56Q108 66 87 74Z"/>
+    <path d="M79 86Q95 57 143 24M100 60L105 44M111 50L115 36M123 40L126 30"/>
+    <circle class="il-plate-accent" cx="72" cy="84" r="3"/>
+    {{- else if eq . "projects" }}
+    <path d="M74 75L111 94L151 73L111 54Z" stroke-dasharray="3 4"/>
+    <path d="M74 37L111 18L151 37L111 57Z"/><path d="M74 37L111 57L111 94L74 75Z"/>
+    <path d="M111 57L151 37V73L111 94Z" fill="var(--il-wash)"/>
+    <path d="M111 18V56M74 75L111 56L151 73M88 45L127 25M126 48V85" stroke-dasharray="2 4"/>
+    <circle class="il-plate-accent" cx="111" cy="56" r="5"/>
+    {{- else if eq . "about" }}
+    <path d="M111 4V22M103 23C85 26 80 46 81 55Q111 66 141 55C142 44 137 26 119 23Z"/>
+    <ellipse cx="111" cy="55" rx="30" ry="5"/><path d="M86 45Q88 34 98 30M111 55V68L97 91L114 99L121 72L111 68"/>
+    <path d="M111 68L105 90M113 38Q117 30 121 38T129 38"/>
+    <circle class="il-plate-accent" cx="111" cy="57" r="3"/>
+    {{- else if eq . "search" }}
+    <path d="M119 67L124 61L154 83Q156 91 149 91Z"/>
+    <circle cx="102" cy="47" r="29"/><circle cx="102" cy="47" r="24"/>
+    <path d="M87 38Q91 31 99 30"/>
+    <path class="il-plate-accent" d="M104 34Q106 45 117 47Q106 49 104 60Q102 49 91 47Q102 45 104 34Z"/>
+    {{- else if eq . "quotes" }}
+    <path d="M109 23C82 34 74 54 80 72Q87 89 103 79C114 70 108 52 93 54Q95 40 111 30Z"/>
+    <path d="M148 23C121 34 113 54 119 72Q126 89 142 79C153 70 147 52 132 54Q134 40 150 30Z"/>
+    <path class="il-plate-accent" d="M85 68Q88 78 98 74Q88 83 85 68ZM124 68Q127 78 137 74Q127 83 124 68Z"/>
+    {{- else }}
+    <path d="M88 29L121 25L153 62L122 91L86 58Z"/>
+    <path d="M84 24L115 20L147 56L116 84L81 49Z"/>
+    <circle cx="96" cy="34" r="4"/><path d="M96 34C33 7 81 2 102 20M111 42L128 61M106 49L119 64"/>
+    <circle class="il-plate-accent" cx="96" cy="34" r="2"/>
+    {{- end }}
+  </g>
+  <path fill="currentColor" stroke="none" d="M174 12Q175 26 189 27Q175 28 174 42Q173 28 159 27Q173 26 174 12ZM42 60Q43 68 51 69Q43 70 42 78Q41 70 33 69Q41 68 42 60Z"/>
+  <circle class="il-plate-accent" cx="209" cy="45" r="3"/>
+</svg>

@@ -1,6 +1,7 @@
 {{ define "main" }}
 <article class="il-search il-shell">
-  <header class="il-search-head">
+  <header class="il-search-head il-room-head">
+    {{ partial "il-room-plate.html" "search" }}
     <div>
       <p class="il-search-kicker">{{ i18n "ilSearchKicker" }}</p>
       <h1>{{ .Title }}</h1>

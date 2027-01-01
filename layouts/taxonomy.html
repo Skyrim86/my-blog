@@ -1,6 +1,7 @@
 {{- define "main" }}
 <article class="il-tags il-shell">
-  <header class="il-tags-head">
+  <header class="il-tags-head il-room-head">
+    {{ partial "il-room-plate.html" "tags" }}
     <h1>{{ .Title }}</h1>
     {{- with .Description }}<p class="il-tags-lead">{{ . }}</p>{{ end }}
   </header>

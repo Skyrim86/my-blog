@@ -16,7 +16,8 @@
 {{ partial "il-course-resume-script.html" . }}
 <article class="il-courses il-directory">
   <div class="il-shell il-directory-shell">
-    <header class="il-directory-head">
+    <header class="il-directory-head il-room-head">
+      {{ partial "il-room-plate.html" "courses" }}
       <div class="il-directory-title">
         <h1>{{ $catalog.meta.title }}</h1>
       </div>

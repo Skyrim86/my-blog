@@ -1,6 +1,7 @@
 {{ define "main" }}
 <section class="il-blank il-notes il-shell">
-  <header class="il-blank-head">
+  <header class="il-blank-head il-room-head">
+    {{ partial "il-room-plate.html" "notes" }}
     <h1>{{ .Title }}</h1>
     <p class="il-blank-lead">{{ i18n "ilNotesLead" }}</p>
   </header>

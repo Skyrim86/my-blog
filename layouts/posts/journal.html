@@ -1,7 +1,8 @@
 {{ define "main" }}
 {{- $posts := where .RegularPages "Draft" false -}}
 <article class="il-journal">
-  <header class="il-journal-head il-shell">
+  <header class="il-journal-head il-shell il-room-head">
+    {{ partial "il-room-plate.html" "journal" }}
     <h1>{{ .Title }}</h1>
     <div class="il-journal-head-note">
       <p class="il-journal-desc">{{ i18n "ilJournalLead" }}</p>
