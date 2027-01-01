@@ -19,7 +19,7 @@
   {{- end }}
   {{- $routes := slice }}
   {{- range site.Menus.main }}
-    {{- if not (in (slice "search" "collection") .Identifier) }}
+    {{- if and (not (in (slice "search" "collection") .Identifier)) (not (partial "il-room-empty.html" .Identifier)) }}
       {{- $routes = $routes | append (dict "title" .Name "permalink" .URL "key" .Identifier) }}
     {{- end }}
   {{- end }}

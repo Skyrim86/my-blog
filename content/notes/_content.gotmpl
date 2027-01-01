@@ -1,4 +1,5 @@
-{{ .AddPage (dict "kind" "section" "path" "." "layout" "notebook" "title" (i18n "studyNotes") "params" (dict "searchHidden" true "hiddenInRss" true)) }}
+{{/* 暂无公开笔记时，空段不进 sitemap；发出第一条真实笔记后删除 sitemap 这一项。 */}}
+{{ .AddPage (dict "kind" "section" "path" "." "layout" "notebook" "title" (i18n "studyNotes") "sitemap" (dict "disable" true) "params" (dict "searchHidden" true "hiddenInRss" true)) }}
 {{ $notes := hugo.Data.notebook }}
 {{ if and hugo.IsServer (eq (os.Getenv "HUGO_STUDY_PREVIEW") "1") }}{{ with hugo.Data.vaultpreview }}{{ $notes = .notes }}{{ end }}{{ end }}
 {{ range $notes }}

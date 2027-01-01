@@ -116,6 +116,9 @@ SVG 字节未改：
 - 本轮**没有替换 favicon、根目录图标、Safari mask 或 OG 分享卡**（仍为旧 Double
   Lens / 2.3 分享卡，按包说明允许保留）；`brand-wordmark-mono.svg` 随目录保留但
   当前模板未使用。关于页下方《双透镜习作》属于正式插画，按范围未动。
+  - 2027-01-01 后续：OG 分享卡已另行重绘为含“行间学社”的 C1+B2 版本
+    （`tools/iterlight/og-source.html` → `static/iterlight/og-1200x630.jpg`）；favicon、
+    根目录图标与本轮历史记录保持不变。
 - 本地工作树中另有其他会话的既有改动（`docs/ITERLIGHT-2.7-*`、
   `docs/course-collection/**`、`tools/course-catalog/test_quality_gate.py`），未纳入
   本轮、未打包提交；本轮改动仅见下表。

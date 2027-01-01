@@ -14,7 +14,9 @@ courses:
     code: STAT 501
     latin: Regression Methods
     summary: 从简单线性回归、参数估计与模型诊断，到假定检验与预测；据 Penn State STAT 501 官方讲义编校。
+    guide: 全 18 个单元：13 课 + 3 个可选专题 + 2 个附录。建议先按目录顺序读 13 课；专题与附录可按需查阅。
   time-series-analysis:
     code: STAT 510
     latin: Applied Time Series Analysis
     summary: 从自相关、ARIMA 与季节模型，到谱分析、GARCH 与阈值模型；据 Penn State STAT 510 官方讲义编校。
+    guide: 全 13 章：第 1–6 课、第 8–13 课十二个教学单元，加第 14 课复习。第 7 课 Exam Week 是行政通知，不设章节。本读本忠实翻译讲义，不含作业、练习与答案。

@@ -17,12 +17,16 @@
         <nav class="il-footer-nav" aria-label="{{ i18n "ilFooterRead" }}">
           <p class="il-footer-heading">{{ i18n "ilFooterRead" }}</p>
           {{- range $nav }}
+          {{- if not .empty }}
           <a href="{{ .url }}">{{ .name }}</a>
+          {{- end }}
           {{- end }}
         </nav>
         <nav class="il-footer-nav il-footer-nav--index" aria-label="{{ i18n "ilFooterIndex" }}">
           <p class="il-footer-heading">{{ i18n "ilFooterIndex" }}</p>
           <a href="{{ "search/" | relURL }}" data-site-search>{{ i18n "roomNavSearch" }}</a>
+          {{- if not (partial "il-room-empty.html" "notes") }}<a href="{{ "notes/" | relURL }}">{{ i18n "roomNavNotes" }}</a>{{ end }}
+          {{- if not (partial "il-room-empty.html" "collection") }}<a href="{{ "collection/" | relURL }}">{{ i18n "roomNavCollection" }}</a>{{ end }}
           <a href="{{ "tags/" | relURL }}">{{ i18n "roomNavTags" }}</a>
           <a href="{{ "quotes/" | relURL }}">{{ i18n "roomNavQuotes" }}</a>
           <a class="il-footer-toplink" href="#top">{{ i18n "ilTopLink" }} <span aria-hidden="true">↑</span></a>
@@ -35,4 +39,6 @@
     </div>
   </div>
 </footer>
+{{- $menuJS := resources.Get "js/site-menu.js" | minify | fingerprint }}
+<script defer src="{{ $menuJS.RelPermalink }}" integrity="{{ $menuJS.Data.Integrity }}" crossorigin="anonymous"></script>
 {{ partial "quick-nav.html" . }}

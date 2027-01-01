@@ -1,0 +1,10 @@
+{{- /* 空栏目判定：只认“有公开内容页”的房间。
+       posts/library/notes/collection 在筹备期没有任何公开页面，不适合出现在
+       主导航里。内容一出现（哪怕只有一篇）就应重新出现，因此不写死在菜单配置里。
+       只对这四个可选房间做判定；课程/工坊/关于始终有页面。 */ -}}
+{{- $id := . -}}
+{{- $empty := false -}}
+{{- if in (slice "library" "posts" "notes" "collection") $id -}}
+  {{- $empty = eq (len (where site.RegularPages "Section" $id)) 0 -}}
+{{- end -}}
+{{- return $empty -}}

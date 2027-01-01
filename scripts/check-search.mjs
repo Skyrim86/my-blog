@@ -91,8 +91,9 @@ if (![1, 2].every(n => hits.some(h => h.permalink.endsWith('/lesson-0' + n + '/'
 if (findReaderPages(books, 'zzqqxx').length) throw new Error('不存在的词不应命中读本搜索');
 if (!findReaderPages(books, '最小 二乘').length) throw new Error('读本内搜索仍不支持空格分开的中文词');
 
-// 首屏不再预取索引。第一次查询先取主索引 + 术语；读本全文按课程分片，
-// 只在主索引的完整命中指向某门课时才取该课程的分片，必要时再补其余课程。
+// 首屏不再预取索引。第一次查询先取主索引 + 术语；读本全文按课程分片：
+// 只要查询命中任一课程页（或没有完整命中），就并行取全部已发布课程的分片；
+// 只命中标签/项目等非课程页时保持旧快路径，不取课程全文。
 const basePayload = gzipSync(readFileSync(join(out, 'index.json'))).length +
   gzipSync(readFileSync(resourcePath(termsURL))).length;
 const shardBytes = installed.map((name) => gzipSync(readFileSync(join(out, 'search', name))).length);
@@ -247,3 +248,307 @@ for (const [query, expected] of cases) {
 }
 console.log(`▸ 常用查询 Top 3：${newTop}/${primaryCases}${old ? '，旧版 ' + oldTop + '/' + primaryCases : ''}`);
 process.exitCode = failed ? 1 : 0;
+
+// ---------------------------------------------------------------------------
+// 运行时回归：直接执行构建出的 search.<hash>.js（含 Fuse 与 fastsearch），
+// 用最小 DOM 桩在 Node 里重放真实查询。静态索引检查发现不了“主索引已有完整
+// 命中就不再取另一门课分片”这类加载策略回归，所以这里必须跑真实运行时：
+// Cochrane-Orcutt 在 all/courses 范围下都要同时返回回归专题 2 与 TS 第 8 课；
+// 只命中标签/项目时不额外拉课程全文分片。DOM 桩只实现 fastsearch.js 用到
+// 的那部分 API，避免给校验引入 jsdom / Playwright 依赖。
+
+class RuntimeNode {
+    constructor(tag = '#text', text = '') {
+        this.tagName = String(tag).toUpperCase();
+        this.children = [];
+        this.parentNode = null;
+        this.attributes = new Map();
+        this.dataset = {};
+        this.listeners = new Map();
+        this.className = '';
+        this.id = '';
+        this.href = '';
+        this.value = '';
+        this.maxLength = 0;
+        this.hidden = false;
+        this.disabled = false;
+        this._text = text;
+        this.isFragment = tag === '#fragment';
+    }
+    get textContent() { return this._text + this.children.map((child) => child.textContent).join(''); }
+    set textContent(value) { this._text = String(value ?? ''); this.children = []; }
+    get childElementCount() { return this.children.filter((child) => child.tagName !== '#TEXT').length; }
+    append(...nodes) { for (const node of nodes) this._insert(node); }
+    _insert(node) {
+        if (node == null) return;
+        if (typeof node === 'string') {
+            const text = new RuntimeNode('#text', node);
+            text.parentNode = this;
+            this.children.push(text);
+            return;
+        }
+        if (node.isFragment) {
+            for (const child of [...node.children]) this._insert(child);
+            node.children = [];
+            return;
+        }
+        if (node.parentNode) node.remove();
+        node.parentNode = this;
+        this.children.push(node);
+    }
+    remove() {
+        if (!this.parentNode) return;
+        const at = this.parentNode.children.indexOf(this);
+        if (at >= 0) this.parentNode.children.splice(at, 1);
+        this.parentNode = null;
+    }
+    _siblings(nodes, offset) {
+        if (!this.parentNode) return;
+        const parent = this.parentNode;
+        let at = parent.children.indexOf(this) + offset;
+        for (const raw of nodes) {
+            for (const item of (raw?.isFragment ? [...raw.children] : [raw])) {
+                if (item == null) continue;
+                const node = typeof item === 'string' ? new RuntimeNode('#text', item) : item;
+                if (node.parentNode) node.remove();
+                node.parentNode = parent;
+                parent.children.splice(at++, 0, node);
+            }
+        }
+    }
+    before(...nodes) { this._siblings(nodes, 0); }
+    after(...nodes) { this._siblings(nodes, 1); }
+    replaceChildren(...nodes) {
+        for (const child of this.children) child.parentNode = null;
+        this.children = [];
+        this._text = '';
+        this.append(...nodes);
+    }
+    setAttribute(name, value) {
+        this.attributes.set(name, String(value));
+        if (name === 'href') this.href = String(value);
+        if (name === 'class') this.className = String(value);
+        if (name === 'id') this.id = String(value);
+    }
+    getAttribute(name) {
+        if (this.attributes.has(name)) return this.attributes.get(name);
+        return name === 'href' && this.href ? this.href : null;
+    }
+    removeAttribute(name) { this.attributes.delete(name); }
+    addEventListener(type, fn) {
+        if (!this.listeners.has(type)) this.listeners.set(type, []);
+        this.listeners.get(type).push(fn);
+    }
+    matches(selector) {
+        if (selector.startsWith('.')) return this.className.split(/\s+/).includes(selector.slice(1));
+        if (selector.startsWith('#')) return this.id === selector.slice(1);
+        if (selector.startsWith('[')) {
+            const match = selector.match(/^\[([^=\]]+)(?:=["']?([^"'\]]*)["']?)?\]$/);
+            return Boolean(match && this.attributes.has(match[1]) && (match[2] === undefined || this.attributes.get(match[1]) === match[2]));
+        }
+        return this.tagName === selector.toUpperCase();
+    }
+    querySelectorAll(selector) {
+        const out = [];
+        const walk = (node) => {
+            for (const child of node.children) {
+                if (child.tagName !== '#TEXT' && child.matches(selector)) out.push(child);
+                walk(child);
+            }
+        };
+        walk(this);
+        return out;
+    }
+    querySelector(selector) { return this.querySelectorAll(selector)[0] || null; }
+    contains(node) {
+        for (let at = node; at; at = at.parentNode) if (at === this) return true;
+        return false;
+    }
+    focus() {}
+    scrollIntoView() {}
+}
+
+class RuntimeSelect extends RuntimeNode {
+    constructor() {
+        super('select');
+        this.options = [];
+        this._value = '';
+    }
+    add(option) { this.options.push(option); }
+    get selectedIndex() { return this.options.findIndex((option) => String(option.value) === String(this._value)); }
+    get value() { return this._value; }
+    set value(value) {
+        this._value = (this.options || []).some((option) => String(option.value) === String(value)) ? String(value) : '';
+    }
+}
+
+class RuntimeDocument {
+    constructor(dataset) {
+        this.activeElement = null;
+        this.configElement = new RuntimeNode('script');
+        this.configElement.dataset = dataset;
+        this.box = new RuntimeNode('div');
+        this.box.id = 'searchbox';
+        this.input = new RuntimeNode('input');
+        this.input.maxLength = 64;
+        this.list = new RuntimeNode('ul');
+        this.list.id = 'searchResults';
+        this.box.append(this.input, this.list);
+    }
+    querySelector(selector) {
+        if (selector === '[data-search-index]') return this.configElement;
+        return null;
+    }
+    getElementById(id) { return id === 'searchbox' ? this.box : null; }
+    createElement(tag) { return String(tag).toLowerCase() === 'select' ? new RuntimeSelect() : new RuntimeNode(tag); }
+    createDocumentFragment() { return new RuntimeNode('#fragment'); }
+}
+
+function runtimeAttributes(tag) {
+    const attributes = {};
+    for (const match of tag.matchAll(/([a-z0-9-]+)=(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi)) {
+        attributes[match[1].toLowerCase()] = match[2] ?? match[3] ?? match[4];
+    }
+    return attributes;
+}
+
+function runtimeLinks(node, out = []) {
+    for (const child of node.children) {
+        if (child.tagName === 'A') out.push(child.href);
+        runtimeLinks(child, out);
+    }
+    return out;
+}
+
+async function runSearchRuntime(query, scope) {
+    const html = readFileSync(join(out, 'search', 'index.html'), 'utf8');
+    const configTag = html.match(/<script\b[^>]*\bdata-search-index=[^>]*>/)?.[0];
+    if (!configTag) throw new Error('搜索页缺少 data-search-index 脚本');
+    const dataset = {};
+    for (const [name, value] of Object.entries(runtimeAttributes(configTag))) {
+        if (!name.startsWith('data-')) continue;
+        dataset[name.slice(5).replace(/-([a-z])/g, (_, char) => char.toUpperCase())] = value;
+    }
+    const siteBase = dataset.searchIndex.replace(/index\.json$/, '');
+    const toFile = (url) => {
+        const pathname = decodeURIComponent(new URL(url, 'https://local.invalid/').pathname);
+        if (!pathname.startsWith(siteBase)) throw new Error('搜索资源不在站点子路径下：' + url);
+        return join(out, pathname.slice(siteBase.length));
+    };
+    const bundleTag = [...html.matchAll(/<script\b[^>]*>/gi)]
+        .map((match) => match[0])
+        .find((tag) => /\/assets\/js\/search\.[0-9a-f]+\.js/.test(runtimeAttributes(tag).src || ''));
+    if (!bundleTag) throw new Error('搜索页未找到 search.<hash>.js 运行时');
+    const bundleFile = toFile(runtimeAttributes(bundleTag).src);
+    if (!existsSync(bundleFile)) throw new Error('搜索运行时文件不存在：' + bundleFile);
+
+    const requests = [];
+    const doc = new RuntimeDocument(dataset);
+    const location = new URL('http://127.0.0.1:8841' + siteBase + 'search/');
+    if (query) location.searchParams.set('q', query);
+    if (scope && scope !== 'all') location.searchParams.set('scope', scope);
+    const sandbox = {
+        document: doc,
+        location,
+        history: { state: undefined, replaceState() {} },
+        matchMedia: () => ({ matches: false }),
+        Option: class Option {
+            constructor(text, value) { this.text = text; this.value = value; }
+        },
+        fetch: async (input) => {
+            const raw = String(input);
+            const url = new URL(raw, location.href);
+            requests.push(url.pathname + url.search);
+            const file = toFile(raw);
+            if (!existsSync(file)) return { ok: false, status: 404, json: async () => ({}) };
+            const text = readFileSync(file, 'utf8');
+            return { ok: true, status: 200, json: async () => JSON.parse(text) };
+        },
+        URL,
+        URLSearchParams,
+        setTimeout,
+        clearTimeout,
+        console,
+        queueMicrotask,
+    };
+    runInNewContext(readFileSync(bundleFile, 'utf8'), sandbox, { filename: bundleFile });
+
+    const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+    const deadline = Date.now() + 15000;
+    while (Date.now() < deadline) {
+        const feedback = doc.box.querySelector('[role="status"]')?.textContent || '';
+        const busy = doc.list.getAttribute('aria-busy') === 'true';
+        if (!busy && doc.list.dataset.mode === 'results' && feedback &&
+            feedback !== dataset.loading && feedback !== dataset.quick &&
+            (doc.list.childElementCount > 0 || feedback === dataset.none || feedback === dataset.indexError)) {
+            return { feedback, paths: runtimeLinks(doc.list).map((href) => new URL(href).pathname), requests };
+        }
+        await sleep(5);
+    }
+    throw new Error(`运行时搜索未在 15 秒内结束：${query} (${scope})`);
+}
+
+const runtimeBookPaths = new Set(Object.values(bookMap).flat()
+    .map((url) => decodeURIComponent(new URL(url, 'https://local.invalid/').pathname)));
+const runtimeCombinedPath = decodeURIComponent(new URL(booksURL, 'https://local.invalid/').pathname);
+const runtimeMainHits = createSearchEngine(main, Fuse).searchDetailed('Cochrane-Orcutt');
+if (!runtimeMainHits.some((hit) => hit.page.permalink.endsWith('/courses/regression-analysis/optional-topic-02/')) ||
+    runtimeMainHits.some((hit) => hit.page.permalink.endsWith('/courses/time-series-analysis/lesson-08/'))) {
+    throw new Error('Cochrane-Orcutt 跨课程运行时用例的前提已变：主索引应只有回归专题 2、不应已有 TS 第 8 课');
+}
+const runtimeCases = [
+    {
+        name: '全站 Cochrane-Orcutt 跨课程召回',
+        query: 'Cochrane-Orcutt',
+        scope: 'all',
+        expect: ['/courses/regression-analysis/optional-topic-02/', '/courses/time-series-analysis/lesson-08/'],
+        shards: 'all',
+    },
+    {
+        name: '课程范围 Cochrane-Orcutt 跨课程召回',
+        query: 'Cochrane-Orcutt',
+        scope: 'courses',
+        expect: ['/courses/regression-analysis/optional-topic-02/', '/courses/time-series-analysis/lesson-08/'],
+        shards: 'all',
+    },
+    {
+        name: '课程目录命中仍排第一并取全部分片',
+        query: '回归分析',
+        scope: 'all',
+        expect: ['/courses/regression-analysis/'],
+        first: '/courses/regression-analysis/',
+        shards: 'all',
+    },
+    {
+        name: '标签/项目命中保留快路径，不拉课程全文',
+        query: 'Go',
+        scope: 'all',
+        expect: ['/tags/go-template/', '/projects/my-blog/'],
+        shards: 'none',
+    },
+];
+for (const item of runtimeCases) {
+    const result = await runSearchRuntime(item.query, item.scope);
+    const requested = result.requests.map((url) => decodeURIComponent(new URL(url, 'https://local.invalid/').pathname));
+    for (const expected of item.expect) {
+        if (!result.paths.some((path) => path.endsWith(expected))) {
+            throw new Error(`${item.name} 缺少命中：${expected}；实际：${result.paths.join(' | ')}`);
+        }
+    }
+    if (item.first && !result.paths[0]?.endsWith(item.first)) {
+        throw new Error(`${item.name} 首条不再是 ${item.first}：${result.paths[0] || '无结果'}`);
+    }
+    if (requested.includes(runtimeCombinedPath)) {
+        throw new Error(`${item.name} 不应加载合并读本索引 textbooks-reader`);
+    }
+    if (item.shards === 'all') {
+        for (const shard of runtimeBookPaths) {
+            if (!requested.includes(shard)) throw new Error(`${item.name} 未加载课程分片：${shard}`);
+        }
+    } else {
+        for (const shard of runtimeBookPaths) {
+            if (requested.includes(shard)) throw new Error(`${item.name} 不应加载课程分片：${shard}`);
+        }
+    }
+    console.log(`✓ 运行时 · ${item.name} · ${result.feedback} · 请求 ${requested.length} 个 JSON`);
+}

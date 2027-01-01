@@ -1,6 +1,6 @@
 # 架构与仓库布局
 
-博客的目录、组件和设计说明。**2026-12-19 起公开品牌、首页与装帧的现行入口是 [行间学社 · PALIMPSEST](interlinear.md)**；[旧潮汐装帧](folio.md)已归档。管理端现行外壳见 [行间 · 校勘台](admin.md) §0。下文带日期的记录反映当时实现，遇到旧 Tidal Folio / 57 张卡 / 鱼鸟换场的叙述以 `interlinear.md` 与源码为准。
+博客的目录、组件和设计说明。**当前公开品牌、首页与装帧的入口是 [ITERLIGHT · 迭光](ITERLIGHT-Visual-Identity-and-Design-System.md)**；[interlinear.md](interlinear.md) 与 [folio.md](folio.md) 只作历史回看。管理端现行外壳见 [行间 · 校勘台](admin.md) §0。下文带日期的记录反映当时实现，遇到旧 Tidal Folio / 57 张卡 / 鱼鸟换场的叙述以现行视觉规范与源码为准；校验清单以 `.github/actions/validate/action.yml` 与 `node scripts/check-consistency.mjs` 为准（下文较早的 15 项列表是历史概览）。
 
 ## 1. 一眼看懂
 
@@ -52,7 +52,7 @@ my-blog/
 │   │   ├── 19-nav-px.css      #     导航图标蒙版（见第 6 节）
 │   │   ├── 22-reveal.css      #     滚动出现动画（配对脚本：assets/js/reveal.js）
 │   │   ├── 26-lightbox.css    #     正文图片灯箱（配对脚本：assets/js/lightbox.js）
-│   │   └── 27-bento.css       #     关于页的拼贴 Bento（模板 _shortcodes/bento.html，数据 data/about-bento.yaml）
+│   │   └── 27-bento.css       #     历史：已随 2027-01-01 关于页收口删除；入口清单由 60-about.css 渲染
 │   ├── css/decks/             #   **只有首页与收藏库**加载（extend_head.html 按页条件外链，见 features.md 追加十）
 │   │   ├── 20-card-ornaments.css # **生成物**：卡面纹样令牌（data-URI SVG，由 tools/cards/make-ornaments.py 产出，不要手改）
 │   │   ├── 21-card-deck.css   #     首页卡片组 + 收藏库卡片墙 + 3D 弹层
@@ -113,7 +113,7 @@ my-blog/
 │   ├── cs-toolbox.json        #   CS 卡（手写维护，页面由 scripts/gen-cards.mjs 生成）
 │   ├── card-parents.yaml      #   卡片的主次关系：附属结论挂在哪张主卡下面
 │   ├── home-cards.yaml        #   首页卡片组清单（**单一事实源**：tools/cards/make-cards.py 按它出卡面）
-│   ├── about-bento.yaml       #   关于页拼贴的瓦片清单（_shortcodes/bento.html 读它）
+│   ├── about-bento.yaml       #   关于页“本站有什么”入口清单（iterlight-about.html 读它）
 │   └── rank-scores.json       #   卡片等级评分（由 scripts/rank-deck.py 生成）
 ├── i18n/zh.toml               # 站点级 UI 文案（与主题 i18n 合并，同名覆盖）
 ├── layouts/
@@ -141,7 +141,7 @@ my-blog/
 │   │   ├── card.html          #   引用一张数学/CS 卡片（渲染成索引卡 + 弹窗）
 │   │   ├── tool.html          #   工具卡（正交表的行内引用）
 │   │   ├── thm.html           #   定理 / 定义等环境块
-│   │   └── bento.html         #   关于页的拼贴（读 data/about-bento.yaml）
+│   │   └── （bento.html 已于 2027-01-01 删除；关于页入口现由 iterlight-about.html 渲染）
 │   └── _partials/             # 全部自定义模板（注意是 _partials 带下划线）
 │       ├── extend_head.html   #   覆盖主题 hook：JS 接线 + KaTeX 样式 + 背景图 CSS
 │       ├── extend_footer.html #   覆盖主题 hook：右下角看板娘
@@ -290,7 +290,7 @@ my-blog/
 | `[params.cover]` | `responsiveImages`、`linkFullImages`（点击封面看原图）开启 |
 | `[params.giscus]` | 评论全部参数；`mapping='pathname'` 按 URL 关联 Discussion（2026-09-18 从 `'title'` 改来：数值分析两章的「学习笔记」「作业」同名，按标题关联会把两页的评论并成一条）；`theme='light'` 是初始值，实际由同步脚本动态切换 |
 | `[params.profileMode]` | **首页是 Profile Mode**（头像 + 标题 + 副标题，无按钮）；要加按钮用 `[[params.profileMode.buttons]]` |
-| `[[menu.main]]` | 8 个导航项，weight 十进位留插入空间：首页(10)/数学库(15)/CS 库(16)/课程(20)/项目(30)/标签(60)/搜索(70)/关于(80)。**40 与 50 是空出来的**——40 原来放「文章」，2026-09-18 摘掉（`/posts/` 下 0 篇文章，点进去是空列表页，与归档页同一口径；section 与 `content/posts/_index.md` 都保留，写第一篇后按 weight=40 加回）；50 原来放「归档」，2026-09-15 删除（`mainSections=['posts']` 而当时同样 0 篇，页面渲染出来只有标题和 RSS 图标；想恢复就把 `content/archives.md` 加回来，主题自带 `layouts/archives.html`） |
+| `[[menu.main]]` | 菜单登记 10 个入口（首页/收藏馆/知识库/笔记/课程/工坊/手记/标签/搜索/关于，weight 留插入空间）。**2027-01-01 起** `il-nav-items.html` 只把非空的 课程/工坊/关于 放进主导航与页脚阅读列；空的知识库/手记/笔记/收藏馆在全站目录里标「筹备中」，有公开内容自动恢复为链接；标签/语录/搜索/RSS 在全站目录与页脚索引列。首页与主导航的页脚都共享同一条菜单配置，改名称/顺序只改这里 |
 | `[markup.highlight]` | monokai 主题，行号开启 |
 | `[markup.goldmark.extensions.passthrough]` | 公式的 delimiters（`$`、`$$`、`\(\)`、`\[\]`）——**单 `$` 必须显式写**，passthrough 默认不含它。改这里要同步看 `layouts/_markup/render-passthrough.html` |
 | `[imaging]` | 图片质量 75、lanczos |
@@ -298,7 +298,9 @@ my-blog/
 
 ### 站内搜索
 
-`layouts/index.json` 从课程库 YAML 取课程号和正式资源名称；普通页正文由 `search-text.html` 从源 Markdown 去公式后取全文，单页前 12000 字随主索引下发，余下部分写成带指纹的 `search/deep/…json`，只在当前索引没有完整命中时补取。读本只从已发布教材数据生成 `search/<reader>-book.<hash>.json`（`_partials/book-search-index-for.html`，同一份代码也生成合并兜底索引 `textbooks-reader`），与主索引按固定链接合并去重。2.2 起搜索页首屏**不预加载** `index.json`；第一次查询先取主索引与术语（约 123 KiB gzip），再按主索引完整命中指向的课程取对应读本分片（2.8 的 18 单元 STAT 501 实测单课程最大约 266 KiB），必要时补其余课程；两门课全量最坏约 459 KiB gzip（预算：首包 160 / 单课程 320 / 最坏 512 KiB）。主索引、术语与分片都不含按需长尾。搜索页用 `data-books-map` 绑定课程 → 分片的指纹 URL；无映射时仍可回退到合并读本索引。
+`layouts/index.json` 从课程库 YAML 取课程号和正式资源名称；普通页正文由 `search-text.html` 从源 Markdown 去公式后取全文，单页前 12000 字随主索引下发，余下部分写成带指纹的 `search/deep/…json`，只在当前索引没有完整命中时补取。读本只从已发布教材数据生成 `search/<reader>-book.<hash>.json`（`_partials/book-search-index-for.html`，同一份代码也生成合并兜底索引 `textbooks-reader`），与主索引按固定链接合并去重。2.2 起搜索页首屏**不预加载** `index.json`；第一次查询先取主索引与术语（约 123 KiB gzip）。
+
+2027-01-01 起 `fastsearch.js` 的分片策略改为：若查询范围是 `courses`，或 `all` 下主索引的任一命中落在课程页，则并行加载所有已发布课程的全文分片（不能只取主索引命中指向的那一门——`Cochrane-Orcutt` 就是另一门课正文命中、主索引只在回归专题 2 命中的反例）；若完整命中全部落在标签/项目等非课程页，则保留不拉课程分片的快路径。两门课全量最坏约 460 KiB gzip（预算：首包 160 / 单课程 320 / 最坏 512 KiB）。`scripts/check-search.mjs` 除静态索引检查外，还用真实构建的搜索 bundle 在 Node 里跑运行时回归（跨课程召回、课程目录、标签/项目快路径、读本内搜索）。
 
 `assets/js/search-rank.mjs` 是排序、中文词项、摘录与旧字段兼容的唯一实现：归一后用分词器切词，连续单字合词、二元组在无分词器时兜底；多词先完整覆盖，再按标题、课程号、关键词、层级、摘要和正文计权，英数拼写错误仍只在精确结果为空时交给主题内置 Fuse。`fastsearch.js` 合并普通页、已取到的读本分片与术语并渲染至多两条上下文，结果链接带 `find` 与 `hit`；`search-landing.js` 只在落地页带 `find` 时运行，滚到对应块、聚焦并用 `mark` 标词，不动公式内部。全部文案走 i18n，查询只在网址和标签页历史里，不写存储。
 

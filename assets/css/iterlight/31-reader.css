@@ -26,6 +26,11 @@
    3.7:1). Lift the gutter to a readable warm grey without changing tokens. */
 html[data-theme] .highlight [style*="color:#7f7f7f"] { color: #a8a79d !important; }
 html[data-theme] .highlight [style*="color:#75715e"] { color: #b3ad98 !important; }
+/* Monokai pink (#f92672 on #272822) is 3.93:1, below AA at code size. Lift
+   only that token to the same hue at 5.18:1 inside reader documents; other
+   code tokens and the code surface stay exactly as Chroma rendered them. */
+html[data-theme] body.il-page .reader-main .post-content .highlight [style*="color:#f92672"],
+html[data-theme] body.il-page .reader-main .post-content .highlight [style*="color: #f92672"] { color: #ff6188 !important; }
 /* A clipped, in-flow label for MathML-only <th> cells: readable to assistive
    tech and axe, but never an absolutely positioned overflow escape. */
 html[data-theme] .reader-content .table-math-label {
@@ -186,7 +191,7 @@ html[data-theme] body.il-page .study-reader > .reader-side {
 
 /* Mobile drawer is the same navigation tree in a native modal. */
 dialog.study-drawer {
-  width: min(360px, 88vw); max-width: none; height: 100dvh; max-height: 100dvh;
+  width: min(360px, 100vw); max-width: 100vw; height: 100dvh; max-height: 100dvh;
   margin: 0; padding: 0; color: var(--il-body); background: var(--il-surface);
   border: 0; border-right: 1px solid var(--il-hair-strong);
   box-shadow: 16px 0 50px -28px rgba(9, 8, 25, .65);
@@ -194,8 +199,16 @@ dialog.study-drawer {
 dialog.study-drawer::backdrop { background: rgba(9, 8, 25, .5); }
 dialog.study-drawer .reader-side {
   position: static; display: flex; flex-direction: column;
-  width: 100%; height: 100%; max-height: none; padding: 20px 18px 28px;
-  overflow-y: auto; border: 0; background: var(--il-surface);
+  width: 100%; height: 100%; max-height: none; padding: 0 18px 28px;
+  overflow-y: auto; overscroll-behavior: contain; border: 0; background: var(--il-surface);
+}
+/* The drawer auto-scrolls to the current unit when it opens. Keep the title
+   and the native close control in view by sticking the header inside that
+   scroll container, so the chapter list passes underneath it. */
+dialog.study-drawer .study-side-head {
+  position: sticky; top: 0; z-index: 4; flex: none;
+  margin: 0 -18px 12px; padding: 14px 18px 12px;
+  background: var(--il-surface);
 }
 html[data-theme] body.il-page.reading-focus dialog.study-drawer[open] > #book-contents { display: flex !important; }
 dialog.study-drawer .study-collapse { display: none; }
@@ -204,6 +217,18 @@ dialog.study-drawer .study-close {
   width: 40px; height: 40px; margin-left: 2px;
   color: var(--il-ink); text-decoration: none; font: 400 24px/1 var(--il-sans);
   border: 1px solid var(--il-hair); border-radius: 50%;
+}
+/* A modal dialog owns the viewport. Hide the fixed reader/search rail while
+   the contents drawer is open: leaving it visible over the backdrop made it
+   look clickable, but those clicks landed on the scrim and closed the drawer.
+   The quick up/down pair already hides through quick-nav.css; repeat it here
+   so the guarantee does not depend on that sheet's load order. */
+html[data-theme] body.il-page:has(dialog.study-drawer[open]) .main:has(> .reader-shell.study-reader) > .reading-controls {
+  visibility: hidden; pointer-events: none;
+}
+html[data-theme] body.il-page:has(dialog.study-drawer[open]) .il-quick-nav { display: none !important; }
+@media (max-width: 380px) {
+  dialog.study-drawer { width: 100vw; border-right: 0; }
 }
 
 /* ── Article sheet and typographic hierarchy ───────────────────────────── */
@@ -232,6 +257,12 @@ html[data-theme] body.il-page .reader-shell.study-reader > .reader-main {
 html[data-theme="dark"] body.il-page .reader-shell.study-reader > .reader-main {
   background: var(--il-surface); color: var(--il-body);
 }
+/* The reader's "skip to text" target (baseof link) lands on the article
+   itself. Reserve the sticky header's height and show a keyboard focus ring
+   without putting the article in the normal tab order. */
+html[data-theme] body.il-page #study-text { scroll-margin-top: calc(var(--il-header-h, 72px) + 16px); }
+html[data-theme] body.il-page #study-text:focus { outline: none; }
+html[data-theme] body.il-page #study-text:focus-visible { outline: 2px solid var(--il-focus); outline-offset: 3px; }
 .reader-main[data-leading="compact"] { --reader-leading: 1.72; }
 .reader-main[data-leading="normal"] { --reader-leading: 1.88; }
 .reader-main[data-leading="relaxed"] { --reader-leading: 2.08; }
@@ -434,6 +465,21 @@ html[data-theme] body.il-page .reader-main .post-content thead th {
 html[data-theme] body.il-page .reader-main .post-content tbody tr:nth-child(even) td,
 html[data-theme="dark"] body.il-page .reader-main .post-content tbody tr:nth-child(even) td { background: transparent; }
 html[data-theme] body.il-page .reader-main .post-content tbody tr:hover td { background: var(--il-wash); }
+/* Only tables that reader-scroll.js has measured as genuinely wider than the
+   column pin their first column. The cell needs an opaque surface so scrolled
+   numbers never show through the row label; narrow tables keep their layout. */
+html[data-theme] body.il-page .reader-main .post-content .reader-scroll[data-overflow="true"] > .table-scroll > table > :is(thead, tbody, tfoot) > tr > :first-child {
+  position: sticky; left: 0; z-index: 2;
+  background-color: var(--il-surface);
+  box-shadow: inset -1px 0 0 var(--il-hair);
+}
+html[data-theme] body.il-page .reader-main .post-content .reader-scroll[data-overflow="true"] > .table-scroll > table > thead > tr > :first-child {
+  background-color: var(--il-paper); z-index: 3;
+}
+html[data-theme] body.il-page .reader-main .post-content .reader-scroll[data-overflow="true"] > .table-scroll > table > tbody > tr:hover > :first-child {
+  background-color: var(--il-surface);
+  background-image: linear-gradient(var(--il-wash), var(--il-wash));
+}
 
 /* Figures: plots/outputs are reference material, captions follow the sans UI. */
 html[data-theme] body.il-page .reader-main .post-content figure,
@@ -451,8 +497,11 @@ html[data-theme] body.il-page .reader-main .post-content figcaption {
   font: 500 .72em/1.65 var(--il-sans); letter-spacing: .02em; text-align: center;
 }
 
-/* Tight Markdown lists omit the paragraph wrapper. Constrain their inline
-   formulas to the indented text column just like formulas inside paragraphs. */
+/* Inline math is native inline math by default. reader-scroll.js marks only a
+   formula that is actually wider than its text column and gives that one a
+   keyboard stop and label; the old rule made every formula a scroll container
+   (hundreds of false scroll regions and tab stops). Keep that old behaviour
+   only as the no-script fallback, so content is still reachable without JS. */
 html[data-theme] body.il-page .reader-main .post-content .katex { font-size: 1.06em; }
 html[data-theme] body.il-page .reader-main .post-content .katex-display {
   margin: 1.05em 0; padding: .15em 0; overflow-x: auto; overflow-y: hidden;
@@ -460,13 +509,51 @@ html[data-theme] body.il-page .reader-main .post-content .katex-display {
 }
 html[data-theme] body.il-page .reader-main .post-content p .katex,
 html[data-theme] body.il-page .reader-main .post-content :is(li, dd) > .katex {
-  display: inline-block; max-width: 100%; overflow-x: auto; overflow-y: hidden;
-  white-space: nowrap; vertical-align: middle; overscroll-behavior-x: contain;
+  display: inline-block; vertical-align: middle; white-space: nowrap;
+}
+html[data-theme] body.il-page .reader-main .post-content .katex.il-katex-wide {
+  display: inline-block; vertical-align: middle;
+  max-width: 100%; overflow-x: auto; overflow-y: hidden;
+  white-space: nowrap; overscroll-behavior-x: contain;
+}
+@media (scripting: none) {
+  html[data-theme] body.il-page .reader-main .post-content p .katex,
+  html[data-theme] body.il-page .reader-main .post-content :is(li, dd) > .katex {
+    max-width: 100%; overflow-x: auto; overflow-y: hidden;
+    white-space: nowrap; overscroll-behavior-x: contain;
+  }
 }
 html[data-theme] body.il-page .reader-main .post-content .katex-display .katex {
   display: inline; max-width: none; overflow: visible;
 }
 html[data-theme] body.il-page .reader-main .post-content .katex .text { font-family: KaTeX_Main, "Times New Roman", "ITERLIGHT Serif", "Noto Serif SC", serif; }
+
+/* Runtime horizontal-scroll affordance for wide tables and display formulas:
+   a fading right edge plus a quiet hint sitting in the top margin of the
+   block (reserving no height and covering no cell or formula). Both disappear
+   once the reader reaches the end of that block's scroll range. */
+.reader-scroll { position: relative; }
+.reader-scroll-hint {
+  position: absolute; top: -2px; right: 6px; z-index: 3;
+  display: inline-flex; align-items: center;
+  padding: 0 7px; color: var(--il-muted); background: var(--il-surface);
+  border: 1px solid var(--il-hair); border-radius: 999px;
+  font: 600 10px/1.4 var(--il-sans); letter-spacing: .03em; white-space: nowrap;
+  transform: translateY(-100%);
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity .16s ease, visibility .16s ease;
+}
+.reader-scroll[data-overflow="true"]:not([data-at-end="true"]) > .reader-scroll-hint { opacity: 1; visibility: visible; }
+.reader-scroll[data-overflow="true"]:not([data-at-end="true"]) > :is(.table-scroll, .katex-display) {
+  -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 34px), transparent 100%);
+  mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 34px), transparent 100%);
+}
+@media print {
+  .reader-scroll-hint { display: none !important; }
+  .reader-scroll[data-overflow="true"] > :is(.table-scroll, .katex-display) {
+    -webkit-mask-image: none !important; mask-image: none !important;
+  }
+}
 
 /* Academic blocks: one quiet surface, kind distinguished by rule, not louder weight. */
 html[data-theme] body.il-page .study-reader .reader-main .post-content .reading-block {
@@ -579,6 +666,32 @@ html[data-theme] body.il-page .reader-main .reader-pager-link .reader-pager-titl
 }
 html[data-theme] body.il-page .reader-main .reader-pager-link:is(:hover, :focus-visible) .reader-pager-title { color: var(--il-blue-ink); }
 html[data-theme] body.il-page .reader-main .reader-pager-link:focus-visible { outline: 2px solid var(--il-focus); outline-offset: 4px; }
+/* Source, licence and feedback at the foot of every published unit. The PDF
+   publication note remains the full record; this keeps a single chapter
+   shareable on its own without losing attribution. */
+html[data-theme] body.il-page .reader-main .reader-provenance {
+  margin-top: 1.8em; padding-top: 14px; border-top: 1px solid var(--il-hair);
+  color: var(--il-muted); font: 500 12px/1.85 var(--il-sans);
+}
+html[data-theme] body.il-page .reader-main .reader-provenance p { margin: 0; }
+html[data-theme] body.il-page .reader-main .reader-provenance .reader-provenance-title {
+  margin-bottom: 4px; color: var(--il-ink);
+  font: 700 11px/1.7 var(--il-sans); letter-spacing: .1em;
+}
+html[data-theme] body.il-page .reader-main .reader-provenance .reader-provenance-credit { max-width: 48em; }
+html[data-theme] body.il-page .reader-main .reader-provenance .reader-provenance-links {
+  display: flex; flex-wrap: wrap; gap: 2px 16px;
+  margin: 7px 0 0; padding: 0; list-style: none;
+}
+html[data-theme] body.il-page .reader-main .reader-provenance a {
+  color: var(--il-blue-ink); font-weight: 600; text-decoration: underline; text-underline-offset: .2em;
+}
+html[data-theme] body.il-page .reader-main .reader-provenance a:hover,
+html[data-theme] body.il-page .reader-main .reader-provenance a:focus-visible { color: var(--il-pink-ink); }
+html[data-theme] body.il-page .reader-main .reader-provenance .reader-provenance-feedback { margin-top: 7px; }
+@media (max-width: 600px) {
+  html[data-theme] body.il-page .reader-main .reader-provenance { margin-top: 1.5em; font-size: 11.5px; }
+}
 html[data-theme] body.il-page .reader-main .part-links { margin: 1.4em 0 0; border-top: 1px solid var(--il-hair); padding-top: 12px; }
 html[data-theme] body.il-page .reader-main .part-links a { font-family: var(--il-sans); font-size: 13px; }
 /* Split reading (?part=<h2-id>): course-mode tags every non-selected top-level

@@ -10,7 +10,9 @@
     </a>
     <nav class="il-nav" aria-label="{{ i18n "roomNavMain" }}">
       {{- range $nav }}
+      {{- if not .empty }}
       <a href="{{ .url }}"{{ if .current }} aria-current="page"{{ end }}>{{ .name }}{{ if .current }}<span class="il-nav-indicator" aria-hidden="true"></span>{{ end }}</a>
+      {{- end }}
       {{- end }}
     </nav>
     <div class="il-tools">
@@ -28,7 +30,7 @@
           <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.5 1.5m11.2 11.2 1.5 1.5m0-14.2-1.5 1.5M6.4 17.6l-1.5 1.5"/>
         </svg>
       </button>
-      <button class="il-menu-btn" type="button" popovertarget="il-index" aria-label="{{ i18n "roomNavMenuLabel" }}" title="{{ i18n "roomNavMenuLabel" }}">
+      <button class="il-menu-btn" type="button" popovertarget="il-index" aria-controls="il-index" aria-expanded="false" aria-label="{{ i18n "roomNavMenuLabel" }}" title="{{ i18n "roomNavMenuLabel" }}">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
       </button>
     </div>
@@ -45,14 +47,22 @@
         <p class="il-index-label">{{ i18n "ilIndexMain" }}</p>
         <a href="{{ site.Home.RelPermalink }}"{{ if .IsHome }} aria-current="page"{{ end }}>{{ i18n "roomNavStart" }}</a>
         {{- range $nav }}
+        {{- if .empty }}
+        <span class="il-index-planned"><span>{{ .name }}</span><em>{{ i18n "roomPlanned" }}</em></span>
+        {{- else }}
         <a href="{{ .url }}"{{ if .current }} aria-current="page"{{ end }}>{{ .name }}</a>
+        {{- end }}
         {{- end }}
       </nav>
       <nav aria-label="{{ i18n "ilIndexMore" }}">
         <p class="il-index-label">{{ i18n "ilIndexMore" }}</p>
         {{- range site.Menus.main }}
           {{- if in (slice "notes" "collection" "tags") .Identifier }}
+            {{- if partial "il-room-empty.html" .Identifier }}
+            <span class="il-index-planned"><span>{{ .Name }}</span><em>{{ i18n "roomPlanned" }}</em></span>
+            {{- else }}
             <a href="{{ .URL | relLangURL }}"{{ if eq $p.Section .Identifier }} aria-current="page"{{ end }}>{{ .Name }}</a>
+            {{- end }}
           {{- end }}
         {{- end }}
         <a href="{{ "quotes/" | relURL }}"{{ if eq .Layout "quotes" }} aria-current="page"{{ end }}>{{ i18n "roomNavQuotes" }}</a>

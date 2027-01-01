@@ -73,6 +73,21 @@
     </header>
     {{- end }}
 
+    {{- if and (not $readerOnly) $ed.guide }}
+    <aside class="il-course-guide" aria-labelledby="course-guide-title">
+      <p class="il-course-guide-kicker">{{ i18n "ilCourseGuideTitle" }}</p>
+      <div class="il-course-guide-body">
+        <p>{{ $ed.guide }}</p>
+        <p class="il-course-guide-links">
+          <a href="#reference">{{ i18n "ilCourseGuideReference" }} <span aria-hidden="true">↓</span></a>
+          <span aria-hidden="true">·</span>
+          {{ i18n "ilCourseGuideFeedback" }}
+          <a href="https://github.com/Skyrim86/my-blog/issues" rel="noopener">GitHub Issues <span aria-hidden="true">↗</span></a>
+        </p>
+      </div>
+    </aside>
+    {{- end }}
+
     <section class="il-course-chapters" id="chapters" aria-labelledby="course-chapters-title">
       <header class="il-course-section-head">
         <h2 id="course-chapters-title">{{ i18n "ilBookChaptersTitle" }}</h2>
@@ -104,6 +119,7 @@
       </summary>
       <div class="il-course-reference-body">
         {{- with $primaryBook.source }}<p class="il-course-reference-source">{{ . }}</p>{{ end }}
+        <p class="il-course-reference-license">{{ i18n "ilCourseLicenseLine" }}</p>
         {{- with $links }}
         <nav class="il-course-reference-links" aria-label="{{ i18n "ilCourseReferenceLinks" }}">
           {{- range . }}<a href="{{ .url }}" target="_blank" rel="noopener noreferrer">{{ .name }} <span aria-hidden="true">↗</span></a>{{ end }}

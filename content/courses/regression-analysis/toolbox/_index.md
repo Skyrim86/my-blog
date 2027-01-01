@@ -30,4 +30,8 @@ cascade:
     math: true
 # 卡片全部 hiddenInRss 之后这个 section 的 RSS 会是空 feed，直接不生成（与 /library/ 同口径）。
 outputs: ["HTML"]
+# 工具库当前没有可显示的卡片（/toolbox/ 是空态），且没有站内入链；
+# 空态由 iterlight-head 自动 noindex，这里同时移出 sitemap。
+sitemap:
+  disable: true
 ---

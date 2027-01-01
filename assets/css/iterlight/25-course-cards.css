@@ -40,7 +40,7 @@ body.il-page .il-course-cover { max-width: none; }
 .il-shelf-top { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
 .il-shelf-subject { color: var(--course-ink); font: 650 12px/1.6 var(--il-sans); letter-spacing: 0.1em; }
 .il-shelf-code { color: var(--il-muted); font: 500 12px/1.6 var(--il-mono); letter-spacing: 0.04em; }
-.il-shelf-link h3 { margin: 12px 0 0; font: 750 clamp(2.1rem, 3.35vw, 3rem)/1.2 var(--il-sans); letter-spacing: -0.04em; }
+.il-shelf-link h2 { margin: 12px 0 0; font: 750 clamp(2.1rem, 3.35vw, 3rem)/1.2 var(--il-sans); letter-spacing: -0.04em; }
 .il-shelf-latin { margin-top: 10px; color: var(--course-ink); font: 650 clamp(1.08rem, 1.55vw, 1.46rem)/1.2 var(--il-display); letter-spacing: -0.03em; }
 .il-shelf-summary { max-width: 35em; margin-top: 12px; text-wrap: pretty; color: var(--il-muted); font-size: 14px; line-height: 1.9; }
 .il-shelf-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px 20px; margin-top: auto; padding-top: 20px; }
@@ -55,7 +55,7 @@ body.il-page .il-course-cover { max-width: none; }
 
 @media (max-width: 560px) {
   .il-shelf-link { --inset: 18px; }
-  .il-shelf-link h3 { font-size: clamp(1.85rem, 9vw, 2.4rem); }
+  .il-shelf-link h2 { font-size: clamp(1.85rem, 9vw, 2.4rem); }
   .il-course-cover { margin-bottom: 16px; }
   .il-shelf-latin { font-size: 1rem; }
   .il-shelf-summary { font-size: 14px; line-height: 1.8; }

@@ -70,7 +70,7 @@
     {{ end }}
   </div>
 </aside>
-<article id="study-text" class="reader-main reader-supplement">
+<article id="study-text" class="reader-main reader-supplement" tabindex="-1">
   <header class="reader-head">
     <h1>{{ .Title }}</h1>
   </header>
@@ -127,6 +127,16 @@
     </a>
     {{- end }}
   </nav>
+  <footer class="reader-provenance" aria-labelledby="reader-provenance-title">
+    <p class="reader-provenance-title" id="reader-provenance-title">{{ i18n "readerProvenanceTitle" }}</p>
+    {{- with $book.credit }}<p class="reader-provenance-credit">{{ . }}。{{ i18n "ilCourseLicenseLine" }} 完整来源与参考书目见 <a href="{{ $home }}">{{ i18n "readerProvenanceCourseLink" }}</a>。</p>{{ end }}
+    {{- with $book.links }}
+    <ul class="reader-provenance-links" aria-label="{{ i18n "readerProvenanceLinks" }}">
+      {{- range . }}<li><a href="{{ .url }}" target="_blank" rel="noopener noreferrer">{{ .name }} <span aria-hidden="true">↗</span></a></li>{{ end }}
+    </ul>
+    {{- end }}
+    <p class="reader-provenance-feedback">{{ i18n "readerProvenanceFeedback" }} <a href="https://github.com/Skyrim86/my-blog/issues" target="_blank" rel="noopener noreferrer">GitHub Issues <span aria-hidden="true">↗</span></a></p>
+  </footer>
 </article>
 {{- if gt $practiceCount 0 }}
 <dialog class="practice-dialog" id="studyPractice" aria-labelledby="practiceTitle"
@@ -170,4 +180,7 @@
 </div>
 {{ if hugo.Data.concepts }}{{ partial "reader-terms.html" . }}{{ end }}
 {{ partial "reader-search.html" . }}
+{{- $readerScroll := resources.Get "js/reader-scroll.js" | minify | fingerprint }}
+<script defer src="{{ $readerScroll.RelPermalink }}" integrity="{{ $readerScroll.Data.Integrity }}" crossorigin="anonymous"
+  data-scroll-label="{{ i18n "ilScrollRegion" }}"></script>
 {{ end }}

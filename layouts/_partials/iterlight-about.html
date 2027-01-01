@@ -16,6 +16,7 @@
 {{- $aboutDay := partial "il-art-family.html" (dict "id" $appearance.ilAboutDay "fallback" "mio-day-r3") -}}
 {{- $aboutNight := partial "il-art-family.html" (dict "id" $appearance.ilAboutNight "fallback" "celeste-night-r3") -}}
 {{- $aboutStudy := partial "il-art-family.html" (dict "id" $appearance.ilAboutStudy "fallback" "double-lens-study") -}}
+{{- $tiles := (index hugo.Data "about-bento").tiles -}}
 <article class="il-about">
   <header class="il-about-hero il-shell il-room-head">
     {{ partial "il-room-plate.html" "about" }}
@@ -25,6 +26,11 @@
     </div>
     <p class="il-about-lead">{{ i18n "ilAboutLead" }}</p>
   </header>
+
+  <section class="il-about-manifesto il-shell" aria-label="{{ i18n "ilAboutKicker" }}">
+    <p>{{ i18n "ilAboutOpening1" }}</p>
+    <p>{{ i18n "ilAboutOpening2" }}</p>
+  </section>
 
   <section class="il-about-figures" aria-labelledby="il-about-figures-title">
     <div class="il-shell">
@@ -100,11 +106,39 @@
     </dl>
   </section>
 
+  <section class="il-about-rooms il-shell" aria-labelledby="il-about-rooms-title">
+    <header class="il-about-rooms-head">
+      <h2 id="il-about-rooms-title">{{ i18n "ilAboutRoomsTitle" }}</h2>
+      <p>{{ i18n "ilAboutRoomsIntro" }}</p>
+    </header>
+    <div class="il-about-rooms-grid">
+      {{- range $tiles }}
+      {{- $key := strings.TrimSuffix "/" (strings.TrimPrefix "/" .href) -}}
+      {{- $planned := partial "il-room-empty.html" $key -}}
+      {{- if $planned }}
+      <div class="il-room-tile il-room-tile--{{ .color | default "nature" }}{{ if .wide }} is-wide{{ end }} is-planned">
+        <span class="il-room-tile-title">{{ .title }}{{ if $planned }}<em>{{ i18n "roomPlanned" }}</em>{{ end }}</span>
+        <span class="il-room-tile-desc">{{ .desc }}</span>
+      </div>
+      {{- else }}
+      <a class="il-room-tile il-room-tile--{{ .color | default "nature" }}{{ if .wide }} is-wide{{ end }}" href="{{ strings.TrimPrefix "/" .href | relLangURL }}">
+        <span class="il-room-tile-title">{{ .title }}</span>
+        <span class="il-room-tile-desc">{{ .desc }}</span>
+      </a>
+      {{- end }}
+      {{- end }}
+    </div>
+  </section>
+
   <section class="il-about-colophon il-shell" aria-labelledby="il-about-colophon-title">
     <div class="il-about-colophon-copy">
       <h2 id="il-about-colophon-title">{{ i18n "ilAboutColophonTitle" }}</h2>
       <p>{{ i18n "ilAboutColophonBody" }}</p>
       {{- with $project }}<a class="il-link" href="{{ .RelPermalink }}">{{ i18n "ilAboutColophonLink" }} <span class="il-arrow" aria-hidden="true">↗</span></a>{{ end }}
+      <h3 class="il-about-license-title">{{ i18n "ilAboutLicenseTitle" }}</h3>
+      <p>{{ i18n "ilAboutLicenseBody" }}</p>
+      <p>{{ i18n "ilAboutFeedbackBody" }}</p>
+      <a class="il-link" href="https://github.com/Skyrim86/my-blog/issues">{{ i18n "ilAboutFeedbackLink" }} <span class="il-arrow" aria-hidden="true">↗</span></a>
     </div>
     <dl class="il-about-facts">
       <div><dt>{{ i18n "ilAboutFactTheme" }}</dt><dd>{{ i18n "ilAboutFactThemeValue" }}</dd></div>

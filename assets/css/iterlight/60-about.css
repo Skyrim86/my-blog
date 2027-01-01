@@ -24,6 +24,19 @@
 .il-about-mark .il-only-light { display: block; }
 html[data-theme="dark"] .il-about-mark .il-only-dark { display: block !important; }
 
+/* The owner's two opening paragraphs, restored above the character plates.
+   These were already written in the i18n file; they give the page a voice
+   before the artwork rather than replacing it. */
+.il-about-manifesto {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(20px, 4vw, 52px);
+  padding: clamp(24px, 3vw, 38px) 0 clamp(8px, 1.2vw, 14px);
+}
+.il-about-manifesto p {
+  margin: 0; color: var(--il-body);
+  font: 400 clamp(1rem, 1.2vw, 1.08rem)/1.95 var(--il-serif);
+  letter-spacing: -0.01em; text-wrap: pretty;
+}
 
 /* real content counts instead of a prose "now" section */
 .il-about-stats { margin-top: 48px; background: var(--il-paper-2); color: var(--il-ink); transition: background-color 0.28s var(--il-ease), color 0.28s var(--il-ease); }
@@ -33,6 +46,58 @@ html[data-theme="dark"] .il-about-mark .il-only-dark { display: block !important
 .il-about-stats dt { color: inherit; font: 600 12px/1.5 var(--il-sans); letter-spacing: 0.08em; opacity: 0.76; }
 .il-about-stats dd { margin: 0; color: inherit; font: 700 clamp(1.6rem, 2.5vw, 2.4rem)/0.9 var(--il-display); letter-spacing: -0.05em; }
 .il-about-stats dd span { margin-left: 4px; font: 500 13px/1 var(--il-mono); opacity: 0.7; letter-spacing: 0; }
+
+/* Room index: the existing data/about-bento.yaml is the one source; an empty
+   room is shown as a quiet "筹备中" tile instead of a link into a dead end. */
+.il-about-rooms {
+  margin-top: clamp(28px, 3.6vw, 48px);
+  padding-top: clamp(22px, 3vw, 34px);
+  border-top: 2px solid var(--il-ink);
+}
+.il-about-rooms-head {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 20px 48px; align-items: end; padding-bottom: 15px;
+  border-bottom: 1px solid var(--il-hair);
+}
+.il-about-rooms-head h2 { margin: 0; font: 900 clamp(1.5rem, 2.1vw, 2rem)/1.08 var(--il-sans); letter-spacing: -0.055em; }
+.il-about-rooms-head p { max-width: 34em; color: var(--il-muted); font-size: 13.5px; line-height: 1.9; }
+.il-about-rooms-grid {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px; margin-top: 16px;
+}
+.il-room-tile {
+  --tile-accent: var(--il-blue-ink);
+  display: flex; flex-direction: column; gap: 8px; min-height: 132px;
+  padding: 15px 16px 17px; border: 1px solid var(--il-hair); border-top: 2px solid var(--tile-accent);
+  border-radius: 2px; background: var(--il-surface); color: var(--il-ink) !important;
+  text-decoration: none;
+  transition: transform 0.18s var(--il-ease), background-color 0.18s var(--il-ease), border-color 0.18s var(--il-ease);
+}
+.il-room-tile--concept { --tile-accent: var(--il-blue-ink); }
+.il-room-tile--prop { --tile-accent: var(--il-cyan-ink); }
+.il-room-tile--lemma { --tile-accent: var(--il-iris-ink); }
+.il-room-tile--skill { --tile-accent: var(--il-pink-ink); }
+.il-room-tile--nature { --tile-accent: var(--il-muted); }
+.il-room-tile--cor { --tile-accent: var(--il-coral-ink); }
+.il-room-tile.is-wide { grid-column: span 2; }
+.il-room-tile-title {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 7px;
+  color: var(--il-ink); font: 750 18px/1.35 var(--il-sans); letter-spacing: -0.025em;
+}
+.il-room-tile-title em {
+  padding: 2px 6px; border: 1px solid var(--il-hair-strong); border-radius: 999px;
+  color: var(--il-muted); font: 600 10px/1.5 var(--il-sans); font-style: normal; letter-spacing: 0.08em;
+}
+.il-room-tile-desc { color: var(--il-muted); font: 400 13px/1.8 var(--il-sans); }
+a.il-room-tile:is(:hover, :focus-visible) {
+  background: var(--il-paper-2); border-color: var(--il-hair-strong); border-top-color: var(--tile-accent);
+  transform: translateY(-2px);
+}
+.il-room-tile.is-planned {
+  border-style: dashed; border-top-style: solid; border-top-color: var(--il-hair-strong);
+  background: color-mix(in srgb, var(--il-paper-2) 72%, transparent);
+}
+.il-room-tile.is-planned .il-room-tile-title { color: var(--il-muted); }
 
 .il-about-figures { padding-top: clamp(22px, 2.5vw, 36px); }
 .il-about-figures-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; padding-bottom: 15px; border-bottom: 1px solid var(--il-hair); }
@@ -87,6 +152,7 @@ html[data-theme="dark"] .il-about-mark .il-only-dark { display: block !important
 .il-about-colophon h2 { margin: 6px 0 0; font: 900 clamp(1.9rem, 3.2vw, 3rem)/1.12 var(--il-sans); letter-spacing: -0.05em; }
 .il-about-colophon-copy > p:not(.il-section-tag) { max-width: 32em; margin-top: 13px; color: var(--il-muted); font-size: 14px; line-height: 1.95; }
 .il-about-colophon-copy .il-link { margin-top: 8px; }
+.il-about-license-title { margin: 26px 0 0; font: 800 clamp(1.15rem, 1.5vw, 1.35rem)/1.3 var(--il-sans); letter-spacing: -0.03em; }
 .il-about-facts { margin: 0; border-top: 1px solid var(--il-hair-strong); }
 .il-about-facts > div { display: grid; grid-template-columns: 100px minmax(0, 1fr); gap: 10px 18px; padding: 10px 0; border-bottom: 1px solid var(--il-hair); }
 .il-about-facts dt { color: var(--il-muted); font: 600 11px/1.7 var(--il-sans); letter-spacing: 0.04em; }
@@ -95,6 +161,8 @@ html[data-theme="dark"] .il-about-mark .il-only-dark { display: block !important
 @media (max-width: 980px) {
   .il-about-hero-copy { grid-template-columns: 1fr; gap: 12px; }
   .il-about-hero h1 { margin: 0; }
+  .il-about-rooms-head { grid-template-columns: 1fr; align-items: start; gap: 8px; }
+  .il-about-rooms-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .il-about-design { grid-template-columns: 1fr; }
   .il-about-figures-head { flex-direction: column; align-items: flex-start; gap: 6px; }
   .il-about-colophon { grid-template-columns: 1fr; gap: 22px; }
@@ -103,6 +171,7 @@ html[data-theme="dark"] .il-about-mark .il-only-dark { display: block !important
   .il-about-hero { padding-block: 24px; }
   .il-about-mark { justify-self: start; align-items: flex-start; }
   .il-about-zh { font-size: clamp(2.65rem, 6vw, 4rem); }
+  .il-about-manifesto { grid-template-columns: 1fr; gap: 12px; }
   .il-about-stats-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .il-about-stats-inner > div { padding: 15px 0 14px 18px; }
   .il-about-stats-inner > div:nth-child(odd) { padding-left: 0; border-left: 0; }
@@ -113,6 +182,9 @@ html[data-theme="dark"] .il-about-mark .il-only-dark { display: block !important
 @media (max-width: 560px) {
   .il-about-hero { padding-top: 28px; }
   .il-about-lead { font-size: 16.5px; }
+  .il-about-rooms-grid { grid-template-columns: 1fr; }
+  .il-room-tile.is-wide { grid-column: auto; }
+  .il-room-tile { min-height: 0; }
   .il-about-figures-head h2 { font-size: 1.5rem; }
   .il-figure-copy h3 { font-size: 1.75rem; }
   .il-about-facts > div { grid-template-columns: 78px minmax(0, 1fr); gap: 8px 12px; }

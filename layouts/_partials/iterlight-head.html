@@ -2,12 +2,27 @@
        stylesheet bundle only. No PaperMod core CSS and no legacy study sheets. */ -}}
 {{- $description := "" -}}
 {{- with .Description }}{{ $description = . | plainify | htmlUnescape }}{{ else }}{{ with .Summary }}{{ $description = . | plainify | htmlUnescape }}{{ else }}{{ $description = site.Params.description | default site.Title }}{{ end }}{{ end -}}
+{{- $description = replace $description "。；" "；" -}}
+{{- $title := .Title -}}
+{{- if eq .Layout "book-chapter" -}}
+  {{- $readerId := .Params.readerId -}}
+  {{- $courseTitle := "" -}}
+  {{- range (index (index hugo.Data "course-catalog") "courses") -}}
+    {{- $course := . -}}
+    {{- range .resources -}}
+      {{- if and (eq .kind "reader") (eq .reader $readerId) -}}{{- $courseTitle = $course.title -}}{{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- with $courseTitle -}}{{- $title = printf "%s · %s" . $title -}}{{- end -}}
+{{- end -}}
+{{- $isEmptyList := and (in (slice "section" "taxonomy" "term") .Kind) (eq (len .Pages) 0) -}}
+{{- $noindex := or (eq .Kind "404") .Params.robotsNoIndex $isEmptyList -}}
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{{ if .IsHome }}{{ site.Title }}{{ else if eq .Kind "404" }}404 | {{ site.Title }}{{ else }}{{ .Title }} | {{ site.Title }}{{ end }}</title>
+<title>{{ if .IsHome }}{{ site.Title }}{{ else if eq .Kind "404" }}404 | {{ site.Title }}{{ else if eq .Layout "book-chapter" }}{{ $title }} | 行间学社{{ else }}{{ .Title }} | {{ site.Title }}{{ end }}</title>
 <meta name="description" content="{{ trim $description "\n\r\t " }}">
 <link rel="canonical" href="{{ .Permalink }}">
-<meta name="robots" content="{{ if eq .Kind "404" }}noindex{{ else }}index, follow{{ end }}">
+<meta name="robots" content="{{ if eq .Kind "404" }}noindex{{ else if $noindex }}noindex, follow{{ else }}index, follow{{ end }}">
 <meta name="author" content="Skyrim">
 <link rel="alternate" type="application/rss+xml" href="{{ "index.xml" | absURL }}" title="{{ site.Title }}">
 <meta name="theme-color" content="#F4F0E7" media="(prefers-color-scheme: light)">
@@ -15,15 +30,16 @@
 {{- if hugo.IsProduction | or (eq site.Params.env "production") }}
 {{- partial "templates/opengraph.html" . }}
 {{- partial "templates/twitter_cards.html" . }}
+{{- if and (not .Params.cover.image) (not .Params.images) }}
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{ trim $description "\n\r\t " }}">
+<meta name="twitter:image:alt" content="{{ trim $description "\n\r\t " }}">
+{{- end }}
 {{- partial "templates/schema_json.html" . }}
 {{- end }}
 {{- $vt := resources.Get "css/view-transition.css" | fingerprint }}
 <link rel="stylesheet" href="{{ $vt.RelPermalink }}" integrity="{{ $vt.Data.Integrity }}" crossorigin="anonymous">
-{{- if eq .Layout "book-chapter" }}
-<link rel="preload" href="{{ "fonts/iterlight/NotoSerifSC-VF-used-text.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="{{ "fonts/iterlight/NotoSerifSC-VF-used-cover.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="{{ "fonts/iterlight/NotoSansSC-VF-used-cover.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
-{{- end }}
 {{- $needsMath := or site.Params.math .Params.math (strings.Contains (string .Content) "class=\"katex") }}
 {{- if $needsMath }}
 <link rel="stylesheet" href="{{ "katex/katex.min.css" | relURL }}">

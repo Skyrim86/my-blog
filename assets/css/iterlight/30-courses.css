@@ -744,9 +744,29 @@ html[data-theme] .il-course-reference {
 .il-course-reference > summary { padding-block: 18px; }
 .il-course-reference-body { padding-bottom: 22px; }
 
+/* A compact reader-facing preface: what the units are, what the course does
+   and does not include, and where the source/licence/feedback live. */
+.il-course-guide {
+  display: grid; grid-template-columns: minmax(110px, 150px) minmax(0, 1fr);
+  gap: 6px 26px; margin: clamp(18px, 2.4vw, 28px) 0 0;
+  padding: 17px 20px 18px; border: 1px solid var(--il-hair);
+  border-left: 2px solid var(--il-blue-ink); background: var(--il-paper-2);
+}
+.il-course-guide-kicker {
+  margin: 2px 0 0; color: var(--il-blue-ink);
+  font: 700 12px/1.8 var(--il-sans); letter-spacing: .1em;
+}
+.il-course-guide-body p { margin: 0; color: var(--il-body); font-size: 13.5px; line-height: 1.9; }
+.il-course-guide-body p + p { margin-top: 6px; }
+.il-course-guide-links { color: var(--il-muted); }
+.il-course-guide-links a { color: var(--il-blue-ink); font-weight: 600; text-decoration: underline; text-underline-offset: .22em; }
+.il-course-guide-links a:hover { color: var(--il-pink-ink); }
+.il-course-reference-license { color: var(--il-muted); font-size: 13px; line-height: 1.9; }
+
 @media (max-width: 760px) {
   .il-courses .il-directory-grid { grid-template-columns: 1fr; gap: 10px; }
   .il-course-head .il-course-latin { font-size: 1.15rem; margin-top: 12px; }
+  .il-course-guide { grid-template-columns: 1fr; gap: 5px; padding: 14px 16px 15px; }
 }
 
 /* Use the same artwork on the shelf and on the book's title page. */

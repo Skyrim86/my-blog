@@ -19,6 +19,11 @@
 title: "CS 库"
 layout: "library-legacy"
 description: "按主题浏览数据结构、算法与工程实践"
+# 旧入口：页面内容由 extend_head 输入 meta refresh 指向 /library/。
+# 不要再把它当可索引页面或放进 sitemap；旧链接由 0 秒跳转承接即可。
+robotsNoIndex: true
+sitemap:
+  disable: true
 # 这一支不要 RSS：/cs/ 下的页面全是导航页（大类 / 细分），没有正文，
 # 喂进 feed 只会多出一串空条目（与 /library/ 同口径）。
 outputs: ["HTML"]

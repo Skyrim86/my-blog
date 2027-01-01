@@ -30,21 +30,43 @@
   <title>{{ .Site.Title }}</title>
   <meta name="description" content="{{ .Site.Params.description }}">
   <link rel="canonical" href="{{ .Permalink }}">
+  <meta name="robots" content="index, follow">
+  <meta name="author" content="Skyrim">
   <link rel="alternate" type="application/rss+xml" href="{{ "index.xml" | relURL }}" title="{{ i18n "ixBrandName" }}">
   {{ partialCached "iterlight-icons.html" . }}
   <meta name="theme-color" content="#F4F0E7" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0B0822" media="(prefers-color-scheme: dark)">
-  <meta property="og:site_name" content="{{ i18n "ixBrandName" }}">
+  <meta property="og:site_name" content="{{ .Site.Title }}">
   <meta property="og:title" content="{{ .Site.Title }}">
   <meta property="og:description" content="{{ .Site.Params.description }}">
   <meta property="og:type" content="website">
   <meta property="og:url" content="{{ .Permalink }}">
+  <meta property="og:locale" content="zh_CN">
   <meta property="og:image" content="{{ "iterlight/og-1200x630.jpg" | absURL }}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="{{ .Site.Params.description }}">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ .Site.Title }}">
+  <meta name="twitter:description" content="{{ .Site.Params.description }}">
   <meta name="twitter:image" content="{{ "iterlight/og-1200x630.jpg" | absURL }}">
+  <meta name="twitter:image:alt" content="{{ .Site.Params.description }}">
+  {{- $orgID := printf "%s#organization" .Permalink -}}
+  {{- $websiteID := printf "%s#website" .Permalink -}}
+  {{- $schema := dict
+    "@context" "https://schema.org"
+    "@graph" (slice
+      (dict "@type" "Organization" "@id" $orgID "name" .Site.Title "url" .Permalink
+        "logo" (dict "@type" "ImageObject" "url" ("favicon-64x64.png" | absURL))
+        "sameAs" (slice "https://github.com/Skyrim86/my-blog"))
+      (dict "@type" "WebSite" "@id" $websiteID "url" .Permalink "name" .Site.Title
+        "description" .Site.Params.description "inLanguage" "zh-CN"
+        "publisher" (dict "@id" $orgID)
+        "potentialAction" (dict "@type" "SearchAction"
+          "target" (dict "@type" "EntryPoint" "urlTemplate" (printf "%ssearch/?q={search_term_string}" .Permalink))
+          "query-input" "required name=search_term_string")))
+  -}}
+  <script type="application/ld+json">{{ $schema | jsonify | safeJS }}</script>
   <link rel="preload" href="{{ "fonts/iterlight/NotoSerifSC-VF-front.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
   {{- /* Register navigation transitions before the blocking theme script.
          Otherwise a history return can reveal the document before opt-in. */}}

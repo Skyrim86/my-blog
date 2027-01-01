@@ -92,7 +92,13 @@ for (const p of pages) {
   for (const other of KINDS) {
     if (other !== target && has(t, other)) errors.push(`${rel} 同时加载了不属于这一页的 ITERLIGHT ${other} 样式。`);
   }
-  if (!/fonts\/iterlight\/fonts\.css/.test(t)) errors.push(`${rel} 没有加载自托管 ITERLIGHT 字体声明。`);
+  // Reader pages use the reader-only Serif subsets via fonts-reader.css (their
+  // UI falls through to the system sans stack, so they must not load the
+  // global fonts.css); every other page family keeps the global fonts.css.
+  const fontCss = kind === 'reader'
+    ? /fonts\/iterlight\/fonts-reader\.css/
+    : /fonts\/iterlight\/fonts\.css/;
+  if (!fontCss.test(t)) errors.push(`${rel} 没有加载自托管 ITERLIGHT 字体声明${kind === 'reader' ? '（fonts-reader.css）' : '（fonts.css）'}。`);
   if (!/class=["']?il-header(?=[\s"'>])/.test(t)) errors.push(`${rel} 缺少 ITERLIGHT 公共题签（.il-header）。`);
   if (!/class=["']?il-footer(?=[\s"'>])/.test(t)) errors.push(`${rel} 缺少 ITERLIGHT 卷尾（.il-footer）。`);
   if (!/class=["'][^"]*\bil-page\b/.test(t)) errors.push(`${rel} 的 body 缺少 .il-page（新令牌/版式不会生效）。`);

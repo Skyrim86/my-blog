@@ -63,11 +63,13 @@ function fileForURL(absURL) {
 }
 
 // ---------- 1. sitemap.xml ----------
+let sitemapLocs = [];
 const sitemapPath = join(OUT, 'sitemap.xml');
 if (!existsSync(sitemapPath)) {
   bad('sitemap', `${sitemapPath} 没生成（hugo.toml 是否动了 disableKinds / outputs？）`);
 } else {
   const locs = [...read(sitemapPath).matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  sitemapLocs = locs;
   if (locs.length === 0) {
     bad('sitemap', 'sitemap.xml 里一个 <loc> 都没有');
   }
@@ -124,6 +126,9 @@ if (!existsSync(homePath)) {
   if (!title) bad('首页', '<title> 是空的');
   const desc = meta('description');
   if (!desc) bad('首页', '没有 meta description');
+  if (!/<script[^>]*type=["']?application\/ld\+json["']?/i.test(html)) {
+    bad('首页', '没有 JSON-LD（WebSite/SearchAction/Organization）');
+  }
   const robots = meta('robots');
   if (robots && /noindex/i.test(robots)) {
     bad('首页', `首页 meta robots 是「${robots}」，整站首页不会被收录（hugo.toml 的 params.env 不是 production？）`);
@@ -244,6 +249,54 @@ console.log(
   `  · JSON-LD：${htmlFiles.length} 个 HTML 里 ${ldPages} 页共 ${ldBlocks} 块（BlogPosting ${ldPostings} 块），` +
     (ldBad ? `${ldBad} 块语法坏` : '全部可 JSON.parse')
 );
+
+// ---------- 6. noindex 与 sitemap 不得互相矛盾 ----------
+// 空栏目、空词条、搜索页与旧跳转页统一 noindex；这些页面不应再出现在 sitemap。
+// 这条检查不替代每个页面的构造规则，只兜底「一边说别收录、一边又主动提交」的矛盾。
+const metaRobots = (html) => {
+  const tag = html.match(/<meta[^>]*name=["']?robots["']?[^>]*>/i);
+  if (!tag) return '';
+  const c = tag[0].match(/content=["']?([^"'>]*)/i);
+  return c ? c[1].trim() : '';
+};
+const canonicalOf = (html) => {
+  const tag = html.match(/<link[^>]*rel=["']?canonical["']?[^>]*>/i);
+  if (!tag) return '';
+  const h = tag[0].match(/href=["']?([^"' >]+)/i);
+  return h ? h[1] : '';
+};
+const sitemapSet = new Set(sitemapLocs);
+const noindexInSitemap = [];
+const missingCanonical = [];
+for (const file of htmlFiles) {
+  const html = read(file);
+  const relPath = rel(file);
+  // 别名/分页的 meta-refresh 跳转页由 Hugo 生成，不带 canonical；验证文件也不是页面。
+  if (relPath === '404.html' || /http-equiv=["']?refresh/i.test(html) || relPath.startsWith('googled')) continue;
+  const robots = metaRobots(html);
+  const canonical = canonicalOf(html);
+  if (!canonical) missingCanonical.push(relPath);
+  if (robots && /noindex/i.test(robots) && canonical && sitemapSet.has(canonical)) {
+    noindexInSitemap.push(`${relPath} → ${canonical}`);
+  }
+}
+if (noindexInSitemap.length) {
+  bad('robots', `${noindexInSitemap.length} 个 noindex 页面仍在 sitemap 中，例如 ${noindexInSitemap[0]}`);
+}
+if (missingCanonical.length) {
+  bad('canonical', `${missingCanonical.length} 个 HTML 没有 canonical，例如 ${missingCanonical[0]}`);
+}
+for (const [label, file] of [
+  ['/search/', 'search/index.html'],
+  ['/cs/', 'cs/index.html'],
+]) {
+  const p = join(OUT, file);
+  if (existsSync(p)) {
+    const r = metaRobots(read(p));
+    if (!/noindex/i.test(r)) bad('robots', `${label} 应 noindex，实际为「${r || '缺失'}」`);
+  }
+}
+console.log(`  · robots / canonical：${htmlFiles.length} 个 HTML，noindex 进 sitemap ${noindexInSitemap.length} 个，缺 canonical ${missingCanonical.length} 个`);
 
 // ---------- 结果 ----------
 console.log('');

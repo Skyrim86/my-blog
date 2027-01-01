@@ -48,7 +48,11 @@
     {{- block "head" . }}{{ partial "head.html" . }}{{ end }}
     {{- end }}
     {{ partialCached "iterlight-icons.html" . }}
+    {{- if eq .Layout "book-chapter" }}
+    <link rel="stylesheet" href="{{ "fonts/iterlight/fonts-reader.css" | relURL }}">
+    {{- else }}
     <link rel="stylesheet" href="{{ "fonts/iterlight/fonts.css" | relURL }}">
+    {{- end }}
     {{- if not $isFresh }}
     {{ partialCached "bell-styles.html" (slice "study" "finish") "inner" }}
     {{- end }}
@@ -59,7 +63,9 @@
 </head>
 
 <body class="ix-page il-page il-{{ .Section | default .Kind }}" id="top">
-    <a class="skip-link" href="#main-content">{{ i18n "skipToContent" }}</a>
+    {{- $skipHref := "#main-content" -}}
+    {{- if eq .Layout "book-chapter" -}}{{- $skipHref = "#study-text" -}}{{- end -}}
+    <a class="skip-link" href="{{ $skipHref }}">{{ i18n "skipToContent" }}</a>
     {{ partial "iterlight-header.html" . }}
     <main class="main" id="main-content" tabindex="-1">
         {{- /* 搜索页是纯客户端功能：关掉 JS 时主题那份把输入框留在 disabled 上，访客只看得到一个

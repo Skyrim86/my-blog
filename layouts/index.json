@@ -4,7 +4,8 @@
 {{- $pages := site.RegularPages -}}
 {{- with site.GetPage "/courses" -}}{{- $pages = union $pages .Sections -}}{{- end -}}
 {{- with site.GetPage "/projects" }}{{ $pages = union $pages .Sections }}{{ end -}}
-{{- with site.GetPage "/tags" }}{{ $pages = union $pages .Pages }}{{ end -}}
+{{- /* 空标签页不进搜索索引：否则搜“回归分析”会召回一个 0 项的空列表。 */ -}}
+{{- with site.GetPage "/tags" }}{{ range .Pages }}{{ if .Pages }}{{ $pages = $pages | append . }}{{ end }}{{ end }}{{ end -}}
 {{- range $pages -}}
   {{- if and (not .Params.searchHidden) (not (in (slice "archives" "search") .Layout)) -}}
     {{- $record := dict "title" .Title "permalink" .RelPermalink "scope" .Section -}}

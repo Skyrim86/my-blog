@@ -100,17 +100,6 @@ function allBookCourseIds() {
     return booksMap ? Object.keys(booksMap) : [];
 }
 
-function candidateCourseIds(hits) {
-    if (!booksMap) return [];
-    const ids = new Set();
-    for (const hit of hits) {
-        if (hit.coverage !== 1) continue;
-        const match = String(hit.page?.permalink || '').match(/\/courses\/([^/]+)\//);
-        if (match && booksMap[match[1]]) ids.add(match[1]);
-    }
-    return [...ids];
-}
-
 function loadedBookDocs() {
     return [...booksByCourse.values()].flat();
 }
@@ -296,9 +285,16 @@ async function update(query, request) {
             hits = engine.searchDetailed(query);
         }
         // Full textbook bodies are a second tier.  They are fetched only when
-        // the user is searching courses / all, and then only for the course
-        // indexes implicated by the lightweight site index.  A reader page's
-        // own search remains a separate, single-book request.
+        // the user is searching courses / all.  Once the lightweight site
+        // index implicates any course page (or has no complete hit at all),
+        // every published course index is fetched: the site index keeps only
+        // a preview of each page, so a query can be complete in one course
+        // while its decisive occurrence sits in another course's full text
+        // (Cochrane-Orcutt is in the regression topic headings and in the
+        // time-series lesson 8 body).  A complete hit that lands only on
+        // non-course pages (tags, projects, about …) keeps the old fast path
+        // and does not pull textbook bodies.  A reader page's own search
+        // remains a separate, single-book request.
         if (includeBooks) {
             const useLoadedBooks = () => {
                 const loaded = loadedBookDocs();
@@ -307,9 +303,17 @@ async function update(query, request) {
                 engine = createSearchEngine(docs, Fuse);
                 hits = engine.searchDetailed(query);
             };
-            let candidateIds = booksMap ? candidateCourseIds(hits) : [];
-            if (booksMap && field === 'courses' && !candidateIds.length) candidateIds = allBookCourseIds();
-            const urls = booksMap ? bookUrlsFor(candidateIds) : ['__combined'];
+            const complete = hits.some((hit) => hit.coverage === 1);
+            const courseHit = hits.some((hit) => String(hit.page?.permalink || '').includes('/courses/'));
+            // courses scope must always search both readers; in all scope a
+            // course hit opens the whole set, while a complete non-course
+            // metadata hit keeps the no-textbook fast path.  No complete hit
+            // also widens, as before.
+            const urls = !booksMap
+                ? ['__combined']
+                : field === 'courses' || !complete || courseHit
+                    ? bookUrlsFor(allBookCourseIds())
+                    : [];
             const pending = urls.filter((url) => !booksByCourse.has(url));
             if (pending.length) {
                 if (!hits.length) render([], config.loading);
@@ -322,19 +326,6 @@ async function update(query, request) {
                 // 第二次搜索时两门课的分片都已在缓存里，或者本次取新片失败但旧片仍在：
                 // 都要把已取到的分片并回索引，不能只拿主索引重查而悄悄丢掉正文。
                 useLoadedBooks();
-            }
-            // If the candidate pass still has no complete hit, widen once to
-            // the remaining course indexes (the long-tail search guarantee).
-            if (booksMap && (!hits.length || !hits.some((hit) => hit.coverage === 1))) {
-                const remaining = bookUrlsFor(allBookCourseIds()).filter(url =>
-                    !booksByCourse.has(url) && !pending.includes(url));
-                if (remaining.length) {
-                    list.setAttribute('aria-busy', 'true');
-                    const failed = await loadBookUrls(remaining);
-                    if (request !== version) return;
-                    incomplete = incomplete || failed;
-                    useLoadedBooks();
-                }
             }
         }
         list.removeAttribute('aria-busy');

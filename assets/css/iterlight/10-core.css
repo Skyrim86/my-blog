@@ -32,6 +32,11 @@ body.il-page :where(h1, h2, h3, h4) {
   letter-spacing: -0.045em; text-wrap: balance; margin-top: 0;
 }
 body.il-page code, body.il-page pre, body.il-page kbd, body.il-page samp { font-family: var(--il-mono); }
+/* Chroma's Monokai pink (#f92672) on its #272822 code background measures
+   3.93:1 at the rendered 12.91px, below WCAG AA 4.5:1.  The nearest
+   same-family pink passes while keeping the syntax palette recognisable. */
+body.il-page .highlight [style*="color:#f92672"],
+body.il-page .highlight [style*="color: #f92672"] { color: #ff6188 !important; }
 /* Zero specificity: component classes such as .il-hero-lede must be able to
    restore their own top margin.  Keep this as :where(...) — see the guard in
    scripts/check-css-split.mjs. */
@@ -177,7 +182,7 @@ html[data-theme="dark"] .il-btn--light:hover { background: var(--il-acid); borde
 html:not(.js) .il-tools .il-theme { display: none; }
 .il-theme .il-sun, html[data-theme="dark"] .il-theme .il-moon { display: none; }
 html[data-theme="dark"] .il-theme .il-sun { display: block; }
-.il-tools .il-menu-btn { display: none; }
+.il-tools .il-menu-btn { display: inline-grid; }
 .il-search-link span { display: none; }
 @media (min-width: 861px) {
   .il-tools .il-search-link {
@@ -233,6 +238,16 @@ html[data-theme="dark"] :is(.il-directory-title,.il-atelier-head,.il-about-hero-
 }
 .il-index-grid a:hover, .il-index-grid a[aria-current] { color: var(--il-blue-ink) !important; }
 .il-index-grid a[aria-current] { font-weight: 700; }
+.il-index-grid .il-index-planned {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: var(--il-control-size); padding: 8px 0;
+  border-bottom: 1px solid var(--il-hair); color: var(--il-muted);
+  font: 550 15px/1.4 var(--il-sans);
+}
+.il-index-grid .il-index-planned em {
+  flex: none; padding: 2px 7px; border: 1px solid var(--il-hair-strong); border-radius: 999px;
+  color: var(--il-muted); font: 600 10px/1.5 var(--il-sans); font-style: normal; letter-spacing: .08em;
+}
 
 /* Search is a single native dialog on every page except the standalone search page. */
 .il-search-dialog {

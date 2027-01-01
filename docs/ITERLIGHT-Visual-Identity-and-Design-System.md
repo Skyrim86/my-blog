@@ -20,7 +20,7 @@
 内容、一块高纯度色面或一张原画；纸面、夜墨与光谱色负责节奏。安静的地方要真安静（正文、
 图注、留白），热烈的地方要敢于满版（首页、工坊封面、关于页）。
 
-1. **先有真实内容，再有装饰。** 数字只从课程/项目数据生成：2 门课程、17 个公开读本单元、
+1. **先有真实内容，再有装饰。** 数字只从课程/项目数据生成：2 门课程、31 个公开读本单元、
    2 个工坊项目、0 篇公开手记。不编等级、不写空宣言、不铺“待刊”占位、不加装饰英文与编号。
 2. **角色原画与标题共用一张海报。** 日间首页是满幅《昼棱镜 · 潮光》，夜间是深墨场里的
    《夜棱镜 · 静潮》；两者都由右侧角色原画、左侧刊名与真实数字组成，原画在靠纸/墨色的
@@ -233,7 +233,7 @@ Instrument Serif 仅留给旧功能表的历史调用；新页面不使用。字
 
 - 以中文为主。英文只作刊名、课程名、必要的技术注记；**不写装饰性英文副题**。
 - 首页只说事实：「行间学社 · 个人数字空间」「课程读本、数学建模与本站工程记录。」以及
-  2 / 17 / 2、CMC 等数字；不写“自由与秩序”等没有落点的宣言。
+  2 / 31 / 2、CMC 等数字；不写“自由与秩序”等没有落点的宣言。
 - 2.2 改到：全站主页 hero、导航与页脚、课程目录/课程主页、读本控件与移动轨、
   知识库空态、搜索快速入口、音乐面板、主题过渡与 Studio 外壳；保留课程正文与项目
   现行文档原文，未改 `content/` 正文、未改真实知识库数据。
@@ -245,7 +245,7 @@ Instrument Serif 仅留给旧功能表的历史调用；新页面不使用。字
   `iterlight-styles.html`、`iterlight-is-fresh.html`、`iterlight-head.html`。
   `layouts/baseof.html` 根据 `iterlight-is-fresh.html` 决定走干净 `<head>` 还是旧
   `head.html`（后者保留 PaperMod + 旧研究样式）。**不要给 fresh 页面再加旧样式表。**
-- **fresh 页型**：首页；课程 `catalog` / `book-home` / 全部 17 个 `book-chapter`；全部
+- **fresh 页型**：首页；课程 `catalog` / `book-home` / 全部 31 个 `book-chapter`；全部
   projects；全部 posts；about、search、404；空 library/notes/collection；quotes；
   taxonomy 总览与 term 词条页。**仍走旧功能表**：只剩 `courses/regression-analysis/
   toolbox/` 一页（另有 `cs/` 等 16 个重定向跳过）。它保留 `interlinear.css` 兼容层与
@@ -254,7 +254,7 @@ Instrument Serif 仅留给旧功能表的历史调用；新页面不使用。字
 - **样式**：`assets/css/iterlight/{00-tokens,10-core,20-home,30-courses,31-reader,32-reader-tools,40-journal,50-workshop,60-about,70-pages}.css`。
   `iterlight-styles.html` 按页生成 `home` / `courses` / `journal` / `workshop` / `about` /
   `pages` bundle，页面只加载一个 family；`node scripts/check-css-split.mjs` 是阻断门禁
-  （当前：扫 90 个 HTML，检查 74 页 = 首页 1 + 旧功能页 1，跳过 16 个重定向）。
+  （当前：扫 104 个 HTML，检查 88 页 = 首页 1 + 旧功能页 1，跳过 16 个重定向）。
 - **段落 reset 守卫**：`10-core.css` 的 `:where(body.il-page p)` 必须保持零特异度。
   若写回 `body.il-page p { margin: 0; }`（0-2-1），会静默压过所有 `<p class="il-*">`
   的 `margin-top`（课程英文名、引语 lead 与标题撞字的根因）；`check-css-split.mjs` 已加断言。

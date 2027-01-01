@@ -1873,7 +1873,7 @@ other = "最近发布"
 [courseAvailableBadge]
 other = "站内中文读本"
 [courseProgressValue]
-other = "已上线 {{ .published }} / {{ .total }} 课"
+other = "已上线 {{ .published }} / {{ .total }} 单元"
 [courseMode]
 other = "阅读方式"
 [courseWhole]
@@ -1901,7 +1901,7 @@ other = "已到最新发布单元"
 [courseUnitNav]
 other = "单元导航"
 [courseChapterPosition]
-other = "已上线 {{ .published }} / {{ .total }} 课"
+other = "已上线 {{ .published }} / {{ .total }} 单元"
 [courseReaderSearchHint]
 other = "试试「最小二乘」「决定系数」「残差」…"
 [courseMaterialsLead]
@@ -1965,6 +1965,9 @@ other = "随堂实践 {{ . }} 题"
 
 [roomNavMenu]
 other = "目录"
+
+[roomPlanned]
+other = "筹备中"
 
 [roomNavMenuLabel]
 other = "全站目录"
@@ -2786,7 +2789,7 @@ other = "行间学社"
 other = "ITERLIGHT"
 
 [ilAboutLead]
-other = "Skyrim 的个人网站，收录课程读本、数学建模项目与原创角色设定。"
+other = "Skyrim 的个人学社：把学过的统计、做过的东西与喜欢的角色认真放在一起。"
 
 [ilAboutOpening1]
 other = "行间学社是 Skyrim 的个人数字空间。它不隶属于任何机构，也不是一份写给所有人的出版物；它更像我给自己留的一间书房：读书、写东西、做项目，也把偶尔冒出来的想象放在一起。"
@@ -2903,7 +2906,25 @@ other = "本站"
 other = "本站"
 
 [ilAboutColophonBody]
-other = "本站使用 Hugo 构建，并在 GitHub Pages 发布；公式由 KaTeX 在构建时渲染。"
+other = "本站使用 Hugo 构建，并在 GitHub Pages 发布；公式由 KaTeX 在构建时渲染。没有统计与广告脚本，字体和公式资源均从本站加载。"
+
+[ilAboutRoomsTitle]
+other = "本站有什么"
+
+[ilAboutRoomsIntro]
+other = "课程与工坊是现在的主体；手记、笔记、知识库和收藏馆会在有真实内容时开门。没有内容的地方，先如实标作筹备中。"
+
+[ilAboutLicenseTitle]
+other = "版权、引用与反馈"
+
+[ilAboutLicenseBody]
+other = "课程读本据 Penn State 官方在线笔记译出：原课为 CC BY-NC 4.0，中文译本按 CC BY-NC-SA 4.0 共享，详见每门课程的来源与许可说明。除另有标注外，本站原创文字与工程记录由 Skyrim 撰写，引用请注明来源与链接；角色插画的署名见各图下方。"
+
+[ilAboutFeedbackBody]
+other = "发现错字、公式、链接或可访问性问题，欢迎在 GitHub Issues 留下页面与位置。"
+
+[ilAboutFeedbackLink]
+other = "GitHub Issues · 反馈与勘误"
 
 [ilAboutColophonLink]
 other = "查看本站工程说明"
@@ -2924,7 +2945,7 @@ other = "Noto Serif SC · Noto Sans SC · Archivo · DM Mono"
 other = "主题"
 
 [ilAboutFactThemeValue]
-other = "ITERLIGHT 2.3 · 迭光"
+other = "ITERLIGHT · 迭光"
 
 [ilAboutFactMath]
 other = "公式"
@@ -2938,7 +2959,31 @@ other = "KaTeX · 生成式 SVG"
 other = "检索 / SEARCH"
 
 [ilSearchLead]
-other = "搜索课程、项目、手记与知识库。"
+other = "搜索课程读本、工坊项目与标签。"
+
+[ilCourseGuideTitle]
+other = "读前须知"
+
+[ilCourseGuideReference]
+other = "来源、许可与参考书目"
+
+[ilCourseGuideFeedback]
+other = "发现错字、公式、链接或可访问性问题，欢迎在 GitHub Issues 反馈。"
+
+[ilCourseLicenseLine]
+other = "原课为 CC BY-NC 4.0；中文译本按 CC BY-NC-SA 4.0 共享。"
+
+[readerProvenanceTitle]
+other = "来源、许可与反馈"
+
+[readerProvenanceCourseLink]
+other = "课程主页"
+
+[readerProvenanceLinks]
+other = "来源与许可链接"
+
+[readerProvenanceFeedback]
+other = "发现错字、公式、链接或可访问性问题，欢迎在 GitHub Issues 留下本页地址与位置。"
 
 [ilScrollRegion]
 other = "横向滚动查看完整内容"
@@ -2947,7 +2992,7 @@ other = "横向滚动查看完整内容"
 other = "语录"
 
 [ilAboutStatPublished]
-other = "已上线"
+other = "读本单元"
 
 [ilAboutStatsLabel]
 other = "站点内容统计"
@@ -2956,7 +3001,7 @@ other = "站点内容统计"
 other = "by Skyrim"
 
 [ilRailLessons]
-other = "{{ .count }} 课"
+other = "{{ .count }} 单元"
 
 [ilRailQuotes]
 other = "多语选集"
@@ -3022,7 +3067,7 @@ other = "章读本"
 other = "阅读"
 
 [ilHomeProgressCompact]
-other = "{{ .published }} / {{ .total }} 课已上线"
+other = "{{ .published }} / {{ .total }} 单元已上线"
 
 [ilHomeCoursesAll]
 other = "全部课程"
@@ -3034,7 +3079,7 @@ other = "开始阅读"
 other = "课程主页"
 
 [ilHomeProgressLabel]
-other = "已上线 {{ .published }} / {{ .total }} 课 · 更新于 {{ .updated }}"
+other = "已上线 {{ .published }} / {{ .total }} 单元 · 更新于 {{ .updated }}"
 
 [ilHomeLessonsHeading]
 other = "已上线章节"
