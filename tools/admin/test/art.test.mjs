@@ -149,6 +149,16 @@ test('艺术清单：真实路径/URL/字节/像素/SHA-256/引用/分类，全�
     assert.ok(current.references.some((ref) => ref.file === 'hugo.toml' && ref.text.includes(key)), `hugo.toml 槽位 ${key} 应引用 ${family}`);
   }
 
+  const archive = JSON.parse(await readFile(path.join(repoRoot, 'data/art-archive.json'), 'utf8'));
+  assert.ok(archive.families.length > 0);
+  for (const family of archive.families) {
+    for (const width of [560, 840, 1536]) {
+      const work = byId.get('static/iterlight/art/' + family + '-' + width + '.webp');
+      assert.ok(work?.referenced, family + ' / ' + width);
+      assert.ok(work.references.some((ref) => ref.file === 'data/art-archive.json'));
+    }
+  }
+
   const phaseDay = byId.get('static/iterlight/art/field-phase-day.webp');
   assert.equal(phaseDay.category, 'abstract');
   assert.equal(phaseDay.referenced, true);

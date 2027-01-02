@@ -1,0 +1,37 @@
+{{- /* Resolve the archive independently of the five current artwork slots. */ -}}
+{{- $works := slice -}}
+{{- range (index hugo.Data "art-archive").families -}}
+  {{- $art := partial "il-art-family.html" (dict "id" .) -}}
+  {{- if $art.valid }}{{ $works = $works | append $art }}{{ end -}}
+{{- end -}}
+{{- with $works -}}
+<details class="il-archive" id="art-archive">
+  <summary>
+    <span class="il-archive-label">{{ i18n "ilArchiveLabel" }}</span>
+    <span class="il-archive-title">{{ i18n "ilArchiveSeries" }}</span>
+    <span class="il-archive-count">{{ i18n "ilArchiveCount" (dict "count" (len .)) }}</span>
+  </summary>
+  <div class="il-archive-grid">
+    {{- range $index, $work := . }}
+    <a class="il-archive-work" href="{{ .large | relURL }}">
+      <template><img src="{{ .small | relURL }}" width="{{ .width }}" height="{{ .height }}" alt="{{ .alt }}" decoding="async"></template>
+      <span aria-hidden="true">{{ printf "%02d" (add $index 1) }}</span>
+      <strong>{{ .work }}</strong>
+    </a>
+    {{- end }}
+  </div>
+</details>
+<dialog class="il-art-view" aria-labelledby="il-art-view-title">
+  <button type="button" class="il-view-close" aria-label="{{ i18n "lightboxClose" }}" autofocus>×</button>
+  <figure>
+    <img alt="">
+    <figcaption>
+      <button type="button" data-step="-1" aria-label="{{ i18n "ilArchivePrevious" }}">←</button>
+      <span id="il-art-view-title" aria-live="polite" aria-atomic="true"></span>
+      <button type="button" data-step="1" aria-label="{{ i18n "ilArchiveNext" }}">→</button>
+    </figcaption>
+  </figure>
+</dialog>
+{{- $script := resources.Get "js/il-art-archive.js" | minify | fingerprint }}
+<script defer src="{{ $script.RelPermalink }}" integrity="{{ $script.Data.Integrity }}" crossorigin="anonymous"></script>
+{{- end -}}

@@ -3480,3 +3480,18 @@ other = "在搜索页查看"
 
 [ilSearchOpen]
 other = "搜索（Ctrl / ⌘ + K）"
+
+[ilArchiveLabel]
+other = "往期插画"
+
+[ilArchiveSeries]
+other = "清透日系"
+
+[ilArchiveCount]
+other = "共 {{ .count }} 幅"
+
+[ilArchivePrevious]
+other = "上一幅"
+
+[ilArchiveNext]
+other = "下一幅"

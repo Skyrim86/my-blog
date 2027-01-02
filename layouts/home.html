@@ -99,15 +99,15 @@
         </svg>
         <img class="il-hero-portrait il-art-day" data-family="{{ $homeDay.family }}" data-src="{{ $homeDay.mid | relURL }}"
           data-srcset="{{ $homeDay.small | relURL }} 560w, {{ $homeDay.mid | relURL }} 840w, {{ $homeDay.large | relURL }} 1536w"
-          sizes="(max-width: 860px) 100vw, 71vw" width="{{ $homeDay.width }}" height="{{ $homeDay.height }}"
-          alt="{{ if $homeDay.usedFallback }}{{ i18n "ilHeroAltDay" }}{{ else }}{{ i18n "ilArtAltGeneric" (dict "work" ($homeDay.work | default (i18n "ilArtWorkFallback"))) }}{{ end }}" fetchpriority="high" decoding="async">
+          sizes="(max-width: 860px) 100vw, max(57vw, min(978px, 108.58svh - 164px))" width="{{ $homeDay.width }}" height="{{ $homeDay.height }}"
+          alt="{{ if $homeDay.usedFallback }}{{ i18n "ilHeroAltDay" }}{{ else }}{{ $homeDay.alt }}{{ end }}" fetchpriority="high" decoding="async">
         <img class="il-hero-portrait il-art-night" data-family="{{ $homeNight.family }}" data-src="{{ $homeNight.mid | relURL }}"
           data-srcset="{{ $homeNight.small | relURL }} 560w, {{ $homeNight.mid | relURL }} 840w, {{ $homeNight.large | relURL }} 1536w"
-          sizes="(max-width: 860px) 100vw, 88vw" width="{{ $homeNight.width }}" height="{{ $homeNight.height }}"
-          alt="{{ if $homeNight.usedFallback }}{{ i18n "ilHeroAltNight" }}{{ else }}{{ i18n "ilArtAltGeneric" (dict "work" ($homeNight.work | default (i18n "ilArtWorkFallback"))) }}{{ end }}" fetchpriority="high" decoding="async">
+          sizes="(max-width: 860px) 100vw, max(57vw, min(978px, 108.58svh - 164px))" width="{{ $homeNight.width }}" height="{{ $homeNight.height }}"
+          alt="{{ if $homeNight.usedFallback }}{{ i18n "ilHeroAltNight" }}{{ else }}{{ $homeNight.alt }}{{ end }}" fetchpriority="high" decoding="async">
         <noscript><img class="il-hero-portrait il-art-day" data-family="{{ $homeDay.family }}" src="{{ $homeDay.mid | relURL }}"
           srcset="{{ $homeDay.small | relURL }} 560w, {{ $homeDay.mid | relURL }} 840w, {{ $homeDay.large | relURL }} 1536w"
-          sizes="100vw" width="{{ $homeDay.width }}" height="{{ $homeDay.height }}" alt="{{ if $homeDay.usedFallback }}{{ i18n "ilHeroAltDay" }}{{ else }}{{ i18n "ilArtAltGeneric" (dict "work" ($homeDay.work | default (i18n "ilArtWorkFallback"))) }}{{ end }}"></noscript>
+          sizes="100vw" width="{{ $homeDay.width }}" height="{{ $homeDay.height }}" alt="{{ if $homeDay.usedFallback }}{{ i18n "ilHeroAltDay" }}{{ else }}{{ $homeDay.alt }}{{ end }}"></noscript>
         <figcaption class="il-hero-art-credit">
           <a href="{{ "about/" | relURL }}#il-about-figures-title">
             <span class="il-only-light">{{ $homeDay.work | default (i18n "ilHeroCaptionDayName") }}</span>

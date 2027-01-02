@@ -3,7 +3,7 @@
        A family is usable only when all three derivatives exist on disk under
        static/iterlight/art/<family>-{560,840,1536}.webp. Otherwise the template
        default is returned, so a bad config never leaves a broken <img>.
-       Title/work/character come from data/art-assets.yaml when registered. */ -}}
+       Image descriptions and credits come from the 840w entry in data/art-assets.yaml when registered. */ -}}
 {{- $id := .id | default "" -}}
 {{- $fallback := .fallback | default "mio-day-r3" -}}
 {{- $valid := false -}}
@@ -24,21 +24,26 @@
   {{- end -}}
 {{- end -}}
 {{- $family := cond $valid $id $fallback -}}
+{{- $meta := dict -}}
 {{- $credit := "" -}}{{- $work := "" -}}{{- $character := "" -}}{{- $pwidth := 1536 -}}{{- $pheight := 1024 -}}
 {{- with (index hugo.Data "art-assets") -}}
   {{- $needle := printf "static/iterlight/art/%s-840.webp" $family -}}
   {{- range .assets -}}
     {{- if eq .path $needle -}}
-      {{- if in .source "ANIREEAL" -}}{{- $credit = i18n "ilCreditAni" -}}
+      {{- $meta = . -}}
+      {{- if .credit -}}{{- $credit = .credit -}}
+      {{- else if in .source "ANIREEAL" -}}{{- $credit = i18n "ilCreditAni" -}}
       {{- else if in .source "image_gen" -}}{{- $credit = i18n "ilCreditImage" -}}{{- end -}}
       {{- $work = .work | default "" -}}{{- $character = .character | default "" -}}
       {{- if and .width .height -}}{{- $pwidth = int .width -}}{{- $pheight = int .height -}}{{- end -}}
     {{- end -}}
   {{- end -}}
 {{- end -}}
+{{- $alt := $meta.alt | default (i18n "ilArtAltGeneric" (dict "work" ($work | default (i18n "ilArtWorkFallback")))) -}}
 {{- return (dict
   "family" $family "valid" $valid "usedFallback" (not $valid)
   "small" (printf "iterlight/art/%s-560.webp" $family)
   "mid" (printf "iterlight/art/%s-840.webp" $family)
   "large" (printf "iterlight/art/%s-1536.webp" $family)
+  "alt" $alt "kicker" $meta.kicker "caption" $meta.caption
   "credit" $credit "work" $work "character" $character "width" $pwidth "height" $pheight) -}}

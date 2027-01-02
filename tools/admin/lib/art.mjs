@@ -35,6 +35,7 @@ const MIME_BY_EXT = {
 };
 
 const MANIFEST_REL = 'data/art-assets.yaml';
+const ARCHIVE_REL = 'data/art-archive.json';
 const EXTRA_FILES = [{ path: 'static/iterlight/og-1200x630.jpg', category: 'brand' }];
 const MAX_SCAN_BYTES = 32 * 1024 * 1024;
 
@@ -347,11 +348,13 @@ async function loadReferenceCorpus(root) {
     exts: new Set(['.css', '.js', '.mjs', '.cjs', '.html', '.htm', '.xml', '.txt', '.md', '.json']),
     skipDirs: ['katex', 'fonts', 'downloads', 'iterlight'],
   }));
-  try {
-    const toml = await fs.readFile(path.join(root, 'hugo.toml'), 'utf8');
-    corpus.push({ file: 'hugo.toml', lines: toml.split(/\r?\n/) });
-  } catch (error) {
-    if (error.code !== 'ENOENT') throw error;
+  for (const file of ['hugo.toml', ARCHIVE_REL]) {
+    try {
+      const text = await fs.readFile(path.join(root, file), 'utf8');
+      corpus.push({ file, lines: text.split(/\r?\n/) });
+    } catch (error) {
+      if (error.code !== 'ENOENT') throw error;
+    }
   }
   return corpus;
 }
@@ -363,13 +366,16 @@ function referencesFor(asset, corpus) {
   if (asset.kind === 'assets' && rel.startsWith('assets/')) names.add(rel.slice('assets/'.length));
   // 太短的路径容易误报（例如 a.svg 这类名字），只搜完整文件名与站点相对路径。
   const needles = [...names].filter((n) => n.length >= 6);
+  // About resolves full families from the archive, so its JSON contains IDs rather than filenames.
+  const family = /^static\/iterlight\/art\/([a-z0-9-]+)-(?:560|840|1536)\.webp$/.exec(rel)?.[1];
   const refs = [];
   let total = 0;
   for (const doc of corpus) {
     if (doc.file === rel) continue;
+    const terms = doc.file === ARCHIVE_REL && family ? [JSON.stringify(family)] : needles;
     for (let i = 0; i < doc.lines.length; i += 1) {
       const line = doc.lines[i];
-      if (!line || !needles.some((n) => line.includes(n))) continue;
+      if (!line || !terms.some((n) => line.includes(n))) continue;
       total += 1;
       if (refs.length < 24) refs.push({ file: doc.file, line: i + 1, text: line.trim().slice(0, 180) });
     }

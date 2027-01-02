@@ -641,6 +641,480 @@ assets:
     usage: '关于页 · 司夜双联右图 · Studio 外观槽位'
     notes: '司夜 / Céleste de Valmont；镜像规范侧别；源 PNG SHA-256 1272dfb336f834bbb94ff3b1f210f59799d22b71a820cd0008f76303a2d7b8e7；本地上传候选 PNG SHA-256 73c1be2e4bb934c6bf2f16bd32f90c15f2eec443cd9e3a01fa29c0eac78ab839。原始生成 PNG 与运行回执保存在过程区；本文件条目由 Studio 外观应用生成 560/840/1536 宽 WebP 衍生。许可说明仅如实记录来源与边界，不构成法律意见或权利担保。'
     order: 912
+
+  - path: static/iterlight/art/local-c6c3b522aee66f44-560.webp
+    title: '檐下有风 · 560 衍生'
+    work: '檐下有风'
+    character: '司昼 / Asanagi Mio'
+    category: 'character'
+    tone: 'day'
+    width: 560
+    height: 504
+    variants: '560×504 WebP'
+    source: 'AnimeStudio A · 清透日系 / Anima Base v1.0 + AniPrism + pure_skin + Hair Detail + Fujichoco + Context Detailer'
+    license: '本地生成插画，角色为 ITERLIGHT 原创。模型及风格权重不随图分发，授权范围以各自许可为准。'
+    usage: '关于页 · 往期插画 · 清透日系'
+    notes: '4K 原稿 SHA-256 c6c3b522aee66f441665011511669d48860222ab053e4823893274e30f0de195，种子 120460973。'
+    order: 913
+
+  - path: static/iterlight/art/local-c6c3b522aee66f44-840.webp
+    title: '檐下有风 · 840 衍生'
+    work: '檐下有风'
+    character: '司昼 / Asanagi Mio'
+    category: 'character'
+    tone: 'day'
+    width: 840
+    height: 756
+    variants: '840×756 WebP'
+    source: 'AnimeStudio A · 清透日系 / Anima Base v1.0 + AniPrism + pure_skin + Hair Detail + Fujichoco + Context Detailer'
+    license: '本地生成插画，角色为 ITERLIGHT 原创。模型及风格权重不随图分发，授权范围以各自许可为准。'
+    usage: '关于页 · 往期插画 · 清透日系'
+    notes: '4K 原稿 SHA-256 c6c3b522aee66f441665011511669d48860222ab053e4823893274e30f0de195，种子 120460973。'
+    order: 914
+    alt: '朝凪澪穿着蓝牵牛花和服，在海边的檐廊回眸，玻璃风铃在夏日晴空下轻晃。'
+    credit: '插画 · AnimeStudio / 清透日系'
+
+  - path: static/iterlight/art/local-c6c3b522aee66f44-1536.webp
+    title: '檐下有风 · 1536 衍生'
+    work: '檐下有风'
+    character: '司昼 / Asanagi Mio'
+    category: 'character'
+    tone: 'day'
+    width: 1536
+    height: 1382
+    variants: '1536×1382 WebP'
+    source: 'AnimeStudio A · 清透日系 / Anima Base v1.0 + AniPrism + pure_skin + Hair Detail + Fujichoco + Context Detailer'
+    license: '本地生成插画，角色为 ITERLIGHT 原创。模型及风格权重不随图分发，授权范围以各自许可为准。'
+    usage: '关于页 · 往期插画 · 清透日系'
+    notes: '4K 原稿 SHA-256 c6c3b522aee66f441665011511669d48860222ab053e4823893274e30f0de195，种子 120460973。'
+    order: 915
+
+  - path: static/iterlight/art/local-9decc3fe313af98e-560.webp
+    title: '月光翻页 · 560 衍生'
+    work: '月光翻页'
+    character: '司夜 / Céleste de Valmont'
+    category: 'character'
+    tone: 'night'
+    width: 560
+    height: 504
+    variants: '560×504 WebP'
+    source: 'AnimeStudio A · 清透日系 / Anima Base v1.0 + AniPrism + pure_skin + Hair Detail + Fujichoco + Context Detailer'
+    license: '本地生成插画，角色为 ITERLIGHT 原创。模型及风格权重不随图分发，授权范围以各自许可为准。'
+    usage: '关于页 · 往期插画 · 清透日系'
+    notes: '4K 原稿 SHA-256 9decc3fe313af98efb4ba3ad35a98fe24ccc591e9c8f56012f785a5dcc3c6113，种子 92841726。'
+    order: 916
+
+  - path: static/iterlight/art/local-9decc3fe313af98e-840.webp
+    title: '月光翻页 · 840 衍生'
+    work: '月光翻页'
+    character: '司夜 / Céleste de Valmont'
+    category: 'character'
+    tone: 'night'
+    width: 840
+    height: 756
+    variants: '840×756 WebP'
+    source: 'AnimeStudio A · 清透日系 / Anima Base v1.0 + AniPrism + pure_skin + Hair Detail + Fujichoco + Context Detailer'
+    license: '本地生成插画，角色为 ITERLIGHT 原创。模型及风格权重不随图分发，授权范围以各自许可为准。'
+    usage: '关于页 · 往期插画 · 清透日系'
+    notes: '4K 原稿 SHA-256 9decc3fe313af98efb4ba3ad35a98fe24ccc591e9c8f56012f785a5dcc3c6113，种子 92841726。'
+    order: 917
+    alt: '塞莱斯特从书中抬起眼眸，窗外的月光映亮银色长发，一根红书签随书页扬起。'
+    credit: '插画 · AnimeStudio / 清透日系'
+
+  - path: static/iterlight/art/local-9decc3fe313af98e-1536.webp
+    title: '月光翻页 · 1536 衍生'
+    work: '月光翻页'
+    character: '司夜 / Céleste de Valmont'
+    category: 'character'
+    tone: 'night'
+    width: 1536
+    height: 1382
+    variants: '1536×1382 WebP'
+    source: 'AnimeStudio A · 清透日系 / Anima Base v1.0 + AniPrism + pure_skin + Hair Detail + Fujichoco + Context Detailer'
+    license: '本地生成插画，角色为 ITERLIGHT 原创。模型及风格权重不随图分发，授权范围以各自许可为准。'
+    usage: '关于页 · 往期插画 · 清透日系'
+    notes: '4K 原稿 SHA-256 9decc3fe313af98efb4ba3ad35a98fe24ccc591e9c8f56012f785a5dcc3c6113，种子 92841726。'
+    order: 918
+
+  - path: static/iterlight/art/local-ef900fddb84cdddb-560.webp
+    title: '水面来信 · 560 衍生'
+    work: '水面来信'
+    character: '司昼 / Asanagi Mio'
+    category: 'character'
+    tone: 'day'
+    width: 560
+    height: 420
+    variants: '560×420 WebP'
+    source: 'AnimeStudio A · 清透日系 / Anima Base v1.0 + AniPrism + pure_skin + Hair Detail + Fujichoco + Context Detailer'
+    license: '本地生成插画，角色为 ITERLIGHT 原创。模型及风格权重不随图分发，授权范围以各自许可为准。'
+    usage: '关于页 · 往期插画 · 清透日系'
+    notes: '4K 原稿 SHA-256 ef900fddb84cdddb0da83f0df73d571b834b15510daf45c25a095396157e9c52，种子 195723056。'
+    order: 919
+
+  - path: static/iterlight/art/local-ef900fddb84cdddb-840.webp
+    title: '水面来信 · 840 衍生'
+    work: '水面来信'
+    character: '司昼 / Asanagi Mio'
+    category: 'character'
+    tone: 'day'
+    width: 840
+    height: 630
+    variants: '840×630 WebP'
+    source: 'AnimeStudio A · 清透日系 / Anima Base v1.0 + AniPrism + pure_skin + Hair Detail + Fujichoco + Context Detailer'
+    license: '本地生成插画，角色为 ITERLIGHT 原创。模型及风格权重不随图分发，授权范围以各自许可为准。'
+    usage: '关于页 · 往期插画 · 清透日系'
+    notes: '4K 原稿 SHA-256 ef900fddb84cdddb0da83f0df73d571b834b15510daf45c25a095396157e9c52，种子 195723056。'
+    order: 920
+    alt: '澪俯身看向池中的红金鱼，粼粼水光映上她的脸颊。'
+    credit: '插画 · AnimeStudio / 清透日系'
+
+  - path: static/iterlight/art/local-ef900fddb84cdddb-1536.webp
+    title: '水面来信 · 1536 衍生'
+    work: '水面来信'
+    character: '司昼 / Asanagi Mio'
+    category: 'character'
+    tone: 'day'
+    width: 1536
+    height: 1152
+    variants: '1536×1152 WebP'
+    source: 'AnimeStudio A · 清透日系 / Anima Base v1.0 + AniPrism + pure_skin + Hair Detail + Fujichoco + Context Detailer'
+    license: '本地生成插画，角色为 ITERLIGHT 原创。模型及风格权重不随图分发，授权范围以各自许可为准。'
+    usage: '关于页 · 往期插画 · 清透日系'
+    notes: '4K 原稿 SHA-256 ef900fddb84cdddb0da83f0df73d571b834b15510daf45c25a095396157e9c52，种子 195723056。'
+    order: 921
+
+  - path: static/iterlight/art/local-8d796e5ebe28b28f-560.webp
+    title: '雪夜来客 · 560 衍生'
+    work: '雪夜来客'
+    character: '司夜 / Céleste de Valmont'
+    category: 'character'
+    tone: 'night'
+    width: 560
+    height: 420
+    variants: '560×420 WebP'
+    source: 'AnimeStudio A · 清透日系 / Anima Base v1.0 + AniPrism + pure_skin + Hair Detail + Fujichoco + Context Detailer'
+    license: '本地生成插画，角色为 ITERLIGHT 原创。模型及风格权重不随图分发，授权范围以各自许可为准。'
+    usage: '关于页 · 往期插画 · 清透日系'
+    notes: '4K 原稿 SHA-256 8d796e5ebe28b28fe8ae3942e405f6584ccbbd9d77e41eaa6c6137444b8237a5，种子 86412271。'
+    order: 922
+
+  - path: static/iterlight/art/local-8d796e5ebe28b28f-840.webp
+    title: '雪夜来客 · 840 衍生'
+    work: '雪夜来客'
+    character: '司夜 / Céleste de Valmont'
+    category: 'character'
+    tone: 'night'
+    width: 840
+    height: 630
+    variants: '840×630 WebP'
+    source: 'AnimeStudio A · 清透日系 / Anima Base v1.0 + AniPrism + pure_skin + Hair Detail + Fujichoco + Context Detailer'
+    license: '本地生成插画，角色为 ITERLIGHT 原创。模型及风格权重不随图分发，授权范围以各自许可为准。'
+    usage: '关于页 · 往期插画 · 清透日系'
+    notes: '4K 原稿 SHA-256 8d796e5ebe28b28fe8ae3942e405f6584ccbbd9d77e41eaa6c6137444b8237a5，种子 86412271。'
+    order: 923
+    alt: '塞莱斯特低头与一只金眼睛的黑猫对望，身后是圆月和飘落的雪。'
+    credit: '插画 · AnimeStudio / 清透日系'
+
+  - path: static/iterlight/art/local-8d796e5ebe28b28f-1536.webp
+    title: '雪夜来客 · 1536 衍生'
+    work: '雪夜来客'
+    character: '司夜 / Céleste de Valmont'
+    category: 'character'
+    tone: 'night'
+    width: 1536
+    height: 1152
+    variants: '1536×1152 WebP'
+    source: 'AnimeStudio A · 清透日系 / Anima Base v1.0 + AniPrism + pure_skin + Hair Detail + Fujichoco + Context Detailer'
+    license: '本地生成插画，角色为 ITERLIGHT 原创。模型及风格权重不随图分发，授权范围以各自许可为准。'
+    usage: '关于页 · 往期插画 · 清透日系'
+    notes: '4K 原稿 SHA-256 8d796e5ebe28b28fe8ae3942e405f6584ccbbd9d77e41eaa6c6137444b8237a5，种子 86412271。'
+    order: 924
+
+  - path: static/iterlight/art/local-509c5de6d6da3b6a-560.webp
+    title: '交光 · 560 衍生'
+    work: '交光'
+    character: '朝凪澪 / 塞莱斯特·德·瓦尔蒙'
+    category: 'character'
+    tone: 'both'
+    width: 560
+    height: 373
+    variants: '560×373 WebP'
+    source: 'AnimeStudio A · 清透日系 / Anima Base v1.0 + AniPrism + pure_skin + Hair Detail + Fujichoco + Context Detailer'
+    license: '本地生成插画，角色为 ITERLIGHT 原创。模型及风格权重不随图分发，授权范围以各自许可为准。'
+    usage: '关于页 · 往期插画 · 清透日系'
+    notes: '4K 原稿 SHA-256 509c5de6d6da3b6ac8dd6e75c198c50c6d17d8d12940e4bae3dad46fe2b0e6f2，种子 30981478。'
+    order: 925
+
+  - path: static/iterlight/art/local-509c5de6d6da3b6a-840.webp
+    title: '交光 · 840 衍生'
+    work: '交光'
+    character: '朝凪澪 / 塞莱斯特·德·瓦尔蒙'
+    category: 'character'
+    tone: 'both'
+    width: 840
+    height: 560
+    variants: '840×560 WebP'
+    source: 'AnimeStudio A · 清透日系 / Anima Base v1.0 + AniPrism + pure_skin + Hair Detail + Fujichoco + Context Detailer'
+    license: '本地生成插画，角色为 ITERLIGHT 原创。模型及风格权重不随图分发，授权范围以各自许可为准。'
+    usage: '关于页 · 往期插画 · 清透日系'
+    notes: '4K 原稿 SHA-256 509c5de6d6da3b6ac8dd6e75c198c50c6d17d8d12940e4bae3dad46fe2b0e6f2，种子 30981478。'
+    order: 926
+    alt: '朝凪澪与塞莱斯特相对而望，书页上两枚透镜相叠，映出蓝天与晚霞。'
+    kicker: '双人习作 / DOUBLE LENS STUDY'
+    caption: '翻开书，左页是澪的夏日晴空，右页是塞莱斯特的暮色。两枚透镜在书脊相叠，映出一点星光。'
+
+  - path: static/iterlight/art/local-509c5de6d6da3b6a-1536.webp
+    title: '交光 · 1536 衍生'
+    work: '交光'
+    character: '朝凪澪 / 塞莱斯特·德·瓦尔蒙'
+    category: 'character'
+    tone: 'both'
+    width: 1536
+    height: 1024
+    variants: '1536×1024 WebP'
+    source: 'AnimeStudio A · 清透日系 / Anima Base v1.0 + AniPrism + pure_skin + Hair Detail + Fujichoco + Context Detailer'
+    license: '本地生成插画，角色为 ITERLIGHT 原创。模型及风格权重不随图分发，授权范围以各自许可为准。'
+    usage: '关于页 · 往期插画 · 清透日系'
+    notes: '4K 原稿 SHA-256 509c5de6d6da3b6ac8dd6e75c198c50c6d17d8d12940e4bae3dad46fe2b0e6f2，种子 30981478。'
+    order: 927
+
+
+  - path: static/iterlight/art/local-1ec7eade0119633e-560.webp
+    title: '风铃里的海 · 560 衍生'
+    work: '风铃里的海'
+    character: '司昼 / Asanagi Mio'
+    category: 'character'
+    tone: 'day'
+    width: 560
+    height: 516
+    variants: '560×516 WebP'
+    source: 'AnimeStudio B · 电影光影 / Krea 2 Turbo FP8 + Aurora 1.3'
+    license: '本地生成插画，角色为 ITERLIGHT 原创。模型及风格权重不随图分发，授权范围以各自许可为准。'
+    usage: '首页 · 日间主视觉'
+    notes: '4K 原稿 SHA-256 1ec7eade0119633e306ee88c2ef53c67e31ed1e337a7887e5c003456aaefd37e，种子 572641685277223。'
+    order: 928
+
+  - path: static/iterlight/art/local-1ec7eade0119633e-840.webp
+    title: '风铃里的海 · 840 衍生'
+    work: '风铃里的海'
+    character: '司昼 / Asanagi Mio'
+    category: 'character'
+    tone: 'day'
+    width: 840
+    height: 774
+    variants: '840×774 WebP'
+    source: 'AnimeStudio B · 电影光影 / Krea 2 Turbo FP8 + Aurora 1.3'
+    license: '本地生成插画，角色为 ITERLIGHT 原创。模型及风格权重不随图分发，授权范围以各自许可为准。'
+    usage: '首页 · 日间主视觉'
+    notes: '4K 原稿 SHA-256 1ec7eade0119633e306ee88c2ef53c67e31ed1e337a7887e5c003456aaefd37e，种子 572641685277223。'
+    order: 929
+    alt: '午后的海光透过玻璃风铃，澪身穿蓝牵牛花和服，迎着从檐下吹来的风回眸。'
+    credit: '插画 · AnimeStudio / 电影光影'
+
+  - path: static/iterlight/art/local-1ec7eade0119633e-1536.webp
+    title: '风铃里的海 · 1536 衍生'
+    work: '风铃里的海'
+    character: '司昼 / Asanagi Mio'
+    category: 'character'
+    tone: 'day'
+    width: 1536
+    height: 1415
+    variants: '1536×1415 WebP'
+    source: 'AnimeStudio B · 电影光影 / Krea 2 Turbo FP8 + Aurora 1.3'
+    license: '本地生成插画，角色为 ITERLIGHT 原创。模型及风格权重不随图分发，授权范围以各自许可为准。'
+    usage: '首页 · 日间主视觉'
+    notes: '4K 原稿 SHA-256 1ec7eade0119633e306ee88c2ef53c67e31ed1e337a7887e5c003456aaefd37e，种子 572641685277223。'
+    order: 930
+
+  - path: static/iterlight/art/local-70068572377ccb69-560.webp
+    title: '绯月夜读 · 560 衍生'
+    work: '绯月夜读'
+    character: '司夜 / Céleste de Valmont'
+    category: 'character'
+    tone: 'night'
+    width: 560
+    height: 516
+    variants: '560×516 WebP'
+    source: 'AnimeStudio B · 电影光影 / Krea 2 Turbo FP8 + Aurora 1.3'
+    license: '本地生成插画，角色为 ITERLIGHT 原创。模型及风格权重不随图分发，授权范围以各自许可为准。'
+    usage: '首页 · 夜间主视觉'
+    notes: '4K 原稿 SHA-256 70068572377ccb699a22c60c00ea5e6f51461250f5716fed764b256012e500f8，种子 31826941371449。'
+    order: 931
+
+  - path: static/iterlight/art/local-70068572377ccb69-840.webp
+    title: '绯月夜读 · 840 衍生'
+    work: '绯月夜读'
+    character: '司夜 / Céleste de Valmont'
+    category: 'character'
+    tone: 'night'
+    width: 840
+    height: 774
+    variants: '840×774 WebP'
+    source: 'AnimeStudio B · 电影光影 / Krea 2 Turbo FP8 + Aurora 1.3'
+    license: '本地生成插画，角色为 ITERLIGHT 原创。模型及风格权重不随图分发，授权范围以各自许可为准。'
+    usage: '首页 · 夜间主视觉'
+    notes: '4K 原稿 SHA-256 70068572377ccb699a22c60c00ea5e6f51461250f5716fed764b256012e500f8，种子 31826941371449。'
+    order: 932
+    alt: '塞莱斯特在藏书廊里翻阅旧书，红丝带掠过书页。窗外，绯月照亮远处的尖塔。'
+    credit: '插画 · AnimeStudio / 电影光影'
+
+  - path: static/iterlight/art/local-70068572377ccb69-1536.webp
+    title: '绯月夜读 · 1536 衍生'
+    work: '绯月夜读'
+    character: '司夜 / Céleste de Valmont'
+    category: 'character'
+    tone: 'night'
+    width: 1536
+    height: 1415
+    variants: '1536×1415 WebP'
+    source: 'AnimeStudio B · 电影光影 / Krea 2 Turbo FP8 + Aurora 1.3'
+    license: '本地生成插画，角色为 ITERLIGHT 原创。模型及风格权重不随图分发，授权范围以各自许可为准。'
+    usage: '首页 · 夜间主视觉'
+    notes: '4K 原稿 SHA-256 70068572377ccb699a22c60c00ea5e6f51461250f5716fed764b256012e500f8，种子 31826941371449。'
+    order: 933
+
+  - path: static/iterlight/art/local-5c2141afd6468c25-560.webp
+    title: '一池晴光 · 560 衍生'
+    work: '一池晴光'
+    character: '司昼 / Asanagi Mio'
+    category: 'character'
+    tone: 'day'
+    width: 560
+    height: 420
+    variants: '560×420 WebP'
+    source: 'AnimeStudio B · 电影光影 / Krea 2 Turbo FP8 + Aurora 1.3'
+    license: '本地生成插画，角色为 ITERLIGHT 原创。模型及风格权重不随图分发，授权范围以各自许可为准。'
+    usage: '关于页 · 司昼双联左图'
+    notes: '4K 原稿 SHA-256 5c2141afd6468c258c504400fc8455bfcbd143dcd0e6c5232e48352a0fc02e96，种子 643194516。'
+    order: 934
+
+  - path: static/iterlight/art/local-5c2141afd6468c25-840.webp
+    title: '一池晴光 · 840 衍生'
+    work: '一池晴光'
+    character: '司昼 / Asanagi Mio'
+    category: 'character'
+    tone: 'day'
+    width: 840
+    height: 630
+    variants: '840×630 WebP'
+    source: 'AnimeStudio B · 电影光影 / Krea 2 Turbo FP8 + Aurora 1.3'
+    license: '本地生成插画，角色为 ITERLIGHT 原创。模型及风格权重不随图分发，授权范围以各自许可为准。'
+    usage: '关于页 · 司昼双联左图'
+    notes: '4K 原稿 SHA-256 5c2141afd6468c258c504400fc8455bfcbd143dcd0e6c5232e48352a0fc02e96，种子 643194516。'
+    order: 935
+    alt: '澪俯身望着水中的金鱼，粼粼的波光映在她的脸上。'
+    credit: '插画 · AnimeStudio / 电影光影'
+
+  - path: static/iterlight/art/local-5c2141afd6468c25-1536.webp
+    title: '一池晴光 · 1536 衍生'
+    work: '一池晴光'
+    character: '司昼 / Asanagi Mio'
+    category: 'character'
+    tone: 'day'
+    width: 1536
+    height: 1152
+    variants: '1536×1152 WebP'
+    source: 'AnimeStudio B · 电影光影 / Krea 2 Turbo FP8 + Aurora 1.3'
+    license: '本地生成插画，角色为 ITERLIGHT 原创。模型及风格权重不随图分发，授权范围以各自许可为准。'
+    usage: '关于页 · 司昼双联左图'
+    notes: '4K 原稿 SHA-256 5c2141afd6468c258c504400fc8455bfcbd143dcd0e6c5232e48352a0fc02e96，种子 643194516。'
+    order: 936
+
+  - path: static/iterlight/art/local-0863baf8a2622531-560.webp
+    title: '雪落蔷薇 · 560 衍生'
+    work: '雪落蔷薇'
+    character: '司夜 / Céleste de Valmont'
+    category: 'character'
+    tone: 'night'
+    width: 560
+    height: 420
+    variants: '560×420 WebP'
+    source: 'AnimeStudio B · 电影光影 / Krea 2 Turbo FP8 + Aurora 1.3'
+    license: '本地生成插画，角色为 ITERLIGHT 原创。模型及风格权重不随图分发，授权范围以各自许可为准。'
+    usage: '关于页 · 司夜双联右图'
+    notes: '4K 原稿 SHA-256 0863baf8a2622531af7fba734378684d1a7902a127362e617259b102e362c283，种子 764268910。'
+    order: 937
+
+  - path: static/iterlight/art/local-0863baf8a2622531-840.webp
+    title: '雪落蔷薇 · 840 衍生'
+    work: '雪落蔷薇'
+    character: '司夜 / Céleste de Valmont'
+    category: 'character'
+    tone: 'night'
+    width: 840
+    height: 630
+    variants: '840×630 WebP'
+    source: 'AnimeStudio B · 电影光影 / Krea 2 Turbo FP8 + Aurora 1.3'
+    license: '本地生成插画，角色为 ITERLIGHT 原创。模型及风格权重不随图分发，授权范围以各自许可为准。'
+    usage: '关于页 · 司夜双联右图'
+    notes: '4K 原稿 SHA-256 0863baf8a2622531af7fba734378684d1a7902a127362e617259b102e362c283，种子 764268910。'
+    order: 938
+    alt: '雪夜的蔷薇园中，塞莱斯特俯身与黑猫对望。'
+    credit: '插画 · AnimeStudio / 电影光影'
+
+  - path: static/iterlight/art/local-0863baf8a2622531-1536.webp
+    title: '雪落蔷薇 · 1536 衍生'
+    work: '雪落蔷薇'
+    character: '司夜 / Céleste de Valmont'
+    category: 'character'
+    tone: 'night'
+    width: 1536
+    height: 1152
+    variants: '1536×1152 WebP'
+    source: 'AnimeStudio B · 电影光影 / Krea 2 Turbo FP8 + Aurora 1.3'
+    license: '本地生成插画，角色为 ITERLIGHT 原创。模型及风格权重不随图分发，授权范围以各自许可为准。'
+    usage: '关于页 · 司夜双联右图'
+    notes: '4K 原稿 SHA-256 0863baf8a2622531af7fba734378684d1a7902a127362e617259b102e362c283，种子 764268910。'
+    order: 939
+
+  - path: static/iterlight/art/local-dd1ad0c13cb02f22-560.webp
+    title: '昼夜同卷 · 560 衍生'
+    work: '昼夜同卷'
+    character: '朝凪澪 / 塞莱斯特·德·瓦尔蒙'
+    category: 'character'
+    tone: 'both'
+    width: 560
+    height: 373
+    variants: '560×373 WebP'
+    source: 'AnimeStudio B · 电影光影 / Krea 2 Turbo FP8 + Aurora 1.3'
+    license: '本地生成插画，角色为 ITERLIGHT 原创。模型及风格权重不随图分发，授权范围以各自许可为准。'
+    usage: '关于页 · 双人插画'
+    notes: '4K 原稿 SHA-256 dd1ad0c13cb02f22f18e4f6b6fcf7f04396d6f32b41f2b26a184e175196186c6，种子 401970029。'
+    order: 940
+
+  - path: static/iterlight/art/local-dd1ad0c13cb02f22-840.webp
+    title: '昼夜同卷 · 840 衍生'
+    work: '昼夜同卷'
+    character: '朝凪澪 / 塞莱斯特·德·瓦尔蒙'
+    category: 'character'
+    tone: 'both'
+    width: 840
+    height: 560
+    variants: '840×560 WebP'
+    source: 'AnimeStudio B · 电影光影 / Krea 2 Turbo FP8 + Aurora 1.3'
+    license: '本地生成插画，角色为 ITERLIGHT 原创。模型及风格权重不随图分发，授权范围以各自许可为准。'
+    usage: '关于页 · 双人插画'
+    notes: '4K 原稿 SHA-256 dd1ad0c13cb02f22f18e4f6b6fcf7f04396d6f32b41f2b26a184e175196186c6，种子 401970029。'
+    order: 941
+    alt: '澪和塞莱斯特并肩捧着一本打开的书，头发被逆光勾亮，身后是云海与星空。'
+    kicker: '双人插画 / DAY & NIGHT'
+    caption: '拱窗外，云海与星空相接。澪和塞莱斯特共读一卷书，翻起的纸页间闪着一点金光。'
+
+  - path: static/iterlight/art/local-dd1ad0c13cb02f22-1536.webp
+    title: '昼夜同卷 · 1536 衍生'
+    work: '昼夜同卷'
+    character: '朝凪澪 / 塞莱斯特·德·瓦尔蒙'
+    category: 'character'
+    tone: 'both'
+    width: 1536
+    height: 1024
+    variants: '1536×1024 WebP'
+    source: 'AnimeStudio B · 电影光影 / Krea 2 Turbo FP8 + Aurora 1.3'
+    license: '本地生成插画，角色为 ITERLIGHT 原创。模型及风格权重不随图分发，授权范围以各自许可为准。'
+    usage: '关于页 · 双人插画'
+    notes: '4K 原稿 SHA-256 dd1ad0c13cb02f22f18e4f6b6fcf7f04396d6f32b41f2b26a184e175196186c6，种子 401970029。'
+    order: 942
+
 candidates:
   - id: math-art-unreleased
     label: 数学艺术研究候选（未上线）

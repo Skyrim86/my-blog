@@ -57,6 +57,20 @@ body.il-page .il-hero-portrait {
     width: 88%; clip-path: ellipse(67.05% 96% at 102.27% 50%);
     object-position: 50% clamp(-12vw, calc(65cqh - 41vw), 0px);
   }
+  /* The landscape originals keep the existing arc (59vw radius, 102vw centre). */
+  body.il-page .il-hero-portrait[data-family="local-c6c3b522aee66f44"] {
+    width: 62%; clip-path: ellipse(95.161% 96% at 103.226% 50%);
+    object-position: 78% 30%;
+  }
+  body.il-page .il-hero-portrait[data-family="local-9decc3fe313af98e"] {
+    width: 57%; clip-path: ellipse(103.509% 96% at 103.509% 50%);
+    object-position: 69% 14%;
+  }
+  body.il-page .il-hero-portrait[data-family="local-1ec7eade0119633e"],
+  body.il-page .il-hero-portrait[data-family="local-70068572377ccb69"] {
+    width: 57%; clip-path: ellipse(103.509% 96% at 103.509% 50%);
+    object-position: 61% 8%;
+  }
 }
 .il-hero-art-credit {
   position: absolute; z-index: 3; right: max(88px, var(--il-hero-pad)); bottom: 22px;

@@ -189,3 +189,67 @@ a.il-room-tile:is(:hover, :focus-visible) {
   .il-figure-copy h3 { font-size: 1.75rem; }
   .il-about-facts > div { grid-template-columns: 78px minmax(0, 1fr); gap: 8px 12px; }
 }
+
+/* Previous illustrations, local to the About page. */
+.il-archive {
+  margin-top: clamp(28px, 4vw, 56px);
+  border-block: 1px solid var(--il-hair-strong);
+  scroll-margin-top: calc(var(--il-header-h) + 20px);
+}
+.il-archive summary {
+  display: flex; align-items: center; gap: clamp(12px, 2vw, 32px);
+  padding: 20px 6px; cursor: pointer; list-style: none;
+}
+.il-archive summary::-webkit-details-marker { display: none; }
+.il-archive-label { font: 700 12px/1.6 var(--il-sans); color: var(--il-blue-ink); }
+.il-archive-title { font: 700 clamp(20px, 2vw, 26px)/1.4 var(--il-serif); }
+.il-archive-count { margin-inline-start: auto; font: 500 12px/1.5 var(--il-sans); color: var(--il-muted); }
+.il-archive summary::after {
+  content: ""; width: 20px; height: 20px; color: var(--il-blue-ink);
+  background: linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat,
+              linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat;
+}
+.il-archive[open] summary::after { background-size: 100% 2px, 0 0; }
+.il-archive-grid {
+  display: grid; gap: clamp(12px, 1.8vw, 22px);
+  grid-template-columns: repeat(5, minmax(0, 1fr)); padding-block: 6px 24px;
+}
+.il-archive-work {
+  display: block; color: var(--il-ink); text-decoration: none; cursor: zoom-in;
+  font: 600 15px/1.6 var(--il-serif);
+}
+.il-archive-work img {
+  display: block; width: 100%; height: auto; aspect-ratio: 5/4; object-fit: cover;
+  object-position: center 35%; margin-bottom: 10px; background: var(--il-surface-2);
+}
+.il-archive-work span { font: 500 11px/1.6 var(--il-mono); color: var(--il-muted); margin-right: 8px; }
+.il-archive summary:hover, .il-archive-work:hover { color: var(--il-blue-ink); }
+.il-archive :focus-visible, .il-art-view button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.il-archive summary:focus-visible { outline-offset: -2px; }
+@media (max-width: 760px) {
+  .il-archive-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 18px; }
+  .il-archive-work:last-child:nth-child(odd) { grid-column: 1/-1; }
+  .il-archive-work:last-child:nth-child(odd) img { aspect-ratio: 3/2; }
+}
+html:has(.il-art-view[open]) { overflow: hidden; }
+.il-art-view {
+  position: fixed; inset: 0; margin: auto; padding: 0; border: 0; max-width: none; max-height: none;
+  width: 100%; height: 100dvh; background: transparent; color: white; overscroll-behavior: contain;
+}
+.il-art-view[open] { display: grid; place-items: center; }
+.il-art-view::backdrop { background: rgb(5 7 18 / 94%); }
+.il-art-view figure { margin: 0; }
+body.il-page .il-art-view img {
+  display: block; width: auto; height: auto; max-width: 95vw; max-height: calc(100dvh - 132px);
+  margin-inline: auto; object-fit: contain;
+}
+.il-art-view figcaption {
+  display: flex; justify-content: space-between; gap: 16px; align-items: center;
+  width: min(100%, 440px); margin: 8px auto 0; font: 600 15px/1.5 var(--il-serif);
+}
+.il-art-view button {
+  color: inherit; background: transparent; border: 0; width: 44px; height: 44px; padding: 0;
+  cursor: pointer; font: 400 26px/1 var(--il-sans);
+}
+.il-art-view button:hover { color: var(--il-acid); }
+.il-art-view .il-view-close { position: absolute; top: 8px; right: max(10px, 2vw); }

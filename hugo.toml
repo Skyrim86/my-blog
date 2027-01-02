@@ -174,11 +174,11 @@ pagerSize = 10
   # 主视觉槽位取 static/iterlight/art/<家族>-{560,840,1536}.webp 齐全的家族；缺文件时模板自动回退默认。
   ilPalette = 'spectrum'
   ilContrast = 'standard'
-  ilHomeDay = 'local-d8d8df6b8d487d26'
-  ilHomeNight = 'local-7493fd1530685fdb'
-  ilAboutDay = 'local-925a60c543b86e4b'
-  ilAboutNight = 'local-73c1be2e4bb934c6'
-  ilAboutStudy = 'double-lens-study'
+  ilHomeDay = 'local-1ec7eade0119633e'
+  ilHomeNight = 'local-70068572377ccb69'
+  ilAboutDay = 'local-5c2141afd6468c25'
+  ilAboutNight = 'local-0863baf8a2622531'
+  ilAboutStudy = 'local-dd1ad0c13cb02f22'
 
 [[params.appearance.presets]]
   id = 'snow-rose'
